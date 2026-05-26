@@ -1,9 +1,9 @@
 # vcompany · 虚拟公司组织建设项目
 
 > **与** [`agentfuture`](../agentfuture) **并列的独立仓** — 不修改 Workflow 引擎与业务 OR 队列。  
-> **执行圈（建仓期）**：总裁 **陈菩提**（人类，非 AG）+ 陈小五（VP/Cursor）+ 陈小二（PM，仅数据协同时）。  
+> **执行圈**：总裁 **陈菩提**（人类，非 AG）+ 陈小五（VP/Cursor）+ 陈小二（**PM+PO**，`main`，**DeepSeek V4 Pro**）。  
 > **订阅**：Gemini IDE **$199/年已付** — v1 在 vcompany 正式接入（Workflow 未接部分由本仓收尾）。  
-> **AG**：编制表中的角色为 **被测对象**；建仓阶段 **不 spawn** 不稳定 AG。
+> **AG**：建仓写仓由 VP solo；**团建 TB-001** 须 **OpenClaw 全员** 参演以证全团队可用（见 `OpenClaw_AG全编制表.md`）。
 
 ## 目标
 

@@ -1,25 +1,33 @@
 # AG 编制表 · v1 草案
 
-> 完整 12 维度见 `agentfuture/docs/AG角色体系终极规划.md`；下表为 **vcompany v1 运行视图**。
+> 全员表见 **`OpenClaw_AG全编制表.md`**（团建 TB-001 真源）。
 
-## 劳动力（不经过 OpenClaw spawn）
+## 治理层（人类 / 文档身份）
 
-| 江湖名 | 公司 Author | 通道 | 状态 |
-|--------|-------------|------|------|
-| 陈正鹜 | 总裁 | 人工 | 启用 |
-| 陈小五 | 陈小五-VP | Cursor IDE | 启用 |
-| 陈小二 | 陈小二-PM | DeepSeek Flash + Shell | 启用 |
+| 江湖名 | 身份 | 通道 | 状态 |
+|--------|------|------|------|
+| 陈菩提 | **总裁（人类，非 AG）** | 人工 | 启用 |
+| 陈小五 | VP | Cursor IDE | 启用 |
 
-## 被测池（团建任务可选，默认关闭）
+## 产品与管理（OpenClaw）
 
-| 江湖名 | AG ID | 通道 | v1 | 备注 |
-|--------|-------|------|-----|------|
-| 陈正飞 | cursor-agent | Cursor | 候选 #1 | 仅团建开发步 |
-| 陈正孤 | claude-agent | Sonnet | 候选 #2 | 日限 2 次 |
-| 陈正秋 | chenzhengqiu | Shell only | **禁 Sonnet** | 教训：infra 误路由 |
-| 陈方无 / Gemini-IDE | chenfangwu + **gemini-ide** | **Gemini IDE 订阅**（主）+ 灵芽 Key（备） | **v1 启用** | 市场/测试/编码；$199/年 已付，Workflow 未接 → vcompany 接入 |
-| 其余 | … | — | 不启用 | 见市场分析 §4 |
+| 江湖名 | AG ID | 角色 | 主力模型 | 状态 |
+|--------|-------|------|----------|------|
+| 陈小二 | main | **PM + PO** | **DeepSeek V4 Pro** | 启用；团建总编排 |
+| 陈小七 | chenxiaoqi | PM 副手 / CCB 组织 | Sonnet 等 | 团建参演 |
+
+## 团建参演（OpenClaw 全员 · 23）
+
+团建时 **全部启用**；建仓写 `vcompany` 仓时 **不 spawn**。
+
+详见 `OpenClaw_AG全编制表.md`：陈正方（无/端/弦/思/锦/筑/瑟）、陈正系（孤/飞/齐/落/水/霞/共/与/长/天/一/秋/色）等。
+
+**通道纪律**
+
+- 陈正秋 / chenzhengqiu-flash：**Shell only**（禁 Sonnet 做 infra）  
+- 陈方无：`gemini` → **Gemini IDE 订阅** 优先  
+- 高成本 Sonnet：团建步 **短输出、日限**  
 
 ## 修订
 
-- `20260526` 草案  
+- `20260526` 陈小二 PM+PO · V4 Pro；团建改为全员  
