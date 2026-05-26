@@ -65,9 +65,15 @@
 
 ---
 
+## 预置（费用 · 总裁已批规则）
+
+- **`system:budget:frozen=1`** → **仅 PDCP1 Go 后** `DEL`（TR1 前不解冻）  
+- 团建 cap **≤¥50**；灵芽/Cursor/Gemini 见日计划预置表  
+
 ## 会后动作
 
-| TR1 结果 | 下一步 |
-|----------|--------|
-| Go | 陈小二 PO 发 Charter 至 inbox → **团建开跑**（墙钟 2～4h） |
-| No-Go | 冻结 spawn，VP 出书面结论 |
+| 节点 | 下一步 |
+|------|--------|
+| **PDCP1 Go** | `DEL system:budget:frozen`（VP 执行并记纪要） |
+| **TR1 Go** | PO 发 Charter → inbox → **13:00 团建**（2～4h） |
+| PDCP/TR1 No-Go | 不解冻、不 spawn；VP 书面结论 |
