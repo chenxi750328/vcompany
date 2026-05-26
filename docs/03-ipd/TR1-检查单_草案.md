@@ -15,6 +15,7 @@
 - [ ] [TR1-需求分析_V1](TR1-需求分析_V1.md)
 - [ ] **[TR1-领域架构与运行时_V1](TR1-领域架构与运行时_V1.md)**（含 Adapter、同步/异步）
 - [ ] **[TR1-方案备选与成本估算_V1](TR1-方案备选与成本估算_V1.md)**（支撑 PDCP）
+- [ ] **[TR1-编排竞争分析与方案对比_V1](TR1-编排竞争分析与方案对比_V1.md)**（R-16；含 Workflow 反例与业界对标）
 - [ ] `data/schemas/runtime-invoke-v1.schema.json`
 - [ ] **[TR1-Workflow教训与反模式清单_V1](TR1-Workflow教训与反模式清单_V1.md)** §3 全勾
 
