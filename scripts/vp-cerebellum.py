@@ -12,7 +12,7 @@ _SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
-from vp_brain_prompts import debate_brain_instruction  # noqa: E402
+from vp_brain_prompts import debate_task_only, format_wake_message  # noqa: E402
 
 VC = Path("/home/cx/vcompany")
 CONFIG = VC / "data" / "vp-cerebellum-config.json"
@@ -235,7 +235,7 @@ def maybe_debate_wake(cfg: dict, stem: dict) -> dict | None:
             "若按最保守门禁，本议题会在 TR1/PDCP 被 No-Go 的理由是什么？"
         )
 
-    return {
+    payload = {
         "ts": datetime.now().astimezone().isoformat(),
         "reason": "debate_tick",
         "action": "vp_execute",
@@ -245,10 +245,14 @@ def maybe_debate_wake(cfg: dict, stem: dict) -> dict | None:
             "id": item.get("id"),
             "topic": topic,
             "left_challenge": challenge,
-            "instruction": debate_brain_instruction(item.get("id") or "?", str(_SCRIPTS)),
+            "instruction": debate_task_only(item.get("id") or "?", str(_SCRIPTS)),
         },
         "cursor": {"consumed": False, "source": "cerebellum"},
     }
+    payload["wake_message"] = format_wake_message(
+        payload, stem, plan_path=VC / "DAILY-PLAN-TODAY.md", scripts_dir=_SCRIPTS
+    )
+    return payload
 
 
 def detect_escalation(prev: dict, stem: dict, filters: dict) -> str | None:
@@ -312,6 +316,9 @@ def main() -> None:
         "stem": stem,
         "cursor": {"consumed": False, "source": "cerebellum"},
     }
+    payload["wake_message"] = format_wake_message(
+        payload, stem, plan_path=VC / "DAILY-PLAN-TODAY.md", scripts_dir=_SCRIPTS
+    )
     WAKE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     save_json(BRAIN_LAST, {"ts": payload["ts"], "reason": reason})
 

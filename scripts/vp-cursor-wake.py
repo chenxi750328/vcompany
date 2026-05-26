@@ -13,7 +13,7 @@ for _p in (_SCRIPTS, _VC_SCRIPTS):
     if _p.is_dir() and str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from vp_brain_prompts import debate_brain_instruction, thinking_rules_block  # noqa: E402
+from vp_brain_prompts import format_wake_message  # noqa: E402
 
 VC = Path("/home/cx/vcompany")
 WAKE = VC / ".vp-brain-wake"
@@ -94,38 +94,22 @@ def should_wake(wake: dict) -> bool:
     return wake_block_reason(wake) is None
 
 
+def archive_consumed_wake(wake: dict) -> None:
+    """已消费 wake 挪走，避免 stop hook 反复 has_wake 拖慢/重连。"""
+    if not (wake.get("cursor") or {}).get("consumed"):
+        return
+    done = VC / "data" / ".vp-brain-wake.done.jsonl"
+    done.parent.mkdir(parents=True, exist_ok=True)
+    with done.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(wake, ensure_ascii=False) + "\n")
+    WAKE.unlink(missing_ok=True)
+
+
 def build_context(wake: dict, stem: dict | None) -> str:
-    lines = [
-        "【VP·脑干/小脑唤醒】你是陈小五-VP（Cursor 大脑）。",
-        f"reason={wake.get('reason', '?')} action={wake.get('action', 'vp_execute')}",
-        "",
-        thinking_rules_block(),
-    ]
-    if stem:
-        lines.append("")
-        lines.append(
-            f"stem: plan={stem.get('plan_status')} gateway={stem.get('gateway')} "
-            f"charter_inbox={stem.get('charter_inbox')}"
-        )
-    lines.append(f"日计划: {PLAN}")
-    debate = wake.get("debate") or {}
-    if debate:
-        did = debate.get("id") or "?"
-        lines.extend(
-            [
-                "",
-                "---",
-                "【左右互搏·小脑→大脑】",
-                f"议题 id={did} topic={debate.get('topic')}",
-                f"左脑质疑: {debate.get('left_challenge')}",
-                debate.get("instruction")
-                or debate_brain_instruction(did, str(_SCRIPTS)),
-            ]
-        )
-    lines.append("")
-    lines.append("按已批日计划自闭环推进；不催总裁；12:00–14:00 不对总裁发催办。")
-    lines.append("处理完本 wake 后：将 .vp-brain-wake 内 cursor.consumed 设为 true。")
-    return "\n".join(lines)
+    """优先用小脑写入的 wake_message（与文件里所见一致）。"""
+    if wake.get("wake_message"):
+        return str(wake["wake_message"])
+    return format_wake_message(wake, stem, plan_path=PLAN, scripts_dir=_VC_SCRIPTS)
 
 
 def main() -> None:
@@ -136,6 +120,10 @@ def main() -> None:
 
     wake = load_json(WAKE)
     stem = load_json(STEM)
+
+    if wake and (wake.get("cursor") or {}).get("consumed"):
+        archive_consumed_wake(wake)
+        wake = None
 
     if wake:
         block_reason = wake_block_reason(wake)
@@ -158,6 +146,9 @@ def main() -> None:
             wake["cursor"]["last_stop_loop"] = loop_count
             wake["cursor"]["last_hook_at"] = datetime.now().astimezone().isoformat()
             save_wake(wake)
+        elif wake and should_wake(wake) is False and (wake.get("cursor") or {}).get("followup_sent"):
+            archive_consumed_wake({**wake, "cursor": {**(wake.get("cursor") or {}), "consumed": True}})
+            wake = None
         elif wake and block_reason in ("followup_already_sent", "consumed") and loop_count >= 1:
             # 打破 stop 空转：已发过 followup 或已消费，不再占 hook
             pass
