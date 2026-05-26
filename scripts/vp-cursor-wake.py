@@ -8,8 +8,10 @@ from datetime import datetime
 from pathlib import Path
 
 _SCRIPTS = Path(__file__).resolve().parent
-if str(_SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(_SCRIPTS))
+_VC_SCRIPTS = Path("/home/cx/vcompany/scripts")
+for _p in (_SCRIPTS, _VC_SCRIPTS):
+    if _p.is_dir() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 from vp_brain_prompts import debate_brain_instruction, thinking_rules_block  # noqa: E402
 
