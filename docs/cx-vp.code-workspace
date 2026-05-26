@@ -1,0 +1,46 @@
+{
+  "folders": [
+    {
+      "name": "agentfuture",
+      "path": "/home/cx/agentfuture"
+    },
+    {
+      "name": "vcompany",
+      "path": "/home/cx/vcompany"
+    },
+    {
+      "name": "cx-bin",
+      "path": "/home/cx/bin"
+    }
+  ],
+  "settings": {
+    "files.watcherExclude": {
+      "**/workflow-impl-feat*": true,
+      "**/lingya-usage-logs/**": true,
+      "**/node_modules/**": true,
+      "**/.git/objects/**": true,
+      "**/__pycache__/**": true,
+      "**/.vscode-server/**": true,
+      "**/.nvm/**": true,
+      "**/logs/**": true,
+      "**/shared_rag/private/**/memory/archive/**": true,
+      "**/memory/archive/**": true,
+      "**/.cursor-server/**": true,
+      "**/.cursor/projects/**": true,
+      "**/docs.backup-*/**": true
+    },
+    "files.exclude": {
+      "**/__pycache__": true,
+      "**/*.pyc": true
+    },
+    "search.exclude": {
+      "**/workflow-impl-feat*": true,
+      "**/lingya-usage-logs": true,
+      "**/node_modules": true,
+      "**/shared_rag/private/**/memory/archive": true,
+      "**/memory/archive": true,
+      "**/.cursor-server": true,
+      "**/.cursor/projects": true
+    }
+  }
+}
