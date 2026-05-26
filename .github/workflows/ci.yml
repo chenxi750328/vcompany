@@ -1,0 +1,21 @@
+name: vcompany-ci
+on:
+  pull_request:
+  push:
+    branches: [main, 'feature/**', 'docs/**']
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Markdown files exist
+        run: test -f docs/01-market/市场分析_V1.md
+      - name: Shellcheck scripts
+        run: |
+          if compgen -G "scripts/*.sh" > /dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+            shellcheck scripts/*.sh
+          else
+            echo "no shell scripts yet, skip"
+          fi
