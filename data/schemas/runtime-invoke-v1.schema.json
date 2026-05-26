@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vcompany.local/schemas/runtime-invoke-v1.json",
+  "title": "RuntimeInvokeV1",
+  "description": "TR1 frozen: IRuntimeAdapter invokeAsync/invokeSync contract",
+  "type": "object",
+  "required": ["agentId", "prompt", "business", "traceId"],
+  "properties": {
+    "agentId": { "type": "string" },
+    "prompt": { "type": "string" },
+    "taskName": { "type": "string" },
+    "traceId": { "type": "string", "format": "uuid" },
+    "attemptNumber": { "type": "integer", "minimum": 1, "default": 1 },
+    "maxAttempts": { "type": "integer", "minimum": 1, "default": 3 },
+    "mode": {
+      "type": "string",
+      "enum": ["async", "sync"],
+      "description": "async=submit+handle; sync=adapter awaits terminal state"
+    },
+    "timeoutMs": { "type": "integer", "minimum": 1000, "default": 600000 },
+    "business": {
+      "type": "object",
+      "required": ["projectId", "taskId"],
+      "properties": {
+        "projectId": { "type": "string" },
+        "taskId": { "type": "string" },
+        "stepId": { "type": "string" },
+        "activityId": { "type": "string" },
+        "beatId": { "type": "string" }
+      }
+    }
+  },
+  "definitions": {
+    "RunHandle": {
+      "type": "object",
+      "required": ["runId", "traceId"],
+      "properties": {
+        "runId": { "type": "string" },
+        "traceId": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "InvokeResult": {
+      "type": "object",
+      "required": ["runId", "outcome"],
+      "properties": {
+        "runId": { "type": "string" },
+        "outcome": { "enum": ["ok", "fail", "timeout", "cancelled"] },
+        "artifactRefs": { "type": "array", "items": { "type": "string" } },
+        "errorCode": { "enum": ["E1", "E2", "E3", "E4", "E5"] }
+      }
+    }
+  }
+}

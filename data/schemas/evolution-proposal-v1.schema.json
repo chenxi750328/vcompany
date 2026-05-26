@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vcompany.local/schemas/evolution-proposal-v1.json",
+  "title": "EvolutionProposalV1",
+  "description": "AG capability self-evolution proposal; apply only after VP/CEO approval",
+  "type": "object",
+  "required": ["proposalId", "agentId", "dimension", "action", "evidence", "status"],
+  "properties": {
+    "proposalId": { "type": "string" },
+    "agentId": { "type": "string" },
+    "dimension": { "enum": ["skill", "performance", "cost"] },
+    "action": {
+      "enum": [
+        "level_up",
+        "level_down",
+        "route_prefer",
+        "route_block",
+        "skill_patch",
+        "perf_weight",
+        "cost_tier"
+      ]
+    },
+    "from": { "type": "object" },
+    "to": { "type": "object" },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string" },
+        "score": { "type": "number" },
+        "latencySec": { "type": "number" },
+        "costCny": { "type": "number" },
+        "artifactOk": { "type": "boolean" },
+        "traceIds": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "status": { "enum": ["proposed", "vp_approved", "applied", "rejected", "rolled_back"] },
+    "approver": { "type": "string" },
+    "approvedAt": { "type": "string", "format": "date-time" }
+  }
+}

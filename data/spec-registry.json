@@ -1,0 +1,141 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-05-26T22:00:00+08:00",
+  "description": "vcompany 规范分散在多文件；本注册表索引可执行项，供 spec-run 发布与落地",
+  "specDocs": [
+    {
+      "specDocId": "SD-IPD-001",
+      "path": "docs/03-ipd/IPD门曲线与DCP-TR顺序_V1.md",
+      "type": "process",
+      "owner": "vp",
+      "capId": "GOV-03"
+    },
+    {
+      "specDocId": "SD-TR1-001",
+      "path": "docs/03-ipd/TR1-需求分析_V1.md",
+      "type": "requirements",
+      "owner": "vp",
+      "capId": "PRD-01"
+    },
+    {
+      "specDocId": "SD-ARCH-001",
+      "path": "docs/03-ipd/TR1-领域架构与运行时_V1.md",
+      "type": "architecture",
+      "owner": "vp",
+      "capId": "ARCH-01"
+    },
+    {
+      "specDocId": "SD-ARCH-002",
+      "path": "docs/05-arch/DFX与TOKEN接口解耦_V1.md",
+      "type": "architecture",
+      "owner": "vp",
+      "capId": "ARCH-01"
+    },
+    {
+      "specDocId": "SD-ARCH-003",
+      "path": "docs/05-arch/AG能力自我演进架构_V1.md",
+      "type": "architecture",
+      "owner": "vp",
+      "capId": "ARCH-01"
+    },
+    {
+      "specDocId": "SD-SPEC-001",
+      "path": "docs/03-ipd/TR1-规范注册与执行落地_V1.md",
+      "type": "meta",
+      "owner": "vp",
+      "capId": "GOV-03"
+    },
+    {
+      "specDocId": "SD-REL-001",
+      "path": "docs/03-ipd/TB-001-可靠性异常与重试_V1.md",
+      "type": "reliability",
+      "owner": "vp",
+      "capId": "QA-02"
+    },
+    {
+      "specDocId": "SD-WF-001",
+      "path": "docs/03-ipd/TR1-Workflow教训与反模式清单_V1.md",
+      "type": "checklist",
+      "owner": "vp",
+      "capId": "QA-03"
+    },
+    {
+      "specDocId": "SD-SCHEMA-001",
+      "path": "data/schemas/runtime-invoke-v1.schema.json",
+      "type": "contract",
+      "owner": "vp",
+      "capId": "ENG-04"
+    },
+    {
+      "specDocId": "SD-SCHEMA-002",
+      "path": "data/schemas/usage-event-v1.schema.json",
+      "type": "contract",
+      "owner": "vp",
+      "capId": "ENG-04"
+    },
+    {
+      "specDocId": "SD-CHARTER-001",
+      "path": "docs/00-charter/公司章程_V0.md",
+      "type": "charter",
+      "owner": "vp",
+      "capId": "MKT-04"
+    },
+    {
+      "specDocId": "SD-AGENTS-001",
+      "path": "AGENTS.md",
+      "type": "repo",
+      "owner": "po",
+      "capId": "GOV-01"
+    }
+  ],
+  "specItems": [
+    {
+      "checkId": "CHK-TR1-OR",
+      "specDocId": "SD-TR1-001",
+      "summary": "OR 列表机读与需求分析一致",
+      "verifyScript": "scripts/spec-verify-tr1-or.py",
+      "defaultAgentId": "main",
+      "artifactPath": "data/tr1-or-list.json",
+      "autoRun": "verify_only"
+    },
+    {
+      "checkId": "CHK-ARCH-ADAPTER",
+      "specDocId": "SD-ARCH-001",
+      "summary": "Adapter 契约与架构文档一致",
+      "verifyScript": "scripts/spec-verify-schema.py",
+      "verifyArgs": ["data/schemas/runtime-invoke-v1.schema.json"],
+      "defaultAgentId": "claude-agent",
+      "artifactPath": "docs/03-ipd/TR1-评审记录_20260526_建议稿.md",
+      "promptTemplate": "对照 TR1-领域架构 与 runtime-invoke schema，输出 PASS/FAIL 与修改建议，写入评审记录。"
+    },
+    {
+      "checkId": "CHK-DFX-EVENT",
+      "specDocId": "SD-ARCH-002",
+      "summary": "UsageEvent 样例符合 schema",
+      "verifyScript": "scripts/spec-verify-schema.py",
+      "verifyArgs": ["data/schemas/usage-event-v1.schema.json"],
+      "defaultAgentId": "claude-agent",
+      "artifactPath": "data/usage-events/.gitkeep",
+      "autoRun": "verify_only"
+    },
+    {
+      "checkId": "CHK-RELIABILITY-ROSTER",
+      "specDocId": "SD-REL-001",
+      "summary": "roster 含可靠性字段",
+      "verifyScript": "scripts/tb-001-benchmark-check.py",
+      "defaultAgentId": "main",
+      "artifactPath": "dashboard/tb-001-roster.json",
+      "autoRun": "verify_only"
+    },
+    {
+      "checkId": "CHK-WORKFLOW-LESSONS",
+      "specDocId": "SD-WF-001",
+      "summary": "TR1 材料含 Workflow 教训对照节",
+      "verifyScript": "scripts/spec-verify-file-contains.py",
+      "verifyArgs": ["docs/03-ipd/TR1-需求分析_V1.md", "Workflow"],
+      "defaultAgentId": "claude-agent",
+      "artifactPath": "docs/03-ipd/TR1-Workflow教训与反模式清单_V1.md",
+      "promptTemplate": "抽检 TR1 需求/架构是否落实 Workflow 教训清单 §3，列缺口。"
+    }
+  ]
+}

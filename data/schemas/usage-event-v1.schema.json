@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vcompany.local/schemas/usage-event-v1.json",
+  "title": "UsageEvent",
+  "type": "object",
+  "required": ["eventId", "ts", "type", "business", "actor", "traceId"],
+  "properties": {
+    "eventId": { "type": "string" },
+    "ts": { "type": "string", "format": "date-time" },
+    "type": { "enum": ["token.usage", "spawn.start", "spawn.end", "spawn.retry", "infra.probe", "score.final", "task.failed", "task.green"] },
+    "business": {
+      "type": "object",
+      "required": ["projectId", "taskId"],
+      "properties": {
+        "projectId": { "type": "string" },
+        "activityId": { "type": "string", "description": "BA-*" },
+        "taskId": { "type": "string" },
+        "flowId": { "type": "string" },
+        "stepId": { "type": "string" },
+        "beatId": { "type": "string" }
+      }
+    },
+    "actor": {
+      "type": "object",
+      "properties": {
+        "callerType": { "enum": ["human", "po", "flow_runner", "vp", "system"] },
+        "callerId": { "type": "string" },
+        "agentId": { "type": "string" },
+        "agentName": { "type": "string" }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "properties": {
+        "supplier": { "type": "string" },
+        "model": { "type": "string" },
+        "route": { "type": "string" }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "promptTokens": { "type": "integer", "minimum": 0 },
+        "completionTokens": { "type": "integer", "minimum": 0 },
+        "estimatedCostCny": { "type": "number", "minimum": 0 }
+      }
+    },
+    "dfx": {
+      "type": "object",
+      "properties": {
+        "latencyMs": { "type": "integer", "minimum": 0 },
+        "outcome": { "enum": ["ok", "fail", "timeout", "cancelled"] },
+        "disciplineOk": { "type": "boolean" },
+        "errorCode": { "enum": ["E1", "E2", "E3", "E4", "E5", "none"] },
+        "artifactOk": { "type": "boolean" }
+      }
+    },
+    "retry": {
+      "type": "object",
+      "properties": {
+        "attemptNumber": { "type": "integer", "minimum": 1 },
+        "maxAttempts": { "type": "integer", "minimum": 1 },
+        "retryOfEventId": { "type": "string" },
+        "billable": { "type": "boolean", "description": "false=失败尝试，默认不计入主 cap" }
+      }
+    },
+    "traceId": { "type": "string" }
+  }
+}

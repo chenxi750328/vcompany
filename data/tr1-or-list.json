@@ -1,0 +1,97 @@
+{
+  "projectId": "vcompany-v1",
+  "updatedAt": "2026-05-26T16:00:00+08:00",
+  "tr1Gate": "in_progress_iterate",
+  "tr1ReviewScheduled": "2026-05-27",
+  "cdcpGoAt": "2026-05-26",
+  "tr1ClaudeCapCny": 50,
+  "tr1ClaudeChannel": "灵芽",
+  "tr1ClaudeRechargedAt": "2026-05-26",
+  "tr1ClaudeBudgetRef": "data/tr1-claude-budget.json",
+  "tr1ClaudeNote": "总裁：灵芽已充值¥50；可单独spawn TR1-ARCH；严控TOKEN",
+  "tr1ClaudeSeparateSpawn": true,
+  "ors": [
+    {
+      "orId": "OR-VC-001",
+      "title": "虚拟公司 v1 组织与 IPD 样板建仓",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "orAnchor": "docs/00-charter/公司章程_V0.md",
+      "acceptance": ["dcp1_go_recorded", "tr1_vp_sign", "ci_green"]
+    },
+    {
+      "orId": "OR-TB-001",
+      "title": "团建 TB-001：23 AG benchmark + 评分",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "po",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/03-ipd/TB-001-charter.md",
+      "acceptance": ["roster_23_final", "mean_score_gte_70", "cost_within_cap", "vp_tb_001"]
+    },
+    {
+      "orId": "OR-DFX-001",
+      "title": "M0 可靠性/重试/TOKEN 可观测",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/03-ipd/TB-001-可靠性异常与重试_V1.md",
+      "acceptance": ["e1_e5_documented", "roster_reliability_fields", "usage_event_schema"]
+    },
+    {
+      "orId": "OR-GOV-001",
+      "title": "PO Hub 编排与 spawn 纪律",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "po",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/03-ipd/TB-001-团建执行流与IPD映射_V1.md",
+      "acceptance": ["no_agent_lateral_chat", "po_batch_spawn"]
+    },
+    {
+      "orId": "OR-MKT-001",
+      "title": "市场洞察 TB-001 交付",
+      "priority": "P1",
+      "status": "in_review",
+      "owner": "gemini",
+      "parentOr": "OR-TB-001",
+      "orAnchor": "docs/01-market/tb-001-insight.md",
+      "acceptance": ["insight_gte_3_urls"]
+    },
+    {
+      "orId": "OR-CAP-001",
+      "title": "AG 能力 L0→L1 认证",
+      "priority": "P1",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-TB-001",
+      "orAnchor": "docs/02-org/AG能力等级认证说明_V1.md",
+      "acceptance": ["gte_21_agents_score_60"]
+    },
+    {
+      "orId": "OR-EVOL-001",
+      "title": "AG 能力自我演进（技能/性能/成本）",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/05-arch/AG能力自我演进架构_V1.md",
+      "acceptance": ["evolution_loop_documented", "evolution_proposal_schema", "vp_gated_apply"]
+    },
+    {
+      "orId": "OR-SPEC-001",
+      "title": "规范 spec-run（能力演进执行臂）",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-EVOL-001",
+      "orAnchor": "docs/03-ipd/TR1-规范注册与执行落地_V1.md",
+      "acceptance": ["spec_registry", "spec_run_plan", "publish_manifest", "tr1_design_doc"]
+    }
+  ],
+  "architectureGoals": [
+    "ag_capability_self_evolution_skill_perf_cost"
+  ]
+}

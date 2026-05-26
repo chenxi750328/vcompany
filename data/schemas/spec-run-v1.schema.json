@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vcompany.local/schemas/spec-run-v1.json",
+  "title": "SpecRunV1",
+  "description": "Spec release execution run against distributed normative docs",
+  "type": "object",
+  "required": ["runId", "releaseId", "status", "items"],
+  "properties": {
+    "runId": { "type": "string" },
+    "releaseId": { "type": "string" },
+    "taskId": { "type": "string", "pattern": "^SPEC-RUN-" },
+    "status": { "enum": ["planned", "running", "completed", "failed"] },
+    "startedAt": { "type": "string", "format": "date-time" },
+    "finishedAt": { "type": "string", "format": "date-time" },
+    "budgetPool": { "type": "string", "default": "SPEC-RUN" },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["checkId", "status"],
+        "properties": {
+          "checkId": { "type": "string" },
+          "agentId": { "type": "string" },
+          "spawnRunId": { "type": "string" },
+          "status": { "enum": ["pending", "spawned", "pass", "fail", "skipped"] },
+          "artifactPath": { "type": "string" },
+          "verifyResult": { "enum": ["pass", "fail", "not_run"] },
+          "costCny": { "type": "number" }
+        }
+      }
+    }
+  }
+}
