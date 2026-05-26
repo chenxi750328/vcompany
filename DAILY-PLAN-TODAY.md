@@ -1,42 +1,25 @@
 # 日计划 2026-05-26
 
-> 总裁请优先打开（在 agentfuture 工作区内，免权限问题）：  
-> **`/home/cx/agentfuture/docs/vcompany/DAILY-PLAN-TODAY.md`**
-
-- **状态**: 待批
+- **状态**: 已批（总裁：今日 PDCP+TR1）
 - **编制**: 陈小五-VP
-- **批注**: （请总裁陈菩提填写：批准 / 修改项）
 
 ---
 
-## 今日目标（≤3）
+## 今日（总裁在场）
 
-1. **说清楚** vcompany 与 OpenClaw 分工（已完成草案，待你确认）  
-2. **落地 VP 脑干** + 首份可执行的自闭环（脚本进 vcompany）  
-3. **起草 TB-001 Charter**（全员团建），**不在今日 spawn 23 AG（等你批后再派 PO）**
+| 时段 | 事项 | 产出 |
+|------|------|------|
+| 上午 | **PDCP1** | Go/No-Go 纪要 |
+| 下午 | **TR1** | VP 签字 + 团建代码范围批准 |
+| 晚间 | **团建** | 仅当 TR1 **Go** 后 PO 开跑（2～4h） |
 
----
+## 不在 TR1 前做
 
-## 任务表
+- 23 AG spawn  
+- 团建相关脚本/看板/json **实现**（材料可在 TR1 会上展示草案路径）
 
-| ID | 任务 | 产出 | 时段 | 需总裁 |
-|----|------|------|------|--------|
-| T1 | vcompany与OpenClaw关系_V1 | docs/00-charter/ | 上午 | 否 |
-| T2 | VP自闭环 + vp-brainstem | docs/04-ops/ + scripts/ | 上午 | 否 |
-| T3 | TB-001 Charter | docs/03-ipd/ | 下午 | 否 |
-| T4 | Gemini IDE 接入清单 | docs/04-ops/ | 下午 | 否 |
-| T5 | 看板 23 行 JSON | dashboard/ | 傍晚 | 否 |
-| — | spawn 23 AG 团建 | OpenClaw 执行 | — | **另日** |
+## 材料
 
----
+`docs/04-ops/今日_PDCP1-TR1_议程与材料索引.md`
 
-## 评审预约
-
-| 事项 | 建议时间 |
-|------|----------|
-| **PDCP1** | 2026-05-28 10:00–11:00 |
-| **TR1** | 2026-05-29 10:00–11:30 |
-
----
-
-**请总裁回复**：`批准` 或修改项。
+总裁入口副本：`/home/cx/agentfuture/docs/vcompany/DAILY-PLAN-TODAY.md`

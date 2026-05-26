@@ -1,7 +1,8 @@
 # IPD 样板任务 · 团建（Team Building）· 全员版
 
 > **目的**：用 **OpenClaw 全员 AG** 走通一轮 IPD，证明 **全团队可用**、编排可观测、成本可控。  
-> **编排**：**陈小二（PM+PO）** 主 orchestrate；VP 验收；**不要求** workflow-engine。
+> **编排**：**陈小二（PM+PO）** 主 orchestrate；VP 验收；**不要求** workflow-engine。  
+> **门禁**：**TR1 立项通过后** 方可执行（含代码改动）；**不在 TR1 前** spawn 或改实现。
 
 ## 任务属性
 
@@ -49,6 +50,18 @@
 - [ ] Gemini IDE 市场步有交付路径  
 - [ ] VP 签字 **VP-TB-001**  
 
+## 团建涉及的代码（TR1 上批准，通过后实施）
+
+| 类型 | 路径 | 谁 |
+|------|------|-----|
+| 看板数据 | `dashboard/tb-001-roster.json` | VP/PO |
+| 巡检 | `scripts/org-health.sh` | VP |
+| 团建汇总 | `scripts/tb-001-status.sh` | VP |
+| 运行时 | `vcompany-inbox/TB-001-charter.md` + PO spawn | 陈小二 |
+| 可选代码补丁 | vcompany 仓内极小 diff | 陈正飞（微任务） |
+
 ## 修订
 
 - `20260526` 全员团建；陈小二 PM+PO · DeepSeek V4 Pro  
+- `20260526` 顺序纠正：团建 **在 TR1 之后**（总裁指正）  
+
