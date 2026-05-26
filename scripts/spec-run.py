@@ -98,7 +98,7 @@ def cmd_verify(release_id: str | None) -> int:
         # TR1: mark script present; full execution delegated to M1 / manual
         results.append({"checkId": it["checkId"], "status": "script_ok", "verifyScript": script})
     print(json.dumps({"releaseId": release_id, "results": results}, ensure_ascii=False, indent=2))
-    return 0
+    return 1 if any(r.get("status") == "fail" for r in results) else 0
 
 
 def main() -> int:
