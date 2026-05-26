@@ -60,6 +60,7 @@ FLOW-TB-001-{benchmarkId}:
 | **K 数据流** | 无 stage 传递、仅文件/roster | LESSONS #001 |
 | **L 演进与规范** | artifactOk → score → EvolutionProposal | L5、spec-run 同构 |
 | **M 升级/CCB** | 改基线 vs 可重试失败 | 见 §4.10；**多数异常不进 CCB** |
+| **N 外部 Review 触发** | PR/CI/Codex/人 CR 作为 **Signal** | 见 §4.11；**与单条 benchmark 内循环分离** |
 
 ---
 
@@ -196,6 +197,53 @@ FLOW-TB-001-{benchmarkId}:
 
 **架构含义（L2）**：FlowRunner/M1 只需识别 `escalation: none|vp|ccb|ceo`，**不**实现 CCB 辩论逻辑；CCB 是 **人治节点**，与 T3 同级但管 **基线** 而非 **单条产出质量**。
 
+### 4.11 外部 Review 作为触发源（N · 总裁关切）
+
+> **问题**：不是「Review 评论内容」本身，而是 **有人/有 bot 做 Review** 会在编排里 **新开一条边** —— 和 spawn、verify 并列的 **触发源**，类似动态图里多一个 `backward` 钩子。  
+> **实例**：GitHub PR #1 上 `chatgpt-codex-connector` 自动 review（见 `docs/04-ops/问题记录_20260526_Codex-PR1.md`）。
+
+```text
+  [代码/文档变更] ──push──► [打开/更新 PR]
+                                │
+            ┌───────────────────┼───────────────────┐
+            ▼                   ▼                   ▼
+      vcompany-ci          Codex review          人 CR / VP
+      (T0 脚本)            (T2 可选)             (T3)
+            │                   │                   │
+            └─────────┬─────────┴─────────┬─────────┘
+                      ▼                   ▼
+              await_merge_gate?      可能 re-run verify
+                      │
+                      ▼
+                 merge → 下游 FLOW 才继续
+```
+
+| 触发源 | 事件 | 编排上算什么 | 默认谁付费 | 当前 TB-001 |
+|--------|------|--------------|------------|-------------|
+| **CI** (`vcompany-ci`) | `pull_request` / `push` | T0 验收 Signal | GitHub Actions 分钟 | PR 文档批 **会跑**；**不**进 23 人 roster |
+| **Codex bot** | PR open / ready / `@codex review` | T2 建议性 Signal | **开通 Codex 的 ChatGPT 账号** | PR #1 已触发；**不**阻塞团建 |
+| **人 CR** | `pull_request_review` approved | T3 或 merge 门禁 | 人时 | 团建 benchmark **未要求** |
+| **VP/TR 签字** | 域内文件 + 签字号 | T3（域流程） | — | TB-001 结案用 VP-TB-001，**非** GitHub PR |
+
+**对 WORKFLOW 架构的影响（要点）**
+
+| # | 影响 |
+|---|------|
+| 1 | **多调度器** — PO spawn 一条线，GitHub/Codex/CI 又一条线；若不建模会 **抢终态**（以为 merge=团建 green） |
+| 2 | **状态须拆分** — `artifactOk`（单任务产出）≠ `prReviewOk`（合并前门）≠ `vpSignOk`（域结案）；**禁止混在一个 status** |
+| 3 | **动态图变长** — 每次 `git push` 可重触发 CI + Codex → 新 attempt 式消耗（TOKEN/分钟），要在 L2 设 **防抖/仅 draft→ready 评一次** |
+| 4 | **M0 团建** — 23 人 FLOW **不绑 PR**；文档 PR 的 Review **平行发生**，不改变 benchmark 定义 |
+| 5 | **M1+** — 若 ENG 走 PR，Flow 须显式节点：`verify → open_pr → await_checks(T0+T1) → optional_codex(T2) → await_human(T3) → merge` |
+| 6 | **与 CCB 关系** — Review 改 **实现** 一般不进 CCB；Review 暴露要 **改 cap/范围** → CCB（§4.10） |
+
+**团建 WORKFLOW 结论（当前 v1）**
+
+- **Codex/人 Review 不是 TB-001 的必经节点**；团建闭环仍是 roster + VP-TB-001。  
+- **作为触发源的影响**：只作用于 **「文档/代码进 main」那条支路**；若 PO 误把「PR 合并」当「团建完成」，则 **流程违规**（与 W4 伪造验收同型）。  
+- **要在意的是架构**：日后任何带 PR 的 benchmark，必须把 Review 登记为 **独立 Signal**，写入 tape（谁评、哪 commit、结论），不能藏在 chat 里。
+
+**M1 字段建议（可选）**：`prUrl`、`lastReviewAt`、`reviewGate: ci|codex|human|none`、`mergeAllowed`。
+
 ---
 
 ## 5. 验收 Tier（架构绑定）
@@ -250,4 +298,5 @@ FLOW-TB-001-{benchmarkId}:
 ## 9. 修订
 
 - `20260526` V1：总裁 — 团建 FLOW 场景分析不可省略；实现可分期  
-- `20260526-2` 增 §4.10 升级阶梯与 CCB 触发（多数异常不进 CCB）
+- `20260526-2` 增 §4.10 升级阶梯与 CCB 触发（多数异常不进 CCB）  
+- `20260526-3` 增 §4.11 外部 Review（PR/Codex/CI）为编排触发源
