@@ -1,14 +1,15 @@
 #!/bin/bash
 # TB-001 团建评分汇总 → 更新 data/tb-001-summary.json（含 teamScore）
 set -euo pipefail
-VC=/home/cx/vcompany
-export VC
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export VC="$ROOT"
 python3 <<'PY'
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-vc = Path("/home/cx/vcompany")
+vc = Path(os.environ["VC"])
 roster_path = vc / "dashboard/tb-001-roster.json"
 bench_path = vc / "data/tb-001-benchmark.json"
 roster = json.loads(roster_path.read_text(encoding="utf-8"))

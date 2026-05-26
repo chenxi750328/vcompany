@@ -9,7 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+ROOT = Path(__file__).resolve().parents[1]
+VC = ROOT
 BENCH = VC / "data/tb-001-benchmark.json"
 ROSTER = VC / "dashboard/tb-001-roster.json"
 
