@@ -144,7 +144,19 @@ rollback(proposalId): void
 
 **Schema（TR1）**：`data/schemas/evolution-proposal-v1.schema.json`
 
-### 7.3 人类门禁
+### 7.3 与 PyTorch 类比（TR1 收口 · 概念移植，非移植代码库）
+
+| PyTorch | 能力演进 |
+|---------|----------|
+| forward + tape | spawn/verify → UsageEvent、roster、`artifactOk` |
+| loss | score 低、gap、超 cap、纪律违规 |
+| gradient（方向） | `evolution-propose.py` 输出 `proposed` 提案 |
+| optimizer.step | **仅** VP/总裁 `apply` 后改 matrix/路由 |
+| learning rate | 每波只动一级（如 L0→L1）；CCB 改「网络结构」 |
+
+**离散参数**（等级、agentId、通道）→ 更像 bandit/策略更新；PyTorch 作 **思维框架**，不作 runtime。
+
+### 7.4 人类门禁
 
 | 变更 | 审批 |
 |------|------|
@@ -170,7 +182,7 @@ rollback(proposalId): void
 - [x] 架构目标三维定义  
 - [x] L5 演进层与 DFX/L1 关系  
 - [x] 闭环 + 人类门禁  
-- [ ] M1：`scripts/evolution-propose.py`（PDCP 后）  
+- [x] TR1：`scripts/evolution-propose.py`（**只 propose，不 apply**；团建后有 roster/score 再用）  
 - [ ] matrix 增 `perfWeight`、`costTier`（可选字段，M1）
 
 ---
@@ -187,4 +199,5 @@ rollback(proposalId): void
 ## 11. 修订
 
 - `20260526` V1：总裁增架构目标「AG 能力自我演进」  
-- `20260526-2` 纳入 spec-run 规范执行作为演进子能力（总裁确认）
+- `20260526-2` 纳入 spec-run 规范执行作为演进子能力（总裁确认）  
+- `20260526-3` §7.3 PyTorch 类比；`evolution-propose.py` TR1 dry-run

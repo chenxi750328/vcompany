@@ -27,6 +27,7 @@
 - [ ] **能力自我演进**：[AG能力自我演进架构_V1](../05-arch/AG能力自我演进架构_V1.md) + `evolution-proposal-v1.schema.json`
 - [ ] **规范执行（演进执行臂）**：[TR1-规范注册与执行落地_V1](TR1-规范注册与执行落地_V1.md) · 归属 OR-EVOL · `data/spec-registry.json` · `scripts/spec-run.py plan`
 - [ ] **团建 FLOW 场景全集**：[TB-001-FLOW场景与验收矩阵_V1](TB-001-FLOW场景与验收矩阵_V1.md) · 实现可 M0 简化，分析 TR1 锁定
+- [ ] `data/tb-001-benchmark.json` 含 **verifyTier**（T0/T3）· `scripts/evolution-propose.py` 可 dry-run
 - [ ] **方案**：TR1 级 A/B/C 成本表已填；选定方案勾选
 - [ ] [TR1-评审记录_模板](TR1-评审记录_模板.md) 已填
 - [ ] **不在 TR1 前** spawn / 改实现
