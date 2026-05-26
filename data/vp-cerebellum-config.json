@@ -19,7 +19,7 @@
   ],
   "debate": {
     "enabled": true,
-    "min_interval_sec": 3600,
+    "min_interval_sec": 1200,
     "ollama_enabled": false,
     "ollama_model": "qwen2.5:7b",
     "_comment_ollama": "true=小脑本地 Ollama 生成左脑质疑（零云 TOKEN）；false=用队列 challenge 字段"
