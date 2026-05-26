@@ -107,7 +107,9 @@ python3 /home/cx/vcompany/scripts/tb-001-benchmark-check.py --agent gemini  # �
 | BM-MKT-01 | 文件 ≥3 条且含 `https://` |
 | BM-ENG-01 | `git diff` 有 1 文件且非空 |
 | BM-GOV-01 | 存在 `.pm-response` 或 roster 已更新 |
-| 其他 | PO 人工勾选 `acceptanceManual` |
+| 其他 | PO 人工勾选；**verifyTier=T3**（调度器不得自动 green） |
+
+机读字段（TR1）：每条 benchmark 含 `verifyTier`（`T0` 脚本 / `T3` 人审）、`escalation`（`none` | `vp`）。
 
 ---
 
