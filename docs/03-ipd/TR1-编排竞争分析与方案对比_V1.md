@@ -33,6 +33,7 @@
 | **Kubernetes Operator** | 调和循环 | 期望状态 CRD vs 实际；controller reconcile | △ 无内置人审 | 与 **roster 期望态** 同构；可 M2 借鉴 |
 | **AutoGen / CrewAI 等** | 对话编排 | AG 互聊即流程 | ✅ 默认 | **TOKEN 爆炸**；v1 **禁止** 作 L2 真源 |
 | **OpenClaw spawn** | 会话运行时 | `sessions_spawn` 异步；yield | △ 无域层验收 | v1 **L3 Adapter**，非 L2 编排 |
+| **Hermes Agent** | 单 Agent + 闭环学习 | 回合后 **Background Review** 写 SKILL/memory；**Curator** 整理技能库 | △ 单 Agent | **演进同向**；见 [AG能力自我演进架构 §8](../05-arch/AG能力自我演进架构_V1.md#8-与-hermes-式-runtimenorm-闭环对照总裁--tr1)；v1 **不替换** PO Hub |
 | **agentfuture Workflow（历史）** | 代码化 engine + OR 队列 | 预实现 stage/特性；Redis 状态 | 曾绑业务 OR | **反例**；见 LESSONS #001–#005 |
 
 ---
@@ -167,4 +168,5 @@ Workflow Runtime（目标形态，M1+）
 
 ## 9. 修订
 
-- `20260526` V1：TR1 竞争分析 — 业界编排 vs Workflow 反例 vs vcompany A/G 路线
+- `20260526` V1：TR1 竞争分析 — 业界编排 vs Workflow 反例 vs vcompany A/G 路线  
+- `20260526-2` 增 Hermes Agent 对标（runtime→norm 与 spec-run/演进同向）
