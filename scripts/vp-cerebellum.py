@@ -3,9 +3,16 @@
 from __future__ import annotations
 
 import json
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
+
+_SCRIPTS = Path(__file__).resolve().parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
+
+from vp_brain_prompts import debate_brain_instruction  # noqa: E402
 
 VC = Path("/home/cx/vcompany")
 CONFIG = VC / "data" / "vp-cerebellum-config.json"
@@ -122,6 +129,36 @@ def pick_pending_debate() -> dict | None:
     return None
 
 
+def debate_status(debate_id: str) -> str | None:
+    for e in load_debate_entries():
+        if e.get("id") == debate_id:
+            return e.get("status")
+    return None
+
+
+def reconcile_stale_wake() -> None:
+    """已完成议题的 wake 标 consumed，避免 stop hook 空转挂死。"""
+    if not WAKE.is_file():
+        return
+    wake = load_json(WAKE)
+    if not wake:
+        return
+    cur = wake.get("cursor") or {}
+    if cur.get("consumed"):
+        return
+    debate = wake.get("debate") or {}
+    did = debate.get("id")
+    if not did:
+        return
+    st = debate_status(did)
+    if st == "done":
+        wake.setdefault("cursor", {})
+        wake["cursor"]["consumed"] = True
+        wake["cursor"]["auto_consumed"] = True
+        wake["cursor"]["note"] = f"debate {did} already done in queue"
+        WAKE.write_text(json.dumps(wake, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def seconds_since_debate_wake() -> float:
     rec = load_json(DEBATE_LAST)
     ts = rec.get("ts")
@@ -208,11 +245,7 @@ def maybe_debate_wake(cfg: dict, stem: dict) -> dict | None:
             "id": item.get("id"),
             "topic": topic,
             "left_challenge": challenge,
-            "instruction": (
-                "【左右互搏·大脑回合】先写支持（≤5 点），再写反对（≤5 点），"
-                "最后给 TR1 可写入结论或「defer+待总裁」；完成后执行："
-                f"python3 {VC}/scripts/vp-debate-queue.py done {item.get('id')} --note <一句结论>"
-            ),
+            "instruction": debate_brain_instruction(item.get("id") or "?", str(_SCRIPTS)),
         },
         "cursor": {"consumed": False, "source": "cerebellum"},
     }
@@ -234,6 +267,7 @@ def detect_escalation(prev: dict, stem: dict, filters: dict) -> str | None:
 
 
 def main() -> None:
+    reconcile_stale_wake()
     cfg = load_config()
     if not STEM.is_file():
         return
