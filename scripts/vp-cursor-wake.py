@@ -106,9 +106,7 @@ def archive_consumed_wake(wake: dict) -> None:
 
 
 def build_context(wake: dict, stem: dict | None) -> str:
-    """优先用小脑写入的 wake_message（与文件里所见一致）。"""
-    if wake.get("wake_message"):
-        return str(wake["wake_message"])
+    """每次从 JSON 重组全文（议题+任务+思维规则），避免旧 wake_message 覆盖原内容。"""
     return format_wake_message(wake, stem, plan_path=PLAN, scripts_dir=_VC_SCRIPTS)
 
 

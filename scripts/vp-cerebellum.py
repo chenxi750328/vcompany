@@ -249,10 +249,47 @@ def maybe_debate_wake(cfg: dict, stem: dict) -> dict | None:
         },
         "cursor": {"consumed": False, "source": "cerebellum"},
     }
-    payload["wake_message"] = format_wake_message(
-        payload, stem, plan_path=VC / "DAILY-PLAN-TODAY.md", scripts_dir=_SCRIPTS
-    )
     return payload
+
+
+WAKE_PRIORITY = {
+    "gateway_down_escalate": 100,
+    "tier0_p0": 95,
+    "debate_tick": 80,
+    "charter_inbox_synced": 70,
+    "plan_newly_approved": 50,
+    "daily_plan_approved": 50,
+    "stem_docs_mtime_changed": 40,
+}
+
+
+def wake_priority(wake: dict | None) -> int:
+    if not wake:
+        return 0
+    return WAKE_PRIORITY.get(wake.get("reason") or "", 10)
+
+
+def should_replace_wake(existing: dict | None, new_payload: dict) -> bool:
+    """未消费的更高优先级 wake 不被低优先级覆盖。"""
+    if not existing:
+        return True
+    cur = existing.get("cursor") or {}
+    if cur.get("consumed"):
+        return True
+    return wake_priority(new_payload) >= wake_priority(existing)
+
+
+def write_wake(payload: dict) -> None:
+    existing = load_json(WAKE) if WAKE.is_file() else None
+    if not should_replace_wake(existing, payload):
+        return
+    payload["wake_message"] = format_wake_message(
+        payload,
+        payload.get("stem"),
+        plan_path=VC / "DAILY-PLAN-TODAY.md",
+        scripts_dir=_SCRIPTS,
+    )
+    WAKE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def detect_escalation(prev: dict, stem: dict, filters: dict) -> str | None:
@@ -285,7 +322,7 @@ def main() -> None:
 
     payload = maybe_debate_wake(cfg, stem)
     if payload:
-        WAKE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_wake(payload)
         save_json(BRAIN_LAST, {"ts": payload["ts"], "reason": "debate_tick"})
         save_json(
             DEBATE_LAST,
@@ -316,10 +353,7 @@ def main() -> None:
         "stem": stem,
         "cursor": {"consumed": False, "source": "cerebellum"},
     }
-    payload["wake_message"] = format_wake_message(
-        payload, stem, plan_path=VC / "DAILY-PLAN-TODAY.md", scripts_dir=_SCRIPTS
-    )
-    WAKE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_wake(payload)
     save_json(BRAIN_LAST, {"ts": payload["ts"], "reason": reason})
 
     if stem.get("plan_status") != "已批" and WAKE.is_file():
