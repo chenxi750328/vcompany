@@ -95,6 +95,19 @@
 2. 下一 AG **不依赖** 上一 AG 会话内容；若需衔接，PO 在 prompt 中给 **路径引用**（delta prompt），非全文转发。  
 3. 对应 Workflow `stageOutputs[]` 的 vcompany 等价物：**artifactRefs + roster 行**。
 
+### 1.2 编排原则（总裁/TR1 收口 · 对标「动态图」）
+
+> **动态执行 + 静态契约 + 可 replay 的状态带**（CCB/总裁 **只改契约**，不进单条 micro-task 的 inner loop）。
+
+| 概念 | vcompany 对应 | 禁止 |
+|------|---------------|------|
+| **动态执行** | M0 PO Hub：spawn 后按 E1–E5 分支、重试、VP skip | 无 trace 即改 roster 终态 |
+| **静态契约** | Charter、`tb-001-benchmark.json`、`verifyTier`、cap | 运行中 PO 私下改成功标准 |
+| **状态带（replay）** | `traceId`、`attemptCount`、`lastErrorCode`、`artifactOk`、UsageEvent | 口头 PASS |
+| **改图结构** | CCB / 总裁（见 [FLOW 场景 §4.10](TB-001-FLOW场景与验收矩阵_V1.md)） | 用重试掩盖基线变更 |
+
+M1 FlowRunner：**路径可有限分支**（`torch.cond` 式门禁），但 **验收标准不可运行时改写**。
+
 ---
 
 ## 2. IRuntimeAdapter（Adapter 层 · TR1 冻结）
@@ -186,4 +199,5 @@ PDCP 材料 **只引用** 本文 §1 图 + §3 结论 + [TR1-方案备选与成�
 
 - `20260526` V1：Adapter、同步/异步  
 - `20260526-2` 增端到端数据流（防 Workflow #001）；总裁「重视架构」  
-- `20260526-3` 增 L5 能力自我演进（技能/性能/成本）
+- `20260526-3` 增 L5 能力自我演进（技能/性能/成本）  
+- `20260526-4` §1.2 编排原则：动态执行 + 静态契约 + 可 replay 状态带
