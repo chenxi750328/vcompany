@@ -95,6 +95,7 @@
 |----|------|
 | 团队编制 A/B/C + 成本 | [TR1-方案备选与成本估算_V1](TR1-方案备选与成本估算_V1.md) |
 | **编排/runtime 业界对标** | [TR1-编排竞争分析与方案对比_V1](TR1-编排竞争分析与方案对比_V1.md) |
+| **演进与 Hermes 式 norm 闭环** | [AG能力自我演进架构_V1](../05-arch/AG能力自我演进架构_V1.md) §8 |
 | Workflow 反例 | [TR1-Workflow教训与反模式清单_V1](TR1-Workflow教训与反模式清单_V1.md) |
 | TR1 裁定 | **M0 方案 A（ManualPO）**；**否决** 复制 Workflow 特性树；M1 **FlowRunner**（Temporal **模式** 非必 Temporal **产品**） |
 

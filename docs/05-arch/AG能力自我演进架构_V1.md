@@ -167,7 +167,100 @@ rollback(proposalId): void
 
 ---
 
-## 8. 与 M0 / M1 / M2 路线图
+## 8. 与 Hermes 式 runtime→norm 闭环对照（总裁 · TR1）
+
+> **总裁口径（2026-05-26）**：与 [Hermes Agent](https://github.com/NousResearch/hermes-agent)「运行过程总结优化规范、规范落地到各 AG 和调度器」**同向**；vcompany 在 **多 AG 组织 + 机读规范注册表 + VP 门禁** 上扩展。  
+> **代码参考**（本机）：`/home/cx/src/hermes-agent` — `run_agent.py::_spawn_background_review`、`agent/curator.py`、`tools/skill_manager_tool.py`。
+
+### 8.1 共同目标（一句话）
+
+```text
+运行产生证据（tape）→ 反传改进「做事规范」→ 下次调度与 AG 按新规范执行
+```
+
+| 环节 | Hermes | vcompany |
+|------|--------|----------|
+| **运行** | 主对话 + tools | PO spawn → verify → roster / UsageEvent |
+| **总结优化** | 回合后 **Background Review** LLM 读 transcript | Evaluate：`score`、`gap`、`spec-run verify`、团建后 `evolution-propose` |
+| **规范载体** | 主要写入 **SKILL.md** + memory | **三层**（见 §8.2） |
+| **落地到调度器** | 主循环下次 **加载 skill** | **matrix / spawn 路由 / M1 FlowRunner** + `verifyTier` |
+| **审批** | 前台 create 需确认；**后台 review 自动写盘** | **propose → VP/CCB → apply**（optimizer.step） |
+
+### 8.2 三层规范（vcompany 扩展，Hermes 偏一层）
+
+| 层 | 存什么 | Hermes | vcompany 真源 |
+|----|--------|--------|---------------|
+| **程序性** | 某 AG 怎么干一类活 | `~/skills/<name>/SKILL.md` | OpenClaw `skills/` + CAP 说明 |
+| **组织性** | 谁干、验收、成本 | （单 Agent，弱） | `tb-001-benchmark.json`、`verifyTier`、`roster`、cap |
+| **规范性** | 公司必须遵守的条文 | 多融入 skill 正文 | `spec-registry` → **spec-run** → 派 AG 落地（OR-SPEC / §3.1） |
+
+**调度器消费规范（M1 目标）**：
+
+```text
+SpecRelease（publish 冻结）
+    → spec-run plan（agentId + verifyScript）
+    → spawn 落地（改流程/脚本/检查单）
+    → verify PASS → 写入路由表 / Flow 定义 / matrix
+    → 下次 FlowRunner/PO 按新机读策略派活
+```
+
+### 8.3 Hermes 机制摘要（对标用）
+
+| 机制 | 行为 | 触发 |
+|------|------|------|
+| **Background Self-Improvement Review** | fork 子 `AIAgent`（quiet，memory+skills 工具），读会话快照 + 长 prompt，**直接 patch/create skill、写 memory** | 每 N 个 user turn（记忆）；或本轮 tool 迭代 ≥N 且未用 `skill_manage`（技能） |
+| **write origin** | `background_review` vs `foreground`；仅前者 `mark_agent_created` | ContextVar / `_memory_write_origin` |
+| **Curator** | 空闲且间隔到期（默认约 7 天），辅助模型整理 **agent-created** 技能：合并/归档，不删用户技能 | `maybe_run_curator()` |
+
+### 8.4 对照图（闭环同构）
+
+```text
+                    Hermes                          vcompany
+                    ──────                          ────────
+              ┌─────────────┐                 ┌─────────────┐
+   运行 ───► │ 主 Agent     │                 │ PO + Adapter │
+              └──────┬──────┘                 └──────┬──────┘
+                     │ tape                            │ tape
+                     ▼                                 ▼
+              ┌─────────────┐                 ┌─────────────┐
+              │ Background   │                 │ Evaluate +   │
+              │ Review LLM   │                 │ evolution-   │
+              │ (自动写盘)   │                 │ propose      │
+              └──────┬──────┘                 └──────┬──────┘
+                     │                                 │ VP/CCB 批
+                     ▼                                 ▼
+              ┌─────────────┐                 ┌─────────────┐
+              │ SKILL.md     │                 │ matrix ·     │
+              │ memory       │                 │ spec-release │
+              └──────┬──────┘                 │ routing ·    │
+                     │                          │ Flow 定义    │
+                     ▼                          └──────┬──────┘
+              下次加载 skill                          下次派活/Flow
+```
+
+### 8.5 可借鉴 vs 必须坚持
+
+| 借鉴（M1+ 可选） | 必须坚持（vcompany） |
+|------------------|----------------------|
+| 主任务答完后 **fork 总结**（不挡用户） | 总结输入须 **artifactOk + 脚本**，非纯 transcript |
+| **origin 分离**（自动沉淀 vs 用户指令） | 已有 `verifyTier`、OR-SPEC；禁止 PO 伪 green |
+| **类级 umbrella** 规范/技能，少一次性条目 | benchmarkId 幂等、CCB 改基线 |
+| 禁止把环境偶发写进「规范」（Hermes prompt 已强调） | [Workflow 教训清单](../03-ipd/TR1-Workflow教训与反模式清单_V1.md) |
+
+| 不照搬 | 原因 |
+|--------|------|
+| 后台 review **无 VP 自动 apply** | 违反人类门禁；L2+ 须批 |
+| 每 N 轮 **固定多烧一轮 LLM** | 与 TB-001 cap、DFX 纪律冲突 |
+| 用 Hermes 单 Agent 替代 PO Hub | 与 23 人团建、矩阵验收无关 |
+
+### 8.6 与 PyTorch §7.3 的关系
+
+Hermes ≈ **无审批的「文本 gradient step」**（Review LLM 直接改 SKILL）。  
+vcompany ≈ **gradient 只出 `EvolutionProposal`，`optimizer.step` = VP**；规范条文走 **spec-run 执行臂** 再观测。
+
+---
+
+## 9. 与 M0 / M1 / M2 路线图
 
 | 阶段 | 编排（见编排演进） | 能力演进 |
 |------|-------------------|----------|
@@ -177,7 +270,7 @@ rollback(proposalId): void
 
 ---
 
-## 9. TR1 交付（本文档）
+## 10. TR1 交付（本文档）
 
 - [x] 架构目标三维定义  
 - [x] L5 演进层与 DFX/L1 关系  
@@ -187,7 +280,7 @@ rollback(proposalId): void
 
 ---
 
-## 10. 相关 OR
+## 11. 相关 OR
 
 | OR | 关系 |
 |----|------|
@@ -196,8 +289,9 @@ rollback(proposalId): void
 | OR-CAP-001 | 团建 benchmark → 首波 L0→L1 数据 |
 | OR-TB-001 | 首波 Observe 数据来源 |
 
-## 11. 修订
+## 12. 修订
 
 - `20260526` V1：总裁增架构目标「AG 能力自我演进」  
 - `20260526-2` 纳入 spec-run 规范执行作为演进子能力（总裁确认）  
-- `20260526-3` §7.3 PyTorch 类比；`evolution-propose.py` TR1 dry-run
+- `20260526-3` §7.3 PyTorch 类比；`evolution-propose.py` TR1 dry-run  
+- `20260526-4` §8 Hermes 式 runtime→norm 闭环对照（总裁：与 AG 演进+规范落地同向）
