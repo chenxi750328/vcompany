@@ -75,6 +75,7 @@
 | R-09 | 能力认证 | 团建后矩阵更新；L0→L1 规则见认证说明 | OR-CAP-001 |
 | R-10 | 运行时 Adapter | TR1 冻结 `IRuntimeAdapter`；OpenClaw **异步 spawn**；M0 可 **sync 封装** | OR-VC-001 |
 | R-11 | 方案成本可算 | TR1 方案 A/B/C 成本表；PDCP 仅引用 | OR-VC-001 |
+| R-16 | 编排竞争分析与方案对比 | [TR1-编排竞争分析与方案对比_V1](TR1-编排竞争分析与方案对比_V1.md)；含业界对标、Workflow 反例、否决特性树 | OR-VC-001 |
 | R-12 | 验收证据 | 禁手改状态；PASS=`artifactOk`+脚本；**不**引用 Workflow `/api/ors` | OR-VC-001 |
 | R-13 | TR1 质量 | [Workflow 教训清单](TR1-Workflow教训与反模式清单_V1.md) §3 全勾 | OR-VC-001 |
 | R-14 | 能力自我演进 | 三维闭环 Observe→Evaluate→Decide→Act；L5 演进层；人类门禁 | OR-EVOL-001 |
@@ -85,6 +86,17 @@
 - 未过 TR1 即 spawn 或改团建代码包 → **违规，TR 作废**  
 - 无 OR 锚点的大段需求 → **不得进入 DCP2**  
 - 口头「已完成」无 roster/JSON 证据 → **不算验收**
+
+---
+
+## 4.1 竞争分析与方案对比（R-11 / R-16）
+
+| 项 | 真源 |
+|----|------|
+| 团队编制 A/B/C + 成本 | [TR1-方案备选与成本估算_V1](TR1-方案备选与成本估算_V1.md) |
+| **编排/runtime 业界对标** | [TR1-编排竞争分析与方案对比_V1](TR1-编排竞争分析与方案对比_V1.md) |
+| Workflow 反例 | [TR1-Workflow教训与反模式清单_V1](TR1-Workflow教训与反模式清单_V1.md) |
+| TR1 裁定 | **M0 方案 A（ManualPO）**；**否决** 复制 Workflow 特性树；M1 **FlowRunner**（Temporal **模式** 非必 Temporal **产品**） |
 
 ---
 
@@ -140,4 +152,5 @@
 - `20260526` V1：TR1 准入需求分析首版  
 - `20260526-2` CDCP Go；总裁批 TR1 Claude ¥50；陈小二参与方案设计  
 - `20260526-3` 增 §0 Workflow 覆辙对策；R-12/R-13  
-- `20260526-4` R-15 规范注册表与 spec-run 执行落地（多文件非单文件）
+- `20260526-4` R-15 规范注册表与 spec-run 执行落地（多文件非单文件）  
+- `20260526-5` R-16 + §4.1 编排竞争分析与方案对比（业界 vs Workflow 反例）
