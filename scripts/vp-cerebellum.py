@@ -136,6 +136,45 @@ def debate_status(debate_id: str) -> str | None:
     return None
 
 
+CEREBELLUM_LOG = VC / "data" / "vp-cerebellum.log"
+ALLOWED_REASONS = frozenset(
+    {
+        "gateway_down_escalate",
+        "plan_newly_approved",
+        "charter_inbox_synced",
+        "tier0_p0",
+        "debate_tick",
+        "daily_plan_approved",
+    }
+)
+
+
+def log_cerebellum(msg: str) -> None:
+    CEREBELLUM_LOG.parent.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now().astimezone().strftime("%H:%M:%S")
+    with CEREBELLUM_LOG.open("a", encoding="utf-8") as f:
+        f.write(f"[{ts}] {msg}\n")
+
+
+def purge_invalid_wake() -> None:
+    """删除无 escalate/无 cursor 的脏 wake（会挡住 hook 且非小脑所写）。"""
+    if not WAKE.is_file():
+        return
+    wake = load_json(WAKE)
+    if not wake:
+        WAKE.unlink(missing_ok=True)
+        log_cerebellum("purge invalid wake (parse fail)")
+        return
+    reason = wake.get("reason") or ""
+    if not wake.get("escalate") and reason not in ("debate_tick",):
+        WAKE.unlink(missing_ok=True)
+        log_cerebellum(f"purge junk wake reason={reason}")
+        return
+    if reason == "daily_plan_approved" and not wake.get("wake_message"):
+        WAKE.unlink(missing_ok=True)
+        log_cerebellum("purge stub daily_plan_approved")
+
+
 def reconcile_stale_wake() -> None:
     """已完成议题的 wake 标 consumed，避免 stop hook 空转挂死。"""
     if not WAKE.is_file():
@@ -219,13 +258,19 @@ def maybe_debate_wake(cfg: dict, stem: dict) -> dict | None:
     if not item:
         return None
     min_sec = int(debate_cfg.get("min_interval_sec", 3600))
-    if seconds_since_debate_wake() < min_sec:
-        return None
-    if seconds_since_brain_wake() < int(cfg.get("min_brain_wake_sec", 1200)):
-        return None
 
     last = load_json(DEBATE_LAST)
-    if last.get("debate_id") == item.get("id") and not (load_json(WAKE) or {}).get("cursor", {}).get("consumed"):
+    last_id = last.get("debate_id")
+    if last_id == item.get("id"):
+        if seconds_since_debate_wake() < min_sec:
+            return None
+        existing = load_json(WAKE) or {}
+        if existing.get("debate", {}).get("id") == item.get("id") and not (
+            existing.get("cursor") or {}
+        ).get("consumed"):
+            return None
+    elif seconds_since_brain_wake() < int(cfg.get("min_brain_wake_sec", 1200)):
+        # 新议题：仅受大脑唤醒总间隔约束，不重复吃满 1h
         return None
 
     topic = item.get("topic") or ""
@@ -308,6 +353,7 @@ def detect_escalation(prev: dict, stem: dict, filters: dict) -> str | None:
 
 
 def main() -> None:
+    purge_invalid_wake()
     reconcile_stale_wake()
     cfg = load_config()
     if not STEM.is_file():
@@ -323,14 +369,17 @@ def main() -> None:
     payload = maybe_debate_wake(cfg, stem)
     if payload:
         write_wake(payload)
+        did = (payload.get("debate") or {}).get("id", "?")
+        log_cerebellum(f"debate_tick wake -> {did}")
         save_json(BRAIN_LAST, {"ts": payload["ts"], "reason": "debate_tick"})
         save_json(
             DEBATE_LAST,
-            {"ts": payload["ts"], "debate_id": (payload.get("debate") or {}).get("id")},
+            {"ts": payload["ts"], "debate_id": did},
         )
         return
 
     if not reason:
+        log_cerebellum("tick ok (no escalate)")
         return
     allowed = set(cfg.get("brain_wake_reasons", []))
     if reason not in allowed:

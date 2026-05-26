@@ -80,6 +80,8 @@ def wake_block_reason(wake: dict) -> str | None:
         return "no_wake"
     if president_rest() and wake.get("reason") != "gateway_down_escalate":
         return "president_rest"
+    if not wake.get("escalate"):
+        return "missing_escalate"
     if wake.get("reason") not in brain_wake_reasons() and not wake.get("escalate"):
         return "reason_not_allowed"
     cur = wake.get("cursor") or {}
