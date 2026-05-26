@@ -1,33 +1,298 @@
 #!/usr/bin/env python3
-"""VP 小脑 — 读 .vp-stem-state，决定是否维持 .vp-brain-wake（本地规则，可选 Ollama）。"""
+"""VP 小脑 — 零 TOKEN；轮询 stem，按 config 过滤后才写 wake（唤醒大脑）。"""
 from __future__ import annotations
 
 import json
-import os
+import time
+from datetime import datetime
 from pathlib import Path
 
 VC = Path("/home/cx/vcompany")
+CONFIG = VC / "data" / "vp-cerebellum-config.json"
 STEM = VC / "data" / ".vp-stem-state"
 WAKE = VC / ".vp-brain-wake"
+LAST = VC / "data" / ".vp-cerebellum-last.json"
+BRAIN_LAST = VC / "data" / ".vp-brain-last-wake.json"
+DEBATE_QUEUE = VC / "data" / "vp-debate-queue.jsonl"
+DEBATE_LAST = VC / "data" / ".vp-debate-last-wake.json"
+
+DEFAULT_CONFIG = {
+    "poll_interval_sec": 600,
+    "min_brain_wake_sec": 1200,
+    "president_rest_hours": [12, 13],
+    "escalate_filters": {
+        "gateway_down_escalate": True,
+        "plan_newly_approved": True,
+        "charter_inbox_synced": True,
+        "tier0_p0": True,
+        "stem_docs_mtime_changed": False,
+    },
+    "brain_wake_reasons": [
+        "gateway_down_escalate",
+        "plan_newly_approved",
+        "charter_inbox_synced",
+        "tier0_p0",
+        "debate_tick",
+    ],
+    "debate": {
+        "enabled": True,
+        "min_interval_sec": 3600,
+        "ollama_enabled": False,
+        "ollama_model": "qwen2.5:7b",
+        "ollama_url": "http://127.0.0.1:11434/api/generate",
+    },
+}
+
+
+def load_config() -> dict:
+    if CONFIG.is_file():
+        try:
+            data = json.loads(CONFIG.read_text(encoding="utf-8"))
+            merged = {**DEFAULT_CONFIG, **data}
+            merged["escalate_filters"] = {
+                **DEFAULT_CONFIG["escalate_filters"],
+                **data.get("escalate_filters", {}),
+            }
+            return merged
+        except json.JSONDecodeError:
+            pass
+    return dict(DEFAULT_CONFIG)
+
+
+def president_rest_window(cfg: dict) -> bool:
+    return datetime.now().hour in cfg.get("president_rest_hours", [12, 13])
+
+
+def fingerprint(stem: dict) -> dict:
+    return {
+        "plan_status": stem.get("plan_status"),
+        "gateway": stem.get("gateway"),
+        "charter_inbox": stem.get("charter_inbox"),
+        "charter_vcompany": stem.get("charter_vcompany"),
+        "ollama_ok": stem.get("ollama_ok"),
+        "vcompany_docs_mtime": stem.get("vcompany_docs_mtime"),
+    }
+
+
+def load_json(path: Path) -> dict:
+    if not path.is_file():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+
+
+def save_json(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def seconds_since_brain_wake() -> float:
+    rec = load_json(BRAIN_LAST)
+    ts = rec.get("ts")
+    if not ts:
+        return 1e9
+    try:
+        last = datetime.fromisoformat(ts)
+        return (datetime.now().astimezone() - last).total_seconds()
+    except ValueError:
+        return 1e9
+
+
+def load_debate_entries() -> list[dict]:
+    if not DEBATE_QUEUE.is_file():
+        return []
+    out: list[dict] = []
+    for line in DEBATE_QUEUE.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            out.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return out
+
+
+def pick_pending_debate() -> dict | None:
+    for e in load_debate_entries():
+        if e.get("status") == "pending":
+            return e
+    return None
+
+
+def seconds_since_debate_wake() -> float:
+    rec = load_json(DEBATE_LAST)
+    ts = rec.get("ts")
+    if not ts:
+        return 1e9
+    try:
+        last = datetime.fromisoformat(ts)
+        return (datetime.now().astimezone() - last).total_seconds()
+    except ValueError:
+        return 1e9
+
+
+def ollama_left_challenge(topic: str, cfg: dict, stem: dict) -> str | None:
+    debate = cfg.get("debate") or {}
+    if not debate.get("ollama_enabled"):
+        return None
+    if not stem.get("ollama_ok"):
+        return None
+    import urllib.error
+    import urllib.request
+
+    prompt = (
+        "你是质疑方（左脑）。用 2–4 句中文提出最强反对或遗漏风险，不要给最终结论。\n"
+        f"议题：{topic}"
+    )
+    body = json.dumps(
+        {
+            "model": debate.get("ollama_model", "qwen2.5:7b"),
+            "prompt": prompt,
+            "stream": False,
+        },
+        ensure_ascii=False,
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        debate.get("ollama_url", "http://127.0.0.1:11434/api/generate"),
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        text = (data.get("response") or "").strip()
+        return text[:800] if text else None
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return None
+
+
+def maybe_debate_wake(cfg: dict, stem: dict) -> dict | None:
+    debate_cfg = cfg.get("debate") or {}
+    if not debate_cfg.get("enabled"):
+        return None
+    if president_rest_window(cfg):
+        return None
+    if stem.get("plan_status") not in ("已批", "总裁裁定"):
+        return None
+    item = pick_pending_debate()
+    if not item:
+        return None
+    min_sec = int(debate_cfg.get("min_interval_sec", 3600))
+    if seconds_since_debate_wake() < min_sec:
+        return None
+    if seconds_since_brain_wake() < int(cfg.get("min_brain_wake_sec", 1200)):
+        return None
+
+    last = load_json(DEBATE_LAST)
+    if last.get("debate_id") == item.get("id") and not (load_json(WAKE) or {}).get("cursor", {}).get("consumed"):
+        return None
+
+    topic = item.get("topic") or ""
+    challenge = (item.get("challenge") or "").strip()
+    if not challenge:
+        challenge = ollama_left_challenge(topic, cfg, stem) or (
+            "若按最保守门禁，本议题会在 TR1/PDCP 被 No-Go 的理由是什么？"
+        )
+
+    return {
+        "ts": datetime.now().astimezone().isoformat(),
+        "reason": "debate_tick",
+        "action": "vp_execute",
+        "escalate": True,
+        "stem": stem,
+        "debate": {
+            "id": item.get("id"),
+            "topic": topic,
+            "left_challenge": challenge,
+            "instruction": (
+                "【左右互搏·大脑回合】先写支持（≤5 点），再写反对（≤5 点），"
+                "最后给 TR1 可写入结论或「defer+待总裁」；完成后执行："
+                f"python3 {VC}/scripts/vp-debate-queue.py done {item.get('id')} --note <一句结论>"
+            ),
+        },
+        "cursor": {"consumed": False, "source": "cerebellum"},
+    }
+
+
+def detect_escalation(prev: dict, stem: dict, filters: dict) -> str | None:
+    if filters.get("gateway_down_escalate") and stem.get("gateway") != "active":
+        return "gateway_down_escalate"
+    if filters.get("plan_newly_approved"):
+        if prev.get("plan_status") != "已批" and stem.get("plan_status") == "已批":
+            return "plan_newly_approved"
+    if filters.get("charter_inbox_synced"):
+        if not prev.get("charter_inbox") and stem.get("charter_inbox"):
+            return "charter_inbox_synced"
+    if filters.get("stem_docs_mtime_changed"):
+        if prev.get("vcompany_docs_mtime") != stem.get("vcompany_docs_mtime"):
+            return "stem_docs_mtime_changed"
+    return None
 
 
 def main() -> None:
+    cfg = load_config()
     if not STEM.is_file():
         return
     stem = json.loads(STEM.read_text(encoding="utf-8"))
-    reason = None
-    if stem.get("plan_status") == "已批":
-        reason = "plan_approved_continue"
-    if stem.get("gateway") != "active":
-        reason = "gateway_down_escalate"
-    if reason:
-        WAKE.write_text(
-            json.dumps({"reason": reason, "stem": stem}, ensure_ascii=False),
-            encoding="utf-8",
+    fp = fingerprint(stem)
+    prev_rec = load_json(LAST)
+    prev_fp = prev_rec.get("fingerprint") or {}
+
+    reason = detect_escalation(prev_fp, stem, cfg.get("escalate_filters", {}))
+    save_json(LAST, {"fingerprint": fp, "last_check_reason": reason, "ts": datetime.now().astimezone().isoformat()})
+
+    payload = maybe_debate_wake(cfg, stem)
+    if payload:
+        WAKE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        save_json(BRAIN_LAST, {"ts": payload["ts"], "reason": "debate_tick"})
+        save_json(
+            DEBATE_LAST,
+            {"ts": payload["ts"], "debate_id": (payload.get("debate") or {}).get("id")},
         )
-    elif WAKE.is_file() and stem.get("plan_status") != "已批":
+        return
+
+    if not reason:
+        return
+    allowed = set(cfg.get("brain_wake_reasons", []))
+    if reason not in allowed:
+        return
+    if president_rest_window(cfg) and reason != "gateway_down_escalate":
+        return
+    if seconds_since_brain_wake() < int(cfg.get("min_brain_wake_sec", 1200)):
+        return
+
+    existing = load_json(WAKE) if WAKE.is_file() else None
+    if existing and existing.get("reason") == reason:
+        if (existing.get("cursor") or {}).get("consumed"):
+            return
+
+    payload = {
+        "ts": datetime.now().astimezone().isoformat(),
+        "reason": reason,
+        "action": "vp_execute",
+        "escalate": True,
+        "stem": stem,
+        "cursor": {"consumed": False, "source": "cerebellum"},
+    }
+    WAKE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    save_json(BRAIN_LAST, {"ts": payload["ts"], "reason": reason})
+
+    if stem.get("plan_status") != "已批" and WAKE.is_file():
         WAKE.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    cfg = load_config()
+    interval = int(cfg.get("poll_interval_sec", 600))
+    if "--once" in sys.argv:
+        main()
+    else:
+        while True:
+            main()
+            time.sleep(interval)
