@@ -110,6 +110,16 @@ hook stop 链 / sessionStart ──► 大脑：支持→反对→TR1 结论 →
 
 **与总裁休息**：12:00–14:00 小脑 **不写** debate wake（与 escalate 同）；大脑可在会前静默改文档。
 
+**思维规则**：凡小脑/ hook 唤醒，注入 `scripts/vp_brain_prompts.py` 中 **【思维规则 - 强制发散&自我驱动】**（总裁 2026-05-26）。
+
+**排障（唤醒无效 / stop 空转）**：
+
+| 现象 | 原因 | 处理 |
+|------|------|------|
+| debate 不触发 | `~/.cursor/hooks/vp-cursor-wake.py` **未同步** 仓内脚本 | `scripts/install-vp-cursor-hooks.sh` |
+| stop 反复无输出 | 已完成议题 wake 未 `consumed` | 小脑 `reconcile_stale_wake`；或手动 `consumed=true` |
+| 小脑逻辑旧 | systemd 未重启 | `systemctl --user restart vp-cerebellum` |
+
 ---
 
 ## 5. 总裁保留场次（必参加）
