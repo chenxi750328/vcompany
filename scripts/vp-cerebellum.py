@@ -122,11 +122,52 @@ def load_debate_entries() -> list[dict]:
     return out
 
 
-def pick_pending_debate() -> dict | None:
-    for e in load_debate_entries():
-        if e.get("status") == "pending":
-            return e
-    return None
+def count_pending_debates() -> int:
+    return sum(1 for e in load_debate_entries() if e.get("status") == "pending")
+
+
+def pick_pending_debate(*, skip_id: str | None = None) -> dict | None:
+    """取第一条 pending；可跳过当前卡住且未 consumed 的 id，推进队列。"""
+    pending = [e for e in load_debate_entries() if e.get("status") == "pending"]
+    if not pending:
+        return None
+    for e in pending:
+        eid = e.get("id")
+        if skip_id and eid == skip_id:
+            continue
+        return e
+    return pending[0]
+
+
+def reclaim_stale_unconsumed_wake(cfg: dict) -> None:
+    """未 consumed 过久 → 归档并清文件，避免整夜卡死一条 wake。"""
+    if not WAKE.is_file():
+        return
+    wake = load_json(WAKE)
+    if not wake:
+        return
+    cur = wake.get("cursor") or {}
+    if cur.get("consumed"):
+        return
+    stale_min = int((cfg.get("debate") or {}).get("stale_unconsumed_min", 90))
+    ts = wake.get("ts")
+    if not ts:
+        return
+    try:
+        age_min = (datetime.now().astimezone() - datetime.fromisoformat(ts)).total_seconds() / 60
+    except ValueError:
+        return
+    if age_min < stale_min:
+        return
+    wake.setdefault("cursor", {})
+    wake["cursor"]["auto_stale"] = True
+    wake["cursor"]["note"] = f"stale {age_min:.0f}min unconsumed; cerebellum will re-wake or skip"
+    done = VC / "data" / ".vp-brain-wake.done.jsonl"
+    with done.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(wake, ensure_ascii=False) + "\n")
+    did = (wake.get("debate") or {}).get("id", "?")
+    WAKE.unlink(missing_ok=True)
+    log_cerebellum(f"reclaim stale wake debate={did} age_min={age_min:.0f}")
 
 
 def debate_status(debate_id: str) -> str | None:
@@ -254,23 +295,35 @@ def maybe_debate_wake(cfg: dict, stem: dict) -> dict | None:
         return None
     if stem.get("plan_status") not in ("已批", "总裁裁定"):
         return None
-    item = pick_pending_debate()
+    pending_n = count_pending_debates()
+    if pending_n == 0:
+        return None
+
+    reclaim_stale_unconsumed_wake(cfg)
+
+    existing = load_json(WAKE) if WAKE.is_file() else {}
+    stuck_id = None
+    if existing and not (existing.get("cursor") or {}).get("consumed"):
+        stuck_id = (existing.get("debate") or {}).get("id")
+
+    item = pick_pending_debate(skip_id=stuck_id) if stuck_id else pick_pending_debate()
+    if not item and stuck_id:
+        item = pick_pending_debate()
     if not item:
         return None
-    min_sec = int(debate_cfg.get("min_interval_sec", 3600))
+
+    min_sec = int(debate_cfg.get("min_interval_sec", 600))
+    brain_gap = int(cfg.get("min_brain_wake_sec", 1200))
+    if pending_n >= 1:
+        brain_gap = int(debate_cfg.get("min_brain_wake_sec_when_pending", 300))
 
     last = load_json(DEBATE_LAST)
     last_id = last.get("debate_id")
-    if last_id == item.get("id"):
-        if seconds_since_debate_wake() < min_sec:
+    item_id = item.get("id")
+    if last_id == item_id:
+        if seconds_since_debate_wake() < min_sec and WAKE.is_file():
             return None
-        existing = load_json(WAKE) or {}
-        if existing.get("debate", {}).get("id") == item.get("id") and not (
-            existing.get("cursor") or {}
-        ).get("consumed"):
-            return None
-    elif seconds_since_brain_wake() < int(cfg.get("min_brain_wake_sec", 1200)):
-        # 新议题：仅受大脑唤醒总间隔约束，不重复吃满 1h
+    elif seconds_since_brain_wake() < brain_gap:
         return None
 
     topic = item.get("topic") or ""
@@ -353,7 +406,9 @@ def detect_escalation(prev: dict, stem: dict, filters: dict) -> str | None:
 
 
 def main() -> None:
+    cfg_pre = load_config()
     purge_invalid_wake()
+    reclaim_stale_unconsumed_wake(cfg_pre)
     reconcile_stale_wake()
     cfg = load_config()
     if not STEM.is_file():
