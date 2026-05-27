@@ -2,7 +2,13 @@
 """VP 大脑/小脑共享提示片段（零依赖，供 wake hook 与小脑引用）。"""
 from __future__ import annotations
 
+import json
+from datetime import datetime
 from pathlib import Path
+
+VC_ROOT = Path("/home/cx/vcompany")
+DEBATE_QUEUE = VC_ROOT / "data" / "vp-debate-queue.jsonl"
+PRESIDENT_STATUS = VC_ROOT / "docs/04-ops/总裁看进展_入口.md"
 
 # 可执行发散义务（取代空泛「思维规则」— 总裁反馈：光提示不停转）
 DIVERGE_DUTIES = """【发散义务 - 可执行 · 不满足不得 consumed】
@@ -19,6 +25,44 @@ THINKING_RULES_LEGACY = """【思维规则 - 强制发散&自我驱动】（lega
 
 def thinking_rules_block() -> str:
     return DIVERGE_DUTIES
+
+
+def format_wake_time(wake: dict) -> str:
+    """唤醒时间（总裁/大脑可见，Asia/Shanghai）。"""
+    raw = wake.get("ts") or ""
+    try:
+        dt = datetime.fromisoformat(raw)
+        if dt.tzinfo is None:
+            dt = dt.astimezone()
+    except ValueError:
+        dt = datetime.now().astimezone()
+    return dt.strftime("%Y-%m-%d %H:%M:%S %z")
+
+
+def project_status_line(stem: dict | None = None) -> str:
+    """一行项目进展（真源路径见 总裁看进展_入口.md）。"""
+    pending = done = 0
+    if DEBATE_QUEUE.is_file():
+        for line in DEBATE_QUEUE.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                e = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if e.get("status") == "pending":
+                pending += 1
+            elif e.get("status") == "done":
+                done += 1
+    plan = (stem or {}).get("plan_status", "?")
+    gw = (stem or {}).get("gateway", "?")
+  # IPD 门禁（静态，与日计划同步）
+    ipd = "CDCP Go → TR1(2026-05-27) → PDCP → 团建(禁至TR1+PDCP Go)"
+    return (
+        f"【项目快照】日计划={plan} gateway={gw} | 互搏 done={done} pending={pending} | "
+        f"IPD: {ipd} | 总裁总览: {PRESIDENT_STATUS}"
+    )
 
 
 def debate_task_only(debate_id: str, vc_scripts: str, *, min_followups: int = 2) -> str:
@@ -41,9 +85,12 @@ def format_wake_message(
 ) -> str:
     """小脑唤醒全文 = 原任务/议题 + 可执行发散义务。"""
     reason = wake.get("reason", "?")
+    wake_ts = format_wake_time(wake)
     lines = [
         "【VP·脑干/小脑唤醒】你是陈小五-VP（Cursor 大脑）。",
+        f"唤醒时间: {wake_ts}",
         f"reason={reason} action={wake.get('action', 'vp_execute')}",
+        project_status_line(stem),
     ]
     if stem:
         lines.append(
