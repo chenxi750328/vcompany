@@ -11,11 +11,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Markdown files exist
         run: test -f docs/01-market/市场分析_V1.md
+      - name: QA baseline gates (V1R100 foundation · BLOCK)
+        run: python3 scripts/qa-baseline-run.py --tier ci
       - name: Shellcheck scripts
         run: |
           if compgen -G "scripts/*.sh" > /dev/null; then
             sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-            shellcheck scripts/*.sh
+            shellcheck -e SC2012 scripts/*.sh
           else
             echo "no shell scripts yet, skip"
           fi

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -21,7 +22,9 @@ STEM = VC / "data" / ".vp-stem-state"
 LOG = VC / "data/vp-cursor-hook.log"
 PLAN = VC / "DAILY-PLAN-TODAY.md"
 CONFIG = VC / "data" / "vp-cerebellum-config.json"
+SCOPE = VC / "data" / ".vp-cursor-hook-scope.json"
 MAX_STOP_FOLLOWUPS = 1
+DEFAULT_WORKSPACE_ROOTS = ("/home/cx/agentfuture", "/home/cx/vcompany")
 
 
 def load_config() -> dict:
@@ -33,13 +36,61 @@ def load_config() -> dict:
     return {
         "brain_wake_reasons": [
             "gateway_down_escalate",
+            "president_order",
             "plan_newly_approved",
             "charter_inbox_synced",
             "tier0_p0",
             "debate_tick",
         ],
         "president_rest_hours": [12, 13],
+        "debate": {
+            "stale_unconsumed_min": 30,
+            "stale_after_followup_min": 15,
+        },
     }
+
+
+def wake_age_minutes(wake: dict) -> float | None:
+    ts = wake.get("ts")
+    if not ts:
+        return None
+    try:
+        return (datetime.now().astimezone() - datetime.fromisoformat(ts)).total_seconds() / 60
+    except ValueError:
+        return None
+
+
+def maybe_expire_stale_wake(wake: dict | None) -> dict | None:
+    """Hook 侧：过久未 consumed 的 wake 归档，避免会话 ERROR/空转。"""
+    if not wake:
+        return None
+    cur = wake.get("cursor") or {}
+    if cur.get("consumed"):
+        return wake
+    if wake.get("reason") == "president_order":
+        return wake
+    cfg = load_config()
+    debate_cfg = cfg.get("debate") or {}
+    stale_min = int(debate_cfg.get("stale_unconsumed_min", 30))
+    followup_stale = int(debate_cfg.get("stale_after_followup_min", 15))
+    age = wake_age_minutes(wake)
+    if age is None:
+        return wake
+    expired = False
+    if cur.get("followup_sent") and age >= followup_stale:
+        expired = True
+        note = f"hook expire after followup {age:.0f}min"
+    elif age >= stale_min:
+        expired = True
+        note = f"hook expire stale {age:.0f}min"
+    if not expired:
+        return wake
+    wake.setdefault("cursor", {})
+    wake["cursor"]["consumed"] = True
+    wake["cursor"]["auto_consumed"] = True
+    wake["cursor"]["auto_consumed_reason"] = note
+    archive_consumed_wake(wake)
+    return None
 
 
 def brain_wake_reasons() -> frozenset:
@@ -48,6 +99,7 @@ def brain_wake_reasons() -> frozenset:
             "brain_wake_reasons",
             [
                 "gateway_down_escalate",
+                "president_order",
                 "plan_newly_approved",
                 "charter_inbox_synced",
                 "tier0_p0",
@@ -112,11 +164,87 @@ def build_context(wake: dict, stem: dict | None) -> str:
     return format_wake_message(wake, stem, plan_path=PLAN, scripts_dir=_VC_SCRIPTS)
 
 
+def load_hook_scope() -> dict:
+    data = load_json(SCOPE)
+    if not data:
+        return {
+            "requireWorkspaceMatch": True,
+            "workspaceRoots": list(DEFAULT_WORKSPACE_ROOTS),
+        }
+    return data
+
+
+def extract_workspace_roots(payload: dict) -> list[str]:
+    roots: list[str] = []
+    for key in (
+        "workspace_roots",
+        "workspaceRoots",
+        "workspace_root",
+        "workspaceRoot",
+        "rootPath",
+        "projectPath",
+        "cwd",
+    ):
+        val = payload.get(key)
+        if isinstance(val, list):
+            roots.extend(str(x) for x in val if x)
+        elif isinstance(val, str) and val.strip():
+            roots.append(val.strip())
+    out: list[str] = []
+    for r in roots:
+        try:
+            out.append(str(Path(r).resolve()))
+        except OSError:
+            out.append(r)
+    return out
+
+
+def workspace_allowed(payload: dict) -> tuple[bool, str]:
+    """避免全局 hook 把 VP 小脑唤醒注入到无关 Cursor 会话。"""
+    scope = load_hook_scope()
+    if not scope.get("requireWorkspaceMatch", True):
+        return True, "scope_disabled"
+    allowed: list[str] = []
+    for p in scope.get("workspaceRoots") or DEFAULT_WORKSPACE_ROOTS:
+        try:
+            allowed.append(str(Path(p).resolve()))
+        except OSError:
+            allowed.append(p)
+    roots = extract_workspace_roots(payload)
+    if not roots:
+        return False, "no_workspace_in_payload"
+    for r in roots:
+        for a in allowed:
+            if r == a or r.startswith(a + os.sep):
+                return True, f"matched:{a}"
+    return False, f"mismatch:{roots[:3]}"
+
+
 def main() -> None:
     payload = json.loads(sys.stdin.read() or "{}")
     event = payload.get("hook_event_name", "")
     out: dict = {}
     block_reason = None
+    ws_ok, ws_reason = workspace_allowed(payload)
+
+    if not ws_ok:
+        LOG.parent.mkdir(parents=True, exist_ok=True)
+        with LOG.open("a", encoding="utf-8") as f:
+            f.write(
+                json.dumps(
+                    {
+                        "ts": datetime.now().astimezone().isoformat(),
+                        "event": event,
+                        "skipped": True,
+                        "skip_reason": ws_reason,
+                        "workspace_roots": extract_workspace_roots(payload),
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
+        print(json.dumps(out, ensure_ascii=False))
+        return
 
     wake = load_json(WAKE)
     stem = load_json(STEM)
@@ -125,6 +253,9 @@ def main() -> None:
         archive_consumed_wake(wake)
         wake = None
 
+    wake = maybe_expire_stale_wake(wake)
+    stem = load_json(STEM)
+
     if wake:
         block_reason = wake_block_reason(wake)
 
@@ -132,13 +263,24 @@ def main() -> None:
         out["additional_context"] = build_context(wake, stem)
         out["env"] = {"VP_BRAIN_WAKE": "1", "VCOMPANY_ROOT": str(VC)}
 
+    if event == "beforeSubmitPrompt" and wake and should_wake(wake):
+        ctx = build_context(wake, stem)
+        prefix = "[VP自闭环·总裁令]\n" if wake.get("reason") == "president_order" else "[VP自闭环·待处理唤醒]\n"
+        body = prefix + ctx
+        out["additional_context"] = body
+        out["env"] = {"VP_BRAIN_WAKE": "1", "VCOMPANY_ROOT": str(VC)}
+        # 与小脑 stop 同款：尽量用 followup_message 拉起当前会话续作
+        if wake.get("reason") in ("president_order", "debate_tick"):
+            out["followup_message"] = body
+
     if event == "stop":
         status = payload.get("status", "")
         loop_count = int(payload.get("loop_count") or 0)
         cur = (wake or {}).get("cursor") or {}
         followups = int(cur.get("followup_count") or 0)
 
-        if status == "completed" and wake and should_wake(wake) and followups < MAX_STOP_FOLLOWUPS:
+        max_fu = 2 if (wake or {}).get("reason") == "president_order" else MAX_STOP_FOLLOWUPS
+        if status == "completed" and wake and should_wake(wake) and followups < max_fu:
             out["followup_message"] = "[VP自闭环·小脑唤醒]\n" + build_context(wake, stem)
             wake.setdefault("cursor", {})
             wake["cursor"]["followup_sent"] = True
@@ -146,12 +288,14 @@ def main() -> None:
             wake["cursor"]["last_stop_loop"] = loop_count
             wake["cursor"]["last_hook_at"] = datetime.now().astimezone().isoformat()
             save_wake(wake)
-        elif wake and should_wake(wake) is False and (wake.get("cursor") or {}).get("followup_sent"):
-            archive_consumed_wake({**wake, "cursor": {**(wake.get("cursor") or {}), "consumed": True}})
+        elif wake and block_reason == "followup_already_sent":
+            wake.setdefault("cursor", {})
+            if not wake["cursor"].get("consumed"):
+                wake["cursor"]["consumed"] = True
+                wake["cursor"]["auto_consumed"] = True
+                wake["cursor"]["auto_consumed_reason"] = "followup_already_sent"
+            archive_consumed_wake(wake)
             wake = None
-        elif wake and block_reason in ("followup_already_sent", "consumed") and loop_count >= 1:
-            # 打破 stop 空转：已发过 followup 或已消费，不再占 hook
-            pass
         elif wake and block_reason and loop_count >= 2:
             wake.setdefault("cursor", {})
             if not wake["cursor"].get("consumed"):
@@ -170,6 +314,7 @@ def main() -> None:
                     "has_wake": bool(wake),
                     "rest": president_rest(),
                     "block_reason": block_reason,
+                    "workspace": ws_reason,
                     "out_keys": list(out.keys()),
                 },
                 ensure_ascii=False,

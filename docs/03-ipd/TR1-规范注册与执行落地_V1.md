@@ -73,6 +73,23 @@
 
 **发布物**：`data/spec-releases/tr1-20260527.json`（路径 + hash + specItem 列表快照）。
 
+### 4.1 Registry 变更 · CI · 勘误（TR1 定案 · 互搏 registry-change-ci-gate）
+
+| 变更类型 | TR1 材料期 | TR1 Go 后 |
+|----------|------------|-----------|
+| 仅 **specDocs 正文**（registry 字节不变） | 预审轮次；**不** 触发 registry gate | **publish** 冻 doc hash |
+| **spec-registry.json** 变更 | **复跑** `plan --write` + 更新评审记录 hash；**勘误车道**，不重开正式 TR1 | **CCB** 或 bump `releaseId` + `publish` |
+| **CI bump releaseId** | **否**（TR1 期只要求 **plan 同步**） | **是**（PDCP 后 merge 必带新 release 或 publish） |
+
+```bash
+# TR1 期：registry 改了必须 plan 跟上（不必 bump releaseId）
+python3 scripts/spec-registry-pr-gate.py
+python3 scripts/spec-run.py plan --release tr1-20260527 --write
+python3 scripts/spec-plan-gate.py --release tr1-20260527 --expect-from docs/03-ipd/TR1-评审记录_20260526_建议稿.md
+```
+
+**M0 CI**：可选 WARN；**C20 GA** 起 PR 改 registry 未同捆 plan/release → **BLOCK**。
+
 ---
 
 ## 5. 执行（Run）— 派 AG 落地
@@ -128,6 +145,24 @@ spec-run.py
 | 文档/需求 | chenfangduan | 需求条目补丁 |
 
 映射真源：`spec-registry.json` 每条的 `defaultAgentId`、`capId`；可覆盖。
+
+### 6.1 verifyPolicy 枚举（TR1 定案 · 互搏 verify-policy-enum）
+
+| 场景 | registry 要求 | plan preflight | 含义 |
+|------|---------------|----------------|------|
+| 有 `verifyScript` | 可选 `verifyPolicy` | `script_ok` / `fail`（缺文件） | TR1 验「尺在」 |
+| **无** `verifyScript` | **必须**显式 `verifyPolicy` | `skip` + policy | **skip ≠ PASS** |
+| 省略 `verifyPolicy` | **非法** | **`fail`** | 禁止 PO 把默认当「已验」 |
+
+**允许枚举**（TR1 锁定）：
+
+| 值 | 含义 |
+|----|------|
+| `defer_pdcp` | TR1 不验；**PDCP 前**须补 `verifyScript` 或改 policy |
+| `defer_m1` | 延至 M1 spec-run 全量前 |
+| `not_applicable` | 纯索引/人工项，永不自动 verify |
+
+机读：`python3 scripts/spec-verify-policy-gate.py` · `spec-run.py verify_preflight()`。
 
 ---
 

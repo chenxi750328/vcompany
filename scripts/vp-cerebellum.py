@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import time
 from datetime import datetime
@@ -25,7 +26,7 @@ DEBATE_LAST = VC / "data" / ".vp-debate-last-wake.json"
 
 DEFAULT_CONFIG = {
     "poll_interval_sec": 600,
-    "min_brain_wake_sec": 1200,
+    "min_brain_wake_sec": 1800,
     "president_rest_hours": [12, 13],
     "escalate_filters": {
         "gateway_down_escalate": True,
@@ -139,6 +140,16 @@ def pick_pending_debate(*, skip_id: str | None = None) -> dict | None:
     return pending[0]
 
 
+def wake_age_minutes(wake: dict) -> float | None:
+    ts = wake.get("ts")
+    if not ts:
+        return None
+    try:
+        return (datetime.now().astimezone() - datetime.fromisoformat(ts)).total_seconds() / 60
+    except ValueError:
+        return None
+
+
 def reclaim_stale_unconsumed_wake(cfg: dict) -> None:
     """未 consumed 过久 → 归档并清文件，避免整夜卡死一条 wake。"""
     if not WAKE.is_file():
@@ -149,25 +160,29 @@ def reclaim_stale_unconsumed_wake(cfg: dict) -> None:
     cur = wake.get("cursor") or {}
     if cur.get("consumed"):
         return
-    stale_min = int((cfg.get("debate") or {}).get("stale_unconsumed_min", 90))
-    ts = wake.get("ts")
-    if not ts:
+    debate_cfg = cfg.get("debate") or {}
+    stale_min = int(debate_cfg.get("stale_unconsumed_min", 30))
+    followup_stale = int(debate_cfg.get("stale_after_followup_min", 15))
+    age_min = wake_age_minutes(wake)
+    if age_min is None:
         return
-    try:
-        age_min = (datetime.now().astimezone() - datetime.fromisoformat(ts)).total_seconds() / 60
-    except ValueError:
+    if wake.get("reason") == "president_order":
         return
-    if age_min < stale_min:
+    if cur.get("followup_sent") and age_min >= followup_stale:
+        reason = f"followup_sent {age_min:.0f}min without consumed"
+    elif age_min >= stale_min:
+        reason = f"stale {age_min:.0f}min unconsumed"
+    else:
         return
     wake.setdefault("cursor", {})
     wake["cursor"]["auto_stale"] = True
-    wake["cursor"]["note"] = f"stale {age_min:.0f}min unconsumed; cerebellum will re-wake or skip"
+    wake["cursor"]["note"] = f"{reason}; cerebellum reclaimed"
     done = VC / "data" / ".vp-brain-wake.done.jsonl"
     with done.open("a", encoding="utf-8") as f:
         f.write(json.dumps(wake, ensure_ascii=False) + "\n")
     did = (wake.get("debate") or {}).get("id", "?")
     WAKE.unlink(missing_ok=True)
-    log_cerebellum(f"reclaim stale wake debate={did} age_min={age_min:.0f}")
+    log_cerebellum(f"reclaim stale wake debate={did} {reason}")
 
 
 def debate_status(debate_id: str) -> str | None:
@@ -216,8 +231,8 @@ def purge_invalid_wake() -> None:
         log_cerebellum("purge stub daily_plan_approved")
 
 
-def reconcile_stale_wake() -> None:
-    """已完成议题的 wake 标 consumed，避免 stop hook 空转挂死。"""
+def reconcile_stale_wake(cfg: dict | None = None) -> None:
+    """已完成议题的 wake 标 consumed；过久未消费则归档，避免 stop hook 空转。"""
     if not WAKE.is_file():
         return
     wake = load_json(WAKE)
@@ -228,15 +243,21 @@ def reconcile_stale_wake() -> None:
         return
     debate = wake.get("debate") or {}
     did = debate.get("id")
-    if not did:
-        return
-    st = debate_status(did)
-    if st == "done":
-        wake.setdefault("cursor", {})
-        wake["cursor"]["consumed"] = True
-        wake["cursor"]["auto_consumed"] = True
-        wake["cursor"]["note"] = f"debate {did} already done in queue"
-        WAKE.write_text(json.dumps(wake, ensure_ascii=False, indent=2), encoding="utf-8")
+    if did:
+        st = debate_status(did)
+        if st == "done":
+            wake.setdefault("cursor", {})
+            wake["cursor"]["consumed"] = True
+            wake["cursor"]["auto_consumed"] = True
+            wake["cursor"]["note"] = f"debate {did} already done in queue"
+            done = VC / "data" / ".vp-brain-wake.done.jsonl"
+            with done.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(wake, ensure_ascii=False) + "\n")
+            WAKE.unlink(missing_ok=True)
+            log_cerebellum(f"reconcile done debate wake {did}")
+            return
+    if cfg:
+        reclaim_stale_unconsumed_wake(cfg)
 
 
 def seconds_since_debate_wake() -> float:
@@ -302,6 +323,11 @@ def maybe_debate_wake(cfg: dict, stem: dict) -> dict | None:
     reclaim_stale_unconsumed_wake(cfg)
 
     existing = load_json(WAKE) if WAKE.is_file() else {}
+    if existing and not (existing.get("cursor") or {}).get("consumed"):
+        if existing.get("reason") == "president_order":
+            return None
+        if debate_cfg.get("skip_if_unconsumed_wake", True):
+            return None
     stuck_id = None
     if existing and not (existing.get("cursor") or {}).get("consumed"):
         stuck_id = (existing.get("debate") or {}).get("id")
@@ -311,6 +337,9 @@ def maybe_debate_wake(cfg: dict, stem: dict) -> dict | None:
         item = pick_pending_debate()
     if not item:
         return None
+    item_id = item.get("id")
+    if item_id and debate_status(item_id) == "done":
+        return None
 
     min_sec = int(debate_cfg.get("min_interval_sec", 600))
     brain_gap = int(cfg.get("min_brain_wake_sec", 1200))
@@ -319,11 +348,9 @@ def maybe_debate_wake(cfg: dict, stem: dict) -> dict | None:
 
     last = load_json(DEBATE_LAST)
     last_id = last.get("debate_id")
-    item_id = item.get("id")
-    if last_id == item_id:
-        if seconds_since_debate_wake() < min_sec and WAKE.is_file():
-            return None
-    elif seconds_since_brain_wake() < brain_gap:
+    if last_id == item_id and seconds_since_debate_wake() < min_sec:
+        return None
+    if seconds_since_brain_wake() < brain_gap:
         return None
 
     topic = item.get("topic") or ""
@@ -352,6 +379,7 @@ def maybe_debate_wake(cfg: dict, stem: dict) -> dict | None:
 
 WAKE_PRIORITY = {
     "gateway_down_escalate": 100,
+    "president_order": 98,
     "tier0_p0": 95,
     "debate_tick": 80,
     "charter_inbox_synced": 70,
@@ -378,16 +406,30 @@ def should_replace_wake(existing: dict | None, new_payload: dict) -> bool:
 
 
 def write_wake(payload: dict) -> None:
-    existing = load_json(WAKE) if WAKE.is_file() else None
-    if not should_replace_wake(existing, payload):
+    from vp_wake_store import write_wake as _store_write_wake
+
+    _store_write_wake(payload, feishu=True)
+
+
+def _maybe_feishu_on_wake(payload: dict) -> None:
+    """debate 唤醒时可选飞书摘要（默认关，见 data/vp-feishu-config.json）。"""
+    cfg_path = VC / "data" / "vp-feishu-config.json"
+    if not cfg_path.is_file():
         return
-    payload["wake_message"] = format_wake_message(
-        payload,
-        payload.get("stem"),
-        plan_path=VC / "DAILY-PLAN-TODAY.md",
-        scripts_dir=_SCRIPTS,
+    try:
+        fc = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return
+    if not fc.get("on_debate_wake"):
+        return
+    if payload.get("reason") != "debate_tick":
+        return
+    subprocess.run(
+        [sys.executable, str(VC / "scripts" / "vp-feishu-push.py"), "wake"],
+        cwd=VC,
+        timeout=60,
+        capture_output=True,
     )
-    WAKE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def detect_escalation(prev: dict, stem: dict, filters: dict) -> str | None:
@@ -409,11 +451,17 @@ def main() -> None:
     cfg_pre = load_config()
     purge_invalid_wake()
     reclaim_stale_unconsumed_wake(cfg_pre)
-    reconcile_stale_wake()
+    reconcile_stale_wake(cfg_pre)
     cfg = load_config()
     if not STEM.is_file():
         return
     stem = json.loads(STEM.read_text(encoding="utf-8"))
+    subprocess.run(
+        [sys.executable, str(VC / "scripts" / "vp-milestone-sync.py")],
+        cwd=VC,
+        timeout=30,
+        capture_output=True,
+    )
     fp = fingerprint(stem)
     prev_rec = load_json(LAST)
     prev_fp = prev_rec.get("fingerprint") or {}
