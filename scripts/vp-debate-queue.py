@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -68,6 +70,29 @@ def cmd_done(args: argparse.Namespace) -> None:
         raise SystemExit(f"unknown id: {args.id}")
     save_entries(entries)
     print("ok", args.id)
+
+    consume = VC / "scripts" / "vp-wake-consume.py"
+    if consume.is_file():
+        subprocess.run(
+            [
+                sys.executable,
+                str(consume),
+                "--debate-id",
+                args.id,
+                "--note",
+                (args.note or f"debate done {args.id}")[:200],
+            ],
+            cwd=str(VC),
+            check=False,
+        )
+
+    sync = VC / "scripts" / "vp-minutes-sync.py"
+    if sync.is_file():
+        subprocess.run(
+            ["python3", str(sync), "sync", args.id],
+            cwd=str(VC),
+            check=False,
+        )
 
 
 def main() -> None:

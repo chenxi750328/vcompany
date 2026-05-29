@@ -1,0 +1,39 @@
+---
+description: VP 小脑机制（零 TOKEN）与大脑唤醒过滤；频度见 config
+alwaysApply: true
+---
+
+# VP 小脑 / 大脑 · 默认机制（陈小五）
+
+## 分层（别搞混）
+
+| 层 | 组件 | TOKEN |
+|----|------|-------|
+| 脑干 | `scripts/vp-brainstem.sh` 15min | **0** · 只写 `.vp-stem-state` |
+| 小脑 | `scripts/vp-cerebellum.py` | **0** · 读 stem + **过滤**后才可能写 `.vp-brain-wake` |
+| 大脑 | 本 Cursor 会话 | **有** · 仅 hook / 你发消息 / 升级 wake 时动 |
+
+**降频调 `data/vp-cerebellum-config.json`，不要改代码。**
+
+## 过滤配置（真源）
+
+路径：`/home/cx/vcompany/data/vp-cerebellum-config.json`
+
+| 字段 | 默认 | 含义 |
+|------|------|------|
+| `poll_interval_sec` | 600 | 小脑轮询间隔（秒），**不烧 TOKEN** |
+| `min_brain_wake_sec` | 1200 | 两次「唤醒大脑」最短间隔，**防 hook 连环** |
+| `escalate_filters.*` | 见文件 | 哪些变化算升级 |
+| `brain_wake_reasons` | 列表 | 允许写入 wake、触发 hook 的理由 |
+| `president_rest_hours` | [12,13] | 午休不对总裁催（gateway 挂除外） |
+
+**禁止**小脑写 `plan_approved_continue` 类日常 wake。
+
+## 大脑接到 wake 时
+
+1. 读 `.vp-brain-wake`、`DAILY-PLAN-TODAY.md`
+2. 办完：`python3 scripts/vp-debate-queue.py done <id> --note …`（**自动** `vp-wake-consume`）
+3. 勿手改 `cursor.consumed`；收工脚本：`python3 scripts/vp-wake-consume.py --debate-id <id>`
+4. PDCP Go 才解冻；TR1 Go 才团建 spawn
+
+**防复发**：互搏 `debate_tick` **禁止** stop followup 连环；小脑每 5min `vp-wake-reconcile.py` 回收过期 wake。

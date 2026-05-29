@@ -23,8 +23,8 @@
     "min_interval_sec": 3600,
     "min_brain_wake_sec_when_pending": 3600,
     "skip_if_unconsumed_wake": true,
-    "stale_unconsumed_min": 30,
-    "stale_after_followup_min": 15,
+    "stale_unconsumed_min": 20,
+    "stale_after_followup_min": 10,
     "ollama_enabled": false,
     "ollama_model": "qwen2.5:7b",
     "_comment_cost": "互搏大脑唤醒≥60min/议题；未 consumed 不叠新 wake；小脑仍 5min 巡检"

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
 VC = Path("/home/cx/vcompany")
@@ -86,6 +87,12 @@ def write_wake(payload: dict, *, feishu: bool = True) -> None:
     roots = scope.get("workspaceRoots") or ["/home/cx/agentfuture", "/home/cx/vcompany"]
     payload.setdefault("cursor", {})
     payload["cursor"]["targetWorkspaceRoots"] = roots
+    cfg = load_json(VC / "data" / "vp-cerebellum-config.json") or {}
+    debate_cfg = cfg.get("debate") or {}
+    stale_min = int(debate_cfg.get("stale_unconsumed_min", 20))
+    payload["cursor"]["consume_by"] = (
+        datetime.now().astimezone() + timedelta(minutes=stale_min)
+    ).isoformat()
 
     payload["wake_message"] = format_wake_message(
         payload,
