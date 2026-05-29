@@ -44,8 +44,8 @@ def load_config() -> dict:
         ],
         "president_rest_hours": [12, 13],
         "debate": {
-            "stale_unconsumed_min": 30,
-            "stale_after_followup_min": 15,
+            "stale_unconsumed_min": 20,
+            "stale_after_followup_min": 10,
         },
     }
 
@@ -262,6 +262,9 @@ def main() -> None:
     if event == "sessionStart" and wake and should_wake(wake):
         out["additional_context"] = build_context(wake, stem)
         out["env"] = {"VP_BRAIN_WAKE": "1", "VCOMPANY_ROOT": str(VC)}
+        wake.setdefault("cursor", {})
+        wake["cursor"]["injected_at"] = datetime.now().astimezone().isoformat()
+        save_wake(wake)
 
     if event == "beforeSubmitPrompt" and wake and should_wake(wake):
         ctx = build_context(wake, stem)
@@ -269,8 +272,11 @@ def main() -> None:
         body = prefix + ctx
         out["additional_context"] = body
         out["env"] = {"VP_BRAIN_WAKE": "1", "VCOMPANY_ROOT": str(VC)}
-        # 与小脑 stop 同款：尽量用 followup_message 拉起当前会话续作
-        if wake.get("reason") in ("president_order", "debate_tick"):
+        wake.setdefault("cursor", {})
+        wake["cursor"]["injected_at"] = datetime.now().astimezone().isoformat()
+        save_wake(wake)
+        # 仅总裁令用 followup 拉起；互搏 debate_tick 禁止 stop/followup 连环
+        if wake.get("reason") == "president_order":
             out["followup_message"] = body
 
     if event == "stop":
@@ -278,8 +284,14 @@ def main() -> None:
         loop_count = int(payload.get("loop_count") or 0)
         cur = (wake or {}).get("cursor") or {}
         followups = int(cur.get("followup_count") or 0)
+        reason = (wake or {}).get("reason")
 
-        max_fu = 2 if (wake or {}).get("reason") == "president_order" else MAX_STOP_FOLLOWUPS
+        if reason == "debate_tick":
+            max_fu = 0
+        elif reason == "president_order":
+            max_fu = 2
+        else:
+            max_fu = MAX_STOP_FOLLOWUPS
         if status == "completed" and wake and should_wake(wake) and followups < max_fu:
             out["followup_message"] = "[VP自闭环·小脑唤醒]\n" + build_context(wake, stem)
             wake.setdefault("cursor", {})

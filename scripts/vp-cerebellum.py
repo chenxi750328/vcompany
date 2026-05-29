@@ -161,8 +161,25 @@ def reclaim_stale_unconsumed_wake(cfg: dict) -> None:
     if cur.get("consumed"):
         return
     debate_cfg = cfg.get("debate") or {}
-    stale_min = int(debate_cfg.get("stale_unconsumed_min", 30))
-    followup_stale = int(debate_cfg.get("stale_after_followup_min", 15))
+    stale_min = int(debate_cfg.get("stale_unconsumed_min", 20))
+    followup_stale = int(debate_cfg.get("stale_after_followup_min", 10))
+    consume_by = cur.get("consume_by")
+    if consume_by:
+        try:
+            if datetime.now().astimezone() >= datetime.fromisoformat(consume_by):
+                reason = f"consume_by exceeded ({consume_by})"
+                wake.setdefault("cursor", {})
+                wake["cursor"]["auto_stale"] = True
+                wake["cursor"]["note"] = f"{reason}; cerebellum reclaimed"
+                done = VC / "data" / ".vp-brain-wake.done.jsonl"
+                with done.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps(wake, ensure_ascii=False) + "\n")
+                did = (wake.get("debate") or {}).get("id", "?")
+                WAKE.unlink(missing_ok=True)
+                log_cerebellum(f"reclaim consume_by wake debate={did}")
+                return
+        except ValueError:
+            pass
     age_min = wake_age_minutes(wake)
     if age_min is None:
         return

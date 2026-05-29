@@ -95,7 +95,8 @@ def debate_task_only(debate_id: str, vc_scripts: str, *, min_followups: int = 2)
         "⓪ 首条可见回复须一行确认（议题 id + 开始处理），再进入工具/长文\n"
         "① 联想链路（完整）→ ② 支持≤5 → ③ 反对≤5 → ④ TR1/PDCP 结论或 defer\n"
         f"⑤ 执行 `vp-debate-queue.py add` 至少 {min_followups} 条**新**衍生议题（写清 topic+challenge）\n"
-        f"⑥ 再 `vp-debate-queue.py done {debate_id} --note …` → ⑦ cursor.consumed=true\n"
+        f"⑥ 再 `vp-debate-queue.py done {debate_id} --note …`（**自动** vp-wake-consume）\n"
+        f"⑦ 若 wake 仍在：python3 scripts/vp-wake-consume.py --debate-id {debate_id} --note …\n"
         "收工前自检：队列里 pending≥1 或日计划待办已写入，否则视为未发散。"
     )
 
@@ -174,7 +175,7 @@ def format_wake_message(
         [
             "",
             "按已批日计划自闭环推进；不催总裁；12:00–14:00 不对总裁发催办。",
-            "处理完本 wake 后：将 .vp-brain-wake 内 cursor.consumed 设为 true。",
+            "收工：`vp-debate-queue.py done <id>` 会自动消费 wake；勿只改 JSON。",
         ]
     )
     return "\n".join(lines)
