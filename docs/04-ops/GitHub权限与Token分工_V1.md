@@ -1,0 +1,111 @@
+# GitHub 权限与 Token 分工 · V1
+
+> **原则**：规范必须机械落地 — hook、`push-github.sh`、`merge-pr.sh` 真源在此。
+
+---
+
+## 1. 要几个 Token？
+
+| 层级 | GitHub 身份 | 环境变量 | 谁拿 | 能干什么 |
+|------|-------------|----------|------|----------|
+| **AG（日常）** | machine user `vcompany-ag-bot`（待建） | `VCOMPANY_AG_GITHUB_PAT` | `agentfuture/.env` | 推 `feature/*` `docs/*`、开 PR |
+| **VP 委托（可选）** | machine user `vcompany-vp-bot` 或 Fine-grained | `VCOMPANY_VP_GITHUB_PAT` | `.env.vp.local`（总裁发放时） | 在保护规则下 **Approve + Merge** |
+| **总裁** | `chenxi750328ai` 主号 | `CHENXI750328AI_GITHUB_PAT` | **不进** AG 共用的 `.env` | 批保护规则、紧急推 `main`、委派 VP |
+
+**不必机械地「三个真人三个号」**，最少 **2 个 GitHub 身份** 就能跑：
+
+1. **AG-bot**（受限 Write）  
+2. **总裁主号**（Approve/Merge）
+
+**VP 委托 = 可选第 3 个 Token**，总裁需要放权时再把 `VCOMPANY_VP_GITHUB_PAT` 写入 `.env.vp.local`（已在 `.gitignore`）。
+
+---
+
+## 2. 总裁如何委托 VP？
+
+GitHub **没有**「把 Approve 权临时借给同名 PAT」的按钮。可行做法：
+
+### 做法 A（推荐）：VP 独立 machine user
+
+1. 建 `vcompany-vp-bot`，加为仓库 **Maintain**（非 Admin）  
+2. 总裁生成 **Fine-grained PAT** → 给 VP 写入本机 `.env.vp.local`  
+3. GitHub `main` 开分支保护：Required review = 1，CODEOWNERS = 总裁  
+4. 委托期内 VP 执行：
+
+```bash
+export VCOMPANY_PUSH_ROLE=vp
+bash scripts/merge-pr.sh 1
+```
+
+5. 委托结束：**撤销 PAT** 或删 `.env.vp.local`
+
+### 做法 B：总裁在网页点 Merge
+
+VP 只推分支、开 PR、写材料；总裁 GitHub 网页 Approve + Merge（**零第 3 Token**）。
+
+### 做法 C：总裁把主号 PAT 给 VP 会话用
+
+**不推荐** — 等于 VP 拥有全权，和 AG 共用主号问题一样。
+
+---
+
+## 3. 本仓已落地的机械门禁
+
+| 机制 | 路径 | 作用 |
+|------|------|------|
+| Author + 任务号 | `scripts/git-hooks/commit-msg` | 非法 Author / 无 `[TASK]` 则 **commit 失败** |
+| 禁直推 main | `scripts/git-hooks/pre-push` | AG 角色推 `main` **失败** |
+| 规范 commit | `scripts/vcompany-commit.sh --as vp -m '[ORG-001] …'` | 自动 `--author` |
+| 分层 push | `scripts/push-github.sh` | 按 `VCOMPANY_PUSH_ROLE` 选 PAT |
+| 白名单真源 | `data/vcompany-git-authors.json` | 建仓期仅 president/vp/pm |
+
+安装 hook（每台机器一次）：
+
+```bash
+cd /home/cx/vcompany && bash scripts/install-vcompany-git-hooks.sh
+```
+
+---
+
+## 4. Fine-grained PAT 怎么给 AG-bot 配
+
+在 GitHub → Settings → Developer settings → Fine-grained tokens：
+
+- Repository access: **Only** `chenxi750328ai/vcompany`  
+- Permissions:  
+  - Contents: **Read and write**  
+  - Pull requests: **Read and write**（开 PR）  
+  - Metadata: Read  
+  - **不要** Administration  
+
+写入 `agentfuture/.env`：
+
+```bash
+VCOMPANY_AG_GITHUB_USER=vcompany-ag-bot
+VCOMPANY_AG_GITHUB_PAT=github_pat_xxx
+```
+
+---
+
+## 5. GitHub 分支保护（总裁网页操作 · 必做才有硬权限）
+
+`Settings → Branches → Add rule` on `main`：
+
+- [x] Require a pull request before merging  
+- [x] Require approvals: **1**  
+- [x] Require status checks: `vcompany-ci / qa`  
+- [x] Do not allow bypassing the selected settings  
+- [x] Restrict who can push to matching branches → **仅总裁**（+ 可选 VP-bot）
+
+**无此步，Token 分层只能防君子（hook），防不了拿主号 PAT 的 merge。**
+
+---
+
+## 6. `gh` 是干啥的（与 push 无关）
+
+`gh` = GitHub CLI，查 PR/CI、merge（若有权）。  
+**推代码**走 `git` + `push-github.sh`，不靠 `gh auth` 里的小号。
+
+---
+
+*2026-05-29 · 陈小五-VP 落地*

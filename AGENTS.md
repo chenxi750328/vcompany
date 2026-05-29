@@ -8,7 +8,7 @@
 
 ## 提交作者
 
-Git `Author` 必须使用 **公司身份**：
+Git `Author` 必须使用 **公司身份**（**机械校验**：`bash scripts/install-vcompany-git-hooks.sh`）：
 
 | 身份 | Author 示例 |
 |------|-------------|
@@ -17,7 +17,14 @@ Git `Author` 必须使用 **公司身份**：
 | PM+PO（main） | `陈小二-PM-PO <pm@vcompany.local>` · 模型 **DeepSeek V4 Pro** |
 | 研发（将来） | `陈正飞-DEV <dev@vcompany.local>` |
 
-Commit message 须带任务号，如 `[ORG-001] docs: 市场分析 v1`。
+**提交命令**（勿裸 `git commit`）：
+
+```bash
+scripts/vcompany-commit.sh --as vp -m '[ORG-001] fix: 摘要'
+bash scripts/push-github.sh
+```
+
+Token 分层与 VP 委托见 **`docs/04-ops/GitHub权限与Token分工_V1.md`**。
 
 ## 重要改动
 

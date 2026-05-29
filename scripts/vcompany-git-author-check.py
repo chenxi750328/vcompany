@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""校验 git commit Author 与 message 任务号 — 供 hook / vcompany-commit 调用。"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+VC = Path(__file__).resolve().parents[1]
+AUTHORS = VC / "data" / "vcompany-git-authors.json"
+
+
+def load_cfg() -> dict:
+    return json.loads(AUTHORS.read_text(encoding="utf-8"))
+
+
+def git_author_ident() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "var", "GIT_AUTHOR_IDENT"],
+            cwd=VC,
+            text=True,
+        ).strip()
+    except subprocess.CalledProcessError:
+        return ""
+
+
+def parse_ident(ident: str) -> tuple[str, str]:
+    m = re.match(r"^(.+?)\s+<([^>]+)>(?:\s+\d+\s+[+-]\d+)?$", ident.strip())
+    if not m:
+        return ident.strip(), ""
+    return m.group(1).strip(), m.group(2).strip()
+
+
+def allowed_names(cfg: dict) -> dict[str, dict]:
+    authors = cfg.get("authors") or {}
+    phase = cfg.get("phase") or {}
+    if phase.get("allow_extra_authors"):
+        return authors
+    active = set(phase.get("active_roles") or ["president", "vp", "pm"])
+    return {
+        name: meta
+        for name, meta in authors.items()
+        if any(r in active for r in (meta.get("roles") or []))
+    }
+
+
+def check_author(cfg: dict) -> list[str]:
+    ident = git_author_ident()
+    if not ident:
+        return ["无法读取 GIT_AUTHOR_IDENT"]
+    name, email = parse_ident(ident)
+    allowed = allowed_names(cfg)
+    if name not in allowed:
+        hint = ", ".join(sorted(allowed))
+        return [
+            f"Author 非法: «{name}» <{email}>",
+            f"建仓期允许: {hint}",
+            "请用: scripts/vcompany-commit.sh --as vp|pm|president -m '[TASK] type: 摘要'",
+        ]
+    expect = allowed[name].get("email", "")
+    if expect and email != expect:
+        return [f"Author email 不符: 期望 <{expect}> 实际 <{email}>"]
+    return []
+
+
+def check_message(cfg: dict, msg: str) -> list[str]:
+    if not cfg.get("require_task_id"):
+        return []
+    pat = cfg.get("task_id_pattern") or r"^\[[A-Z0-9"
+    first = (msg.strip().splitlines() or [""])[0]
+    if not re.match(pat, first):
+        return [
+            f"Commit 首行须含任务号，匹配 {pat}",
+            "示例: [ORG-001] fix(vp): 小脑 wake 回收",
+        ]
+    return []
+
+
+def main() -> int:
+    import argparse
+
+    p = argparse.ArgumentParser()
+    p.add_argument("--msg-file", help="commit-msg hook 传入的文件")
+    args = p.parse_args()
+    if not AUTHORS.is_file():
+        print(f"FAIL missing {AUTHORS}", file=sys.stderr)
+        return 1
+    cfg = load_cfg()
+    errs: list[str] = []
+    errs.extend(check_author(cfg))
+    if args.msg_file:
+        msg = Path(args.msg_file).read_text(encoding="utf-8")
+        errs.extend(check_message(cfg, msg))
+    if errs:
+        print("vcompany git hook FAIL:", file=sys.stderr)
+        for e in errs:
+            print(f"  · {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
