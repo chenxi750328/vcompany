@@ -1,0 +1,5 @@
+#!/bin/bash
+# vcompany: 校验 Author + 任务号
+set -euo pipefail
+VC="$(cd "$(dirname "$0")/../.." && pwd)"
+exec python3 "$VC/scripts/vcompany-git-author-check.py" --msg-file "$1"

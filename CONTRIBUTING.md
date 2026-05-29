@@ -27,3 +27,12 @@
 ## CI
 
 PR 触发 `.github/workflows/ci.yml`（Markdown / 脚本 shellcheck，后续扩展）。
+
+## Git 机械门禁（必装）
+
+```bash
+bash scripts/install-vcompany-git-hooks.sh
+```
+
+- Commit：`scripts/vcompany-commit.sh --as vp|pm|president -m '[TASK] type: 摘要'`  
+- Push：`bash scripts/push-github.sh`（分层 Token 见 `docs/04-ops/GitHub权限与Token分工_V1.md`）

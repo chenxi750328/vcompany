@@ -3,7 +3,10 @@
 __pycache__/
 node_modules/
 .env
+.env.vp.local
 data/*.json
+!data/vcompany-git-authors.json
+!data/president-todos-manifest.json
 !data/spec-registry.json
 !data/qa-gate-baseline.json
 !data/delivery-scope-v1.json
