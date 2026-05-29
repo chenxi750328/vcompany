@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-05-29",
+  "description": "L2 冻结基线：逻辑视图 InvokeRequest ↔ runtime-invoke-v1.schema.json",
+  "invokeRequestFields": {
+    "agentId": "string",
+    "prompt": "string",
+    "business": "object",
+    "traceId": "string",
+    "mode": "async|sync"
+  },
+  "runHandleFields": ["runId", "traceId"],
+  "invokeResultFields": ["runId", "outcome", "artifactRefs"],
+  "layerComponents": {
+    "L1": ["OR", "Charter", "benchmark", "roster"],
+    "L2": ["ManualPO", "FlowRunner"],
+    "L3": ["IRuntimeAdapter", "OpenClawSpawnAdapter"],
+    "L4": ["UsageEvent", "IDfxCollector"]
+  },
+  "developmentView": {
+    "schemaPaths": ["data/schemas/runtime-invoke-v1.schema.json", "data/schemas/usage-event-v1.schema.json"],
+    "gateScripts": ["scripts/qa-baseline-run.py", "scripts/spawn-access-check.py"],
+    "deployUnits": [
+      { "id": "vcompany-dashboard", "path": "scripts/vp-dashboard-serve.py", "port": 18766 },
+      { "id": "openclaw-gateway", "external": true, "note": "systemd · 非本仓构建产物" }
+    ],
+    "releaseTrain": "V1R100",
+    "subpackage": ["data/spec-releases/", "data/version-manifest.json"]
+  }
+}

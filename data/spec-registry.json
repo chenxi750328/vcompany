@@ -1,7 +1,38 @@
 {
   "version": "1.0",
-  "updatedAt": "2026-05-26T22:00:00+08:00",
+  "updatedAt": "2026-05-27T15:20:00+08:00",
   "description": "vcompany 规范分散在多文件；本注册表索引可执行项，供 spec-run 发布与落地",
+  "ipdGateIds": [
+    {
+      "gateId": "CDCP-Go",
+      "label": "CDCP 概念门 Go",
+      "milestoneKey": "cdcp",
+      "satisfiedWhen": "gates[cdcp].status=go",
+      "allowsHeldPreProposal": true
+    },
+    {
+      "gateId": "TR1-Go",
+      "label": "TR1 评审 Go（VP 签字）",
+      "milestoneKey": "tr1_review",
+      "satisfiedWhen": "gates[tr1_review].status=go",
+      "allowsHeldPreProposal": true
+    },
+    {
+      "gateId": "PDCP-Go",
+      "label": "PDCP Go",
+      "milestoneKey": "pdcp",
+      "satisfiedWhen": "gates[pdcp].status=go",
+      "allowsHeldPreProposal": true
+    },
+    {
+      "gateId": "VP-TB-001",
+      "label": "团建 VP 批 · TB-001 可 apply L1",
+      "milestoneKey": "tb_sign",
+      "satisfiedWhen": "gates[tb_sign].status=go",
+      "allowsHeldPreProposal": true,
+      "unlocks": ["evolution_apply_l1_batch"]
+    }
+  ],
   "specDocs": [
     {
       "specDocId": "SD-IPD-001",
@@ -123,6 +154,7 @@
       "specDocId": "SD-REL-001",
       "summary": "roster 含可靠性字段",
       "verifyScript": "scripts/tb-001-benchmark-check.py",
+      "verifyArgs": ["--agent", "main"],
       "defaultAgentId": "main",
       "artifactPath": "dashboard/tb-001-roster.json",
       "autoRun": "verify_only"
@@ -136,6 +168,15 @@
       "defaultAgentId": "claude-agent",
       "artifactPath": "docs/03-ipd/TR1-Workflow教训与反模式清单_V1.md",
       "promptTemplate": "抽检 TR1 需求/架构是否落实 Workflow 教训清单 §3，列缺口。"
+    },
+    {
+      "checkId": "CHK-EVO-HELD-GATE",
+      "specDocId": "SD-ARCH-003",
+      "summary": "held_until 须在 spec-registry ipdGateIds 枚举内",
+      "verifyScript": "scripts/spec-verify-held-gates.py",
+      "defaultAgentId": "main",
+      "artifactPath": "data/evolution-proposals",
+      "autoRun": "verify_only"
     }
   ]
 }

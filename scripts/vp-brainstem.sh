@@ -16,7 +16,8 @@ plan_file() {
     echo "$VC/DAILY-PLAN-TODAY.md"
     return
   fi
-  ls -1 "$VC/docs/04-ops/日计划/"*.md 2>/dev/null | sort | tail -1 || true
+  find "$VC/docs/04-ops/日计划" -maxdepth 1 -type f -name '*.md' -printf '%p\n' 2>/dev/null \
+    | sort | tail -1 || true
 }
 
 plan_status() {
@@ -56,9 +57,16 @@ o = {
 open('$STATE', 'w').write(json.dumps(o, ensure_ascii=False))
 "
 
-  if [ "$PSTAT" = "已批" ] && [ ! -f "$VC/.vp-brain-wake" ]; then
-    echo "{\"ts\":\"$(date -Iseconds)\",\"reason\":\"daily_plan_approved\",\"action\":\"vp_execute\"}" > "$VC/.vp-brain-wake"
-    log "WAKE: 日计划已批"
+  # 日计划「已批」只记一次，不反复写 wake（避免 stop 链烧 TOKEN）
+  SEEN="$VC/data/.vp-plan-approved-seen-$(date +%Y%m%d)"
+  H=$(date +%H)
+  if [ "$PSTAT" = "已批" ] && [ ! -f "$SEEN" ]; then
+    if [ "$H" -ge 12 ] && [ "$H" -lt 14 ]; then
+      log "SKIP wake: 总裁休息 12-14"
+    else
+      touch "$SEEN"
+      log "PLAN_APPROVED seen (wake 交由小脑 plan_newly_approved 一次)"
+    fi
   fi
 
   sleep 900

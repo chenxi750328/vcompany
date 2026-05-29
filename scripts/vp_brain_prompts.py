@@ -65,9 +65,34 @@ def project_status_line(stem: dict | None = None) -> str:
     )
 
 
+def format_wake_followup(wake: dict) -> str:
+    """stop / 自动续作：短句先可见，全文由 Agent read .vp-brain-wake。"""
+    reason = wake.get("reason", "?")
+    debate = wake.get("debate") or {}
+    pres = wake.get("president") or {}
+    if pres and reason == "president_order":
+        return (
+            f"【小脑唤醒】总裁令 orderId={pres.get('orderId')} · {pres.get('title', '')}\n"
+            "请先一行回复「已收到令，开始执行。」再 read /home/cx/vcompany/.vp-brain-wake 按正文办事。"
+        )
+    if debate.get("id"):
+        tid = debate.get("id")
+        topic = str(debate.get("topic") or "")[:100]
+        return (
+            f"【小脑唤醒】左右互搏 id={tid}\n"
+            f"议题: {topic}\n"
+            "请先一行回复「已收到议题，开始互搏。」再 read /home/cx/vcompany/.vp-brain-wake 按 instruction 执行。"
+        )
+    return (
+        f"【小脑唤醒】reason={reason}\n"
+        "请先一行确认收到，再 read /home/cx/vcompany/.vp-brain-wake 执行任务。"
+    )
+
+
 def debate_task_only(debate_id: str, vc_scripts: str, *, min_followups: int = 2) -> str:
     return (
         "【左右互搏·大脑回合】\n"
+        "⓪ 首条可见回复须一行确认（议题 id + 开始处理），再进入工具/长文\n"
         "① 联想链路（完整）→ ② 支持≤5 → ③ 反对≤5 → ④ TR1/PDCP 结论或 defer\n"
         f"⑤ 执行 `vp-debate-queue.py add` 至少 {min_followups} 条**新**衍生议题（写清 topic+challenge）\n"
         f"⑥ 再 `vp-debate-queue.py done {debate_id} --note …` → ⑦ cursor.consumed=true\n"
@@ -109,6 +134,24 @@ def format_wake_message(
     task = REASON_TASKS.get(reason) or wake.get("task_hint") or ""
     if task:
         lines.extend(["", task])
+
+    president = wake.get("president") or {}
+    if president and wake.get("reason") == "president_order":
+        lines.extend(
+            [
+                "",
+                "---",
+                "【总裁令·大脑回合】",
+                f"orderId={president.get('orderId')}",
+                f"标题: {president.get('title')}",
+                f"正文:\n{president.get('body')}",
+                "",
+                "① 读令并执行（vcompany 真源，勿恢复 workflow-engine）",
+                "② 更新令状态: python3 scripts/president-console.py order-status <id> in_progress|done --note …",
+                "③ 回复总裁看板: python3 scripts/president-console.py vp-reply <id> \"进展摘要\"",
+                "④ cursor.consumed=true",
+            ]
+        )
 
     debate = wake.get("debate") or {}
     if debate:
@@ -152,5 +195,6 @@ REASON_TASKS: dict[str, str] = {
         "【升级任务】Charter 已进 inbox：核对 TB-001-charter，准备 TR1 Go 后同步流程。"
     ),
     "tier0_p0": "【升级任务】P0：按 wake 附注或 quality 报告处理，处理完写 .pm-response 证据路径。",
+    "president_order": "【总裁令】见下方 orderId/正文；处理完更新看板令状态并 vp-reply。",
     "debate_tick": "",
 }

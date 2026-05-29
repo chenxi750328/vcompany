@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "taskId": "TB-001",
-  "updatedAt": "2026-05-26",
+  "updatedAt": "2026-05-27",
   "perAgentCapCny": 2,
   "teamCapCny": 50,
   "retryReserveCny": 10,
@@ -9,6 +9,8 @@
     "maxAttemptsPerAgent": 3,
     "retryBudgetCnyPerAgent": 0.5,
     "teamRetryPoolCny": 10,
+    "reverifyPoolCny": 30,
+    "reverifyPoolNote": "CCB pending_reverify VP T3; does not debit retryBudgetCny per agent",
     "backoffSec": [
       60,
       120
@@ -331,5 +333,6 @@
       "verifyTier": "T3",
       "escalation": "vp"
     }
-  ]
+  ],
+  "benchmarkVersion": "TB-001-bench-20260526"
 }

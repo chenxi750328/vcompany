@@ -1,7 +1,15 @@
 {
   "projectId": "vcompany-v1",
-  "updatedAt": "2026-05-26T16:00:00+08:00",
-  "tr1Gate": "in_progress_iterate",
+  "updatedAt": "2026-05-27T14:15:00+08:00",
+  "presidentRulings": [
+    {
+      "id": "R-18",
+      "approvedAt": "2026-05-27",
+      "by": "总裁",
+      "summary": "认可 VC 从0到1：M0 可复制清单+场景+角色工作台；不承诺一键 SaaS；M1 bootstrap 向导 PDCP 排"
+    }
+  ],
+  "tr1Gate": "review_day",
   "tr1ReviewScheduled": "2026-05-27",
   "cdcpGoAt": "2026-05-26",
   "tr1ClaudeCapCny": 50,
@@ -10,6 +18,68 @@
   "tr1ClaudeBudgetRef": "data/tr1-claude-budget.json",
   "tr1ClaudeNote": "总裁：灵芽已充值¥50；可单独spawn TR1-ARCH；严控TOKEN",
   "tr1ClaudeSeparateSpawn": true,
+  "tr1Artifacts20260527": [
+    {
+      "kind": "president_experience",
+      "title": "总裁体验五痛点（配置/登录/传声筒/成本/进展）",
+      "docs": [
+        "docs/04-ops/总裁体验四痛点与对策_V1.md",
+        "docs/04-ops/人机接口与易用性_V1.md",
+        "data/config-manifest.json"
+      ],
+      "mapsToOr": ["OR-VC-001", "OR-HMI-001"]
+    },
+    {
+      "kind": "hmi_team",
+      "title": "团队成员管理 + 燃尽图 HTTP",
+      "docs": [
+        "dashboard/team-admin.html",
+        "dashboard/president-burndown.html",
+        "data/team-members.json"
+      ],
+      "mapsToOr": ["OR-HMI-001", "OR-VC-001"]
+    },
+    {
+      "kind": "login_access",
+      "title": "登录四类 IDE/CLI/Web/API KEY + spawn 自检",
+      "docs": [
+        "data/ag-access-catalog.json",
+        "docs/04-ops/AG通道与登录矩阵_V1.md",
+        "scripts/spawn-access-check.py"
+      ],
+      "mapsToOr": ["OR-GOV-001", "OR-HMI-001"]
+    },
+    {
+      "kind": "micro_flow",
+      "title": "微流程模版 C01/C05/C10/C20",
+      "docs": [
+        "data/micro-flow-catalog.json",
+        "docs/05-arch/微流程模版与技能体系_V1.md"
+      ],
+      "mapsToOr": ["OR-MFLOW-001", "OR-VC-001"]
+    },
+    {
+      "kind": "debate_tr1",
+      "title": "VP 互搏 TR1 定案 ×8",
+      "docs": ["data/vp-debate-outcomes/"],
+      "mapsToOr": ["OR-EVOL-001", "OR-SPEC-001", "OR-TB-001", "OR-GOV-001"]
+    },
+    {
+      "kind": "matrix_wave0",
+      "title": "Wave-0 doc-only matrix 政策",
+      "docs": ["data/ag-capability-matrix.json#wave0EditPolicy"],
+      "mapsToOr": ["OR-CAP-001", "OR-EVOL-001"]
+    },
+    {
+      "kind": "vc_bootstrap_r18",
+      "title": "VC 从0到1（总裁认可 R-18）",
+      "docs": [
+        "docs/03-ipd/VC从0到1_场景与角色工作台_V1.md",
+        "docs/03-ipd/VC-bootstrap-checklist_M0.md"
+      ],
+      "mapsToOr": ["OR-VC-BOOTSTRAP-001", "OR-VC-001", "OR-HMI-001"]
+    }
+  ],
   "ors": [
     {
       "orId": "OR-VC-001",
@@ -18,7 +88,61 @@
       "status": "in_review",
       "owner": "vp",
       "orAnchor": "docs/00-charter/公司章程_V0.md",
-      "acceptance": ["dcp1_go_recorded", "tr1_vp_sign", "ci_green"]
+      "acceptance": [
+        "dcp1_go_recorded",
+        "tr1_vp_sign",
+        "ci_green",
+        "president_entry_burndown_http",
+        "config_manifest"
+      ]
+    },
+    {
+      "orId": "OR-HMI-001",
+      "title": "总裁人机接口（体验·团队·配置地图）",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/04-ops/总裁体验四痛点与对策_V1.md",
+      "acceptance": [
+        "config_manifest",
+        "team_admin_web",
+        "spawn_access_check_no_president_login",
+        "feishu_progress_20min"
+      ],
+      "addedAt": "2026-05-27",
+      "source": "president_cursor_session"
+    },
+    {
+      "orId": "OR-MFLOW-001",
+      "title": "微流程模版与 SKILL 体系（C10 团建可练）",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/05-arch/微流程模版与技能体系_V1.md",
+      "acceptance": ["micro_flow_catalog", "proc_meta_skill", "tr1_lock_requirements"],
+      "addedAt": "2026-05-27",
+      "source": "president_cursor_session"
+    },
+    {
+      "orId": "OR-VC-BOOTSTRAP-001",
+      "title": "VC 从 0→1：场景分析、角色工作台、bootstrap 清单",
+      "priority": "P0",
+      "status": "president_approved_r18",
+      "owner": "vp",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/03-ipd/VC从0到1_场景与角色工作台_V1.md",
+      "acceptance": [
+        "scenario_s0_s6_documented",
+        "role_workbench_table",
+        "bootstrap_checklist_m0",
+        "no_one_click_saas_m0",
+        "m1_wizard_pdcp_scheduled"
+      ],
+      "tr1Notes": "总裁 2026-05-27 认可 R-18；第二用户可复制本仓+清单",
+      "addedAt": "2026-05-27",
+      "source": "president_r18_approval"
     },
     {
       "orId": "OR-TB-001",
@@ -28,7 +152,15 @@
       "owner": "po",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/03-ipd/TB-001-charter.md",
-      "acceptance": ["roster_23_final", "mean_score_gte_70", "cost_within_cap", "vp_tb_001"]
+      "acceptance": [
+        "roster_23_final",
+        "mean_score_gte_70",
+        "cost_within_cap",
+        "vp_tb_001",
+        "manual_tape_teamPass",
+        "ccb_before_vp_t3"
+      ],
+      "tr1Notes": ["debate-tr1-verify-manual", "debate-tr1-ccb-vs-vp-t3"]
     },
     {
       "orId": "OR-DFX-001",
@@ -48,7 +180,13 @@
       "owner": "po",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/03-ipd/TB-001-团建执行流与IPD映射_V1.md",
-      "acceptance": ["no_agent_lateral_chat", "po_batch_spawn"]
+      "acceptance": [
+        "no_agent_lateral_chat",
+        "po_batch_spawn",
+        "ag_access_catalog",
+        "spawn_access_check"
+      ],
+      "tr1Notes": ["debate-tr1-spec-run-pdcp", "login_four_types"]
     },
     {
       "orId": "OR-MKT-001",
@@ -68,7 +206,8 @@
       "owner": "vp",
       "parentOr": "OR-TB-001",
       "orAnchor": "docs/02-org/AG能力等级认证说明_V1.md",
-      "acceptance": ["gte_21_agents_score_60"]
+      "acceptance": ["gte_21_agents_score_60", "wave0_edit_policy"],
+      "tr1Notes": ["debate-tr1-wave0-matrix-doc", "debate-tr1-matrix-wave0-changelog"]
     },
     {
       "orId": "OR-EVOL-001",
@@ -78,7 +217,19 @@
       "owner": "vp",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/05-arch/AG能力自我演进架构_V1.md",
-      "acceptance": ["evolution_loop_documented", "evolution_proposal_schema", "vp_gated_apply"]
+      "acceptance": [
+        "evolution_loop_documented",
+        "evolution_proposal_schema",
+        "vp_gated_apply",
+        "held_until_schema"
+      ],
+      "tr1Notes": [
+        "debate-tr1-evolution-without-tb001",
+        "debate-tr1-evo-held-schema",
+        "debate-tr1-held-apply-failclosed",
+        "debate-tr1-held-until-registry",
+        "debate-tr1-hermes-gate"
+      ]
     },
     {
       "orId": "OR-SPEC-001",
@@ -88,10 +239,19 @@
       "owner": "vp",
       "parentOr": "OR-EVOL-001",
       "orAnchor": "docs/03-ipd/TR1-规范注册与执行落地_V1.md",
-      "acceptance": ["spec_registry", "spec_run_plan", "publish_manifest", "tr1_design_doc"]
+      "acceptance": [
+        "spec_registry",
+        "spec_run_plan",
+        "publish_manifest",
+        "tr1_design_doc",
+        "plan_live_tr1_demo"
+      ],
+      "tr1Notes": ["debate-tr1-spec-run-pdcp", "debate-tr1-tr1-demo-plan-live"]
     }
   ],
   "architectureGoals": [
-    "ag_capability_self_evolution_skill_perf_cost"
+    "ag_capability_self_evolution_skill_perf_cost",
+    "president_hmi_usability",
+    "po_autonomous_progress_no_president_kick"
   ]
 }

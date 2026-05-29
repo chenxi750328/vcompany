@@ -1,0 +1,95 @@
+{
+  "runId": "plan-tr1-20260527",
+  "releaseId": "tr1-20260527",
+  "taskId": "SPEC-RUN-tr1-20260527",
+  "status": "planned",
+  "generatedAt": "2026-05-29T10:24:17.215695+08:00",
+  "registryPath": "data/spec-registry.json",
+  "registrySha256": "b57271e438cd8935c37950711d710270e6bb74cb9a7bfffa7193cb32d6640148",
+  "itemCount": 6,
+  "verifyPreflightOk": true,
+  "verifyPreflight": [
+    {
+      "checkId": "CHK-TR1-OR",
+      "status": "script_ok",
+      "verifyScript": "scripts/spec-verify-tr1-or.py"
+    },
+    {
+      "checkId": "CHK-ARCH-ADAPTER",
+      "status": "script_ok",
+      "verifyScript": "scripts/spec-verify-schema.py"
+    },
+    {
+      "checkId": "CHK-DFX-EVENT",
+      "status": "script_ok",
+      "verifyScript": "scripts/spec-verify-schema.py"
+    },
+    {
+      "checkId": "CHK-RELIABILITY-ROSTER",
+      "status": "script_ok",
+      "verifyScript": "scripts/tb-001-benchmark-check.py"
+    },
+    {
+      "checkId": "CHK-WORKFLOW-LESSONS",
+      "status": "script_ok",
+      "verifyScript": "scripts/spec-verify-file-contains.py"
+    },
+    {
+      "checkId": "CHK-EVO-HELD-GATE",
+      "status": "script_ok",
+      "verifyScript": "scripts/spec-verify-held-gates.py"
+    }
+  ],
+  "note": "TR1: plan only; run/spawn requires PO approval and budget pool SPEC-RUN",
+  "items": [
+    {
+      "checkId": "CHK-TR1-OR",
+      "agentId": "main",
+      "mode": "verify_only",
+      "verifyScript": "scripts/spec-verify-tr1-or.py",
+      "artifactPath": "data/tr1-or-list.json",
+      "action": "verify_only"
+    },
+    {
+      "checkId": "CHK-ARCH-ADAPTER",
+      "agentId": "claude-agent",
+      "mode": "spawn",
+      "verifyScript": "scripts/spec-verify-schema.py",
+      "artifactPath": "docs/03-ipd/TR1-评审记录_20260526_建议稿.md",
+      "action": "spawn_then_verify"
+    },
+    {
+      "checkId": "CHK-DFX-EVENT",
+      "agentId": "claude-agent",
+      "mode": "verify_only",
+      "verifyScript": "scripts/spec-verify-schema.py",
+      "artifactPath": "data/usage-events/.gitkeep",
+      "action": "verify_only"
+    },
+    {
+      "checkId": "CHK-RELIABILITY-ROSTER",
+      "agentId": "main",
+      "mode": "verify_only",
+      "verifyScript": "scripts/tb-001-benchmark-check.py",
+      "artifactPath": "dashboard/tb-001-roster.json",
+      "action": "verify_only"
+    },
+    {
+      "checkId": "CHK-WORKFLOW-LESSONS",
+      "agentId": "claude-agent",
+      "mode": "spawn",
+      "verifyScript": "scripts/spec-verify-file-contains.py",
+      "artifactPath": "docs/03-ipd/TR1-Workflow教训与反模式清单_V1.md",
+      "action": "spawn_then_verify"
+    },
+    {
+      "checkId": "CHK-EVO-HELD-GATE",
+      "agentId": "main",
+      "mode": "verify_only",
+      "verifyScript": "scripts/spec-verify-held-gates.py",
+      "artifactPath": "data/evolution-proposals",
+      "action": "verify_only"
+    }
+  ],
+  "planSha256": "725132ae3ef124fde5074d18ee1530dad21fb2a5567dc81b86a5505c66952482"
+}

@@ -1,0 +1,54 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-05-29",
+  "description": "软件/通道 BOM · 等级 L0 禁 L1 准 L2 黄 L3 实验",
+  "allowedMaxLevel": "L2",
+  "components": [
+    {
+      "id": "comp-openclaw-gateway",
+      "name": "OpenClaw Gateway",
+      "level": "L1",
+      "version": "systemd",
+      "path": "/etc/systemd/system/openclaw-gateway.service",
+      "owner": "ops"
+    },
+    {
+      "id": "comp-cursor-agent",
+      "name": "Cursor agent CLI",
+      "level": "L1",
+      "version": "cx-local",
+      "catalogRef": "ag-access-catalog.channels[cursor-agent]",
+      "owner": "vp"
+    },
+    {
+      "id": "comp-python3",
+      "name": "Python 3",
+      "level": "L1",
+      "version": "3.x",
+      "owner": "platform"
+    },
+    {
+      "id": "comp-github-actions",
+      "name": "GitHub Actions CI",
+      "level": "L1",
+      "version": "ubuntu-latest",
+      "path": ".github/workflows/ci.yml",
+      "owner": "vp"
+    },
+    {
+      "id": "comp-gemini-ide-oauth",
+      "name": "Gemini IDE OAuth",
+      "level": "L2",
+      "catalogRef": "ag-access-catalog",
+      "owner": "po",
+      "note": "黄区 · spawn 失败 E4 不找总裁"
+    },
+    {
+      "id": "comp-ollama-local",
+      "name": "Ollama local",
+      "level": "L3",
+      "owner": "ops",
+      "note": "VP 互搏已禁作总裁台回复"
+    }
+  ]
+}
