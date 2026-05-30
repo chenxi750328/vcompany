@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>文档阅读</title>
+  <style>
+    :root { --bg:#0f1117; --text:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#58a6ff; }
+    body { font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px 24px 48px; line-height: 1.6; max-width: 900px; }
+  .bar { margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+  .bar a { color: var(--accent); }
+  #doc h1,#doc h2,#doc h3 { color: var(--accent); margin-top: 1.2em; }
+  #doc table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; }
+  #doc th,#doc td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  #doc th { background: #161b22; }
+  #doc code { background: #161b22; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+  #doc blockquote { border-left: 3px solid var(--accent); margin: 12px 0; padding-left: 12px; color: var(--muted); }
+  #doc hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+  .err { color: #f85149; }
+  </style>
+</head>
+<body>
+  <p class="bar"><a id="back-link" href="/dashboard/tr1-materials.html">← TR1 材料索引</a> · <span id="path-label"></span></p>
+  <div id="doc"><p class="muted">加载中…</p></div>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const src = params.get("src");
+      const from = params.get("from");
+      const back = document.getElementById("back-link");
+      const backs = {
+        tr1: { href: "/dashboard/tr1-materials.html", label: "← TR1 材料索引" },
+        neuro: { href: "/dashboard/neuromorphic-tr1.html", label: "← 类脑 TR1 看板" },
+        burndown: { href: "/dashboard/president-burndown.html", label: "← 里程碑燃尽" },
+        console: { href: "/dashboard/president-console.html", label: "← 总裁对话台" },
+      };
+      const b = backs[from] || backs.tr1;
+      back.href = b.href;
+      back.textContent = b.label;
+      const doc = document.getElementById("doc");
+      const label = document.getElementById("path-label");
+      if (!src || !src.startsWith("/")) {
+        doc.innerHTML = "<p class=\"err\">缺少参数 src（须以 / 开头的站内路径）</p>";
+        return;
+      }
+      label.textContent = decodeURIComponent(src);
+      document.title = label.textContent.split("/").pop() || "文档";
+      fetch(src)
+        .then((r) => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.text();
+        })
+        .then((text) => {
+          doc.innerHTML = marked.parse(text, { gfm: true, breaks: true });
+        })
+        .catch((e) => {
+          doc.innerHTML = "<p class=\"err\">加载失败：" + e.message + "</p>";
+        });
+    })();
+  </script>
+</body>
+</html>

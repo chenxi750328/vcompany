@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "/home/cx/.cursor/hooks/vp-cursor-wake.py"
+      }
+    ],
+    "stop": [
+      {
+        "command": "/home/cx/.cursor/hooks/vp-cursor-wake.py",
+        "loop_limit": 2
+      }
+    ]
+  }
+}

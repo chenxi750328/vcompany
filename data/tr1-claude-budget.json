@@ -1,0 +1,91 @@
+{
+  "poolId": "TR1-LINGYA-CLAUDE",
+  "updatedAt": "2026-05-26T21:00:00+08:00",
+  "status": "active",
+  "channel": {
+    "supplier": "Anthropic",
+    "route": "灵芽",
+    "note": "总裁：灵芽 Claude 已充值；本池 ¥50；允许单独 spawn，严控 TOKEN"
+  },
+  "capCny": 50,
+  "spentCny": 0,
+  "scope": "TR1 需求分析、架构设计、评审迭代；不计入 TB-001 团建 cap",
+  "accounting": {
+    "businessTaskId": "TR1-ARCH",
+    "activityId": "BA-01",
+    "billable": true
+  },
+  "spawnPolicy": {
+    "separateSpawnAllowed": true,
+    "separateFromTaskId": "TB-001",
+    "orchestrator": "vp_or_main",
+    "taskId": "TR1-ARCH",
+    "taskNamePrefix": "tr1-",
+    "allowedAgentIds": ["claude-agent", "main"],
+    "maxSpawnTotal": 10,
+    "channelRoute": "灵芽",
+    "supplier": "Anthropic",
+    "tokenControls": {
+      "maxCostCnyPerSpawn": 8,
+      "maxCostCnyPerSubItem": "see allocation[].budgetCny",
+      "warnAtPoolPct": 0.8,
+      "stopAtPoolCap": true,
+      "maxPromptChars": 6000,
+      "attachOnlyPaths": true,
+      "forbidFullRepoDump": true,
+      "forbidRetryWithoutVp": true,
+      "deltaPromptPreferred": true
+    },
+    "spawnLogFields": ["spawnRunId", "subItemId", "agentId", "estimatedCostCny", "traceId"]
+  },
+  "allocation": [
+    {
+      "id": "A1",
+      "purpose": "架构/数据流/Adapter 评审（陈正孤）",
+      "budgetCny": 18,
+      "owner": "claude-agent",
+      "spentCny": 0,
+      "maxSpawns": 3
+    },
+    {
+      "id": "A2",
+      "purpose": "需求分析会签与开放项闭合（陈小二+VP）",
+      "budgetCny": 12,
+      "owner": "main",
+      "spentCny": 0,
+      "maxSpawns": 2
+    },
+    {
+      "id": "A3",
+      "purpose": "能力自我演进 + Workflow 教训对照",
+      "budgetCny": 10,
+      "owner": "claude-agent",
+      "spentCny": 0,
+      "maxSpawns": 2
+    },
+    {
+      "id": "A4",
+      "purpose": "成本表/方案 A 交叉校验",
+      "budgetCny": 5,
+      "owner": "claude-agent",
+      "spentCny": 0,
+      "maxSpawns": 1
+    },
+    {
+      "id": "A5",
+      "purpose": "机动（明日评审前补洞）",
+      "budgetCny": 5,
+      "owner": "vp",
+      "spentCny": 0,
+      "maxSpawns": 1
+    }
+  ],
+  "rules": [
+    "允许单独 spawn：taskId=TR1-ARCH，与 TB-001 团建 spawn 完全分账",
+    "仅灵芽 Claude 通道计入本池",
+    "每次 spawn 前查子项剩余 budget；单次 ≤¥8",
+    "prompt 附路径清单，禁止整仓 dump",
+    "spent 达 cap 或子项用尽即停",
+    "团建 23 人批量 spawn 不得动用本池"
+  ]
+}

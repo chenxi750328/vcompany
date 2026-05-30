@@ -1,0 +1,406 @@
+{
+  "projectId": "vcompany-v1",
+  "schemaVersion": "tr1-or-v1",
+  "updatedAt": "2026-05-29T17:00:00+08:00",
+  "templateRef": "docs/03-ipd/TR1-OR模版_V1.md",
+  "presidentRulings": [
+    {
+      "id": "R-18",
+      "approvedAt": "2026-05-27",
+      "by": "总裁",
+      "summary": "认可 VC 从0到1：M0 可复制清单+场景+角色工作台；不承诺一键 SaaS；M1 bootstrap 向导 PDCP 排"
+    }
+  ],
+  "tr1Gate": "review_day",
+  "tr1ReviewScheduled": "2026-05-27",
+  "cdcpGoAt": "2026-05-26",
+  "tr1ClaudeCapCny": 50,
+  "tr1ClaudeChannel": "灵芽",
+  "tr1ClaudeRechargedAt": "2026-05-26",
+  "tr1ClaudeBudgetRef": "data/tr1-claude-budget.json",
+  "tr1ClaudeNote": "总裁：灵芽已充值¥50；可单独spawn TR1-ARCH；严控TOKEN",
+  "tr1ClaudeSeparateSpawn": true,
+  "tr1Artifacts20260527": [
+    {
+      "kind": "president_experience",
+      "title": "总裁体验五痛点（配置/登录/传声筒/成本/进展）",
+      "docs": [
+        "docs/04-ops/总裁体验四痛点与对策_V1.md",
+        "docs/04-ops/人机接口与易用性_V1.md",
+        "data/config-manifest.json"
+      ],
+      "mapsToOr": ["OR-VC-001", "OR-HMI-001"]
+    },
+    {
+      "kind": "hmi_team",
+      "title": "团队成员管理 + 燃尽图 HTTP",
+      "docs": [
+        "dashboard/team-admin.html",
+        "dashboard/president-burndown.html",
+        "data/team-members.json"
+      ],
+      "mapsToOr": ["OR-HMI-001", "OR-VC-001"]
+    },
+    {
+      "kind": "login_access",
+      "title": "登录四类 IDE/CLI/Web/API KEY + spawn 自检",
+      "docs": [
+        "data/ag-access-catalog.json",
+        "docs/04-ops/AG通道与登录矩阵_V1.md",
+        "scripts/spawn-access-check.py"
+      ],
+      "mapsToOr": ["OR-GOV-001", "OR-HMI-001"]
+    },
+    {
+      "kind": "micro_flow",
+      "title": "微流程模版 C01/C05/C10/C20",
+      "docs": [
+        "data/micro-flow-catalog.json",
+        "docs/05-arch/微流程模版与技能体系_V1.md"
+      ],
+      "mapsToOr": ["OR-MFLOW-001", "OR-VC-001"]
+    },
+    {
+      "kind": "debate_tr1",
+      "title": "VP 互搏 TR1 定案 ×8",
+      "docs": ["data/vp-debate-outcomes/"],
+      "mapsToOr": ["OR-EVOL-001", "OR-SPEC-001", "OR-TB-001", "OR-GOV-001"]
+    },
+    {
+      "kind": "matrix_wave0",
+      "title": "Wave-0 doc-only matrix 政策",
+      "docs": ["data/ag-capability-matrix.json#wave0EditPolicy"],
+      "mapsToOr": ["OR-CAP-001", "OR-EVOL-001"]
+    },
+    {
+      "kind": "vc_bootstrap_r18",
+      "title": "VC 从0到1（总裁认可 R-18）",
+      "docs": [
+        "docs/03-ipd/VC从0到1_场景与角色工作台_V1.md",
+        "docs/03-ipd/VC-bootstrap-checklist_M0.md"
+      ],
+      "mapsToOr": ["OR-VC-BOOTSTRAP-001", "OR-VC-001", "OR-HMI-001"]
+    }
+  ],
+  "ors": [
+    {
+      "orId": "OR-VC-001",
+      "title": "虚拟公司 v1 组织与 IPD 样板建仓",
+      "description": "建立 vcompany 组织章程、IPD 文档体系、看板与 CI 地基；明确 In（本仓+OpenClaw 23 AG 团建）与 Out（Workflow 业务 OR 队列、AG 横向互聊）。交付可 clone、可评审、可团建的样板仓。",
+      "value": "总裁可在单仓看见 IPD 全链路；为 TB-001 团建与后续 M0 产品提供唯一真源；避免 Workflow 误报「全链路恢复」类假绿。",
+      "customerAndScenarios": "总裁审 TR1/PDCP、VP 编排文档与门禁、PM 导入 data/；场景：每日看燃尽→读 OR→批日计划→TR1 过点。",
+      "acceptanceCases": [
+        "DCP1 Go 纪要落盘且 CDCP 一页纸可引用",
+        "TR1 VP 签字记录与 OR 列表九项齐全",
+        "CI vcompany-ci / qa 可在 PR 上触发",
+        "总裁入口页可 HTTP 打开燃尽与 QA 看板",
+        "config-manifest.json 可机读关键配置路径"
+      ],
+      "specConstraints": [
+        "章程 In/Out 以 docs/00-charter 为准",
+        "禁止在 main 直推（CONTRIBUTING + 分支保护待总裁开）",
+        "Workflow /api/ors 不得作为 vcompany 验收真源",
+        "建仓期禁止 spawn cursor-agent 写本仓（AGENTS.md）"
+      ],
+      "submittedBy": "陈小五-VP",
+      "submittedAt": "2026-05-26",
+      "dueAt": "2026-05-29",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "orAnchor": "docs/00-charter/公司章程_V0.md",
+      "acceptance": ["dcp1_go_recorded", "tr1_vp_sign", "ci_green", "president_entry_burndown_http", "config_manifest"]
+    },
+    {
+      "orId": "OR-HMI-001",
+      "title": "总裁人机接口（体验·团队·配置地图）",
+      "description": "解决总裁五痛点：配置散乱、登录四类、勿当传声筒、成本不可见、进展难找。交付配置 manifest、团队管理页、总裁对话台、spawn 自检脚本与飞书/看板进展入口。",
+      "value": "总裁 5～30 分钟可读进展、少登录多通道；PO/VP 自主推进无需总裁逐条踢；降低 TOKEN 与 reconnect 焦虑。",
+      "customerAndScenarios": "总裁桌面待办/对话台；VP 维护 manifest；PM 看 team-admin。场景：早打开 president-console→点待办链接→批示；看 QA 例行页知 CI 状态。",
+      "acceptanceCases": [
+        "data/config-manifest.json 覆盖关键路径且看板可链",
+        "dashboard/team-admin.html 可增删改成员并同步 roster",
+        "spawn-access-check.py 无总裁登录可跑通四类通道检查",
+        "总裁进展入口 §0 链到燃尽/QA/TR1 材料",
+        "待办 docLinks 经 md-viewer 可打开（非 404）"
+      ],
+      "specConstraints": [
+        "HMI 单入口 per 角色（VC从0到1 场景文档）",
+        "禁止 AG 冒充总裁发令（president_order 仅看板写入）",
+        "配置真源不入库 .env / PAT"
+      ],
+      "submittedBy": "陈小五-VP",
+      "submittedAt": "2026-05-27",
+      "dueAt": "2026-05-29",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/04-ops/总裁体验四痛点与对策_V1.md",
+      "acceptance": ["config_manifest", "team_admin_web", "spawn_access_check_no_president_login", "feishu_progress_20min"],
+      "source": "president_cursor_session"
+    },
+    {
+      "orId": "OR-MFLOW-001",
+      "title": "微流程模版与 SKILL 体系（C10 团建可练）",
+      "description": "定义 C01/C05/C10/C20 微流程 catalog 与 proc-meta SKILL 挂载方式；TR1 锁需求级流程，团建 TB-001 用 C10 演练协作模版。",
+      "value": "PO  spawn 有标准流程壳；团建 benchmark 可测「按流程协作」而非 ad-hoc；与 spec-run 演进臂对齐。",
+      "customerAndScenarios": "VP/架构写 catalog；PO 团建选 C10；AG 读 SKILL 执行。场景：TR1 演示一条 C10 从 plan→verify→纪要。",
+      "acceptanceCases": [
+        "data/micro-flow-catalog.json 含 C01/C05/C10/C20 定义",
+        "docs/05-arch/微流程模版与技能体系_V1.md 与 catalog 一致",
+        "proc-meta SKILL 可被 OpenClaw 加载（路径文档化）",
+        "TR1 需求分析引用微流程为锁需求项"
+      ],
+      "specConstraints": [
+        "TR1 期不改 C20 生产 gate 语义（registry-change 互搏定案）",
+        "微流程变更走 evolution 或 CCB，禁止静默改 catalog"
+      ],
+      "submittedBy": "陈小五-VP",
+      "submittedAt": "2026-05-27",
+      "dueAt": "2026-06-03",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/05-arch/微流程模版与技能体系_V1.md",
+      "acceptance": ["micro_flow_catalog", "proc_meta_skill", "tr1_lock_requirements"],
+      "source": "president_cursor_session"
+    },
+    {
+      "orId": "OR-VC-BOOTSTRAP-001",
+      "title": "VC 从 0→1：场景分析、角色工作台、bootstrap 清单",
+      "description": "第二用户可复制 vcompany：S0–S6 场景、每角色单入口工作台、bootstrap checklist M0。M0 不承诺一键 SaaS；M1 bootstrap 向导排 PDCP。",
+      "value": "降低「建多 AG 公司」边际成本；总裁 R-18 战略落地；对外演示 0→1 路径。",
+      "customerAndScenarios": "总裁、潜在第二客户、VP 售前。场景：clone 仓→按 checklist 配 .env/hooks→开看板→跑团建。",
+      "acceptanceCases": [
+        "VC从0到1 场景文档 S0–S6 完整",
+        "角色工作台表覆盖总裁/VP/PM/AG",
+        "VC-bootstrap-checklist_M0.md 逐步可勾选",
+        "文档明确 M0 无一键 SaaS",
+        "M1 向导条目进入 PDCP 排期"
+      ],
+      "specConstraints": [
+        "总裁 2026-05-27 认可 R-18",
+        "bootstrap 不替代 TR1/PDCP 门禁",
+        "secrets 仅 .env 示例，不入库"
+      ],
+      "submittedBy": "陈小五-VP",
+      "submittedAt": "2026-05-27",
+      "dueAt": "2026-06-10",
+      "priority": "P0",
+      "status": "president_approved_r18",
+      "owner": "vp",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/03-ipd/VC从0到1_场景与角色工作台_V1.md",
+      "acceptance": ["scenario_s0_s6_documented", "role_workbench_table", "bootstrap_checklist_m0", "no_one_click_saas_m0", "m1_wizard_pdcp_scheduled"],
+      "tr1Notes": "总裁 2026-05-27 认可 R-18；第二用户可复制本仓+清单",
+      "source": "president_r18_approval"
+    },
+    {
+      "orId": "OR-TB-001",
+      "title": "团建 TB-001：23 AG benchmark + 评分",
+      "description": "OpenClaw 23 AG 按 benchmark 跑通 Observe 步；roster 终态、meanScore≥70、成本≤cap；manual(T3) 与 CCB 顺序互搏定案；TR1 Go 后方可 spawn。",
+      "value": "首波能力数据与团建文化；验证 PO 编排与 spawn 纪律；为 CAP/EVOL 提供 Observe 输入。",
+      "customerAndScenarios": "PO 分批 spawn；VP 看 roster 燃尽；总裁看 TB 看板。场景：TR1 后 PO 开第一波→23 人 benchmark→VP-TB-001 签字。",
+      "acceptanceCases": [
+        "dashboard/tb-001-roster.json 23 人终态",
+        "meanScore ≥ 70 且 ≥21 人 score≥60",
+        "团建成本在 cap 内且有 usage 事件",
+        "VP-TB-001 团队 PASS 与 manual 磁带定案",
+        "CCB 变更后仅重验受影响 benchmark（互搏定案）"
+      ],
+      "specConstraints": [
+        "前置：TR1 Go",
+        "spawn 路由表 gate（禁止 bridge 派 cursor-agent）",
+        "green 不再 spawn；maxAttempts=3",
+        "GitHub merge ≠ 团建 PASS"
+      ],
+      "submittedBy": "陈小二-PM-PO",
+      "submittedAt": "2026-05-26",
+      "dueAt": "2026-06-06",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "po",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/03-ipd/TB-001-charter.md",
+      "acceptance": ["roster_23_final", "mean_score_gte_70", "cost_within_cap", "vp_tb_001", "manual_tape_teamPass", "ccb_before_vp_t3"],
+      "tr1Notes": ["debate-tr1-verify-manual", "debate-tr1-ccb-vs-vp-t3"]
+    },
+    {
+      "orId": "OR-DFX-001",
+      "title": "M0 可靠性/重试/TOKEN 可观测",
+      "description": "团建与 M0 运行可靠性：E1–E5 异常策略、roster 重试字段、失败 attempt billable=false、usage-events 可审计 TOKEN。",
+      "value": "成本可控、失败可解释；避免僵尸 run 与无限 spawn 烧 TOKEN。",
+      "customerAndScenarios": "VP/运维陈正秋探针；PO 0看 roster 重试；总裁看成本摘要。场景：spawn 失败→重试池→超限 fail-closed。",
+      "acceptanceCases": [
+        "TB-001-可靠性异常与重试_V1 文档 E1–E5 齐全",
+        "roster 含 maxAttempts/reliability 字段",
+        "usage-events schema 可记录 billable 标记",
+        "重试池策略与互搏 debate-tr1-reverify 一致"
+      ],
+      "specConstraints": [
+        "陈正秋 infra 仅 Shell 探针",
+        "禁止手改 Redis/run 状态冒充 PASS"
+      ],
+      "submittedBy": "陈小五-VP",
+      "submittedAt": "2026-05-26",
+      "dueAt": "2026-06-06",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/03-ipd/TB-001-可靠性异常与重试_V1.md",
+      "acceptance": ["e1_e5_documented", "roster_reliability_fields", "usage_event_schema"]
+    },
+    {
+      "orId": "OR-GOV-001",
+      "title": "PO Hub 编排与 spawn 纪律",
+      "description": "仅 PO spawn；无 AG 横向；spawn-routing.json 门禁；ag-access-catalog 四类登录；spawn-access-check 自检。",
+      "value": "单一编排真源；降低越权 spawn 与通道混乱；PM .pm-response 可审计。",
+      "customerAndScenarios": "陈小二 PO 编批 spawn；VP 查路由表；总裁看 spawn 自检报告。场景：taskType=engine_code→cursor-agent。",
+      "acceptanceCases": [
+        "workflow/config/spawn-routing.json 与 AGENTS 一致",
+        "ag-access-catalog.json 四类通道齐全",
+        "spawn-access-check.py CI 或例行可跑",
+        "无 AG 横向互聊（章程 Out）",
+        "pm-spawn-gate.sh 可机读验收 .pm-response"
+      ],
+      "specConstraints": [
+        "bridge_down 派 chenzhengqiu 非 cursor-agent",
+        "高成本 spawn 需 vp_approved=1",
+        "OpenClaw gateway 状态与 spawn 分离验收"
+      ],
+      "submittedBy": "陈小二-PM-PO",
+      "submittedAt": "2026-05-26",
+      "dueAt": "2026-06-03",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "po",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/03-ipd/TB-001-团建执行流与IPD映射_V1.md",
+      "acceptance": ["no_agent_lateral_chat", "po_batch_spawn", "ag_access_catalog", "spawn_access_check"],
+      "tr1Notes": ["debate-tr1-spec-run-pdcp", "login_four_types"]
+    },
+    {
+      "orId": "OR-MKT-001",
+      "title": "市场洞察 TB-001 交付",
+      "description": "团建市场步：tb-001-insight.md ≥3 条洞察，每条含 https URL；Gemini IDE 优先；环境失败 skip 须登记非 PASS。",
+      "value": "团建含真实市场输入；验证多供应商通道（Gemini）。",
+      "customerAndScenarios": "陈方无 gemini 跑市场步；PO 验收 insight 文件。场景：团建 DAY1 市场洞察步。",
+      "acceptanceCases": [
+        "docs/01-market/tb-001-insight.md ≥3 条",
+        "每条含可访问 https URL",
+        "verify 失败时 skip 标注 defer/skip 非 PASS"
+      ],
+      "specConstraints": [
+        "父 OR OR-TB-001",
+        "Dashscope 停用，陈正色改 DeepSeek（编制表）"
+      ],
+      "submittedBy": "陈小五-VP",
+      "submittedAt": "2026-05-26",
+      "dueAt": "2026-06-06",
+      "priority": "P1",
+      "status": "in_review",
+      "owner": "gemini",
+      "parentOr": "OR-TB-001",
+      "orAnchor": "docs/01-market/tb-001-insight.md",
+      "acceptance": ["insight_gte_3_urls"]
+    },
+    {
+      "orId": "OR-CAP-001",
+      "title": "AG 能力 L0→L1 认证",
+      "description": "团建后更新 ag-capability-matrix；≥21 人 score≥60；Wave-0 doc-only 改 matrix 政策；changelog 可追溯。",
+      "value": "能力可度量；认证与团建 benchmark 挂钩；为 EVOL 提供 Evaluate 输入。",
+      "customerAndScenarios": "VP 维护 matrix；PO 团建后刷 L0→L1。场景：团建结束→matrix-wave0-changelog→VP 批。",
+      "acceptanceCases": [
+        "ag-capability-matrix.json 与全编制表一致",
+        "团建后 ≥21 AG score≥60",
+        "wave0EditPolicy 文档化且互搏定案",
+        "matrix-wave0-changelog.py 可生成变更记录"
+      ],
+      "specConstraints": [
+        "Wave-0 不动 L1 实测仅文档 CAP",
+        "类脑 BA-10 Out 不阻塞 v1"
+      ],
+      "submittedBy": "陈小五-VP",
+      "submittedAt": "2026-05-26",
+      "dueAt": "2026-06-10",
+      "priority": "P1",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-TB-001",
+      "orAnchor": "docs/02-org/AG能力等级认证说明_V1.md",
+      "acceptance": ["gte_21_agents_score_60", "wave0_edit_policy"],
+      "tr1Notes": ["debate-tr1-wave0-matrix-doc", "debate-tr1-matrix-wave0-changelog"]
+    },
+    {
+      "orId": "OR-EVOL-001",
+      "title": "AG 能力自我演进（技能/性能/成本）",
+      "description": "L5 Observe→Evaluate→Decide→Act 闭环；evolution-proposal schema；VP 门控 apply；held_until 与 fail-closed 互搏定案。",
+      "value": "AG 能力可持续提升且人控；规范/矩阵/注册表变更可审计。",
+      "customerAndScenarios": "VP 互搏定案；PO 提交 proposal；总裁批 held/升级。场景：团建后首批 evolution proposal。",
+      "acceptanceCases": [
+        "AG能力自我演进架构_V1 闭环章节完整",
+        "evolution-proposal-v1 schema 与 propose/apply 脚本",
+        "VP 门控 apply 失败 closed",
+        "held_until 字段互搏定案落盘",
+        "Hermes gate 与 verifyTier 对照文档"
+      ],
+      "specConstraints": [
+        "禁止 PO 无 VP 批 apply held",
+        "演进不替代 TB-001 团建 PASS",
+        "子 OR OR-SPEC-001 为执行臂"
+      ],
+      "submittedBy": "陈小五-VP",
+      "submittedAt": "2026-05-26",
+      "dueAt": "2026-06-15",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-VC-001",
+      "orAnchor": "docs/05-arch/AG能力自我演进架构_V1.md",
+      "acceptance": ["evolution_loop_documented", "evolution_proposal_schema", "vp_gated_apply", "held_until_schema"],
+      "tr1Notes": [
+        "debate-tr1-evolution-without-tb001",
+        "debate-tr1-evo-held-schema",
+        "debate-tr1-held-apply-failclosed",
+        "debate-tr1-held-until-registry"
+      ]
+    },
+    {
+      "orId": "OR-SPEC-001",
+      "title": "规范 spec-run（能力演进执行臂）",
+      "description": "spec-registry + spec-run plan/publish/verify；verifyPolicy 枚举互搏定案；TR1 可 live demo plan；PDCP 后 publish 门禁。",
+      "value": "规范条文可执行；演进与 QA 门禁统一；减少「文档与代码两套」漂移。",
+      "customerAndScenarios": "VP 跑 spec-run plan；QA 跑 qa-baseline-run；PO 看 plan JSON。场景：TR1 现场 plan live→失败 No-Go。",
+      "acceptanceCases": [
+        "data/spec-registry.json 与检查单一致",
+        "spec-run plan 可写 spec-runs/*.json",
+        "verifyPolicy 缺 script 必显式 defer_* / not_applicable",
+        "spec-verify-policy-gate.py CI BLOCK",
+        "TR1 设计文档 TR1-规范注册与执行落地_V1 定稿"
+      ],
+      "specConstraints": [
+        "父 OR OR-EVOL-001",
+        "skip ≠ PASS（互搏定案）",
+        "PDCP Go 前 publish 策略见 debate-tr1-spec-run-pdcp"
+      ],
+      "submittedBy": "陈小五-VP",
+      "submittedAt": "2026-05-26",
+      "dueAt": "2026-06-15",
+      "priority": "P0",
+      "status": "in_review",
+      "owner": "vp",
+      "parentOr": "OR-EVOL-001",
+      "orAnchor": "docs/03-ipd/TR1-规范注册与执行落地_V1.md",
+      "acceptance": ["spec_registry", "spec_run_plan", "publish_manifest", "tr1_design_doc", "plan_live_tr1_demo"],
+      "tr1Notes": ["debate-tr1-spec-run-pdcp", "debate-tr1-tr1-demo-plan-live", "debate-tr1-verify-policy-enum"]
+    }
+  ],
+  "architectureGoals": [
+    "ag_capability_self_evolution_skill_perf_cost",
+    "president_hmi_usability",
+    "po_autonomous_progress_no_president_kick"
+  ]
+}

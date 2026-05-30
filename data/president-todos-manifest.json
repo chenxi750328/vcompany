@@ -1,0 +1,159 @@
+{
+  "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
+  "updated": "2026-05-29T16:35:00+08:00",
+  "primary": [
+    {
+      "todoId": "ceo-github-ag-bot-pat",
+      "tier": "primary",
+      "kind": "ceo_action",
+      "title": "GitHub · 建 AG machine user + Fine-grained PAT",
+      "department": "治理 / 平台",
+      "project": "vcompany · 权限硬门禁",
+      "status": "已完成",
+      "priority": "P0",
+      "dueAt": "2026-05-30",
+      "assigneeVPs": ["陈小五-VP"],
+      "delegateVPs": [],
+      "note": "bot PAT 已写入 vcompany/.env（VCOMPANY_AG_*）；勿放 agentfuture/.env",
+      "docLinks": [
+        {
+          "label": "操作清单 §4",
+          "path": "docs/04-ops/GitHub权限与Token分工_V1.md"
+        }
+      ],
+      "actions": ["open_docs", "reply"]
+    },
+    {
+      "todoId": "ceo-github-main-branch-protection",
+      "tier": "primary",
+      "kind": "ceo_action",
+      "title": "GitHub · main 分支保护（PR+Approve+CI）",
+      "department": "治理 / 平台",
+      "project": "vcompany · 权限硬门禁",
+      "status": "待总裁",
+      "priority": "P0",
+      "dueAt": "网络恢复后 48h 内",
+      "assigneeVPs": ["陈小五-VP"],
+      "delegateVPs": [],
+      "note": "Settings→Branches→main：必 PR、1 Approve、vcompany-ci/qa 必绿、禁止 bypass；详见 Token 分工文档 §5",
+      "docLinks": [
+        {
+          "label": "操作清单 §5",
+          "path": "docs/04-ops/GitHub权限与Token分工_V1.md"
+        },
+        {
+          "label": "PR #1",
+          "path": "https://github.com/chenxi750328ai/vcompany/pull/1"
+        }
+      ],
+      "actions": ["open_docs", "reply"]
+    },
+    {
+      "todoId": "ceo-github-vp-delegate-optional",
+      "tier": "primary",
+      "kind": "ceo_action",
+      "title": "【可选】委托 VP merge · VP-bot PAT",
+      "department": "治理 / 平台",
+      "project": "vcompany · VP 授权",
+      "status": "待总裁",
+      "priority": "P2",
+      "dueAt": "需要放权 VP 时",
+      "assigneeVPs": ["陈小五-VP"],
+      "delegateVPs": [],
+      "note": "若需 VP 代 merge：建 vcompany-vp-bot → VCOMPANY_VP_GITHUB_PAT 写入 .env.vp.local（勿提交）；收回即删文件/撤销 PAT",
+      "docLinks": [
+        {
+          "label": "VP 委托 §2",
+          "path": "docs/04-ops/GitHub权限与Token分工_V1.md"
+        }
+      ],
+      "actions": ["open_docs", "reply"]
+    },
+    {
+      "todoId": "ceo-github-install-hooks-local",
+      "tier": "primary",
+      "kind": "ceo_action",
+      "title": "本机 · 安装 vcompany git hooks（每台一次）",
+      "department": "治理 / 平台",
+      "project": "vcompany · Author 门禁",
+      "status": "VP已装本机",
+      "priority": "P1",
+      "dueAt": "总裁本机首次推代码前",
+      "assigneeVPs": ["陈小五-VP"],
+      "delegateVPs": [],
+      "note": "bash scripts/install-vcompany-git-hooks.sh；commit 用 scripts/vcompany-commit.sh --as president|vp|pm",
+      "docLinks": [
+        {
+          "label": "CONTRIBUTING",
+          "path": "CONTRIBUTING.md"
+        }
+      ],
+      "actions": ["open_docs"]
+    }
+  ],
+  "secondary": [
+    {
+      "todoId": "dual-ag-20260527-manual-verify",
+      "tier": "secondary",
+      "kind": "dual_ag_signoff",
+      "title": "双AG会签 · manual(T3)验收口径",
+      "department": "团队建设",
+      "project": "团建 · TB-001",
+      "status": "待PO会签",
+      "priority": "P0",
+      "dueAt": "2026-05-27T18:00:00+08:00",
+      "assigneeVPs": ["陈小五-VP"],
+      "delegateVPs": ["陈小二 · PO会签"],
+      "poAgent": "main",
+      "docLinks": [
+        {
+          "label": "会签稿",
+          "path": "docs/04-ops/待PO会签/双AG-20260527-manual验收.md"
+        }
+      ],
+      "actions": ["reply", "approve"]
+    },
+    {
+      "todoId": "dual-ag-20260527-ccb-reverify",
+      "tier": "secondary",
+      "kind": "dual_ag_signoff",
+      "title": "双AG会签 · CCB 中途重验",
+      "department": "团队建设",
+      "project": "roster · benchmark",
+      "status": "待PO会签",
+      "priority": "P0",
+      "dueAt": "2026-05-27T18:00:00+08:00",
+      "assigneeVPs": ["陈小五-VP"],
+      "delegateVPs": ["陈小二 · PO会签"],
+      "poAgent": "main",
+      "docLinks": [
+        {
+          "label": "会签稿",
+          "path": "docs/04-ops/待PO会签/双AG-20260527-ccb中途重验.md"
+        }
+      ],
+      "actions": ["reply", "approve"]
+    },
+    {
+      "todoId": "dual-ag-20260527-spawn-access",
+      "tier": "secondary",
+      "kind": "dual_ag_signoff",
+      "title": "双AG会签 · spawn 门禁口径",
+      "department": "方案讨论",
+      "project": "spawn-access",
+      "status": "待PO会签",
+      "priority": "P1",
+      "dueAt": "2026-05-27T20:00:00+08:00",
+      "assigneeVPs": ["陈小五-VP"],
+      "delegateVPs": ["陈小二 · PO会签"],
+      "poAgent": "main",
+      "docLinks": [
+        {
+          "label": "会签稿",
+          "path": "docs/04-ops/待PO会签/双AG-20260527-spawn门禁.md"
+        }
+      ],
+      "actions": ["reply", "approve"]
+    }
+  ]
+}

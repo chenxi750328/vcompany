@@ -1,0 +1,123 @@
+{
+  "releaseId": "tr1-20260526",
+  "publishedAt": "2026-05-26T15:42:43.983509+08:00",
+  "files": [
+    {
+      "path": "docs/03-ipd/IPD门曲线与DCP-TR顺序_V1.md",
+      "sha256": "8fdbf345008902be",
+      "specDocId": "SD-IPD-001"
+    },
+    {
+      "path": "docs/03-ipd/TR1-需求分析_V1.md",
+      "sha256": "7e87a07ef4141bdf",
+      "specDocId": "SD-TR1-001"
+    },
+    {
+      "path": "docs/03-ipd/TR1-领域架构与运行时_V1.md",
+      "sha256": "5ab5bb2d55548ff4",
+      "specDocId": "SD-ARCH-001"
+    },
+    {
+      "path": "docs/05-arch/DFX与TOKEN接口解耦_V1.md",
+      "sha256": "19ae158e69017d74",
+      "specDocId": "SD-ARCH-002"
+    },
+    {
+      "path": "docs/05-arch/AG能力自我演进架构_V1.md",
+      "sha256": "b2c754991b3481dd",
+      "specDocId": "SD-ARCH-003"
+    },
+    {
+      "path": "docs/03-ipd/TR1-规范注册与执行落地_V1.md",
+      "sha256": "db859e08afcc4e91",
+      "specDocId": "SD-SPEC-001"
+    },
+    {
+      "path": "docs/03-ipd/TB-001-可靠性异常与重试_V1.md",
+      "sha256": "1099d6f6f5bd6757",
+      "specDocId": "SD-REL-001"
+    },
+    {
+      "path": "docs/03-ipd/TR1-Workflow教训与反模式清单_V1.md",
+      "sha256": "4003a27f258073a3",
+      "specDocId": "SD-WF-001"
+    },
+    {
+      "path": "data/schemas/runtime-invoke-v1.schema.json",
+      "sha256": "022520031de0c8d9",
+      "specDocId": "SD-SCHEMA-001"
+    },
+    {
+      "path": "data/schemas/usage-event-v1.schema.json",
+      "sha256": "9db56e4b07951678",
+      "specDocId": "SD-SCHEMA-002"
+    },
+    {
+      "path": "docs/00-charter/公司章程_V0.md",
+      "sha256": "56700f68dd47b899",
+      "specDocId": "SD-CHARTER-001"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "84a54d45df1a0786",
+      "specDocId": "SD-AGENTS-001"
+    }
+  ],
+  "specItems": [
+    {
+      "checkId": "CHK-TR1-OR",
+      "specDocId": "SD-TR1-001",
+      "summary": "OR 列表机读与需求分析一致",
+      "verifyScript": "scripts/spec-verify-tr1-or.py",
+      "defaultAgentId": "main",
+      "artifactPath": "data/tr1-or-list.json",
+      "autoRun": "verify_only"
+    },
+    {
+      "checkId": "CHK-ARCH-ADAPTER",
+      "specDocId": "SD-ARCH-001",
+      "summary": "Adapter 契约与架构文档一致",
+      "verifyScript": "scripts/spec-verify-schema.py",
+      "verifyArgs": [
+        "data/schemas/runtime-invoke-v1.schema.json"
+      ],
+      "defaultAgentId": "claude-agent",
+      "artifactPath": "docs/03-ipd/TR1-评审记录_20260526_建议稿.md",
+      "promptTemplate": "对照 TR1-领域架构 与 runtime-invoke schema，输出 PASS/FAIL 与修改建议，写入评审记录。"
+    },
+    {
+      "checkId": "CHK-DFX-EVENT",
+      "specDocId": "SD-ARCH-002",
+      "summary": "UsageEvent 样例符合 schema",
+      "verifyScript": "scripts/spec-verify-schema.py",
+      "verifyArgs": [
+        "data/schemas/usage-event-v1.schema.json"
+      ],
+      "defaultAgentId": "claude-agent",
+      "artifactPath": "data/usage-events/.gitkeep",
+      "autoRun": "verify_only"
+    },
+    {
+      "checkId": "CHK-RELIABILITY-ROSTER",
+      "specDocId": "SD-REL-001",
+      "summary": "roster 含可靠性字段",
+      "verifyScript": "scripts/tb-001-benchmark-check.py",
+      "defaultAgentId": "main",
+      "artifactPath": "dashboard/tb-001-roster.json",
+      "autoRun": "verify_only"
+    },
+    {
+      "checkId": "CHK-WORKFLOW-LESSONS",
+      "specDocId": "SD-WF-001",
+      "summary": "TR1 材料含 Workflow 教训对照节",
+      "verifyScript": "scripts/spec-verify-file-contains.py",
+      "verifyArgs": [
+        "docs/03-ipd/TR1-需求分析_V1.md",
+        "Workflow"
+      ],
+      "defaultAgentId": "claude-agent",
+      "artifactPath": "docs/03-ipd/TR1-Workflow教训与反模式清单_V1.md",
+      "promptTemplate": "抽检 TR1 需求/架构是否落实 Workflow 教训清单 §3，列缺口。"
+    }
+  ]
+}

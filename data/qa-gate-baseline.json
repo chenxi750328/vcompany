@@ -1,0 +1,136 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-05-29",
+  "docRef": "docs/03-ipd/QA与工程门禁基线_V1.md",
+  "tiers": {
+    "ci": "PR/push BLOCK merge",
+    "pre_sign": "TR1/PDCP 签字前",
+    "pre_spawn": "PO spawn 前",
+    "runtime": "staging/运维 cron"
+  },
+  "gates": [
+    {
+      "id": "G-SPEC-REGISTRY-PLAN",
+      "script": "scripts/spec-registry-pr-gate.py",
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "spec-registry.json 与 plan-tr1 sha256 同步"
+    },
+    {
+      "id": "G-SPEC-VERIFY-PREFLIGHT",
+      "script": "scripts/spec-run.py",
+      "args": ["verify"],
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "specItems verifyScript 存在性"
+    },
+    {
+      "id": "G-SPEC-VERIFY-POLICY",
+      "script": "scripts/spec-verify-policy-gate.py",
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "无 verifyScript 须显式 verifyPolicy 枚举"
+    },
+    {
+      "id": "G-SPEC-ITEMS",
+      "script": "scripts/qa-run-spec-items.py",
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "registry 登记的全部 verify 脚本执行"
+    },
+    {
+      "id": "G-CONFIG-MANIFEST",
+      "script": "scripts/qa-config-manifest-check.py",
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "config-manifest 登记路径存在"
+    },
+    {
+      "id": "G-SPEC-DOCS-EXIST",
+      "script": "scripts/qa-specdocs-exist.py",
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "spec-registry specDocs 路径存在"
+    },
+    {
+      "id": "G-BENCHMARK-FILE",
+      "script": "scripts/benchmark-file-gate.py",
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "benchmark 与 roster version 一致"
+    },
+    {
+      "id": "G-BOM-L1",
+      "script": "scripts/qa-bom-gate.py",
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "BOM 组件等级不超过 allowedMaxLevel"
+    },
+    {
+      "id": "G-ARCH-L1",
+      "script": "scripts/qa-arch-doc-l1.py",
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "架构 md 逻辑视图结构（L1–L4/Adapter）"
+    },
+    {
+      "id": "G-ARCH-L2",
+      "script": "scripts/qa-arch-contract-l2.py",
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "runtime-invoke schema ↔ arch-contract-baseline"
+    },
+    {
+      "id": "G-ARCH-L3",
+      "script": "scripts/qa-arch-impl-l3.py",
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "已交付 deploy/schema；未交付 Adapter 须登记 delivery-scope"
+    },
+    {
+      "id": "G-DELIVERY-SCOPE",
+      "script": "scripts/qa-delivery-scope-check.py",
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "已交付=架构子集一致；未交付=登记禁止 silent drift"
+    },
+    {
+      "id": "G-PLAN-NOT-BLOCKED",
+      "script": "scripts/spec-plan-gate.py",
+      "args": ["--release", "tr1-20260527", "--require-planned"],
+      "tier": "ci",
+      "owner": "vp",
+      "summary": "plan status≠blocked · verifyPreflightOk — TR1 签字机械前提"
+    },
+    {
+      "id": "G-SPEC-PLAN-ATTACH",
+      "script": "scripts/spec-plan-gate.py",
+      "args": ["--release", "tr1-20260527", "--require-planned"],
+      "tier": "pre_sign",
+      "owner": "vp",
+      "summary": "TR1 记录 hash + plan 非 blocked（签字时加 --expect-from）"
+    },
+    {
+      "id": "G-SPAWN-ACCESS",
+      "script": "scripts/spawn-access-check.py",
+      "tier": "pre_spawn",
+      "owner": "po",
+      "summary": "通道/登录/roster 尺锚 · 需 gateway",
+      "requiresLocal": ["gateway"]
+    },
+    {
+      "id": "G-ROSTER-T3",
+      "script": "scripts/roster-t3-gate.py",
+      "tier": "pre_sign",
+      "owner": "vp",
+      "summary": "VP T3 签字 roster 尺锚"
+    },
+    {
+      "id": "G-VP-CHANNEL-DFX",
+      "script": "scripts/vp-cursor-cli-dfx.sh",
+      "tier": "runtime",
+      "owner": "ops",
+      "summary": "18793/CLI 冒烟 · 非 PR CI"
+    }
+  ]
+}

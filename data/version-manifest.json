@@ -1,0 +1,49 @@
+{
+  "productLine": "V1",
+  "releaseTrain": "R100",
+  "fullName": "V1R100",
+  "projectId": "vcompany-v1",
+  "updated": "2026-05-29T09:00:00+08:00",
+  "current": {
+    "deliveryMilestone": "C10",
+    "build": "B04",
+    "versionString": "V1R100C10B04",
+    "phase": "tr1_review",
+    "note": "TR1 预审轮次中；未 GA"
+  },
+  "milestones": [
+    {
+      "id": "C10",
+      "label": "TB-001 · 总裁台 C-最小",
+      "mapsFrom": "M0",
+      "gaVersion": "V1R100C10",
+      "status": "in_progress"
+    },
+    {
+      "id": "C20",
+      "label": "FlowRunner · inbox · 总裁主力桌面",
+      "mapsFrom": "M1",
+      "gaVersion": "V1R100C20",
+      "status": "planned"
+    },
+    {
+      "id": "C30",
+      "label": "多 AG · 跨通道稳态",
+      "mapsFrom": "M2",
+      "gaVersion": "V1R100C30",
+      "status": "future"
+    }
+  ],
+  "buildLog": [
+    {
+      "version": "V1R100C10B04",
+      "date": "2026-05-29",
+      "note": "版本命名规范 V1；TR1 总裁预审包 #1"
+    },
+    {
+      "version": "V1R100C10B03",
+      "date": "2026-05-28",
+      "note": "TR1 材料索引页；VP 通道 §3.1；互搏 reverify 池"
+    }
+  ]
+}

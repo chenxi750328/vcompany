@@ -1,0 +1,20 @@
+#!/bin/bash
+# vcompany: 禁止 AG Token 直推 main（总裁/显式授权除外）
+set -euo pipefail
+VC="$(cd "$(dirname "$0")/../.." && pwd)"
+while read -r local_ref local_sha remote_ref remote_sha; do
+  branch="${remote_ref#refs/heads/}"
+  if [[ "$branch" == "main" ]]; then
+    if [[ "${VCOMPANY_ALLOW_MAIN_PUSH:-}" == "1" ]]; then
+      echo "WARN: VCOMPANY_ALLOW_MAIN_PUSH=1 允许推 main"
+      exit 0
+    fi
+    role="${VCOMPANY_PUSH_ROLE:-ag}"
+    if [[ "$role" != "president" && "$role" != "vp-delegated" ]]; then
+      echo "vcompany pre-push FAIL: 禁止直推 main（请走 PR + scripts/push-github.sh）" >&2
+      echo "  总裁紧急: VCOMPANY_ALLOW_MAIN_PUSH=1 VCOMPANY_PUSH_ROLE=president bash scripts/push-github.sh" >&2
+      exit 1
+    fi
+  fi
+done
+exit 0

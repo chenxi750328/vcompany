@@ -1,0 +1,104 @@
+{
+  "version": "1.0",
+  "phase": "establishing_baseline",
+  "updatedAt": "2026-05-29",
+  "docRef": "docs/03-ipd/QA缺陷密度与AG基线_V1.md",
+  "scope": {
+    "from": "TR1",
+    "includes": ["documentation", "code", "gates", "ag_task_outputs"]
+  },
+  "policy": {
+    "startAt": "TR1",
+    "docReviewRequired": true,
+    "codeReviewRequired": true,
+    "agBaselineUnknown": true,
+    "calibrationNote": "尚无 AG 历史缺陷统计；TB-001 团建 benchmark 后发布首版 AG 基线"
+  },
+  "metrics": [
+    {
+      "id": "GATE-FAIL-MERGE",
+      "label": "合入主干的 CI 门禁失败",
+      "unit": "count",
+      "targetMax": 0,
+      "enforcement": "block",
+      "status": "active"
+    },
+    {
+      "id": "ARCH-INCONSISTENCY",
+      "label": "已交付项与架构不一致",
+      "unit": "count",
+      "targetMax": 0,
+      "enforcement": "block",
+      "status": "active"
+    },
+    {
+      "id": "DOC-REVIEW-FINDING",
+      "label": "文档评审发现（未关闭）",
+      "unit": "count/doc",
+      "targetMax": null,
+      "observeUntil": "2026-06-30",
+      "provisionalTargetMax": 3,
+      "status": "establishing"
+    },
+    {
+      "id": "CODE-REVIEW-FINDING",
+      "label": "代码评审发现（未关闭）",
+      "unit": "count/kloc",
+      "targetMax": null,
+      "observeUntil": "2026-06-30",
+      "provisionalTargetMax": 2.0,
+      "status": "establishing"
+    },
+    {
+      "id": "AG-TASK-REWORK",
+      "label": "AG 任务返工（benchmark 关联）",
+      "unit": "count/100tasks",
+      "targetMax": null,
+      "observeUntil": "2026-07-31",
+      "status": "establishing"
+    }
+  ],
+  "tr1RequiredReviews": [
+    {
+      "artifact": "docs/03-ipd/TR1-领域架构与运行时_V1.md",
+      "type": "doc",
+      "reviewerRole": "arch-review",
+      "suggestedAgent": "claude-agent"
+    },
+    {
+      "artifact": "docs/03-ipd/TR1-需求分析_V1.md",
+      "type": "doc",
+      "reviewerRole": "req-review",
+      "suggestedAgent": "claude-agent"
+    },
+    {
+      "artifact": "data/schemas/runtime-invoke-v1.schema.json",
+      "type": "contract",
+      "reviewerRole": "arch-review",
+      "suggestedAgent": "claude-agent"
+    },
+    {
+      "artifact": "scripts/",
+      "type": "code",
+      "reviewerRole": "code-review",
+      "suggestedAgent": "claude-agent",
+      "scope": "TR1 地基 scripts + data gate"
+    }
+  ],
+  "agAgentBaseline": {
+    "version": null,
+    "status": "establishing",
+    "agents": {},
+    "owners": {
+      "accountable": "human-vp",
+      "qaChecklistAg": "chenfangse",
+      "docCodeReviewAg": "claude-agent",
+      "testVerifyAg": "llama-agent"
+    },
+    "calibrationPlan": [
+      "TR1：qa-defect-log 记录文档/gate/评审缺陷",
+      "C10 团建：benchmark 评分与缺陷 id 关联",
+      "C10 GA：发布 AG 缺陷基线 v1（按 agentId × taskType）"
+    ]
+  }
+}

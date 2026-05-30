@@ -1,0 +1,32 @@
+{
+  "_comment": "成本分层：poll=小脑巡检(零云TOKEN)；debate_tick+hook=大脑(Cursor TOKEN)。poll 可密、大脑宜疏。",
+  "poll_interval_sec": 300,
+  "min_brain_wake_sec": 1800,
+  "president_rest_hours": [12, 13],
+  "escalate_filters": {
+    "gateway_down_escalate": true,
+    "plan_newly_approved": true,
+    "charter_inbox_synced": true,
+    "tier0_p0": true,
+    "stem_docs_mtime_changed": false
+  },
+  "brain_wake_reasons": [
+    "gateway_down_escalate",
+    "president_order",
+    "plan_newly_approved",
+    "charter_inbox_synced",
+    "tier0_p0",
+    "debate_tick"
+  ],
+  "debate": {
+    "enabled": true,
+    "min_interval_sec": 3600,
+    "min_brain_wake_sec_when_pending": 3600,
+    "skip_if_unconsumed_wake": true,
+    "stale_unconsumed_min": 20,
+    "stale_after_followup_min": 10,
+    "ollama_enabled": false,
+    "ollama_model": "qwen2.5:7b",
+    "_comment_cost": "互搏大脑唤醒≥60min/议题；未 consumed 不叠新 wake；小脑仍 5min 巡检"
+  }
+}

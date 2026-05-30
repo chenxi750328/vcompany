@@ -1,0 +1,43 @@
+{
+  "_comment": "commit Author 白名单 — hook 真源；扩编时只改此文件",
+  "require_task_id": true,
+  "task_id_pattern": "^\\[[A-Z0-9][A-Z0-9._-]*\\]",
+  "authors": {
+    "陈菩提": {
+      "email": "chenxi750328@users.noreply.github.com",
+      "roles": ["president"],
+      "can_push_main": true
+    },
+    "陈小五-VP": {
+      "email": "vp@vcompany.local",
+      "roles": ["vp"],
+      "can_push_main": false,
+      "can_merge_when_delegated": true
+    },
+    "陈小二-PM-PO": {
+      "email": "pm@vcompany.local",
+      "roles": ["pm"],
+      "can_push_main": false
+    },
+    "陈正飞-DEV": {
+      "email": "dev@vcompany.local",
+      "roles": ["dev"],
+      "can_push_main": false
+    },
+    "陈正孤-QA": {
+      "email": "qa@vcompany.local",
+      "roles": ["qa"],
+      "can_push_main": false
+    },
+    "陈正秋-OPS": {
+      "email": "ops@vcompany.local",
+      "roles": ["ops"],
+      "can_push_main": false
+    }
+  },
+  "phase": {
+    "_comment": "建仓期：仅 president/vp/pm 可 commit；dev/qa/ops 条目预置，设 allow_extra_authors=true 后生效",
+    "allow_extra_authors": false,
+    "active_roles": ["president", "vp", "pm"]
+  }
+}

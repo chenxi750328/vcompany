@@ -1,0 +1,173 @@
+{
+  "updated": "2026-05-29T15:40:28.511164+08:00",
+  "project": "vcompany · 虚拟公司 v1",
+  "window": {
+    "start": "2026-05-26",
+    "target_end": "2026-06-15",
+    "label": "建仓 → TR1 → PDCP → 团建 M0"
+  },
+  "current_gate": "tr1_review",
+  "headline": "CDCP Go · 今日 TR1 评审 · PDCP/团建待门禁",
+  "gates": [
+    {
+      "id": "cdcp",
+      "label": "CDCP",
+      "sublabel": "概念 Go",
+      "date": "2026-05-26",
+      "status": "go",
+      "pct": 100
+    },
+    {
+      "id": "tr1_prep",
+      "label": "TR1 迭代",
+      "sublabel": "材料多轮",
+      "start": "2026-05-26",
+      "end": "2026-05-27",
+      "status": "done",
+      "pct": 100
+    },
+    {
+      "id": "tr1_review",
+      "label": "TR1 评审",
+      "sublabel": "总裁+VP 签字",
+      "date": "2026-05-27",
+      "status": "active",
+      "pct": 95
+    },
+    {
+      "id": "pdcp",
+      "label": "PDCP",
+      "sublabel": "锁 cap/排期",
+      "status": "blocked",
+      "pct": 0,
+      "blocked_by": "tr1_review"
+    },
+    {
+      "id": "tb_spawn",
+      "label": "团建 spawn",
+      "sublabel": "23 人 TB-001",
+      "status": "blocked",
+      "pct": 0,
+      "blocked_by": "pdcp"
+    },
+    {
+      "id": "m0",
+      "label": "M0 验收",
+      "sublabel": "FLOW 矩阵",
+      "status": "future",
+      "pct": 0
+    }
+  ],
+  "burndown": {
+    "total_points": 100,
+    "remaining_points": 47,
+    "completed_points": 53,
+    "ideal": [
+      {
+        "date": "2026-05-26",
+        "remaining": 88
+      },
+      {
+        "date": "2026-05-27",
+        "remaining": 76
+      },
+      {
+        "date": "2026-05-28",
+        "remaining": 64
+      },
+      {
+        "date": "2026-05-31",
+        "remaining": 52
+      },
+      {
+        "date": "2026-06-05",
+        "remaining": 36
+      },
+      {
+        "date": "2026-06-10",
+        "remaining": 20
+      },
+      {
+        "date": "2026-06-15",
+        "remaining": 0
+      }
+    ],
+    "actual": [
+      {
+        "date": "2026-05-26",
+        "remaining": 72,
+        "note": "CDCP Go + TR1 材料齐套"
+      },
+      {
+        "date": "2026-05-27",
+        "remaining": 47,
+        "note": "TR1 评审日；互搏 15/30 done"
+      },
+      {
+        "date": "2026-05-28",
+        "remaining": 47,
+        "note": "TR1 评审日；互搏 20/40 done"
+      },
+      {
+        "date": "2026-05-29",
+        "remaining": 47,
+        "note": "TR1 评审日；互搏 24/48 done"
+      }
+    ]
+  },
+  "tr1_admission": {
+    "done": 8,
+    "total": 8,
+    "items": [
+      {
+        "name": "OR 列表",
+        "ok": true,
+        "path": "docs/03-ipd/TR1-OR列表_V1.md"
+      },
+      {
+        "name": "需求分析",
+        "ok": true,
+        "path": "docs/03-ipd/TR1-需求分析_V1.md"
+      },
+      {
+        "name": "领域架构",
+        "ok": true,
+        "path": "docs/03-ipd/TR1-领域架构与运行时_V1.md"
+      },
+      {
+        "name": "方案成本",
+        "ok": true,
+        "path": "docs/03-ipd/TR1-方案备选与成本估算_V1.md"
+      },
+      {
+        "name": "竞争分析",
+        "ok": true,
+        "path": "docs/03-ipd/TR1-编排竞争分析与方案对比_V1.md"
+      },
+      {
+        "name": "runtime schema",
+        "ok": true,
+        "path": "data/schemas/runtime-invoke-v1.schema.json"
+      },
+      {
+        "name": "Workflow 教训",
+        "ok": true,
+        "path": "docs/03-ipd/TR1-Workflow教训与反模式清单_V1.md"
+      },
+      {
+        "name": "benchmark+registry",
+        "ok": true,
+        "path": "data/tb-001-benchmark.json"
+      }
+    ]
+  },
+  "debate": {
+    "done": 24,
+    "pending": 24,
+    "total": 48
+  },
+  "blockers": [
+    "TR1 总裁 + VP 签字",
+    "互搏队列 24 项 pending（TR1 后收敛）"
+  ]
+}

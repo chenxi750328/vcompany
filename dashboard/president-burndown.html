@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vcompany · 总裁里程碑燃尽</title>
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --card: #121820;
+      --border: #2a3544;
+      --text: #e8eef4;
+      --muted: #8b9cb3;
+      --gold: #e8b84a;
+      --go: #3dd68c;
+      --active: #5b9cf5;
+      --blocked: #6b7280;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px 20px 32px;
+      line-height: 1.45;
+    }
+    header {
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #1a2230 0%, #0f141c 100%);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.35rem; color: var(--gold); }
+    #headline { font-size: 1.05rem; margin: 0; }
+    #updated { color: var(--muted); font-size: 0.8rem; margin-top: 8px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 0.95rem;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat .v { font-size: 1.6rem; font-weight: 700; color: var(--go); }
+    .stat .l { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    .stat.warn .v { color: var(--warn); }
+    /* milestone rail */
+    .rail {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      overflow-x: auto;
+      padding: 8px 0 12px;
+    }
+    .node {
+      flex: 1;
+      min-width: 100px;
+      text-align: center;
+      position: relative;
+    }
+    .node:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      width: 100%;
+      height: 3px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+      border: 2px solid var(--border);
+      background: #1c2430;
+    }
+    .node.go .dot { background: var(--go); color: #052e16; border-color: var(--go); }
+    .node.done .dot { background: #1e3a5f; border-color: var(--active); color: var(--active); }
+    .node.active .dot {
+      background: var(--active);
+      color: #fff;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(232, 184, 74, 0.35);
+      animation: pulse 2s infinite;
+    }
+    .node.blocked .dot, .node.future .dot { opacity: 0.55; }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(232, 184, 74, 0.25); }
+      50% { box-shadow: 0 0 0 8px rgba(232, 184, 74, 0.45); }
+    }
+    .node .label { font-size: 0.8rem; font-weight: 600; }
+    .node .sub { font-size: 0.68rem; color: var(--muted); }
+    .node .date { font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
+    /* chart */
+    #chart { width: 100%; height: 220px; }
+    .legend { display: flex; gap: 16px; font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 20px;
+      height: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .legend .ideal::before { background: var(--muted); }
+    .legend .actual::before { background: var(--go); }
+    ul.blockers { margin: 0; padding-left: 18px; font-size: 0.85rem; }
+    ul.blockers li { margin: 4px 0; color: var(--warn); }
+    .check { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #1a2838;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+    }
+    .chip:hover { border-color: var(--active); color: var(--active); }
+    .chip.ok { border-color: var(--go); color: var(--go); }
+    .chip.miss { border-color: var(--danger); color: var(--danger); }
+    .you-here {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--gold);
+      margin: 6px 0 0;
+      font-weight: 600;
+    }
+    footer { margin-top: 20px; font-size: 0.75rem; color: var(--muted); text-align: center; }
+    a { color: var(--active); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>vcompany · 里程碑燃尽（总裁一览）</h1>
+    <p id="headline">加载中…</p>
+    <p id="updated"></p>
+    <p style="margin-top:10px;font-size:0.9rem">
+      <a href="tr1-materials.html" style="color:#e8b84a">TR1 材料索引 →</a>
+      · <a href="qa-routines.html" style="color:#3dd68c">QA 例行状态 →</a>
+      <a href="neuromorphic-tr1.html" style="color:#58a6ff">类脑燃尽 →</a>
+      · <a href="president-console.html" style="color:#5b9cf5">总裁对话与令 →</a>
+    </p>
+  </header>
+
+  <div class="stats" id="stats"></div>
+  <p class="you-here" id="you-here"></p>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2>IPD 里程碑轨道</h2>
+    <div class="rail" id="rail"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>燃尽图（剩余工作量 %）</h2>
+      <svg id="chart" viewBox="0 0 520 220" preserveAspectRatio="none"></svg>
+      <div class="legend">
+        <span class="ideal">理想线（按计划归零）</span>
+        <span class="actual">实际剩余</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>阻塞 / 今日焦点</h2>
+      <ul class="blockers" id="blockers"></ul>
+      <h2 style="margin-top:16px">TR1 准入门禁（文档齐套） <a href="tr1-materials.html" style="font-size:0.75rem;font-weight:normal">全部材料 →</a></h2>
+      <div class="check" id="admission"></div>
+    </div>
+  </div>
+
+  <footer>
+    真源 <code>data/ipd-milestones.json</code> ·
+    刷新 <code>python3 scripts/vp-milestone-sync.py</code> ·
+    <a href="../docs/04-ops/总裁看进展_入口.md">文字入口</a>
+  </footer>
+
+  <script>
+    const STATUS_ICON = { go: "✓", done: "✓", active: "▶", blocked: "🔒", future: "○" };
+
+    function admissionHref(item) {
+      const rel = item.path || "";
+      if (!rel) return "tr1-materials.html";
+      if (rel.endsWith(".md")) {
+        const src = "/" + rel.replace(/^\//, "");
+        return `/dashboard/md-viewer.html?src=${encodeURIComponent(src)}&from=burndown`;
+      }
+      return "/" + rel.replace(/^\//, "");
+    }
+
+    function render(data) {
+      document.getElementById("headline").textContent = data.headline || data.project;
+      document.getElementById("updated").textContent =
+        "更新: " + (data.updated || "—") + " · 窗口 " +
+        (data.window?.start || "?") + " → " + (data.window?.target_end || "?");
+
+      const b = data.burndown || {};
+      const deb = data.debate || {};
+      const adm = data.tr1_admission || {};
+      document.getElementById("stats").innerHTML = `
+        <div class="stat"><div class="v">${b.completed_points ?? "—"}</div><div class="l">已完成 %</div></div>
+        <div class="stat warn"><div class="v">${b.remaining_points ?? "—"}</div><div class="l">剩余 %</div></div>
+        <div class="stat"><div class="v">${adm.done ?? 0}/${adm.total ?? 0}</div><div class="l">TR1 准入文档</div></div>
+        <div class="stat"><div class="v">${deb.done ?? 0}/${deb.total ?? 0}</div><div class="l">互搏 done</div></div>`;
+
+      const active = (data.gates || []).find(g => g.status === "active");
+      document.getElementById("you-here").textContent = active
+        ? `▶ 您在这里：${active.label}（${active.sublabel || ""}）`
+        : "";
+
+      document.getElementById("rail").innerHTML = (data.gates || []).map(g => {
+        const st = g.status || "future";
+        const d = g.date || (g.start && g.end ? g.start + "～" + g.end : "");
+        return `<div class="node ${st}">
+          <div class="dot">${STATUS_ICON[st] || "·"}</div>
+          <div class="label">${g.label}</div>
+          <div class="sub">${g.sublabel || ""}</div>
+          <div class="date">${d} ${g.pct != null && st !== "future" ? "· " + g.pct + "%" : ""}</div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("blockers").innerHTML = (data.blockers || [])
+        .map(t => `<li>${t}</li>`).join("") || "<li>无</li>";
+
+      document.getElementById("admission").innerHTML = (adm.items || []).map(i =>
+        `<a class="chip ${i.ok ? "ok" : "miss"}" href="${admissionHref(i)}" title="${i.path || ""}">${i.ok ? "✓" : "✗"} ${i.name}</a>`
+      ).join("") || '<a class="chip" href="tr1-materials.html">打开 TR1 材料索引</a>';
+
+      drawChart(b.ideal || [], b.actual || []);
+    }
+
+    function drawChart(ideal, actual) {
+      const svg = document.getElementById("chart");
+      const W = 520, H = 220, pad = { l: 44, r: 16, t: 16, b: 36 };
+      const dates = [...new Set([
+        ...ideal.map(p => p.date),
+        ...actual.map(p => p.date)
+      ])].sort();
+      if (!dates.length) {
+        svg.innerHTML = "<text x='20' y='100' fill='#8b9cb3'>暂无燃尽数据</text>";
+        return;
+      }
+      const x = i => pad.l + (i / Math.max(dates.length - 1, 1)) * (W - pad.l - pad.r);
+      const y = v => pad.t + (v / 100) * (H - pad.t - pad.b);
+      const line = (pts, color, dash) => {
+        const path = pts.map((p, i) => {
+          const xi = dates.indexOf(p.date);
+          return `${i ? "L" : "M"}${x(xi).toFixed(1)},${y(p.remaining).toFixed(1)}`;
+        }).join(" ");
+        return `<path d="${path}" fill="none" stroke="${color}" stroke-width="2.5" ${dash ? 'stroke-dasharray="6 4"' : ""}/>`;
+      };
+      const idealPts = ideal.filter(p => dates.includes(p.date));
+      const actualPts = actual.filter(p => dates.includes(p.date));
+      const grid = [0, 25, 50, 75, 100].map(v =>
+        `<line x1="${pad.l}" y1="${y(v)}" x2="${W - pad.r}" y2="${y(v)}" stroke="#2a3544" stroke-width="1"/>
+         <text x="8" y="${y(v) + 4}" fill="#8b9cb3" font-size="10">${v}</text>`
+      ).join("");
+      const labels = dates.map((d, i) =>
+        `<text x="${x(i) - 16}" y="${H - 8}" fill="#8b9cb3" font-size="9" transform="rotate(-20 ${x(i)} ${H - 8})">${d.slice(5)}</text>`
+      ).join("");
+      const dots = actualPts.map(p => {
+        const xi = dates.indexOf(p.date);
+        return `<circle cx="${x(xi)}" cy="${y(p.remaining)}" r="5" fill="#3dd68c"/>`;
+      }).join("");
+      svg.innerHTML = grid + line(idealPts, "#6b7280", true) + line(actualPts, "#3dd68c", false) + dots + labels;
+    }
+
+    fetch("../data/ipd-milestones.json?_=" + Date.now())
+      .then(r => r.json())
+      .then(render)
+      .catch(e => {
+        document.getElementById("headline").textContent = "无法加载 milestones.json";
+        console.error(e);
+      });
+  </script>
+</body>
+</html>

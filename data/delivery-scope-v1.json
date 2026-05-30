@@ -1,0 +1,85 @@
+{
+  "version": "1.0",
+  "releaseTrain": "V1R100C10",
+  "updatedAt": "2026-05-29",
+  "docRef": "docs/03-ipd/QA缺陷密度与AG基线_V1.md",
+  "policy": {
+    "noInconsistencyInDelivered": true,
+    "undeliveredMustBeRegistered": true,
+    "deliveredIsSubsetOfArchitecture": true
+  },
+  "items": [
+    {
+      "id": "DEL-ARCH-DOCS",
+      "kind": "documentation",
+      "label": "TR1 架构/需求/检查单文档包",
+      "status": "delivered",
+      "artifacts": [
+        "docs/03-ipd/TR1-领域架构与运行时_V1.md",
+        "docs/03-ipd/TR1-需求分析_V1.md",
+        "docs/03-ipd/TR1-检查单_草案.md"
+      ],
+      "archRef": "TR1 §L1-L4"
+    },
+    {
+      "id": "DEL-SCHEMA-INVOKE",
+      "kind": "contract",
+      "label": "runtime-invoke / usage-event schema",
+      "status": "delivered",
+      "artifacts": [
+        "data/schemas/runtime-invoke-v1.schema.json",
+        "data/schemas/usage-event-v1.schema.json"
+      ],
+      "archRef": "架构 §2 InvokeRequest"
+    },
+    {
+      "id": "DEL-QA-FOUNDATION",
+      "kind": "code",
+      "label": "QA 地基 scripts + gate baseline",
+      "status": "delivered",
+      "artifacts": [
+        "scripts/qa-baseline-run.py",
+        "scripts/qa-arch-doc-l1.py",
+        "scripts/qa-arch-contract-l2.py",
+        "data/qa-gate-baseline.json"
+      ],
+      "archRef": "developmentView.gateScripts"
+    },
+    {
+      "id": "DEL-DASHBOARD",
+      "kind": "deploy",
+      "label": "总裁看板 HTTP 服务",
+      "status": "delivered",
+      "artifacts": ["scripts/vp-dashboard-serve.py", "dashboard/"],
+      "archRef": "developmentView.deployUnits.vcompany-dashboard"
+    },
+    {
+      "id": "UND-ADAPTER-IMPL",
+      "kind": "code",
+      "label": "OpenClawSpawnAdapter 实现",
+      "status": "undelivered",
+      "plannedIn": "TR2/TR3 · C20",
+      "artifacts": ["scripts/openclaw_spawn_adapter.py"],
+      "archRef": "L3 IRuntimeAdapter",
+      "note": "登记为未交付；不得标 delivered 却缺实现"
+    },
+    {
+      "id": "UND-FLOW-RUNNER",
+      "kind": "code",
+      "label": "FlowRunner 编排引擎",
+      "status": "undelivered",
+      "plannedIn": "C20 GA",
+      "artifacts": [],
+      "archRef": "L2 FlowRunner"
+    },
+    {
+      "id": "UND-CD-PIPELINE",
+      "kind": "deploy",
+      "label": "生产分包发布 CD 流水线",
+      "status": "undelivered",
+      "plannedIn": "PDCP 后",
+      "artifacts": [],
+      "archRef": "developmentView.subpackage 全量自动对账"
+    }
+  ]
+}

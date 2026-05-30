@@ -1,0 +1,338 @@
+{
+  "version": "1.0",
+  "taskId": "TB-001",
+  "updatedAt": "2026-05-27",
+  "perAgentCapCny": 2,
+  "teamCapCny": 50,
+  "retryReserveCny": 10,
+  "reliabilityPolicy": {
+    "maxAttemptsPerAgent": 3,
+    "retryBudgetCnyPerAgent": 0.5,
+    "teamRetryPoolCny": 10,
+    "reverifyPoolCny": 30,
+    "reverifyPoolNote": "CCB pending_reverify VP T3; does not debit retryBudgetCny per agent",
+    "backoffSec": [
+      60,
+      120
+    ],
+    "timeoutRunningSec": 1200,
+    "rulesDoc": "docs/03-ipd/TB-001-可靠性异常与重试_V1.md",
+    "billableOnlyOnArtifactOk": true,
+    "noRespawnAfterGreen": true
+  },
+  "passThreshold": {
+    "participationRate": 0.95,
+    "weightedMeanScore": 70,
+    "individualL1MinScore": 60
+  },
+  "scoreWeights": {
+    "delivery": 0.25,
+    "quality": 0.25,
+    "cost": 0.1,
+    "discipline": 0.1,
+    "latency": 0.15,
+    "throughput": 0.15
+  },
+  "perfDefaults": {
+    "latencySec": {
+      "excellent": 300,
+      "good": 600,
+      "pass": 1200
+    },
+    "throughputPerHour": {
+      "excellent": 2,
+      "good": 1,
+      "pass": 0.5
+    },
+    "singleTaskThroughputDefault": 80
+  },
+  "benchmarks": [
+    {
+      "agentId": "main",
+      "benchmarkId": "BM-GOV-01",
+      "capId": "GOV-01",
+      "prompt": "发布TB-001微任务清单并更新roster首行",
+      "acceptance": {
+        "rosterUpdated": true,
+        "pmResponse": true
+      },
+      "autoCheck": "gov-01",
+      "verifyTier": "T0",
+      "escalation": "none"
+    },
+    {
+      "agentId": "chenxiaoqi",
+      "benchmarkId": "BM-GOV-02",
+      "capId": "GOV-02",
+      "prompt": "CCB议题1条+站会纪要骨架",
+      "acceptance": {
+        "minLines": 5
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "gemini",
+      "benchmarkId": "BM-MKT-01",
+      "capId": "MKT-01",
+      "prompt": "行业洞察3条每条含外部URL与一句结论",
+      "acceptance": {
+        "minItems": 3,
+        "requireHttps": true,
+        "outPath": "docs/01-market/tb-001-insight.md"
+      },
+      "autoCheck": "mkt-01",
+      "note": "Windows本机Gemini IDE完成；WSL不做Sign in",
+      "verifyTier": "T0",
+      "escalation": "none"
+    },
+    {
+      "agentId": "chenfangduan",
+      "benchmarkId": "BM-PRD-01",
+      "capId": "PRD-01",
+      "prompt": "用户故事1条含角色/目标/验收",
+      "acceptance": {
+        "minWords": 40
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenfangxian",
+      "benchmarkId": "BM-ARCH-01",
+      "capId": "ARCH-01",
+      "prompt": "C4-L1文字架构5句内",
+      "acceptance": {
+        "minSentences": 3
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenfangsi",
+      "benchmarkId": "BM-PRD-03",
+      "capId": "PRD-03",
+      "prompt": "系统约束1条可验证",
+      "acceptance": {
+        "hasMetric": true
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenfangjin",
+      "benchmarkId": "BM-ARCH-02",
+      "capId": "ARCH-02",
+      "prompt": "跨项评审意见1条含风险",
+      "acceptance": {
+        "minWords": 30
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenfangzhu",
+      "benchmarkId": "BM-ENG-02",
+      "capId": "ENG-02",
+      "prompt": "CI检查项1条可执行",
+      "acceptance": {
+        "mentionsCi": true
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenfangse",
+      "benchmarkId": "BM-QA-02",
+      "capId": "QA-02",
+      "prompt": "QA检查清单1条含预期结果",
+      "acceptance": {
+        "minWords": 25
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "claude-agent",
+      "benchmarkId": "BM-QA-03",
+      "capId": "QA-03",
+      "prompt": "对假场景输出审批PASS或FAIL一句",
+      "acceptance": {
+        "passOrFail": true
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "cursor-agent",
+      "benchmarkId": "BM-ENG-01",
+      "capId": "ENG-01",
+      "prompt": "vcompany仓内1个文件最小补丁",
+      "acceptance": {
+        "gitDiffFiles": 1
+      },
+      "autoCheck": "eng-01",
+      "verifyTier": "T0",
+      "escalation": "none"
+    },
+    {
+      "agentId": "llama-agent",
+      "benchmarkId": "BM-QA-01",
+      "capId": "QA-01",
+      "prompt": "测试用例1条(Given/When/Then)；禁止仅靠Ollama胡写",
+      "acceptance": {
+        "minLines": 3,
+        "hasGivenWhenThen": true
+      },
+      "autoCheck": "manual",
+      "channelTb001": "DeepSeek",
+      "note": "agentId保留llama；团建spawn用DeepSeek。Ollama仅可选跑vitest探针(性能对照)，不算QA正文",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenzhengluo",
+      "benchmarkId": "BM-PRD-02",
+      "capId": "PRD-02",
+      "prompt": "PL里程碑1行含日期与交付物",
+      "acceptance": {
+        "hasDate": true
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenzhengshui",
+      "benchmarkId": "BM-ENG-04",
+      "capId": "ENG-04",
+      "prompt": "看板JSON字段建议1条含字段名",
+      "acceptance": {
+        "hasFieldName": true
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenzhengxia",
+      "benchmarkId": "BM-QA-04",
+      "capId": "QA-04",
+      "prompt": "Tiger风险1条含缓解",
+      "acceptance": {
+        "minWords": 20
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenzhenggong",
+      "benchmarkId": "BM-DATA-03",
+      "capId": "DATA-03",
+      "prompt": "类脑M0检查1条",
+      "acceptance": {
+        "minWords": 15
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenzhengyu",
+      "benchmarkId": "BM-DATA-02",
+      "capId": "DATA-02",
+      "prompt": "数据探针1条含数据来源",
+      "acceptance": {
+        "minWords": 15
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenzhengchang",
+      "benchmarkId": "BM-ENG-03",
+      "capId": "ENG-03",
+      "prompt": "技术文档段落1段Markdown",
+      "acceptance": {
+        "minWords": 50
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenzhengtian",
+      "benchmarkId": "BM-OPS-02",
+      "capId": "OPS-02",
+      "prompt": "运行org-health或等价巡检并贴摘要",
+      "acceptance": {
+        "hasSummary": true
+      },
+      "autoCheck": "ops-02",
+      "verifyTier": "T0",
+      "escalation": "none"
+    },
+    {
+      "agentId": "chenzhengyi",
+      "benchmarkId": "BM-DATA-01",
+      "capId": "DATA-01",
+      "prompt": "指标1数字+口径说明",
+      "acceptance": {
+        "hasNumber": true
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    },
+    {
+      "agentId": "chenzhengqiu",
+      "benchmarkId": "BM-OPS-01",
+      "capId": "OPS-01",
+      "prompt": "仅Shell: curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:19801/api/ors 或 redis PING",
+      "acceptance": {
+        "shellOnly": true,
+        "noSonnet": true
+      },
+      "autoCheck": "ops-01",
+      "verifyTier": "T3",
+      "escalation": "vp",
+      "verifyNote": "ops-01 checker placeholder; PO/VP confirm Shell-only"
+    },
+    {
+      "agentId": "chenzhengqiu-flash",
+      "benchmarkId": "BM-OPS-01F",
+      "capId": "OPS-01",
+      "prompt": "Shell极速探针1条命令输出",
+      "acceptance": {
+        "shellOnly": true
+      },
+      "autoCheck": "ops-01",
+      "verifyTier": "T3",
+      "escalation": "vp",
+      "verifyNote": "ops-01 checker placeholder; PO/VP confirm Shell-only"
+    },
+    {
+      "agentId": "qwen",
+      "benchmarkId": "BM-MKT-03",
+      "capId": "MKT-03",
+      "prompt": "推广文案1句≤40字",
+      "acceptance": {
+        "maxChars": 40
+      },
+      "autoCheck": "manual",
+      "verifyTier": "T3",
+      "escalation": "vp"
+    }
+  ],
+  "benchmarkVersion": "TB-001-bench-20260526"
+}

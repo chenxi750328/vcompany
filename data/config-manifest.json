@@ -1,0 +1,115 @@
+{
+  "title": "vcompany 配置地图 · 改前先查此表",
+  "updatedAt": "2026-05-27",
+  "rule": "P0心力：人类少碰散乱配置；改前先查此表，禁止双写",
+  "presidentPriority": "P0_心力_not_P1_waste",
+  "presidentEntry": "docs/04-ops/总裁看进展_入口.md",
+  "groups": [
+    {
+      "id": "people",
+      "label": "人与编制",
+      "owner": "总裁/PO",
+      "humanUi": "http://127.0.0.1:18766/dashboard/team-admin.html",
+      "items": [
+        {
+          "path": "data/team-members.json",
+          "purpose": "团队成员真源（人类+AG）",
+          "editVia": "team-admin 或 scripts/vcompany-team.py"
+        },
+        {
+          "path": "data/team-role-catalog.json",
+          "purpose": "组织角色下拉目录",
+          "editVia": "VP 改 JSON（少动）"
+        },
+        {
+          "path": "dashboard/tb-001-roster.json",
+          "purpose": "团建执行态/分数/成本",
+          "editVia": "team 同步；勿与 team-members 双写"
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "label": "进展与里程碑",
+      "owner": "VP",
+      "humanUi": "http://127.0.0.1:18766/dashboard/president-burndown.html",
+      "presidentConsole": "http://127.0.0.1:18766/dashboard/president-console.html",
+      "items": [
+        { "path": "data/ipd-milestones.json", "purpose": "里程碑燃尽机读", "editVia": "scripts/vp-milestone-sync.py" },
+        { "path": "DAILY-PLAN-TODAY.md", "purpose": "今日计划（已批）", "editVia": "VP 改 md" },
+        { "path": "data/vp-debate-queue.jsonl", "purpose": "互搏队列", "editVia": "scripts/vp-debate-queue.py" }
+      ]
+    },
+    {
+      "id": "vp_loop",
+      "label": "VP 自闭环（总裁一般只读）",
+      "owner": "VP",
+      "items": [
+        { "path": "data/vp-cerebellum-config.json", "purpose": "小脑轮询/唤醒间隔", "editVia": "VP" },
+        { "path": "data/vp-feishu-config.json", "purpose": "飞书推送节流", "editVia": "VP" },
+        { "path": ".vp-brain-wake", "purpose": "当前大脑唤醒（Cursor）", "editVia": "小脑写、大脑 consumed", "optional": true }
+      ]
+    },
+    {
+      "id": "cost",
+      "label": "成本与门禁",
+      "owner": "VP/PO",
+      "items": [
+        { "path": "dashboard/tb-001-roster.json#capCny", "purpose": "团建 cap", "editVia": "PDCP 后 CCB" },
+        { "path": "docs/02-org/设备与订阅台账.md", "purpose": "通道/订阅真源（文档）", "editVia": "VP" },
+        { "path": "data/tr1-claude-budget.json", "purpose": "TR1 灵芽预算", "editVia": "VP" }
+      ],
+      "externalNote": "system:budget:frozen 在 Redis（agent江湖），PDCP Go 后解冻；vcompany 不绑 Workflow 业务"
+    },
+    {
+      "id": "spec",
+      "label": "规范与演进",
+      "owner": "VP",
+      "items": [
+        { "path": "data/spec-registry.json", "purpose": "规范注册表", "editVia": "spec-run publish" },
+        { "path": "data/schemas/evolution-proposal-v1.schema.json", "purpose": "演进提案 schema", "editVia": "VP+CCB" },
+        { "path": "data/micro-flow-catalog.json", "purpose": "微流程模版目录", "editVia": "VP+TR" }
+      ]
+    },
+    {
+      "id": "outside",
+      "label": "仓外（仅索引，勿在 vcompany 复制一份）",
+      "owner": "各仓负责人",
+      "items": [
+        {
+          "path": "/root/.openclaw/openclaw.json",
+          "purpose": "OpenClaw AG 列表与通道",
+          "editVia": "运维；团建名单以 team-members 为准对齐"
+        },
+        {
+          "path": "/home/cx/agentfuture/.env",
+          "purpose": "API Key / PAT（敏感）",
+          "editVia": "总裁/运维；不入库"
+        }
+      ]
+    },
+    {
+      "id": "autonomy",
+      "label": "自主推进（少踢 AG）",
+      "owner": "VP+PO",
+      "doc": "docs/04-ops/总裁体验四痛点与对策_V1.md#5-ag-非要人踢--谁该动谁不该等总裁",
+      "items": [
+        { "path": "data/ag-autonomy-policy.json", "purpose": "谁动/总裁不鞭子", "editVia": "VP+TR1 裁定" },
+        { "path": "data/vp-debate-queue.jsonl", "purpose": "VP 议题 backlog", "editVia": "小脑+大脑" },
+        { "path": "data/vp-cerebellum-config.json", "purpose": "唤醒节奏", "editVia": "VP" }
+      ]
+    },
+    {
+      "id": "login",
+      "label": "登录与通道（IDE/CLI/Web/API KEY）",
+      "owner": "VP+运维",
+      "doc": "docs/04-ops/AG通道与登录矩阵_V1.md",
+      "items": [
+        { "path": "data/ag-access-catalog.json", "purpose": "四类登录机读矩阵", "editVia": "VP+通道变更时登记" },
+        { "path": "scripts/spawn-access-check.py", "purpose": "PO spawn 前自检", "editVia": "PO 每次 spawn 前执行" },
+        { "path": "docs/04-ops/GeminiIDE接入与断窗排查_V1.md", "purpose": "Gemini IDE OAuth", "automation": "yellow" },
+        { "path": "docs/02-org/设备与订阅台账.md", "purpose": "订阅与供应商", "editVia": "VP" }
+      ]
+    }
+  ]
+}
