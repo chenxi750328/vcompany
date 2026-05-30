@@ -4,13 +4,31 @@
 
 ---
 
-## 1. 要几个 Token？
+## 1. 凭据文件（vcompany 仓内 · 勿进 agentfuture/.env）
+
+| 文件 | 内容 | 谁用 |
+|------|------|------|
+| **`vcompany/.env`** | `VCOMPANY_AG_GITHUB_PAT`（bot Fine-grained） | AG / Cursor 日常 push |
+| **`.env.delegated.local`** | `CHENXI750328AI_GITHUB_PAT`（主号） | 总裁**临时授权**时；用完可删 |
+| **`.env.vp.local`** | 可选 VP 独立 PAT | VP 委托 merge |
+
+模板：`.env.example`、`.env.delegated.local.example`（可提交，无密钥）
+
+```bash
+cp .env.example .env                    # 填 bot PAT（已配则跳过）
+cp .env.delegated.local.example .env.delegated.local   # 仅总裁临时授权时填主号 PAT
+```
+
+**AG 推送不再读 `agentfuture/.env`。**
+
+---
+
+## 2. 要几个 Token？
 
 | 层级 | GitHub 身份 | 环境变量 | 谁拿 | 能干什么 |
 |------|-------------|----------|------|----------|
-| **AG（日常）** | machine user `vcompany-ag-bot`（待建） | `VCOMPANY_AG_GITHUB_PAT` | `agentfuture/.env` | 推 `feature/*` `docs/*`、开 PR |
-| **VP 委托（可选）** | machine user `vcompany-vp-bot` 或 Fine-grained | `VCOMPANY_VP_GITHUB_PAT` | `.env.vp.local`（总裁发放时） | 在保护规则下 **Approve + Merge** |
-| **总裁** | `chenxi750328ai` 主号 | `CHENXI750328AI_GITHUB_PAT` | **不进** AG 共用的 `.env` | 批保护规则、紧急推 `main`、委派 VP |
+| **AG（日常）** | Fine-grained bot PAT | `VCOMPANY_AG_GITHUB_PAT` | **`vcompany/.env`** | 推 `feature/*` `docs/*`、开 PR |
+| **总裁临时授权** | 主号 PAT | `CHENXI750328AI_GITHUB_PAT` | **`.env.delegated.local`** | Approve/Merge/紧急推 main |
 
 **不必机械地「三个真人三个号」**，最少 **2 个 GitHub 身份** 就能跑：
 

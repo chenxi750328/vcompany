@@ -1,54 +1,55 @@
 #!/bin/bash
-# vcompany → GitHub 分层 Token（ag 默认 / vp 委托 / president 合入）
-# 用法:
-#   bash scripts/push-github.sh              # AG Token，推当前分支
-#   VCOMPANY_PUSH_ROLE=vp bash scripts/push-github.sh
-#   VCOMPANY_PUSH_ROLE=president VCOMPANY_ALLOW_MAIN_PUSH=1 bash scripts/push-github.sh
+# vcompany → GitHub 分层 Token
+#   默认 AG：仅读 vcompany/.env（VCOMPANY_AG_*）
+#   总裁/委托：读 .env.delegated.local（CHENXI750328AI_*）
 set -euo pipefail
 VC="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$VC"
 
 ROLE="${VCOMPANY_PUSH_ROLE:-ag}"
-ENV_CANDIDATES=(
-  "${ENV_FILE:-}"
-  "$VC/.env"
-  "$VC/.env.vp.local"
-  "/home/cx/agentfuture/.env"
-  "${HOME}/.env"
-)
-for _e in "${ENV_CANDIDATES[@]}"; do
-  [[ -n "$_e" && -f "$_e" ]] || continue
+
+_load_env() {
+  local f="$1"
+  [[ -n "$f" && -f "$f" ]] || return 0
   set -a
   # shellcheck source=/dev/null
-  source "$_e" 2>/dev/null || true
+  source "$f" 2>/dev/null || true
   set +a
-done
+}
 
 case "$ROLE" in
   president)
+    _load_env "${ENV_FILE:-}"
+    _load_env "$VC/.env.delegated.local"
     USER="${CHENXI750328AI_GITHUB_USER:-chenxi750328ai}"
     PAT="${CHENXI750328AI_GITHUB_PAT:-}"
-    LABEL="总裁主号"
+    LABEL="总裁委托主号"
+    if [[ -z "$PAT" ]]; then
+      echo "FAIL: president 需 .env.delegated.local 内 CHENXI750328AI_GITHUB_PAT" >&2
+      exit 1
+    fi
     ;;
   vp|vp-delegated)
+    _load_env "${ENV_FILE:-}"
+    _load_env "$VC/.env.vp.local"
+    _load_env "$VC/.env.delegated.local"
     USER="${VCOMPANY_VP_GITHUB_USER:-${CHENXI750328AI_GITHUB_USER:-chenxi750328ai}}"
-    PAT="${VCOMPANY_VP_GITHUB_PAT:-}"
+    PAT="${VCOMPANY_VP_GITHUB_PAT:-${CHENXI750328AI_GITHUB_PAT:-}}"
     LABEL="VP 委托"
     if [[ -z "$PAT" ]]; then
-      echo "FAIL: VP 委托需 VCOMPANY_VP_GITHUB_PAT（见 docs/04-ops/GitHub权限与Token分工_V1.md）" >&2
+      echo "FAIL: VP 需 .env.vp.local 或 .env.delegated.local 内 PAT" >&2
       exit 1
     fi
     ;;
   ag|*)
-    USER="${VCOMPANY_AG_GITHUB_USER:-${CHENXI750328AI_GITHUB_USER:-chenxi750328ai}}"
-    PAT="${VCOMPANY_AG_GITHUB_PAT:-${CHENXI750328AI_GITHUB_PAT:-}}"
-    LABEL="AG"
+    _load_env "${ENV_FILE:-}"
+    _load_env "$VC/.env"
+    USER="${VCOMPANY_AG_GITHUB_USER:-chenxi750328ai}"
+    PAT="${VCOMPANY_AG_GITHUB_PAT:-}"
+    LABEL="AG bot"
     if [[ -z "$PAT" ]]; then
-      echo "FAIL: 需 VCOMPANY_AG_GITHUB_PAT 或 CHENXI750328AI_GITHUB_PAT" >&2
+      echo "FAIL: 需 vcompany/.env 内 VCOMPANY_AG_GITHUB_PAT" >&2
       exit 1
-    fi
-    if [[ -z "${VCOMPANY_AG_GITHUB_PAT:-}" && -n "${CHENXI750328AI_GITHUB_PAT:-}" ]]; then
-      echo "WARN: 仍用主号 PAT 推送 — 请尽快换 VCOMPANY_AG_GITHUB_PAT（machine user）" >&2
     fi
     ;;
 esac

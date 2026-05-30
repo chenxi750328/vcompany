@@ -4,6 +4,7 @@ __pycache__/
 node_modules/
 .env
 .env.vp.local
+.env.delegated.local
 data/*.json
 !data/vcompany-git-authors.json
 !data/president-todos-manifest.json

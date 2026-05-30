@@ -9,12 +9,12 @@
       "title": "GitHub · 建 AG machine user + Fine-grained PAT",
       "department": "治理 / 平台",
       "project": "vcompany · 权限硬门禁",
-      "status": "待总裁",
+      "status": "已完成",
       "priority": "P0",
-      "dueAt": "网络恢复后 48h 内",
+      "dueAt": "2026-05-30",
       "assigneeVPs": ["陈小五-VP"],
       "delegateVPs": [],
-      "note": "建 vcompany-ag-bot → 仅 vcompany 仓 Contents+PR 写权限 → 写入 agentfuture/.env 的 VCOMPANY_AG_GITHUB_PAT；主号 CHENXI750328AI_GITHUB_PAT 移出 AG 共用 .env",
+      "note": "bot PAT 已写入 vcompany/.env（VCOMPANY_AG_*）；勿放 agentfuture/.env",
       "docLinks": [
         {
           "label": "操作清单 §4",
