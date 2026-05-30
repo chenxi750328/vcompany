@@ -1,0 +1,258 @@
+{
+  "catalogId": "vcompany-micro-flow-v1",
+  "updatedAt": "2026-05-27",
+  "productLine": {
+    "name": "vcompany",
+    "charterVersion": "V0",
+    "releaseTrain": "V1-R100",
+    "note": "R100 为发布列车代号（对齐集团 cost-baseline 命名）；本仓业务真源是 vcompany-v1 OR，非 agentfuture Workflow OR 队列"
+  },
+  "componentReleases": [
+    {
+      "id": "C01",
+      "label": "建仓·文档与门禁",
+      "tr1": "requirements_locked",
+      "m0": true,
+      "tb001": false
+    },
+    {
+      "id": "C05",
+      "label": "单点微流程·分析与设计",
+      "tr1": "requirements_locked",
+      "m0": "manual+skill",
+      "tb001": "pilot_subset"
+    },
+    {
+      "id": "C10",
+      "label": "协作微流程·评审/讨论/决策",
+      "tr1": "requirements_locked",
+      "m0": "manual+skill",
+      "tb001": true,
+      "projectUse": true
+    },
+    {
+      "id": "C20",
+      "label": "FlowRunner 自动化编排",
+      "tr1": "architecture_locked",
+      "m0": false,
+      "m1": true
+    }
+  ],
+  "goals": [
+    "efficient_usable",
+    "stable_reliable",
+    "self_evolution",
+    "cost_reduction"
+  ],
+  "kinds": {
+    "single": "单点任务：一人一角色的可验收交付",
+    "collab": "合作任务：多角色、有纪要/签字/门禁"
+  },
+  "flows": [
+    {
+      "id": "mf-req-analysis",
+      "kind": "single",
+      "label": "需求分析",
+      "skill": "proc-req-analysis",
+      "componentRelease": "C05",
+      "ipdGates": ["TR1"],
+      "roles": ["po", "pm"],
+      "inputs": ["orAnchor", "stakeholder_notes"],
+      "outputs": ["req_doc_md", "or_trace"],
+      "verifyTier": "T1",
+      "m0Mode": "skill+md"
+    },
+    {
+      "id": "mf-arch-design",
+      "kind": "single",
+      "label": "架构设计",
+      "skill": "proc-arch-design",
+      "componentRelease": "C05",
+      "ipdGates": ["TR1"],
+      "roles": ["vp", "arch"],
+      "inputs": ["req_doc", "constraints"],
+      "outputs": ["arch_doc", "runtime_contract"],
+      "verifyTier": "T1",
+      "m0Mode": "skill+md"
+    },
+    {
+      "id": "mf-system-design",
+      "kind": "single",
+      "label": "系统设计",
+      "skill": "proc-system-design",
+      "componentRelease": "C05",
+      "ipdGates": ["TR1", "PDCP"],
+      "roles": ["arch", "dev"],
+      "inputs": ["arch_doc"],
+      "outputs": ["system_design_md", "interface_list"],
+      "verifyTier": "T1",
+      "m0Mode": "skill+md"
+    },
+    {
+      "id": "mf-solution-design",
+      "kind": "single",
+      "label": "方案设计",
+      "skill": "proc-solution-design",
+      "componentRelease": "C05",
+      "ipdGates": ["TR1", "PDCP"],
+      "roles": ["vp", "po"],
+      "inputs": ["req_doc", "cost_cap"],
+      "outputs": ["options_abc", "cost_table"],
+      "verifyTier": "T1",
+      "m0Mode": "skill+md"
+    },
+    {
+      "id": "mf-dev",
+      "kind": "single",
+      "label": "开发",
+      "skill": "proc-dev",
+      "componentRelease": "C05",
+      "ipdGates": ["PDCP"],
+      "roles": ["dev"],
+      "inputs": ["task_spec", "branch"],
+      "outputs": ["diff", "commit"],
+      "verifyTier": "T0",
+      "m0Mode": "spawn+cursor"
+    },
+    {
+      "id": "mf-test",
+      "kind": "single",
+      "label": "测试",
+      "skill": "proc-test",
+      "componentRelease": "C05",
+      "ipdGates": ["PDCP"],
+      "roles": ["qa", "dev"],
+      "inputs": ["diff", "test_plan"],
+      "outputs": ["test_report", "tape"],
+      "verifyTier": "T0",
+      "m0Mode": "script+skill"
+    },
+    {
+      "id": "mf-review",
+      "kind": "collab",
+      "label": "评审",
+      "skill": "proc-review",
+      "componentRelease": "C10",
+      "ipdGates": ["TR1", "PDCP", "TR3"],
+      "roles": ["chair", "reviewers", "vp"],
+      "inputs": ["artifact", "checklist"],
+      "outputs": ["review_record", "pass_fail"],
+      "verifyTier": "T3",
+      "m0Mode": "meeting+md",
+      "subtypes": ["mf-code-review", "mf-solution-review", "mf-tr-review"]
+    },
+    {
+      "id": "mf-code-review",
+      "kind": "collab",
+      "parent": "mf-review",
+      "label": "代码评审",
+      "skill": "proc-code-review",
+      "componentRelease": "C10",
+      "ipdGates": ["PDCP", "TR3"],
+      "roles": ["dev", "reviewer"],
+      "inputs": ["pr_url", "diff"],
+      "outputs": ["cr_comments", "approve_request"],
+      "verifyTier": "T1",
+      "m0Mode": "pr+skill"
+    },
+    {
+      "id": "mf-solution-review",
+      "kind": "collab",
+      "parent": "mf-review",
+      "label": "方案评审",
+      "skill": "proc-solution-review",
+      "componentRelease": "C10",
+      "ipdGates": ["TR1", "PDCP"],
+      "roles": ["vp", "po", "ceo"],
+      "inputs": ["options_abc", "cost_table"],
+      "outputs": ["selected_option", "signoff"],
+      "verifyTier": "T3",
+      "m0Mode": "meeting+md"
+    },
+    {
+      "id": "mf-tr-review",
+      "kind": "collab",
+      "parent": "mf-review",
+      "label": "TR 评审",
+      "skill": "proc-tr-review",
+      "componentRelease": "C10",
+      "ipdGates": ["TR1", "TR3"],
+      "roles": ["vp", "ceo"],
+      "inputs": ["tr_package", "checklist"],
+      "outputs": ["tr_record", "vp_sign"],
+      "verifyTier": "T3",
+      "m0Mode": "meeting+md"
+    },
+    {
+      "id": "mf-inspection",
+      "kind": "collab",
+      "label": "检视",
+      "skill": "proc-inspection",
+      "componentRelease": "C10",
+      "ipdGates": ["TR1", "M0"],
+      "roles": ["vp", "qa"],
+      "inputs": ["scope", "evidence_paths"],
+      "outputs": ["inspection_report", "p0_list"],
+      "verifyTier": "T0",
+      "m0Mode": "script+md"
+    },
+    {
+      "id": "mf-discussion",
+      "kind": "collab",
+      "label": "讨论会",
+      "skill": "proc-discussion",
+      "componentRelease": "C10",
+      "ipdGates": ["CDCP", "TR1", "PDCP"],
+      "roles": ["chair", "participants"],
+      "inputs": ["topic", "constraints"],
+      "outputs": ["minutes", "open_issues", "derived_topics"],
+      "verifyTier": "T1",
+      "m0Mode": "meeting+dual-ag",
+      "tb001Pilot": "BM-GOV-02"
+    },
+    {
+      "id": "mf-decision",
+      "kind": "collab",
+      "label": "决策会",
+      "skill": "proc-decision",
+      "componentRelease": "C10",
+      "ipdGates": ["CDCP", "PDCP"],
+      "roles": ["ceo", "vp", "chair"],
+      "inputs": ["options", "evidence"],
+      "outputs": ["decision_record", "go_no_go"],
+      "verifyTier": "T3",
+      "m0Mode": "meeting+md",
+      "subtypes": ["mf-ccb-decision", "mf-dcp-decision"]
+    },
+    {
+      "id": "mf-ccb-decision",
+      "kind": "collab",
+      "parent": "mf-decision",
+      "label": "CCB 决策",
+      "skill": "proc-ccb-decision",
+      "componentRelease": "C10",
+      "ipdGates": ["M0", "M1"],
+      "roles": ["ccb_chair", "po", "vp"],
+      "inputs": ["ccb_agenda", "baseline_ref"],
+      "outputs": ["ccb_minutes", "ccbRef"],
+      "verifyTier": "T3",
+      "m0Mode": "light_ccb_station",
+      "tb001Pilot": "CCB-1..6"
+    },
+    {
+      "id": "mf-dcp-decision",
+      "kind": "collab",
+      "parent": "mf-decision",
+      "label": "DCP 决策",
+      "skill": "proc-dcp-decision",
+      "componentRelease": "C10",
+      "ipdGates": ["CDCP", "PDCP"],
+      "roles": ["ceo", "vp"],
+      "inputs": ["dcp_one_pager"],
+      "outputs": ["dcp_sign", "cap_lock"],
+      "verifyTier": "T3",
+      "m0Mode": "meeting+md",
+      "aliases": ["CDCP", "PDCP"]
+    }
+  ]
+}
