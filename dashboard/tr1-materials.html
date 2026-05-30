@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vcompany · TR1 材料索引</title>
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --card: #121820;
+      --border: #2a3544;
+      --text: #e8eef4;
+      --muted: #8b9cb3;
+      --gold: #e8b84a;
+      --accent: #5b9cf5;
+      --ok: #3dd68c;
+      --miss: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px 20px 40px;
+      line-height: 1.5;
+    }
+    .hero {
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #1a2230 0%, #0f141c 100%);
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.35rem; color: var(--gold); }
+    .nav { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.88rem; margin-top: 10px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 120px;
+    }
+    .stat .v { font-size: 1.25rem; font-weight: 700; color: var(--gold); }
+    .stat .l { font-size: 0.72rem; color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 0.95rem; color: var(--accent); }
+    ul.docs { list-style: none; margin: 0; padding: 0; }
+    ul.docs li { margin: 0; border-bottom: 1px solid #1e2836; }
+    ul.docs li:last-child { border-bottom: none; }
+    ul.docs a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 4px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+    ul.docs a:hover { color: var(--accent); }
+    .badge {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .badge.ok { background: #1a3d2a; color: var(--ok); border: 1px solid var(--ok); }
+    .badge.miss { background: #3d1a1a; color: var(--miss); border: 1px solid var(--miss); }
+    .badge.json { background: #1a2838; color: var(--muted); border: 1px solid var(--border); }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    footer { margin-top: 22px; text-align: center; font-size: 0.75rem; color: var(--muted); }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>vcompany · TR1 材料索引</h1>
+    <p class="muted">虚拟公司主 TR1 · 会前齐套 + 检查单 + 机读真源 · 点击在浏览器内阅读 Markdown</p>
+    <p class="muted">服务：<code>http://127.0.0.1:18766/dashboard/tr1-materials.html</code></p>
+    <div class="nav">
+      <a href="president-burndown.html">← 里程碑燃尽</a>
+      <a href="qa-routines.html">QA 例行状态</a>
+      <a href="president-console.html">总裁对话台</a>
+      <a href="/dashboard/md-viewer.html?src=%2Fdocs%2F04-ops%2FTR1-%E9%A2%84%E5%AE%A1%E6%9D%90%E6%96%99_%E6%9C%80%E6%96%B0.md&from=tr1">TR1 总裁预审 →</a>
+      <a href="neuromorphic-tr1.html">类脑 TR1（另一项目）</a>
+      <a href="/docs/04-ops/总裁看进展_入口.md">文字入口</a>
+    </div>
+    <p class="muted" id="version-line">构建：加载中…</p>
+  </div>
+
+  <div class="stats" id="stats">
+    <div class="stat"><div class="v" id="adm-stat">—</div><div class="l">准入文档</div></div>
+    <div class="stat"><div class="v" id="deb-stat">—</div><div class="l">互搏 done/total</div></div>
+    <div class="stat"><div class="v" id="gate-stat">—</div><div class="l">当前 IPD 门</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="sec-admission">一、TR1 准入（8 项 · 缺一不得开会）</h2>
+      <ul class="docs" id="admission-list"><li class="muted">加载…</li></ul>
+    </div>
+    <div class="card">
+      <h2>二、评审与检查单</h2>
+      <ul class="docs" id="review-list"></ul>
+    </div>
+    <div class="card">
+      <h2>三、会前 / 运维</h2>
+      <ul class="docs" id="ops-list"></ul>
+    </div>
+    <div class="card">
+      <h2>四、机读真源（JSON）</h2>
+      <ul class="docs" id="json-list"></ul>
+    </div>
+  </div>
+
+  <footer>
+    真源 <code>data/ipd-milestones.json</code> ·
+    刷新 <code>python3 scripts/vp-milestone-sync.py</code>
+  </footer>
+
+  <script>
+    const FROM = "tr1";
+
+    function mdViewer(relPath) {
+      const src = "/" + relPath.replace(/^\//, "");
+      return `/dashboard/md-viewer.html?src=${encodeURIComponent(src)}&from=${FROM}`;
+    }
+
+    function assetHref(relPath) {
+      const p = relPath.replace(/^\//, "");
+      if (p.endsWith(".md")) return mdViewer(p);
+      return "/" + p;
+    }
+
+    function li(relPath, label, badge) {
+      const href = assetHref(relPath);
+      const ext = relPath.split(".").pop();
+      const b = badge || (ext === "json" ? '<span class="badge json">JSON</span>' : "");
+      return `<li><a href="${href}">${b}<span>${label || relPath.split("/").pop()}</span></a></li>`;
+    }
+
+    const REVIEW = [
+      ["docs/03-ipd/TR1-检查单_草案.md", "TR1 检查单（草案 · 必过项）"],
+      ["docs/03-ipd/QA与工程门禁基线_V1.md", "QA 与工程门禁基线"],
+      ["docs/03-ipd/QA缺陷密度与AG基线_V1.md", "QA 缺陷密度与 AG 基线"],
+      ["docs/03-ipd/QA组织与职责_RACI_V1.md", "QA 组织与职责 RACI"],
+      ["docs/03-ipd/TR1-评审记录_华为模版_V1.md", "TR1 评审记录 · 华为模版（正式过点·含QA）"],
+      ["docs/03-ipd/TR1-评审记录_20260529_草稿.md", "TR1 评审记录 · 20260529 草稿（QA证据已填）"],
+      ["docs/03-ipd/TR1-评审记录_20260526_建议稿.md", "TR1 评审记录 · VP 建议稿"],
+      ["docs/03-ipd/TR1-评审记录_模板.md", "TR1 评审记录 · 简版模板"],
+      ["docs/03-ipd/TR1-规范注册与执行落地_V1.md", "规范注册与执行落地"],
+      ["docs/03-ipd/TR1-启动与分工_20260526.md", "TR1 启动与分工"],
+      ["docs/03-ipd/TB-001-FLOW场景与验收矩阵_V1.md", "TB-001 FLOW 场景矩阵"],
+      ["docs/03-ipd/TB-001-可靠性异常与重试_V1.md", "TB-001 可靠性 · 重试/重验池"],
+      ["docs/05-arch/AG能力自我演进架构_V1.md", "AG 能力自我演进（含 Hermes §8）"],
+    ];
+
+    const OPS = [
+      ["docs/04-ops/TR1-预审材料_最新.md", "TR1 总裁预审材料（最新 · 不限次）"],
+      ["docs/04-ops/TR1-总裁预审约定_V1.md", "TR1 总裁预审约定"],
+      ["docs/03-ipd/版本命名规范_V1.md", "版本命名 V1R100CxxByy"],
+      ["docs/04-ops/日计划/2026-05-27.md", "日计划 · TR1 评审日"],
+      ["docs/04-ops/总裁评审日历_PDCP-TR1.md", "总裁评审日历 PDCP/TR1"],
+      ["docs/04-ops/今日_PDCP1-TR1_议程与材料索引.md", "今日议程与材料索引"],
+      ["docs/04-ops/会议纪要/方案讨论/2026-05-26-27_TR1预评审_议题汇编.md", "TR1 预评审 · 议题汇编"],
+      ["docs/04-ops/总裁看板_VP-CursorAgent通道.md", "VP 通道（18793 / CLI 定案）"],
+      ["docs/04-ops/双AG协作与会议规范_V1.md", "双 AG 协作与会议规范"],
+    ];
+
+    const JSON_SRC = [
+      ["data/version-manifest.json", "版本 manifest · V1R100C10Bxx"],
+      ["data/tr1-or-list.json", "TR1 OR 列表"],
+      ["data/tb-001-benchmark.json", "TB-001 benchmark"],
+      ["data/spec-registry.json", "规范注册表"],
+      ["data/spec-releases/tr1-20260526.json", "TR1 spec release"],
+      ["data/spec-runs/plan-tr1-20260527.json", "spec-run plan"],
+      ["data/ccb-reverify-policy.json", "CCB 重验策略"],
+      ["data/vp-debate-queue.jsonl", "互搏队列（jsonl）"],
+      ["data/ipd-milestones.json", "IPD 里程碑 / 燃尽真源"],
+      ["data/delivery-scope-v1.json", "交付范围（已交付/未交付）"],
+      ["data/qa-defect-baseline.json", "QA 缺陷密度目标"],
+    ];
+
+    document.getElementById("review-list").innerHTML = REVIEW.map(([p, l]) => li(p, l)).join("");
+    document.getElementById("ops-list").innerHTML = OPS.map(([p, l]) => li(p, l)).join("");
+    document.getElementById("json-list").innerHTML = JSON_SRC.map(([p, l]) => li(p, l)).join("");
+
+    const ADMISSION_PATH = {
+      "OR 列表": "docs/03-ipd/TR1-OR列表_V1.md",
+      "需求分析": "docs/03-ipd/TR1-需求分析_V1.md",
+      "领域架构": "docs/03-ipd/TR1-领域架构与运行时_V1.md",
+      "方案成本": "docs/03-ipd/TR1-方案备选与成本估算_V1.md",
+      "竞争分析": "docs/03-ipd/TR1-编排竞争分析与方案对比_V1.md",
+      "runtime schema": "data/schemas/runtime-invoke-v1.schema.json",
+      "Workflow 教训": "docs/03-ipd/TR1-Workflow教训与反模式清单_V1.md",
+      "benchmark+registry": "data/tb-001-benchmark.json",
+    };
+
+    fetch("/data/ipd-milestones.json")
+      .then((r) => r.json())
+      .then((data) => {
+        const adm = data.tr1_admission || {};
+        const deb = data.debate || {};
+        document.getElementById("adm-stat").textContent =
+          (adm.done ?? "—") + "/" + (adm.total ?? "—");
+        document.getElementById("deb-stat").textContent =
+          (deb.done ?? "—") + "/" + (deb.total ?? "—");
+        const active = (data.gates || []).find((g) => g.status === "active");
+        document.getElementById("gate-stat").textContent = active ? active.label : (data.current_gate || "—");
+
+        fetch("/data/version-manifest.json")
+          .then((r) => r.json())
+          .then((v) => {
+            const el = document.getElementById("version-line");
+            if (el && v.current) el.textContent = "构建：" + (v.current.versionString || "—");
+          })
+          .catch(() => {});
+
+        const items = adm.items || [];
+        document.getElementById("admission-list").innerHTML = items.length
+          ? items.map((i) => {
+              const rel = i.path || ADMISSION_PATH[i.name] || "";
+              const badge = i.ok
+                ? '<span class="badge ok">✓</span>'
+                : '<span class="badge miss">✗</span>';
+              return li(rel, i.name, badge);
+            }).join("")
+          : "<li class=\"muted\">无准入项（请跑 vp-milestone-sync）</li>";
+      })
+      .catch(() => {
+        document.getElementById("admission-list").innerHTML = Object.entries(ADMISSION_PATH)
+          .map(([name, rel]) => li(rel, name, '<span class="badge ok">?</span>'))
+          .join("");
+      });
+  </script>
+</body>
+</html>

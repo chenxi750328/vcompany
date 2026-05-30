@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>总裁台 · vcompany</title>
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --card: #121820;
+      --border: #2a3544;
+      --text: #e8eef4;
+      --muted: #8b9cb3;
+      --gold: #e8b84a;
+      --go: #3dd68c;
+      --active: #5b9cf5;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", "Noto Sans SC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px 20px 32px;
+      line-height: 1.45;
+    }
+    header {
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #1a2230 0%, #0f141c 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; color: var(--gold); }
+    .nav a { color: var(--active); margin-right: 14px; font-size: 0.9rem; text-decoration: none; }
+    .nav a:hover { text-decoration: underline; }
+    .status { font-size: 0.8rem; color: var(--muted); }
+    .status.ok .dot { background: var(--go); }
+    .status.err .dot { background: var(--danger); }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 6px; }
+    .alert {
+      display: none;
+      background: #3a2a10;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+    .alert.show { display: block; }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 16px;
+    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--gold);
+    }
+    .field label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    select, textarea, input[type="text"] {
+      width: 100%;
+      background: #0f141c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+    }
+    textarea { min-height: 72px; resize: vertical; }
+    .chat {
+      max-height: 420px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: #0c1018;
+      margin: 10px 0;
+    }
+    .msg { margin-bottom: 10px; padding: 8px 10px; border-radius: 8px; font-size: 0.9rem; }
+    .msg.president { background: #1e2a3a; border-left: 3px solid var(--gold); }
+    .msg.vp { background: #152218; border-left: 3px solid var(--go); }
+    .msg.system { background: #1a1a22; color: var(--muted); font-size: 0.82rem; }
+    .msg-meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .chk { font-size: 0.85rem; color: var(--muted); }
+    button {
+      border: 1px solid var(--border);
+      background: #1a2230;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button.primary { background: var(--gold); color: #1a1200; border-color: var(--gold); font-weight: 600; }
+    button:hover { filter: brightness(1.08); }
+    .hint { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+    .section-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin: 14px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .todo {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #0f141c;
+    }
+    .todo.primary { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(232,184,74,0.15); }
+    .todo-title { font-weight: 600; margin-bottom: 6px; }
+    .todo-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+    .todo-meta strong { color: var(--text); font-weight: 500; }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #2a3544;
+      margin-right: 6px;
+    }
+    .badge.P0 { background: #4a2810; color: var(--gold); }
+    .doc-links { margin-top: 8px; }
+    .doc-links a {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: var(--active);
+      margin-right: 10px;
+      margin-bottom: 4px;
+    }
+    .item-actions { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .reply-box { display: none; margin-top: 8px; }
+    .reply-box.open { display: block; }
+    .empty { color: var(--muted); font-size: 0.85rem; padding: 8px 0; }
+    .tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+    .tab {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tab.active { border-color: var(--gold); color: var(--gold); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>总裁台</h1>
+      <div class="nav">
+        <a href="president-burndown.html">里程碑燃尽</a>
+        <a href="tr1-materials.html">TR1 材料</a>
+        <a href="team-admin.html">团队编制</a>
+        <a href="/dashboard/md-viewer.html?src=%2Fdocs%2F04-ops%2F%E6%97%A5%E8%AE%A1%E5%88%92%2F2026-05-27.md&from=tr1">今日日计划</a>
+      </div>
+    </div>
+    <div class="status" id="apiStatus"><span class="dot"></span><span>连接中…</span></div>
+  </header>
+
+  <div id="serviceBanner" class="alert">
+    看板 API 过旧，请 <code>systemctl --user restart vp-dashboard</code> 后强制刷新。
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <h2>对话</h2>
+      <div class="field">
+        <label for="targetAgent">对话对象（VP 默认 · Cursor 非 IDE 即时）</label>
+        <select id="targetAgent"></select>
+      </div>
+      <p class="hint" id="routeHint">—</p>
+      <div id="chat" class="chat"><div class="msg system">加载中…</div></div>
+      <div class="field">
+        <textarea id="input" placeholder="输入消息… Ctrl+Enter 发送"></textarea>
+      </div>
+      <div class="toolbar">
+        <label class="chk"><input type="checkbox" id="asOrder" /> 作为总裁令</label>
+        <button type="button" class="primary" id="sendBtn">发送</button>
+        <button type="button" id="refreshBtn">刷新</button>
+      </div>
+      <p class="hint">总裁令前缀 <code>【总裁令·PO-…】</code> · 非 IDE = <code>cursor agent</code> 长会话（同 cursor-agent，非 V1 透传）</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="todos">待办</button>
+        <button type="button" class="tab" data-tab="orders">总裁令</button>
+      </div>
+      <div id="panel-todos" class="tab-panel active">
+        <div id="todos"><div class="empty">加载中…</div></div>
+      </div>
+      <div id="panel-orders" class="tab-panel">
+        <div id="orders"><div class="empty">加载中…</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_URL = '/dashboard/president-agents-fallback.json';
+    const chatEl = document.getElementById('chat');
+    const inputEl = document.getElementById('input');
+    const asOrderEl = document.getElementById('asOrder');
+    const sendBtn = document.getElementById('sendBtn');
+    const targetAgentEl = document.getElementById('targetAgent');
+    const routeHintEl = document.getElementById('routeHint');
+    const bannerEl = document.getElementById('serviceBanner');
+    const apiStatusEl = document.getElementById('apiStatus');
+
+    let agents = [];
+    let apiV2 = false;
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function roleLabel(r) {
+      return { president: '总裁', vp: '陈小五-VP', system: '系统' }[r] || r;
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!ct.includes('application/json')) throw new Error('非 JSON');
+      return res.json();
+    }
+
+    function setApiStatus(ok, text) {
+      apiStatusEl.className = 'status ' + (ok ? 'ok' : 'err');
+      apiStatusEl.innerHTML = '<span class="dot"></span><span>' + escapeHtml(text) + '</span>';
+    }
+
+    function fillAgentSelect() {
+      targetAgentEl.innerHTML = '';
+      if (!agents.length) {
+        targetAgentEl.innerHTML = '<option>（无 AG — 请重启服务）</option>';
+        return;
+      }
+      const saved = localStorage.getItem('presidentTargetMemberId') || 'human-vp-cursor';
+      for (const a of agents) {
+        const opt = document.createElement('option');
+        opt.value = a.memberId;
+        opt.textContent = (a.label || a.memberId) + (a.subtitle ? ' · ' + a.subtitle : '');
+        targetAgentEl.appendChild(opt);
+      }
+      if (agents.some(a => a.memberId === saved)) targetAgentEl.value = saved;
+      else if (agents.some(a => a.memberId === 'human-vp-cursor')) targetAgentEl.value = 'human-vp-cursor';
+      updateRouteHint();
+    }
+
+    function currentAgent() {
+      return agents.find(a => a.memberId === targetAgentEl.value) || agents[0];
+    }
+
+    function updateRouteHint() {
+      const a = currentAgent();
+      if (!a) { routeHintEl.textContent = '请重启 vp-dashboard'; return; }
+      if (a.kind === 'cursor_wake') routeHintEl.textContent = a.label + ' · IDE hook（深工，非即时）';
+      else if (a.kind === 'cursor_openclaw') routeHintEl.textContent = a.label + ' · Cursor Agent CLI 长会话（非 V1）';
+      else if (a.kind === 'cursor_dual') routeHintEl.textContent = a.label + ' · 即时 + IDE write_wake';
+      else routeHintEl.textContent = (a.label || '') + ' · ' + (a.openclawAgentId || '');
+    }
+
+    async function loadAgents() {
+      try {
+        const health = await fetchJson('/api/health');
+        apiV2 = health.apiVersion >= 2;
+        bannerEl.classList.toggle('show', !apiV2);
+        const data = await fetchJson('/api/president/agents');
+        agents = data.agents || [];
+        setApiStatus(true, 'API v' + (health.apiVersion || 1));
+      } catch (e) {
+        apiV2 = false;
+        bannerEl.classList.add('show');
+        setApiStatus(false, '需重启服务');
+        try {
+          const fb = await fetchJson(FALLBACK_URL);
+          agents = fb.agents || [];
+        } catch (_) {
+          agents = [{ memberId: 'human-vp-cursor', label: '陈小五-VP', kind: 'cursor_openclaw', subtitle: '离线' }];
+        }
+      }
+      fillAgentSelect();
+    }
+
+    targetAgentEl.addEventListener('change', () => {
+      localStorage.setItem('presidentTargetMemberId', targetAgentEl.value);
+      updateRouteHint();
+    });
+
+    function statusBadge(st, pri) {
+      return `<span class="badge ${escapeHtml(pri || '')}">${escapeHtml(st || '')}</span>`;
+    }
+
+    function renderMessages(events) {
+      chatEl.innerHTML = '';
+      if (!events.length) {
+        chatEl.innerHTML = '<div class="msg system">暂无消息</div>';
+        return;
+      }
+      for (const ev of events) {
+        if (ev.type === 'order' && !ev.text) continue;
+        let text = ev.text || (ev.title ? '【令】' + ev.title : '');
+        if (!text) continue;
+        // 旧版 dispatch 写入的历史提示（已移除 Ollama 兜底逻辑）
+        if (ev.kind === 'dispatch_notice' && text.indexOf('Ollama 兜底') >= 0) continue;
+        const div = document.createElement('div');
+        div.className = 'msg ' + (ev.role || 'system');
+        div.innerHTML = '<div class="msg-meta">' + roleLabel(ev.role) + ' · ' + escapeHtml((ev.ts || '').slice(0, 19)) + '</div>' + escapeHtml(text);
+        chatEl.appendChild(div);
+      }
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function renderOrders(orders) {
+      const el = document.getElementById('orders');
+      if (!orders.length) { el.innerHTML = '<div class="empty">暂无总裁令</div>'; return; }
+      el.innerHTML = orders.map(o => `
+        <div class="todo">
+          <div class="todo-title">${escapeHtml(o.title || o.orderId)}</div>
+          <div class="todo-meta">${escapeHtml(o.orderId)} · ${statusBadge(o.status, o.priority)}</div>
+          ${o.note ? '<p class="hint">' + escapeHtml(o.note) + '</p>' : ''}
+        </div>`).join('');
+    }
+
+    function docLinkHref(dl) {
+      const p = (dl.path || '').trim();
+      if (p.startsWith('http://') || p.startsWith('https://')) return p;
+      if (!p) return dl.url || '#';
+      const path = p.startsWith('/') ? p : '/' + p;
+      if (path.startsWith('/dashboard/') && path.endsWith('.html')) return path;
+      if (path.endsWith('.md')) {
+        return '/dashboard/md-viewer.html?src=' + encodeURIComponent(path) + '&from=console';
+      }
+      return path;
+    }
+
+    function todoBlock(t, isPrimary) {
+      const links = (t.docLinks || []).map(dl =>
+        `<a href="${escapeHtml(docLinkHref(dl))}" target="_blank" rel="noopener">${escapeHtml(dl.label || dl.path)}</a>`
+      ).join('');
+      const due = t.dueAt ? (t.dueAt.slice(0, 16).replace('T', ' ')) : (t.dueNote || '—');
+      const vps = (t.assigneeVPs || []).join('、') || '陈小五-VP';
+      const del = (t.delegateVPs || []).join('、') || '—';
+      return `
+        <div class="todo ${isPrimary ? 'primary' : ''}">
+          <div class="todo-title">${escapeHtml(t.title || '')}</div>
+          <div class="todo-meta">
+            ${statusBadge(t.status, t.priority)}
+            <strong>部门</strong> ${escapeHtml(t.department || '—')} ·
+            <strong>项目</strong> ${escapeHtml(t.project || '—')}<br>
+            <strong>希望完成</strong> ${escapeHtml(due)} ·
+            <strong>责任 VP</strong> ${escapeHtml(vps)} ·
+            <strong>可代办</strong> ${escapeHtml(del)}
+          </div>
+          ${t.summary ? '<p class="hint">' + escapeHtml(t.summary) + '</p>' : ''}
+          ${links ? '<div class="doc-links">' + links + '</div>' : ''}
+          <div class="item-actions" data-todo-id="${escapeHtml(t.todoId)}"></div>
+        </div>`;
+    }
+
+    function attachTodoActions(container, todos) {
+      container.querySelectorAll('.item-actions').forEach(actions => {
+        const tid = actions.dataset.todoId;
+        const t = todos.find(x => x.todoId === tid);
+        if (!t) return;
+        if (t.kind === 'neuro_agent') {
+          const hint = document.createElement('span');
+          hint.className = 'hint';
+          hint.textContent = '陈正共自驱 · 无需总裁勾选';
+          actions.append(hint);
+          return;
+        }
+        const approveBtn = document.createElement('button');
+        approveBtn.textContent = t.kind === 'order' ? '完成' : '批准';
+        approveBtn.onclick = () => todoAction(tid, 'approve', '');
+        const replyBtn = document.createElement('button');
+        replyBtn.textContent = '批示';
+        const box = document.createElement('div');
+        box.className = 'reply-box';
+        box.innerHTML = '<input type="text" placeholder="批示…" style="margin-bottom:6px" /><button class="primary">提交</button>';
+        replyBtn.onclick = () => box.classList.toggle('open');
+        box.querySelector('button').onclick = () => {
+          const txt = box.querySelector('input').value.trim();
+          if (txt) todoAction(tid, 'reply', txt);
+        };
+        actions.append(approveBtn, replyBtn, box);
+      });
+    }
+
+    function renderTodos(payload) {
+      const el = document.getElementById('todos');
+      const groups = payload.groups || {};
+      const primary = groups.primary || [];
+      const secondary = groups.secondary || [];
+      const orders = groups.orders || [];
+      if (!primary.length && !secondary.length && !orders.length) {
+        el.innerHTML = '<div class="empty">暂无待办</div>';
+        return;
+      }
+      let html = '';
+      if (primary.length) {
+        html += '<div class="section-title">今日主待办</div>';
+        html += primary.map(t => todoBlock(t, true)).join('');
+      }
+      if (secondary.length) {
+        const bySection = {};
+        secondary.forEach(t => {
+          const s = t.section || '会签 / 次要';
+          (bySection[s] = bySection[s] || []).push(t);
+        });
+        Object.entries(bySection).forEach(([title, items]) => {
+          html += '<div class="section-title">' + escapeHtml(title) + '</div>';
+          html += items.map(t => todoBlock(t, false)).join('');
+        });
+      }
+      if (orders.length) {
+        html += '<div class="section-title">总裁令进展</div>';
+        html += orders.map(t => todoBlock(t, false)).join('');
+      }
+      el.innerHTML = html;
+      const flat = [...primary, ...secondary, ...orders];
+      attachTodoActions(el, flat);
+    }
+
+    async function todoAction(todoId, action, text) {
+      if (!apiV2) { alert('请先重启看板服务'); return; }
+      try {
+        const url = action === 'reply'
+          ? `/api/president/todos/${encodeURIComponent(todoId)}/reply`
+          : `/api/president/todos/${encodeURIComponent(todoId)}/approve`;
+        const body = action === 'reply' ? { text } : { note: text || '总裁看板批准' };
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.status);
+        await refresh();
+      } catch (e) {
+        alert('操作失败: ' + e.message);
+      }
+    }
+
+    async function refresh() {
+      try {
+        const [m, o] = await Promise.all([
+          fetchJson('/api/president/messages'),
+          fetchJson('/api/president/orders'),
+        ]);
+        renderMessages(m.events || []);
+        renderOrders(o.orders || []);
+        if (apiV2) {
+          const t = await fetchJson('/api/president/todos');
+          renderTodos(t);
+        }
+      } catch (e) {
+        document.getElementById('todos').innerHTML = '<div class="empty">' + escapeHtml(e.message) + '</div>';
+      }
+    }
+
+    async function send() {
+      const text = inputEl.value.trim();
+      if (!text || !targetAgentEl.value) return;
+      sendBtn.disabled = true;
+      try {
+        const res = await fetch('/api/president/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, asOrder: asOrderEl.checked, targetMemberId: targetAgentEl.value }),
+        });
+        const data = res.headers.get('content-type')?.includes('json') ? await res.json() : {};
+        if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+        inputEl.value = '';
+        if (data.orderId) asOrderEl.checked = false;
+        await refresh();
+      } catch (e) {
+        alert('发送失败: ' + e.message);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendBtn.addEventListener('click', send);
+    document.getElementById('refreshBtn').addEventListener('click', () => loadAgents().then(refresh));
+    inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); });
+
+    loadAgents().then(refresh);
+    setInterval(refresh, 30000);
+  </script>
+</body>
+</html>
