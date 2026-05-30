@@ -7,7 +7,6 @@ HOME_DIR="${HOME:-/home/cx}"
 PROBE_SEC="${PROBE_SEC:-12}"
 RUN_SEC="${RUN_SEC:-25}"
 AUTH="/home/cx/.config/cursor/auth.json"
-LOG_DIR="/home/cx/vcompany/data"
 
 export HOME="$HOME_DIR"
 export PATH="${PATH}:/home/cx/.local/bin"
@@ -55,6 +54,7 @@ if [[ -f "$AUTH" ]] && command -v python3 >/dev/null; then
   rc2=$?
   set -e
   line "CURSOR_API_KEY probe: exit=$rc2 (124=timeout)"
+  echo "$out2" | head -5
 fi
 
 line "--- run: agent -p --model composer-2-fast (${RUN_SEC}s) ---"
