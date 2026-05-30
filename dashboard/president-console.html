@@ -354,10 +354,9 @@
     }
 
     function docLinkHref(dl) {
-      if (dl.url) return dl.url;
       const p = (dl.path || '').trim();
-      if (!p) return '#';
       if (p.startsWith('http://') || p.startsWith('https://')) return p;
+      if (!p) return dl.url || '#';
       const path = p.startsWith('/') ? p : '/' + p;
       if (path.startsWith('/dashboard/') && path.endsWith('.html')) return path;
       if (path.endsWith('.md')) {
