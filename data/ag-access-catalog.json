@@ -1,0 +1,130 @@
+{
+  "catalogId": "ag-access-v1",
+  "updatedAt": "2026-05-27",
+  "scope": "总裁口径：登录含 IDE / CLI / 网页 / API KEY 四类；AG 各通道的鉴权与自动化",
+  "presidentRule": "P0心力：黄/红区不得写「已自动」；Key 轮转不找总裁当传声筒，找 VP/运维",
+  "accessTypes": ["ide", "cli", "web", "api_key"],
+  "automationLegend": {
+    "green": "脚本/cron 可无人工会话",
+    "yellow": "须人工登录或偶发续期；可文档化步骤",
+    "red": "必须总裁/人工现场；不适合无人值守 spawn"
+  },
+  "channels": [
+    {
+      "id": "shell-local",
+      "label": "Shell / 本机脚本",
+      "accessTypes": ["cli"],
+      "automation": "green",
+      "secretStore": "none",
+      "usedByAgents": ["chenzhengqiu", "chenzhengtian", "chenzhengqiu-flash"],
+      "presidentTouch": "none"
+    },
+    {
+      "id": "ollama-local",
+      "label": "Ollama 本地 HTTP",
+      "accessTypes": ["api_key"],
+      "automation": "green",
+      "secretStore": "none",
+      "endpoint": "http://127.0.0.1:11434",
+      "usedByAgents": ["llama-agent", "chenzhengyu"],
+      "presidentTouch": "none"
+    },
+    {
+      "id": "deepseek-api",
+      "label": "DeepSeek API（含 main/PO 路由）",
+      "accessTypes": ["api_key"],
+      "automation": "green",
+      "secretStore": "env:OPENCLAW / provider config",
+      "configRef": "/root/.openclaw/openclaw.json",
+      "usedByAgents": ["main", "chenxiaoqi", "chenfangduan", "chenfangsi", "chenfangse", "chenzhengluo", "chenzhengyi", "qwen"],
+      "presidentTouch": "key_rotate_only"
+    },
+    {
+      "id": "lingya-claude-proxy",
+      "label": "灵芽 Proxy · Claude/Sonnet",
+      "accessTypes": ["api_key"],
+      "automation": "green",
+      "secretStore": "env + 灵芽账户",
+      "budgetRef": "data/tr1-claude-budget.json",
+      "usedByAgents": ["claude-agent", "chenfangjin", "chenzhengxia", "chenzhenggong"],
+      "presidentTouch": "cap_approve_not_daily_login"
+    },
+    {
+      "id": "cursor-ide",
+      "label": "Cursor IDE / Cursor Agent",
+      "accessTypes": ["ide", "cli"],
+      "automation": "yellow",
+      "secretStore": "Cursor 账户 OAuth + 本地 session",
+      "configRef": "Cursor 登录态；非 openclaw.json",
+      "usedByAgents": ["cursor-agent", "chenfangxian", "chenfangzhu", "chenzhengchang", "chenzhengshui", "human-vp"],
+      "presidentTouch": "session_refresh",
+      "note": "Agent/CLI 依赖 IDE 会话；不适合 cron 无人 spawn"
+    },
+    {
+      "id": "gemini-ide",
+      "label": "Gemini IDE（Windows/订阅）",
+      "accessTypes": ["ide", "web"],
+      "automation": "yellow",
+      "secretStore": "Google OAuth · 总裁已购订阅",
+      "docRef": "docs/04-ops/GeminiIDE接入与断窗排查_V1.md",
+      "usedByAgents": ["gemini"],
+      "presidentTouch": "oauth_or_windows_session",
+      "note": "断窗/OAuth 见专项排查；市场步可 Windows 人工交付"
+    },
+    {
+      "id": "openclaw-cli",
+      "label": "OpenClaw CLI（spawn / feishu）",
+      "accessTypes": ["cli"],
+      "automation": "yellow",
+      "secretStore": "OPENCLAW_CONFIG_PATH + Node v22+",
+      "configRef": "/root/.openclaw/openclaw.json",
+      "usedByAgents": ["po_spawn_path"],
+      "presidentTouch": "none_if_gateway_up"
+    },
+    {
+      "id": "openclaw-gateway",
+      "label": "OpenClaw Gateway HTTP",
+      "accessTypes": ["web", "api_key"],
+      "automation": "green",
+      "secretStore": "gateway token / local bind",
+      "endpoint": "http://127.0.0.1:18789",
+      "usedByAgents": ["all_spawn"],
+      "presidentTouch": "none"
+    },
+    {
+      "id": "feishu-openclaw",
+      "label": "飞书 · OpenClaw 通道",
+      "accessTypes": ["web", "api_key"],
+      "automation": "yellow",
+      "secretStore": "openclaw feishu app + user:ou_*",
+      "configRef": "data/vp-feishu-config.json",
+      "usedByAgents": ["vp-feishu-push"],
+      "presidentTouch": "none_for_receive"
+    },
+    {
+      "id": "github-gh",
+      "label": "GitHub CLI / PAT",
+      "accessTypes": ["cli", "api_key"],
+      "automation": "green",
+      "secretStore": "env / gh auth（仓外 .env 不入库）",
+      "usedByAgents": ["cursor-agent", "eng_benchmarks"],
+      "presidentTouch": "pat_rotate_rare"
+    },
+    {
+      "id": "vcompany-dashboard",
+      "label": "vcompany 本地看板 HTTP",
+      "accessTypes": ["web"],
+      "automation": "green",
+      "secretStore": "none · 127.0.0.1 only",
+      "endpoint": "http://127.0.0.1:18766",
+      "usedByAgents": ["human_president", "human_vp"],
+      "presidentTouch": "none"
+    }
+  ],
+  "discipline": [
+    "IDE 黄区：PO spawn 前检查通道可用，失败记 E4 不找总裁传话",
+    "API KEY 绿区：只放 env/密钥管理，禁止写进 md/json 真源",
+    "CLI 须 Node/Python 版本写进 manifest，避免「能跑/不能跑」散乱",
+    "网页 OAuth 断窗：标黄并链 docRef，不标 green"
+  ]
+}
