@@ -1,0 +1,16 @@
+{
+  "_comment": "vcompany → 总裁飞书；进展播报间隔见 progress_interval_sec",
+  "enabled": true,
+  "channel": "openclaw",
+  "openclaw_target": "user:ou_7615289d8dc234f855bb0186d7b61afe",
+  "openclaw_bin": "/usr/bin/openclaw",
+  "node_bin": "/root/.nvm/versions/node/v22.22.2/bin",
+  "openclaw_config": "/root/.openclaw/openclaw.json",
+  "openclaw_state": "/root/.openclaw",
+  "president_rest_hours": [12, 13],
+  "on_debate_wake": false,
+  "progress_interval_sec": 1200,
+  "min_interval_sec": 1200,
+  "daily_only_at_scheduled_hours": false,
+  "webhook_url_env": "FEISHU_WEBHOOK_URL"
+}

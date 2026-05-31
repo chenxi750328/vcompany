@@ -1,0 +1,64 @@
+{
+  "title": "AG 自主推进策略 · 减少总裁当鞭子",
+  "updatedAt": "2026-05-27",
+  "principle": "人能决策，机器能推进；总裁不执行日常 spawn",
+  "layers": [
+    {
+      "level": "L0",
+      "label": "人踢（M0 团建单条）",
+      "whoMoves": "PO spawn",
+      "presidentRole": "none",
+      "note": "23 AG 不会自启，符合 TB-001 纪律"
+    },
+    {
+      "level": "L1",
+      "label": "PO 批次推进",
+      "whoMoves": "陈小二 PO",
+      "presidentRole": "only_if_po_stall_gt_4h",
+      "trigger": "DAILY-PLAN-TODAY approved"
+    },
+    {
+      "level": "L2",
+      "label": "VP 小脑→大脑",
+      "whoMoves": "vp-cerebellum + Cursor",
+      "presidentRole": "none",
+      "trigger": "vp-debate-queue pending",
+      "config": "data/vp-cerebellum-config.json"
+    },
+    {
+      "level": "L3",
+      "label": "机读门禁",
+      "whoMoves": "redis frozen / cap scripts",
+      "presidentRole": "go_no_go_and_cap_break"
+    },
+    {
+      "level": "L4",
+      "label": "FlowRunner（M1）",
+      "whoMoves": "orchestrator",
+      "presidentRole": "none",
+      "status": "planned_post_pdcp"
+    }
+  ],
+  "presidentMustNot": [
+    "daily_kick_each_ag",
+    "relay_messages_between_po_and_ag",
+    "ask_pm_continue_in_chat",
+    "spawn_subagents_directly_for_tb001"
+  ],
+  "poMust": [
+    "batch_spawn_per_daily_plan",
+    "write_pm_response_with_runid",
+    "escalate_to_president_only_on_p0_stall"
+  ],
+  "vpMust": [
+    "keep_cerebellum_running",
+    "consume_brain_wake_after_debate",
+    "never_report_done_without_evidence"
+  ],
+  "stallAlert": {
+    "enabled": false,
+    "presidentOnlyP0": true,
+    "idleHours": 4,
+    "comment": "M0 默认关；开启后仅 P0 路径无进展才打扰总裁"
+  }
+}

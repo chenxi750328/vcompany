@@ -21,6 +21,11 @@ data/*.json
 !data/tr1-or-list.json
 !data/ag-capability-matrix.json
 !data/ag-access-catalog.json
+!data/ag-autonomy-policy.json
+!data/team-members.json
+!data/team-role-catalog.json
+!data/vp-feishu-config.json
+!data/micro-flow-catalog.json
 data/spec-runs/*.json
 !data/.gitkeep
 !data/README.md
