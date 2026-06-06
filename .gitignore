@@ -5,7 +5,11 @@ node_modules/
 .env
 .env.vp.local
 .env.delegated.local
+.env.ag.d/*.env
+!/.env.ag.d/README.txt
+!/.env.ag.d/example.env
 data/*.json
+!data/feature-branches.json
 !data/vcompany-git-authors.json
 !data/president-todos-manifest.json
 !data/spec-registry.json
@@ -33,3 +37,5 @@ data/spec-runs/*.json
 .neuro-brain-wake
 data/*.log
 data/.vp-brain-wake.done.jsonl
+tools/cursor-dfx/reports/*.txt
+!tools/cursor-dfx/reports/.gitkeep
