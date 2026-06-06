@@ -1,0 +1,123 @@
+{
+  "version": "1",
+  "updatedAt": "2026-06-06T12:50:00+08:00",
+  "description": "人格（编制）与运行时（通道+模型）分离；PO spawn 或 Cursor 派活时引用 profileId",
+  "profiles": {
+    "cursor-ag-sonnet": {
+      "label": "CURSOR-AG-SONNET",
+      "openclawAgentId": "cursor-agent",
+      "cursorModel": "claude-4.6-sonnet-medium-thinking",
+      "channelId": "cursor-ide",
+      "costTier": "cursor_subscription",
+      "verifyModelIn": "Cursor Composer 界面 / agent 回执"
+    },
+    "cursor-ag-kimi": {
+      "label": "CURSOR-AG-KIMI",
+      "openclawAgentId": "cursor-agent",
+      "cursorModel": "kimi-k2.5",
+      "channelId": "cursor-ide",
+      "costTier": "cursor_subscription"
+    },
+    "lingya-claude-sonnet": {
+      "label": "灵芽 · Claude Sonnet",
+      "openclawAgentId": "claude-agent",
+      "channelId": "lingya-claude-proxy",
+      "costTier": "lingya_metered",
+      "budgetRef": "data/tr1-claude-budget.json"
+    },
+    "lingya-claude-opus": {
+      "label": "灵芽 · Claude Opus",
+      "openclawAgentId": "claude-agent",
+      "channelId": "lingya-claude-proxy",
+      "cursorModel": "opus",
+      "costTier": "lingya_metered",
+      "note": "深审/互搏；严控 cap"
+    },
+    "cursor-ide-opus": {
+      "label": "CURSOR-IDE-OPUS（订阅·文件桥）",
+      "openclawAgentId": "chenfangzhu-ide",
+      "cursorModel": "opus",
+      "channelId": "cursor-ide-bridge",
+      "costTier": "cursor_subscription",
+      "bridge": "data/chenfangzhu/{inbox,outbox,done} via tools/chenfangzhu/vp-bridge-router.py",
+      "note": "opus 仅 IDE GUI 可用（headless CLI 拒绝 opus）。deep_review/debate 走文件桥唤醒常驻 IDE 会话；routine 走 headless grok-4.3（0 opus token）。0-token 路由层只在真有 deep 任务时唤醒 opus。6/20 前 Cursor 订阅超配额，deep 降级 DS Pro。"
+    },
+    "gemini-ide-bridge": {
+      "label": "GEMINI-IDE（订阅·文件桥·手动唤醒）",
+      "openclawAgentId": "chenfangwu-ide",
+      "channelId": "gemini-ide-bridge",
+      "costTier": "gemini_subscription",
+      "bridge": "data/chenfangwu/{inbox,outbox,done} via tools/chenfangzhu/vp-bridge-router.py·手动唤醒",
+      "manualWake": true,
+      "note": "Gemini IDE 在 Windows 本机 VS Code（Remote-WSL 不行）。文件桥通过 /mnt/c/ 互通。任务留 inbox 待人工在 Gemini IDE 中处理。"
+    }
+  },
+  "personaDefaults": {
+    "ag-chenfangduan": {
+      "displayName": "陈方端",
+      "orgRole": "需求分析师",
+      "legacyOpenclawAgentId": "chenfangduan",
+      "legacyChannel": "DeepSeek Pro",
+      "vcompanyPreferredProfile": "cursor-ag-sonnet",
+      "vcompanyPreferredScope": [
+        "TR1 需求分析 / OR 七段式",
+        "data/prompts/or-spec-writer-v1.txt 产出"
+      ],
+      "spawnHint": "PO：agentId=cursor-agent，Cursor 选 Sonnet，任务首行【陈方端·需求分析·CURSOR-AG-SONNET】+ 原始需求或 TR1 章节"
+    },
+    "ag-chenfangxian": {
+      "displayName": "陈方弦",
+      "orgRole": "架构师",
+      "legacyOpenclawAgentId": "chenfangxian",
+      "legacyChannel": "Cursor",
+      "vcompanyPreferredProfile": "cursor-ag-sonnet",
+      "vcompanyPreferredScope": [
+        "TR1 架构设计八章 + Mermaid",
+        "data/prompts/arch-design-writer-v1.txt 产出"
+      ],
+      "spawnHint": "PO：agentId=cursor-agent，Cursor 选 Sonnet，任务首行【陈方弦·架构师·CURSOR-AG-SONNET】+ 粘贴完整 OR"
+    },
+    "ag-claude-agent": {
+      "displayName": "陈正孤",
+      "orgRole": "QA 评审",
+      "legacyOpenclawAgentId": "claude-agent",
+      "vcompanyPreferredProfile": "cursor-ag-sonnet",
+      "vcompanyPreferredScope": [
+        "vcompany TR1 需求/架构文档语义评审",
+        "BoN 对比稿选型",
+        "or_format 机读+语义（vcompany 仓）"
+      ],
+      "keepLingyaProfile": "lingya-claude-opus",
+      "keepLingyaScope": [
+        "Opus 级深审",
+        "agentfuture workflow spawn-routing arch_review（路由未改前）"
+      ],
+      "spawnHint": "PO：sessions_spawn agentId=cursor-agent，任务首行注明【陈正孤-QA·CURSOR-AG-SONNET】并在 Cursor 选 Sonnet"
+    },
+    "ag-chenfangzhu": {
+      "displayName": "陈方柱",
+      "orgRole": "架构师（IDE-opus 分身候选）",
+      "inheritsPersona": "陈方弦",
+      "vcompanyPreferredProfile": "cursor-ide-opus",
+      "vcompanyPreferredScope": [
+        "架构深审 / 互搏（opus，文件桥唤醒常驻 IDE 会话）",
+        "日常架构条目（headless grok-4.3，0 opus token）"
+      ],
+      "bridge": "投 data/chenfangzhu/inbox/<id>.json（schema 见 tools/chenfangzhu/README-bridge.md）；结果回读 outbox/<id>.json",
+      "spawnHint": "6/20前 deep 自动降级 DS Pro headless；VP手动塞 inbox 可走 DS Pro 做轻审"
+    },
+    "ag-chenfangwu": {
+      "displayName": "陈方无",
+      "orgRole": "市场洞察师",
+      "vcompanyPreferredProfile": "gemini-ide-bridge",
+      "vcompanyPreferredScope": [
+        "市场洞察 / 竞品分析（Gemini 2.5 Pro，订阅内）",
+        "架构深审 · 第三视角（Gemini 2.5 Pro · 为 DS Pro 互搏增加审查维度）",
+        "长文档 / OR 语义校验"
+      ],
+      "bridge": "投 data/chenfangwu/inbox/<id>.json（Windows 路径: /mnt/c/Users/chenx/vcompany-bridge/chenfangwu/inbox/）；结果回读 outbox/<id>.json",
+      "manualWake": true,
+      "spawnHint": "Gemini IDE 在 Windows 本机 VS Code。投任务到 inbox → VPN 确保通 → Win 开 Gemini IDE → 手动运行处理 prompt → 写 outbox。taskType=market_insight 走 Gemini 2.5 Pro。"
+    }
+  }
+}

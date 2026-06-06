@@ -1,5 +1,6 @@
 #!/bin/bash
-# vcompany: 校验 Author + 任务号
+# vcompany: 校验 Author + 任务号 + 代码-文档一致性
 set -euo pipefail
 VC="$(cd "$(dirname "$0")/../.." && pwd)"
-exec python3 "$VC/scripts/vcompany-git-author-check.py" --msg-file "$1"
+python3 "$VC/scripts/vcompany-git-author-check.py" --msg-file "$1"
+python3 "$VC/scripts/vp-doc-consistency-check.py" || true  # WARNING only, no block

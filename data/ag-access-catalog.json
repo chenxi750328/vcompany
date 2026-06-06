@@ -1,6 +1,6 @@
 {
   "catalogId": "ag-access-v1",
-  "updatedAt": "2026-05-27",
+  "updatedAt": "2026-06-06T12:50:00+08:00",
   "scope": "总裁口径：登录含 IDE / CLI / 网页 / API KEY 四类；AG 各通道的鉴权与自动化",
   "presidentRule": "P0心力：黄/红区不得写「已自动」；Key 轮转不找总裁当传声筒，找 VP/运维",
   "accessTypes": ["ide", "cli", "web", "api_key"],
@@ -70,6 +70,18 @@
       "usedByAgents": ["gemini"],
       "presidentTouch": "oauth_or_windows_session",
       "note": "断窗/OAuth 见专项排查；市场步可 Windows 人工交付"
+    },
+    {
+      "id": "gemini-ide-bridge",
+      "label": "Gemini IDE 桥（V1·手动唤醒）",
+      "accessTypes": ["ide"],
+      "automation": "yellow",
+      "secretStore": "0-token 路由 + Windows 文件桥",
+      "docRef": "tools/chenfangzhu/README-bridge.md",
+      "wakeSentinel": "AGENT_LOOP_WAKE_chenfangwu",
+      "usedByAgents": ["chenfangwu"],
+      "presidentTouch": "windows_manual_ide",
+      "note": "Gemini 2.5 Pro 订阅内，$199/年已付。任务投 data/chenfangwu/inbox/，0-token 路由器 emit 哨兵后留 inbox 待人工处理。路径 /mnt/c/ 互通 WSL↔Win"
     },
     {
       "id": "openclaw-cli",

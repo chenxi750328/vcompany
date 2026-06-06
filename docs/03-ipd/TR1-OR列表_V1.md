@@ -22,6 +22,8 @@
 | **OR-CAP-001** | AG 能力 L0→L1 认证 | P1 | in_review | 陈小五-VP | 2026-06-10 |
 | **OR-EVOL-001** | AG 能力自我演进（技能/性能/成本） | P0 | in_review | 陈小五-VP | 2026-06-15 |
 | **OR-SPEC-001** | 规范 spec-run（能力演进执行臂） | P0 | in_review | 陈小五-VP | 2026-06-15 |
+| **OR-RUNTIME-001** | AG 人格/运行时解耦 + 订阅 IDE-opus 文件桥（陈方柱） | P1 | draft | 陈方弦-ARCH | M1 |
+| **OR-RUNTIME-002** | VP 唤醒投递从 stop-hook 迁事件门控 + 与陈方柱 watcher 统一 | P1 | draft | 陈方柱-ARCH | M1 |
 
 > 机读更新：`2026-05-29T17:00:00+08:00`
 
@@ -214,6 +216,40 @@
 | **希望完成时间** | 2026-06-15 |
 | **orAnchor** | `docs/03-ipd/TR1-规范注册与执行落地_V1.md` |
 | **补充** | 父 OR：`OR-EVOL-001` · 状态：in_review · 优先级：P0 · TR1 备注：debate-tr1-spec-run-pdcp；debate-tr1-tr1-demo-plan-live；debate-tr1-verify-policy-enum |
+
+
+### OR-RUNTIME-001 · AG 人格/运行时解耦 + 订阅 IDE-opus 文件桥（陈方柱）
+
+| 字段 | 内容 |
+|------|------|
+| **需求标题** | AG 人格/运行时解耦 + 订阅 IDE-opus 文件桥（陈方柱） |
+| **需求描述** | 把 AG『人格(编制)』与『运行时(通道+模型)』彻底解耦，OpenClaw spawn 时按 profileId 选运行时。背景：spike 实证 opus 仅 Cursor IDE GUI 可用，headless cursor-agent/CLI/SDK-local 仅 grok/kimi/composer（显式拒绝 opus）。In：runtime-profiles 人格/运行时分离（已具基础）、陈方柱 v1 文件桥(OpenClaw→inbox→0-token 路由→headless 或唤醒常驻 IDE-opus 会话→outbox)、混合分流(routine=headless grok / deep_review=opus)。Out(本 OR 目标)：OpenClaw 原生按 profileId 调订阅 IDE-opus(需 OpenAI 兼容桥端点/自定义 provider)、分身(同一人格陈方弦多运行时可选)。 |
+| **需求价值** | 用订阅版 opus 替代灵芽 metered 深审，opus 成本= O(deep 任务数) 而非 O(时间)，空闲零烧；同一人格可在 灵芽-opus / IDE-opus / headless-grok 间按成本-质量择优；降低 reconnect 与 cap 焦虑。 |
+| **客户和使用场景** | VP/架构深审走 IDE-opus；PO 日常架构条目走 headless grok(并发·近免费)；总裁看成本下降。场景：OpenClaw 派架构任务→按 taskType 自动分流→deep 唤醒 IDE opus 一次→结果回 outbox。 |
+| **验收用例** | 1. spike 证据：headless cursor-agent --list-models 无 opus 且 --model opus 被拒(已录)<br>2. 文件桥 routine(headless grok) 与 deep(唤醒 opus IDE 会话) 两路端到端实测通过<br>3. agent-runtime-profiles.json 含 cursor-ide-opus profile 且人格/运行时分离<br>4. 0-token 路由层空闲不唤醒 opus(成本随 deep 任务数而非时间)<br>5. OpenClaw 可按 profileId 选运行时调订阅 IDE-opus(目标·需桥端点)<br>6. 分身：同一人格(陈方弦)可指定不同运行时 spawn(目标) |
+| **规格约束** | 1. opus 仅 IDE GUI 可用；headless 仅 grok/kimi/composer(spike 实证)<br>2. TOKEN 闸门：每日 opus 任务 cap、deep 批处理、工作时段闸(仿 vp-cerebellum)<br>3. 禁止固定间隔 /loop 空转唤醒 opus(只能事件门控)<br>4. 命名：拼音『柱』与陈方筑『筑』均=chenfangzhu，OpenClaw agentId 用 chenfangzhu-ide 避冲突<br>5. 不改 main 直推；live openclaw.json 改动需备份+网关验证 |
+| **提交人** | 陈方弦-ARCH |
+| **提交时间** | 2026-06-06 |
+| **希望完成时间** | M1 |
+| **orAnchor** | `docs/03-ipd/TR1-领域架构与运行时_V1.md` |
+| **补充** | 父 OR：`OR-GOV-001` · 状态：draft · 优先级：P1 · TR1 备注：陈方柱 v1 原型已跑通(tools/chenfangzhu, data/chenfangzhu)；OpenClaw 原生订阅-opus 调用=本 OR 终态(桥端点/自定义 provider) |
+
+
+### OR-RUNTIME-002 · VP 唤醒投递从 stop-hook 迁事件门控 + 与陈方柱 watcher 统一
+
+| 字段 | 内容 |
+|------|------|
+| **需求标题** | VP 唤醒投递从 stop-hook 迁事件门控 + 与陈方柱 watcher 统一 |
+| **需求描述** | VP 当前位置：stop-hook vp-cursor-wake.py 靠 Cursor 的 stop 生命周期自唤醒，脆弱，done.jsonl 中 stale/unconsumed/followup 补丁多。新轨（已实现·待合并）：vp-loop-bridge.py 0-token 轮询 .vp-loop-sentinel.jsonl → stdout emit AGENT_LOOP_WAKE_vp 哨兵 → notify_on_output 唤醒 VP IDE 会话。陈方柱同理：chenfangzhu-router.py → AGENT_LOOP_WAKE_chenfangzhu。两套哨兵/数据源/目标会话独立，可合并为一个守护进程同时盯两条队列，运维减半。In：双轨共存(旧 stop-hook 兜底 + 新 loop 桥)、单 watcher 守护两条队列、配置文件统一(循环引用 vp-cerebellum-config.json 限流/间隔/休息)。Out(本 OR 可选的 M1+)：完全摘除 stop-hook(需长期验证无漏唤醒后才切)。 |
+| **需求价值** | VP 唤醒从「stop 自唤醒黑魔法」变为「事件门控」— 0-token 层只在真有事时 emit 一行哨兵；与陈方柱共用同一套守护原语 → 运维成本减半 → token 成本更可控。工作区改单根 /home/cx 后路径序列化也稳定，不再出现 \home\cx 类反斜杠 bug。 |
+| **客户和使用场景** | VP 被互搏议题、日计划批准、gateway 挂等事件唤醒；陈方柱被 OpenClaw deep_review 任务唤醒。场景：小脑写 wake→emit_loop_sentinel 追尾→守护进程读→emit 哨兵→各自 IDE 会话分别被 notify_on_output 唤醒。 |
+| **验收用例** | 1. vp-loop-bridge.py(已写)+ vp_wake_store emit_loop_sentinel(已写) 双轨注入，与旧 hook 共存不冲突<br>2. 哨兵正则 AGENT_LOOP_WAKE_vp ≠ AGENT_LOOP_WAKE_chenfangzhu，不同会话独立唤醒(已设计)<br>3. 单 watcher 守护合并后，同一后台 shell stdout 两套哨兵互不串扰<br>4. 工作区改单根 /home/cx(已改) - workspace 变 none 根因修复<br>5. 合并后运维：一个 systemd unit / 一个 Cursor 后台 shell arm，而非两个 |
+| **规格约束** | 1. 旧 stop-hook 保留作兜底，不此时摘除<br>2. 哨兵与数据源独立(VP=.vp-loop-sentinel.jsonl append-log; 陈方柱=inbox/*.json file-queue)<br>3. 禁止无新哨兵条目时空转唤醒 IDE 会话<br>4. 合并 watcher 时保留各自 POLL 间隔 / 限流参数(可不同) |
+| **提交人** | 陈方柱-ARCH |
+| **提交时间** | 2026-06-06 |
+| **希望完成时间** | M1 |
+| **orAnchor** | `tools/chenfangzhu/README-contract.md + scripts/vp-loop-bridge.py` |
+| **补充** | 父 OR：`OR-RUNTIME-001` · 状态：draft · 优先级：P1 · TR1 备注：VP 20260606 已写 vp-loop-bridge.py + vp_wake_store emit_loop_sentinel + 改工作区单根 /home/cx；陈方柱 chenfangzhu-router.py 哨兵同原语；合并即本 OR 目标 |
 
 
 ---

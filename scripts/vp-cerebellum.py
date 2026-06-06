@@ -72,6 +72,7 @@ def president_rest_window(cfg: dict) -> bool:
 
 
 def fingerprint(stem: dict) -> dict:
+    dq = stem.get("debate_queue") or {}
     return {
         "plan_status": stem.get("plan_status"),
         "gateway": stem.get("gateway"),
@@ -79,6 +80,7 @@ def fingerprint(stem: dict) -> dict:
         "charter_vcompany": stem.get("charter_vcompany"),
         "ollama_ok": stem.get("ollama_ok"),
         "vcompany_docs_mtime": stem.get("vcompany_docs_mtime"),
+        "debate_pending": dq.get("pending"),
     }
 
 

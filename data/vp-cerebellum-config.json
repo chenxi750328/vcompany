@@ -18,6 +18,12 @@
     "tier0_p0",
     "debate_tick"
   ],
+  "loop_wake": {
+    "enabled": true,
+    "sentinel": "AGENT_LOOP_WAKE_vp",
+    "bridge_script": "scripts/vp-loop-bridge.py",
+    "_comment": "双轨：写 .vp-brain-wake + 追加 .vp-loop-sentinel.jsonl；IDE 侧跑 vp-loop-bridge 后台 shell"
+  },
   "debate": {
     "enabled": true,
     "min_interval_sec": 3600,

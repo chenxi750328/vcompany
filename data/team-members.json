@@ -83,6 +83,20 @@
       "workRoleLabel": "架构草图1段"
     },
     {
+      "memberId": "ag-chenfangzhu",
+      "displayName": "陈方柱",
+      "memberType": "ag",
+      "orgRole": "arch",
+      "department": "AG池",
+      "status": "active",
+      "notes": "陈方弦的 IDE/Opus 运行时分身候选；v1 独立 AG。OpenClaw→文件队列→0-token路由→headless/opus 分流；终态分身见 OR。注意：拼音『柱』与陈方筑『筑』均=chenfangzhu，故 OpenClaw agentId 用 chenfangzhu-ide 以避冲突。",
+      "openclawAgentId": "chenfangzhu-ide",
+      "channel": "Cursor IDE(订阅 opus 文件桥) + headless grok-4.3",
+      "workRoleLabel": "架构深审(opus)/日常架构(headless)",
+      "runtimeProfileVcompany": "cursor-ide-opus",
+      "runtimeProfileRef": "data/agent-runtime-profiles.json#cursor-ide-opus"
+    },
+    {
       "memberId": "ag-chenfangsi",
       "displayName": "陈方思",
       "memberType": "ag",

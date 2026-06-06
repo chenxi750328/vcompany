@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "updatedAt": "2026-06-06T12:45:00+08:00",
+  "description": "VP 统一桥配置：多 AG 通道，统一文件桥路由器",
+  "poll_sec": 10,
+  "channels": {
+    "chenfangzhu": {
+      "label": "陈方柱 · Cursor IDE 桥",
+      "persona": "陈方弦",
+      "bridgeRoot": "data/chenfangzhu",
+      "ideType": "cursor-ide",
+      "wakeSentinel": "AGENT_LOOP_WAKE_chenfangzhu",
+      "deepEnabled": false,
+      "deepFallbackNote": "Cursor 订阅超配额，6/20 前 deep 降级 headless DS Pro",
+      "deepFallbackModel": "deepseek-chat",
+      "deepFallbackExec": "ds_api",
+      "routineModel": "grok-4.3",
+      "routineExec": "headless_cursor_agent"
+    },
+    "chenfangwu": {
+      "label": "陈方无 · Gemini IDE 桥",
+      "persona": "陈方无",
+      "bridgeRoot": "data/chenfangwu",
+      "ideType": "gemini-ide",
+      "wakeSentinel": "AGENT_LOOP_WAKE_chenfangwu",
+      "deepEnabled": true,
+      "deepModel": "gemini-2.5-pro",
+      "deepNote": "订阅内，$199/年已付。需 Windows 本机 VS Code + Gemini 扩展手动处理",
+      "manualWake": true,
+      "inboxCheckPrompt": "请读取目录中最新 JSON 任务文件，按 taskType 处理并将结果以 JSON 写入 outbox/{id}.json"
+    }
+  }
+}

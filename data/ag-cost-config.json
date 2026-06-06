@@ -1,0 +1,109 @@
+{
+  "version": 2,
+  "updatedAt": "2026-06-06T12:08:00+08:00",
+  "lingya": {
+    "apiBase": "https://api.lingyaai.cn",
+    "tokenLogPath": "/api/log/token",
+    "billingUsagePath": "/v1/dashboard/billing/usage",
+    "keyEnvFiles": ["/home/cx/agentfuture/.env", "/tmp/lingya_key.txt"],
+    "keyEnvVar": "ANTHROPIC_API_KEY",
+    "quotaPerCny": 277400,
+    "currency": "CNY",
+    "totalAccumulatedCny": 2787,
+    "quotaNote": "实际总额¥2787 ÷ 全量 token log 倒推；billing API total_usage=35338 单位不明（非美分/人民币分）",
+    "usdToCnyRate": 7.2
+  },
+  "consumerSurfaces": {
+    "claude-vscode": {
+      "label": "Claude · VS Code 插件",
+      "channel": "lingya-claude-proxy",
+      "lingyaGroup": "ClaudeCode",
+      "relatedAgents": ["human-vp"],
+      "metered": true,
+      "currency": "CNY"
+    },
+    "lingya-openclaw": {
+      "label": "OpenClaw · 灵芽 Claude spawn",
+      "channel": "lingya-claude-proxy",
+      "lingyaGroupNot": "ClaudeCode",
+      "relatedAgents": ["claude-agent", "main"],
+      "metered": true,
+      "currency": "CNY"
+    },
+    "openclaw-main-deepseek": {
+      "label": "OpenClaw main · 心跳/PO（DeepSeek 等）",
+      "channel": "deepseek-api",
+      "source": "openclaw-sessions",
+      "relatedAgents": ["main", "chenxiaoqi"],
+      "metered": true,
+      "currency": "CNY"
+    },
+    "cursor-ide": {
+      "label": "Cursor IDE / Agent 订阅",
+      "channel": "cursor-subscription",
+      "source": "windows-auto",
+      "importPath": "data/cursor-usage-archive.jsonl",
+      "cloudBillingPath": "data/cursor-billing-cloud.json",
+      "dashboardUrl": "https://cursor.com/cn/dashboard/usage",
+      "relatedAgents": ["cursor-agent", "human-vp", "chenfangxian", "wenmei"],
+      "metered": true,
+      "currency": "USD",
+      "note": "方案A：Windows ai-tracking + api2 自动；云端 $ 由文媒 AG 浏览器抓取",
+      "quotaExceeded": true,
+      "quotaExceededSince": "2026-06-06",
+      "quotaFallback": "DeepSeek V4 (API) · 已切"
+    },
+    "gemini-vscode": {
+      "label": "Gemini · VS Code 插件",
+      "channel": "gemini-ide",
+      "source": "windows-gemini",
+      "importPath": "data/gemini-usage-archive.jsonl",
+      "relatedAgents": ["gemini", "wenmei"],
+      "metered": true,
+      "currency": "USD",
+      "note": "Windows .gemini 会话自动；Google 账单 $ 待浏览器抓取"
+    },
+    "workflow-spawn": {
+      "label": "Workflow spawn 粗估",
+      "channel": "mixed",
+      "source": "redis-token-audit",
+      "relatedAgents": ["*"],
+      "metered": false,
+      "currency": "CNY"
+    }
+  },
+  "tokenNameMap": {
+    "ag-claude": {
+      "agentId": "claude-agent",
+      "displayName": "灵芽令牌 ag-claude",
+      "channel": "lingya-claude-proxy"
+    }
+  },
+  "openclaw": {
+    "agentsRoot": "/root/.openclaw/agents",
+    "gatewayUnit": "openclaw-gateway",
+    "journalSinceHours": 48
+  },
+  "windows": {
+    "userProfile": "/mnt/c/Users/chenx",
+    "cursorAuthPath": "/mnt/c/Users/chenx/AppData/Roaming/Cursor/auth.json",
+    "cursorTrackingDb": "/mnt/c/Users/chenx/.cursor/ai-tracking/ai-code-tracking.db",
+    "geminiRoot": "/mnt/c/Users/chenx/.gemini",
+    "vscodeLogs": "/mnt/c/Users/chenx/AppData/Roaming/Code/logs"
+  },
+  "cursor": {
+    "authPath": "/home/cx/.config/cursor/auth.json",
+    "archivePath": "data/cursor-usage-archive.jsonl",
+    "cloudBillingPath": "data/cursor-billing-cloud.json"
+  },
+  "gemini": {
+    "archivePath": "data/gemini-usage-archive.jsonl"
+  },
+  "redis": {
+    "enabled": true,
+    "usageHashPrefix": "token:usage:"
+  },
+  "archivePath": "data/lingya-billing-archive.jsonl",
+  "summaryPath": "data/ag-cost-summary.json",
+  "dailyReportDir": "docs/04-ops/日闭环"
+}

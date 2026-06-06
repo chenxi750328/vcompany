@@ -148,8 +148,25 @@
 
 ---
 
+## 8A. AG 运行时选择与订阅 IDE-opus 桥（OR-RUNTIME-001）
+
+> **来源**：2026-06-06 陈方弦 spike + 总裁指示。**架构详见** [TR1-领域架构与运行时 §6](TR1-领域架构与运行时_V1.md)。
+
+| 项 | 说明 |
+|----|------|
+| **问题** | opus 级架构深审原走灵芽 metered（贵、受 cap）。spike 实证：**opus 仅 Cursor IDE GUI 可用**，headless cursor-agent/CLI/SDK-local 仅 grok/kimi/composer（`--model opus` 被拒）。 |
+| **需求** | ①人格/运行时解耦，按成本-质量择优运行时；②用**订阅版 IDE-opus** 替代灵芽 metered 深审；③同一人格多运行时「分身」。 |
+| **方案** | **D（v1·已验）**：OpenClaw→`inbox/<id>.json`→0-token 路由→routine=headless grok / deep=唤醒常驻 IDE-opus 会话→`outbox/<id>.json`。**C（终态）**：OpenAI 兼容桥端点/自定义 provider 让 OpenClaw 原生按 profileId 调订阅 opus。**A/B 否决**（A 非 opus；B 灵芽烧钱）。 |
+| **成本** | opus 成本 = **O(deep 任务数)**，非 O(时间)；0-token 路由层空闲不唤醒 opus；闸门：每日 opus cap、deep 批处理、工作时段闸。 |
+| **验收** | 见 OR-RUNTIME-001 六条；原型 `tools/chenfangzhu` + `data/chenfangzhu` 已跑通 routine/deep 两路。 |
+| **约束** | opus 仅 IDE GUI；禁固定间隔 /loop 空转唤醒 opus（事件门控）；agentId `chenfangzhu-ide`（避与陈方筑 `chenfangzhu` 撞）；改 live openclaw.json 需备份+网关验证。 |
+| **里程碑** | v1（D 文件桥）即用；C（桥端点/分身）排 **M1**。 |
+
+---
+
 ## 9. 修订
 
+- `20260606` 增 §8A AG 运行时选择与订阅 IDE-opus 桥（OR-RUNTIME-001；C+D）  
 - `20260526` V1：TR1 准入需求分析首版  
 - `20260526-2` CDCP Go；总裁批 TR1 Claude ¥50；陈小二参与方案设计  
 - `20260526-3` 增 §0 Workflow 覆辙对策；R-12/R-13  

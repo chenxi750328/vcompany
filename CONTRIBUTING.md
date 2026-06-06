@@ -23,6 +23,37 @@
 
 - `type`: `docs` | `feat` | `fix` | `chore` | `test`  
 - 禁止匿名机器提交进 `main`  
+- **改动代码/配置/脚本时**，须同步更新引用该文件的**所有文档**（见下文 §代码-文档一致性）
+
+## 代码-文档一致性（必检）
+
+提交前自动运行 `scripts/vp-doc-consistency-check.py`（已挂 pre-commit hook）：
+
+1. 扫描暂存区所有改动文件  
+2. 搜索 `docs/`、`tools/`、`data/*.json` 等目录中**引用过该文件名**的文档  
+3. 若文档**未**同时暂存 → 打印 **WARNING**（不阻断 commit，但提醒你确认）
+
+```bash
+# 手动检查
+python3 scripts/vp-doc-consistency-check.py
+
+# 查看需要更新哪些文档
+python3 scripts/vp-doc-consistency-check.py --fix
+
+# 指定文件检查
+python3 scripts/vp-doc-consistency-check.py --files "scripts/foo.py data/bar.json"
+```
+
+**文档清单**（代码改动时必须对照更新的真源文件）：
+
+| 改了什么 | 须同步更新的文档 |
+|---------|----------------|
+| 新增/修改 AG 通道 | `ag-access-catalog.json` + `agent-runtime-profiles.json` |
+| 新增/修改 桥/路由器 | `README-bridge.md` + `vp-bridge-config.json` |
+| 新增/修改 OR/需求 | `tr1-or-list.json` + `TR1-OR列表_V1.md` |
+| 成本相关脚本 | `ag-cost-config.json` + `ag-cost-summary.json` |
+| 小脑机制改动 | `vp-cerebellum-config.json` + `vp-cerebellum.mdc` |
+| 架构/运行时变动 | `TR1-领域架构与运行时_V1.md` + `agent-runtime-profiles.json` |  
 
 ## CI
 
