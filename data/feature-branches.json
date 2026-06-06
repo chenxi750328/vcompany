@@ -1,0 +1,41 @@
+{
+  "version": "1",
+  "updatedAt": "2026-06-06T09:00:00Z",
+  "docRef": "docs/04-ops/特性分支协作_V1.md",
+  "rules": {
+    "branchPattern": "^(feature|fix|docs)/[a-z0-9][a-z0-9._-]*$",
+    "prToMainRequiresStatus": [
+      "active",
+      "ready_for_merge"
+    ],
+    "epicBasePattern": "^feature/epic-"
+  },
+  "branches": [
+    {
+      "branch": "feature/demo-collab",
+      "taskId": "DEMO-001",
+      "title": "协作演示",
+      "base": "main",
+      "agents": [
+        "cursor-agent",
+        "chenzhengfei"
+      ],
+      "status": "active",
+      "createdAt": "2026-06-01T01:59:23Z",
+      "updatedAt": "2026-06-01T01:59:23Z"
+    },
+    {
+      "branch": "feature/cursor-dfx-toolkit",
+      "taskId": "OPS-DFX",
+      "title": "cursor-dfx 证据链工具包与 Agent Skill",
+      "base": "main",
+      "agents": [
+        "cursor-agent",
+        "chenxiaoliu"
+      ],
+      "status": "active",
+      "createdAt": "2026-06-06T09:00:00Z",
+      "updatedAt": "2026-06-06T09:00:00Z"
+    }
+  ]
+}
