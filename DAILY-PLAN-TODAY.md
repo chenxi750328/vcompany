@@ -43,3 +43,10 @@
 | 18:00–18:30 | VP 结论 |
 
 材料：`docs/04-ops/今日_PDCP1-TR1_议程与材料索引.md`
+
+---
+
+## 待办（陈方弦交办 · 2026-06-06）
+
+- [x] **VP 陈小五**：给新 AG **陈方柱**（订阅 IDE-opus 文件桥，OR-RUNTIME-001）发一个测试任务，验证 OpenClaw→文件桥→opus 通路。**怎么派见** `data/chenfangzhu/FOR-VP-陈小五_派任务说明.md`（往 `data/chenfangzhu/inbox/` 投一个 deep_review 任务 JSON，几十秒后看 `outbox/`）。原型 `tools/chenfangzhu` 已跑通 routine/deep 两路。
+  - **2026-06-06 完成**：`task-vp-001` → outbox **PASS（带 3 项 v1 必修）**；小脑已改双轨 loop 唤醒（`vp-loop-bridge.py` + `AGENT_LOOP_WAKE_vp`）。

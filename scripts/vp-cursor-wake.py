@@ -24,7 +24,7 @@ PLAN = VC / "DAILY-PLAN-TODAY.md"
 CONFIG = VC / "data" / "vp-cerebellum-config.json"
 SCOPE = VC / "data" / ".vp-cursor-hook-scope.json"
 MAX_STOP_FOLLOWUPS = 1
-DEFAULT_WORKSPACE_ROOTS = ("/home/cx/agentfuture", "/home/cx/vcompany")
+DEFAULT_WORKSPACE_ROOTS = ("/home/cx",)
 
 
 def load_config() -> dict:

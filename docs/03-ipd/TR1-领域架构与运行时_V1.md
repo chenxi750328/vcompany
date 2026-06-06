@@ -195,8 +195,84 @@ PDCP 材料 **只引用** 本文 §1 图 + §3 结论 + [TR1-方案备选与成�
 
 ---
 
-## 6. 修订
+## 6. 运行时人格解耦与订阅 IDE-opus 桥（陈方柱 · OR-RUNTIME-001）
 
+> **背景**：opus 级架构深审原走 **灵芽 metered（贵）**。2026-06-06 spike 实证：**opus 仅 Cursor IDE GUI 可用**；headless `cursor-agent`/CLI/SDK-local 仅 `grok-4.3 / kimi-k2.5 / composer-2.5`，`--model opus` 被显式拒绝。故新增「订阅版 IDE-opus」作为 L3 一种运行时。
+
+### 6.1 人格 / 运行时解耦
+
+L3 在 `OpenClawSpawnAdapter` 之外，把 **人格(编制)** 与 **运行时(通道+模型)** 分离（`data/agent-runtime-profiles.json` 已具基础）：
+
+| 运行时 profile | openclawAgentId | 模型 | 成本 | 适用 |
+|---|---|---|---|---|
+| `lingya-claude-opus` | claude-agent | opus | 灵芽 metered（贵） | 兜底深审 |
+| `cursor-ide-opus`（新） | chenfangzhu-ide | opus | **订阅内** | 深审/互搏（文件桥唤醒常驻 IDE 会话） |
+| `cursor-ag-sonnet` / headless | cursor-agent | grok-4.3/kimi | 订阅内·近免费·并发 | 日常架构条目 |
+
+**终态(OR-RUNTIME-001)**：同一人格（陈方弦）可在多运行时间按成本-质量择优；OpenClaw spawn 按 `profileId` 选运行时。
+
+### 6.2 新增 L3 Adapter：CursorIdeOpusBridgeAdapter（文件桥）
+
+```text
+OpenClaw ──写 inbox/<id>.json──►  data/chenfangzhu/inbox/
+                                        │
+                          0-token 路由器(纯 python 轮询, 不调 LLM)
+                     ┌──────────────────┼─────────────────────┐
+              taskType=routine                         taskType=deep_review/debate
+              headless cursor-agent --model grok-4.3    print 哨兵 AGENT_LOOP_WAKE_chenfangzhu
+              (0 opus token, 可并发)                          │ notify_on_output 命中
+                     │                                         ▼
+                     │                              唤醒常驻 Cursor IDE-opus 会话 跑 1 turn
+                     └───────────► outbox/<id>.json ◄──────────┘  (opus 写结果, 归档 inbox→done)
+```
+
+- **输入**：`inbox/<id>.json`（schema 见 `tools/chenfangzhu/README-contract.md`）。
+- **输出**：`outbox/<id>.json`（status/route/model/output/tokenNote）。
+- **唤醒机制**：`notify_on_output` 监视后台 shell stdout 的哨兵行（**事件门控**，非固定间隔 `/loop` 重发 prompt）。
+
+### 6.3 TOKEN 成本模型（关键）
+
+| 状态 | 成本 |
+|------|------|
+| 空闲（无任务） | **0**（路由器只 ls+sleep，不调 LLM） |
+| routine 任务 | **0 opus token**（headless 订阅内） |
+| deep 任务 | **1 次 opus turn / 任务** |
+
+→ **opus 成本 = O(deep 任务数)，与轮询频率无关**；轮询频率只决定"发现延迟"。省钱闸门：每日 opus cap、deep 批处理、工作时段闸（仿 `vp-cerebellum`）。
+
+### 6.4 OpenClaw 集成两态（A/B 否决，采 C+D）
+
+| 选项 | 说明 | 取舍 |
+|------|------|------|
+| ~~A. 原生 agent=headless grok~~ | 非 opus | ❌ 失 opus 价值 |
+| ~~B. 原生 agent=灵芽 opus~~ | metered 烧钱 | ❌ 即原痛点 |
+| **D. 文件桥 inbox（v1·已验）** | VP/PO 投 inbox→桥→订阅 opus | ✅ 零风险、已端到端实测 |
+| **C. OpenAI 兼容桥端点 / 自定义 provider（终态）** | OpenClaw 原生按 profileId 调订阅 IDE-opus | ✅ OR-RUNTIME-001 目标 |
+
+> **命名**：拼音「柱」与陈方筑「筑」均=`chenfangzhu`，故 OpenClaw agentId 用 **`chenfangzhu-ide`** 避冲突。
+
+### 6.5 原型与隐患（v1→正式开发）
+
+
+### 6.6 VP/陈方柱 watcher 统一（OR-RUNTIME-002）
+
+VP 与陈方柱使用**同一套 0-token 事件门控原语**（哨兵 + notify_on_output），不冲突，可合并为一个守护进程：
+
+| 属性 | VP 轨 | 陈方柱轨 | 冲突？ |
+|------|-------|---------|--------|
+| 哨兵 | `AGENT_LOOP_WAKE_vp` | `AGENT_LOOP_WAKE_chenfangzhu` | **不冲突**（不同正则→各自会话） |
+| 数据源 | `.vp-loop-sentinel.jsonl`（append-log） | `data/chenfangzhu/inbox/*.json`（file-queue） | **不重叠** |
+| 目标会话 | VP 的 Cursor IDE | 陈方柱的 Cursor IDE | **独立会话** |
+| 守护脚本 | `vp-loop-bridge.py`（已写） | `chenfangzhu-router.py`（已跑通） | **可合并** |
+
+合并后：单 systemd unit / 单后台 shell → 同时守护两条队列 → 运维减半。哨兵正则不同 = `notify_on_output` 各自命中各自的会话，不串扰。
+
+---
+
+## 7. 修订
+
+- `20260606-3` 增 §6.6 VP/陈方柱 watcher 统一（OR-RUNTIME-002）；双轨不冲突（哨兵/会话/数据源三隔离）
+- `20260606` 增 §6 运行时人格解耦 + 订阅 IDE-opus 文件桥（陈方柱 OR-RUNTIME-001；spike 实证 opus 仅 IDE；C+D 集成）  
 - `20260526` V1：Adapter、同步/异步  
 - `20260526-2` 增端到端数据流（防 Workflow #001）；总裁「重视架构」  
 - `20260526-3` 增 L5 能力自我演进（技能/性能/成本）  

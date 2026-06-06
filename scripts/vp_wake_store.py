@@ -42,6 +42,8 @@ def wake_priority(wake: dict | None) -> int:
 
 
 IDE_STATUS = VC / "data" / "vp-wake-ide-status.json"
+LOOP_SENTINEL_LOG = VC / "data" / ".vp-loop-sentinel.jsonl"
+LOOP_SENTINEL = "AGENT_LOOP_WAKE_vp"
 
 
 def _write_ide_status(payload: dict) -> None:
@@ -74,6 +76,28 @@ def should_replace_wake(existing: dict | None, new_payload: dict) -> bool:
     return wake_priority(new_payload) >= wake_priority(existing)
 
 
+def emit_loop_sentinel(payload: dict) -> None:
+    """双轨唤醒：追加哨兵行供 vp-loop-bridge 打印 stdout（notify_on_output 命中 IDE）。"""
+    cfg = load_json(VC / "data" / "vp-cerebellum-config.json") or {}
+    loop_cfg = cfg.get("loop_wake") or {}
+    if not loop_cfg.get("enabled", True):
+        return
+    debate = payload.get("debate") or {}
+    pres = payload.get("president") or {}
+    row = {
+        "ts": payload.get("ts"),
+        "reason": payload.get("reason"),
+        "wakeFile": str(WAKE),
+        "debate_id": debate.get("id"),
+        "topic": (debate.get("topic") or "")[:200],
+        "orderId": pres.get("orderId"),
+        "prompt": (payload.get("wake_message") or "")[:500],
+    }
+    LOOP_SENTINEL_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with LOOP_SENTINEL_LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
 def write_wake(payload: dict, *, feishu: bool = True) -> None:
     if str(_SCRIPTS) not in sys.path:
         sys.path.insert(0, str(_SCRIPTS))
@@ -102,6 +126,7 @@ def write_wake(payload: dict, *, feishu: bool = True) -> None:
     )
     WAKE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     _write_ide_status(payload)
+    emit_loop_sentinel(payload)
     if feishu and payload.get("reason") == "debate_tick":
         cfg_path = VC / "data" / "vp-feishu-config.json"
         if cfg_path.is_file():
