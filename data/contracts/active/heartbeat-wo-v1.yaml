@@ -254,9 +254,10 @@ reviews:
     - id: rev-arch
       reviewer: ag-chenfangzhu
       role: 架构师
-      scope: "OR/FT/SR/AR 对架构影响分析；现有架构视图是否需刷新；找 3+ 风险"
-      outbox: null
-      format: "verdict: PASS|FAIL + arch_impact: yes|no + risks[]{desc, mitigation}"
+      scope: "架构影响分析：现有架构视图（TR1-领域架构与运行时_V1.md）是否需刷新？新增组件/接口在分层中的位置；找 3+ 架构级风险"
+      outbox: "data/chenfangzhu/outbox/rev-arch-heartbeat-v1.json"
+      format: "verdict: PASS|FAIL + arch_impact: yes|no + views_to_update[] + risks[]{desc, mitigation}"
+      note: "架构师不评审 SR 接口是否合理（那是开发+测试的职责）"
 
     - id: rev-ar-syseng
       reviewer: ag-chenfangsi
