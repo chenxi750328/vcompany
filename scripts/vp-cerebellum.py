@@ -527,13 +527,25 @@ def main() -> None:
     prev_rec = load_json(LAST)
     prev_fp = prev_rec.get("fingerprint") or {}
 
-    # 工单进度巡检 + 调度器异常检测
+    # VP 例行工作：团队健康 + 规范执行 + 项目进展 + 调度器状态
+    try:
+        from vp_routine_lib import tick as routine_tick  # noqa: E402
+        routine = routine_tick()
+        if routine.get("results"):
+            log_cerebellum(f"routine tick: {list(routine['results'].keys())} needs_vp={routine['needs_vp']}")
+    except Exception as e:
+        routine = {"needs_vp": False}
+        log_cerebellum(f"routine error: {e}")
+
+    # 工单推进 + 调度器快速探针
     wo_probe = probe_wo_and_scheduler()
     if wo_probe.get("actions_taken"):
         log_cerebellum(f"wo_advance actions: {wo_probe['actions_taken']}")
-    wo_escalate = "wo_scheduler_anomaly" if wo_probe.get("needs_vp") else None
+
+    needs_vp = routine.get("needs_vp") or wo_probe.get("needs_vp")
+    wo_escalate = "wo_scheduler_anomaly" if needs_vp else None
     if wo_escalate:
-        log_cerebellum(f"wo_escalate: {wo_probe['issues']}")
+        log_cerebellum(f"wo_escalate: {wo_probe.get('issues')} routine_issues={routine.get('results')}")
 
     reason = detect_escalation(prev_fp, stem, cfg.get("escalate_filters", {})) or wo_escalate
     save_json(LAST, {
@@ -579,9 +591,11 @@ def main() -> None:
         "stem": stem,
         "cursor": {"consumed": False, "source": "cerebellum"},
         "wo_issues": wo_probe.get("issues") if reason == "wo_scheduler_anomaly" else [],
+        "routine_summary": (routine.get("results") or {}),
         "instruction": (
-            f"【VP 小脑唤醒·工单/调度异常】问题：{wo_probe['issues']}。"
-            "请检查工单进度，解决异常后推进调度器继续执行。"
+            f"【VP 例行巡检·需要处理】{wo_probe.get('issues', [])} "
+            f"routine={list((routine.get('results') or {}).keys())}。"
+            "请检查工单进度/团队健康/规范执行，解决异常后推进。"
             if reason == "wo_scheduler_anomaly" else None
         ),
     }
