@@ -406,6 +406,7 @@
       "acceptanceCases": [
         "spike 证据：headless cursor-agent --list-models 无 opus 且 --model opus 被拒(已录)",
         "文件桥 routine(headless grok) 与 deep(唤醒 opus IDE 会话) 两路端到端实测通过",
+        "人格一致性：routine/deep 两模型执行前加载同一 persona 前言；outbox 单一署名出口(route/model)；deep 覆盖 routine 冲突(README-contract 人格一致性纪律)",
         "agent-runtime-profiles.json 含 cursor-ide-opus profile 且人格/运行时分离",
         "0-token 路由层空闲不唤醒 opus(成本随 deep 任务数而非时间)",
         "OpenClaw 可按 profileId 选运行时调订阅 IDE-opus(目标·需桥端点)",
@@ -460,6 +461,106 @@
       "acceptance": ["dual_track_working", "sentinel_regex_isolated", "single_watcher_no_conflict", "single_root_workspace_fixed", "unified_systemd_unit"],
       "tr1Notes": ["VP 20260606 已写 vp-loop-bridge.py + vp_wake_store emit_loop_sentinel + 改工作区单根 /home/cx；陈方柱 chenfangzhu-router.py 哨兵同原语；合并即本 OR 目标"],
       "source": "chenfangzhu_arch_20260606"
+    },
+    {
+      "orId": "OR-VERIFY-001",
+      "title": "真实交付验证机制——TaskType Registry + 泛化 Checker + WO DAG",
+      "description": "当前每日打卡存在假绿：headless/脚本代写 outbox 被误判为真实 IDE 完成。需建立 TaskType Registry（各通道打卡方式定义真源）+ 泛化 Checker（纯函数，按 taskType 验证 evidence）+ WO DAG（调度配置与执行解耦）。Checker 版本化、有 owner、有测试，禁止随意改动。",
+      "value": "看板绿点可信任：绿=真实通道完成（IDE/OpenClaw/Shell），而非脚本冒充。新增 AG 只改 WO DAG members，零脚本改动。",
+      "customerAndScenarios": "总裁/VP 看 team-admin 看板绿点，可信任 AG 真在线。场景：每日 09:00+ 打卡工单触发→各 AG 按通道完成→Checker 验收→绿点。",
+      "acceptanceCases": [
+        "headless outbox 反例：Checker 拒绝（tests/test_task_type_checker.py 通过）",
+        "真实 IDE outbox 正例：route=cursor-ide，startedAt≠finishedAt，Checker 通过",
+        "新增 AG 只改 WO DAG members 字段，零脚本改动（FT-S3 可验证）",
+        "TaskType Registry 改动须经 dev→test→QA gate，contract_gate 零违规"
+      ],
+      "specConstraints": [
+        "Checker.verify 为纯函数，无 IO 副作用",
+        "Registry 为唯一真源，禁止绕过 gate 直接修改",
+        "WO DAG 成员列表来自工单配置，脚本不得硬编码"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P0",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-RUNTIME-001",
+      "acceptance": ["headless_rejected", "ide_outbox_pass", "zero_script_new_ag", "registry_gate_enforced"]
+    },
+    {
+      "orId": "OR-SCHEDULER-001",
+      "title": "调度器职责归位——L1 触发层架构定义 + WO DAG 自动推进 + E2E 探针",
+      "description": "当前调度器职责分裂：VP/pm-loop/陈小二三方都在做 dispatch，调度器健康检查只验基础设施不验真实处理能力。需定义：L1 触发层（谁在什么条件下触发执行器）、调度器 E2E 探针（真实任务往返验证）、WO DAG 推进引擎（节点完成自动触发下一步）。",
+      "value": "VP 只做战略决策和异常升级；陈小二是唯一调度者；pm-loop 只检测状态+刷新 brief，不直接 dispatch；WO 节点完成自动推进，不需要人盯。",
+      "customerAndScenarios": "VP 看到工单自动在推进（看板颜色变化），只在异常时收到唤醒。总裁看到团队运转不需要 VP 每步手动触发。",
+      "acceptanceCases": [
+        "调度器 E2E 探针：发一条探针任务给陈小二，她回复确认，才算绿",
+        "WO 节点完成 → pm-loop 检测 → 刷新 scheduling-input → 唤醒陈小二 → 陈小二决策下一步",
+        "VP 不直接 dispatch 任务（所有 dispatch 经陈小二）",
+        "WO blocked 状态被系统检测并阻止绕过"
+      ],
+      "specConstraints": [
+        "L1 触发层（health-steward/cron）→ L2 执行器（WO DAG）→ L3 验证（Checker），层次不得倒置",
+        "调度器（陈小二）是唯一 dispatch 节点，VP 通过 deliver_scheduler_async 委托",
+        "pm-loop 只写 scheduling-input 和唤醒信号，不直接调 dispatch_task"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "acceptance": ["scheduler_e2e_probe", "wo_auto_advance", "vp_no_direct_dispatch", "blocked_wo_enforced"]
+    },
+    {
+      "orId": "OR-ISSUE-001",
+      "title": "问题单（Issue）流程——分级分诊 + 状态机 + 与 WO 追溯关系",
+      "description": "全仓无问题单标准模板/提交入口/状态机。CCB 决策范围列有「问题单决策」但引用文档缺失。需定义：问题单分级（P0-P3）、状态机（open→triage→in_fix→verify→closed）、与 WO 的追溯关系（一张 Issue 对应哪些修复 WO）、P0/P1 知晓 CCB 的通道。",
+      "value": "问题发现→追踪→修复→验收形成闭环，不再靠人工发现和口头追踪。VP/总裁可在看板上看到 Issue 状态，不用每次来问。",
+      "customerAndScenarios": "AG 发现 bug → 写 ISSUE-*.json → 调度器分诊（P0 唤醒 VP，P1 自动派 AG）→ 修复 → QA verify → closed。总裁看 issues.html 看板了解质量状态。",
+      "acceptanceCases": [
+        "data/issues/ISSUE-SCHEMA.json 定义标准字段 + 状态机",
+        "P0 Issue 触发 VP 唤醒（vp-cerebellum 检测）",
+        "P1/P2/P3 Issue 调度器自动分诊派发",
+        "Issue 关闭须关联 WO done 且 QA verify PASS"
+      ],
+      "specConstraints": [
+        "P0/P1 Issue 须有 CCB 知晓记录",
+        "Issue 不得无主（必须有 assignee）",
+        "修复 WO 必须 dependsOn Issue（追溯）"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "acceptance": ["issue_schema_defined", "p0_vp_wake", "auto_triage_p1p2p3", "issue_wo_traceability"]
+    },
+    {
+      "orId": "OR-VP-ROUTINE-001",
+      "title": "VP 例行工作日历——团队健康/规范执行/项目进展/调度器周期巡检",
+      "description": "VP 目前靠人工盯着工单进展、手动触发各步骤，效率极低。需建立 VP 例行工作机制：每日巡检（团队打卡、规范执行情况）、每 2h 项目进展检查、异常自动唤醒、CEO 级问题自动上报。VP 只在有实质异常时介入，不做日常运维。",
+      "value": "VP 例行工作自动化后，VP 只看日报摘要和异常唤醒，不需要盯着每个工单步骤。总裁看到公司运转是自动的，不需要 VP 每步手动推。",
+      "customerAndScenarios": "VP 小脑每日生成日报→异常唤醒 VP→VP 处理→继续自动运转。总裁只在 CEO 级问题时收到上报，其余由 VP 自主处理。",
+      "acceptanceCases": [
+        "每日 09:30+ 生成 data/ops/vp-daily-report-<date>.json，含四类巡检结果",
+        "P0 级问题自动写 vp-escalation-queue.jsonl（CEO 上报）",
+        "wo_scheduler_anomaly 触发 VP 唤醒，VP 处理后继续自动运转",
+        "VP 不需要手动 deliver_scheduler_async 来推进正常工单"
+      ],
+      "specConstraints": [
+        "VP 例行工作 token 消耗：巡检脚本为 0 LLM，VP IDE 仅在异常时消耗",
+        "CEO 上报通道：vp-escalation-queue.jsonl，不占用 VP IDE 回合",
+        "12:00-14:00 不主动唤醒（休息窗口）"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "acceptance": ["daily_report_generated", "p0_ceo_escalation", "vp_only_woken_for_anomaly", "no_manual_push_normal_flow"]
     }
   ],
   "architectureGoals": [
@@ -467,6 +568,10 @@
     "president_hmi_usability",
     "po_autonomous_progress_no_president_kick",
     "persona_runtime_decoupling_and_subscription_ide_opus_bridge",
-    "vp_wake_migration_from_stop_hook_to_event_gating_unified_watcher"
+    "vp_wake_migration_from_stop_hook_to_event_gating_unified_watcher",
+    "real_delivery_verification_no_fake_green",
+    "scheduler_role_clarified_l1_trigger_architecture",
+    "issue_flow_closed_loop",
+    "vp_routine_automated_minimal_manual_intervention"
   ]
 }
