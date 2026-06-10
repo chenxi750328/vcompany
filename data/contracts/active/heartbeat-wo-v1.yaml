@@ -88,6 +88,19 @@ ipd:
       developer: ag-chenfangjin
       tester: ag-chenfangse
       dispatcher_facade: ag_dispatch
+    archLayers:
+      - layer: L2
+        name: 编排
+        elements: [run-team-heartbeat-wo, WO DAG executor]
+        responsibility: 读 WO DAG，按节点分派执行，汇总交付件
+      - layer: L3
+        name: Adapter/验证
+        elements: [task_type_checker, TaskType Registry]
+        responsibility: 泛化 Checker，按 taskType 读 Registry 分派验证逻辑
+      - layer: L4
+        name: 执行/观测
+        elements: [ag_heartbeat_lib, POST /api/heartbeat/ping]
+        responsibility: 各通道执行（IDE/OpenClaw/Shell）并产生 evidence
     interfaces:
       - id: SR-IF-01
         name: TaskType Registry
@@ -237,17 +250,31 @@ acceptance:
 
 reviews:
   design_phase:
-    - id: rev-sr-dev
+    - id: rev-sr-dev-1
       reviewer: ag-chenfangjin
-      role: 开发工程师
+      role: 开发工程师（结对1）
       scope: "SR 接口（SR-IF-01 至 SR-IF-04）是否可实现，有无遗漏依赖"
       outbox: null
       format: "verdict: PASS|FAIL + issues[]{severity: BLOCK|WARN|NOTE, content}"
 
-    - id: rev-sr-test
+    - id: rev-sr-dev-2
+      reviewer: ag-cursor-agent
+      role: 开发工程师（结对2）
+      scope: "SR 接口可实现性同行评审"
+      outbox: null
+      format: "verdict: PASS|FAIL + issues[]{severity: BLOCK|WARN|NOTE, content}"
+
+    - id: rev-sr-test-1
       reviewer: ag-chenfangse
-      role: 测试工程师
+      role: 测试工程师（结对1）
       scope: "FT 场景（FT-S1/S2/S3）是否可测，反例是否充分覆盖假绿场景"
+      outbox: null
+      format: "verdict: PASS|FAIL + issues[]{severity: BLOCK|WARN|NOTE, content}"
+
+    - id: rev-sr-test-2
+      reviewer: ag-llama-agent
+      role: 测试工程师（结对2）
+      scope: "FT 场景充分性同行评审"
       outbox: null
       format: "verdict: PASS|FAIL + issues[]{severity: BLOCK|WARN|NOTE, content}"
 
@@ -266,10 +293,17 @@ reviews:
       format: "verdict: PASS|FAIL"
 
   dev_phase:
-    - id: rev-code-peer
-      reviewer: ag-cursor-agent
-      role: 开发同行评审
+    - id: rev-code-peer-1
+      reviewer: ag-chenfangjin
+      role: 开发同行评审（结对1）
       scope: "代码实现与 AR 边界一致；TDD 测试覆盖；无 forbidden 调用"
+      outbox: null
+      format: "verdict: PASS|FAIL + issues[]{severity: BLOCK|WARN|NOTE, file, line, content}"
+
+    - id: rev-code-peer-2
+      reviewer: ag-cursor-agent
+      role: 开发同行评审（结对2）
+      scope: "代码实现同行评审"
       outbox: null
       format: "verdict: PASS|FAIL + issues[]{severity: BLOCK|WARN|NOTE, file, line, content}"
 
