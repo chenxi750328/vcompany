@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""双模型互搏引擎 — 同一议题分别发给两个不同模型，各自独立输出立场。
+"""角色互搏引擎 — VP（陈小五）vs PO/PM（陈小二），角色立场天然不同。
 
 设计：
-  正方（Claude/Cursor）：cursor-agent，偏工程务实视角
-  质疑方（DeepSeek）：main，偏治理/流程/系统性视角
-  VP 综合两方输出，形成有真实张力的结论
+  VP（陈小五）：战略/流程/架构严谨视角 → cursor-agent
+  PO/PM（陈小二）：交付速度/调度效率/实用视角 → main(DeepSeek)
+  两者角色张力真实存在：VP 要正确，PO 要快；VP 要门禁，PO 要解锁。
+  VP 大脑综合两方输出，形成有实质张力的结论。
+
+可扩展的对手角色：
+  - VP vs 陈小七（CCB）：创新 vs 合规
+  - VP vs 陈方柱（架构师）：战略方向 vs 技术约束
+  - VP vs 陈方思（系统工程师）：需求 vs 可行性
 
 触发：pm-loop 每次 tick 检查 debate 队列，有 pending 且未发起双方则发起。
 """
@@ -67,32 +73,72 @@ def run_dual_debate(entry: dict) -> dict:
     topic = entry.get("topic", "")
     challenge = entry.get("challenge", "")
 
-    prompt_pro = (
-        f"【互搏·正方·务实工程视角】\n"
+    opponent = entry.get("opponent", "po")
+    opponent_cfg = {
+        "po": {
+            "agentId": "main",
+            "role": "陈小二（PO/PM）",
+            "perspective": "交付速度/调度效率/实用主义",
+            "prompt_prefix": "你是 vcompany 的 PO/调度器（陈小二），负责工单调度和交付推进。"
+                             "你的优先级：让事情真正完成 > 流程完美；快速可用 > 架构完美；"
+                             "解锁工单 > 增加门禁。",
+        },
+        "ccb": {
+            "agentId": "chenxiaoqi",
+            "role": "陈小七（CCB主席）",
+            "perspective": "合规/变更管控/风险规避",
+            "prompt_prefix": "你是 vcompany 的 CCB 主席（陈小七），负责变更决策和合规审查。"
+                             "你的优先级：合规优先 > 速度；变更可控 > 灵活；风险可见 > 效率。",
+        },
+        "arch": {
+            "agentId": "cursor-agent",
+            "role": "陈方柱（架构师）",
+            "perspective": "技术约束/架构一致性/长期可演进",
+            "prompt_prefix": "你是 vcompany 的架构师（陈方柱），负责架构设计和技术约束。"
+                             "你的优先级：架构一致 > 快速实现；长期可演进 > 短期便利；技术债可控 > 功能堆砌。",
+        },
+    }.get(opponent, {
+        "agentId": "main",
+        "role": "陈小二（PO/PM）",
+        "perspective": "交付速度/调度效率",
+        "prompt_prefix": "你是 vcompany 的 PO（陈小二）。",
+    })
+
+    prompt_vp = (
+        f"【互搏·VP 陈小五立场】\n"
         f"议题：{topic}\n"
         f"质疑：{challenge}\n\n"
-        f"请从工程落地和系统设计角度，给出你的核心立场（3-5句），"
-        f"指出最关键的1-2个风险点，并说明如何缓解。"
-        f"保持简洁，不要面面俱到。"
+        f"你是 VP（陈小五），负责战略方向和流程治理。"
+        f"请给出你的核心立场（3-5句）：为什么这个方向是对的，关键风险是什么，如何控制。"
+        f"保持简洁，不要和稀泥。"
     )
-    prompt_con = (
-        f"【互搏·质疑方·治理系统视角】\n"
+    prompt_opp = (
+        f"【互搏·{opponent_cfg['role']}立场】\n"
         f"议题：{topic}\n"
         f"质疑：{challenge}\n\n"
-        f"请从流程治理和长期可维护性角度，对上述方案提出最尖锐的挑战（3-5句），"
-        f"指出最容易被忽视的陷阱，并提出你认为更好的替代方案或约束。"
-        f"不要和稀泥，直接质疑。"
+        f"{opponent_cfg['prompt_prefix']}\n"
+        f"请从【{opponent_cfg['perspective']}】角度，对这个议题提出你最尖锐的挑战（3-5句）。"
+        f"VP 倾向于增加门禁和流程——你来说为什么这样做可能阻碍交付或不切实际。"
+        f"直接质疑，不要和稀泥。"
     )
 
-    pro_output = _openclaw_agent("cursor-agent", prompt_pro, timeout=90)
-    con_output = _openclaw_agent("main", prompt_con, timeout=90)
+    vp_output = _openclaw_agent("cursor-agent", prompt_vp, timeout=90)
+    opp_output = _openclaw_agent(opponent_cfg["agentId"], prompt_opp, timeout=90)
 
     result = {
         "debateId": entry.get("id"),
         "ts": _now(),
         "topic": topic[:100],
-        "pro": {"agent": "cursor-agent", "model": "auto(Cursor)", "output": pro_output},
-        "con": {"agent": "main", "model": "auto(DeepSeek)", "output": con_output},
+        "format": "role_debate",
+        "vp": {"role": "陈小五（VP）", "agent": "cursor-agent", "output": vp_output},
+        "opponent": {
+            "role": opponent_cfg["role"],
+            "perspective": opponent_cfg["perspective"],
+            "agent": opponent_cfg["agentId"],
+            "output": opp_output,
+        },
+        "pro": {"agent": "cursor-agent", "output": vp_output},
+        "con": {"agent": opponent_cfg["agentId"], "output": opp_output},
     }
 
     DUAL_LOG.parent.mkdir(parents=True, exist_ok=True)
