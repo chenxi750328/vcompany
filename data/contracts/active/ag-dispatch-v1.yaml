@@ -1,0 +1,296 @@
+contractId: ag-dispatch-v1
+version: 1
+tier: B
+status: active
+title: AG 投递与编排（对外单接口）
+summary: 范例契约 · 挂 ISSUE-20260608-FLOWTEST；对外仅 ag_dispatch；问题单须调度器分诊；DAG 由调度器规划、flow_runner
+  执行。
+workflow:
+  phase: executing
+  issueId: ISSUE-20260608-FLOWTEST
+  baselinedAt: '2026-06-08T18:40:47.286253+08:00'
+  completedAt: null
+  reviews:
+    sr:
+      role: architect
+      memberId: ag-chenfangzhu
+      displayName: 陈方柱
+      layer: SR
+      status: approved
+      signedAt: '2026-06-08T18:40:18.484541+08:00'
+      signedBy: ag-chenfangzhu
+      note: outbox PASS 核验
+      deliverableRef: data/chenfangzhu/outbox/contract-sr-ag-dispatch-v1-20260608-183004.json
+      verdict: PASS
+    ar:
+      role: syseng
+      memberId: ag-chenfangsi
+      displayName: 陈方思
+      layer: AR
+      status: approved
+      signedAt: '2026-06-08T18:40:47.222864+08:00'
+      signedBy: ag-chenfangsi
+      note: outbox+gate 核验
+      deliverableRef: data/chenfangsi/outbox/contract-ar-ag-dispatch-v1-20260608-184018.json
+      verdict: PASS
+  history:
+  - ts: '2026-06-08T23:00:00+08:00'
+    action: created
+    by: chenxiaowu-vp
+    note: 由问题单 OR 初稿分解 OR/FT/SR/各组件 AR
+  - ts: '2026-06-08T18:27:53.374307+08:00'
+    action: phase:draft->in_review
+    by: president-dashboard
+    note: ''
+  - ts: '2026-06-08T18:28:33.713787+08:00'
+    action: phase:in_review->sr_review
+    by: president-dashboard
+    note: ''
+  - ts: '2026-06-08T18:40:18.484571+08:00'
+    action: signoff:sr:approve
+    by: ag-chenfangzhu
+    note: outbox PASS 核验
+  - ts: '2026-06-08T18:40:47.222887+08:00'
+    action: signoff:ar:approve
+    by: ag-chenfangsi
+    note: outbox+gate 核验
+  - ts: '2026-06-08T18:40:47.286273+08:00'
+    action: phase:ar_review->baseline
+    by: vp
+    note: 双签+闸门
+  - ts: '2026-06-08T18:40:47.622234+08:00'
+    action: phase:baseline->executing
+    by: vp
+    note: FLOWTEST 执行
+  reviewNotes: []
+  lastNotify:
+    sr:
+      taskId: contract-sr-ag-dispatch-v1-20260608-183004
+      path: data/chenfangzhu/inbox/contract-sr-ag-dispatch-v1-20260608-183004.json
+      ts: '2026-06-08T18:30:04.750006+08:00'
+    ar:
+      taskId: contract-ar-ag-dispatch-v1-20260608-184018
+      path: data/chenfangsi/inbox/contract-ar-ag-dispatch-v1-20260608-184018.json
+      ts: '2026-06-08T18:40:18.484940+08:00'
+ipd:
+  or:
+    orId: OR-ITER-FLOWTEST-001
+    mapsToOr: OR-HMI-001
+    title: 问题单调度链路可验证——总裁在 WebChat 看见陈小二处理 FLOWTEST
+    customerAndScenarios: '触发：ISSUE-20260608-FLOWTEST（流程验证探针）。
+
+      总裁开 WebChat dashboard session；VP 执行 issue_flow → ag_dispatch tick。
+
+      期望：聊天有新调度文案；问题单 fix_in_progress；不依赖飞书旁路。
+
+      '
+    president:
+      surface:
+      - webchat
+      - dashboard
+      signoff: vp_delegated
+      uatHint: FLOWTEST 探针在 WebChat 可见 + health 绿
+    acceptanceCases:
+    - 总裁在 WebChat dashboard session 看见 FLOWTEST 调度消息
+    - 问题单 history 含 scheduler_deliver ok=true
+    - 不再出现 issue_flow 同步 HTTP / spawn 旁路关单
+    acceptanceIds:
+    - flowtest_webchat_visible
+    - scheduler_deliver_ok
+    - no_bypass_close
+    testLayer: uat
+    toolHint: 总裁目视 WebChat；可选 gstack /qa
+  ft:
+    ftId: FT-FLOWTEST-001
+    mapsToOr: OR-ITER-FLOWTEST-001
+    title: 问题单入队 → 队列 wake → WebChat 投递（FLOWTEST 端到端）
+    scenarios:
+    - id: FT-S1
+      given: ISSUE-20260608-FLOWTEST 在 data/issues/，delivery.surface=webchat
+      when: issue_flow 注册并 dispatch_task；ag_dispatch --tick 排水
+      then: WebChat session agent:main:dashboard:* 收到消息；status=fix_in_progress
+    - id: FT-S2
+      given: 首次投递 agentToAgent forbidden（历史失败）
+      when: redispatch 走 webchat_sessions_send 到 dashboard session
+      then: delivery.ok=true；history 记录 scheduler_deliver
+    acceptanceCases:
+    - FT-S1 可重复执行（redispatch + tick）
+    - FT-S2 失败模式已文档化，不再作为验收阻塞项
+    probes:
+    - ISSUE-20260608-FLOWTEST
+    testLayer: system
+    toolHint: team-channel-health.py --json
+  sr:
+    srId: SR-FLOWTEST-001
+    mapsToFt: FT-FLOWTEST-001
+    title: FLOWTEST 链路系统行为与分工
+    archAnchor: docs/03-ipd/TR1-领域架构与运行时_V1.md
+    archLayers:
+    - layer: L2
+      name: 编排
+      tr1Section: §1.1 端到端数据流 · §1.2 编排原则
+      elements:
+      - issue_flow
+      - flow_runner
+      - ag_dispatch.dispatch_task
+      responsibility: 生成业务上下文、分诊、入队；禁止直连 Gateway HTTP
+    - layer: L3
+      name: Adapter/传输
+      tr1Section: §2 IRuntimeAdapter · §3 异步语义
+      elements:
+      - ag_dispatch consumer
+      - scheduler_lib
+      - pm_openclaw_wake
+      - openclaw_gateway
+      responsibility: 映射投递到 OpenClaw sessions_send；业务只见门面
+    defaultMode: triage
+    roles:
+      scheduler: ag-main
+      planner: ag-main
+      executor_direct: assignee_ag
+      executor_dag: flow_runner
+      dispatcher_facade: ag_dispatch
+    interfaces:
+    - id: SR-IF-01
+      name: dispatch_task
+      owner: ag_dispatch
+      callers:
+      - issue_flow
+      internalStages:
+      - persist_queue
+      - notify_wake
+      - drain_consumer
+      note: 对外唯一投递；issue_flow 禁止同步 HTTP
+    - id: SR-IF-02
+      name: tick
+      owner: ag_dispatch
+      callers:
+      - pm-loop-bridge
+      note: 排水 consumer；业务不得直调 pm_openclaw_wake
+    - id: SR-IF-03
+      name: sessions_send
+      owner: openclaw_gateway
+      callers:
+      - pm_openclaw_wake via ag_dispatch consumer
+      note: 仅 consumer 层可调；目标 session=webchat dashboard
+    acceptanceCases:
+    - issue_flow → dispatch_task → queue → tick → WebChat（无旁路）
+    - pm-loop-bridge 只 import ag_dispatch.tick
+    testLayer: integration
+    toolHint: Superpowers subagent-driven-development
+  ar:
+    arId: AR-FLOWTEST-PACK-001
+    mapsToSr: SR-FLOWTEST-001
+    archAnchor: docs/03-ipd/TR1-领域架构与运行时_V1.md
+    components:
+    - arId: AR-COMP-AGDISPATCH-001
+      name: ag_dispatch
+      path: scripts/ag_dispatch.py
+      archLayer: L3
+      owner: vp
+      role: 对外投递门面（L3 Adapter 封装）
+      publicApi:
+      - dispatch_task
+      - tick
+      mustOnlyBeCalledBy:
+      - issue_flow
+      - flow_runner
+      - pm-loop-bridge
+      - manual_cli
+      acceptanceCases:
+      - dispatch_task 封装 persist+notify+drain 三阶段
+      - tick 委托 consumer 排水，不暴露 pm_openclaw_wake 给业务
+    - arId: AR-COMP-ISSUEFLOW-001
+      name: issue_flow
+      path: scripts/issue_flow.py
+      archLayer: L2
+      owner: vp
+      role: 问题单注册、分诊、入队（L2 编排）
+      publicApi: []
+      mustOnlyCall:
+      - ag_dispatch.dispatch_task
+      forbidden:
+      - spawn_on_dispatch
+      - gateway_invoke_tool
+      - sessions_send
+      - write_pm_wake
+      - append_pm_queue
+      acceptanceCases:
+      - match_rule 后只 dispatch_task，method=scheduler
+      - FLOWTEST 探针可 redispatch
+    - arId: AR-COMP-PMLOOP-001
+      name: pm-loop-bridge
+      path: scripts/pm-loop-bridge.py
+      archLayer: L4
+      owner: vp
+      role: 0-token 哨兵 → tick 触发（L4 观测门控）
+      publicApi: []
+      mustOnlyCall:
+      - ag_dispatch.tick
+      forbidden:
+      - import pm_openclaw_wake
+      acceptanceCases:
+      - wake 后只调 ag_dispatch.tick
+    - arId: AR-COMP-PMWAKE-001
+      name: pm_openclaw_wake
+      path: scripts/pm_openclaw_wake.py
+      archLayer: L3
+      owner: vp
+      role: 内部 consumer（L3 Adapter 排水）
+      internal: true
+      publicApi: []
+      mustOnlyBeCalledBy:
+      - ag_dispatch
+      acceptanceCases:
+      - deliver 目标 sessionKey 含 dashboard
+      - 禁止业务模块直接 import
+    - arId: AR-COMP-SCHEDLIB-001
+      name: scheduler_lib
+      path: scripts/scheduler_lib.py
+      archLayer: L3
+      owner: vp
+      role: 传输层 deliver_scheduler_async（L3）
+      internal: true
+      publicApi: []
+      mustOnlyBeCalledBy:
+      - ag_dispatch
+      acceptanceCases:
+      - delivery.surface 读 scheduler-config.json
+    internal_hidden:
+    - pm_wake_store.write_pm_wake
+    - scheduler_lib.deliver_scheduler_async
+    - pm_openclaw_wake.consume_once
+    forbidden:
+      code_patterns:
+      - path: scripts/issue_flow.py
+        must_not_contain:
+        - spawn_on_dispatch
+        - gateway_invoke_tool
+        - sessions_send
+      - path: scripts/pm-loop-bridge.py
+        must_not_import:
+        - pm_openclaw_wake
+        note: 应只 import ag_dispatch.tick
+      notes: bridge/router 只见 issue_flow / flow_runner
+    acceptanceCases:
+    - contract_gate 零违规
+    - 五组件 AR 边界与 SR 接口表一致
+    testLayer: unit
+    toolHint: Superpowers TDD + contract_gate
+acceptance:
+  health_checks:
+  - po_spawn_path
+  - scheduler
+  - openclaw_gateway
+  commands:
+  - python3 scripts/contract_gate.py --contract ag-dispatch-v1
+  - python3 scripts/team-channel-health.py --json
+  - python3 scripts/issue_flow.py --redispatch ISSUE-20260608-FLOWTEST
+  - python3 scripts/ag_dispatch.py --tick
+owner:
+  vp: human-vp
+  architect: chenfangzhu
+  scheduler_role: data/scheduler-config.json
+  delivery_surface: data/scheduler-config.json#delivery.surface
+  updatedAt: '2026-06-08T18:40:47.622318+08:00'
+waivers: []

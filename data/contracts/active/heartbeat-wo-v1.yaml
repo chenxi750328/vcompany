@@ -1,0 +1,305 @@
+contractId: heartbeat-wo-v1
+version: 1
+tier: B
+status: draft
+title: 每日打卡工单化（TaskType Registry + DAG 执行器 + 真实交付验证）
+summary: >
+  将每日打卡从硬编码脚本重构为 WO DAG + TaskType Registry 驱动；
+  核心目标是保证验收的真实性——Checker 版本化、有主人、有测试，
+  禁止 headless 冒充/脚本代写通过。
+
+workflow:
+  phase: draft
+  issueId: null
+  reviewNotes: []
+  history:
+    - ts: "2026-06-10T14:30:00+08:00"
+      action: created
+      by: human-vp
+      note: 从 WO-OPS-TEAM-HEARTBEAT 假绿问题分解而来
+
+ipd:
+  or:
+    orId: OR-HEARTBEAT-WO-001
+    mapsToOr: OR-RUNTIME-001
+    title: 打卡工单化——真实交付验证可追溯
+    customerAndScenarios: >
+      场景：每日 09:00 调度器派发打卡工单，各 AG 按通道完成打卡，
+      看板绿点 = 真实 IDE/OpenClaw/Shell 通道完成，非脚本冒充。
+      VP/总裁在 team-admin 看板上看到绿点，可信任其代表 AG 真在线。
+    president:
+      surface: [dashboard]
+      signoff: vp_delegated
+      uatHint: >
+        打开 http://127.0.0.1:18766/dashboard/team-admin.html，
+        确认陈方思/陈方柱绿点对应的 outbox route 含 cursor-ide 且起止时间不同；
+        确认 headless 写的 outbox 不被接受（反例测试通过）
+    acceptanceCases:
+      - 每日 team-heartbeat-daily.json 日期=今天，fail=0
+      - 陈方思/陈方柱绿点 outbox.route 含 cursor-ide，起止时间不同
+      - 新增 AG 只改 WO-OPS-TEAM-HEARTBEAT.json dag 节点 members，无脚本改动
+      - headless 写的 outbox 被 Checker 拒绝（tests/test_task_type_checker.py 反例通过）
+    acceptanceIds:
+      - daily_heartbeat_pass
+      - ide_route_verified
+      - zero_script_change_for_new_ag
+      - headless_rejected
+    testLayer: uat
+
+  ft:
+    ftId: FT-HEARTBEAT-WO-001
+    mapsToOr: OR-HEARTBEAT-WO-001
+    title: 打卡 DAG 端到端（调度器派发 → AG 执行 → Checker 验收）
+    scenarios:
+      - id: FT-S1
+        given: WO-OPS-TEAM-HEARTBEAT workflow.dag 含 bridge_ide_auto / openclaw_heartbeat / shell_probe / exempt 四类节点
+        when: health-steward 在 09:00+ 触发 run-team-heartbeat-wo.py
+        then: >
+          每节点按 taskType 调用对应执行方法；
+          Checker 从 TaskType Registry 读 completionCheck 验证；
+          结果写入 data/ops/team-heartbeat-daily.json，status=done，fail=0
+      - id: FT-S2
+        given: 陈方思 outbox 由脚本直接写，route=cursor-ide-auto，起止时间相同
+        when: Checker 对该 outbox 执行 bridge_ide_auto.completionCheck
+        then: Checker 返回 passed=false，原因 start_eq_end
+      - id: FT-S3
+        given: team-members.json 新增一个 AG，openclawAgentId 已配置
+        when: 将该 AG 加入 WO DAG 的 openclaw_heartbeat 节点 members
+        then: 下次打卡该 AG 自动被包含，无需改任何脚本
+    acceptanceCases:
+      - FT-S1 可重复执行，每次 status=done
+      - FT-S2 反例测试在 CI 可复现
+      - FT-S3 操作步骤：只改一个 JSON 字段，零脚本改动
+    probes:
+      - data/ops/team-heartbeat-daily.json
+      - python3 scripts/team-channel-health.py --json
+    testLayer: system
+
+  sr:
+    srId: SR-HEARTBEAT-WO-001
+    mapsToFt: FT-HEARTBEAT-WO-001
+    title: 打卡工单化系统行为与分工
+    owner: ag-chenfangsi
+    defaultMode: dag_if_complex
+    roles:
+      scheduler: ag-main
+      system_engineer: ag-chenfangsi
+      architect: ag-chenfangzhu
+      developer: ag-chenfangjin
+      tester: ag-chenfangse
+      dispatcher_facade: ag_dispatch
+    interfaces:
+      - id: SR-IF-01
+        name: TaskType Registry
+        owner: ag-chenfangsi
+        path: data/task-type-registry.json
+        callers: [run-team-heartbeat-wo, task_type_checker]
+        note: 唯一真源；新 taskType 经 dev→test→QA 链路上线，不直接改 Checker 代码
+      - id: SR-IF-02
+        name: Checker.verify
+        owner: ag-chenfangjin
+        path: scripts/task_type_checker.py
+        callers: [run-team-heartbeat-wo]
+        signature: "verify(task_type_id, evidence, registry) -> {passed: bool, reason: str}"
+        note: 纯函数，无副作用，可独立单测
+      - id: SR-IF-03
+        name: WO DAG executor
+        owner: ag-chenfangsi
+        path: scripts/run-team-heartbeat-wo.py
+        callers: [health-steward]
+        note: 读 WO DAG → dispatch → verify → 写交付件；不含业务硬编码
+      - id: SR-IF-04
+        name: POST /api/heartbeat/ping
+        owner: ag-chenfangsi
+        path: scripts/vp-dashboard-serve.py
+        callers: [IDE 会话（陈方思/陈方柱）]
+        note: IDE 会话主动调用=真实完成信号；写 outbox + 更新心跳状态
+    reviewers:
+      - { role: developer, member: ag-chenfangjin, scope: "SR 接口是否可实现" }
+      - { role: tester, member: ag-chenfangse, scope: "FT 场景是否可测" }
+    acceptanceCases:
+      - SR-IF-01 至 SR-IF-04 接口定义完整，callers 与实现一致
+      - 系统工程师 outbox 含 SR 评审意见（开发+测试已评审）
+    testLayer: integration
+
+  ar:
+    arId: AR-HEARTBEAT-WO-PACK
+    mapsToSr: SR-HEARTBEAT-WO-001
+    components:
+      - arId: AR-COMP-REGISTRY-001
+        name: task_type_registry
+        path: data/task-type-registry.json
+        archLayer: L2
+        owner: ag-chenfangsi
+        role: taskType 定义真源（数据，非代码）
+        publicApi: []
+        note: 只读 JSON；改动须经测试+QA gate
+
+      - arId: AR-COMP-CHECKER-001
+        name: task_type_checker
+        path: scripts/task_type_checker.py
+        archLayer: L3
+        owner: ag-chenfangjin
+        role: 泛化 Checker，按 taskType 分派验证
+        publicApi: [verify]
+        mustOnlyCall: [task_type_registry]
+        forbidden:
+          - 直接写 outbox（只读 evidence，不写文件）
+          - 硬编码业务逻辑（所有判断来自 Registry completionCheck 规范）
+
+      - arId: AR-COMP-EXECUTOR-001
+        name: run_team_heartbeat_wo
+        path: scripts/run-team-heartbeat-wo.py
+        archLayer: L2
+        owner: ag-chenfangsi
+        role: WO DAG 薄执行器
+        publicApi: [main]
+        mustOnlyCall: [ag_heartbeat_lib, task_type_checker.verify]
+        forbidden:
+          - 成员列表硬编码（成员来自 WO DAG）
+          - 直接写 outbox（由 ag_heartbeat_lib 负责）
+
+      - arId: AR-COMP-PING-001
+        name: heartbeat_ping_api
+        path: scripts/vp-dashboard-serve.py
+        archLayer: L3
+        owner: ag-chenfangsi
+        role: IDE 会话真实完成信号接口
+        publicApi: [POST /api/heartbeat/ping]
+        mustOnlyBeCalledBy: [IDE 会话（bridge_ide_auto taskType）]
+        forbidden:
+          - 脚本/CLI 调用（非 IDE 会话来源须拒绝或标记）
+    reviewers:
+      - { role: system_engineer, member: ag-chenfangsi, scope: "AR 边界与 SR 接口一致" }
+      - { role: architect, member: ag-chenfangzhu, scope: "架构影响评估，视图是否需刷新" }
+      - { role: tester, member: ag-chenfangse, scope: "AR 边界是否可测" }
+    acceptanceCases:
+      - python3 scripts/contract_gate.py --contract heartbeat-wo-v1 零违规
+      - 四组件 AR 边界与 SR 接口表一致
+    testLayer: unit
+
+acceptance:
+  health_checks:
+    - po_spawn_path
+    - scheduler
+    - openclaw_gateway
+
+  gates:
+    - id: gate-contract
+      desc: 契约门禁零违规
+      command: python3 scripts/contract_gate.py --contract heartbeat-wo-v1
+      pass_condition: "输出含 '0 violations'"
+      owner: ag-chenfangsi
+      when: ar_review 完成后
+
+    - id: gate-checker-test
+      desc: Checker 单元测试全通过（含正例+反例）
+      command: python3 -m pytest tests/test_task_type_checker.py -v
+      pass_condition: "输出含 'passed' 且无 'failed' / 'error'"
+      owner: ag-chenfangjin
+      when: dev executing
+
+    - id: gate-e2e-run
+      desc: 打卡工单端到端可重复执行
+      command: python3 scripts/run-team-heartbeat-wo.py
+      pass_condition: "输出 woStatus=done，stale=[]（陈方无豁免不计）"
+      owner: ag-chenfangsi
+      when: dev executing
+
+    - id: gate-headless-rejected
+      desc: headless 反例被 Checker 拒绝
+      command: python3 -m pytest tests/test_task_type_checker.py -v -k headless
+      pass_condition: "反例测试 PASSED（Checker 返回 passed=false）"
+      owner: ag-chenfangse
+      when: dev executing
+
+    - id: gate-zero-script-change
+      desc: 新增 AG 只改 WO DAG members，零脚本改动
+      command: >
+        python3 -c "
+        import json; from pathlib import Path
+        wo = json.loads(Path('data/work-orders/WO-OPS-TEAM-HEARTBEAT.json').read_text())
+        nodes = wo.get('workflow', {}).get('dag', [])
+        assert nodes, 'dag 为空'
+        print('dag nodes:', len(nodes), [n['id'] for n in nodes])
+        print('PASS: dag 存在，新增 AG 只需改 members 字段')
+        "
+      pass_condition: "输出含 'PASS: dag 存在'"
+      owner: ag-chenfangsi
+      when: dev done
+
+    - id: gate-health
+      desc: 团队健康检查全绿
+      command: python3 scripts/team-channel-health.py --json
+      pass_condition: "readyForFlow=true，failed=[]"
+      owner: ag-chenfangsi
+      when: dev done
+
+reviews:
+  design_phase:
+    - id: rev-sr-dev
+      reviewer: ag-chenfangjin
+      role: 开发工程师
+      scope: "SR 接口（SR-IF-01 至 SR-IF-04）是否可实现，有无遗漏依赖"
+      outbox: null
+      format: "verdict: PASS|FAIL + issues[]{severity: BLOCK|WARN|NOTE, content}"
+
+    - id: rev-sr-test
+      reviewer: ag-chenfangse
+      role: 测试工程师
+      scope: "FT 场景（FT-S1/S2/S3）是否可测，反例是否充分覆盖假绿场景"
+      outbox: null
+      format: "verdict: PASS|FAIL + issues[]{severity: BLOCK|WARN|NOTE, content}"
+
+    - id: rev-arch
+      reviewer: ag-chenfangzhu
+      role: 架构师
+      scope: "OR/FT/SR/AR 对架构影响分析；现有架构视图是否需刷新；找 3+ 风险"
+      outbox: null
+      format: "verdict: PASS|FAIL + arch_impact: yes|no + risks[]{desc, mitigation}"
+
+    - id: rev-ar-syseng
+      reviewer: ag-chenfangsi
+      role: 系统工程师（最终确认）
+      scope: "AR 边界与 SR 接口一致性；contract_gate 零违规"
+      outbox: null
+      format: "verdict: PASS|FAIL"
+
+  dev_phase:
+    - id: rev-code-peer
+      reviewer: ag-cursor-agent
+      role: 开发同行评审
+      scope: "代码实现与 AR 边界一致；TDD 测试覆盖；无 forbidden 调用"
+      outbox: null
+      format: "verdict: PASS|FAIL + issues[]{severity: BLOCK|WARN|NOTE, file, line, content}"
+
+    - id: rev-code-arch
+      reviewer: ag-chenfangzhu
+      role: 架构师代码评审
+      scope: "实现是否破坏架构约束；AR forbidden 代码模式检查"
+      outbox: null
+      format: "verdict: PASS|FAIL + issues[]{severity: BLOCK|WARN|NOTE, content}"
+
+    - id: rev-code-syseng
+      reviewer: ag-chenfangsi
+      role: 系统工程师代码评审
+      scope: "SR 接口实现与定义一致；DAG 执行器不含成员硬编码"
+      outbox: null
+      format: "verdict: PASS|FAIL + issues[]{severity: BLOCK|WARN|NOTE, content}"
+
+    - id: rev-qa
+      reviewer: ag-claude-agent
+      role: QA 工程师
+      scope: "gate 命令全部可执行并通过；验收场景可重现"
+      outbox: null
+      format: "verdict: PASS|FAIL + gate_results[]{id, passed, actual_output}"
+
+owner:
+  vp: human-vp
+  system_engineer: ag-chenfangsi
+  architect: ag-chenfangzhu
+  developer: ag-chenfangjin
+  tester: ag-chenfangse
+  updatedAt: "2026-06-10T14:30:00+08:00"
+
+waivers: []

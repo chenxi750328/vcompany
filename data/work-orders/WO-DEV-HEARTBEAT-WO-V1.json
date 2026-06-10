@@ -1,14 +1,16 @@
 {
   "id": "WO-DEV-HEARTBEAT-WO-V1",
   "kind": "dev",
-  "title": "开发·每日打卡工单化（TaskType Registry + DAG 执行器）",
+  "title": "开发·每日打卡工单化（TaskType Registry + DAG 执行器 + 验证机制）",
   "status": "blocked",
   "projectId": "vcompany-v1",
   "ipdRef": { "layer": "ar", "id": "AR-HEARTBEAT-WO-001", "contractId": "heartbeat-wo-v1" },
   "dependsOn": ["WO-DESIGN-HEARTBEAT-V1"],
   "owner": { "memberId": "human-vp", "displayName": "陈小五-VP" },
-  "createdBy": { "memberId": "human-vp", "displayName": "陈小五-VP" },
-  "plan": { "dueAt": "2026-06-11", "costBudgetCny": null },
+  "plan": {
+    "dueAt": "2026-06-12",
+    "costBudgetCny": 20
+  },
   "links": {
     "contractRef": "heartbeat-wo-v1",
     "flowId": null,
@@ -18,28 +20,5 @@
   },
   "templateRef": "docs/templates/工单_开发.md",
   "createdAt": "2026-06-10T11:30:00+08:00",
-  "updatedAt": "2026-06-10T11:40:00+08:00",
-  "problem": "打卡 Checker 无主人/无测试/无版本，被随意修改导致假绿/真绿都通不过；执行逻辑硬编码在脚本，调度器不加载 WO DAG，新增 AG 需改多个文件。",
-  "deliverables": [
-    "data/task-type-registry.json — TaskType Registry 初始版（4 种 taskType，每种含 completionCheck 规范）",
-    "scripts/task_type_checker.py — 泛化 Checker 模块，按 taskType 分派，不含业务硬编码",
-    "tests/test_task_type_checker.py — 正例（真 IDE outbox 通过）+ 反例（headless/脚本写的拒绝）",
-    "data/work-orders/WO-OPS-TEAM-HEARTBEAT.json — 增加 workflow.dag 节点（含 taskType、members、prompt）",
-    "scripts/run-team-heartbeat-wo.py — 重构为薄 DAG 执行器，读 WO 驱动，不硬编码成员列表"
-  ],
-  "workflow": {
-    "phase": "draft",
-    "signoffs": {
-      "sr": { "memberId": "ag-chenfangzhu", "displayName": "陈方柱", "status": "pending" },
-      "ar": { "memberId": "ag-chenfangsi", "displayName": "陈方思", "status": "pending" },
-      "qa": { "memberId": "ag-claude-agent", "displayName": "陈正孤", "status": "pending" }
-    }
-  },
-  "acceptanceCriteria": [
-    "新增 AG 只改 WO-OPS-TEAM-HEARTBEAT.json 的 dag 节点 members，零脚本改动",
-    "新 taskType 走 dev→test→QA 链路合并进 Registry，不直接改 Checker 实现",
-    "headless outbox 反例测试通过（Checker 拒绝）",
-    "真实 IDE outbox 正例测试通过（Checker 接受）",
-    "run-team-heartbeat-wo.py 读 WO DAG，不含成员列表硬编码"
-  ]
+  "updatedAt": "2026-06-10T14:30:00+08:00"
 }

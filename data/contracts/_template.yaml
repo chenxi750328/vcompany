@@ -1,0 +1,107 @@
+# B 档迭代契约 — 复制为 active/<contract-id>.yaml
+# 填写说明：docs/templates/B档迭代契约_OR-FT-SR-AR_模板.md
+contractId: CHANGE-ME
+version: 1
+tier: B
+status: draft  # draft | active | superseded
+title: ""
+summary: ""
+
+workflow:
+  phase: draft  # draft | in_review | baseline | executing | done
+  issueId: null
+  reviewNotes: []
+  history: []
+
+ipd:
+  or:
+    orId: OR-ITER-CHANGE-ME
+    mapsToOr: null  # 可选：挂 TR1 父 OR，如 OR-HMI-001
+    title: ""
+    customerAndScenarios: ""
+    president:
+      surface: []  # webchat | feishu | dashboard | board_only
+      signoff: vp_delegated  # exceptions_only | each_b_contract | vp_delegated
+      uatHint: ""
+    acceptanceCases: []
+    acceptanceIds: []
+    testLayer: uat
+    toolHint: "总裁走场景 / gstack /qa"
+
+  ft:
+    ftId: FT-CHANGE-ME
+    mapsToOr: OR-ITER-CHANGE-ME
+    title: ""
+    scenarios:
+      - id: FT-S1
+        given: ""
+        when: ""
+        then: ""
+    acceptanceCases: []
+    probes: []
+    testLayer: system
+    toolHint: "team-channel-health + 探针单"
+
+  sr:
+    srId: SR-CHANGE-ME
+    mapsToFt: FT-CHANGE-ME
+    title: ""
+    defaultMode: direct  # direct | triage | dag_if_complex
+    roles:
+      scheduler: ag-main
+      planner: ag-main
+      executor_direct: assignee_ag
+      executor_dag: flow_runner
+      dispatcher_facade: ag_dispatch
+    interfaces:
+      - id: SR-IF-01
+        name: dispatch_task
+        owner: ag_dispatch
+        callers: []
+        internalStages: [persist, notify, drain]
+        note: "对外单 API；发任务与通知处理是内部两阶段"
+    acceptanceCases: []
+    testLayer: integration
+    toolHint: "Superpowers subagent-driven-development"
+
+  ar:
+    arId: AR-CHANGE-ME-PACK
+    mapsToSr: SR-CHANGE-ME
+    components:
+      - arId: AR-COMP-CHANGE-ME-01
+        name: ag_dispatch
+        path: scripts/ag_dispatch.py
+        owner: vp
+        role: 对外门面
+        publicApi: [dispatch_task, tick]
+      - arId: AR-COMP-CHANGE-ME-02
+        name: issue_flow
+        path: scripts/issue_flow.py
+        owner: vp
+        role: 业务入口
+        publicApi: []
+        mustOnlyCall: [ag_dispatch.dispatch_task]
+    internal_hidden:
+      - pm_wake_store
+      - scheduler_lib.deliver_scheduler_async
+      - pm_openclaw_wake
+    forbidden:
+      code_patterns:
+        - path: scripts/issue_flow.py
+          must_not_call: [sessions_send, write_pm_wake, append_pm_queue]
+    acceptanceCases: []
+    testLayer: unit
+    toolHint: "Superpowers TDD + contract_gate"
+
+acceptance:
+  health_checks: [po_spawn_path, scheduler, openclaw_gateway]
+  commands:
+    - python3 scripts/contract_gate.py --contract CHANGE-ME
+    - python3 scripts/team-channel-health.py --json
+
+owner:
+  vp: human-vp
+  architect: chenfangzhu
+  updatedAt: ""
+
+waivers: []

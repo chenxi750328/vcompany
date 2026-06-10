@@ -2,21 +2,15 @@
   "id": "WO-OPS-TEAM-HEARTBEAT",
   "kind": "qa",
   "title": "每日·团队通道开工打卡（AG 心跳）",
-  "status": "in_progress",
+  "status": "open",
   "projectId": "vcompany-v1",
-  "ipdRef": {
-    "layer": "or",
-    "id": "OR-RUNTIME-001"
-  },
+  "ipdRef": { "layer": "or", "id": "OR-RUNTIME-001" },
   "dependsOn": [],
-  "owner": {
-    "memberId": "ag-chenfangsi",
-    "displayName": "陈方思"
-  },
-  "createdBy": {
-    "memberId": "ag-main",
-    "displayName": "陈小二",
-    "role": "pm_scheduler"
+  "owner": { "memberId": "ag-main", "displayName": "陈小二" },
+  "createdBy": { "memberId": "ag-main", "displayName": "陈小二", "role": "pm_scheduler" },
+  "plan": {
+    "dueAt": null,
+    "costBudgetCny": 1
   },
   "schedule": {
     "cadence": "daily",
@@ -24,20 +18,13 @@
     "ttlSec": 86400
   },
   "links": {
-    "checklist": "data/ag-heartbeat-config.json",
-    "state": "data/ag-heartbeat-state.json",
-    "teamHealth": "data/team-channel-health.json",
-    "deliverable": "data/ops/team-heartbeat-daily.json"
+    "contractRef": null,
+    "flowId": null,
+    "issueId": null,
+    "deliverable": "data/ops/team-heartbeat-daily.json",
+    "taskTypeRegistry": "data/task-type-registry.json"
   },
-  "templateRef": "docs/templates/工单_验证.md",
-  "executionNotes": [
-    "自动执行：scripts/run-team-heartbeat-wo.py（health-steward 每日触发）",
-    "IDE 桥打卡：taskType=auto，outbox.route=cursor-ide-auto，禁止 headless",
-    "豁免：ag-gemini（陈方无）Gemini IDE 登录待人工修复"
-  ],
+  "templateRef": "docs/templates/工单_qa.md",
   "createdAt": "2026-06-09T20:00:00+08:00",
-  "updatedAt": "2026-06-10T10:17:53.525358+08:00",
-  "traffic": "yellow",
-  "lastOpenedDate": "2026-06-10",
-  "note": "2026-06-10 桥接打卡作废：脚本代写 outbox，须 IDE 会话真实消费"
+  "updatedAt": "2026-06-10T14:30:00+08:00"
 }
