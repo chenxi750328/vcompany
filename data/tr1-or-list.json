@@ -1,7 +1,7 @@
 {
   "projectId": "vcompany-v1",
   "schemaVersion": "tr1-or-v1",
-  "updatedAt": "2026-06-10T16:35:00+08:00",
+  "updatedAt": "2026-06-10T17:30:00+08:00",
   "templateRef": "docs/03-ipd/TR1-OR模版_V1.md",
   "presidentRulings": [
     {
@@ -728,6 +728,37 @@
         "wo_template_has_tool_section",
         "tool_integration_design_exists",
         "must_haves_format_enforced"
+      ]
+    },
+    {
+      "orId": "OR-CONTEXT-001",
+      "title": "AG 上下文预算管理——调度层保证 AG 处理性能最高",
+      "description": "AG 的 LLM session 随任务累积上下文，当 contextTokens 接近 context window 上限时，模型推理质量显著下降（遗忘、混乱、响应变慢）。当前调度层不感知 session context 大小，无机制在上下文膨胀前主动介入。需在调度层实现：contextTokens 监控、阈值触发 session 轮换、任务级 session 隔离、记忆下卸与重注入。",
+      "value": "AG 始终在 fresh 或低负载 context 下工作，推理质量最高；避免因上下文过大导致的幻觉、遗忘、性能下降；调度器对 session 健康状态可见，不再是黑盒。",
+      "customerAndScenarios": "场景1：陈小二 WebChat session contextTokens 超 800K，调度器检测到后在下次派任前注入摘要+开新 session。场景2：重要深审任务（陈方柱 deep_review）每次在独立 session 执行，完成后提取结论写 近期记忆.md，关 session。场景3：VP 例行巡检发现某 AG session token 使用率 > 80%，触发 session 轮换告警。",
+      "acceptanceCases": [
+        "pm-loop 每轮从 OpenClaw sessions_list 读取 contextTokens，写入 data/ops/ag-session-health.json",
+        "contextTokens > 阈值（如 800K）触发 session_refresh 事件，调度器派发 memory-consolidation 任务",
+        "重要任务（deep_review/互搏）使用独立 session 执行，完成后关闭",
+        "关 session 前自动提取摘要写 data/<ag>/近期记忆.md，新 session 启动时注入"
+      ],
+      "specConstraints": [
+        "contextTokens 阈值可配置（默认 80% context window）",
+        "session_refresh 不打断正在执行的任务，等当前任务完成后执行",
+        "记忆提取为 LLM 调用，消耗 token，须纳入成本预算",
+        "任务隔离 session 的创建/销毁由 ag_dispatch 层管理，上层业务无感"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-SCHEDULER-001",
+      "acceptance": [
+        "session_health_monitored",
+        "context_threshold_triggers_refresh",
+        "deep_review_session_isolated",
+        "memory_offload_on_close"
       ]
     }
   ],
