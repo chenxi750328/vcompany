@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""VP 互搏队列 — 大脑写入议题，小脑读队列发 wake；大脑完成后 mark done。"""
+"""VP 互搏队列 — 角色互搏（VP vs PO/CCB/架构师），大脑综合双方，mark done。
+
+opponent 字段：po（默认）| ccb | arch
+"""
 from __future__ import annotations
 
 import argparse
@@ -48,6 +51,7 @@ def cmd_add(args: argparse.Namespace) -> None:
             "status": "pending",
             "topic": args.topic,
             "challenge": args.challenge or "",
+            "opponent": getattr(args, "opponent", "po") or "po",
             "seed_by": "brain",
             "created": datetime.now().astimezone().isoformat(),
         }
@@ -104,6 +108,8 @@ def main() -> None:
     ap.add_argument("topic")
     ap.add_argument("--id")
     ap.add_argument("--challenge", default="")
+    ap.add_argument("--opponent", default="po", choices=["po", "ccb", "arch"],
+                    help="互搏对手角色：po=陈小二(PO) | ccb=陈小七(CCB) | arch=陈方柱(架构师)")
     ap.set_defaults(func=cmd_add)
     dp = sub.add_parser("done")
     dp.add_argument("id")
