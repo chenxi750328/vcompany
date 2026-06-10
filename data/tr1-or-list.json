@@ -1,7 +1,7 @@
 {
   "projectId": "vcompany-v1",
   "schemaVersion": "tr1-or-v1",
-  "updatedAt": "2026-05-29T17:00:00+08:00",
+  "updatedAt": "2026-06-10T16:35:00+08:00",
   "templateRef": "docs/03-ipd/TR1-OR模版_V1.md",
   "presidentRulings": [
     {
@@ -29,7 +29,10 @@
         "docs/04-ops/人机接口与易用性_V1.md",
         "data/config-manifest.json"
       ],
-      "mapsToOr": ["OR-VC-001", "OR-HMI-001"]
+      "mapsToOr": [
+        "OR-VC-001",
+        "OR-HMI-001"
+      ]
     },
     {
       "kind": "hmi_team",
@@ -39,7 +42,10 @@
         "dashboard/president-burndown.html",
         "data/team-members.json"
       ],
-      "mapsToOr": ["OR-HMI-001", "OR-VC-001"]
+      "mapsToOr": [
+        "OR-HMI-001",
+        "OR-VC-001"
+      ]
     },
     {
       "kind": "login_access",
@@ -49,7 +55,10 @@
         "docs/04-ops/AG通道与登录矩阵_V1.md",
         "scripts/spawn-access-check.py"
       ],
-      "mapsToOr": ["OR-GOV-001", "OR-HMI-001"]
+      "mapsToOr": [
+        "OR-GOV-001",
+        "OR-HMI-001"
+      ]
     },
     {
       "kind": "micro_flow",
@@ -58,19 +67,34 @@
         "data/micro-flow-catalog.json",
         "docs/05-arch/微流程模版与技能体系_V1.md"
       ],
-      "mapsToOr": ["OR-MFLOW-001", "OR-VC-001"]
+      "mapsToOr": [
+        "OR-MFLOW-001",
+        "OR-VC-001"
+      ]
     },
     {
       "kind": "debate_tr1",
       "title": "VP 互搏 TR1 定案 ×8",
-      "docs": ["data/vp-debate-outcomes/"],
-      "mapsToOr": ["OR-EVOL-001", "OR-SPEC-001", "OR-TB-001", "OR-GOV-001"]
+      "docs": [
+        "data/vp-debate-outcomes/"
+      ],
+      "mapsToOr": [
+        "OR-EVOL-001",
+        "OR-SPEC-001",
+        "OR-TB-001",
+        "OR-GOV-001"
+      ]
     },
     {
       "kind": "matrix_wave0",
       "title": "Wave-0 doc-only matrix 政策",
-      "docs": ["data/ag-capability-matrix.json#wave0EditPolicy"],
-      "mapsToOr": ["OR-CAP-001", "OR-EVOL-001"]
+      "docs": [
+        "data/ag-capability-matrix.json#wave0EditPolicy"
+      ],
+      "mapsToOr": [
+        "OR-CAP-001",
+        "OR-EVOL-001"
+      ]
     },
     {
       "kind": "vc_bootstrap_r18",
@@ -79,7 +103,11 @@
         "docs/03-ipd/VC从0到1_场景与角色工作台_V1.md",
         "docs/03-ipd/VC-bootstrap-checklist_M0.md"
       ],
-      "mapsToOr": ["OR-VC-BOOTSTRAP-001", "OR-VC-001", "OR-HMI-001"]
+      "mapsToOr": [
+        "OR-VC-BOOTSTRAP-001",
+        "OR-VC-001",
+        "OR-HMI-001"
+      ]
     }
   ],
   "ors": [
@@ -109,7 +137,13 @@
       "status": "in_review",
       "owner": "vp",
       "orAnchor": "docs/00-charter/公司章程_V0.md",
-      "acceptance": ["dcp1_go_recorded", "tr1_vp_sign", "ci_green", "president_entry_burndown_http", "config_manifest"]
+      "acceptance": [
+        "dcp1_go_recorded",
+        "tr1_vp_sign",
+        "ci_green",
+        "president_entry_burndown_http",
+        "config_manifest"
+      ]
     },
     {
       "orId": "OR-HMI-001",
@@ -137,7 +171,12 @@
       "owner": "vp",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/04-ops/总裁体验四痛点与对策_V1.md",
-      "acceptance": ["config_manifest", "team_admin_web", "spawn_access_check_no_president_login", "feishu_progress_20min"],
+      "acceptance": [
+        "config_manifest",
+        "team_admin_web",
+        "spawn_access_check_no_president_login",
+        "feishu_progress_20min"
+      ],
       "source": "president_cursor_session"
     },
     {
@@ -164,7 +203,11 @@
       "owner": "vp",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/05-arch/微流程模版与技能体系_V1.md",
-      "acceptance": ["micro_flow_catalog", "proc_meta_skill", "tr1_lock_requirements"],
+      "acceptance": [
+        "micro_flow_catalog",
+        "proc_meta_skill",
+        "tr1_lock_requirements"
+      ],
       "source": "president_cursor_session"
     },
     {
@@ -193,7 +236,13 @@
       "owner": "vp",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/03-ipd/VC从0到1_场景与角色工作台_V1.md",
-      "acceptance": ["scenario_s0_s6_documented", "role_workbench_table", "bootstrap_checklist_m0", "no_one_click_saas_m0", "m1_wizard_pdcp_scheduled"],
+      "acceptance": [
+        "scenario_s0_s6_documented",
+        "role_workbench_table",
+        "bootstrap_checklist_m0",
+        "no_one_click_saas_m0",
+        "m1_wizard_pdcp_scheduled"
+      ],
       "tr1Notes": "总裁 2026-05-27 认可 R-18；第二用户可复制本仓+清单",
       "source": "president_r18_approval"
     },
@@ -224,8 +273,18 @@
       "owner": "po",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/03-ipd/TB-001-charter.md",
-      "acceptance": ["roster_23_final", "mean_score_gte_70", "cost_within_cap", "vp_tb_001", "manual_tape_teamPass", "ccb_before_vp_t3"],
-      "tr1Notes": ["debate-tr1-verify-manual", "debate-tr1-ccb-vs-vp-t3"]
+      "acceptance": [
+        "roster_23_final",
+        "mean_score_gte_70",
+        "cost_within_cap",
+        "vp_tb_001",
+        "manual_tape_teamPass",
+        "ccb_before_vp_t3"
+      ],
+      "tr1Notes": [
+        "debate-tr1-verify-manual",
+        "debate-tr1-ccb-vs-vp-t3"
+      ]
     },
     {
       "orId": "OR-DFX-001",
@@ -251,7 +310,11 @@
       "owner": "vp",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/03-ipd/TB-001-可靠性异常与重试_V1.md",
-      "acceptance": ["e1_e5_documented", "roster_reliability_fields", "usage_event_schema"]
+      "acceptance": [
+        "e1_e5_documented",
+        "roster_reliability_fields",
+        "usage_event_schema"
+      ]
     },
     {
       "orId": "OR-GOV-001",
@@ -279,8 +342,16 @@
       "owner": "po",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/03-ipd/TB-001-团建执行流与IPD映射_V1.md",
-      "acceptance": ["no_agent_lateral_chat", "po_batch_spawn", "ag_access_catalog", "spawn_access_check"],
-      "tr1Notes": ["debate-tr1-spec-run-pdcp", "login_four_types"]
+      "acceptance": [
+        "no_agent_lateral_chat",
+        "po_batch_spawn",
+        "ag_access_catalog",
+        "spawn_access_check"
+      ],
+      "tr1Notes": [
+        "debate-tr1-spec-run-pdcp",
+        "login_four_types"
+      ]
     },
     {
       "orId": "OR-MKT-001",
@@ -305,7 +376,9 @@
       "owner": "gemini",
       "parentOr": "OR-TB-001",
       "orAnchor": "docs/01-market/tb-001-insight.md",
-      "acceptance": ["insight_gte_3_urls"]
+      "acceptance": [
+        "insight_gte_3_urls"
+      ]
     },
     {
       "orId": "OR-CAP-001",
@@ -331,8 +404,14 @@
       "owner": "vp",
       "parentOr": "OR-TB-001",
       "orAnchor": "docs/02-org/AG能力等级认证说明_V1.md",
-      "acceptance": ["gte_21_agents_score_60", "wave0_edit_policy"],
-      "tr1Notes": ["debate-tr1-wave0-matrix-doc", "debate-tr1-matrix-wave0-changelog"]
+      "acceptance": [
+        "gte_21_agents_score_60",
+        "wave0_edit_policy"
+      ],
+      "tr1Notes": [
+        "debate-tr1-wave0-matrix-doc",
+        "debate-tr1-matrix-wave0-changelog"
+      ]
     },
     {
       "orId": "OR-EVOL-001",
@@ -360,7 +439,12 @@
       "owner": "vp",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/05-arch/AG能力自我演进架构_V1.md",
-      "acceptance": ["evolution_loop_documented", "evolution_proposal_schema", "vp_gated_apply", "held_until_schema"],
+      "acceptance": [
+        "evolution_loop_documented",
+        "evolution_proposal_schema",
+        "vp_gated_apply",
+        "held_until_schema"
+      ],
       "tr1Notes": [
         "debate-tr1-evolution-without-tb001",
         "debate-tr1-evo-held-schema",
@@ -394,8 +478,18 @@
       "owner": "vp",
       "parentOr": "OR-EVOL-001",
       "orAnchor": "docs/03-ipd/TR1-规范注册与执行落地_V1.md",
-      "acceptance": ["spec_registry", "spec_run_plan", "publish_manifest", "tr1_design_doc", "plan_live_tr1_demo"],
-      "tr1Notes": ["debate-tr1-spec-run-pdcp", "debate-tr1-tr1-demo-plan-live", "debate-tr1-verify-policy-enum"]
+      "acceptance": [
+        "spec_registry",
+        "spec_run_plan",
+        "publish_manifest",
+        "tr1_design_doc",
+        "plan_live_tr1_demo"
+      ],
+      "tr1Notes": [
+        "debate-tr1-spec-run-pdcp",
+        "debate-tr1-tr1-demo-plan-live",
+        "debate-tr1-verify-policy-enum"
+      ]
     },
     {
       "orId": "OR-RUNTIME-001",
@@ -427,8 +521,17 @@
       "owner": "vp",
       "parentOr": "OR-GOV-001",
       "orAnchor": "docs/03-ipd/TR1-领域架构与运行时_V1.md",
-      "acceptance": ["persona_runtime_decoupled", "headless_no_opus_spiked", "file_bridge_routine_deep_verified", "zero_token_router", "openclaw_profileid_runtime_select", "persona_runtime_twin"],
-      "tr1Notes": ["陈方柱 v1 原型已跑通(tools/chenfangzhu, data/chenfangzhu)；OpenClaw 原生订阅-opus 调用=本 OR 终态(桥端点/自定义 provider)"],
+      "acceptance": [
+        "persona_runtime_decoupled",
+        "headless_no_opus_spiked",
+        "file_bridge_routine_deep_verified",
+        "zero_token_router",
+        "openclaw_profileid_runtime_select",
+        "persona_runtime_twin"
+      ],
+      "tr1Notes": [
+        "陈方柱 v1 原型已跑通(tools/chenfangzhu, data/chenfangzhu)；OpenClaw 原生订阅-opus 调用=本 OR 终态(桥端点/自定义 provider)"
+      ],
       "source": "chenfangxian_arch_spike_20260606"
     },
     {
@@ -458,8 +561,16 @@
       "owner": "vp",
       "parentOr": "OR-RUNTIME-001",
       "orAnchor": "tools/chenfangzhu/README-contract.md + scripts/vp-loop-bridge.py",
-      "acceptance": ["dual_track_working", "sentinel_regex_isolated", "single_watcher_no_conflict", "single_root_workspace_fixed", "unified_systemd_unit"],
-      "tr1Notes": ["VP 20260606 已写 vp-loop-bridge.py + vp_wake_store emit_loop_sentinel + 改工作区单根 /home/cx；陈方柱 chenfangzhu-router.py 哨兵同原语；合并即本 OR 目标"],
+      "acceptance": [
+        "dual_track_working",
+        "sentinel_regex_isolated",
+        "single_watcher_no_conflict",
+        "single_root_workspace_fixed",
+        "unified_systemd_unit"
+      ],
+      "tr1Notes": [
+        "VP 20260606 已写 vp-loop-bridge.py + vp_wake_store emit_loop_sentinel + 改工作区单根 /home/cx；陈方柱 chenfangzhu-router.py 哨兵同原语；合并即本 OR 目标"
+      ],
       "source": "chenfangzhu_arch_20260606"
     },
     {
@@ -485,7 +596,12 @@
       "status": "draft",
       "owner": "ag-chenfangsi",
       "parentOr": "OR-RUNTIME-001",
-      "acceptance": ["headless_rejected", "ide_outbox_pass", "zero_script_new_ag", "registry_gate_enforced"]
+      "acceptance": [
+        "headless_rejected",
+        "ide_outbox_pass",
+        "zero_script_new_ag",
+        "registry_gate_enforced"
+      ]
     },
     {
       "orId": "OR-SCHEDULER-001",
@@ -510,7 +626,12 @@
       "status": "draft",
       "owner": "ag-chenfangsi",
       "parentOr": "OR-GOV-001",
-      "acceptance": ["scheduler_e2e_probe", "wo_auto_advance", "vp_no_direct_dispatch", "blocked_wo_enforced"]
+      "acceptance": [
+        "scheduler_e2e_probe",
+        "wo_auto_advance",
+        "vp_no_direct_dispatch",
+        "blocked_wo_enforced"
+      ]
     },
     {
       "orId": "OR-ISSUE-001",
@@ -535,7 +656,12 @@
       "status": "draft",
       "owner": "ag-chenfangsi",
       "parentOr": "OR-GOV-001",
-      "acceptance": ["issue_schema_defined", "p0_vp_wake", "auto_triage_p1p2p3", "issue_wo_traceability"]
+      "acceptance": [
+        "issue_schema_defined",
+        "p0_vp_wake",
+        "auto_triage_p1p2p3",
+        "issue_wo_traceability"
+      ]
     },
     {
       "orId": "OR-VP-ROUTINE-001",
@@ -560,7 +686,49 @@
       "status": "draft",
       "owner": "ag-chenfangsi",
       "parentOr": "OR-GOV-001",
-      "acceptance": ["daily_report_generated", "p0_ceo_escalation", "vp_only_woken_for_anomaly", "no_manual_push_normal_flow"]
+      "acceptance": [
+        "daily_report_generated",
+        "p0_ceo_escalation",
+        "vp_only_woken_for_anomaly",
+        "no_manual_push_normal_flow"
+      ]
+    },
+    {
+      "orId": "OR-TOOLCHAIN-001",
+      "title": "开发工具链规范——OpenSpec/Superpowers/gstack/GSD 与 IPD 对齐落地",
+      "description": "vcompany 引入四类外部开发工具规范，已有 AG 规范落地矩阵，但工具理念未显式进入 OR 包和系统设计文档。需在 OR 层明确：各工具在 VC 研发流程中的定位（需求/设计/开发/测试/QA）、与 IPD 阶段的映射、实际落地方式（命令/Skill/理念），以及工具整合的调度实现层设计。",
+      "value": "AG 执行任务时有标准规范依据（不是口头约定），评审时有工具层面的可验证标准，新 AG 入职看 OR 就知道用什么工具怎么用。",
+      "customerAndScenarios": "系统工程师写需求分析时参考 OpenSpec propose 理念；开发工程师用 TDD（Superpowers）；架构师用 gstack /plan-eng-review；QA 用 GSD verify-work 理念验收。总裁看到各阶段有工具支撑，不是靠 LLM 自由发挥。",
+      "acceptanceCases": [
+        "规范落地矩阵（data/team-members.json standards 字段）覆盖全部 active AG",
+        "工单模板（工单_需求/设计/开发/qa.md）含「适用规范」章节，注明工具来源",
+        "工具整合调度实现层设计文档存在（说明哪些工具命令在哪个阶段由谁触发）",
+        "GSD must-haves 格式：每条验收标准可机器验证或人工直接复现（不允许主观表述）"
+      ],
+      "specConstraints": [
+        "工具理念作为规范引入，不强制安装对应 CLI（除非明确测试通过）",
+        "工具整合的调度实现层（CLI 调用时机/方式）在 TR2 SR 阶段设计，不在 OR 层定义",
+        "工具规范不得覆盖已有 IPD 流程，只能补充和增强"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "orAnchor": "docs/04-ops/规范落地矩阵_V1.md",
+      "toolRefs": {
+        "OpenSpec": "需求/实现/归档：/opsx:propose → apply → archive；变更可追溯",
+        "Superpowers": "TDD/代码评审/验收前检查：test-driven-development / verification-before-completion",
+        "gstack": "多角色评审：/plan-eng-review（架构）/ /qa-only（QA）/ /review（评审）/ /ship（发布）",
+        "GSD": "里程碑→切片→任务分解；must-haves（机器可验证输出）；verify-work（场景驱动验收）"
+      },
+      "acceptance": [
+        "standards_all_ag",
+        "wo_template_has_tool_section",
+        "tool_integration_design_exists",
+        "must_haves_format_enforced"
+      ]
     }
   ],
   "architectureGoals": [

@@ -1,0 +1,31 @@
+{
+  "id": "WO-DESIGN-TR3-AR-VC",
+  "kind": "design",
+  "title": "设计·TR3 VC 各特性 AR 组件边界（含打卡/调度器/问题单）",
+  "status": "draft",
+  "projectId": "vcompany-v1",
+  "ipdRef": { "layer": "ar", "id": "OR-VC-001" },
+  "dependsOn": ["WO-DESIGN-TR2-SR-VC"],
+  "owner": { "memberId": "ag-chenfangzhu", "displayName": "陈方柱" },
+  "peerReviewer": { "memberId": "ag-chenfangxian", "displayName": "陈方弦" },
+  "plan": { "dueAt": "2026-06-16", "costBudgetCny": 8 },
+  "links": {
+    "contractRef": "vc-ar-v1",
+    "flowId": null,
+    "issueId": null,
+    "deliverable": "docs/03-ipd/VC-TR3-AR组件设计_V1.md",
+    "srOutbox": null,
+    "arOutbox": null
+  },
+  "templateRef": "docs/templates/工单_设计.md",
+  "acceptanceCriteria": [
+    "各特性 AR 组件定义：publicApi/forbidden/owner/archLayer",
+    "打卡特性 AR（heartbeat-wo-v1.yaml）已通过评审（2 BLOCK 已解决）",
+    "调度器 AR 边界：陈小二 dispatch 组件、pm-loop 触发组件",
+    "问题单 AR：Issue 状态机实现组件、与 WO 追溯关系组件",
+    "contract_gate 全部零违规",
+    "陈方弦同行 + 陈方思 AR 签批 verdict=PASS"
+  ],
+  "createdAt": "2026-06-10T16:30:00+08:00",
+  "updatedAt": "2026-06-10T16:30:00+08:00"
+}

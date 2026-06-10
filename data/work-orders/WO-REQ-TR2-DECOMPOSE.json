@@ -1,26 +1,27 @@
 {
   "id": "WO-REQ-TR2-DECOMPOSE",
   "kind": "req",
-  "title": "TR2·OR→FT/SR 分解（P0 范围）",
+  "title": "需求·TR2 OR→FT/SR 分解（含 4 条新 OR）",
   "status": "draft",
   "projectId": "vcompany-v1",
-  "ipdRef": { "layer": "or", "id": "OR-VC-001" },
-  "dependsOn": ["WO-MGMT-TR1-SUBMIT"],
-  "blockedReason": "等待 TR1 门径双批（WO-MGMT-TR1-SUBMIT）",
+  "ipdRef": { "layer": "ft", "id": "OR-VC-001" },
+  "dependsOn": ["WO-DESIGN-TR1-ARCH"],
   "owner": { "memberId": "ag-chenfangsi", "displayName": "陈方思" },
-  "createdBy": { "memberId": "ag-main", "displayName": "陈小二", "role": "pm_scheduler" },
-  "plan": { "dueAt": "2026-06-12" },
+  "peerReviewer": { "memberId": "ag-chenfangduan", "displayName": "陈方端" },
+  "plan": { "dueAt": "2026-06-14", "costBudgetCny": 5 },
   "links": {
-    "orListRef": "data/tr1-or-list.json",
-    "reqDeliverable": "docs/03-ipd/VC-需求分析_TR1_V1.md",
-    "tr2DraftGraph": "data/tr2-ft-sr-draft.json",
-    "ipdGraphTarget": "data/projects/vcompany-v1.json#ipdGraph"
-  },
-  "scope": {
-    "p0OrIds": ["OR-VC-001", "OR-HMI-001", "OR-ITER-FLOWTEST-001"],
-    "p1Deferred": ["OR-EVOL-001", "OR-TB-001", "OR-GOV-001"]
+    "contractRef": null,
+    "flowId": null,
+    "issueId": null,
+    "deliverable": "docs/03-ipd/VC-TR2-FT-SR分解_V1.md"
   },
   "templateRef": "docs/templates/工单_需求.md",
-  "createdAt": "2026-06-09T14:00:00+08:00",
-  "updatedAt": "2026-06-09T14:00:00+08:00"
+  "acceptanceCriteria": [
+    "每条 OR 分解到 ≥1 条 FT（场景 given/when/then）",
+    "每条 FT 映射到 SR 接口（SR-IF-*）",
+    "OR-FT-SR 追溯矩阵完整",
+    "陈方端同行评审 outbox verdict=PASS"
+  ],
+  "createdAt": "2026-06-10T16:30:00+08:00",
+  "updatedAt": "2026-06-10T16:30:00+08:00"
 }

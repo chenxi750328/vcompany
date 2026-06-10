@@ -1,21 +1,30 @@
 {
   "id": "WO-DESIGN-TR2-SR-VC",
   "kind": "design",
-  "title": "TR2·SR 设计补齐（VC/HMI 域）",
+  "title": "设计·TR2 VC 系统 SR/AR 补齐（含调度器/验证机制/问题单流程）",
   "status": "draft",
   "projectId": "vcompany-v1",
-  "ipdRef": { "layer": "or", "id": "OR-HMI-001" },
+  "ipdRef": { "layer": "sr", "id": "OR-VC-001" },
   "dependsOn": ["WO-REQ-TR2-DECOMPOSE"],
-  "blockedReason": "等待 TR2 分解工单 + TR1 门径",
   "owner": { "memberId": "ag-chenfangzhu", "displayName": "陈方柱" },
-  "createdBy": { "memberId": "ag-main", "displayName": "陈小二", "role": "pm_scheduler" },
-  "plan": { "dueAt": "2026-06-13" },
+  "peerReviewer": { "memberId": "ag-chenfangxian", "displayName": "陈方弦" },
+  "plan": { "dueAt": "2026-06-15", "costBudgetCny": 10 },
   "links": {
-    "archRef": "docs/03-ipd/TR1-领域架构与运行时_V1.md",
-    "deliverableArch": "docs/03-ipd/VC-架构设计_TR1_V1.md",
-    "tr2DraftGraph": "data/tr2-ft-sr-draft.json"
+    "contractRef": "vc-sr-v1",
+    "flowId": null,
+    "issueId": null,
+    "deliverable": "docs/03-ipd/VC-TR2-SR-AR设计_V1.md",
+    "srOutbox": null,
+    "arOutbox": null
   },
   "templateRef": "docs/templates/工单_设计.md",
-  "createdAt": "2026-06-09T14:00:00+08:00",
-  "updatedAt": "2026-06-09T14:00:00+08:00"
+  "acceptanceCriteria": [
+    "调度器 SR 接口定义（触发接口/dispatch接口/监控接口）",
+    "OR-VERIFY-001 SR（TaskType Registry 接口/Checker接口）",
+    "OR-ISSUE-001 SR（问题单状态机/分诊接口）",
+    "OR-VP-ROUTINE-001 SR（VP 例行工作触发接口）",
+    "陈方弦同行评审 verdict=PASS，陈方思 AR 签批 verdict=PASS"
+  ],
+  "createdAt": "2026-06-10T16:30:00+08:00",
+  "updatedAt": "2026-06-10T16:30:00+08:00"
 }

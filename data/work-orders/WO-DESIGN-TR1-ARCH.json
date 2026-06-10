@@ -1,20 +1,31 @@
 {
   "id": "WO-DESIGN-TR1-ARCH",
   "kind": "design",
-  "title": "TR1·架构设计说明书（正式交付件）",
+  "title": "设计·TR1 VC 架构设计说明书（含 L1 触发层 + OR-VERIFY/SCHEDULER 影响）",
   "status": "draft",
   "projectId": "vcompany-v1",
-  "ipdRef": { "layer": "or", "id": "OR-VC-001" },
+  "ipdRef": { "layer": "sr", "id": "OR-VC-001" },
   "dependsOn": ["WO-REQ-TR1-ANALYSIS"],
   "owner": { "memberId": "ag-chenfangzhu", "displayName": "陈方柱" },
-  "plan": { "dueAt": "2026-06-10" },
+  "peerReviewer": { "memberId": "ag-chenfangxian", "displayName": "陈方弦" },
+  "plan": { "dueAt": "2026-06-13", "costBudgetCny": 10 },
   "links": {
+    "contractRef": null,
+    "flowId": null,
+    "issueId": null,
     "deliverable": "docs/03-ipd/VC-架构设计_TR1_V1.md",
-    "legacyRef": "docs/03-ipd/TR1-领域架构与运行时_V1.md",
-    "runtimeSchema": "data/schemas/runtime-invoke-v1.schema.json",
-    "reviewRef": "dashboard/reviews.html"
+    "srOutbox": null,
+    "arOutbox": null
   },
-  "templateRef": "docs/templates/交付件_架构设计说明书.md",
+  "templateRef": "docs/templates/工单_设计.md",
+  "acceptanceCriteria": [
+    "VC-架构设计_TR1_V1.md 补全 L1 触发层定义（health-steward/pm-loop 接口）",
+    "调度器（陈小二）AR 边界已定义（publicApi/forbidden/owner）",
+    "OR-VERIFY-001/OR-SCHEDULER-001 架构影响已分析",
+    "陈方弦同行评审 outbox verdict=PASS（SR）",
+    "陈方思 AR 签批 outbox verdict=PASS",
+    "contract_gate 零违规"
+  ],
   "createdAt": "2026-06-09T12:00:00+08:00",
-  "updatedAt": "2026-06-09T12:00:00+08:00"
+  "updatedAt": "2026-06-10T16:30:00+08:00"
 }

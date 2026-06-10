@@ -1,20 +1,28 @@
 {
   "id": "WO-REQ-TR1-ANALYSIS",
   "kind": "req",
-  "title": "TR1·需求分析说明书（正式交付件）",
+  "title": "需求·TR1 VC 项目需求分析说明书（含新增 OR 包）",
   "status": "in_progress",
   "projectId": "vcompany-v1",
   "ipdRef": { "layer": "or", "id": "OR-VC-001" },
-  "dependsOn": ["WO-MGMT-TR1-PREP", "WO-REQ-VC-ANALYSIS"],
+  "dependsOn": ["WO-MGMT-TR1-PREP"],
   "owner": { "memberId": "ag-chenfangsi", "displayName": "陈方思" },
-  "plan": { "dueAt": "2026-06-10" },
+  "peerReviewer": { "memberId": "ag-chenfangduan", "displayName": "陈方端" },
+  "plan": { "dueAt": "2026-06-12", "costBudgetCny": 5 },
   "links": {
+    "contractRef": null,
+    "flowId": null,
+    "issueId": null,
     "deliverable": "docs/03-ipd/VC-需求分析_TR1_V1.md",
-    "legacyRef": "docs/03-ipd/TR1-需求分析_V1.md",
-    "orListRef": "data/tr1-or-list.json",
-    "reviewRef": "dashboard/reviews.html"
+    "orPackage": "data/tr1-or-list.json"
   },
-  "templateRef": "docs/templates/交付件_需求分析说明书.md",
+  "templateRef": "docs/templates/工单_需求.md",
+  "acceptanceCriteria": [
+    "VC-需求分析_TR1_V1.md 覆盖全部 17 条 OR，每条含七段式（含 acceptanceCases）",
+    "新增 4 条 OR（OR-VERIFY-001/OR-SCHEDULER-001/OR-ISSUE-001/OR-VP-ROUTINE-001）已入文档",
+    "OR-FT 追溯矩阵完整",
+    "陈方端同行评审 outbox verdict=PASS"
+  ],
   "createdAt": "2026-06-09T12:00:00+08:00",
-  "updatedAt": "2026-06-09T12:00:00+08:00"
+  "updatedAt": "2026-06-10T16:30:00+08:00"
 }
