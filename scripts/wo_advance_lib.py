@@ -148,25 +148,14 @@ def advance_design_wo(wo_id: str = "WO-DESIGN-HEARTBEAT-V1") -> dict:
     oc_dispatched = bool(oc_reviews)
 
     if ar_done and arch_done and oc_dispatched and spec_done:
-        # 所有前置满足，陈方思做最终确认
-        if not (wo.get("links") or {}).get("arOutbox"):
-            # 派发最终 AR 确认
-            from ag_dispatch import dispatch_task  # noqa: E402
-            r = dispatch_task(
-                member_id="ag-chenfangsi",
-                prompt=(
-                    "【AR最终确认·WO-DESIGN-HEARTBEAT-V1】\n"
-                    "架构评审已完成（arch_impact=yes，刷新TR1视图）；"
-                    "开发+测试评审已派发。\n"
-                    "请确认 AR 组件边界（AR-COMP-*）与 SR 接口（SR-IF-*）一致，"
-                    "contract_gate 零违规，输出 verdict: PASS。"
-                ),
-                task_id="rev-ar-final-heartbeat",
-                source="wo_advance",
-                task_type="deep_review",
-                extra={"woId": wo_id, "reviewId": "rev-ar-syseng"},
-            )
-            actions.append({"action": "dispatch_ar_final", "ok": r.get("ok")})
+        # 所有前置满足，写入 scheduling-input，唤醒调度器（陈小二）让她决策下一步
+        # 不直接 dispatch——那是调度器的职责
+        try:
+            from scheduling_input_lib import refresh_scheduling_input  # noqa: E402
+            refresh_scheduling_input()
+            actions.append({"action": "refresh_scheduling_input"})
+        except Exception as e:
+            actions.append({"action": "refresh_scheduling_input", "error": str(e)})
 
     if verdicts.get("ar") == "PASS" and verdicts.get("arch") in ("PASS", "DONE"):
         wo["status"] = "done"
@@ -180,6 +169,23 @@ def advance_design_wo(wo_id: str = "WO-DESIGN-HEARTBEAT-V1") -> dict:
             dev["updatedAt"] = _now()
             _save(dev_path, dev)
             actions.append({"action": "unblock_dev_wo"})
+
+    # wo_advance 只做状态检测 + 刷新 scheduling-input + 唤醒调度器
+    # 不直接 dispatch 任务：那是陈小二（调度器）的职责
+    if actions:
+        try:
+            from scheduler_lib import deliver_scheduler_async  # noqa: E402
+            import json as _json
+            from pathlib import Path as _Path
+            oc_cfg = _json.loads((_Path(__file__).parents[1] / "data" / "issue-dispatch-config.json").read_text()).get("openclaw", {})
+            deliver_scheduler_async(
+                f"【调度简报·WO-ADVANCE】{wo_id} 状态变化：{actions}。"
+                "请读 data/scheduling-input.json 获取最新 workQueue，按优先级派发待办任务。",
+                oc_cfg,
+                issue_id=wo_id,
+            )
+        except Exception:
+            pass
 
     return {
         "woId": wo_id,
