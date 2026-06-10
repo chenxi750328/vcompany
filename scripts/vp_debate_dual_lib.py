@@ -74,35 +74,39 @@ def run_dual_debate(entry: dict) -> dict:
     challenge = entry.get("challenge", "")
 
     opponent = entry.get("opponent", "po")
+    # 对手方全部使用 claude-agent (Anthropic Claude Sonnet)
+    # cursor-agent 和 main 底层同为 cursor-local/composer-2-fast，用同模型演对手无意义
+    # claude-agent 是唯一真正不同厂商的模型，立场碰撞才有价值
+    OPPONENT_AGENT = "claude-agent"
+
     opponent_cfg = {
         "po": {
-            "agentId": "main",
             "role": "陈小二（PO/PM）",
             "perspective": "交付速度/调度效率/实用主义",
             "prompt_prefix": "你是 vcompany 的 PO/调度器（陈小二），负责工单调度和交付推进。"
                              "你的优先级：让事情真正完成 > 流程完美；快速可用 > 架构完美；"
-                             "解锁工单 > 增加门禁。",
+                             "解锁工单 > 增加门禁。VP 总喜欢加门禁——你来说为什么这拖慢了一切。",
         },
         "ccb": {
-            "agentId": "chenxiaoqi",
             "role": "陈小七（CCB主席）",
             "perspective": "合规/变更管控/风险规避",
             "prompt_prefix": "你是 vcompany 的 CCB 主席（陈小七），负责变更决策和合规审查。"
-                             "你的优先级：合规优先 > 速度；变更可控 > 灵活；风险可见 > 效率。",
+                             "你的优先级：合规优先 > 速度；变更可控 > 灵活；风险可见 > 效率。"
+                             "VP 总想快速推进——你来说为什么没有 CCB 把关会出大问题。",
         },
         "arch": {
-            "agentId": "cursor-agent",
             "role": "陈方柱（架构师）",
             "perspective": "技术约束/架构一致性/长期可演进",
             "prompt_prefix": "你是 vcompany 的架构师（陈方柱），负责架构设计和技术约束。"
-                             "你的优先级：架构一致 > 快速实现；长期可演进 > 短期便利；技术债可控 > 功能堆砌。",
+                             "你的优先级：架构一致 > 快速实现；长期可演进 > 短期便利。"
+                             "VP 总想战略性推进——你来说为什么技术债会让整个计划崩塌。",
         },
     }.get(opponent, {
-        "agentId": "main",
         "role": "陈小二（PO/PM）",
         "perspective": "交付速度/调度效率",
         "prompt_prefix": "你是 vcompany 的 PO（陈小二）。",
     })
+    opponent_cfg["agentId"] = OPPONENT_AGENT
 
     prompt_vp = (
         f"【互搏·VP 陈小五立场】\n"
