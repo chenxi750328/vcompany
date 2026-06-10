@@ -759,7 +759,49 @@
         "context_threshold_triggers_refresh",
         "deep_review_session_isolated",
         "memory_offload_on_close"
-      ]
+      ],
+      "designDecision": {
+        "question": "上下文管理技术路线：AG内部闭环 vs 外部调度器干预 vs 混合",
+        "routeA": {
+          "name": "AG内部闭环",
+          "desc": "AG自主感知context膨胀，自触发记忆整理和session轮换",
+          "pros": [
+            "AG最清楚内容重要性，整理质量高",
+            "自治能力强"
+          ],
+          "cons": [
+            "LLM无精确context自感知",
+            "外部不可见"
+          ],
+          "difficulty": "中高"
+        },
+        "routeB": {
+          "name": "外部调度器干预",
+          "desc": "pm-loop监控contextTokens，超阈值强制session轮换",
+          "pros": [
+            "外部可见可监控",
+            "不依赖AG自感知"
+          ],
+          "cons": [
+            "调度器不知道内容重要性",
+            "可能打断正在执行任务"
+          ],
+          "difficulty": "低"
+        },
+        "routeC": {
+          "name": "混合",
+          "desc": "调度器监控何时，AG负责整理什么",
+          "pros": [
+            "外部可见性+AG内容判断",
+            "职责清晰"
+          ],
+          "cons": [
+            "需AG与调度器协议设计"
+          ],
+          "difficulty": "中"
+        },
+        "pending": "系统工程师需求分析时做路线决策，批处理任务/长期会话/自治AG适用路线不同"
+      }
     }
   ],
   "architectureGoals": [
