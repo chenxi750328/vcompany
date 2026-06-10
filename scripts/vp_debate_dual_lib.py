@@ -48,6 +48,39 @@ def _save_queue(entries: list[dict]) -> None:
     )
 
 
+def _deliver_to_scheduler(prompt: str) -> str:
+    """发给陈小二真实 WebChat session（DeepSeek Pro + 陈小二记忆）。"""
+    try:
+        from scheduler_lib import deliver_scheduler_async  # noqa: E402
+        import json as _j
+        from pathlib import Path as _P
+        oc_cfg = _j.loads((_P(__file__).parents[1] / "data" / "issue-dispatch-config.json").read_text()).get("openclaw", {})
+        r = deliver_scheduler_async(prompt, oc_cfg, issue_id="vp-debate")
+        if r.get("ok"):
+            return f"[已投递给陈小二 WebChat，等待回复。runId={r.get('runId','?')}]"
+        return f"[投递失败：{r.get('error')}]"
+    except Exception as e:
+        return f"[scheduler deliver error: {e}]"
+
+
+def _deliver_to_bridge(member_id: str, prompt: str) -> str:
+    """发给桥接 AG inbox（用真实 IDE 会话 + 记忆处理）。"""
+    try:
+        sys.path.insert(0, str(VC / "tools" / "chenfangzhu"))
+        from bridge_enqueue import enqueue_member  # noqa: E402
+        r = enqueue_member(
+            member_id, prompt,
+            task_id=f"debate-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+            task_type="debate",
+            created_by="vp_debate",
+        )
+        if r.get("ok"):
+            return f"[已投递到 {member_id} inbox，等待 IDE 会话处理。taskId={r.get('taskId')}]"
+        return f"[投递失败：{r.get('error')}]"
+    except Exception as e:
+        return f"[bridge deliver error: {e}]"
+
+
 def _openclaw_agent(agent_id: str, prompt: str, timeout: int = 120) -> str:
     """调 openclaw agent 获取一次回合输出。"""
     try:
@@ -126,11 +159,21 @@ def run_dual_debate(entry: dict) -> dict:
         f"直接质疑，不要和稀泥。"
     )
 
-    # VP 方：claude-agent (Anthropic Claude Sonnet) 代表 VP 工程视角
-    # 对手方：cursor-agent (Cursor) 代入对手角色系统提示
-    # 两者模型真实不同：Anthropic vs Cursor/OpenAI
+    # VP 方：claude-agent (Anthropic Claude Sonnet)
+    # 对手方：真实 AG，有自己的记忆、IDENTITY、人格——不角色扮演
+    # po   → sessions_send 给陈小二 WebChat（DeepSeek Pro + 陈小二真实记忆）
+    # arch → bridge inbox 给陈方柱（opus IDE + 陈方柱 IDENTITY + 近期记忆）
+    # ccb  → openclaw agent --agent chenxiaoqi（陈小七真实记忆）
     vp_output = _openclaw_agent("claude-agent", prompt_vp, timeout=90)
-    opp_output = _openclaw_agent("cursor-agent", prompt_opp, timeout=90)
+
+    if opponent == "po":
+        opp_output = _deliver_to_scheduler(prompt_opp)
+    elif opponent == "arch":
+        opp_output = _deliver_to_bridge("ag-chenfangzhu", prompt_opp)
+    elif opponent == "ccb":
+        opp_output = _openclaw_agent("chenxiaoqi", prompt_opp, timeout=90)
+    else:
+        opp_output = _deliver_to_scheduler(prompt_opp)
 
     # 判断是否达成共识（简单启发：双方输出都不含明确 BLOCK/反对 信号则视为趋同）
     conflict_signals = ["但是", "然而", "反对", "问题是", "风险在于", "不应该", "危险", "wrong", "disagree"]
