@@ -22,44 +22,7 @@
     "flowId": null,
     "issueId": null,
     "deliverable": "data/ops/team-heartbeat-daily.json",
-    "taskTypeRegistry": "data/task-type-registry.json",
-    "devWO": "WO-DEV-HEARTBEAT-WO-V1"
-  },
-  "workflow": {
-    "dag": [
-      {
-        "id": "bridge_ide_ags",
-        "taskType": "bridge_ide_auto",
-        "members": ["ag-chenfangsi", "ag-chenfangzhu"],
-        "dependsOn": [],
-        "prompt": "【开工打卡·AUTO】选 Auto 模型。执行以下命令点亮绿灯：\ncurl -s -X POST http://127.0.0.1:18766/api/heartbeat/ping -H 'Content-Type: application/json' -d '{\"memberId\":\"{memberId}\",\"taskId\":\"{taskId}\",\"channel\":\"{channel}\",\"output\":\"HEARTBEAT_OK\",\"model\":\"auto\"}'\n确认 ok:true 后回复 HEARTBEAT_OK"
-      },
-      {
-        "id": "openclaw_ags",
-        "taskType": "openclaw_heartbeat",
-        "members": [
-          "ag-main", "ag-chenxiaoqi", "ag-chenfangduan", "ag-chenfangxian",
-          "ag-chenfangjin", "ag-chenfangse", "ag-claude-agent", "ag-cursor-agent",
-          "ag-llama-agent", "ag-chenzhengluo", "ag-chenzhengxia", "ag-chenzhenggong",
-          "ag-chenzhengchang", "ag-chenzhengtian", "ag-chenzhengyi"
-        ],
-        "dependsOn": [],
-        "prompt": "【开工打卡】仅回复 HEARTBEAT_OK"
-      },
-      {
-        "id": "shell_probe_ags",
-        "taskType": "shell_probe",
-        "members": ["ag-chenzhengqiu", "ag-chenzhengqiu-flash", "ag-chenzhengshui", "ag-chenzhengyu", "ag-qwen"],
-        "dependsOn": []
-      },
-      {
-        "id": "exempt_ags",
-        "taskType": "exempt",
-        "members": ["ag-gemini"],
-        "dependsOn": [],
-        "reason": "Gemini IDE 登录待人工修复"
-      }
-    ]
+    "taskTypeRegistry": "data/task-type-registry.json"
   },
   "templateRef": "docs/templates/工单_qa.md",
   "createdAt": "2026-06-09T20:00:00+08:00",

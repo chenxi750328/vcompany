@@ -2,7 +2,7 @@
   "id": "WO-DESIGN-HEARTBEAT-V1",
   "kind": "design",
   "title": "设计·每日打卡工单化 SR/AR（TaskType Registry + DAG 执行器 + 验证机制）",
-  "status": "in_review",
+  "status": "draft",
   "projectId": "vcompany-v1",
   "ipdRef": { "layer": "sr", "id": "SR-HEARTBEAT-WO-001" },
   "dependsOn": ["WO-OPS-TEAM-HEARTBEAT"],
@@ -13,7 +13,6 @@
   },
   "links": {
     "contractRef": "heartbeat-wo-v1",
-    "featureSpec": "docs/03-ipd/heartbeat-wo-特性设计_V1.md",
     "designDoc": "docs/05-arch/TaskTypeRegistry设计_V1.md",
     "srOutbox": null,
     "arOutbox": null
