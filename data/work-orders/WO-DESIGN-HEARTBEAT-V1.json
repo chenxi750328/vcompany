@@ -1,0 +1,19 @@
+{
+  "id": "WO-DESIGN-HEARTBEAT-V1",
+  "kind": "design",
+  "title": "设计·每日打卡工单化 SR/AR（TaskType Registry + DAG 执行器）",
+  "status": "draft",
+  "projectId": "vcompany-v1",
+  "ipdRef": { "layer": "sr", "id": "SR-HEARTBEAT-WO-001" },
+  "dependsOn": ["WO-OPS-TEAM-HEARTBEAT"],
+  "owner": { "memberId": "ag-chenfangzhu", "displayName": "陈方柱" },
+  "plan": { "dueAt": "2026-06-11", "costBudgetCny": null },
+  "links": {
+    "contractRef": "heartbeat-wo-v1",
+    "srOutbox": null,
+    "arOutbox": null
+  },
+  "templateRef": "docs/templates/工单_设计.md",
+  "createdAt": "2026-06-10T11:48:00+08:00",
+  "updatedAt": "2026-06-10T11:48:00+08:00"
+}
