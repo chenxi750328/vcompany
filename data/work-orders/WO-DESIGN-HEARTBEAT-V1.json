@@ -10,6 +10,7 @@
   "plan": { "dueAt": "2026-06-11", "costBudgetCny": null },
   "links": {
     "contractRef": "heartbeat-wo-v1",
+    "designDoc": "docs/05-arch/TaskTypeRegistry设计_V1.md",
     "srOutbox": null,
     "arOutbox": null
   },
