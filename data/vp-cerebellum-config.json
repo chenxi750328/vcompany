@@ -16,7 +16,8 @@
     "plan_newly_approved",
     "charter_inbox_synced",
     "tier0_p0",
-    "debate_tick"
+    "debate_tick",
+    "wo_scheduler_anomaly"
   ],
   "loop_wake": {
     "enabled": true,
