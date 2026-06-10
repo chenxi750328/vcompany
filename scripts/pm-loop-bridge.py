@@ -127,6 +127,19 @@ def drain_queue_wake(st: dict) -> int:
     return 1
 
 
+def run_dual_debate_tick() -> None:
+    """双模型互搏：有 pending 议题时自动发起 cursor-agent vs DeepSeek。"""
+    if str(_SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(_SCRIPTS))
+    try:
+        from vp_debate_dual_lib import tick_debate_queue  # noqa: E402
+        results = tick_debate_queue()
+        for r in results:
+            log(f"dual_debate {r.get('debateId')} pro={len(r.get('pro',{}).get('output',''))}c con={len(r.get('con',{}).get('output',''))}c")
+    except Exception as e:
+        log(f"dual_debate error: {e}")
+
+
 def run_wo_advance() -> None:
     """工单 DAG 推进：节点完成后自动触发下一步。"""
     if str(_SCRIPTS) not in sys.path:
@@ -199,6 +212,7 @@ def main() -> None:
         save_state(st)
         run_health_cycle(tick)
         run_wo_advance()
+        run_dual_debate_tick()
         if n:
             log(f"emitted {n} sentinel(s)")
             run_dispatch_drain()
