@@ -451,6 +451,48 @@ def _maybe_feishu_on_wake(payload: dict) -> None:
     )
 
 
+def probe_wo_and_scheduler() -> dict:
+    """VP 小脑巡检：工单进度 + 调度器异常。每次 tick 都跑，有异常唤醒 VP。"""
+    issues: list[str] = []
+    actions_taken: list[str] = []
+
+    try:
+        from wo_advance_lib import tick_all_active_wos  # noqa: E402
+        results = tick_all_active_wos()
+        for r in results:
+            if r.get("actions"):
+                actions_taken.append(f"wo_advance:{r['woId']}:{r['actions']}")
+    except Exception as e:
+        issues.append(f"wo_advance_error:{e}")
+
+    # 调度器日志：最近 20 条是否有 spawn_fail
+    dispatch_log = VC / "data" / "scheduler-dispatch-log.jsonl"
+    if dispatch_log.is_file():
+        try:
+            lines = dispatch_log.read_text(encoding="utf-8").splitlines()[-20:]
+            fails = [l for l in lines if '"spawn_fail"' in l or '"ok": false' in l]
+            if fails:
+                issues.append(f"scheduler_fail:{len(fails)}条最近失败")
+        except Exception:
+            pass
+
+    # 活跃工单超期检测（设计/开发工单超过 dueAt 还未 done）
+    wo_dir = VC / "data" / "work-orders"
+    today = datetime.now().astimezone().strftime("%Y-%m-%d")
+    for wf in wo_dir.glob("WO-*.json"):
+        try:
+            wo = json.loads(wf.read_text(encoding="utf-8"))
+            if wo.get("status") in ("done", "closed", "blocked"):
+                continue
+            due = (wo.get("plan") or {}).get("dueAt") or ""
+            if due and due < today:
+                issues.append(f"overdue:{wo['id']}:due={due}")
+        except Exception:
+            pass
+
+    return {"issues": issues, "actions_taken": actions_taken, "needs_vp": bool(issues)}
+
+
 def detect_escalation(prev: dict, stem: dict, filters: dict) -> str | None:
     if filters.get("gateway_down_escalate") and stem.get("gateway") != "active":
         return "gateway_down_escalate"
@@ -485,8 +527,21 @@ def main() -> None:
     prev_rec = load_json(LAST)
     prev_fp = prev_rec.get("fingerprint") or {}
 
-    reason = detect_escalation(prev_fp, stem, cfg.get("escalate_filters", {}))
-    save_json(LAST, {"fingerprint": fp, "last_check_reason": reason, "ts": datetime.now().astimezone().isoformat()})
+    # 工单进度巡检 + 调度器异常检测
+    wo_probe = probe_wo_and_scheduler()
+    if wo_probe.get("actions_taken"):
+        log_cerebellum(f"wo_advance actions: {wo_probe['actions_taken']}")
+    wo_escalate = "wo_scheduler_anomaly" if wo_probe.get("needs_vp") else None
+    if wo_escalate:
+        log_cerebellum(f"wo_escalate: {wo_probe['issues']}")
+
+    reason = detect_escalation(prev_fp, stem, cfg.get("escalate_filters", {})) or wo_escalate
+    save_json(LAST, {
+        "fingerprint": fp,
+        "last_check_reason": reason,
+        "wo_probe": wo_probe,
+        "ts": datetime.now().astimezone().isoformat(),
+    })
 
     payload = maybe_debate_wake(cfg, stem)
     if payload:
@@ -523,6 +578,12 @@ def main() -> None:
         "escalate": True,
         "stem": stem,
         "cursor": {"consumed": False, "source": "cerebellum"},
+        "wo_issues": wo_probe.get("issues") if reason == "wo_scheduler_anomaly" else [],
+        "instruction": (
+            f"【VP 小脑唤醒·工单/调度异常】问题：{wo_probe['issues']}。"
+            "请检查工单进度，解决异常后推进调度器继续执行。"
+            if reason == "wo_scheduler_anomaly" else None
+        ),
     }
     write_wake(payload)
     save_json(BRAIN_LAST, {"ts": payload["ts"], "reason": reason})
