@@ -157,8 +157,10 @@ def check_scheduler_health() -> dict:
     issues = []
     try:
         import importlib.util as _ilu
-        _spec = _ilu.spec_from_file_location("tch", VC / "scripts" / "team-channel-health.py")
-        _mod = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_mod)
+        _tch_path = VC / "scripts" / "team-channel-health.py"
+        _spec = _ilu.spec_from_file_location("team_channel_health", _tch_path)
+        _mod = _ilu.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
         check_scheduler = _mod.check_scheduler
         check_openclaw_gateway = _mod.check_openclaw_gateway
         sch = check_scheduler()
