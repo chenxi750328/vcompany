@@ -1,0 +1,20 @@
+{
+  "id": "WO-REQ-TR1-ANALYSIS",
+  "kind": "req",
+  "title": "TR1·需求分析说明书（正式交付件）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "ipdRef": { "layer": "or", "id": "OR-VC-001" },
+  "dependsOn": ["WO-MGMT-TR1-PREP", "WO-REQ-VC-ANALYSIS"],
+  "owner": { "memberId": "ag-chenfangsi", "displayName": "陈方思" },
+  "plan": { "dueAt": "2026-06-10" },
+  "links": {
+    "deliverable": "docs/03-ipd/VC-需求分析_TR1_V1.md",
+    "legacyRef": "docs/03-ipd/TR1-需求分析_V1.md",
+    "orListRef": "data/tr1-or-list.json",
+    "reviewRef": "dashboard/reviews.html"
+  },
+  "templateRef": "docs/templates/交付件_需求分析说明书.md",
+  "createdAt": "2026-06-09T12:00:00+08:00",
+  "updatedAt": "2026-06-09T12:00:00+08:00"
+}

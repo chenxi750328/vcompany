@@ -1,0 +1,21 @@
+{
+  "id": "WO-MGMT-TR1-SUBMIT",
+  "kind": "mgmt",
+  "title": "管理·TR1 提交包装订",
+  "status": "pending",
+  "projectId": "vcompany-v1",
+  "ipdRef": null,
+  "dependsOn": ["WO-DESIGN-TR1-ARCH"],
+  "owner": { "memberId": "human-vp", "displayName": "陈小五-VP" },
+  "plan": { "dueAt": "2026-05-29" },
+  "approvalTags": ["company_process"],
+  "templateRef": "docs/templates/工单_管理.md",
+  "links": {
+    "tr1List": "docs/03-ipd/TR1-OR列表_V1.md",
+    "deliverableReq": "docs/03-ipd/VC-需求分析_TR1_V1.md",
+    "deliverableArch": "docs/03-ipd/VC-架构设计_TR1_V1.md",
+    "tr1ReviewDraft": "docs/03-ipd/TR1-评审记录_20260529_草稿.md"
+  },
+  "createdAt": "2026-05-26T00:00:00+08:00",
+  "updatedAt": "2026-06-09T12:00:00+08:00"
+}

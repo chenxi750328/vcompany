@@ -1,0 +1,21 @@
+{
+  "id": "WO-DESIGN-TR2-SR-VC",
+  "kind": "design",
+  "title": "TR2·SR 设计补齐（VC/HMI 域）",
+  "status": "draft",
+  "projectId": "vcompany-v1",
+  "ipdRef": { "layer": "or", "id": "OR-HMI-001" },
+  "dependsOn": ["WO-REQ-TR2-DECOMPOSE"],
+  "blockedReason": "等待 TR2 分解工单 + TR1 门径",
+  "owner": { "memberId": "ag-chenfangzhu", "displayName": "陈方柱" },
+  "createdBy": { "memberId": "ag-main", "displayName": "陈小二", "role": "pm_scheduler" },
+  "plan": { "dueAt": "2026-06-13" },
+  "links": {
+    "archRef": "docs/03-ipd/TR1-领域架构与运行时_V1.md",
+    "deliverableArch": "docs/03-ipd/VC-架构设计_TR1_V1.md",
+    "tr2DraftGraph": "data/tr2-ft-sr-draft.json"
+  },
+  "templateRef": "docs/templates/工单_设计.md",
+  "createdAt": "2026-06-09T14:00:00+08:00",
+  "updatedAt": "2026-06-09T14:00:00+08:00"
+}
