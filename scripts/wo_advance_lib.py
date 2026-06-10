@@ -197,11 +197,49 @@ def advance_design_wo(wo_id: str = "WO-DESIGN-HEARTBEAT-V1") -> dict:
     }
 
 
+def advance_req_wo(wo_id: str) -> dict:
+    """需求工单：检测同行评审 outbox，完成则推进到 done，解锁下游设计工单。"""
+    wo_path = WO_DIR / f"{wo_id}.json"
+    wo = _load(wo_path)
+    if not wo or wo.get("status") in ("done", "closed", "draft", "blocked"):
+        return {"skipped": True, "reason": wo.get("status")}
+
+    peer_reviewer = (wo.get("peerReviewer") or {}).get("memberId", "")
+    ch_map = {"ag-chenfangduan": "chenfangduan", "ag-chenfangsi": "chenfangsi"}
+    ch = ch_map.get(peer_reviewer)
+    peer_outbox = None
+    if ch:
+        for f in (VC / "data" / ch / "outbox").glob("req-review-*.json") if (VC / "data" / ch / "outbox").is_dir() else []:
+            row = _load(f)
+            if row and wo_id in (row.get("woId") or ""):
+                peer_outbox = str(f.relative_to(VC))
+    verdict = _outbox_verdict(peer_outbox) if peer_outbox else None
+    actions = []
+    if verdict == "PASS":
+        wo["status"] = "done"
+        wo["updatedAt"] = _now()
+        _save(wo_path, wo)
+        actions.append({"action": "req_wo_done"})
+        try:
+            from scheduling_input_lib import refresh_scheduling_input
+            refresh_scheduling_input()
+        except Exception:
+            pass
+    return {"woId": wo_id, "status": wo.get("status"), "peer_verdict": verdict, "actions": actions}
+
+
 def tick_all_active_wos() -> list[dict]:
     """pm-loop 周期入口：扫描活跃工单，自动推进。"""
     results = []
-    # 设计工单推进
-    r = advance_design_wo("WO-DESIGN-HEARTBEAT-V1")
-    if not r.get("skipped"):
-        results.append(r)
+    active_wos = [
+        "WO-DESIGN-HEARTBEAT-V1",
+        "WO-REQ-TR1-ANALYSIS",
+    ]
+    for wo_id in active_wos:
+        if "DESIGN" in wo_id:
+            r = advance_design_wo(wo_id)
+        else:
+            r = advance_req_wo(wo_id)
+        if not r.get("skipped"):
+            results.append(r)
     return results
