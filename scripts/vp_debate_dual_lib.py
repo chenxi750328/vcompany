@@ -126,23 +126,33 @@ def run_dual_debate(entry: dict) -> dict:
         f"直接质疑，不要和稀泥。"
     )
 
-    vp_output = _openclaw_agent("cursor-agent", prompt_vp, timeout=90)
-    opp_output = _openclaw_agent(opponent_cfg["agentId"], prompt_opp, timeout=90)
+    # VP 方：claude-agent (Anthropic Claude Sonnet) 代表 VP 工程视角
+    # 对手方：cursor-agent (Cursor) 代入对手角色系统提示
+    # 两者模型真实不同：Anthropic vs Cursor/OpenAI
+    vp_output = _openclaw_agent("claude-agent", prompt_vp, timeout=90)
+    opp_output = _openclaw_agent("cursor-agent", prompt_opp, timeout=90)
+
+    # 判断是否达成共识（简单启发：双方输出都不含明确 BLOCK/反对 信号则视为趋同）
+    conflict_signals = ["但是", "然而", "反对", "问题是", "风险在于", "不应该", "危险", "wrong", "disagree"]
+    has_conflict = any(s in opp_output.lower() for s in conflict_signals)
 
     result = {
         "debateId": entry.get("id"),
         "ts": _now(),
         "topic": topic[:100],
         "format": "role_debate",
-        "vp": {"role": "陈小五（VP）", "agent": "cursor-agent", "output": vp_output},
+        "opponent_role": opponent_cfg["role"],
+        "vp": {"model": "Anthropic Claude Sonnet", "agent": "claude-agent", "output": vp_output},
         "opponent": {
             "role": opponent_cfg["role"],
             "perspective": opponent_cfg["perspective"],
-            "agent": opponent_cfg["agentId"],
+            "model": "Cursor composer",
+            "agent": "cursor-agent",
             "output": opp_output,
         },
-        "pro": {"agent": "cursor-agent", "output": vp_output},
-        "con": {"agent": opponent_cfg["agentId"], "output": opp_output},
+        "consensus": not has_conflict,
+        "needs_judge": has_conflict,
+        "note": "一致则直接结论；分歧则需总裁/VP人工裁判" if has_conflict else "双方趋同，VP可直接综合结论",
     }
 
     DUAL_LOG.parent.mkdir(parents=True, exist_ok=True)
