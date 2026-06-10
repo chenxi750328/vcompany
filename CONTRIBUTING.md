@@ -16,6 +16,18 @@
 
 **违反后果**：改动须回滚，重新走设计→评审→开发→测试→QA 流程。
 
+### 禁止 kill IDE 桥接进程
+
+> **背景**：bridge-loop-bridge.py / vp-bridge-router.py 等进程由 IDE 会话在其自身终端启动，与 notify_on_output 绑定。每次 kill 都会断开 IDE 会话的自动唤醒连接，迫使用户重新手动运行「启动小脑」。
+
+**规则**：
+
+1. **禁止**对以下进程执行 `kill` / `pkill` / `killall`（除非用户明确要求）：
+   - `bridge-loop-bridge.py`、`vp-bridge-router.py`、`pm-loop-bridge.py`、`vp-loop-bridge.py`
+2. 排查问题只用 `pgrep -af <name>` 查看，**不 kill**。
+3. 重启路由器前先确认：该进程是自己用 nohup/daemon 启动的，**不是** IDE 会话终端里启动的。
+4. 任何 `pkill` 执行前强制自问：「这个进程是用户在 IDE 会话里手动启动的吗？是则绝对不动。」
+
 ---
 
 ## 分支
