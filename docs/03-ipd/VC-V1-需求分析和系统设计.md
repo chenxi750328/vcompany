@@ -786,6 +786,104 @@
 
 ---
 
+### 3.5 NFR-PERFORMANCE · 性能与延迟
+
+| 项 | 内容 |
+|----|------|
+| 对应需求分析章节 | 第一篇 §5 可靠性（OR-DFX-001 / OR-CONTEXT-001） |
+| 设计原则 | 巡检脚本 0 LLM 消耗；看板 HTTP 响应 < 2s；spawn 任务触发延迟 < 30s；深审任务延迟可接受因走文件桥 |
+| 场景 | 总裁打开 dashboard 页面 |
+| 输入 | HTTP GET http://127.0.0.1:18766/ |
+| 处理 | vp-dashboard-serve.py 读本地 JSON 文件→渲染→返回 HTML |
+| 输出 | 页面响应 < 2s；无外部 LLM 调用 |
+| 度量与验收 | dashboard 响应 < 2s（本地）；vp-cerebellum 单次巡检 CPU < 5%；spawn 触发到 AG 收到工单 < 30s；0-token 路由空转时 TOKEN = 0 |
+
+---
+
+### 3.6 NFR-MAINTAINABILITY · 可维护性
+
+| 项 | 内容 |
+|----|------|
+| 对应需求分析章节 | 第一篇 §5 可维护 |
+| 设计原则 | 文档在 `docs/`；机读 JSON 在 `data/`；脚本在 `scripts/`；禁止硬编码路径；配置统一 vp-cerebellum-config.json |
+| 场景 | 新 AG 加入团建，需更新工单成员列表 |
+| 输入 | WO DAG members 新增 memberId |
+| 处理 | 零脚本改动；仅修改 JSON 配置；Checker 自动适配 |
+| 输出 | 新 AG 可被正确调度和验收 |
+| 度量与验收 | 新增 AG 需改动文件 ≤ 2 个（roster + WO DAG members）；无魔数/硬编码 memberId 在脚本中；所有路径通过 config.json 间接引用 |
+
+---
+
+### 3.7 NFR-TESTABILITY · 可测试性
+
+| 项 | 内容 |
+|----|------|
+| 对应需求分析章节 | 第一篇 §4 R-12 验收证据 / OR-VERIFY-001 |
+| 设计原则 | Checker.verify 为纯函数，无 IO 副作用，可单元测试；脚本可独立执行；验收标准机器可执行或人工直接复现 |
+| 场景 | 开发 Checker 新验证逻辑 |
+| 输入 | outbox JSON，taskType |
+| 处理 | 单元测试 tests/test_task_type_checker.py 覆盖正例/反例；无需启动整个系统 |
+| 输出 | 测试结果：PASS/FAIL，无副作用 |
+| 度量与验收 | Checker 单元测试覆盖正例（IDE outbox）+ 反例（headless 伪造）；tests/ 目录存在且可跑；spec-run plan 可离线验证（无需 LLM） |
+
+---
+
+### 3.8 NFR-DEPLOYABILITY · 可部署/可复制性
+
+| 项 | 内容 |
+|----|------|
+| 对应需求分析章节 | 第一篇 §5A OR-VC-BOOTSTRAP-001 |
+| 设计原则 | 第二用户可 clone 仓后按 bootstrap checklist 配置并运行；M0 不承诺一键 SaaS；secrets 仅 .env 示例不入库 |
+| 场景 | 第二用户 clone vcompany 仓并启动 |
+| 输入 | git clone + .env 配置 + 按 VC-bootstrap-checklist_M0.md 逐步执行 |
+| 处理 | checklist 每步有明确命令和验证标准 |
+| 输出 | 看板 HTTP 可访问；基础脚本可跑；M0 功能可用 |
+| 度量与验收 | VC-bootstrap-checklist_M0.md 逐步可勾选；checklist 每项有明确「验证方式」列；M1 一键向导进入 PDCP 排期 |
+
+---
+
+### 3.9 NFR-CONTEXT-BUDGET · AG 上下文预算
+
+| 项 | 内容 |
+|----|------|
+| 对应需求分析章节 | 第一篇 §5A OR-CONTEXT-001 |
+| 设计原则 | contextTokens 监控由调度层承担（路线 C 混合）；超阈值（默认 80% context window）触发 session 轮换；深审任务独立 session 执行后关闭；记忆下卸与重注入保持 AG 能力连续 |
+| 场景 | 某 AG session contextTokens 超 800K |
+| 输入 | pm-loop 从 OpenClaw sessions_list 读取 contextTokens |
+| 处理 | contextTokens > 阈值→写 session_refresh 事件→调度器等当前任务完成→派 memory-consolidation→开新 session→注入摘要 |
+| 输出 | AG 在 fresh session 继续工作，无推理质量下降；data/<ag>/近期记忆.md 更新 |
+| 度量与验收 | session 轮换日志可查；新 session 启动含近期记忆注入；深审任务完成后 session 关闭；记忆提取 TOKEN 纳入成本预算 |
+
+---
+
+### 3.10 NFR-SCALABILITY · 可扩展性
+
+| 项 | 内容 |
+|----|------|
+| 对应需求分析章节 | 第一篇 §4.1 方案对比（M0→M1 迁移路径） |
+| 设计原则 | M0 ManualPO 不阻塞 M1 FlowRunner 迁移；接口（IRuntimeAdapter）TR1 冻结；新增 AG 零脚本改动；spawn 路由表扩展只增不改 |
+| 场景 | AG 从 23 人扩展至 N 人，或从 ManualPO 迁 FlowRunner |
+| 输入 | 新 memberId 加入 roster；或 FlowRunner 接管编排 |
+| 处理 | 新 AG：只改 WO DAG members + roster JSON；迁 FlowRunner：替换编排层，IRuntimeAdapter 接口不变 |
+| 输出 | 现有 AG/工单/验收逻辑不受影响 |
+| 度量与验收 | 新增 AG 需改动文件 ≤ 2 个（同 NFR-MAINTAINABILITY）；IRuntimeAdapter 接口变更须 CCB + OpenSpec propose；M1 迁移不触发 AR-COMP-CHECKER-001 改动 |
+
+---
+
+### 3.11 NFR-USABILITY · 易用性（总裁/VP 人机接口）
+
+| 项 | 内容 |
+|----|------|
+| 对应需求分析章节 | 第一篇 §5A OR-HMI-001 |
+| 设计原则 | 总裁 5～30 分钟可读进展；单入口 per 角色；所有链接可点开无 404；VP 例行工作自动化后人工介入最小化 |
+| 场景 | 总裁每日查看项目进展 |
+| 输入 | 总裁打开进展入口页 http://127.0.0.1:18766/ |
+| 处理 | dashboard-serve 返回首页；链接指向燃尽图/QA 状态/TR1 材料 |
+| 输出 | 5 分钟内总裁可了解：当日进展、成本消耗、异常 ISSUE；不需要找 VP 问 |
+| 度量与验收 | 进展入口页所有链接无 404；燃尽图数据实时（非手工填写）；VP 例行工作只在异常时需人工介入（vp_routine_stall 前 stall_hours 可见） |
+
+---
+
 ## 4. OneTrack 设计
 
 ### 4.1 跨版本策略
