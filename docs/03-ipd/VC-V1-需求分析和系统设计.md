@@ -582,6 +582,7 @@
 
 ### 9.1 版本历史
 
+- `20260616` **V1.9**：补内置IPD工作流SR（FT-DISPATCH-CATALOG-001新增SR-DISPATCH-IPD-WORKFLOW，来自ipd-tr-workflow-v1.json）；补AG能力评估具体方案（FT-AG-CATALOG-001新增SR-AG-CAPABILITY-ASSESS：口试题+评分写入矩阵+触发时机+入场检查）
 - `20260616` **V1.8**：集成评审第二轮13条意见处置——AR定义重写为Assigned Requirement（含工作量估算）；BLOCK新增FT-AG-CATALOG-001（内置AG角色目录）+FT-DISPATCH-CATALOG-001（内置调度策略/WO模板/异常处理）；W1(FT-VC-BUILD拆分基础设施vs立项)；W2(HMI补项目管理内容)；W3(§1.5补全依赖清单)；W4(异常流程避免死锁，含SR-DISPATCH-ANOMALY-HANDLING)；W5(FT-GATE-ENGINE扩展流程门禁)；W6(演进补自动生效路径)；W7(MFLOW四类模板设计方案)；W8(§1.2补系统级性能规格表)；W9(接口表触发面注释)；W10(去除具体AG名字→角色标识符)；W11(AR ID说明)
 - `20260616` **V1.7**：全部 43 SR 加 SR功能概述行；§8 全部 16 AR 补规格/输入/输出/验收格式（4个约定态AR新增详细节）
 - `20260616` **V1.6**：集成评审23条意见（6 BLOCK+17 WARN）全部处置——FT改为用户/OR视角、§5 DFX扩展12属性、OR-MFLOW/BOOTSTRAP/EVOL/RUNTIME-002/SCHEDULER-001/VP-ROUTINE-001重构、新增§5B术语表（31条）、§3 NFR加SR/FT引用
@@ -1702,6 +1703,41 @@
 
 **说明**：上表是预置角色，用户可通过修改 roster.json + runtime-profile 扩展新角色，零脚本改动（A7变化轴）。
 
+#### SR-AG-CAPABILITY-ASSESS · AG 岗位能力评估——评估题+质量门槛+写入矩阵
+
+> **SR功能**：（用户反馈：AG的能力评估没有具体方案）系统提供结构化AG能力评估机制——口试评估题+交付件质量门槛+结果自动写入能力矩阵，确保绿点可信（撰写方和评审方都有能力基线，依据 `docs/04-ops/AG岗位业界能力基准_V1.md`）
+
+**评估触发时机**
+
+| 时机 | 触发条件 | 评估方式 | 评估者 |
+|------|---------|---------|--------|
+| 团建前 | 每个AG首次参与团建前 | 口试3道岗位评估题（见能力基准文档）| VP |
+| TR1集成评审前 | 评审方和撰写方入场 | TR1质量门槛5要素 Pass/Fail（文档审）| VP |
+| 团建结束 | benchmark评分≥配置阈值 | 评分脚本自动计算综合分 | 脚本自动+VP确认 |
+| L0→L1晋级 | 提交演进提案 | VP口试+交付件质量门槛综合 | VP（审批）|
+
+**岗位口试题（按 `AG岗位业界能力基准_V1.md` 分岗，入门级3题答出=可上岗）**
+
+| 岗位 | 典型评估题 |
+|------|-----------|
+| syseng | OR「系统应易用」→按IEEE 29148改写成SMART可验证需求+验证方法 |
+| arch | P0双信号验收不可假绿→在4+1哪几个视图体现？各写什么元素？|
+| dev | 用TDD给`ag_dispatch.dispatch()`写单测骨架（含正例+反例）|
+| test | 给SR-DISPATCH-NORMAL写3个等价类测试用例（含边界条件）|
+| qa | 跑spec-run plan后plan.json里verifyPolicy=defer_*是什么含义？|
+
+**评估结果写入能力矩阵流程**
+
+| 场景ID | 触发/前置 | 输入 | 系统行为 | 输出 |
+|--------|-----------|------|---------|------|
+| ASSESS-01 | VP口试某AG | VP选3道题→AG作答→VP评分 | VP写`data/reviews/SKILL-{ag}-{date}.json` {score,pass_level,questions} | PASS→可参与团建主链活；FAIL→不派对应岗位主链活 |
+| ASSESS-02 | 团建benchmark评分 | N个AG完成benchmark_observe步 | 评分脚本：score≥阈值(配置)→自动生成演进提案 | 达阈值AG进L0认证队列；meanScore可见 |
+| ASSESS-03 | L0→L1演进apply | evolution-proposal {type:skill_certify,ag,from:L0,to:L1}+SKILL-review+score | CCB/VP审批→apply→capability-matrix更新 | AG能力等级L1；changelog记录时间/评分/题目 |
+| ASSESS-04 | 集成评审入场检查 | 工单触发集成评审 | gate-engine检查所有参与者（撰写方+评审方）SKILL-review存在且pass_level≥入门 | FAIL→禁止开评审（评审方无能力基线=白费）；PASS→可开 |
+| ASSESS-05 | 查看能力矩阵全景 | VP/总裁查看 | dashboard读capability-matrix + SKILL-review记录 | 每个AG：当前等级/评估日期/通过题目/团建评分可见 |
+
+---
+
 #### SR-AG-CAPABILITY-BOOTSTRAP · 角色能力初始化与快速启用
 
 > **SR功能**：新部署 vcompany 时，系统给出角色能力初始化指南——哪些角色立即可用，哪些需要配置通道，哪些需要 TR1 Go 后才能 spawn
@@ -1757,6 +1793,29 @@
 | WO-EVOL-APPLY | 能力演进apply（VP/CCB审批后）| 前置：evolution-proposal APPROVED | 约定🟡 |
 | WO-MARKET-INSIGHT | 市场洞察（market/gemini）| 无前置 | 约定🟡 |
 | WO-SESSION-REFRESH | session记忆整理（触发后自动）| 前置：contextTokens>阈值 | 约定🟡 |
+
+#### SR-DISPATCH-IPD-WORKFLOW · 内置 IPD 工作流——TR1/TR2/TR3 阶段流程
+
+> **SR功能**：（用户反馈：还有内置工作流，当前已经规划了IPD相关流程）系统内置 IPD TR1/TR2/TR3 三阶段工作流，基于 `data/workflows/ipd-tr-workflow-v1.json`——PO 无需手动编排每个WO依赖，直接按阶段启动即可
+
+**内置 IPD 工作流阶段定义（来自 ipd-tr-workflow-v1.json）**
+
+| 阶段 | 内容 | 步骤（顺序）| 门径签批 |
+|------|------|-----------|---------|
+| **TR1** | 需求分析+架构设计 | ①TR1准备（WO-MGMT-TR1-PREP）②需求分析（WO-REQ-TR1-ANALYSIS）③架构设计（WO-DESIGN-TR1-ARCH）④TR1集成评审（WO-REVIEW-TR1）| VP+总裁签批 |
+| **TR2** | FT/SR需求分解 | ①OR→FT分解（WO-REQ-TR2-DECOMPOSE）②SR/接口契约评审（WO-REVIEW-TR2）| VP签批 |
+| **TR3** | AR分解+开发启动 | ①AR分解+工单化（WO-REQ-TR3-AR）②开发任务WO创建（WO-DEV-*批量）③TR3评审（WO-REVIEW-TR3）| VP签批 |
+
+| 场景ID | 触发/前置 | 输入 | 系统行为 | 输出 |
+|--------|-----------|------|---------|------|
+| IPD-WF-01 | PO启动TR1阶段 | `{workflow:ipd-tr-workflow-v1, phase:TR1}` | dispatcher按ipd-tr-workflow-v1.phases[TR1].steps顺序自动生成WO依赖链 | WO-MGMT→WO-REQ→WO-DESIGN→WO-REVIEW 依赖链就绪 |
+| IPD-WF-02 | TR1步骤完成，自动推进 | WO-REQ-TR1完成 outbox.done | wo-dag检测deps满足→自动dispatch WO-DESIGN-TR1-ARCH | 架构设计工单进入队列；VP不需要手动触发 |
+| IPD-WF-03 | TR1 gate通过，解锁TR2 | ipd-gate TR1 PASS + VP签批 | dispatcher解锁TR2阶段；PO可启动WO-REQ-TR2-DECOMPOSE | TR2工单可派发；TR1结论作为TR2输入 |
+| IPD-WF-04 | 查看当前阶段进度 | VP/总裁查看dashboard | dashboard读ipd-tr-workflow-v1+work-orders状态 | 当前阶段/步骤/完成率/剩余工单一览 |
+| IPD-WF-05 | 阶段回退（发现TR1缺陷）| 集成评审发现BLOCK | gate-engine：BLOCK未关闭→TR1 gate FAIL；对应WO重新触发 | 阶段不可跳过；修复后重走gate |
+| IPD-WF-06 | 工作流扩展（用户定制）| 用户提交新workflow配置 | contract-gate校验workflow schema合法；CCB审批后激活 | 自定义工作流可用；与内置IPD流程并行 |
+
+---
 
 #### SR-DISPATCH-ANOMALY-HANDLING · 调度异常处理策略（避免死锁）
 
