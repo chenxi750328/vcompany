@@ -596,6 +596,318 @@
       "reviewRound": 1,
       "docVersion": "V1.1 基线合并 · **待升 V1.3**",
       "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616163315987",
+      "ts": "2026-06-16T16:33:15.988568+08:00",
+      "author": "human-vp",
+      "authorLabel": "陈小五",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-VC-BUILD-001 · IPD 仓建立与门径（OR-VC-001/BOOTSTRAP"
+      },
+      "body": "FT-VC-BUILD-001 · IPD 仓建立与门径（OR-VC-001/BOOTSTRAP 这个有问题：CDCP-TR1-DCP2这是项目立项的功能，不是建立VC, 建立VC是采用自动化引导从0到1建立公司团队和流程。",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W1: FT-VC-BUILD-001重新定义为\"基础设施建立\"，CDCP/TR1/DCP2是项目立项门径（SR-VC-IPD-GATE），两者分工明确",
+      "dedupeKey": "0db3220ad8aa8d69",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616163712897",
+      "ts": "2026-06-16T16:37:12.897274+08:00",
+      "author": "human-vp",
+      "authorLabel": "陈小五",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-HMI-CONSOLE-001 · 总裁控制台与人机接口（OR-HMI-001）"
+      },
+      "body": "FT-HMI-CONSOLE-001 · 总裁控制台与人机接口（OR-HMI-001） 只看到了团队管理，没有看到项目管理的内容",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W2: FT-HMI-CONSOLE-001补充项目管理内容（OR完成率/当前迭代计划/门径状态），SR-HMI-PROGRESS加PROG-09/PROG-10场景",
+      "dedupeKey": "7666ffd6d6f16d27",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616164414984",
+      "ts": "2026-06-16T16:44:14.984287+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "1.5 开源机制和框架"
+      },
+      "body": "1.5 开源机制和框架 这少了吧",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W3: §1.5补全13个外部依赖（OpenClaw/Cursor IDE/WSL2/systemd/Git/pytest/inotify等）",
+      "dedupeKey": "a5328e4f4377a5c9",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616165008294",
+      "ts": "2026-06-16T16:50:08.294108+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-WO-DAG-ADVANCE-001 · 工单流自动推进——VP无需手动触发（OR-SCH"
+      },
+      "body": "FT-WO-DAG-ADVANCE-001 · 工单流自动推进——VP无需手动触发（OR-SCH 这个场景少了，没这么简单，某些场景触发异常，无法自动，可能调度器都会申请异常流程，这个流程如果还进入调度会死锁，需要单独设计。",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W4: FT-DISPATCH-CATALOG-001新增SR-DISPATCH-ANOMALY-HANDLING，包含6类调度异常处理策略和防死锁机制",
+      "dedupeKey": "fe0e009810c66e72",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616165142330",
+      "ts": "2026-06-16T16:51:42.330376+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-GATE-ENGINE-001 · 交付件门禁——自动机判+人工签批（OR-SPEC-00"
+      },
+      "body": "FT-GATE-ENGINE-001 · 交付件门禁——自动机判+人工签批（OR-SPEC-00 不光交付件有门禁吧，流程可能也有门禁。",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W5: FT-GATE-ENGINE-001扩展为两类门禁（交付件门禁+流程门禁），SR-GD加PROG-09/PROG-10流程门禁场景",
+      "dedupeKey": "40ac53eca6ec7916",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616165359625",
+      "ts": "2026-06-16T16:53:59.625250+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-EVOL-HUMAN-001 · AG 能力演进——AI 提案、人审批后生效（OR-EVO"
+      },
+      "body": "FT-EVOL-HUMAN-001 · AG 能力演进——AI 提案、人审批后生效（OR-EVO 只有人审批 这一条路么，满足一定规范的是否能自动生效加事后审计",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W6: FT-EVOL-HUMAN-001补自动生效路径（低风险满足规范自动apply+事后审计），EP-09/EP-10新场景",
+      "dedupeKey": "416191f95d5c002a",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616165624917",
+      "ts": "2026-06-16T16:56:24.917803+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-MFLOW-001 · 标准微流程模版——协作有章可循（OR-MFLOW-001）"
+      },
+      "body": "FT-MFLOW-001 · 标准微流程模版——协作有章可循（OR-MFLOW-001） 那四类模版，需要设计方案",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W7: FT-MFLOW-001新增SR-MFLOW-DESIGN：C01/C05/C10/C20四类模板步骤序列/验收/适用场景",
+      "dedupeKey": "86733d7516148b0a",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616165750778",
+      "ts": "2026-06-16T16:57:50.778079+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "场景覆盖统计"
+      },
+      "body": "场景覆盖统计 总体只看到功能FT,没有系统级的规格定义，可以附在FT上，也可以单独列FT,比如性能规格，延迟规格等",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W8: §1.2外部可见规格补系统级性能规格表（派发延迟/空转Token/AG改动量/SLO等，引配置真源）",
+      "dedupeKey": "0abc54a8074bde37",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616170024184",
+      "ts": "2026-06-16T17:00:24.184379+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "场景覆盖统计"
+      },
+      "body": "场景覆盖统计 缺了一大类FT: VC项目准备提供哪些AG能力，哪些调度能力，不是一个空壳完全让用户自己搞。 当前，都是需要具体设计的，",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "BLOCK: 新增FT-AG-CATALOG-001（内置9类AG角色目录+能力初始化SR）和FT-DISPATCH-CATALOG-001（内置9类taskType路由+WO模板目录+异常处理策略）",
+      "dedupeKey": "b350fb5ad4ff67e0",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616170150703",
+      "ts": "2026-06-16T17:01:50.703777+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "7. 子系统间接口描述一览表"
+      },
+      "body": "7. 子系统间接口描述一览表 触发面是啥，架构里有这个么",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W9: §7接口表头部补触发面说明（架构V4.0 §5.5一等元素，L5控制面）",
+      "dedupeKey": "b5b5d1162bbc7a71",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616170247782",
+      "ts": "2026-06-16T17:02:47.782285+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "7. 子系统间接口描述一览表"
+      },
+      "body": "7. 子系统间接口描述一览表 陈方柱唤醒哨兵emit [L5-窄]  接口里怎么胡出现这么具体的 AG名字？",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W10: SR-IF-07改为角色标识符\"IDE桥接深审AG｜bridge-ag\"，不使用具体AG人名",
+      "dedupeKey": "3e40ffeccf7604e0",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616170659703",
+      "ts": "2026-06-16T17:06:59.703437+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "8.0 AR 概览（按层/面/子域分组）"
+      },
+      "body": "8.0 AR 概览（按层/面/子域分组） 这个我没有看懂，AR是SR分解给每个架构元素需求，这里的ID是啥ID,是AR的ID还是架构元素的ID,",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W11: §8 intro重写AR=Assigned Requirement定义，说明AR-ID是架构元素标识符，AR条目是分配给该元素的需求",
+      "dedupeKey": "7b498951bc0b3540",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260616170918416",
+      "ts": "2026-06-16T17:09:18.416464+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "8.0 AR 概览（按层/面/子域分组）"
+      },
+      "body": "8.0 AR 概览（按层/面/子域分组） AR是启动迭代开发的输入了，需要有工作量评估，要是能有AG能力和陈本评估就更好了，比如代码量大概XX行，对应需要开发AGXX TOKEN , 测试AG XXTOKEN ,多少时间，入股估不准的按照项目基线来估算。",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-16T17:30:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W12: §8.0概览表新增\"工作量估算\"列，含Python行数估算和AG Token消耗估算",
+      "dedupeKey": "b142f6f53585c2b4",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
     }
   ],
   "rounds": [],
@@ -605,19 +917,21 @@
     "closedBy": null
   },
   "defectSummary": {
-    "totalComments": 23,
+    "totalComments": 36,
     "open": 0,
-    "closed": 23,
+    "closed": 36,
     "openBySeverity": {
-      "BLOCK": 0,
-      "WARN": 0
+      "BLOCK": 1,
+      "WARN": 12,
+      "NOTE": 0,
+      "INFO": 0
     },
     "openByCategory": {
-      "general": 23
+      "general": 13
     },
-    "openDefects": 23,
+    "openDefects": 13,
     "closureRate": 0.0,
-    "blockersOpen": 6
+    "blockersOpen": 1
   },
   "qualityGoals": {
     "overallScore": 70,
@@ -664,7 +978,7 @@
         "id": "blockers",
         "label": "BLOCK 开放",
         "met": false,
-        "actual": 6,
+        "actual": 1,
         "target": 0
       },
       {
@@ -684,10 +998,10 @@
     ],
     "baselineReady": false,
     "baselineStatus": {},
-    "computedAt": "2026-06-16T15:24:48.217246+08:00"
+    "computedAt": "2026-06-16T17:09:25.647010+08:00"
   },
   "createdAt": "2026-06-15T17:03:40.733964+08:00",
-  "updatedAt": "2026-06-16T15:24:48.217150+08:00",
+  "updatedAt": "2026-06-16T17:09:25.646880+08:00",
   "sources": [],
   "roundWorkflow": {
     "roundNumber": 1,
@@ -708,7 +1022,7 @@
     ],
     "submissions": {
       "human-ceo": {
-        "at": "2026-06-16T15:24:48.215910+08:00",
+        "at": "2026-06-16T17:09:25.645345+08:00",
         "note": "我这边无补充",
         "memberLabel": "陈菩提"
       }
