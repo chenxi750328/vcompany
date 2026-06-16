@@ -582,6 +582,8 @@
 
 ### 9.1 版本历史
 
+- `20260616` **V1.7**：全部 43 SR 加 SR功能概述行；§8 全部 16 AR 补规格/输入/输出/验收格式（4个约定态AR新增详细节）
+- `20260616` **V1.6**：集成评审23条意见（6 BLOCK+17 WARN）全部处置——FT改为用户/OR视角、§5 DFX扩展12属性、OR-MFLOW/BOOTSTRAP/EVOL/RUNTIME-002/SCHEDULER-001/VP-ROUTINE-001重构、新增§5B术语表（31条）、§3 NFR加SR/FT引用
 - `20260616` **V1.5**：§3 NFR深化（补设计决策/降级/度量基准）+ §7接口补schema/错误码/超时 + §8 AR补状态机/失败处理；BoN评审问题（P10-P16）+ 总裁评审影响（P1-P9）已登记 §9.2
 - `20260616` **V1.4**：§2 全量重写，从架构 V4.0（公司级5层×3面，28元素，8UC）重新推导19个FT；Best of N Compose——FT-DISPATCH-001/FT-VERIFY-DUAL-001 来自候选稿A，FT-MEETING-001/FT-CROSS-HOST-001 来自候选稿B，余15个FT直接从架构元素边界推导；总计43 SR/368场景，覆盖主流/错误/边界/降级/运维
 - `20260615` **V1.3 全量恢复**：19 条 OR 七段式 + 第二篇 §1–§8 完整写出；原文 V1.3 2026-06-12 由陈方思完成但未 commit，今日重建并立即提交
@@ -762,6 +764,8 @@
 
 #### SR-VC-IPD-GATE · IPD 门径 Go/No-Go 签批
 
+> **SR功能**：VP 提交交付件后系统运行机判并等待总裁/VP 人工签批，通过后才放行后续派发
+>
 > **元素**：ipd-gate → gov-console（人工签批）→ dispatcher（放行派发）
 > **层次动线**：L1管理面 → 人工审批 → L2控制面放行
 
@@ -778,6 +782,8 @@
 
 #### SR-VC-ROSTER-SETUP · 编制名册与能力资源建立
 
+> **SR功能**：编制名册和能力矩阵的建立与变更——新增/停用 AG 改配置不改代码
+>
 > **元素**：roster（L4管理面）→ capability-matrix → evolution-ledger
 > **层次动线**：L4管理面数据建立 → L2控制面（dispatcher引用roster）
 
@@ -794,6 +800,8 @@
 
 #### SR-VC-DASHBOARD-INIT · 看板与基础设施启动
 
+> **SR功能**：看板 HTTP 服务和基础守护进程启动，总裁打开浏览器即可看到进展
+>
 > **元素**：daemon-comms（L5管理面）→ dashboard（L2管理面）→ vp-console
 > **层次动线**：L5基座启动 → L2管理面观测就绪
 
@@ -821,6 +829,8 @@
 
 #### SR-HMI-PROGRESS · 总裁进展阅读（5分钟可读）
 
+> **SR功能**：总裁5分钟内读懂当日进展、成本、异常，全部链接可点开无404
+>
 > **元素**：dashboard → deliverable-store → cost-ledger
 > **层次动线**：L2管理面·观测
 
@@ -837,6 +847,8 @@
 
 #### SR-HMI-TEAM-MANAGE · 团队成员管理
 
+> **SR功能**：通过 Web 界面管理团队成员、查看能力矩阵、验证通道健康
+>
 > **元素**：dashboard（team-admin）→ roster（L4管理面）→ evolution-ledger
 > **层次动线**：L2管理面 → L4管理面数据变更（须gate）
 
@@ -864,6 +876,8 @@
 
 #### SR-DISPATCH-NORMAL · 正常任务派发（routine/deep 分流，按 capabilities 路由）
 
+> **SR功能**：正常任务派发：PO提交工单→系统按能力路由→AG收到并开始执行
+>
 > **层次动线**：L2控制面 → L5控制面（route）→ L5数据面（invoke）→ L3数据面（ag-worker）
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
@@ -879,6 +893,8 @@
 
 #### SR-DISPATCH-PREFLIGHT · 预检门控（通道不健康 / 未知 taskType）
 
+> **SR功能**：派发前预检：通道不健康/未知taskType/角色不存在时立即拒绝，不让错误任务进队列
+>
 > **层次动线**：L2控制面 → L5管理面（health）→ L5控制面（route）
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
@@ -894,6 +910,8 @@
 
 #### SR-DISPATCH-GOVAUTH · 非 PO 尝试被 INV-1 拒截
 
+> **SR功能**：权限门控：非PO不能派发，AG横向调用被拦截，VP委托路径合法
+>
 > **不变量**：INV-1（Hub-Spoke，唯一派发）
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
@@ -909,6 +927,8 @@
 
 #### SR-DISPATCH-BATCH · 批量并发派发（团建场景）
 
+> **SR功能**：批量并发派发（团建场景）：N个AG同时收到工单，单个失败不影响其他
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | SC-DIBT-01 | PO批量spawn团建第一波 | TB-001 charter，分批名单N个AG，maxAttempts=3(配置) | dispatcher逐条dispatch→wo-dag并行推进；route-selector缓存capabilities（批内复用）| runtime-adapter.invoke×N异步入队；trigger-plane每AG独立wake哨兵（INV-2）| cost-ledger累计；dashboard批量燃尽 | N个AG收到工单执行；roster逐条更新 | 单个AG失败不影响其他；超cap中止 |
@@ -922,6 +942,8 @@
 
 #### SR-DISPATCH-RETRY · E1–E3 失败重试与 fail-closed
 
+> **SR功能**：失败重试：E1-E3按类型指数退避，超限fail-closed，失败不计费
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | SC-DIRE-01 | E1网络超时，重试1次成功 | invoke()返回E1_TIMEOUT，attempt=1 | dispatcher捕获E1→计入attempt→指数退避wait→重试invoke | file-bridge清除stale条目；重新写入 | cost-ledger标attempt1.billable=false；attempt2成功=billable | 第2次invoke成功；任务继续 | 退避时间见配置 |
@@ -934,6 +956,8 @@
 | SC-DIRE-08 | fail-closed后自动写ISSUE通知VP | 任意E1/E2/E3 fail-closed | wo-dag节点fail-closed→issue-fsm写ISSUE（severity按taskType配置，P0任务=P0 ISSUE）| — | vp-console检测P0 ISSUE→CL-3升级回路唤醒VP | VP收到escalate | fail-closed不是静默失败（INV-5）|
 
 #### SR-DISPATCH-CANCEL · 取消 / 超时 / WO blocked
+
+> **SR功能**：取消与超时：VP可显式取消WO，超时自动cancel，blocked节点等deps完成自动恢复
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -959,6 +983,8 @@
 
 #### SR-VERIFY-NORMAL · 正常双信号完成（ping AND outbox.done，IDE路由）
 
+> **SR功能**：正常完成裁决：ping AND outbox.done双信号均到达才PASS，绿点亮起计费
+>
 > **层次动线**：L3数据面（outbox写入）→ L2控制面（verify纯函数）→ L2管理面（dashboard）
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
@@ -974,6 +1000,8 @@
 
 #### SR-VERIFY-HEADLESS · headless 脚本伪造被 checker 拒（fail-closed）
 
+> **SR功能**：假绿拦截：headless脚本伪造/时间差为零/路由不在白名单均被checker拒绝
+>
 > **不变量**：INV-3（假绿必须被拒）、INV-5（fail-closed）| **UC**：UC-6
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
@@ -989,6 +1017,8 @@
 
 #### SR-VERIFY-PARTIAL · 只有 outbox 无 ping（单信号不完整）
 
+> **SR功能**：单信号不完整：只有outbox没有ping（或反之）不构成可信完成，标incomplete
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | SC-VFP-01 | 只有outbox无ping（wake_ack缺失）| outbox写入完整；但trigger-plane wake_ack未到达 | checker双信号检查：outbox.done=true✓；ping(wake_ack)=false→AND不满足→FAIL | deliverable-store存档outbox（单信号存档）| ISSUE：MISSING_PING_SIGNAL；dashboard无绿点 | verify FAIL；reason="缺少ping信号" | 等待ping超时后fail-closed |
@@ -1001,6 +1031,8 @@
 | SC-VFP-08 | 等待超时后fail-closed不伪造 | ping到但outbox.done超时 | checker超时→fail-closed；不自动写outbox.done | deliverable-store不新增条目 | ISSUE：OUTBOX_TIMEOUT | FAIL；任务需人工决策重发 | 不伪造完成（INV-5）|
 
 #### SR-VERIFY-UNKNOWN · 未注册 taskType → fail-closed
+
+> **SR功能**：未知类型fail-closed：未注册taskType、registry不可读均立即FAIL，不猜测
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1015,6 +1047,8 @@
 
 #### SR-VERIFY-REGISTRY-GATE · Registry 变更须 dev→test→QA 门控
 
+> **SR功能**：Registry变更门控：须经dev→test→QA三级，无VP批不能apply
+>
 > **不变量**：INV-3（真源版本化）、INV-4（演进须人控）
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
@@ -1030,6 +1064,8 @@
 
 #### SR-VERIFY-IDEMPOTENT · 同 taskId 重复 verify 幂等去重
 
+> **SR功能**：重复verify幂等：同taskId多次调用结果相同，不重复计费，不出现双绿点
+>
 > **关联DEBT**：DEBT-01（wake-replay重复唤醒幂等）
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
@@ -1056,6 +1092,8 @@
 
 #### SR-DAG-AUTO-ADVANCE · WO节点完成自动推进下一步
 
+> **SR功能**：节点完成后wo-dag自动派发下一步，VP不需要手动推进正常流程
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | DAG-01 | 前置节点完成，触发下一步 | 节点N-1的outbox.done=true + checker PASS | wo-dag读deliverable-store：deps[N-1]=done → 自动dispatch节点N | dispatcher接收dispatch调用；正常invoke | dashboard节点N状态从blocked→in_progress | 下一节点自动开始；VP不介入 | deps中任一非done→不推进 |
@@ -1080,6 +1118,8 @@
 
 #### SR-MEETING-OPEN · 会议建立与开场
 
+> **SR功能**：会议创建与开场：缺角色立即fail-closed，secretary订阅旁听通道
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | OPEN-01 | 正常建会，所有字段齐全 | `{meetingId:"m1", topic:"规划", attendees:["ag-A","ag-B"], moderator:"mod-1", secretary:"sec-1", state:"INIT"}` | dispatcher校验通过，注册meeting对象，state→OPEN | secretary订阅m1旁听通道 | secretary写入出席记录（attendees快照） | `{meetingId:"m1", state:"OPEN"}` 成功响应 | 无异常 |
@@ -1094,6 +1134,8 @@
 | OPEN-10 | 正常建会后state流转检查 | 同OPEN-01 | dispatcher确认state:INIT→OPEN有效 | moderator通知就绪 | secretary写出席快照 | meeting state为OPEN，可接受turn | 无异常 |
 
 #### SR-MEETING-TURN · 轮次派发（INV-1/INV-2严守）
+
+> **SR功能**：轮次派发：只有moderator经dispatcher才能派turn，每轮只唤醒当前发言者
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1110,6 +1152,8 @@
 
 #### SR-MEETING-SECRETARY · 机要旁听记录（INV-4：只记录不裁决）
 
+> **SR功能**：机要旁听记录：只记录不裁决，verdict仅输出"待签提议"不可自签
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | SEC-01 | 正常旁听，ag-A发言完成 | ag-A turn完成事件 | moderator广播发言内容至旁听通道 | 无（secretary不参与执行）| secretary追加roundIndex[round:1]=ag-A发言摘要 | roundIndex更新成功 | 无异常 |
@@ -1124,6 +1168,8 @@
 | SEC-10 | secretary尝试删除出席记录 | 请求删除attendance中某条 | 管理面校验attendance不可删除 | 无 | 拒绝 | `{error:"ATTENDANCE_IMMUTABLE", code:403}` | fail-closed，出席记录不可篡改 |
 
 #### SR-MEETING-BUDGET · 长会 session-budget 超阈值轮换
+
+> **SR功能**：长会session预算管理：超阈值触发轮换，不打断正在执行的发言
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1140,6 +1186,8 @@
 
 #### SR-MEETING-CLOSE · 收敛关闭与纪要输出
 
+> **SR功能**：会议关闭与纪要输出：收敛后secretary汇总输出minutes，verdict须人工签批
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | CLOSE-01 | 正常收敛关闭 | moderator发出CLOSE指令 | dispatcher设置meeting state→CLOSING，拒绝新turn | ag-worker完成最后一轮 | secretary汇总roundIndex，输出完整minutes | `{state:"CLOSED", minutes:{verdicts:"PENDING_SIGN"}}` | 无异常 |
@@ -1154,6 +1202,8 @@
 | CLOSE-10 | 关闭后清理trigger-plane激活状态 | meeting state→CLOSED | trigger-plane清除所有与该meetingId关联的激活信号 | 无ag-worker可被唤醒 | secretary记录cleanup完成 | `{event:"TRIGGER_PLANE_CLEANUP_DONE"}` | INV-2清理，防幽灵激活 |
 
 #### SR-MEETING-CONCURRENT · 并发会议 session 隔离
+
+> **SR功能**：并发会议隔离：多场会议互不影响，资源和数据隔离，故障单一会议不扩散
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1181,6 +1231,8 @@
 
 #### SR-SESSION-MONITOR · contextTokens 监控与阈值告警
 
+> **SR功能**：session健康监控：contextTokens超阈值→等当前任务完成→轮换→注入历史摘要
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | SM-01 | 正常会话，contextTokens在阈值内 | pm-loop读OpenClaw sessions_list：`{ag:ag-x, contextTokens:500K}` | session-budget检测：500K < 阈值(800K,配置)→正常 | ag-worker正常执行 | data/ops/ag-session-health.json更新 | 无动作；会话健康 | 无 |
@@ -1204,6 +1256,8 @@
 > **OR**：OR-DFX-001 | **管理面控制回路**：CL-1
 
 #### SR-COST-ACCOUNTING · UsageEvent追加记账
+
+> **SR功能**：UsageEvent追加记账：按AG/taskType/billable分类，超cap自动停派发唤醒VP
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1229,6 +1283,8 @@
 
 #### SR-VP-DAILY-REPORT · 每日0-LLM巡检报告
 
+> **SR功能**：每日0-LLM巡检报告：五类信号自动采集，异常才唤醒VP，正常不打扰
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | VP-01 | 09:30+触发每日巡检 | cron触发vp-cerebellum巡检脚本 | vp-console读五类信号：成本/AG健康/WO进展/ISSUE/门禁（全0-LLM）| 无AG执行；纯文件IO | 日报写data/ops/vp-daily-report-{date}.json | 日报含：成本/健康/进展/P0 ISSUE/异常摘要 | 日报生成失败→ISSUE；VP唤醒 |
@@ -1252,6 +1308,8 @@
 > **OR**：OR-SPEC-001 | **管理面控制回路**：CL-2/CL-5
 
 #### SR-GATE-DELIVERY · 交付件门禁判定
+
+> **SR功能**：交付件门禁：role_gate机判PASS后才提人工签批，缺签批不放行
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1277,6 +1335,8 @@
 
 #### SR-EVOL-PROPOSE · 演进提案提交与审批
 
+> **SR功能**：演进提案提交与审批：AI提方案，VP/CCB批准后才apply写回配置
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | EP-01 | AG提交演进提案 | evolution-proposal JSON：{proposalId, type:skill_upgrade, ag:ag-x, spec:...} | evolution-ledger接收提案；状态=pending_review | 无apply动作 | dashboard显示pending提案；VP可查看 | `{proposalId, status:pending_review}` | AI提交提案≠自动生效（INV-4）|
@@ -1299,6 +1359,8 @@
 > **OR**：OR-TB-001、OR-MKT-001 | **UC**：UC-2、UC-3
 
 #### SR-TASK-NORMAL · 任务正常执行产出
+
+> **SR功能**：AG收到工单按taskType执行，写outbox到固定路径，checker自动验收
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1323,6 +1385,8 @@
 
 #### SR-ISSUE-CREATE · 问题单创建与分级
 
+> **SR功能**：问题单创建分级：P0即时唤醒VP，P1/P2/P3自动分诊，关闭须QA验收
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | IC-01 | AG发现bug写P0 ISSUE | `data/issues/ISSUE-{date}-001.json`，severity=P0，必有assignee | issue-fsm接收：severity=P0→触发escalate VP | 无 | vp-console检测P0 ISSUE→trigger-plane发VP wake | VP被唤醒；ISSUE.status=triage | P0无assignee→gate FAIL；ISSUE不合规拒收 |
@@ -1344,6 +1408,8 @@
 > **OR**：UC-3 | **接口**：gate
 
 #### SR-REVIEW-SR-ROUND · SR评审（架构师会签）
+
+> **SR功能**：集成评审轮次：BLOCK必须修复，WARN须书面答复，超轮次升VP裁决
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1368,6 +1434,8 @@
 > **OR**：OR-RUNTIME-002 | **DEBT**：DEBT-01（唤醒信任根）
 
 #### SR-WAKE-NORMAL · 正常事件门控唤醒
+
+> **SR功能**：事件门控唤醒：有任务才emit哨兵激活IDE会话，空闲Token=0
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1394,6 +1462,8 @@
 
 #### SR-ROUTE-CAPABILITY · 按能力描述符路由
 
+> **SR功能**：按能力描述符路由：读capabilities()按字段选通道，不硬编码"deep=IDE"
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | RC-01 | deep_review任务路由至IDE-opus | `{taskType=deep_review, model=opus}` | route-selector查capabilities()：`{profiles:[cursor-ide], constraints:[opus-only-ide-gui], leaks:[L5-LEAK-1]}`；匹配cursor-ide | runtime-adapter.invoke入队cursor-ide通道 | trigger-plane为cursor-ide session发wake | deep任务进IDE会话 | API直接调opus→能力描述符返回不可达（INV-2；D1决策）|
@@ -1418,6 +1488,8 @@
 
 #### SR-CROSSHOST-JOIN · 远程 AG 接入认证
 
+> **SR功能**：跨机接入认证：TLS+凭证+信任域三层校验，任一失败立即拒绝
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | JOIN-01 | 正常接入，凭证有效 | `{identity_credential:"valid-cert", capability_declaration:["task-execute"], trust_domain:"partner-A"}` | cross-host-gateway转发至identity-trust | identity-trust校验凭证，信任域partner-A已注册 | dispatcher注册远程节点；能力声明入库 | `{status:"JOINED", nodeId:"remote-1"}` | 无异常 |
@@ -1432,6 +1504,8 @@
 | JOIN-10 | 能力声明为空 | `{capability_declaration:[]}` | identity-trust校验：能力声明不可为空 | 无 | 无 | `{error:"EMPTY_CAPABILITY_DECLARATION", code:422}` | fail-closed |
 
 #### SR-CROSSHOST-DISPATCH · 跨机任务派发（INV-1不破）
+
+> **SR功能**：跨机任务派发：仍只能由PO经dispatcher派发，跨机不破单一派发纪律
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1448,6 +1522,8 @@
 
 #### SR-CROSSHOST-VERIFY · 跨机 outbox 验真（INV-3防假绿）
 
+> **SR功能**：跨机outbox验真：签名+哈希+时间戳三重校验，跨机假绿同样被拒
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | VERIFY-01 | 正常验真，签名与哈希均匹配 | `{outboxId:"ob1", signature:"valid-sig", payload_hash:"abc123"}` | cross-host-gateway转发verify至checker | 无 | checker验签通过，哈希匹配 | `{outboxId:"ob1", verified:true}` | 无异常 |
@@ -1462,6 +1538,8 @@
 | VERIFY-10 | verify完成后outbox状态更新 | ob1验真通过 | dispatcher接受结果，outbox状态→CONSUMED | cross-host-gateway通知远程节点 | checker记录CONSUMED | `{outboxId:"ob1", status:"CONSUMED"}` | 防止outbox被二次消费 |
 
 #### SR-CROSSHOST-UNREACHABLE · 远程节点不可达 fail-closed
+
+> **SR功能**：远程节点不可达：fail-closed不伪造完成，等恢复或人工介入
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1478,6 +1556,8 @@
 
 #### SR-CROSSHOST-LATERAL · 跨机 AG 横向调用被拒（INV-1）
 
+> **SR功能**：跨机横向调用拦截：远程AG尝试横向调用立即被gateway拒绝，同样受INV-1约束
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | LAT-01 | 跨机remote-ag-A直接调用remote-ag-B | `{invoke, caller:"remote-ag-A", target:"remote-ag-B"}` | cross-host-gateway检测caller为AG非dispatcher，拒绝 | 无 | identity-trust记录横向调用尝试 | `{error:"LATERAL_CALL_BLOCKED", code:403}` | INV-1 fail-closed |
@@ -1490,6 +1570,8 @@
 | LAT-08 | 横向调用被拒后的告警升级 | 同一AG在10分钟内横向调用尝试超10次 | identity-trust触发安全告警升级 | 无 | 告警推送至管理面，节点进入临时隔离 | `{event:"LATERAL_CALL_ANOMALY", isolated:true}` | 主动隔离，fail-closed升级 |
 
 #### SR-CROSSHOST-COST · 跨机任务成本归因（按节点）
+
+> **SR功能**：跨机成本按节点归因：失败不计费，超cap暂停跨机派发，幂等防双计费
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1515,6 +1597,8 @@
 
 #### SR-MFLOW-CATALOG · 微流程 catalog 查询与使用
 
+> **SR功能**：微流程catalog查询：PO按flowType选C01/C05/C10/C20，AG读SKILL执行
+
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
 | MF-01 | PO团建选C10流程 | `{flowType:C10, planType:team_building}` | wo-dag查micro-flow-catalog.json：C10含plan→verify→纪要步骤 | dispatcher按C10步骤依次dispatch | 每步都有outbox+checker verify | AG按标准流程执行团建 | flowType不在catalog→fail-closed |
@@ -1534,6 +1618,8 @@
 > **OR**：OR-TOOLCHAIN-001
 
 #### SR-TOOL-STANDARDS · 工具链规范矩阵覆盖
+
+> **SR功能**：工具链规范矩阵覆盖：每个AG有standards字段，工单模板含适用规范节
 
 | 场景ID | 触发/前置 | 输入 | 控制面处理 | 数据面/执行 | 验真/管理面 | 输出 | fail-closed处理 |
 |--------|-----------|------|------------|-------------|-------------|------|-----------------|
@@ -1964,6 +2050,10 @@
 | 状态机 | idle→detected（新条目）→emitting（emit哨兵）→idle；超maxWakeAttempts→E3（不伪造完成）|
 | 失败处理 | 进程崩溃→systemd Restart=always自愈；漏唤醒→重试预算内补发；超maxWakeAttempts→标E3+ISSUE；哨兵串扰→正则隔离（AGENT_LOOP_WAKE_vp不匹配WAKE_chenfangzhu）|
 | M0约定 | wake-replay-gate脚本（漏/重/串扰活测）排TR2 |
+| **规格** | trigger-plane.wake(agentId, taskId, reason): void — 检测到inbox新条目时emit对应哨兵字符串到stdout |
+| **输入** | 文件队列变化事件（inotify/轮询）；.vp-loop-sentinel.jsonl新行 |
+| **输出** | stdout emit `AGENT_LOOP_WAKE_{agentId} {taskId} {reason}`；不返回任何值（fire&forget） |
+| **验收** | pytest tests/test_wake_trigger.py：正常唤醒 PASS；空转不唤醒 PASS；哨兵隔离（VP不触发chenfangzhu）PASS（待补wake-replay-gate脚本） |
 
 #### AR-COMP-BRIDGE-001 · 文件桥路由器｜file-bridge（L5·数据面）
 
@@ -1975,6 +2065,10 @@
 | 职责拆分 | ①轮询inbox读新工单②按taskType/profile路由：routine→headless CLI；deep→触发哨兵唤醒IDE会话③写inbox/{taskId}.json完成投递④监听outbox/{taskId}.json完成信号⑤归档done/ |
 | 接口 | SR-IF-02（outbox写入）；SR-IF-07（哨兵emit）|
 | 失败处理 | inbox读失败→systemd重启后重新轮询（未消费条目保留）；outbox写失败→AG重试写；deep任务IDE不可达→标E3保留inbox等恢复（不伪造完成，DEBT-01）|
+| **规格** | file-bridge.route(taskId, taskType, profile) → outboxRef — 将工单文件写入inbox，监听outbox完成信号 |
+| **输入** | WO JSON `{taskId, taskType, personaRef, prompt, costHint}`；route-selector给出的profile |
+| **输出** | `data/<ag>/inbox/{taskId}.json` 写入成功；任务完成后 `data/<ag>/outbox/{taskId}.json` 可读 |
+| **验收** | contract-gate: outbox schema合法；端到端验收：routine任务→headless执行→outbox写入→checker PASS；deep任务→IDE唤醒→outbox写入→checker PASS |
 
 #### AR-COMP-SCHEDULER-001 · 调度门面｜dispatcher（L2·控制面）
 
@@ -1987,6 +2081,10 @@
 | 接口 | SR-IF-01（派发路由）；SR-IF-11（VP委托）|
 | 状态机 | dispatch_requested→preflight_check→invoking→awaiting_outbox→done/failed；blocked（deps未完成）→自动恢复（deps完成触发）|
 | 失败处理 | 非PO dispatch→立即拒绝（INV-1）；通道不健康→hold并告警；E1-E3→指数退避重试；maxAttempts耗尽→fail-closed+ISSUE；连续越权→P1 ISSUE+CL-3升级 |
+| **规格** | dispatcher.dispatch(workOrder) → dispatchId — 唯一派发入口；wo-dag.advance(nodeId) — 自动推进工单DAG |
+| **输入** | 工单 `{woId, taskType, personaRef, deps[], costHint}`；调用者必须是PO角色 |
+| **输出** | `{dispatchId, status:queued|in_progress, outboxRef?}`；wo-dag节点状态更新；cost-ledger记账 |
+| **验收** | spawn-routing-gate：通道一致无AG横向；E2E探针：发探针任务→陈小二回复→round-trip成功；INV-1：非PO调用返回403 |
 
 #### AR-COMP-CHECKER-001 · 完成校验器｜checker（L2·控制面）
 
@@ -2000,6 +2098,10 @@
 | 约束 | 无IO副作用（可单元测试）；禁绕过registry硬编码白名单（A4）|
 | 失败处理 | registry不可读→fail-closed（INV-5，宁FAIL不猜测）；未知taskType→FAIL（INV-5）；verify计算超时（不应发生，纯函数）→panic兜底 |
 | M1演进 | nonce注入+registry trustAnchor=signed → HMAC-SHA256绑定不可伪造信号（DEBT-02路线图）|
+| **规格** | checker.verify(taskType: str, evidence: outbox) → {pass: bool, reason: str, trust_level: str} — 纯函数无IO副作用 |
+| **输入** | taskType（从tasktype-registry查规则）；evidence（outbox文件内容：route/startedAt/finishedAt/content/nonce_echo?） |
+| **输出** | `{pass: bool, reason: str, trust_level: "dual_signal_nonce"|"dual_signal_no_nonce"|"fail"}` |
+| **验收** | checker-unit gate：正例（IDE outbox）→pass=true；反例（headless伪造/时间差=0/content空）→pass=false；纯函数：相同输入N次调用输出相同 |
 
 #### AR-COMP-GATE-001 · 门禁引擎｜gate-engine（L2·管理面·治理）
 
@@ -2011,6 +2113,10 @@
 | 职责拆分 | ①role_gate：检查交付件§DELIV-*项②contract_gate：检查契约archLayer合法③spec-verify-policy-gate：检查verifyPolicy完整性④误拒可申诉（MQ-3/MQ-4取舍：误放率=0优先）|
 | 接口 | SR-IF-09（spec-run plan）|
 | 失败处理 | gate FAIL→精确定位ownerLayerOnFail；FAIL不可手动覆盖为PASS（INV-4）；误拒→人工复核可申诉 |
+| **规格** | gate-engine.gate(gateId, deliverable, evidence) → {result: PASS|FAIL, items: [{id, status, detail}]} |
+| **输入** | gateId（如syseng-delivery-gate-v1）；deliverable（交付件文件路径）；evidence（outbox/签批记录） |
+| **输出** | `{result: PASS|FAIL, exit_code: 0|1, items: [{id, status, ownerLayerOnFail}]}`；FAIL时每项精确定位到责任层 |
+| **验收** | role_gate.py --strict exit_code=0（PASS）；FAIL项ownerLayerOnFail不为空；缺签批自动判FAIL（INV-4）；误拒率≤配置阈值（MQ-3） |
 
 #### AR-COMP-COST-001 · 成本核算器｜cost-ledger（L2·管理面·成本）
 
@@ -2022,6 +2128,10 @@
 | 职责拆分 | ①追加写UsageEvent{taskId,ag,tokens,billable,model}②累加日成本③超soft_cap预警④超hard_cap停billable spawn+ISSUE+唤醒VP⑤按AG/taskType/日期分组汇总 |
 | 接口 | SR-IF-04（成本事件追加）|
 | 失败处理 | cost-ledger不可用→写入重试队列（非阻塞执行）；日报生成失败→写ISSUE但不阻塞业务；幂等：同taskId重追加忽略（防双计费）|
+| **规格** | cost-ledger.record(event: UsageEvent): void（幂等，以taskId去重）；cost-ledger.check(ag?, cap) → {ok: bool, current: float, cap: float} |
+| **输入** | UsageEvent `{taskId, ag, type:SUCCESS|FAILED|PARTIAL, tokens, model, billable: bool}` |
+| **输出** | 追加写 `data/ops/usage-events.jsonl`；超cap时写 `data/issues/ISSUE-*.json` + emit escalate信号 |
+| **验收** | billable=false的event不计入成本总额；同taskId两次record只记一次（幂等）；超dailyBudgetCny后0笔新billable dispatch（MQ-6） |
 
 #### AR-COMP-CEREBELLUM-001 · 经营控制与巡检台｜vp-console（L2·管理面·观测）
 
@@ -2033,6 +2143,10 @@
 | 职责拆分 | ①0-LLM周期巡检五类信号（成本/AG健康/WO进展/ISSUE/门禁）②异常升级（P0→VP唤醒/CEO上报）③12:00-14:00休息窗口不唤醒④CL-1成本控制/CL-3异常升级/stall检测 |
 | 接口 | SR-IF-05（总裁指令）；SR-IF-06（VP唤醒哨兵）|
 | 失败处理 | 进程崩溃→systemd自愈；stop-hook兜底（双轨过渡）；巡检自身异常→写ISSUE+存活探针报告 |
+| **规格** | 0-LLM巡检进程：每N分钟读数据文件→生成日报→检测异常→emit escalate信号（不调用LLM） |
+| **输入** | `data/ops/usage-events.jsonl`；`data/issues/*.json`；`data/work-orders/*.json`；`data/.vp-loop-sentinel.jsonl` |
+| **输出** | `data/ops/vp-daily-report-{date}.json`（五类巡检结果）；异常时append到 `.vp-loop-sentinel.jsonl` |
+| **验收** | P0 ISSUE触发VP唤醒≤1巡检周期；成本超cap停派发≤1巡检周期（MQ-6）；巡检脚本CPU<1%；日报含成本/健康/进展/规范/异常五类 |
 
 #### AR-COMP-DASHBOARD-001 · 进展看板｜dashboard（L2·管理面·观测）
 
@@ -2043,6 +2157,10 @@
 | 架构来源 | 架构V4.0 §5.2 dashboard |
 | 职责拆分 | ①HTTP服务看板页面②渲染燃尽图/team-admin/QA/cost/issues③无404（MQ-5）④数据实时（非手工填写）|
 | 失败处理 | HTTP服务宕机→systemd重启；数据文件过期→标stale不隐藏；数据缺失→显示N/A+告警 |
+| **规格** | HTTP服务 GET /:port/* → HTML/JSON：渲染燃尽图/team-admin/QA/cost/issues页面 |
+| **输入** | 本地数据文件（roster/issues/usage-events/capability-matrix）；HTTP GET请求 |
+| **输出** | HTML页面（看板）/ JSON数据；所有链接有效无404 |
+| **验收** | 全部入口页链接HTTP 200（MQ-5 SLO）；dashboard响应<配置超时（本地IO，预期<2s）；燃尽图数据实时非手工填写 |
 
 #### AR-COMP-EVOL-001 · 能力演进登记｜evolution-ledger（L4·管理面·治理）
 
@@ -2054,6 +2172,10 @@
 | 职责拆分 | ①接收演进提案②spec-run plan验证③VP/CCB门控apply④写回runtime-profile/capability-matrix⑤apply失败自动回滚（不留半生效）⑥changelog可审计（git版本化）|
 | 接口 | SR-IF-08（演进apply）；SR-IF-09（spec-run plan）|
 | 失败处理 | apply中途失败→自动回滚（INV-4）；无VP批试apply→拒绝（INV-4）；held_until期间→禁apply |
+| **规格** | evolution-ledger.propose(proposal) → proposalId；evolution-ledger.apply(proposalId, approver) → {ok, effective_at}（人控） |
+| **输入** | 演进提案 `{type, spec, proposer}`；apply时还需 `{approver, verdict: APPROVED|HELD, held_until?}` |
+| **输出** | 提案写入 evolution-ledger；apply后写回 capability-matrix/tasktype-registry/runtime-profile；changelog记录 |
+| **验收** | 无VP批的apply返回401（INV-4）；apply失败自动回滚（不留半生效）；changelog含before/after/approver/ts可git diff；spec-verify-policy-gate：缺script显式defer |
 
 #### AR-COMP-ISSUE-001 · 问题单状态机｜issue-fsm（L3·管理面·执行）
 
@@ -2065,6 +2187,10 @@
 | 状态机 | open→triage→in_fix→verify→closed；P0:发现→VP唤醒≤1巡检周期（MQ-1）|
 | 职责拆分 | ①ISSUE-schema定义（P0-P3分级+状态机）②P0检测→VP唤醒③P1/P2/P3分诊（M0靠cerebellum，TR2靠自动派发）④WO.dependsOn=Issue-ID追溯⑤P0/P1须有CCB知晓记录 |
 | 失败处理 | ISSUE无assignee→不写（约束必须有assignee）；状态非法转换→拒（状态机保护）|
+| **规格** | ISSUE-SCHEMA：{id, severity:P0-P3, title, component, assignee, status:open→triage→in_fix→verify→closed, woRef?} |
+| **输入** | AG写入 `data/issues/ISSUE-{date}-{seq}.json`（符合ISSUE-SCHEMA） |
+| **输出** | P0触发 vp-cerebellum emit VP唤醒信号；P1/P2/P3写入分诊队列待dispatcher处理 |
+| **验收** | ISSUE-SCHEMA.json contract-gate PASS；P0触发唤醒≤1巡检周期（MQ-1）；Issue无assignee被gate拒绝；关闭须关联WO done且QA verify PASS |
 
 #### AR-COMP-SESSION-001 · 会话预算管理器｜session-budget（L2·控制面）
 
@@ -2076,6 +2202,10 @@
 | 职责拆分 | ①pm-loop周期读contextTokens②超soft_cap预警③超hard_cap→写session_refresh事件④等当前任务完成→派memory-consolidation⑤deep_review任务独立session⑥session关闭前摘要提取 |
 | 接口 | SR-IF-12（session健康监控）；SR-IF-13（memory-consolidation任务）|
 | 失败处理 | 监控不可用→记录告警但不阻止执行；摘要提取失败→session仍关闭但写告警；注入失败→空context启动+告警 |
+| **规格** | session-budget.monitor() → void（0-LLM轮询）；session-budget.trigger_refresh(agId, sessionId) → void（写refresh事件） |
+| **输入** | OpenClaw sessions_list API返回的 `{ag, session_id, contextTokens}`；配置 `{soft_threshold, hard_threshold}` |
+| **输出** | 写 `data/ops/ag-session-health.json`；超hard_threshold时写session_refresh事件到调度队列 |
+| **验收** | session轮换触发延迟≤1派发周期；新session启动含近期记忆注入（失败须告警）；deep_review任务session关闭率=100%（不泄漏） |
 
 #### AR-COMP-IDENTITY-001 · 身份与信任边界｜identity-trust（L5·管理面·身份）
 
@@ -2087,6 +2217,64 @@
 | 职责拆分 | ①凭证校验（TLS+身份证书）②信任域白名单③能力声明校验（越权能力拒）④心跳监控（超时撤销授权）⑤横向调用异常计数（超速率临时隔离）|
 | 失败处理 | identity-trust不可用→所有跨机接入拒（INV-5，fail-closed非fail-silent）；凭证过期→撤销授权+取消pending任务 |
 | M0约定 | 信任域白名单维护靠配置文件约定；实时撤销机制待TR2实现 |
+| **规格** | identity-trust.authenticate(credential, trust_domain, capabilities) → {ok: bool, nodeId?, reason?} |
+| **输入** | 远程AG提交的 `{identity_credential, trust_domain, capability_declaration}` |
+| **输出** | 认证成功→注册到授权节点列表，返回nodeId；失败→拒绝，返回reason |
+| **验收** | 未认证/凭证过期/信任域不在白名单均返回401/403（INV-5）；identity-trust不可用时所有跨机接入被拒（fail-closed非fail-silent）；心跳超时自动撤销节点授权 |
+
+#### AR-COMP-CROSSHOST-001 · 跨机接入网关｜cross-host-gateway（L5·数据面）
+
+> **M0状态**：约定 🟡 | 接口冻结，实现排TR2/3
+
+| 项 | 内容 |
+|----|------|
+| 架构来源 | 架构V4.0 §5.2 cross-host-gateway；A10（分布协作）；INV-1/INV-3/INV-5 |
+| 规格 | `gateway.connect(nodeId, credential, capabilities) → session`；`gateway.relay(taskId, payload) → outboxRef`（转发工单和结果）|
+| 输入 | 远程AG连接请求（含身份凭证）；待转发的工单和结果 |
+| 输出 | 已认证连接的session；转发后的outbox（供本地checker验真）|
+| 验收 | 未认证连接被拒（INV-5）；转发的outbox经checker验真（INV-3）；跨机派发仍只经dispatcher（INV-1）|
+| M0约定 | 接口已冻结于本文档；代码实现排TR2/3（DEBT-06）|
+
+#### AR-COMP-MEETING-001 · 会议主持编排器｜moderator（L2·控制面）
+
+> **M0状态**：约定 🟡 | 设计完整，脚本待补TR2
+
+| 项 | 内容 |
+|----|------|
+| 架构来源 | 架构V4.0 §5.2 moderator；INV-1（建会/派发只经dispatcher）；INV-2（每轮只唤醒当前发言者）|
+| 规格 | `moderator.create(meetingConfig) → meetingId`；`moderator.dispatch_turn(meetingId, round, speakerRef, prompt)`；`moderator.close(meetingId)`|
+| 输入 | 会议配置 `{topic, attendees, moderator, secretary}`；各轮发言者和prompt |
+| 输出 | 会议状态（OPEN/IN_SESSION/CLOSING/CLOSED）；轮次派发结果；会议关闭信号 |
+| 验收 | 缺角色建会fail-closed；绕主持人直连返回403（INV-1）；每轮只唤醒speakerRef（INV-2）；CLOSING后新turn被拒 |
+| M0约定 | 脚本待补TR2；M0依靠人工主持+文件记录来模拟 |
+
+#### AR-COMP-SECRETARY-001 · 会议机要员｜secretary（L3·管理面）
+
+> **M0状态**：约定 🟡 | 设计完整，脚本待补TR2
+
+| 项 | 内容 |
+|----|------|
+| 架构来源 | 架构V4.0 §5.2 secretary；INV-4（纪要verdict仅"待签提议"）；DEBT-04（机要纪要LLM可能失真）|
+| 规格 | `secretary.record(meetingId, round, content)` → append-only写turns.jsonl；`secretary.summarize(meetingId) → minutes`|
+| 输入 | 会议各轮发言内容（只读旁听）；会议关闭信号 |
+| 输出 | `data/meetings/{id}/turns.jsonl`（append-only）；`data/meetings/{id}/minutes.json`（decisions/todos/disputes/attendance）|
+| 验收 | turns.jsonl不可修改（DEBT-04缓解）；verdict字段强制为"待签提议"（INV-4）；摘要失败降级保留原文 |
+| M0约定 | 摘要生成待实现；TR2补纪要Checker式机判（DEBT-04）|
+
+#### AR-COMP-OLLAMA-001 · Ollama秘书｜ollama-sec（L5·数据面·M1）
+
+> **M0状态**：约定 🟡 | M1排期，M0不依赖
+
+| 项 | 内容 |
+|----|------|
+| 架构来源 | 架构V4.0 §5.2 runtime-providers（Ollama作为本地provider）；OR-EVOL-001（演进执行臂）|
+| 规格 | `ollama.generate(prompt, context) → {summary, key_points, action_items}` via HTTP POST /api/generate |
+| 输入 | 巡检数据（usage-events/health/WO状态）作为context；摘要请求prompt |
+| 输出 | 结构化摘要 `{summary: str, key_points: [], action_items: [{text, owner}]}`；写入vp-secretary-brief |
+| 验收 | Ollama不可用→自动降级至脚本探针（M0模式），不阻塞巡检；HTTP响应<配置超时 |
+| M0约定 | M1引入，qwen2.5:7b本地部署；接口已冻结于SR-IF-15 |
+
+---
 
 ### 8.1 OR–FT–SR–AR 追溯矩阵
 
