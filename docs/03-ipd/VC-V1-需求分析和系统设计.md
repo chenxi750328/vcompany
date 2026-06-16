@@ -147,14 +147,67 @@
 
 ## 5. 非功能需求（DFX · M0 最小集）
 
-| 属性 | M0 要求 | 文档 |
-|------|---------|------|
-| **可靠性** | E1–E5 + 重试状态机 | TB-001-可靠性异常与重试_V1.md |
-| **可观测** | roster 字段 + UsageEvent schema | DFX与TOKEN接口解耦_V1.md |
-| **成本** | cap + 预备池 + 单人 retryBudget | TB-001-charter |
-| **安全/纪律** | 通道白名单；infra 仅 Shell | CDT 选型报告 |
-| **可维护** | 文档在 `docs/`；机读 JSON 在 `data/` | — |
-| **上下文预算** | session contextTokens 监控；超阈值轮换 | OR-CONTEXT-001 |
+> 集成评审 C-20260616143707878（BLOCK）：DFX 维度不足。本节已扩展至 10 个 DFX 属性，各属性在第二篇 §3 有对应 NFR 详细设计（含备选取舍/降级/度量基准）。
+
+| 属性 | M0 要求 | 关联 OR / §3 |
+|------|---------|------------|
+| **可靠性** | E1–E5 分类+指数退避重试；maxAttempts(配置)；fail-closed；失败 billable=false | OR-DFX-001 / §3.2 |
+| **可观测性** | 看板 HTTP 可访问无404；UsageEvent 可审计；健康信号机读；巡检 0-LLM | OR-HMI-001 / §3.3 |
+| **安全/纪律** | INV-1 唯一派发；INV-5 未知/伪造 fail-closed；president_order 仅看板写入；跨机信任域白名单 | OR-GOV-001 / §3.4 |
+| **性能/延迟** | 看板响应 <配置超时（预期2s）；spawn 触发 <配置延迟（预期30s）；空闲 TOKEN=0 | OR-DFX-001 / §3.5 |
+| **可维护性** | 新增 AG 改动文件≤2个；0处硬编码memberId；配置统一化 | OR-VC-001 / §3.6 |
+| **可测试性** | checker 纯函数可单测；gate 命令可在 CI 独立运行；验收标准机器可执行 | OR-VERIFY-001 / §3.7 |
+| **可部署/可复制** | 第二用户按 bootstrap checklist 可运行 M0；secrets 不入库 | OR-VC-BOOTSTRAP-001 / §3.8 |
+| **上下文预算** | session contextTokens 监控；超阈值触发 session 轮换；记忆下卸与重注入 | OR-CONTEXT-001 / §3.9 |
+| **可扩展性** | IRuntimeAdapter TR1 冻结；路由表只增不改；ManualPO→FlowRunner 不触发上层改动 | OR-VC-001 / §3.10 |
+| **可恢复性** | 进程/会话崩溃后从文件队列重建；systemd Restart=always；未消费 inbox 不丢失 | OR-DFX-001 / §3.2（降级策略）|
+| **成本可归因** | cap/预备池/单人 retryBudget 引配置真源；UsageEvent 含 billable/taskRef；超 cap 停派发 | OR-DFX-001 / §3.1 |
+| **易用性** | 总裁5分钟可读进展；VP 例行工作自动化；bootstrap checklist 每步有验证方式 | OR-HMI-001 / §3.11（注：易用性横切所有涉人 FT）|
+
+---
+
+---
+
+## 5B. 术语表
+
+> 集成评审 C-20260616143754032（WARN）：很多缩写和术语，不知道啥意思，没有术语表。
+
+| 术语 / 缩写 | 全称 / 解释 |
+|------------|------------|
+| **OR** | Organizational Requirement（组织需求）——公司级业务需求，是需求分析的输入真源 |
+| **FT** | Feature（特性）——系统对外提供的功能行为，由 OR 推导，用户可感知 |
+| **SR** | System Requirement（系统需求）——描述系统如何运作才能实现 FT |
+| **AR** | Architecture Requirement（架构需求）——分解到具体架构层/面/元素的实现需求 |
+| **AG** | Agent——AI 员工，执行特定职责的 AI 实体（如陈方思/陈方柱/陈小二等） |
+| **PO** | Product Owner——产品负责人，当前由陈小二承担，是唯一合法的工单派发者 |
+| **VP** | Vice President——副总裁，公司经营管理层，负责门禁/异常升级/规范执行 |
+| **INV-1~5** | 架构不变量，见架构V4.0 §3.6：INV-1=唯一派发；INV-2=贵资源事件门控；INV-3=真源机读可信；INV-4=演进须人控；INV-5=fail-closed |
+| **L1~L5** | 公司级分层（架构V4.0 §3.1）：L1决策治理/L2经营管理/L3业务执行/L4能力资源/L5运行基座 |
+| **三面** | 数据面（执行搬运）/控制面（调度决策）/管理面（治理观测），架构V4.0 §3.2 |
+| **dispatcher** | 调度门面——统一派发入口，唯一能发工单给 AG 的组件 |
+| **checker** | 完成校验器——纯函数，验证 AG outbox 是否真实完成 |
+| **trigger-plane** | 触发面——事件门控唤醒层，只在有事件时激活 AG IDE 会话 |
+| **outbox** | AG 完成工单后写入的输出文件，是交付件的载体 |
+| **inbox** | 待处理工单文件，AG 轮询后处理 |
+| **op-claw / OpenClaw** | AG 运行平台，提供 spawn/invoke 能力 |
+| **IDE桥接 AG** | 运行在 Cursor/VS Code IDE 会话中的 AG（如陈方思/陈方柱），需要事件门控唤醒 |
+| **headless** | 无 IDE 界面直接运行的 AG 模式，适合 grok/composer 等低成本模型 |
+| **deep_review** | 深度审查任务类型，需要 opus 级模型，须通过 IDE 桥接运行 |
+| **WO** | Work Order（工单）——系统执行任务的最小单元 |
+| **WO DAG** | 工单有向无环图——工单之间的依赖和推进关系 |
+| **spec-run** | 规范可执行化工具，将规范条文转换为可验证的执行计划 |
+| **DEBT-01/02** | 架构债：DEBT-01=唤醒信任根待补活测；DEBT-02=完成信任根可伪造（M1演进） |
+| **E1~E5** | 异常分类：E1=网络超时；E2=AG代码错误；E3=IDE不可达；E4=网络故障；E5=成本超限 |
+| **billable** | 可计费——任务执行消耗的 Token 是否应计入成本 |
+| **fail-closed** | 预设失败为安全态——未知/伪造/缺信号时默认拒绝而非放行（INV-5）|
+| **CL-1~5** | 管理面控制回路（架构V4.0 §5.8）：CL-1成本控制/CL-2门径治理/CL-3异常升级/CL-4组织晋升/CL-5演进治理 |
+| **vp-cerebellum** | VP 小脑——0-LLM 巡检脚本，实现 VP 例行工作自动化 |
+| **nonce** | 随机一次性令牌——用于唤醒时注入防伪造（DEBT-02 M0最小信任锚）|
+| **bootstrap** | 引导安装——从零建立 vcompany 的逐步操作清单 |
+| **roster** | 编制名册——记录所有 AG 成员信息的数据文件 |
+| **IPD** | Integrated Product Development（集成产品开发）——产品研发流程框架 |
+| **TR1/DCP** | Technical Review 1（技术评审一阶段）/ Decision Checkpoint（决策检查点）——IPD 门径 |
+| **TB-001** | Team Building 001（团建001）——首次 AG 团队建设活动 |
 
 ---
 
@@ -188,56 +241,67 @@
 
 ### OR-VC-001 · 虚拟公司 v1 组织与 IPD 样板建仓 · P0
 
+> 集成评审说明（C-20260616143934118 WARN）：关于"AG横向互聊"前后不一致——**澄清**：OR-VC-001 的 Out 是"AG 自由横向互聊"（无结构化的 AG-to-AG 直接聊天）；OR-MEETING-001 引入的"结构化群聊会议"（有主持人、经 dispatcher、有纪要）是 **In**，两者不矛盾。详见本 OR 规范约束。
+
 | 段 | 内容 |
 |----|------|
 | **标题** | 虚拟公司 v1 组织与 IPD 样板建仓 |
-| **描述** | 建立 vcompany 组织章程、IPD 文档体系、看板与 CI 地基；明确 In（本仓+OpenClaw 23 AG 团建）与 Out（Workflow 业务 OR 队列、AG 横向互聊）。交付可 clone、可评审、可团建的样板仓。 |
-| **价值** | 总裁可在单仓看见 IPD 全链路；为 TB-001 团建与后续 M0 产品提供唯一真源；避免假绿。 |
-| **客户与场景** | 总裁审 TR1/PDCP；VP 编排文档与门禁；PM 导入 data/。场景：每日看燃尽→读 OR→批日计划→TR1 过点。 |
-| **验收用例** | ①CDCP 一页纸可引用；②TR1 VP 签字与 OR 列表齐全；③CI vcompany-ci/qa 可在 PR 触发；④总裁入口页可 HTTP 打开燃尽与 QA 看板；⑤config-manifest.json 可机读。 |
-| **规范约束** | 章程 In/Out 以 docs/00-charter 为准；禁止 main 直推；Workflow /api/ors 不得作验收真源；建仓期禁止 spawn cursor-agent 写本仓。 |
+| **描述** | 建立 vcompany 组织章程、IPD 文档体系、看板与 CI 地基；明确 In/Out 范围——**In**：本仓+OpenClaw N 个 AG 团建、有主持人的结构化群聊会议（OR-MEETING-001）；**Out**：Workflow 业务 OR 队列、**AG 自由横向互聊**（无结构化直接聊天，M2 后才考虑）。交付可 clone、可评审、可团建的样板仓。 |
+| **价值** | 总裁可在单仓看见 IPD 全链路（OR→FT→交付件→看板）；为 TB-001 团建与后续 M0 产品提供唯一真源；避免假绿；"AG 自由横向互聊=Out"保证编排纪律（INV-1），防止 AG 间绕过 PO 私自协商。 |
+| **客户与场景** | 总裁审 TR1/PDCP——场景：每日看燃尽→读 OR→批日计划→TR1 过点。VP 编排文档与门禁——场景：VP 开 workspace，小脑汇报异常，VP 签批评审。PM 导入编制数据——场景：新 AG 加入时更新 roster.json，自动纳入调度。 |
+| **验收用例** | ①（给总裁）CDCP 一页纸可引用，进展入口可 HTTP 访问；②（给 VP）TR1 VP 签字与 OR 列表齐全，role_gate PASS；③（给开发）CI vcompany-ci/qa 可在 PR 触发；④config-manifest.json 可机读覆盖关键路径。 |
+| **规范约束** | 章程 In/Out 以 docs/00-charter 为准；**AG 自由横向互聊=Out（INV-1），结构化群聊会议=In（OR-MEETING-001，须经 dispatcher 建会）**；禁止 main 直推；Workflow /api/ors 不得作验收真源。 |
+| **分析** | OR-VC-001 的核心价值是"建立可信的组织基础设施"，而不只是"建一个仓库"——可信=绿点可信/进展可读/变更可审计/角色可追溯。 |
 | **Owner / due** | VP · 2026-05-29 |
 
 ---
 
 ### OR-HMI-001 · 总裁人机接口（体验·团队·配置地图）· P0
 
+> 集成评审 C-20260616144307134（WARN）：验收用例看不懂，从谁的角度看验收？规范约束也是，约束谁？已加"验收主体"和"约束对象"标注。
+
 | 段 | 内容 |
 |----|------|
 | **标题** | 总裁人机接口 |
-| **描述** | 解决总裁五痛点：配置散乱、登录四类、勿当传声筒、成本不可见、进展难找。交付配置 manifest、团队管理页、总裁对话台、spawn 自检脚本与进展入口。 |
-| **价值** | 总裁 5～30 分钟可读进展、少登录多通道；PO/VP 自主推进无需总裁逐条踢；降低 TOKEN 与 reconnect 焦虑。 |
-| **客户与场景** | 总裁桌面待办/对话台；VP 维护 manifest；PM 看 team-admin。场景：早打开 president-console→点待办链接→批示；看 QA 例行页知 CI 状态。 |
-| **验收用例** | ①data/config-manifest.json 覆盖关键路径且看板可链；②dashboard/team-admin.html 可增删改成员并同步 roster；③spawn-access-check.py 无总裁登录可跑通四类通道检查；④总裁进展入口 §0 链到燃尽/QA/TR1 材料；⑤待办 docLinks 经 md-viewer 可打开。 |
-| **规范约束** | HMI 单入口 per 角色；禁止 AG 冒充总裁发令（president_order 仅看板写入）；配置真源不入库 .env/PAT。 |
+| **描述** | 解决总裁五痛点：①配置散乱→统一 config-manifest；②登录四类→spawn 自检脚本；③勿当传声筒→VP/PO 自主推进，只在异常时联系总裁；④成本不可见→成本日报看板；⑤进展难找→单一进展入口。 |
+| **价值** | 总裁 5～30 分钟可读进展、少登录多通道；PO/VP 自主推进无需总裁逐条踢；降低 TOKEN 与 reconnect 焦虑；总裁发令有单一入口不被 AG 冒充。 |
+| **客户与场景** | **总裁**：早打开进展入口→点待办链接→批示 president_order→看 QA 例行页知 CI 状态。**VP**：维护 config-manifest，保证链接有效。**PO/PM**：看 team-admin 管理成员，更新 roster。 |
+| **验收用例** | ①（**总裁验**）进展入口 §0 链到燃尽/QA/TR1 材料，全链接可点开无 404；②（**VP验**）config-manifest.json 覆盖关键路径且各路径文件存在；③（**PO/PM验**）team-admin.html 可增删改成员并同步 roster；④（**运维验**）spawn-access-check.py 无需总裁登录可跑通四类通道检查。 |
+| **规范约束** | **约束总裁**：HMI 单入口 per 角色，不绕过进入内部系统。**约束 AG**：禁止冒充总裁发 president_order（指令仅看板写入）。**约束 VP**：配置真源不入库 .env/PAT。 |
 | **Owner / due** | VP · 2026-05-29 |
 
 ---
 
 ### OR-MFLOW-001 · 微流程模版与 SKILL 体系（C10 团建可练）· P0
 
+> 集成评审 C-20260616144610994（BLOCK）：提供哪些微流程，需求不清晰。已补充四类微流程定义和适用场景。
+
 | 段 | 内容 |
 |----|------|
 | **标题** | 微流程模版与 SKILL 体系 |
-| **描述** | 定义 C01/C05/C10/C20 微流程 catalog 与 proc-meta SKILL 挂载方式；TR1 锁需求级流程，团建 TB-001 用 C10 演练协作模版。 |
-| **价值** | PO spawn 有标准流程壳；团建 benchmark 可测「按流程协作」；与 spec-run 演进臂对齐。 |
-| **客户与场景** | VP/架构写 catalog；PO 团建选 C10；AG 读 SKILL 执行。场景：TR1 演示一条 C10 从 plan→verify→纪要。 |
-| **验收用例** | ①data/micro-flow-catalog.json 含 C01/C05/C10/C20 定义；②docs/05-arch/微流程模版与技能体系_V1.md 与 catalog 一致；③proc-meta SKILL 可被 OpenClaw 加载（路径文档化）；④TR1 需求分析引用微流程为锁需求项。 |
-| **规范约束** | TR1 期不改 C20 生产 gate 语义；微流程变更走 evolution 或 CCB，禁止静默改 catalog。 |
+| **描述** | 定义 **C01/C05/C10/C20 四类标准微流程**：C01=单人单步任务（检查、巡检）；C05=单人多步任务（写文档、设计稿）；C10=多人协作（团建演练、评审轮次）；C20=全流程生产（含 gate 验收，TR 期不改语义）。各流程以 proc-meta SKILL 形式挂载，PO 按 taskType 选用，AG 读 SKILL 执行。TR1 锁需求级流程定义，团建 TB-001 用 C10 演练协作。 |
+| **价值** | PO 派发任务时有标准流程壳，不用每次自由组装；C10 使团建"按流程协作"可量化评分；C01/C05 减少 AG 执行中的不确定性；微流程与 spec-run 演进臂对齐，规范可执行化。 |
+| **客户与场景** | VP/架构师写 catalog 定义；PO 按 taskType 选 C01-C20；AG 读 SKILL 执行流程步骤。场景①：团建 TB-001 第一步 PO 选 C10 协作流程→AG 按 plan→execute→verify→纪要执行→评分。场景②：系统工程师写需求分析选 C05→按模板写 §1-§8→gate 验收。 |
+| **验收用例** | ①data/micro-flow-catalog.json 含 C01/C05/C10/C20 各自：定义、适用场景、最小步骤序列、验收条件；②C10 流程可在 TR1 demo 中端到端执行（plan→execute→verify→纪要）；③proc-meta SKILL 路径文档化，可被 OpenClaw 加载；④TR1 需求分析中 §2 FT-MFLOW-001 引用微流程为锁需求项。 |
+| **规范约束** | C20 生产 gate 语义 TR1 期不改（CCB 互搏定案）；微流程变更走 evolution 或 CCB，禁止静默改 catalog；C01-C10 TR1 期可迭代，C20 需 CCB 评审。 |
+| **分析** | M0 先锁 C01/C05/C10 基础定义，C20 视 TB-001 团建结果和 CCB 决策迭代；微流程粒度控制在"一次完整协作场景"而非"一个API调用"，确保对人和AG都可理解可执行。 |
 | **Owner / due** | VP · 2026-06-03 |
 
 ---
 
 ### OR-VC-BOOTSTRAP-001 · VC 从 0→1：场景分析、角色工作台、bootstrap 清单 · P0
 
+> 集成评审 C-20260616144736300（BLOCK）：从0→1范围不清晰，为何是向导编排PDCP而不是向导建立团队和流程？已补充范围说明：0→1包含建团队/建流程/建工具链，M1向导优先覆盖"建公司核心步骤"，PDCP向导是其中一部分。
+
 | 段 | 内容 |
 |----|------|
-| **标题** | VC 从 0→1 |
-| **描述** | 第二用户可复制 vcompany：S0–S6 场景、每角色单入口工作台、bootstrap checklist M0。M0 不承诺一键 SaaS；M1 bootstrap 向导排 PDCP。 |
-| **价值** | 降低「建多 AG 公司」边际成本；总裁 R-18 战略落地；对外演示 0→1 路径。 |
-| **客户与场景** | 总裁、潜在第二客户、VP 售前。场景：clone 仓→按 checklist 配 .env/hooks→开看板→跑团建。 |
-| **验收用例** | ①VC从0到1场景文档 S0–S6 完整；②角色工作台表覆盖总裁/VP/PM/AG；③VC-bootstrap-checklist_M0.md 逐步可勾选；④文档明确 M0 无一键 SaaS；⑤M1 向导条目进入 PDCP 排期。 |
-| **规范约束** | 总裁 2026-05-27 认可 R-18；bootstrap 不替代 TR1/PDCP 门禁；secrets 仅 .env 示例，不入库。 |
+| **标题** | VC 从 0→1：建团队、建流程、建工具链 |
+| **描述** | 第二用户可复制 vcompany——**"0→1"的范围**：①建团队（roster/编制/角色汇报线配置）②建流程（IPD门径配置/工单模板/看板）③建工具链（OpenClaw接入/IDE桥接/巡检脚本启动）④建监管（VP小脑/dashboard/ISSUE流程）。M0 以 bootstrap checklist（S0–S6 逐步操作）完成；M1 以交互式向导覆盖①②③④，降低手工配置负担。M1 排 PDCP 不是"只做 PDCP 向导"，而是"整个 bootstrap 向导进入 PDCP 排期规划"。 |
+| **价值** | 降低「建多 AG 公司」边际成本；总裁 R-18 战略（多 AG 公司可复制）落地；对外演示完整 0→1 路径（非只是文档克隆）。 |
+| **客户与场景** | 总裁、潜在第二客户、VP 售前。场景：clone 仓→按 checklist S0 配 .env/hooks→S1 建编制名册→S2 配 AG 通道→S3 启基础设施→S4 过门径 CDCP→S5 跑团建→S6 日常运营。 |
+| **验收用例** | ①bootstrap checklist_M0.md 含 S0–S6 完整步骤，每步有"验证方式"列；②checklist 覆盖建团队/建流程/建工具链/建监管四大模块；③角色工作台表覆盖总裁/VP/PM/AG；④文档明确 M0 无一键 SaaS；⑤M1 向导条目（涵盖四大模块）进入 PDCP 排期，而非只是 PDCP 配置向导。 |
+| **规范约束** | 总裁 2026-05-27 认可 R-18；bootstrap 不替代 TR1/PDCP 门禁；secrets 仅 .env 示例，不入库；M0 checklist 每步失败须有错误信息，不允许跳步继续。 |
+| **分析** | "M1向导排PDCP"是排期决策，不是说向导只覆盖PDCP；0→1的核心障碍是团队配置和工具链接入，PDCP向导只是其中一个子流程。 |
 | **Owner / due** | VP · 2026-06-10 |
 
 ---
@@ -284,16 +348,18 @@
 
 ---
 
-### OR-MKT-001 · 市场洞察 TB-001 交付 · P1
+### OR-MKT-001 · 市场洞察能力——AG 可产出有 URL 证据的市场分析 · P1
+
+> 集成评审 C-20260616144839553（WARN）：这是事务，不是需求吧。已重构为能力需求：系统需要具备让 AG 产出有效市场洞察的能力（而不只是"完成团建市场步"这个事务）。
 
 | 段 | 内容 |
 |----|------|
-| **标题** | 市场洞察 TB-001 交付 |
-| **描述** | 团建市场步：tb-001-insight.md ≥3 条洞察，每条含 https URL；Gemini IDE 优先；环境失败 skip 须登记非 PASS。 |
-| **价值** | 团建含真实市场输入；验证多供应商通道（Gemini）。 |
-| **客户与场景** | 陈方无 gemini 跑市场步；PO 验收 insight 文件。场景：团建 DAY1 市场洞察步。 |
-| **验收用例** | ①docs/01-market/tb-001-insight.md ≥3 条；②每条含可访问 https URL；③verify 失败时 skip 标注 defer/skip 非 PASS。 |
-| **规范约束** | 父 OR OR-TB-001；Dashscope 停用，陈正色改 DeepSeek。 |
+| **标题** | 市场洞察能力——AG 产出有 URL 证据的市场分析 |
+| **描述** | **能力需求**：系统需要支持 AG 执行市场分析并产出有效洞察——每条洞察有可访问的 https URL 证据，不允许纯文本无来源。对应的 AG（陈方无 Gemini IDE）需要有能力连接到互联网资源（Gemini 优先），若环境失败（如 WSL 访问 Google 受限）须明确登记 defer/skip，不允许假装完成。这是公司具备"市场感知能力"的最小交付。 |
+| **价值** | 公司决策有真实市场输入，不只靠 AG 内部推断；验证 Gemini 多供应商通道的实际可用性；明确"有 URL 证据才算洞察"的质量标准，防止 AG 输出无来源的臆测。 |
+| **客户与场景** | **PO（市场步）**：派发市场洞察任务→陈方无 Gemini IDE 执行→产出 docs/01-market/tb-001-insight.md ≥3条+URL→PO 验收。**VP（通道验证）**：市场步完成=Gemini 通道已验证可用，为后续 Gemini AG 部署提供依据。 |
+| **验收用例** | ①insight.md ≥3 条，每条含可访问 https URL（不是本仓内链接）；②环境失败（Gemini/Google 不可达）须明确登记 defer 或 skip，不允许空输出标 PASS；③Gemini IDE 通道可用性记录存档（为后续 AG 能力矩阵提供数据）。 |
+| **规范约束** | 父 OR OR-TB-001；URL 须可访问（非死链）；环境问题须明确登记（skip≠PASS）；Dashscope 停用，改 DeepSeek 作为 fallback。 |
 | **Owner / due** | gemini · 2026-06-06 |
 
 ---
@@ -314,14 +380,17 @@
 
 ### OR-EVOL-001 · AG 能力自我演进（技能/性能/成本）· P0
 
+> 集成评审 C-20260616145008062（BLOCK）：场景写的不太对，应该是AG自我演进的场景。已重写"客户与场景"为 Observe→Evaluate→Decide→Act 四步具体场景。
+
 | 段 | 内容 |
 |----|------|
-| **标题** | AG 能力自我演进 |
-| **描述** | L5 Observe→Evaluate→Decide→Act 闭环；evolution-proposal schema；VP 门控 apply；held_until 与 fail-closed 互搏定案。也包含 Ollama 秘书实现方案三阶段路线（M0 脚本探针 → M1 本地 LLM 例行 → M2 自主）。 |
-| **价值** | AG 能力可持续提升且人控；规范/矩阵/注册表变更可审计。Ollama 秘书实现后例行巡检 token 成本趋零。 |
-| **客户与场景** | VP 互搏定案；PO 提交 proposal；总裁批 held/升级。场景：团建后首批 evolution proposal；Ollama 秘书接管例行检查。 |
-| **验收用例** | ①AG能力自我演进架构_V1 闭环章节完整；②evolution-proposal-v1 schema 与 propose/apply 脚本；③VP 门控 apply 失败 closed；④held_until 字段互搏定案落盘；⑤Hermes gate 与 verifyTier 对照文档；⑥Ollama 秘书三阶段路线文档化（OR-SYSENG-CEREBELLUM-001 提案）。 |
-| **规范约束** | 禁止 PO 无 VP 批 apply held；演进不替代 TB-001 团建 PASS；子 OR OR-SPEC-001 为执行臂。 |
+| **标题** | AG 能力自我演进（Observe→Evaluate→Decide→Act 闭环） |
+| **描述** | AG 的技能/性能/成本能力随时间持续提升，闭环分四步：**Observe**（收集 AG 执行质量数据：评分/成本/错误率）→**Evaluate**（VP 或 AG 分析短板，提出 evolution-proposal）→**Decide**（VP/CCB 审批：approve/hold_until/reject，人控不自升级）→**Act**（批准后 apply 写回能力矩阵/路由配置，可回滚）。Ollama 秘书是 Act 中"例行巡检演进"的子路线（M1）。 |
+| **价值** | AG 能力不固定在团建时刻，可随项目推进持续提升；演进人控可审计可回滚，不会失控；规范/矩阵/注册表变更形成闭环，不靠口头追踪。Ollama 秘书实现后例行巡检 token 成本趋零。 |
+| **客户与场景** | **场景1（Observe）**：vp-cerebellum 周期读团建评分/成本日报，发现 ag-X 某类任务错误率高，写入观测记录。**场景2（Evaluate）**：VP 或 ag-X 分析观测数据，提交 evolution-proposal（如"ag-X 增加 code-review SKILL"）。**场景3（Decide）**：VP 审阅提案，approve（立即生效）或 held_until（排期）或 reject；approve 须 VP 签批，AI 不可自批。**场景4（Act）**：apply 写回 capability-matrix 和 tasktype-registry；若失败自动回滚；成功写 changelog 可审计。 |
+| **验收用例** | ①AG能力自我演进架构_V1 Observe→Evaluate→Decide→Act 四步闭环文档完整；②evolution-proposal-v1 schema 可提交/审批/apply/回滚；③VP 未批的 apply 被 fail-closed 拒绝（INV-4）；④held_until 字段生效：期间禁止 apply；⑤changelog 含 before/after/approver/ts，git 版本化可审计；⑥Ollama 秘书三阶段路线（M0脚本→M1本地LLM→M2自主）文档化并排期。 |
+| **规范约束** | 禁止 PO 无 VP 批 apply held（INV-4）；演进不替代 TB-001 团建 PASS；子 OR OR-SPEC-001 为执行臂（spec-run 是 Act 的验证机制）。 |
+| **分析** | 演进闭环的关键设计决策：Decide 步严格人控（INV-4），防止 AG 自升级失控；Observe 步 0-LLM（vp-cerebellum 脚本），不额外消耗 Token；Act 步有回滚机制，演进失败不留半生效。 |
 | **Owner / due** | VP · 2026-06-15 |
 
 ---
@@ -330,12 +399,12 @@
 
 | 段 | 内容 |
 |----|------|
-| **标题** | 规范 spec-run |
-| **描述** | spec-registry + spec-run plan/publish/verify；verifyPolicy 枚举互搏定案；TR1 可 live demo plan；PDCP 后 publish 门禁。 |
-| **价值** | 规范条文可执行；演进与 QA 门禁统一；减少文档与代码两套漂移。 |
-| **客户与场景** | VP 跑 spec-run plan；QA 跑 qa-baseline-run；PO 看 plan JSON。场景：TR1 现场 plan live→失败 No-Go。 |
-| **验收用例** | ①data/spec-registry.json 与检查单一致；②spec-run plan 可写 spec-runs/*.json；③verifyPolicy 缺 script 必显式 defer_*/not_applicable；④spec-verify-policy-gate.py CI BLOCK；⑤TR1 设计文档 TR1-规范注册与执行落地_V1 定稿。 |
-| **规范约束** | 父 OR OR-EVOL-001；skip ≠ PASS；PDCP Go 前 publish 策略见 debate-tr1-spec-run-pdcp。 |
+| **标题** | 规范可执行化（spec-run） |
+| **描述** | **能力需求**：现有规范条文只是文档，无法验证是否真正落地执行。需要一套"规范注册+可执行化"机制：把规范条目注册到 spec-registry，通过 spec-run plan 生成执行计划，通过 spec-run verify 验收是否达标。每条规范必须明确验收方式（有脚本/defer待补/not_applicable），不允许含糊跳过（skip≠PASS）。这是 OR-EVOL-001 的"演进执行臂"——能力演进的 Act 步如何验证新规范已落地。 |
+| **价值** | 规范条文可执行，不只是口头约定；规范变更可通过 spec-run 验收，不靠人工记忆；演进与 QA 门禁统一，减少"文档里有但代码/配置里没有"的漂移。 |
+| **客户与场景** | **VP**：TR1 现场执行 spec-run plan live→输出执行计划，若有跳过项直接 No-Go，可观测规范覆盖率。**QA**：跑 qa-baseline-run 验收规范基线。**开发/系统工程师**：每次提交前 spec-verify-policy-gate.py 检查 verifyPolicy 完整性，CI 拦截含隐藏 skip 的提交。 |
+| **验收用例** | ①spec-registry.json 每条规范含 verifyPolicy（有 script/defer_*/not_applicable 三选一）；②spec-run plan 输出 plan JSON（无隐藏 skip）；③spec-verify-policy-gate.py 在 CI 中对缺 policy 的条目 BLOCK；④TR1 现场可 live demo plan，失败即 No-Go。 |
+| **规范约束** | 父 OR OR-EVOL-001（spec-run 是演进执行臂）；**skip ≠ PASS**（互搏定案，不允许隐藏跳过）；PDCP Go 前 publish 策略须评审。 |
 | **Owner / due** | VP · 2026-06-15 |
 
 ---
@@ -354,16 +423,18 @@
 
 ---
 
-### OR-RUNTIME-002 · VP 唤醒投递从 stop-hook 迁事件门控 + 与陈方柱 watcher 统一 · P1
+### OR-RUNTIME-002 · AG 唤醒机制——从被动等待到事件门控 · P1
+
+> 集成评审 C-20260616145416575（WARN）：写的像问题单，不像OR，也不是给VP专用的。已重构为能力需求：这是对"AG 唤醒机制"的能力需求，不只限于VP，适用于所有 IDE 桥接 AG（VP/陈方柱等），核心是"空闲0Token、有事才激活"。
 
 | 段 | 内容 |
 |----|------|
-| **标题** | VP 唤醒事件门控迁移 |
-| **描述** | VP 当前靠 stop-hook vp-cursor-wake.py 自唤醒，脆弱。新轨：vp-loop-bridge.py 0-token 轮询 .vp-loop-sentinel.jsonl→emit AGENT_LOOP_WAKE_vp→notify_on_output 唤醒 VP IDE 会话。陈方柱同理，两套哨兵独立，可合并为一守护进程。 |
-| **价值** | VP 唤醒从「stop 自唤醒黑魔法」变为「事件门控」；0-token 层只在真有事时 emit；与陈方柱共用同一套守护原语→运维成本减半。 |
-| **客户与场景** | VP 被互搏议题、日计划批准、gateway 挂等事件唤醒；陈方柱被 OpenClaw deep_review 任务唤醒。场景：小脑写 wake→emit_loop_sentinel 追尾→守护进程读→emit 哨兵→各自 IDE 会话独立唤醒。 |
-| **验收用例** | ①vp-loop-bridge.py + vp_wake_store emit_loop_sentinel 双轨注入，与旧 hook 共存不冲突；②哨兵正则 AGENT_LOOP_WAKE_vp ≠ AGENT_LOOP_WAKE_chenfangzhu；③单 watcher 合并后两套哨兵互不串扰；④工作区单根 /home/cx 已改，workspace 变 none 根因修复；⑤合并后运维：一个守护进程/systemd unit。 |
-| **规范约束** | 旧 stop-hook 保留作兜底；哨兵与数据源独立；禁止无新哨兵条目时空转唤醒 IDE 会话。 |
+| **标题** | AG 唤醒机制——事件门控、空闲零 Token |
+| **描述** | **能力需求**：所有 IDE 桥接的 AG（VP、陈方柱等深审 AG）当前依赖脆弱的 stop-hook 自唤醒，导致频繁误激活和空转烧 Token。需要建立：①事件门控唤醒（只有真正有任务/事件时才 emit 哨兵激活 IDE 会话）；②多 AG 哨兵互不串扰（各 AG 有独立哨兵正则）；③单一守护进程管理多 AG 唤醒（运维成本减半）。 |
+| **价值** | IDE 桥接 AG 空闲时 Token=0（INV-2 铁律在运行时层的保证）；事件门控比 stop-hook 更可靠可预测；单一守护进程替代多个 hook，运维减半；适用于 VP、深审 AG 等所有 IDE 桥接 AG，不只是 VP。 |
+| **客户与场景** | **VP**：被异常告警/日计划批准/问题单等事件唤醒，空闲不消耗 Token。**陈方柱等深审 AG**：被 deep_review 工单到来时唤醒，任务完成后 session 关闭不空转。**运维**：单一守护进程统一管理，日志可查，出问题有 systemd 自愈。 |
+| **验收用例** | ①（给VP）真有事件时 VP IDE 被唤醒，空闲期间无额外 Token 消耗；②（给陈方柱）deep_review 工单到来时唤醒，完成后不被其他 AG 的哨兵误触；③（给运维）合并守护后只有一个 systemd unit，各 AG 哨兵正则互不串扰；④旧 stop-hook 保留作兜底，双轨过渡期无功能退化。 |
+| **规范约束** | 禁止无新事件时空转唤醒 IDE 会话（INV-2）；哨兵正则每个 AG 唯一隔离；旧 stop-hook 过渡期保留，不此时强制摘除。 |
 | **Owner / due** | VP · M1 |
 
 ---
@@ -382,16 +453,18 @@
 
 ---
 
-### OR-SCHEDULER-001 · 调度器职责归位——L1 触发层 + WO DAG 自动推进 + E2E 探针 · P1
+### OR-SCHEDULER-001 · 调度器职责归位——单一派发、WO 自动推进、E2E 探针 · P1
+
+> 集成评审 C-20260616145552062（WARN）：L1定义都改过了吧，没同步；也没定义陈小二是唯一调度者，调度器是可指定的。已更新：使用架构V4.0分层术语（触发面/L2编排层），并明确调度器由角色标识符确定，可按配置指定。
 
 | 段 | 内容 |
 |----|------|
-| **标题** | 调度器职责归位 |
-| **描述** | 当前调度器职责分裂：VP/pm-loop/陈小二三方都在做 dispatch，调度器健康检查只验基础设施不验真实处理能力。需定义：触发面（谁在什么条件下触发执行器）、调度器 E2E 探针（真实任务往返验证）、WO DAG 推进引擎（节点完成自动触发下一步）。 |
-| **价值** | VP 只做战略决策和异常升级；陈小二是唯一调度者；pm-loop 只检测状态+刷新 brief，不直接 dispatch；WO 节点完成自动推进，不需要人盯。 |
-| **客户与场景** | VP 看到工单自动在推进（看板颜色变化），只在异常时收到唤醒。总裁看到团队运转不需要 VP 每步手动触发。 |
-| **验收用例** | ①调度器 E2E 探针：发一条探针任务给陈小二，她回复确认，才算绿；②WO 节点完成→pm-loop 检测→刷新 scheduling-input→唤醒陈小二→陈小二决策下一步；③VP 不直接 dispatch 任务（所有 dispatch 经陈小二）；④WO blocked 状态被系统检测并阻止绕过。 |
-| **规范约束** | 触发面→L2 执行器（WO DAG）→L3 验证（Checker），层次不得倒置；调度器是唯一 dispatch 节点；pm-loop 只写 scheduling-input 和唤醒信号，不直接调 dispatch_task。 |
+| **标题** | 调度器职责归位——单一派发 + WO 自动推进 + E2E 探针 |
+| **描述** | 当前调度器职责分裂：VP/pm-loop/PO 三方都在做 dispatch，健康检查只验基础设施不验真实处理能力。需定义：①**触发面**（health-steward/pm-loop/cron 只唤醒 L2 编排层，不替代 PO 直接 dispatch，见架构V4.0 §5.5）；②**唯一调度者**（PO 角色——当前由陈小二承担，可按 roster 配置指定，非写死"陈小二"）；③**WO DAG 推进引擎**（节点完成自动触发下一步）；④**E2E 探针**（发一条探针任务验证调度器真实处理能力）。 |
+| **价值** | VP 只做战略决策和异常升级；PO（当前陈小二）是唯一 dispatch 节点，编排有单一真源；触发面与编排层分离，改编排策略不改触发机制；WO 节点完成自动推进，不需要人盯。 |
+| **客户与场景** | **VP**：看到工单自动在推进（看板颜色变化），只在异常时收到唤醒。**总裁**：看到团队运转不需要 VP 每步手动触发。**PO（陈小二）**：收到需要决策的调度输入，主动推进下一步，不被 VP 绕过。 |
+| **验收用例** | ①（E2E探针）发一条探针任务给 PO（当前陈小二），她回复确认，调度器状态=green；②WO 节点完成→pm-loop 检测→刷新 scheduling-input→唤醒 PO→PO 决策下一步（VP 不介入）；③VP 不直接 dispatch 任务（所有 dispatch 经 dispatcher 单一入口，INV-1）；④WO blocked 状态被系统检测，阻止绕过直接推进。 |
+| **规范约束** | 触发面（health-steward/pm-loop）→L2编排（dispatcher/wo-dag）→L4验证（checker），层次不得倒置（架构V4.0 §3.1分层）；PO 角色是唯一 dispatch 入口，可配置指定，非硬编码人名；pm-loop 只写 scheduling-input 和唤醒信号，不直接调 dispatch_task。 |
 | **Owner / due** | ag-chenfangsi |
 
 ---
@@ -410,16 +483,18 @@
 
 ---
 
-### OR-VP-ROUTINE-001 · VP 例行工作日历——团队健康/规范执行/项目进展/调度器周期巡检 · P1
+### OR-VP-ROUTINE-001 · 公司例行健康管理——VP 自动化巡检 · P1
+
+> 集成评审 C-20260616145716940（WARN）：不限于VP吧，每个AG都有例行工作的，如何在AG内部闭环？澄清：本 OR 聚焦"VP层面的公司级例行管理"（成本/健康/进展/异常升级），AG 个体的例行工作（如打卡、session 轮换）由 OR-VERIFY-001/OR-CONTEXT-001 覆盖。两者分工：AG内部自律→OR-CONTEXT-001；公司级巡检和异常升级→本 OR。
 
 | 段 | 内容 |
 |----|------|
-| **标题** | VP 例行工作日历 |
-| **描述** | VP 目前靠人工盯着工单进展、手动触发各步骤。需建立 VP 例行工作机制：每日巡检（团队打卡、规范执行情况）、每 2h 项目进展检查、异常自动唤醒、CEO 级问题自动上报。VP 只在有实质异常时介入，不做日常运维。 |
-| **价值** | VP 例行工作自动化后，VP 只看日报摘要和异常唤醒，不需要盯着每个工单步骤。总裁看到公司运转是自动的，不需要 VP 每步手动推。 |
-| **客户与场景** | VP 小脑每日生成日报→异常唤醒 VP→VP 处理→继续自动运转。总裁只在 CEO 级问题时收到上报，其余由 VP 自主处理。 |
-| **验收用例** | ①每日 09:30+ 生成 data/ops/vp-daily-report-<date>.json，含五类巡检结果（含成本）；②每日成本同步 ag-cost-summary.json + 日闭环 MD；Cursor 配额 auto/API/合计 % 可见；③计量开销超 dailyBudgetCny 或 Cursor 配额达 quotaCritical 时写入 issues 并视级唤醒；④P0 级问题自动写 vp-escalation-queue.jsonl（CEO 上报）；⑤vp_routine_stall 触发 VP 唤醒（活跃工单或调度队列≥stall_hours 无进展）；⑥VP 不需要手动 deliver_scheduler_async 来推进正常工单。 |
-| **规范约束** | VP 例行工作 token 消耗：巡检脚本为 0 LLM，VP IDE 仅在异常时消耗；CEO 上报通道：vp-escalation-queue.jsonl，不占用 VP IDE 回合；12:00-14:00 不主动唤醒（休息窗口）。 |
+| **标题** | 公司例行健康管理——VP 0-LLM 自动巡检 + 异常升级 |
+| **描述** | 公司级例行健康管理自动化：VP 的日常职责（成本监控/团队健康/工单进展/规范执行）由 0-LLM 巡检脚本自动完成；只有真正的异常（P0问题/成本超限/stall/CEO上报）才打扰 VP 或总裁。**AG 个体的例行工作**（打卡、session轮换、记忆整理）由 OR-VERIFY-001/OR-CONTEXT-001 在 AG 内部闭环，无需本 OR。 |
+| **价值** | VP 不做日常运维，只做战略决策和异常处理；总裁看到公司自动运转，不需要 VP 每步手动推；成本、健康、进展、规范四类巡检全自动化，无 LLM 消耗。 |
+| **客户与场景** | **VP**：小脑每日生成日报→只在异常时被唤醒→VP 处理后继续自动运转。**总裁**：只在 CEO 级问题（P0超长未解/成本失控）时收到上报，其余由 VP 自主处理。**区分**：AG 的打卡/session管理是 AG 自己的例行，不是VP巡检。 |
+| **验收用例** | ①（给VP）每日 09:30+ 生成日报含五类巡检（成本/健康/进展/规范/异常），VP 不看也不影响业务；②日累计成本超 dailyBudgetCny(配置) 时自动停派发+唤醒 VP；③vp_routine_stall 触发唤醒（活跃 WO ≥stall_hours 无进展）；④P0 级问题自动写升级队列（CEO 通道），不占 VP IDE 回合；⑤VP 不需要手动触发来推进正常工单。 |
+| **规范约束** | 巡检脚本 0-LLM（VP IDE 仅异常时消耗，INV-2）；12:00-14:00 休息窗口不主动唤醒；CEO 上报通道独立，不占 VP IDE 回合；**AG 个体例行工作不在本 OR 范围**，见 OR-VERIFY-001/OR-CONTEXT-001。 |
 | **Owner / due** | ag-chenfangsi |
 
 ---
@@ -644,43 +719,46 @@
 
 ## 2. 功能性需求的系统方案
 
-> **FT 设计原则**：所有 FT 从架构 V4.0（公司级5层×3面，28元素，8UC）的架构元素边界推导，而非从 OR 名称直接映射。每个 FT 表达"系统在特定架构层/面边界上的功能行为"，SR 覆盖主流/错误流（E1-E5/INV违反）/边界/降级/运维场景。
+> **FT 定义原则**（集成评审 C-20260616150549947 纠正）：FT 描述**系统对外提供的功能行为**，视角来自用户/OR——用户能否看到某一内部层取决于 OR 是否有要求；FT 的边界由 OR 和用户需求推导，而非由架构层划定。SR 描述系统需要如何运作才能实现 FT；AR 才分解到各层各面各架构元素。
 >
-> **Best of N Compose 来源**：FT-DISPATCH-001 / FT-VERIFY-DUAL-001 来自候选稿A（96场景）；FT-MEETING-001 / FT-CROSS-HOST-001 来自候选稿B（132场景）；其余15个FT直接从架构推导撰写。
+> **Best of N Compose 来源**：FT-DISPATCH-001 / FT-VERIFY-DUAL-001 来自候选稿A；FT-MEETING-001 / FT-CROSS-HOST-001 来自候选稿B；其余直接从 OR+用户需求推导撰写。SR 内容大部分已复用，仅 FT 定性从架构层视角改为用户/OR 视角。
 
-### FT 清单（19个，按架构层分组）
+### FT 清单（19个，按功能域分组）
 
-| 组 | FT ID | 架构层/面边界 | 核心元素 | OR/UC |
-|----|-------|-------------|---------|-------|
-| L1决策治理 | FT-VC-BUILD-001 | L1管理·ipd-gate→L4管理·roster | gov-console, ipd-gate | OR-VC-001/BOOTSTRAP |
-| L1决策治理 | FT-HMI-CONSOLE-001 | L2管理·dashboard→L1管理·gov-console | dashboard, vp-console | OR-HMI-001 |
-| L2经营·控制 | FT-DISPATCH-001 | L2控制·dispatcher→L5数据·runtime-adapter | dispatcher, wo-dag, trigger-plane | OR-GOV-001/SCHEDULER-001, UC-2 |
-| L2经营·控制 | FT-VERIFY-DUAL-001 | L2控制·checker→L4控制·tasktype-registry | checker, tasktype-registry | OR-VERIFY-001, UC-6 |
-| L2经营·控制 | FT-WO-DAG-ADVANCE-001 | L2控制·wo-dag自动推进 | wo-dag, dispatcher | OR-SCHEDULER-001 |
-| L2经营·控制 | FT-MEETING-001 | L2控制·moderator→L3管理·secretary | moderator, secretary, trigger-plane | OR-MEETING-001, UC-7 |
-| L2经营·控制 | FT-SESSION-BUDGET-001 | L2控制·session-budget横切 | session-budget | OR-CONTEXT-001 |
-| L2经营·管理 | FT-COST-CONTROL-001 | L2管理·cost-ledger→vp-console | cost-ledger, vp-console | OR-DFX-001, CL-1 |
-| L2经营·管理 | FT-VP-ROUTINE-001 | L2管理·vp-console 0-LLM巡检 | vp-console, dashboard | OR-VP-ROUTINE-001, CL-3 |
-| L2经营·管理 | FT-GATE-ENGINE-001 | L2管理·gate-engine→ipd-gate | gate-engine, ipd-gate | OR-SPEC-001 |
-| L2经营·管理 | FT-EVOL-HUMAN-001 | L4管理·evolution-ledger→L1·ccb | evolution-ledger, ccb | OR-EVOL-001/CAP-001, CL-4/5 |
-| L3业务执行 | FT-TASK-EXECUTE-001 | L3数据·ag-worker→L2控制·checker | ag-worker, deliverable-store | OR-TB-001/MKT-001, UC-2/3 |
-| L3业务执行 | FT-ISSUE-FSM-001 | L3管理·issue-fsm→L2管理·vp-console→L1·gov-console | issue-fsm, vp-console | OR-ISSUE-001, UC-4 |
-| L3业务执行 | FT-REVIEW-ROUND-001 | L2管理·gate-engine→L3数据·deliverable-store | gate-engine, deliverable-store | UC-3 |
-| L5运行基座 | FT-TRIGGER-WAKE-001 | L5控制·trigger-plane事件门控 | trigger-plane, daemon-comms | OR-RUNTIME-002 |
-| L5运行基座 | FT-RUNTIME-ROUTE-001 | L5控制·route-selector→L5数据·runtime-adapter | route-selector, runtime-adapter | OR-RUNTIME-001, A1 |
-| L5运行基座 | FT-CROSS-HOST-001 | L5数据·cross-host-gateway+管理·identity-trust | cross-host-gateway, identity-trust | UC-8, A10 |
-| 横切 | FT-MFLOW-001 | L3数据·流程数据（L2控制消费） | micro-flow-catalog, wo-dag | OR-MFLOW-001 |
-| 横切 | FT-TOOLCHAIN-001 | L3数据·规范数据+L2管理·gate-engine | gate-engine, deliverable-store | OR-TOOLCHAIN-001 |
+> FT 按功能域而非架构层分组。每个 FT 描述系统给哪类用户提供什么功能；涉及的架构元素仅供实现参考，不决定 FT 的边界。
+
+| 功能域 | FT ID | 功能概述（给谁用，做什么）| 来源 OR/UC |
+|--------|-------|--------------------------|-----------|
+| 公司建立 | FT-VC-BUILD-001 | 从零建立 vcompany 仓、看板、门径——VP/总裁通过门径Go、看板可读 | OR-VC-001/BOOTSTRAP |
+| 公司建立 | FT-HMI-CONSOLE-001 | 总裁5分钟读进展、VP控制台单一入口——指令可达、进展可读 | OR-HMI-001 |
+| 工单与执行 | FT-DISPATCH-001 | PO 唯一提交工单、系统路由 AG 执行——编排有序可审计 | OR-GOV-001/SCHEDULER-001 |
+| 工单与执行 | FT-VERIFY-DUAL-001 | 系统自动裁决 AG 是否真正完成——绿点即真实通道完成，防假绿 | OR-VERIFY-001 |
+| 工单与执行 | FT-WO-DAG-ADVANCE-001 | WO节点完成后自动推进下一步——VP无需手动触发正常流程 | OR-SCHEDULER-001 |
+| 会议与协作 | FT-MEETING-001 | 结构化多AG群聊会议——有主持、有纪要、有决议待签 | OR-MEETING-001 |
+| 会议与协作 | FT-CROSS-HOST-001 | 跨机/外网AG接入协作——远程AG安全参与、outbox照样验真 | UC-8 |
+| 成本与可靠性 | FT-COST-CONTROL-001 | 成本可见、超限自动停派发——贵资源按任务数计费 | OR-DFX-001 |
+| 成本与可靠性 | FT-SESSION-BUDGET-001 | AG上下文预算自动管理——推理质量稳定、不因上下文膨胀退化 | OR-CONTEXT-001 |
+| 治理与门禁 | FT-VP-ROUTINE-001 | VP例行工作自动化——只在真有异常时被唤醒，不做日常运维 | OR-VP-ROUTINE-001 |
+| 治理与门禁 | FT-GATE-ENGINE-001 | 交付件门禁自动机判+人工签批——fail-closed，缺签批不放行 | OR-SPEC-001 |
+| 治理与门禁 | FT-EVOL-HUMAN-001 | AG能力演进人控apply——AI提方案，人审批后才生效 | OR-EVOL-001/CAP-001 |
+| 团建与业务 | FT-TASK-EXECUTE-001 | AG按工单执行任务并提交交付件——团建benchmark/市场洞察/日常打卡 | OR-TB-001/MKT-001 |
+| 问题与评审 | FT-ISSUE-FSM-001 | 问题单分级闭环——P0即时唤醒VP，问题追踪直到QA验收关闭 | OR-ISSUE-001 |
+| 问题与评审 | FT-REVIEW-ROUND-001 | 集成评审轮次——设计稿经SR/AR多轮会签，BLOCK必须修复 | UC-3 |
+| 基础能力（OR要求可见）| FT-TRIGGER-WAKE-001 | AG按需唤醒、空闲零Token——事件门控，深度任务才激活会话 | OR-RUNTIME-002 |
+| 基础能力（OR要求可见）| FT-RUNTIME-ROUTE-001 | AG运行时按能力路由——按能力描述符选通道，不硬编码实现 | OR-RUNTIME-001 |
+| 微流程 | FT-MFLOW-001 | 标准微流程模版——团建/协作按C01/C05/C10/C20执行有章可循 | OR-MFLOW-001 |
+| 工具链规范 | FT-TOOLCHAIN-001 | 开发工具链规范落地——OpenSpec/TDD/gstack/GSD有依据可验收 | OR-TOOLCHAIN-001 |
 
 ---
 
-### FT-VC-BUILD-001 · IPD 仓建立与门径（L1决策治理 + L4能力资源）
+### FT-VC-BUILD-001 · IPD 仓建立与门径（OR-VC-001/BOOTSTRAP-001）
 
-> **架构落点**：L1管理面·gov-console/ipd-gate → L4管理面·roster/capability-matrix → L5控制面·daemon-comms（基座启动）
-> **元素**：gov-console、ipd-gate、ccb、roster、capability-matrix、dashboard、daemon-comms
+> **功能概述**：VP 和总裁通过一系列门径决策（CDCP→TR1→DCP2），把 vcompany 从零建立起来——章程到位、看板可读、CI 可跑、编制名册就绪，基础设施守护进程运行。这是后续所有业务的前提。
+>
+> **核心元素**：gov-console、ipd-gate、ccb、roster、capability-matrix、dashboard、daemon-comms
 > **接口**：gate `{gateId,deliverable,evidence}→PASS/FAIL`
 > **不变量**：INV-4（门径须人控签批）、INV-5（缺签批fail-closed）
-> **UC**：UC-1 | **OR**：OR-VC-001、OR-VC-BOOTSTRAP-001
+> **OR**：OR-VC-001、OR-VC-BOOTSTRAP-001
 
 #### SR-VC-IPD-GATE · IPD 门径 Go/No-Go 签批
 
@@ -732,13 +810,14 @@
 
 ---
 
-### FT-HMI-CONSOLE-001 · 总裁控制台与人机接口（L2管理面·dashboard）
+### FT-HMI-CONSOLE-001 · 总裁控制台与人机接口（OR-HMI-001）
 
-> **架构落点**：L2管理面·dashboard/vp-console → L1管理面·gov-console（president_order）
-> **元素**：dashboard、gov-console、vp-console、cost-ledger
+> **功能概述**：总裁5分钟内可读进展——看到燃尽图、团队状态、成本摘要、异常问题单，无需问 VP；可发 president_order 指令系统响应；VP 只在真有异常时被唤醒，日常自动运转。
+>
+> **核心元素**：dashboard、gov-console、vp-console、cost-ledger
 > **接口**：escalate、president-order
 > **不变量**：INV-4（指令仅看板写入，AG不可冒充总裁）
-> **UC**：UC-1 | **OR**：OR-HMI-001
+> **OR**：OR-HMI-001
 
 #### SR-HMI-PROGRESS · 总裁进展阅读（5分钟可读）
 
@@ -774,15 +853,14 @@
 
 ---
 
-### FT-DISPATCH-001 · 工单统一派发（L2控制面·dispatcher → L5数据面·runtime-adapter）
+### FT-DISPATCH-001 · PO 唯一派发与工单执行（OR-GOV-001/SCHEDULER-001）
 
-> **架构落点**：L2经营管理·控制面 → L5运行基座（控制+数据面）
-> **元素**：dispatcher、wo-dag、trigger-plane、route-selector、runtime-adapter、file-bridge
+> **功能概述**：PO 提交工单，系统保证只有 PO 能派发、系统自动路由 AG 执行、结果可审计——编排单一入口，非 PO 不能绕过，执行通路按能力选择，所有步骤可追溯。
+>
+> **核心元素**：dispatcher、wo-dag、trigger-plane、route-selector、runtime-adapter、file-bridge
 > **接口**：dispatch `{woId,taskType,personaRef,deps[],costHint}`、invoke、capabilities
 > **不变量**：INV-1（唯一派发）、INV-2（事件门控）、INV-5（fail-closed）
 > **UC**：UC-2、UC-3 | **OR**：OR-GOV-001、OR-SCHEDULER-001
->
-> **来源**：Best of N 候选稿 A
 
 #### SR-DISPATCH-NORMAL · 正常任务派发（routine/deep 分流，按 capabilities 路由）
 
@@ -870,15 +948,14 @@
 
 ---
 
-### FT-VERIFY-DUAL-001 · 双信号可信完成裁决（L2控制面·checker → L4控制面·tasktype-registry）
+### FT-VERIFY-DUAL-001 · 可信完成裁决——绿点即真实完成（OR-VERIFY-001）
 
-> **架构落点**：L2经营管理·控制面 → L4能力资源·控制面
-> **元素**：checker（纯函数无IO）、tasktype-registry、deliverable-store、dashboard
+> **功能概述**：总裁/VP 看到的绿点真实可信——系统通过双信号（ping+outbox）自动判断 AG 是否真正完成，脚本伪造、时间差为零、路由不合法均被拒绝，假绿写入问题单告警。
+>
+> **核心元素**：checker（纯函数无IO）、tasktype-registry、deliverable-store、dashboard
 > **接口**：verify `verify(taskType,evidence)→{pass,reason}`、outbox
 > **不变量**：INV-3（真源机读可信）、INV-5（fail-closed）
 > **UC**：UC-2、UC-6 | **DEBT**：DEBT-02 | **OR**：OR-VERIFY-001
->
-> **来源**：Best of N 候选稿 A
 
 #### SR-VERIFY-NORMAL · 正常双信号完成（ping AND outbox.done，IDE路由）
 
@@ -968,10 +1045,11 @@
 
 ---
 
-### FT-WO-DAG-ADVANCE-001 · WO 节点自动推进（L2控制面·wo-dag）
+### FT-WO-DAG-ADVANCE-001 · 工单流自动推进——VP无需手动触发（OR-SCHEDULER-001）
 
-> **架构落点**：L2经营管理·控制面（wo-dag + dispatcher）
-> **元素**：wo-dag、dispatcher、scheduling-input、deliverable-store、vp-console
+> **功能概述**：工单节点完成后系统自动派发下一步，VP 只在异常（stall/blocked超时）时收到告警——日常工作流不需要 VP 逐步手动踢，调度器是唯一推进入口，推进过程可审计。
+>
+> **核心元素**：wo-dag、dispatcher、scheduling-input、deliverable-store、vp-console
 > **接口**：dispatch（wo-dag触发）、escalate（stall时）
 > **不变量**：INV-1（推进经dispatcher）、INV-3（节点状态不可手改）
 > **OR**：OR-SCHEDULER-001
@@ -991,15 +1069,14 @@
 
 ---
 
-### FT-MEETING-001 · 群聊会议生命周期（L2控制面·moderator + L3管理面·secretary）
+### FT-MEETING-001 · 结构化多AG群聊会议（OR-MEETING-001）
 
-> **架构落点**：L2经营管理·控制面（dispatcher + moderator）+ L3业务执行·管理面（secretary）
-> **元素**：dispatcher、moderator、ag-worker（参会）、secretary、trigger-plane、session-budget
+> **功能概述**：发起人经系统创建一场有主持人的群聊会议，AG 按轮次发言、机要员记录纪要、会议结束输出决议和待办——会议有秩序（非自由乱聊）、纪要可追溯、决议须人工签批方生效。
+>
+> **核心元素**：dispatcher、moderator、ag-worker（参会）、secretary、trigger-plane、session-budget
 > **接口**：meeting、turn、minutes
 > **不变量**：INV-1（建会/派发只经dispatcher）、INV-2（每轮只唤醒当前发言者）、INV-4（纪要verdict仅"待签提议"）
 > **UC**：UC-7 | **OR**：OR-MEETING-001
->
-> **来源**：Best of N 候选稿 B
 
 #### SR-MEETING-OPEN · 会议建立与开场
 
@@ -1093,10 +1170,11 @@
 
 ---
 
-### FT-SESSION-BUDGET-001 · 会话预算管理（L2控制面·session-budget横切）
+### FT-SESSION-BUDGET-001 · AG上下文预算自动管理（OR-CONTEXT-001）
 
-> **架构落点**：L2经营管理·控制面（session-budget）横切所有AG执行路径
-> **元素**：session-budget、dispatcher、ag-worker、cost-ledger
+> **功能概述**：系统自动监控 AG 的 session 上下文用量，超阈值时在当前任务结束后轮换 session 并注入历史摘要——AG 始终在轻负载环境下工作，推理质量稳定，不会因上下文膨胀悄悄退化。
+>
+> **核心元素**：session-budget、dispatcher、ag-worker、cost-ledger
 > **接口**：session-health `{ag,contextTokens}`
 > **不变量**：INV-2（贵资源按需不空转）
 > **OR**：OR-CONTEXT-001
@@ -1116,10 +1194,11 @@
 
 ---
 
-### FT-COST-CONTROL-001 · 成本核算与超限控制（L2管理面·cost-ledger）
+### FT-COST-CONTROL-001 · 成本可见与超限自动控制（OR-DFX-001）
 
-> **架构落点**：L2经营管理·管理面（cost-ledger/vp-console）→ CL-1成本控制回路
-> **元素**：cost-ledger、vp-console、dispatcher、dashboard
+> **功能概述**：VP/总裁随时可查各 AG 的 Token 用量和成本；超配置上限后系统自动停止新 billable 派发并唤醒 VP——成本可归因、可预警、有闸门，不会出现无限烧钱。
+>
+> **核心元素**：cost-ledger、vp-console、dispatcher、dashboard
 > **接口**：escalate（超cap时）
 > **不变量**：INV-2（贵资源成本=O(深度任务数)非O(时间)）
 > **OR**：OR-DFX-001 | **管理面控制回路**：CL-1
@@ -1139,10 +1218,11 @@
 
 ---
 
-### FT-VP-ROUTINE-001 · VP 例行工作自动化（L2管理面·vp-console 0-LLM巡检）
+### FT-VP-ROUTINE-001 · VP 例行工作自动化——异常才人工介入（OR-VP-ROUTINE-001）
 
-> **架构落点**：L2管理面·vp-console（0-LLM巡检）→ CL-1/CL-3管理面控制回路
-> **元素**：vp-console、dashboard、gov-console、issue-fsm、trigger-plane
+> **功能概述**：VP 的日常巡检（成本/健康/进展/问题单）由系统 0-LLM 脚本自动完成并生成日报；只有真正的异常（P0问题/成本超限/stall等）才唤醒 VP——VP 不做日常运维，只做战略决策和异常处理。
+>
+> **核心元素**：vp-console、dashboard、gov-console、issue-fsm、trigger-plane
 > **接口**：escalate `{severity,issueRef,owner}`
 > **不变量**：INV-2（VP巡检脚本0-LLM；贵资源仅异常时消耗）
 > **OR**：OR-VP-ROUTINE-001 | **管理面控制回路**：CL-1、CL-3
@@ -1162,10 +1242,11 @@
 
 ---
 
-### FT-GATE-ENGINE-001 · 门禁判定（L2管理面·gate-engine）
+### FT-GATE-ENGINE-001 · 交付件门禁——自动机判+人工签批（OR-SPEC-001）
 
-> **架构落点**：L2管理面·gate-engine → L1管理面·ipd-gate/ccb
-> **元素**：gate-engine、ipd-gate、ccb、evolution-ledger、spec-registry
+> **功能概述**：交付件提交后系统自动运行 role_gate/contract_gate 检查；机判 PASS 才提人工签批；缺少签批或检查不过一律拒绝放行——流程完整性有机械保证，不靠人记住所有规则。
+>
+> **核心元素**：gate-engine、ipd-gate、ccb、evolution-ledger、spec-registry
 > **接口**：gate `{gateId,deliverable,evidence}→PASS/FAIL`
 > **不变量**：INV-4（门禁须人控签批）、INV-5（fail-closed，缺签批默认拒）
 > **OR**：OR-SPEC-001 | **管理面控制回路**：CL-2/CL-5
@@ -1185,10 +1266,11 @@
 
 ---
 
-### FT-EVOL-HUMAN-001 · 能力演进人控闭环（L4管理面·evolution-ledger → L1·ccb）
+### FT-EVOL-HUMAN-001 · AG 能力演进——AI 提案、人审批后生效（OR-EVOL-001/CAP-001）
 
-> **架构落点**：L4能力资源·管理面（evolution-ledger）→ L1决策治理（ccb）→ 写回L4/L5控制面
-> **元素**：evolution-ledger、ccb、capability-matrix、runtime-profile
+> **功能概述**：AG 或 VP 提交能力演进提案（如升级技能/调整路由/认证晋级），系统记录提案并经 spec-run 验证；VP/CEO 审批通过后才写入能力矩阵/路由配置——AI 不会自行升级，演进过程人控可回滚。
+>
+> **核心元素**：evolution-ledger、ccb、capability-matrix、runtime-profile
 > **接口**：evolve（人控apply）
 > **不变量**：INV-4（AI提案不自升级，apply须VP/CEO）
 > **OR**：OR-EVOL-001、OR-CAP-001 | **管理面控制回路**：CL-4、CL-5
@@ -1208,10 +1290,11 @@
 
 ---
 
-### FT-TASK-EXECUTE-001 · AG 员工任务执行（L3数据面·ag-worker → L2控制面·checker）
+### FT-TASK-EXECUTE-001 · AG 按工单执行任务并提交交付件（OR-TB-001/MKT-001）
 
-> **架构落点**：L3业务执行·数据面（ag-worker + deliverable-store）
-> **元素**：ag-worker、deliverable-store、runtime-adapter、file-bridge
+> **功能概述**：AG 收到工单后执行任务（团建benchmark/市场洞察/日常打卡/深审等），把结果写入 outbox 提交——每种任务有固定输出路径，checker 自动验收，新增 AG 无需改代码。
+>
+> **核心元素**：ag-worker、deliverable-store、runtime-adapter、file-bridge
 > **接口**：invoke（接收任务）、outbox（产出交付）
 > **OR**：OR-TB-001、OR-MKT-001 | **UC**：UC-2、UC-3
 
@@ -1230,10 +1313,11 @@
 
 ---
 
-### FT-ISSUE-FSM-001 · 问题单状态机与升级（L3管理面·issue-fsm → L2管理面·vp-console）
+### FT-ISSUE-FSM-001 · 问题单分级闭环（OR-ISSUE-001）
 
-> **架构落点**：L3业务执行·管理面（issue-fsm）→ L2经营管理·管理面（vp-console）→ L1决策治理（gov-console）
-> **元素**：issue-fsm、vp-console、gov-console、dispatcher
+> **功能概述**：AG 发现问题写 ISSUE，系统按严重度自动分诊——P0 立即唤醒 VP、P1 自动派修复工单、关闭须 QA 验收——问题从发现到关闭形成闭环，总裁/VP 可在看板上跟踪，不靠人工口头追踪。
+>
+> **核心元素**：issue-fsm、vp-console、gov-console、dispatcher
 > **接口**：escalate `{severity,issueRef,owner}`
 > **OR**：OR-ISSUE-001 | **UC**：UC-4 | **管理面控制回路**：CL-3
 
@@ -1252,10 +1336,11 @@
 
 ---
 
-### FT-REVIEW-ROUND-001 · 集成评审轮次（L2管理面·gate-engine → L3数据面·deliverable-store）
+### FT-REVIEW-ROUND-001 · 集成评审轮次——BLOCK 必须修复（UC-3）
 
-> **架构落点**：L2经营管理·管理面（gate-engine）→ L3业务执行·数据面（deliverable-store）→ 评审轮次管理
-> **元素**：gate-engine、deliverable-store、dispatcher、checker
+> **功能概述**：设计稿/交付件提交后经 SR（架构师）和 AR（系统工程师）多轮会签——BLOCK 必须修复才能进入下一轮，WARN 须书面答复，超最大轮次升 VP 裁决——评审过程有记录，不靠口头确认。
+>
+> **核心元素**：gate-engine、deliverable-store、dispatcher、checker
 > **OR**：UC-3 | **接口**：gate
 
 #### SR-REVIEW-SR-ROUND · SR评审（架构师会签）
@@ -1273,10 +1358,11 @@
 
 ---
 
-### FT-TRIGGER-WAKE-001 · 触发面事件门控唤醒（L5控制面·trigger-plane）
+### FT-TRIGGER-WAKE-001 · AG 按需唤醒——空闲零 Token（OR-RUNTIME-002）
 
-> **架构落点**：L5运行基座·控制面（trigger-plane + daemon-comms）
-> **元素**：trigger-plane、daemon-comms、file-bridge、ag-worker
+> **功能概述**：AG（含 VP 的 IDE 会话和 陈方柱的深审会话）只在真正有任务到来时被激活，空闲时 Token 消耗为零——这是"贵资源成本=O(任务数)不是O(时间)"铁律的运行时保证，OR-RUNTIME-002 明确要求从 stop-hook 迁移至事件门控。
+>
+> **核心元素**：trigger-plane、daemon-comms、file-bridge、ag-worker
 > **接口**：wake（事件才唤醒）
 > **不变量**：INV-2（贵资源事件门控；空闲0token）
 > **OR**：OR-RUNTIME-002 | **DEBT**：DEBT-01（唤醒信任根）
@@ -1296,10 +1382,11 @@
 
 ---
 
-### FT-RUNTIME-ROUTE-001 · 运行时路由与解耦（L5控制面·route-selector → L5数据面·runtime-adapter）
+### FT-RUNTIME-ROUTE-001 · AG 运行时按能力路由（OR-RUNTIME-001）
 
-> **架构落点**：L5运行基座·控制面（route-selector）+ 数据面（runtime-adapter）
-> **元素**：route-selector、runtime-adapter、runtime-profile（L4控制面）、runtime-providers
+> **功能概述**：系统按 AG 的能力描述符（而非硬编码"deep=IDE"）选择合适的运行通道——opus 深审自动路由到 IDE 会话，日常任务路由到低成本 headless；更换模型供应商时上层业务无感知，这是 OR-RUNTIME-001 的核心需求。
+>
+> **核心元素**：route-selector、runtime-adapter、runtime-profile（L4控制面）、runtime-providers
 > **接口**：capabilities → invoke
 > **不变量**：INV-2（按能力路由；不内联实现假设）
 > **变化轴**：A1（模型供应商/运行通道可替换）
@@ -1320,15 +1407,14 @@
 
 ---
 
-### FT-CROSS-HOST-001 · 跨机/外网接入协作（L5数据面·cross-host-gateway + 管理面·identity-trust）
+### FT-CROSS-HOST-001 · 跨机/外网 AG 安全接入协作（UC-8）
 
-> **架构落点**：L5运行基座·数据面（cross-host-gateway传输）+ 管理面（identity-trust认证）
-> **元素**：cross-host-gateway、identity-trust、dispatcher、checker、cost-ledger
+> **功能概述**：另一台机器或外网的 AG 可安全接入本 vcompany 参与工作——经认证后仍只能被 PO 通过正常派发路径使用，跨机的 outbox 照样经 checker 验真，成本按节点归因——跨机不破坏任何编排纪律和可信完成标准。
+>
+> **核心元素**：cross-host-gateway、identity-trust、dispatcher、checker、cost-ledger
 > **接口**：host-join、invoke、verify
 > **不变量**：INV-1（跨机不破单一派发）、INV-3（跨机outbox照样验真）、INV-5（未认证接入拒）
 > **UC**：UC-8 | **变化轴**：A10
->
-> **来源**：Best of N 候选稿 B
 
 #### SR-CROSSHOST-JOIN · 远程 AG 接入认证
 
@@ -1420,10 +1506,11 @@
 
 ---
 
-### FT-MFLOW-001 · 微流程模版（L3数据面·流程数据，L2控制消费）
+### FT-MFLOW-001 · 标准微流程模版——协作有章可循（OR-MFLOW-001）
 
-> **架构落点**：L3业务执行·数据面（流程模板数据）→ L2控制面（wo-dag/dispatcher消费）
-> **元素**：micro-flow-catalog、wo-dag、dispatcher
+> **功能概述**：系统提供 C01/C05/C10/C20 四类微流程模版，PO 派发团建/协作任务时选用对应模版，AG 按步骤执行——避免每次自由发挥，团建演练有标准、流程结果可复制、可 spec-run 验证。
+>
+> **核心元素**：micro-flow-catalog、wo-dag、dispatcher
 > **OR**：OR-MFLOW-001
 
 #### SR-MFLOW-CATALOG · 微流程 catalog 查询与使用
@@ -1439,10 +1526,11 @@
 
 ---
 
-### FT-TOOLCHAIN-001 · 工具链规范落地（L3数据面·规范数据 + L2管理面·gate-engine）
+### FT-TOOLCHAIN-001 · 开发工具链规范落地（OR-TOOLCHAIN-001）
 
-> **架构落点**：L3业务执行·数据面（规范矩阵/工单模板）+ L2管理面（gate-engine校验）
-> **元素**：gate-engine、deliverable-store、roster
+> **功能概述**：OpenSpec/Superpowers/gstack/GSD 四类工具规范显式进入工单模板和规范矩阵——AG 执行任务时有标准依据，评审时有工具层面可验证标准，新 AG 入职看工单模板就知道用什么工具怎么用。
+>
+> **核心元素**：gate-engine、deliverable-store、roster
 > **OR**：OR-TOOLCHAIN-001
 
 #### SR-TOOL-STANDARDS · 工具链规范矩阵覆盖
@@ -1491,7 +1579,9 @@
 
 > **三面分布原则**（P2响应）：质量属性分布在三面实现，不单列为"面"——管理面承载成本/治理/可观测；控制面承载调度纪律/可靠/可扩展；数据面承载可测试/可部署。每条 NFR 标注**落点（层/面）**。
 >
-> **NFR 格式**：设计原则 + 备选与取舍 + 降级策略 + 场景 IPO + 度量基准（引配置真源，不内联原型数字，P4响应）。
+> **NFR 格式**：设计原则 + 备选与取舍 + 降级策略 + 场景 IPO + 度量基准 + **关联SR/FT编号**（B6，集成评审 C-20260616151636931：NFR 的输出和功能需求一样要有 SR/AR 方案，重复的提供编号）。
+>
+> **说明**：NFR 的设计方案已体现在 §2 各 FT 的 SR 中（SR 是系统级需求，覆盖功能性和非功能性场景）；本节每个 NFR 标注关联的 FT/SR 编号，避免重复。
 
 ---
 
@@ -1523,6 +1613,7 @@
 | 处理 | vp-cerebellum 0-LLM累加日成本→超soft_cap(配置)预警→超hard_cap(配置)停billable spawn+写ISSUE+唤醒VP |
 | 输出 | data/ops/vp-daily-report-{date}.json含成本分组摘要；Cursor配额auto/API/合计%可见；ISSUE自动创建 |
 | 度量基准 | 超dailyBudgetCny(配置) 必有ISSUE创建，延迟≤1巡检周期；空转窗口TOKEN=0（INV-2验证）；巡检脚本CPU<1%；失败attempt全部billable=false（无漏计）；日报生成成功率100%（失败写ISSUE兜底）|
+| **关联SR/FT** | §2 FT-COST-CONTROL-001（SR-COST-ACCOUNTING）；§2 FT-VP-ROUTINE-001（SR-VP-COST）；§8 AR-COMP-COST-001 |
 
 ### 3.2 NFR-RELIABILITY · 可靠性与重试
 
@@ -1539,6 +1630,7 @@
 | 处理 | 按故障类型分支→指数退避(base_wait×2^attempt，引配置)→超限fail-closed→billable=false→写ISSUE |
 | 输出 | roster.reliability.status；usage-events标billable=false；ISSUE自动创建 |
 | 度量基准 | 无无限spawn（每次重试可审计）；失败attempt全部billable=false（0例外）；E1-E5各类有独立ISSUE分级；maxAttempts耗尽到ISSUE创建延迟≤1轮询周期；同taskId重复invoke只执行1次（幂等）|
+| **关联SR/FT** | §2 FT-DISPATCH-001（SR-DISPATCH-RETRY）；§2 FT-TASK-EXECUTE-001（SR-TN-07 spawn失败超限）；§8 AR-COMP-SCHEDULER-001（失败处理）|
 
 ### 3.3 NFR-OBSERVABILITY · 可观测性
 
@@ -1555,6 +1647,7 @@
 | 处理 | dashboard-serve读本地JSON→渲染HTML；vp-cerebellum周期读UsageEvent/health/ISSUE |
 | 输出 | 燃尽图/team-admin/QA/cost页均HTTP可访问；vp-daily-report含五类巡检 |
 | 度量基准 | 看板0个404（MQ-5 SLO）；dashboard响应<配置超时（预期<2s，本地IO）；P0 ISSUE从发现到VP唤醒≤1巡检周期（MQ-1 SLO）；信号时效性：上一巡检周期内的数据；AgentHealth文件超期标stale |
+| **关联SR/FT** | §2 FT-HMI-CONSOLE-001（SR-HMI-PROGRESS）；§2 FT-VP-ROUTINE-001（SR-VP-DAILY-REPORT）；§8 AR-COMP-DASHBOARD-001 |
 
 ### 3.4 NFR-DISCIPLINE · 纪律与安全
 
@@ -1571,6 +1664,7 @@
 | 处理 | dispatcher鉴权：caller≠PO→NO_CROSS_AG_DISPATCH拦截；连续越权N次(配置)→P1 ISSUE+CL-3升级 |
 | 输出 | dispatch被阻断；ISSUE自动登记；审计日志append-only |
 | 度量基准 | 越权dispatch拦截率=100%；连续N次越权→P1 ISSUE时延≤1巡检周期；横向调用异常超速率→节点隔离自动触发；审计日志完整（状态变更与audit条目1:1）|
+| **关联SR/FT** | §2 FT-DISPATCH-001（SR-DISPATCH-GOVAUTH）；§2 FT-CROSS-HOST-001（SR-CROSSHOST-LATERAL）；§8 AR-COMP-GATE-001 |
 
 ---
 
@@ -1589,6 +1683,7 @@
 | 处理 | dashboard-serve读本地JSON→渲染返回；dispatcher→trigger-plane→emit哨兵→IDE session唤醒 |
 | 输出 | 看板页响应；AG IDE会话收到任务 |
 | 度量基准 | dashboard响应<配置响应超时（本地文件，预期<2s）；spawn触发到AG收到工单<配置触发延迟（预期<30s）；空转窗口TOKEN=0；vp-cerebellum单次巡检CPU<配置CPU上限；capabilities缓存命中率>配置命中阈值 |
+| **关联SR/FT** | §2 FT-HMI-CONSOLE-001（SR-HMI-PROGRESS PROG-07）；§2 FT-TRIGGER-WAKE-001（SR-WAKE-NORMAL WN-03空闲零Token）；§2 FT-RUNTIME-ROUTE-001（SR-ROUTE-CAPABILITY RC-04降级）|
 
 ---
 
@@ -1607,6 +1702,7 @@
 | 处理 | 零脚本改动；checker按taskType验证不依赖memberId；dispatcher读roster自动包含新AG |
 | 输出 | 新AG可被调度和验收 |
 | 度量基准 | 新增AG改动文件≤2个；0处硬编码memberId（contract-gate扫描）；配置变更须contract-gate PASS；元素名与架构V4.0 §5.2一致（P8）|
+| **关联SR/FT** | §2 FT-TASK-EXECUTE-001（SR-TN-08新AG零改动）；§2 FT-VERIFY-DUAL-001（SR-VFN-08新AG自动适配）；§8 AR-COMP-GATE-001 |
 
 ---
 
@@ -1625,6 +1721,7 @@
 | 处理 | pytest tests/test_task_type_checker.py正例/反例；spec-run plan离线输出 |
 | 输出 | 测试结果PASS/FAIL；无副作用；gate exit_code |
 | 度量基准 | checker-unit gate：正例PASS+反例FAIL（100%通过）；spec-verify-policy-gate：缺script必有显式defer（0例外）；contract-gate：0违规；wake-replay-gate（DEBT-01，待补脚本排TR2）|
+| **关联SR/FT** | §2 FT-VERIFY-DUAL-001（SR-VERIFY-HEADLESS、SR-VERIFY-REGISTRY-GATE）；§2 FT-GATE-ENGINE-001（SR-GD-01 role_gate）；§8 AR-COMP-CHECKER-001 |
 
 ---
 
@@ -1643,6 +1740,7 @@
 | 处理 | checklist每步有命令+验证方式；systemd unit可跑；看板HTTP可访问 |
 | 输出 | M0功能可用；bootstrap结果可勾选 |
 | 度量基准 | checklist每项有"验证方式"列（无主观"感觉可用"）；systemd服务restart<配置恢复超时；M1一键向导条目进入PDCP排期 |
+| **关联SR/FT** | §2 FT-VC-BUILD-001（SR-VC-DASHBOARD-INIT DASH-07 bootstrap清单）；§2 FT-HMI-CONSOLE-001（SR-HMI-TEAM-MANAGE TEAM-08）；§8 AR-COMP-CEREBELLUM-001 |
 
 ---
 
@@ -1661,6 +1759,7 @@
 | 处理 | contextTokens>阈值→写session_refresh事件→等当前任务完成→派memory-consolidation→开新session→注入摘要 |
 | 输出 | AG在fresh session继续；近期记忆.md更新 |
 | 度量基准 | session轮换触发延迟≤1派发周期；近期记忆注入成功率（失败须告警）；deep_review任务session关闭率=100%；摘要TOKEN纳入成本预算（可审计）；会议场景：per-meeting budget独立计量 |
+| **关联SR/FT** | §2 FT-SESSION-BUDGET-001（SR-SESSION-MONITOR全8个场景）；§2 FT-MEETING-001（SR-MEETING-BUDGET）；§8 AR-COMP-SESSION-001 |
 
 ---
 
@@ -1679,6 +1778,7 @@
 | 处理 | 新AG：改roster+WO DAG members；迁FlowRunner：替换编排层，IRuntimeAdapter不变 |
 | 输出 | 现有AG/工单/验收逻辑不受影响 |
 | 度量基准 | 新增AG改动文件≤2个；IRuntimeAdapter接口变更须CCB+OpenSpec propose；M1迁移不触发AR-COMP-CHECKER-001改动；路由表变更只增不改（contract-gate校验）|
+| **关联SR/FT** | §2 FT-RUNTIME-ROUTE-001（SR-ROUTE-CAPABILITY RC-04供应商替换）；§2 FT-DISPATCH-001（SR-DISPATCH-NORMAL SC-DISN-01/02路由）；§4 OneTrack §4.2 |
 
 ---
 
@@ -1697,6 +1797,8 @@
 | 处理 | dashboard-serve返回首页；链接指向燃尽/QA/TR1材料 |
 | 输出 | 5分钟内总裁可了解进展/成本/异常 |
 | 度量基准 | 进展入口页0个404；燃尽图数据实时（非手工填写）；VP例行工作异常时才需人工介入（vp_routine_stall stall_hours可见）；president_order响应延迟≤1巡检周期 |
+| **关联SR/FT** | §2 FT-HMI-CONSOLE-001（SR-HMI-PROGRESS、SR-HMI-TEAM-MANAGE）；§2 FT-VP-ROUTINE-001（SR-VP-DAILY-REPORT VP-07正常不唤醒）；§8 AR-COMP-DASHBOARD-001 |
+| **注意** | 易用性横切所有涉人FT（评审 C-20260616151244934）：FT-VC-BUILD-001建立过程/FT-REVIEW-ROUND-001评审界面/FT-GATE-ENGINE-001门禁反馈均有易用性要求，本节仅提炼通用指标，具体见各FT SR |
 
 ---
 
@@ -1717,6 +1819,7 @@
 | 处理 | checker验真：route∈白名单 AND time_delta>0 AND content非空 AND nonce_echo=触发时注入的nonce → PASS；否则FAIL+reason |
 | 输出 | {pass,reason,trust_level:"dual_signal_nonce"/"dual_signal_no_nonce"/"fail"} |
 | 度量基准 | 双信号双PASS率（真实IDE任务）；nonce校验覆盖率（M0目标>配置比例）；DEBT-02假绿率=可伪造成本/任务价值（M0已知非零，M1签名后趋0）；registry trustAnchor字段已预留（DEBT-02钩子）|
+| **关联SR/FT** | §2 FT-VERIFY-DUAL-001（SR-VERIFY-HEADLESS全8场景，SR-VERIFY-NORMAL SC-VFN-02双信号）；§8 AR-COMP-CHECKER-001（M1演进路径）|
 
 ---
 
@@ -1734,6 +1837,7 @@
 | 人类review兜底 | 无法机判的语义质量：结论准确性/创新性/完整深度 → 由SR/AR会签人工覆盖；集成评审QA执行（gate-engine仅标"待会签"，不伪造PASS，INV-4）|
 | 降级策略 | 机判锚失败→内容质量WARN（非FAIL，不阻止outbox归档）；会签缺席→交付件标awaiting_review（INV-4）|
 | 度量基准 | 机判覆盖率：能机判的语义指标100%有checker规则；人工会签SLO：集成评审完成时间≤配置评审SLO；GSD must-haves中"主观表述"检测：0例外（contract-gate校验）|
+| **关联SR/FT** | §2 FT-GATE-ENGINE-001（SR-GD-05撰写∥签批分离）；§2 FT-REVIEW-ROUND-001（SR-RV-06自签拒绝）；§2 FT-TOOLCHAIN-001（SR-TS-03 GSD must-haves格式）|
 
 ---
 
