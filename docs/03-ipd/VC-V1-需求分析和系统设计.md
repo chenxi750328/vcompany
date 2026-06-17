@@ -670,6 +670,7 @@
 
 ### 9.1 版本历史
 
+- `20260617` **V1.14**：补完整演进路线图（§4 OneTrack重写）——M0/M1/M2三阶段全系统演进计划；OpenClaw依赖分析（不是所有AG都需要，IDE桥/Shell探针/Gemini桥完全不依赖OpenClaw）；四个替代方案（Ollama本地/直接API/自建平台/保留OpenClaw）；迁移触发条件
 - `20260617` **V1.13**：处置第三轮集成评审13条意见（4 BLOCK+9 WARN）——B2:AG档案完整schema（17列/节能/成本/绩效/记忆）；B3:WO模板schema设计（字段/校验/DAG/dispatcher）；B4:团队看板17列完整线框图（参考team.html原型）；B1:MFLOW模板已在V1.9；W2/W3:创建WO vs派发WO概念清晰+PO/VP作为ROUTER设计；W4:校验粒度+已执行步骤处理；W5:异常通道可配置（escalation_policy）；W6:会议Token节省5策略；W7:Issue来源扩展（人类/系统/评审转换）；W8:DAG分层展示+AG待办联动；W9:补业务视图线框图；W1:IPD全里程碑工作流表格
 - `20260617` **V1.12**：总裁要求补具体UI设计——总裁桌面/团队管理看板/工单创建模板/项目看板（管理视图+开发视图+待办+会议视图）/IM多媒体通道界面/CLI界面示例 共7个ASCII线框图，元素和布局完整
 - `20260617` **V1.11**：总裁2026-06-17补充——新增OR-HMI-WO-UNIFIED-001（工单创建统一规范，跨聊天/看板/CLI/IM一致模板和校验）+ OR-HMI-IM-001（IM多媒体通道：文字/语音/图像/视频）；新增FT-HMI-WO-UNIFIED-001 + FT-HMI-IM-001（含4个SR：文字/语音/图像/视频通道，M1引入后三类）；OR总数25条，FT总数27个
@@ -3093,16 +3094,92 @@ $ vc-cli wo list --status blocked
 
 ---
 
-## 4. OneTrack 设计
+## 4. OneTrack 设计——演进路线图
 
-### 4.1 跨版本策略
+> **2026-06-17 补充**（总裁提出：系统方案里没看到演进方案）：本节补充完整演进路线图（M0→M1→M2），以及 OpenClaw 依赖分析和替代方案。
 
-| 维度 | 本版策略 | 下版预留 |
-|------|----------|----------|
-| 编排 | M0 ManualPO（方案 A） | M1 FlowRunner（方案 B），接口保持 IRuntimeAdapter 不变 |
-| 验证 | M0 文档级验收（TaskType Registry 基础实现） | M1 泛化 Checker 全量 + WO DAG |
-| 成本路由 | M0 headless grok / deep 文件桥（D 路线） | M1 OpenClaw 原生按 profileId 调 IDE-opus（C 路线） |
-| Ollama 秘书 | M0 不依赖（纯脚本探针） | M1 本地 Ollama qwen2.5:7b 接管例行巡检 |
+### 4.0 OpenClaw 依赖分析（"一定要依赖OpenClaw么？"）
+
+**结论：不是所有 AG 都需要 OpenClaw，OpenClaw 是可替换的。**
+
+| AG 类型 | 是否需要 OpenClaw | 替代方案 |
+|---------|-----------------|---------|
+| IDE 桥接 AG（VP/陈方柱/陈方思） | **不需要** | 文件桥（inbox/outbox）+ trigger-plane 哨兵唤醒，完全不经OpenClaw |
+| Shell 探针 AG（陈正秋/陈正天）| **不需要** | 直接调用脚本，无需spawn平台 |
+| Gemini IDE AG（陈方无）| **不需要** | Gemini IDE桥（pywinauto），独立通道 |
+| OpenClaw spawn AG（团建/开发/测试）| 当前依赖 | **A1变化轴**：IRuntimeAdapter 已抽象，可替换为其他spawn平台 |
+
+**OpenClaw 替代路线（M1/M2）：**
+
+| 替代方案 | 适用场景 | 成本对比 | 迁移难度 |
+|---------|---------|---------|---------|
+| **本地 Ollama + 直接 invoke**（M1）| 例行/巡检/摘要任务 | 免费（本地算力）| 低：仅需改runtime-profile |
+| **直接 API 调用**（M1）| 有 API key 的模型 | 按token计费，无平台费 | 低：IRuntimeAdapter.invoke()已抽象 |
+| **自建 AG 调度平台**（M2）| 企业私有化部署 | 固定平台成本 | 中：需实现spawn/session接口 |
+| **保留 OpenClaw**（当前M0）| 需要复杂session管理的AG | 商业SaaS费用 | — |
+
+**不依赖 OpenClaw 的最小系统（M0 现状）：**  
+陈方思（IDE桥）+ 陈方柱（IDE桥）+ VP 小脑 + dashboard + Shell探针 = **整个治理和研发核心** — 均不经 OpenClaw。  
+OpenClaw 当前只用于**团建 spawn**（TR1后才开始），M0期间可以不用。
+
+### 4.1 完整演进路线图（M0 → M1 → M2）
+
+```
+M0（当前·文档运营阶段）
+├─ 编排: ManualPO + 文件桥（IDE桥接AG） + Shell探针
+├─ 验证: 基础 checker（文档级，DEBT-02已知风险）
+├─ 看板: dashboard（HTTP静态）
+├─ 会议: 人工主持 + 文件记录
+├─ IM: 文字（IDE聊天）
+├─ AG: VP/PO/syseng/arch 运行；dev/test/qa/market 等TR1后激活
+├─ OpenClaw: 仅团建spawn（TR1 Go后）；其余AG不依赖
+└─ 自动化: 小脑0-LLM巡检；WO手动推进
+
+M1（FlowRunner + 多媒体 + Ollama 阶段）
+├─ 编排: FlowRunner（WO DAG 自动推进，IRuntimeAdapter不变）
+├─ 验证: 泛化 Checker 全量 + nonce 最小信任锚
+├─ 看板: VP工作台（结构化WO创建）+ 项目多视图看板
+├─ 会议: moderator/secretary 脚本化（DEBT-04改善）
+├─ IM: 语音/图像通道（STT/TTS/视觉模型）
+├─ AG: 本地 Ollama（qwen2.5:7b）接管例行巡检
+├─ OpenClaw: 可选（IRuntimeAdapter支持按profile选平台）
+│   ├─ routine: 直接API调用 or Ollama（不走OpenClaw）
+│   └─ deep: IDE桥接（不走OpenClaw）
+└─ 演进: 低风险演进可自动生效（规范满足+事后审计）
+
+M2（自主协作 + 离线可用 阶段）
+├─ 编排: 自治编排（AG间可经授权协作，不破INV-1）
+├─ 验证: 完整签名（HMAC-SHA256绑定不可伪造信号，DEBT-02解决）
+├─ 看板: SDK二次开发全面集成（vc-sdk 生态）
+├─ 会议: 跨机会议（A10/A9 全联通）
+├─ IM: 视频通道 + 多模态混合输出
+├─ AG: 全角色自主评估演进（Observe→Evaluate→Decide→Act完整闭环）
+├─ OpenClaw: 可选/可替换（自建平台 or 直接API）
+└─ 部署: 企业私有化部署选项
+```
+
+### 4.2 跨版本策略（接口稳定性保证）
+
+| 维度 | M0 现状 | M1 目标 | M2 目标 | 接口保证 |
+|------|---------|---------|---------|---------|
+| 编排 | ManualPO（文件桥）| FlowRunner | 自治协作 | IRuntimeAdapter 不变（A2变化轴）|
+| 验证 | 基础checker+双信号 | nonce最小信任锚 | HMAC-SHA256签名 | checker.verify接口不变（A4变化轴）|
+| OpenClaw | 仅team build使用 | 可选（per profile）| 可替换/自建 | invoke/capabilities接口隔离（A1变化轴）|
+| 本地AI | 不依赖 | Ollama qwen2.5 例行 | 更多本地模型 | IRuntimeAdapter profile可换 |
+| 成本路由 | headless grok / IDE桥 | profileId按能力选 | 全自动最优路由 | capabilities描述符驱动 |
+| 看板 | HTTP静态 | VP工作台 | SDK生态 | dashboard HTTP接口不变 |
+| 会议 | 人工 | 脚本化（M1引入）| 跨机群聊 | meeting/turn/minutes接口不变 |
+| IM | 文字 | 语音/图像 | 视频/多模态 | IM通道框架统一（per modalityType）|
+
+### 4.3 迁移触发条件（何时从 M0 升 M1）
+
+| 条件 | 说明 |
+|------|------|
+| 门径 | **PDCP Go** 后可启动 M1 规划；**TR2 完成** 后可开始 M1 实现 |
+| 编排迁移 | FlowRunner 实现完成且 WO DAG 自动推进E2E探针通过 |
+| 验证迁移 | wake-replay-gate 脚本补全（DEBT-01）且 nonce 注入完成 |
+| IM迁移 | STT/TTS 模型接入且 vc-sdk 0.1 发布 |
+| 无强制迁移 | M0 和 M1 可并行运行；迁移是增量而非全量替换 |
 
 ### 4.2 接口兼容性
 
