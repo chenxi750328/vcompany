@@ -213,7 +213,9 @@
 
 ## 5A. OR 清单与七段式展开
 
-### OR 清单汇总（19 条）
+### OR 清单汇总（21 条）
+
+> V1.10 新增 2 条 OR（集成评审+总裁 2026-06-17 补充）：OR-HMI-BOARD-001（全套管理看板）、OR-HMI-VP-WORKBENCH-001（VP工作台）
 
 | OR ID | 标题 | 优先级 | 状态 | Owner |
 |-------|------|--------|------|-------|
@@ -236,6 +238,8 @@
 | OR-VP-ROUTINE-001 | VP 例行工作日历——团队健康/规范执行/进展/调度器巡检 | P1 | draft | ag-chenfangsi |
 | OR-TOOLCHAIN-001 | 开发工具链规范——OpenSpec/Superpowers/gstack/GSD | P1 | draft | ag-chenfangsi |
 | OR-CONTEXT-001 | AG 上下文预算管理——调度层保证 AG 处理性能最高 | P1 | draft | ag-chenfangsi |
+| **OR-HMI-BOARD-001** | **全套管理看板——团队看板+项目看板+多视图（UI/CLI/SDK）** | **P1** | **draft** | **ag-chenfangsi** |
+| **OR-HMI-VP-WORKBENCH-001** | **VP工作台——结构化任务规划接口（替代非正式聊天工单）** | **P1** | **draft** | **ag-chenfangsi** |
 
 ---
 
@@ -528,6 +532,38 @@
 
 ---
 
+### OR-HMI-BOARD-001 · 全套管理看板——团队看板+项目看板+多视图（UI/CLI/SDK）· P1
+
+> 集成评审总裁 2026-06-17 新增。
+
+| 段 | 内容 |
+|----|------|
+| **标题** | 全套管理看板——总裁桌面/团队管理/项目看板/多界面 |
+| **描述** | 当前HMI仅有基础看板，缺三类关键看板：①**总裁桌面**（控制台+待办清单+关键指标概览）；②**团队管理看板**（部门/AG/设备：ID/联系方式/能力/规范/绩效/成本/运维管理，含工单创建和与AG交流创建工单）；③**项目看板**（管理视图/业务视图/开发视图/测试视图/待办和会议视图，各类工单进度）。三类看板须通过UI（Web）、CLI、SDK均可访问，支持二次开发。 |
+| **价值** | 总裁和VP通过统一看板5分钟掌握全局；AG/人类均可通过CLI/SDK接入；团队管理实现AG/设备/成本全生命周期可见；项目看板按角色提供不同视图。 |
+| **客户与场景** | **总裁桌面**：打开控制台→看待办（需签批/决策）+关键指标+一键进子看板。**团队管理**：VP查看AG-X的能力/成本/工单，直接在看板内创建修复工单或与AG对话自动生成草稿。**项目看板**：总裁选管理视图看OR完成率；开发选开发视图看AR工单；测试选测试视图看验收状态。**CLI**：`vc-cli board team --filter ag=XX`查看AG状态。 |
+| **验收用例** | ①总裁桌面含待办清单+关键指标卡；②团队看板每个AG展示ID/通道/能力/规范/绩效/成本/相关工单/运维状态；③团队看板可创建工单（模板选择或AI生成草稿+人工确认）；④项目看板管理/业务/开发/测试/待办+会议视图均可选择；⑤CLI `vc-cli`命令可查询看板数据和创建工单；⑥SDK提供Python接口；⑦所有界面数据来源一致（同一data/JSON真源）。 |
+| **规范约束** | 数据真源唯一（data/*.json），UI/CLI/SDK均只读真源不另建数据层；工单创建须经dispatcher（INV-1）；与AG对话创建工单须有人工确认步骤（INV-4）；不同视图只是同一数据的不同呈现。 |
+| **Owner / due** | ag-chenfangsi · M1 |
+
+---
+
+### OR-HMI-VP-WORKBENCH-001 · VP工作台——结构化任务规划接口（替代非正式聊天工单）· P1
+
+> 集成评审总裁 2026-06-17 新增，回应"自动化流程还没理顺，工单很不规范，缺乏设计"问题。
+
+| 段 | 内容 |
+|----|------|
+| **标题** | VP工作台——结构化任务规划接口 |
+| **描述** | 当前VP通过IDE聊天窗口（非正式）进行任务规划，存在：工单格式随意不可审计、M0自动化缺失、聊天记录非结构化。需设计：VP工作台——VP可在结构化环境中：规划迭代（按IPD阶段选WO模板）、查看任务队列、创建/批准/取消工单、与调度器交互（deliver_scheduler_async正式接口）、查看异常升级队列。M0临时规范：聊天创建工单的最低格式四要素。 |
+| **价值** | VP工作不再是"发消息+希望理解"，而是结构化操作；工单创建有模板约束可审计；M0即使通过聊天也有最低格式规范，为M1工作台奠基。 |
+| **客户与场景** | **VP规划TR1→TR2**：选'IPD TR2启动'模板→系统生成WO依赖链草稿→VP确认→dispatcher接受。**VP快速创建工单**：`vc-cli wo create --template WO-ISSUE-FIX --target ag-chenfangsi`。**M0临时规范**：VP通过聊天创建工单必须含[WO类型][目标AG][任务描述][验收标准]，否则系统提示。 |
+| **验收用例** | ①VP工作台含任务队列/异常升级队列/快速创建入口；②M0临时规范：聊天创建工单缺四要素时系统提示；③WO模板库可选；④deliver_scheduler_async正式接口可用。 |
+| **规范约束** | VP工作台不绕过dispatcher（INV-1）；M0临时规范是格式提示不是硬阻断；工作台是OR-HMI-BOARD-001的VP视图子模块。 |
+| **Owner / due** | ag-chenfangsi · M1（M0临时规范先落地）|
+
+---
+
 ## 6. 里程碑与 TR/DCP 映射
 
 | 里程碑 | 内容 | 门禁 |
@@ -548,6 +584,20 @@
 | OpenClaw | spawn 引擎；与 vcompany 逻辑解耦 |
 | 订阅 | DeepSeek/Cursor/Gemini/Anthropic；Gemini 市场步 Windows |
 | 网络 | WSL 访问 Google 可能失败 — 已标 E4 |
+
+---
+
+## 7A. M0 自动化缺口说明（总裁 2026-06-17 指出）
+
+> **问题**：M0 自动化流程还没理顺，方案都还缺失。当前通过 VP 聊天窗口进行任务规划，聊天过程采用的工单很不规范、很随意、缺乏设计。
+>
+> **根因**：自动化工作流（dispatcher/wo-dag/IPD工作流模板）在 M0 末期才逐步就绪；在 M0 未完成之前，VP 必须依赖非正式渠道（IDE聊天）完成日常工作。
+>
+> **M0 临时规范**（OR-HMI-VP-WORKBENCH-001 的 M0 子目标）：VP 通过聊天创建工单时必须包含四要素：`[WO类型] [目标AG] [任务描述] [验收标准]`；缺失时系统应提示（不硬阻断）。
+>
+> **M1 目标**：VP 工作台（OR-HMI-VP-WORKBENCH-001）提供结构化工单创建界面，聊天方式保留但格式规范化，逐步迁移到正式工作台。
+>
+> **影响**：当前 WO-MGMT-TR1-SUBMIT、WO-INFRA-BRIDGE-02 等工单进度均在 VP 聊天推进，本文档作为 WO-REQ-TR1-ANALYSIS 的正式交付件，填补了部分规范缺口；全面自动化需等 M1。
 
 ---
 
@@ -582,6 +632,7 @@
 
 ### 9.1 版本历史
 
+- `20260617` **V1.10**：总裁2026-06-17补充——新增OR-HMI-BOARD-001（全套管理看板）+OR-HMI-VP-WORKBENCH-001（VP工作台）；新增4个FT：FT-HMI-EXECUTIVE-001（总裁桌面）/FT-HMI-TEAM-BOARD-001（团队管理看板含设备）/FT-HMI-PROJECT-BOARD-001（项目多视图）/FT-HMI-CLI-SDK-001（CLI/SDK二次开发）；补§7A M0自动化缺口说明；OR总数21条，FT总数25个
 - `20260616` **V1.9**：补内置IPD工作流SR（FT-DISPATCH-CATALOG-001新增SR-DISPATCH-IPD-WORKFLOW，来自ipd-tr-workflow-v1.json）；补AG能力评估具体方案（FT-AG-CATALOG-001新增SR-AG-CAPABILITY-ASSESS：口试题+评分写入矩阵+触发时机+入场检查）
 - `20260616` **V1.8**：集成评审第二轮13条意见处置——AR定义重写为Assigned Requirement（含工作量估算）；BLOCK新增FT-AG-CATALOG-001（内置AG角色目录）+FT-DISPATCH-CATALOG-001（内置调度策略/WO模板/异常处理）；W1(FT-VC-BUILD拆分基础设施vs立项)；W2(HMI补项目管理内容)；W3(§1.5补全依赖清单)；W4(异常流程避免死锁，含SR-DISPATCH-ANOMALY-HANDLING)；W5(FT-GATE-ENGINE扩展流程门禁)；W6(演进补自动生效路径)；W7(MFLOW四类模板设计方案)；W8(§1.2补系统级性能规格表)；W9(接口表触发面注释)；W10(去除具体AG名字→角色标识符)；W11(AR ID说明)
 - `20260616` **V1.7**：全部 43 SR 加 SR功能概述行；§8 全部 16 AR 补规格/输入/输出/验收格式（4个约定态AR新增详细节）
@@ -774,6 +825,10 @@
 | 工具链规范 | FT-TOOLCHAIN-001 | 开发工具链规范落地——OpenSpec/TDD/gstack/GSD有依据可验收 | OR-TOOLCHAIN-001 |
 | **内置能力** | **FT-AG-CATALOG-001** | **VC内置AG角色能力目录——开箱即有哪些角色、会什么、如何扩展（新增，集成评审BLOCK）** | **OR-VC-001/CAP-001** |
 | **内置能力** | **FT-DISPATCH-CATALOG-001** | **VC内置调度策略目录——开箱即有哪些taskType路由和WO模板（新增，集成评审BLOCK）** | **OR-GOV-001/SCHEDULER-001** |
+| **人机接口** | **FT-HMI-EXECUTIVE-001** | **总裁桌面——控制台+待办事项+关键指标概览** | **OR-HMI-001/HMI-BOARD-001** |
+| **人机接口** | **FT-HMI-TEAM-BOARD-001** | **团队管理看板——AG/部门/设备，含能力/绩效/成本/运维/工单创建** | **OR-HMI-BOARD-001** |
+| **人机接口** | **FT-HMI-PROJECT-BOARD-001** | **项目看板——管理/业务/开发/测试/待办+会议 多视图** | **OR-HMI-BOARD-001** |
+| **人机接口** | **FT-HMI-CLI-SDK-001** | **CLI/SDK 接口——命令行和编程接口，支持二次开发** | **OR-HMI-BOARD-001** |
 
 ---
 
@@ -1829,6 +1884,120 @@
 | 全局stall（所有WO卡住）| active_wo≥stall_hours无任何进展 | vp-cerebellum触发vp_routine_stall→VP唤醒→VP从外部重置/重派 | **否，VP人工介入** | stall检测在触发面层，不依赖调度器；VP重置后重新入调度 |
 | 预算耗尽（超cap）| 日累计成本超hard_cap | cost-ledger触发CL-1→停所有billable派发+唤醒VP | **否，硬停** | cost-ledger有独立escalate路径，不经dispatcher |
 | 调度器连续失败N次 | E2E探针连续N次无响应 | vp-cerebellum升级为P1 ISSUE→VP决策：重启调度器/切备用调度者 | **否，等人工恢复** | 探针状态独立记录；调度器恢复后手动重启调度链 |
+
+---
+
+### FT-HMI-EXECUTIVE-001 · 总裁桌面——控制台+待办事项+关键指标（OR-HMI-001/HMI-BOARD-001）
+
+> **功能概述**：总裁打开控制台，一眼看到：①需要签批/决策的待办清单（点击直接处理）②公司关键指标（成本/团队健康/项目进度/异常问题单）③一键进入各子看板——不需要找 VP 问，5分钟内可读全局。
+
+#### SR-EXEC-DASHBOARD · 总裁控制台与待办清单
+
+> **SR功能**：总裁控制台：待办清单（需签批/决策）+ 关键指标卡 + 快速导航
+
+| 场景ID | 触发/前置 | 输入 | 系统行为 | 输出 |
+|--------|-----------|------|---------|------|
+| EXEC-01 | 总裁打开桌面 | GET /dashboard/console | 读 ipd-gate待签批队列 + cost-ledger日摘要 + P0 ISSUE列表 + 工单进度 | 控制台页面：待办N条/成本$X/健康Y/异常Z |
+| EXEC-02 | 待办清单显示需签批工单 | ipd-gate 有 verdict=null 且 status=awaiting_review | 系统扫描所有 gate 记录，筛选 awaiting_review 条目 | 待办列表含：工单标题/类型/提交者/等待时长 |
+| EXEC-03 | 总裁点击待办→签批 | 点击待办项 | 跳转到对应文档/工单详情页；总裁填写 verdict | verdict 写入 reviews/ 数据文件；gate 更新 |
+| EXEC-04 | 关键指标卡展示 | dashboard 定期刷新 | 读 ag-cost-summary/team-channel-health/issues/work-orders | 4个指标卡：今日成本/团队在线数/P0 ISSUE数/当前迭代进度 |
+| EXEC-05 | 快速导航到子看板 | 点击导航按钮 | 跳转到团队看板/项目看板/成本看板/会议记录 | 对应子看板页面加载 |
+| EXEC-06 | 发出 president_order | 总裁在控制台填写指令 | 写入 data/president-order.json + 时间戳 | vp-cerebellum 检测→唤醒 VP 处理 |
+
+---
+
+### FT-HMI-TEAM-BOARD-001 · 团队管理看板——AG/部门/设备，含运维+工单创建（OR-HMI-BOARD-001）
+
+> **功能概述**：VP 和总裁在团队看板查看每个 AG 的完整档案（ID/通道/能力/规范/绩效/成本/运维状态/相关工单），并可直接在看板内创建工单（模板选择）或与 AG 对话后自动生成工单草稿（须人工确认）。
+
+#### SR-TEAM-AG-PROFILE · AG 完整档案视图
+
+> **SR功能**：每个AG的完整档案：基本信息+能力+规范+绩效+成本+相关工单+运维状态
+
+| 场景ID | 触发/前置 | 输入 | 系统行为 | 输出 |
+|--------|-----------|------|---------|------|
+| TEAM-AG-01 | 打开AG详情页 | GET /dashboard/team/{agId} | 聚合读取 roster/capability-matrix/SKILL-review/usage-events/work-orders/team-channel-health | AG档案页：ID/角色/通道/能力等级/规范版本/本月绩效/成本/运维状态 |
+| TEAM-AG-02 | 查看AG相关工单 | 档案页工单标签 | 读 work-orders 中 assignee=agId 的工单 | 工单列表：状态/类型/标题/进度/相关时间 |
+| TEAM-AG-03 | 从看板创建工单（模板）| VP点击"新建工单" | 弹出模板选择器（WO-ISSUE-FIX/WO-REQ/WO-DESIGN等）→VP填写参数 | 工单草稿→VP确认→dispatcher接受（INV-1）|
+| TEAM-AG-04 | 与AG对话创建工单 | VP输入自然语言描述 | 系统生成工单草稿（taskType/assignee/desc/acceptance自动推断）→显示草稿→VP修改确认 | 人工确认后→dispatcher接受（INV-4）|
+| TEAM-AG-05 | 查看AG运维状态 | 运维标签 | 读 team-channel-health/ag-session-health | 通道健康/上次心跳/session状态/错误记录 |
+| TEAM-AG-06 | 团队总览（部门视图）| GET /dashboard/team | 按 orgRole 分组读取 roster | 部门树：VP/PO/syseng/arch/dev/test/qa/market/infra 各组人数+状态 |
+
+#### SR-TEAM-DEVICE-MGMT · 设备管理（AG运行环境）
+
+> **SR功能**：管理 AG 运行的设备/环境：工作站/WSL/IDE会话/网关，运维人员可查看设备状态
+
+| 场景ID | 触发/前置 | 输入 | 系统行为 | 输出 |
+|--------|-----------|------|---------|------|
+| DEVICE-01 | 查看设备列表 | GET /dashboard/devices | 读 config-manifest 中设备配置 + daemon-comms health | 设备列表：名称/类型/IP/运行中服务/最后心跳 |
+| DEVICE-02 | 查看某设备上的AG | 点击设备 | 读 roster 中 device=设备名 的 AG | 该设备上的AG列表+各AG通道状态 |
+| DEVICE-03 | 设备异常告警 | vp-cerebellum检测到设备健康异常 | 写 ISSUE + 发 escalate | VP收到设备异常告警 |
+
+---
+
+### FT-HMI-PROJECT-BOARD-001 · 项目看板——多视图按角色展示进度（OR-HMI-BOARD-001）
+
+> **功能概述**：项目看板提供 5 种视图，不同角色选择对应视图——总裁/VP 看管理视图（OR完成率+门径），业务人员看业务视图（FT进度），开发看开发视图（AR工单），测试看测试视图，待办+会议视图横跨所有角色。
+
+#### SR-PROJECT-VIEWS · 项目多视图
+
+> **SR功能**：5种项目视图：管理/业务/开发/测试/待办+会议——同一数据，不同角度
+
+| 视图 | 展示内容 | 目标用户 | 关键指标 |
+|------|---------|---------|---------|
+| **管理视图** | OR完成率+门径状态（CDCP/TR1/DCP2 进度）+里程碑燃尽图+成本总览 | 总裁/VP | OR完成%/当前门径/下一里程碑 |
+| **业务视图** | FT完成率+每个FT下SR状态+用户验收状态 | 总裁/VP/PO | FT完成率/验收通过% |
+| **开发视图** | AR工单进度（每个AR的开发状态/负责人/剩余估算）+代码review状态 | 开发/架构 | AR完成数/阻塞数/剩余Token |
+| **测试视图** | 验收用例执行进度+缺陷数+gate状态（checker/role_gate） | 测试/QA | 用例通过率/P0缺陷数/gate状态 |
+| **待办+会议视图** | 当前待签批工单+近期会议纪要+未关闭决议待办 | 全体 | 待签批N条/待办N条/未解决分歧N条 |
+
+| 场景ID | 触发/前置 | 输入 | 系统行为 | 输出 |
+|--------|-----------|------|---------|------|
+| PROJ-01 | 选择管理视图 | GET /dashboard/project?view=management | 读 tr1-or-list/ipd-gate记录/cost-ledger | OR完成率饼图+门径时间线+成本趋势 |
+| PROJ-02 | 选择业务视图 | GET /dashboard/project?view=business | 读 work-orders（WO-REQ-*/WO-DESIGN-*）+ reviews | FT列表+每FT下SR完成状态 |
+| PROJ-03 | 选择开发视图 | GET /dashboard/project?view=dev | 读 work-orders（WO-DEV-*）+ AR列表 | AR工单看板（todo/in_progress/done/blocked）|
+| PROJ-04 | 选择测试视图 | GET /dashboard/project?view=test | 读 work-orders（WO-QA-*）+ checker结果 + gate状态 | 验收状态表+缺陷列表+gate覆盖率 |
+| PROJ-05 | 选择待办+会议视图 | GET /dashboard/project?view=todo | 读 gate 待签批 + meetings/minutes + ISSUE open | 待签批工单+会议列表+未关闭待办 |
+| PROJ-06 | 工单状态跳转 | 点击看板中工单 | 跳转到工单详情 | 工单完整信息+相关OR/AR/ISSUE |
+
+---
+
+### FT-HMI-CLI-SDK-001 · CLI/SDK 接口——命令行和编程接口，支持二次开发（OR-HMI-BOARD-001）
+
+> **功能概述**：除 Web 看板外，系统提供 CLI（`vc-cli`）和 Python SDK（`vc-sdk`）两种接口——运维人员可以通过命令行查询状态和创建工单，开发者可以通过 SDK 将 vcompany 数据集成到其他系统或工具。
+
+#### SR-CLI-COMMANDS · CLI 命令接口
+
+> **SR功能**：`vc-cli` 命令行工具，支持查询看板数据、创建工单、查看AG状态
+
+| 命令 | 描述 | 示例 | 输出 |
+|------|------|------|------|
+| `vc-cli board team` | 查看团队看板 | `vc-cli board team --filter role=syseng` | 团队成员列表（表格）|
+| `vc-cli board project` | 查看项目看板 | `vc-cli board project --view management` | 管理视图指标 |
+| `vc-cli ag status` | 查看AG状态 | `vc-cli ag status --id ag-chenfangsi` | AG完整档案 |
+| `vc-cli wo create` | 创建工单 | `vc-cli wo create --template WO-ISSUE-FIX --assignee ag-chenfangsi` | 工单草稿→确认→创建 |
+| `vc-cli wo list` | 查看工单列表 | `vc-cli wo list --status in_progress` | 工单列表 |
+| `vc-cli gate status` | 查看门禁状态 | `vc-cli gate status --gate TR1` | gate当前状态+待签批项 |
+| `vc-cli cost daily` | 查看今日成本 | `vc-cli cost daily` | 按AG/taskType分组成本 |
+
+| 场景ID | 触发/前置 | 输入 | 系统行为 | 输出 |
+|--------|-----------|------|---------|------|
+| CLI-01 | VP用CLI创建工单 | `vc-cli wo create --template WO-ISSUE-FIX` | 显示模板参数提示→VP填写→显示草稿→确认 | 工单写入work-orders/→dispatcher接受（INV-1）|
+| CLI-02 | 运维查看AG状态 | `vc-cli ag status --all` | 读roster+team-channel-health | 所有AG状态表格 |
+| CLI-03 | 批量查询工单 | `vc-cli wo list --assignee ag-X --status blocked` | 读work-orders过滤 | blocked工单列表 |
+| CLI-04 | CLI命令失败处理 | 无效参数或数据文件不存在 | 输出清晰错误信息+建议命令 | `Error: AG 'ag-X' not found. Use 'vc-cli ag list' to see available AGs.` |
+
+#### SR-SDK-INTERFACE · Python SDK 接口
+
+> **SR功能**：`vc-sdk` Python包，允许开发者编程访问vcompany数据和创建工单
+
+| 场景ID | 触发/前置 | 输入 | 系统行为 | 输出 |
+|--------|-----------|------|---------|------|
+| SDK-01 | 读取AG能力矩阵 | `sdk.agents.get_capability_matrix()` | 读capability-matrix.json | AG能力字典 `{ag_id: {level, skills, cost}}` |
+| SDK-02 | 查询工单列表 | `sdk.workorders.list(status='in_progress')` | 读work-orders/*.json过滤 | 工单列表对象 |
+| SDK-03 | 创建工单 | `sdk.workorders.create(template='WO-ISSUE-FIX', assignee='ag-X', desc='...')` | 生成工单JSON→dispatcher接受（INV-1）| 工单ID |
+| SDK-04 | 订阅事件 | `sdk.events.subscribe(event_type='P0_ISSUE')` | 监听P0 ISSUE写入 | 触发回调函数 |
+| SDK-05 | SDK 认证 | SDK调用须提供API Key或本地凭证 | 校验凭证→授权（INV-5）| 未授权→拒绝 |
 
 ---
 
