@@ -670,6 +670,7 @@
 
 ### 9.1 版本历史
 
+- `20260617` **V1.13**：处置第三轮集成评审13条意见（4 BLOCK+9 WARN）——B2:AG档案完整schema（17列/节能/成本/绩效/记忆）；B3:WO模板schema设计（字段/校验/DAG/dispatcher）；B4:团队看板17列完整线框图（参考team.html原型）；B1:MFLOW模板已在V1.9；W2/W3:创建WO vs派发WO概念清晰+PO/VP作为ROUTER设计；W4:校验粒度+已执行步骤处理；W5:异常通道可配置（escalation_policy）；W6:会议Token节省5策略；W7:Issue来源扩展（人类/系统/评审转换）；W8:DAG分层展示+AG待办联动；W9:补业务视图线框图；W1:IPD全里程碑工作流表格
 - `20260617` **V1.12**：总裁要求补具体UI设计——总裁桌面/团队管理看板/工单创建模板/项目看板（管理视图+开发视图+待办+会议视图）/IM多媒体通道界面/CLI界面示例 共7个ASCII线框图，元素和布局完整
 - `20260617` **V1.11**：总裁2026-06-17补充——新增OR-HMI-WO-UNIFIED-001（工单创建统一规范，跨聊天/看板/CLI/IM一致模板和校验）+ OR-HMI-IM-001（IM多媒体通道：文字/语音/图像/视频）；新增FT-HMI-WO-UNIFIED-001 + FT-HMI-IM-001（含4个SR：文字/语音/图像/视频通道，M1引入后三类）；OR总数25条，FT总数27个
 - `20260617` **V1.10**：总裁2026-06-17补充——新增OR-HMI-BOARD-001（全套管理看板）+OR-HMI-VP-WORKBENCH-001（VP工作台）；新增4个FT：FT-HMI-EXECUTIVE-001（总裁桌面）/FT-HMI-TEAM-BOARD-001（团队管理看板含设备）/FT-HMI-PROJECT-BOARD-001（项目多视图）/FT-HMI-CLI-SDK-001（CLI/SDK二次开发）；补§7A M0自动化缺口说明；OR总数21条，FT总数25个
@@ -989,9 +990,19 @@
 
 ---
 
-### FT-DISPATCH-001 · PO 唯一派发与工单执行（OR-GOV-001/SCHEDULER-001）
+### FT-DISPATCH-001 · 工单统一派发路由（OR-GOV-001/SCHEDULER-001）
 
-> **功能概述**：PO 提交工单，系统保证只有 PO 能派发、系统自动路由 AG 执行、结果可审计——编排单一入口，非 PO 不能绕过，执行通路按能力选择，所有步骤可追溯。
+> **功能概述**（集成评审 C-20260617090032238 W2 纠正："PO提交工单"描述有歧义）：
+>
+> **概念澄清（重要）**：  
+> - **创建工单**（谁都可以）：总裁/VP/AG/自动生成/CLI/IM通道 均可**创建**工单草稿  
+> - **派发工单**（唯一入口）：所有工单最终必须经过 **dispatcher（PO角色持有）** 才能正式派发给AG执行——这是 INV-1 的含义，不是说只有PO能创建工单  
+>
+> **PO/VP 作为 ROUTER**（集成评审 C-20260617090155531 W3）：  
+> - PO 是**调度角色**（dispatcher），不是人名——陈小二当前担任PO角色，但PO可以是任何人或配置的路由规则  
+> - VP 通过 `deliver_scheduler_async` 委托调度器（经 dispatcher 单一入口），而不是绕过它  
+> - 若 VP 或总裁想直接路由，他们可以**同时担任 PO 角色**（在 roster 中配置），此时仍经过 dispatcher 这个控制点  
+> - 自动触发（cron/stall/事件门控）也必须经 dispatcher，触发面只负责唤醒 L2，不绕过派发节点
 >
 > **核心元素**：dispatcher、wo-dag、trigger-plane、route-selector、runtime-adapter、file-bridge
 > **接口**：dispatch `{woId,taskType,personaRef,deps[],costHint}`、invoke、capabilities
@@ -1014,6 +1025,8 @@
 | SC-DISN-06 | deps有节点未完成（blocked） | `deps=[WO-X-001.done]`，WO-X-001仍in_progress | wo-dag检测deps：WO-X-001.status≠done→hold | 不调用invoke；file-bridge不写inbox | dashboard显示blocked；cost-ledger无计费 | 当前节点状态=blocked | deps长期stall→超配置超时写ISSUE，VP告警 |
 | SC-DISN-07 | 同woId重复dispatch（幂等） | 同一`{woId=WO-001}`二次dispatch | dispatcher检查wo-dag状态：WO-001已in_progress→幂等拦截 | file-bridge不写重复inbox；trigger-plane不重复发wake | cost-ledger不重复记账 | 返回已存在outboxRef；无副作用 | 若woId=done重dispatch→拒绝并记告警 |
 | SC-DISN-08 | capabilities()返回缺关键字段 | runtime-adapter返回不完整descriptor | route-selector检测profiles为空→降级保守策略 | 选最安全已知可用的最低能力路由 | 管理面记录降级告警；dashboard显示degraded route | 任务以降级通道执行；标route_degraded=true | 若所有profile均不可用→fail-closed |
+
+> **W4 校验粒度说明**（C-20260617090311452）：校验发生在**工单级**（dispatch时）和**子步骤级**（每个sub-WO invoke前）。已执行的sub-WO **不回滚**——WO DAG的设计原则是"已完成步骤保留，停止后续步骤"；异常时ISSUE记录已完成步骤，VP决策是重跑失败步骤还是全部重来。
 
 #### SR-DISPATCH-PREFLIGHT · 预检门控（通道不健康 / 未知 taskType）
 
@@ -1207,12 +1220,44 @@
 
 ### FT-WO-DAG-ADVANCE-001 · 工单流自动推进——VP无需手动触发（OR-SCHEDULER-001）
 
+> **W5 说明**（C-20260617090539321）：单独提"VP无需手动触发"是因为这是 OR-SCHEDULER-001 的核心价值。**异常处理通道是可配置的**：  
+> - stall/超时 → VP唤醒（默认）或升总裁（配置 escalation_policy）  
+> - P0 ISSUE → VP唤醒+总裁上报（可配 cc_ceo=true）  
+> - 系统性故障 → 可配置跳过VP直接升总裁  
+> 配置文件：`data/vp-cerebellum-config.json` 的 `escalate_filters` 字段控制升级路由。
+
 > **功能概述**：工单节点完成后系统自动派发下一步，VP 只在异常（stall/blocked超时）时收到告警——日常工作流不需要 VP 逐步手动踢，调度器是唯一推进入口，推进过程可审计。
 >
 > **核心元素**：wo-dag、dispatcher、scheduling-input、deliverable-store、vp-console
 > **接口**：dispatch（wo-dag触发）、escalate（stall时）
 > **不变量**：INV-1（推进经dispatcher）、INV-3（节点状态不可手改）
 > **OR**：OR-SCHEDULER-001
+
+> **W8 DAG分层展示与AG待办联动设计**（C-20260617103449438）：
+
+**复杂 DAG 分层展示（工单看板中）**
+
+```
+工单看板中的DAG视图示例:
+
+  [WO-IPD-TR1]  (父)
+     ├── [WO-MGMT-TR1-PREP]    ✅ done
+     ├── [WO-REQ-TR1-ANALYSIS] 🟡 in_progress  ← 当前层
+     │      └── sub: [WO-REVIEW-TR1-REQ]        ⬜ 等前置
+     ├── [WO-DESIGN-TR1-ARCH]  ⬜ blocked (等WO-REQ完成)
+     └── [WO-REVIEW-TR1]       🔒 locked  (等全部前置)
+```
+
+分层规则：①一级=父工单（阶段级）②二级=主工单（交付件级）③三级=子工单（任务级）④四级=微任务（sub-step，一般不显示）  
+展开粒度由用户选择：默认显示到二级，可展开到三级。
+
+**AG 待办联动机制**（每个AG看到的是与自己相关的工单切片）：  
+- AG详情面板"工单tab" = `work-orders` 中 `assignee=agId` 的工单切片  
+- 项目看板业务视图可过滤"仅看我负责的FT/SR"  
+- 待办+会议视图的"我的工单"就是这个切片  
+- 级联更新：父工单完成→子工单自动解锁→出现在对应AG的待办中
+
+---
 
 #### SR-DAG-AUTO-ADVANCE · WO节点完成自动推进下一步
 
@@ -1232,6 +1277,13 @@
 ---
 
 ### FT-MEETING-001 · 结构化多AG群聊会议（OR-MEETING-001）
+
+> **W6 TOKEN节省设计**（C-20260617090643057）：会议TOKEN节省的关键机制：  
+> ①**按需唤醒**（INV-2）：每轮只唤醒当前发言者，其他AG不消耗Token  
+> ②**session-budget管理**：超阈值时摘要后轮换session，不让上下文无限积累  
+> ③**低成本模型优先**：routine发言轮次可配置使用 headless grok（便宜）而非 IDE-opus（贵）  
+> ④**会议前摘要注入**：长会议开始时注入历史摘要而非完整记录  
+> ⑤**moderator配置**：`meetings/<id>.json` 的 `tokenPolicy` 字段可配置各角色的modelTier
 
 > **功能概述**：发起人经系统创建一场有主持人的群聊会议，AG 按轮次发言、机要员记录纪要、会议结束输出决议和待办——会议有秩序（非自由乱聊）、纪要可追溯、决议须人工签批方生效。
 >
@@ -1504,6 +1556,13 @@
 ---
 
 ### FT-ISSUE-FSM-001 · 问题单分级闭环（OR-ISSUE-001）
+
+> **W7 Issue来源扩展**（C-20260617100133365：为什么只能AG发现问题）：Issue来源是多样的：  
+> ①**AG自动发现**：checker FAIL/gate FAIL/cost超限/stall检测/合规扫描  
+> ②**人类发现**：总裁/VP通过看板/IM通道/集成评审直接写Issue  
+> ③**系统自动触发**：监控脚本/cron探针/外部告警接入  
+> ④**集成评审转换**：评审意见 BLOCK→自动转Issue（review→issue pipeline）  
+> 下面SR-ISSUE-CREATE已扩展覆盖所有来源。
 
 > **功能概述**：AG 发现问题写 ISSUE，系统按严重度自动分诊——P0 立即唤醒 VP、P1 自动派修复工单、关闭须 QA 验收——问题从发现到关闭形成闭环，总裁/VP 可在看板上跟踪，不靠人工口头追踪。
 >
@@ -1835,6 +1894,104 @@
 
 ---
 
+#### SR-AG-PROFILE-SCHEMA · AG 完整档案 Schema 设计（B2）
+
+> **SR功能**：（集成评审 C-20260617103051061 BLOCK：AG能力需要设计方案，包括ID/联系方式/节能和评估/成本/绩效考核/记忆机制）每个AG的完整档案定义——不只是目录，是可机读的完整 schema
+
+**AG 档案 Schema（data/team-members.json 每个成员的字段定义）**
+
+```json
+{
+  "memberId": "ag-chenfangsi",          // 唯一标识符，格式: ag-{拼音}
+  "displayName": "陈方思",              // 显示名称
+  "orgRole": "syseng",                  // 岗位ID（对应L2角色宪章）
+  "workRoleLabel": "系统工程师",         // 岗位显示名称
+  "department": "研发部",               // 所属部门
+
+  // 联系方式（后端接入信息）
+  "channel": "Cursor IDE桥",            // 通道类型（人读）
+  "inboxPath": "data/chenfangsi/inbox", // 工单投递路径（机读）
+  "outboxPath": "data/chenfangsi/outbox",// 输出路径（机读）
+  "runtimeProfileVcompany": "cursor-ide-sonnet", // 运行时profile
+  "wakeSentinel": "AGENT_LOOP_WAKE_chenfangsi",  // 唤醒哨兵正则
+  "apiEndpoint": null,                  // API接入（如有，M1+）
+
+  // 节能配置
+  "energySavingMode": {
+    "idleTokenTarget": 0,               // 空闲期Token目标=0（INV-2）
+    "wakeOnDemand": true,               // 事件门控唤醒
+    "sessionIsolation": ["deep_review"], // 独立session的taskType
+    "contextBudget": {
+      "softThreshold": 0.8,             // 软阈值（触发预警）
+      "hardThreshold": 1.0,             // 硬阈值（触发轮换）
+      "maxTokensPerSession": 800000     // 单session上限（引配置）
+    }
+  },
+
+  // 能力与评估
+  "skillLevel": "L1",                  // 当前能力等级（L0/L1/L2）
+  "skillEvalDate": "2026-06-12",       // 最近评估日期
+  "skillEvalRef": "data/reviews/SKILL-ag-chenfangsi-20260612.json",
+  "standards": ["OpenSpec", "gstack", "IEEE29148"], // 遵循规范
+
+  // 成本配置
+  "costType": "subscription",           // 成本类型（subscription/metered/free）
+  "monthlyCap": 20.0,                  // 月成本上限（CNY，引配置）
+  "costAccumulatorRef": "data/ops/usage-events.jsonl", // 成本累计真源
+
+  // 绩效考核
+  "performance": {
+    "score": 88,                        // 绩效分（0-100）
+    "period": "2026-06",               // 考核周期
+    "metrics": {
+      "deliveryRate": 0.92,             // 交付达成率
+      "gatePassRate": 0.85,             // 门禁通过率
+      "reviewCycles": 2.1,              // 平均评审轮次
+      "blockCount": 3                   // 本期BLOCK缺陷数
+    },
+    "lastEvalRef": "data/reviews/PERF-ag-chenfangsi-202606.json"
+  },
+
+  // 记忆机制
+  "memory": {
+    "M1_identity": "data/chenfangsi/AGENTS.md",    // 身份/纪律
+    "M2_role": "docs/04-ops/roles/系统工程师.md",   // 角色契约
+    "M3_project": "data/projects/vcompany-v1/project-norms.json", // 项目规范
+    "M4_task": "data/chenfangsi/inbox/ (当前工单)", // 任务上下文
+    "recentMemory": "data/chenfangsi/近期记忆.md",  // 跨session摘要
+    "consolidationPolicy": "on_session_close"        // 记忆整理时机
+  },
+
+  // IPD相关
+  "currentProjectId": "vcompany-v1",
+  "interviewStatus": "pass",            // 访谈状态（pending/pass/fail）
+  "readinessStatus": "done",            // 搞定状态（看板三绿）
+  "latestOutput": "data/chenfangsi/outbox/interview-20260615.json"
+}
+```
+
+**AG档案完整列表（对应 team.html 原型的17列，B4）**
+
+| 列名 | 字段/来源 | 说明 |
+|------|---------|------|
+| AG·心跳/姓名/ID | displayName + memberId + 心跳健康 | 带状态点（绿/黄/红）|
+| 岗位（宪章）| orgRole → L2角色文档 | 可点击到角色契约 |
+| 通道 | channel | IDE桥/OpenClaw/Shell/Gemini等 |
+| 成本类型 | costType | 订阅/DS API/灵芽计费/探针-¥0 |
+| 技能等级 | skillLevel + skillEvalDate | L0/L1，含评估日期 |
+| 当前项目 | currentProjectId | 链到项目规范 |
+| L1 身份 | memory.M1_identity | AGENTS.md状态（完整/运行态/缺失）|
+| L4 PROMPT | 对应岗位PROMPT模板 | 链到PROMPT文件 |
+| Gate | 岗位gate命令 | 链到gate配置 |
+| CHECKLIST | 岗位checklist | 链到checklist文件 |
+| 遵循规范 | standards | OpenSpec/gstack/IEEE等标签 |
+| 交付件模版 | 岗位deliverable模板 | 链到模板文件 |
+| 落地措施 | landingMeasure | 纪律执行落地描述 |
+| 记忆层 | memory M1-M4状态 | 四层记忆完整度 |
+| 访谈 | interviewStatus | pending/pass/fail |
+| 搞定 | readinessStatus | 三绿齐全标志 |
+| 最新产出 | latestOutput | 最近一次outbox链接 |
+
 #### SR-AG-CAPABILITY-BOOTSTRAP · 角色能力初始化与快速启用
 
 > **SR功能**：新部署 vcompany 时，系统给出角色能力初始化指南——哪些角色立即可用，哪些需要配置通道，哪些需要 TR1 Go 后才能 spawn
@@ -1874,9 +2031,92 @@
 
 **说明**：以上是预置 taskType，用户可通过修改 tasktype-registry.json 扩展新类型（须经 dev→test→QA gate，见 SR-VERIFY-REGISTRY-GATE）。
 
-#### SR-DISPATCH-WO-TEMPLATE-CATALOG · 内置 WO 模板目录
+#### SR-DISPATCH-WO-TEMPLATE-CATALOG · 内置 WO 模板——含模板 Schema 设计（B3）
 
-> **SR功能**：系统预定义的工单模板——开箱即可使用，PO按模板派发无需从零设计
+> **SR功能**：（集成评审 C-20260617103127638 BLOCK：不光是目录，模板本身也需要设计）每个WO模板的完整schema定义——字段、类型、必填项、验收规则、依赖链。
+
+**WO 模板基础 Schema（所有模板继承，data/wo-templates/base.json）**
+
+```json
+{
+  "templateId": "WO-ISSUE-FIX",          // 模板唯一标识
+  "displayName": "问题修复",              // 显示名称
+  "category": "issue",                    // 分类（issue/req/design/review/qa/mgmt）
+  "description": "修复已发现的问题单",    // 模板说明
+  "fields": [
+    {
+      "id": "woType", "label": "WO类型", "type": "readonly",
+      "value": "WO-ISSUE-FIX", "required": true
+    },
+    {
+      "id": "assignee", "label": "目标AG", "type": "ag-selector",
+      "required": true, "source": "roster.json", "filter": {"status": "active"}
+    },
+    {
+      "id": "issueRef", "label": "关联ISSUE", "type": "issue-selector",
+      "required": true, "source": "data/issues/", "filter": {"status": ["open","in_fix"]}
+    },
+    {
+      "id": "priority", "label": "优先级", "type": "enum",
+      "options": ["P0","P1","P2","P3"], "required": true, "default": "P1"
+    },
+    {
+      "id": "description", "label": "任务描述", "type": "textarea",
+      "required": true, "minLength": 20, "hint": "说明要解决的具体问题"
+    },
+    {
+      "id": "acceptance", "label": "验收标准", "type": "checklist",
+      "required": true, "minItems": 1, "hint": "每条须可机器验证或人工直接复现"
+    },
+    {
+      "id": "dueAt", "label": "截止日期", "type": "date", "required": false
+    },
+    {
+      "id": "estimatedTokens", "label": "预估Token", "type": "number",
+      "required": false, "unit": "K", "hint": "估算执行成本（可不填）"
+    },
+    {
+      "id": "dependsOn", "label": "依赖WO", "type": "wo-selector",
+      "required": false, "multiple": true
+    },
+    {
+      "id": "attachments", "label": "附件", "type": "file-upload",
+      "required": false, "accept": ["image/*","video/*",".md",".json"]
+    }
+  ],
+  "validation": {
+    "required": ["woType","assignee","issueRef","priority","description","acceptance"],
+    "gsdMustHaves": true,               // acceptance每条须可执行
+    "noVagueWords": ["基本完成","大概","差不多"]  // 禁止主观表述
+  },
+  "dag": {
+    "autoDepends": [],                   // 系统自动添加的依赖（空=无）
+    "autoBlocks": [],                    // 创建后自动block的后续工单
+    "gateOnComplete": "checker-unit"     // 完成后触发的gate（可选）
+  },
+  "dispatcher": {
+    "requiresPOApproval": false,         // 是否需要PO显式批准（默认通过dispatcher自动接受）
+    "costHint": "medium"                 // 成本提示（low/medium/high）
+  }
+}
+```
+
+**核心WO模板清单（含关键字段差异）**
+
+| 模板ID | 分类 | 必填字段 | 关键约束 | M0状态 |
+|--------|------|---------|---------|--------|
+| WO-ISSUE-FIX | issue | assignee/issueRef/priority/desc/acceptance | 须关联ISSUE；acceptance须可执行 | 机制✅ |
+| WO-REQ-TR1-ANALYSIS | req | assignee(syseng)/orRef/deliverablePath/acceptance | 交付件路径必须是docs/03-ipd/；须经role_gate | 机制✅ |
+| WO-DESIGN-TR1-ARCH | design | assignee(arch)/srRef/deliverablePath/acceptance | 前置WO-REQ-TR1完成；须arch-delivery-gate | 机制✅ |
+| WO-REVIEW-ROUND | review | assignee(reviewer)/targetDoc/round/trackId | 评审方须通过能力基线（ASSESS-04）| 约定🟡 |
+| WO-BENCHMARK | benchmark | members[]/taskType/tbCharterId | 前置：TR1 Go；maxAttempts引配置 | 约定🟡 |
+| WO-SPEC-RUN-VERIFY | qa | assignee(qa)/specRegistryRef/scope | 须指定spec-registry.json；skip≠PASS | 约定🟡 |
+| WO-HEARTBEAT | heartbeat | members[]/taskType=daily_checkin | 定时触发；无需手动创建 | 机制✅ |
+| WO-SESSION-REFRESH | auto | assignee/sessionId/contextRef | 系统自动触发；无需手动创建 | 约定🟡 |
+| WO-EVOL-APPLY | evol | proposalId/approver | 前置：evolution-ledger APPROVED | 约定🟡 |
+| WO-IPD-PHASE-START | ipd | phase/workflowId | 触发整个IPD阶段工作流展开 | 约定🟡 |
+
+> **SR功能（原）**：系统预定义的工单模板——开箱即可使用，PO按模板派发无需从零设计
 
 | WO模板类型 | 用途 | 典型依赖链 | M0状态 |
 |-----------|------|----------|--------|
@@ -1911,6 +2151,27 @@
 | IPD-WF-04 | 查看当前阶段进度 | VP/总裁查看dashboard | dashboard读ipd-tr-workflow-v1+work-orders状态 | 当前阶段/步骤/完成率/剩余工单一览 |
 | IPD-WF-05 | 阶段回退（发现TR1缺陷）| 集成评审发现BLOCK | gate-engine：BLOCK未关闭→TR1 gate FAIL；对应WO重新触发 | 阶段不可跳过；修复后重走gate |
 | IPD-WF-06 | 工作流扩展（用户定制）| 用户提交新workflow配置 | contract-gate校验workflow schema合法；CCB审批后激活 | 自定义工作流可用；与内置IPD流程并行 |
+
+---
+
+> **W1 补充**（C-20260617085209684：内置工作流需要补充IPD全流程的各里程碑流程设计，不光是这几个）：  
+> 下表列出 ipd-tr-workflow-v1.json 已覆盖的里程碑，以及 M1 计划覆盖的：
+
+**IPD 全流程里程碑工作流设计**
+
+| 里程碑 | 工作流ID | 步骤数 | 门径签批 | 状态 |
+|--------|---------|--------|---------|------|
+| CDCP（概念决策）| ipd-cdcp-workflow | 3步：准备/评审/签批 | 总裁 | 约定🟡 |
+| DCP1（概念Go）| ipd-dcp1-workflow | 2步：材料/签批 | 总裁+VP | 约定🟡 |
+| **TR1（技术评审1）**| **ipd-tr-workflow-v1** | **4步：准备/需求/架构/评审** | **VP+总裁** | **机制✅** |
+| DCP2（方案锁定）| ipd-dcp2-workflow | 3步：方案/成本/签批 | 总裁+VP | 约定🟡 |
+| TB-001（团建）| tb-001-workflow | 5步：spawn/执行/评分/结案/签批 | VP | 约定🟡 |
+| TR2（技术评审2）| ipd-tr2-workflow | 3步：分解/评审/签批 | VP | draft🔵 |
+| TR3（技术评审3）| ipd-tr3-workflow | 4步：AR分解/开发/评审/签批 | VP | draft🔵 |
+| PDCP（产品决策）| ipd-pdcp-workflow | 3步：材料/评审/签批 | 总裁 | draft🔵 |
+| M1 Launch | m1-launch-workflow | 视M1范围 | 总裁+VP | 待规划 |
+
+M1 目标：所有里程碑均有 JSON 工作流定义，PO 通过 `WO-IPD-PHASE-START` 一键启动对应阶段。
 
 ---
 
@@ -1994,43 +2255,62 @@
 
 > **功能概述**：VP 和总裁在团队看板查看每个 AG 的完整档案（ID/通道/能力/规范/绩效/成本/运维状态/相关工单），并可直接在看板内创建工单（模板选择）或与 AG 对话后自动生成工单草稿（须人工确认）。
 
-#### UI 设计：团队管理看板（列表视图 + 详情面板）
+#### UI 设计：团队管理看板（完整17列，参考 team.html 原型，B4）
+
+> 集成评审 C-20260617103313215（BLOCK）：AG列表列属性不全。原型 team.html 有17列，下图对齐原型全部列（横向滚动）。
 
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ [vcompany]  团队管理                    [搜索 AG/设备...]  [新建工单 +]  │
-├────────┬───────────────────────────────────┬────────────────────────────┤
-│ 部门树 │  AG 列表                           │  AG 详情（陈方思）          │
-│        │  [全部] [在线] [离线] [异常]       │                             │
-│ ▾ 研发 │  [筛选▾] [能力▾] [成本▾] [导出]  │  基本信息                   │
-│   syseng│  ┌──┬────────┬──────┬────┬────┐ │  ID: ag-chenfangsi          │
-│   arch │  │状│ 名称   │ 角色 │能力│成本│ │  角色: 系统工程师 (syseng)  │
-│   dev  │  ├──┼────────┼──────┼────┼────┤ │  通道: Cursor IDE桥         │
-│   test │  │✅│陈方思  │syseng│ L1 │¥8.2│ │  状态: ✅ 在线              │
-│   qa   │  │✅│陈方柱  │arch  │ L1 │¥18.2││                             │
-│ ▾ 运营 │  │✅│陈小二  │PO    │ L1 │¥2.1│ │  能力 & 规范                │
-│   po   │  │🟡│陈方端  │syseng│ L0 │¥0.3│ │  等级: L1  评估日: 06-12   │
-│   vp   │  │⭕│陈方无  │market│ L0 │¥0  │ │  规范版本: V3.2             │
-│ ▾ 探针 │  └──┴────────┴──────┴────┴────┘ │  本月绩效: 88/100           │
-│  infra │                                   │                             │
-│        │  [← 1 2 3 ... 9  →]               │  成本 (本月)                │
-│ ──── │                                   │  总计: ¥8.2 / ¥20.0 cap   │
-│ 设备   │                                   │  ████████▌      41%        │
-│ ▾ WSL  │                                   │  deep_review: ¥6.0 (3次)  │
-│   cx-home│                                 │  daily_checkin: ¥2.2       │
-│ ▾ Win  │                                   │                             │
-│  cursor│                                   │  相关工单 (3条)              │
-│  gemini│                                   │  [in_progress] WO-REQ-TR1  │
-│        │                                   │  [done] WO-INTERVIEW-v2    │
-│        │                                   │  [blocked] WO-INFRA-BRIDGE │
-│        │                                   │                             │
-│        │                                   │  运维状态                   │
-│        │                                   │  上次心跳: 2min前           │
-│        │                                   │  session: 120K tokens       │
-│        │                                   │  错误记录: 0                │
-│        │                                   │                             │
-│        │                                   │  [新建工单] [发消息] [详情] │
-└────────┴───────────────────────────────────┴────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│ [vcompany]  [Gateway ●ready]  [搜: 姓名/岗位/ID ____] [部门▾] [岗位▾] [N人] [导出▾] │
+│ [BON评审] [模型成本] [访谈议题] [VP规划] [编制基线] [成员编辑]                          │
+│ 项目: [工单总览] [集成评审] [问题单] [里程碑] [TR1材料]                                │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ ▾ 研发部  ●在线4  ○离线1                                                              │
+│                                                                                         │
+│ 横向滚动表格 (17列全显，下面分两行展示)                                                 │
+│                                                                                         │
+│ 前8列:                                                                                  │
+│ ┌──────────────┬───────┬──────────┬────┬────┬──────┬────┬──────┐                      │
+│ │AG 心跳/姓名ID│岗位(  │通道      │成本│技能│当前  │L1  │L4    │                      │
+│ │              │宪章)  │          │类型│等级│项目  │身份│PROMPT│                      │
+│ ├──────────────┼───────┼──────────┼────┼────┼──────┼────┼──────┤                      │
+│ │●陈方思       │syseng │CursorIDE │订阅│ L1 │vc-v1 │✓完 │[链接]│                      │
+│ │ag-chenfangsi │[链接] │sonnet    │🟢  │06-12│[链接]│整  │      │                      │
+│ ├──────────────┼───────┼──────────┼────┼────┼──────┼────┼──────┤                      │
+│ │●陈方柱       │arch   │CursorIDE │订阅│ L1 │vc-v1 │✓完 │[链接]│                      │
+│ │ag-chenfangzhu│[链接] │opus      │🟢  │06-12│[链接]│整  │      │                      │
+│ ├──────────────┼───────┼──────────┼────┼────┼──────┼────┼──────┤                      │
+│ │●陈小二(PO)   │PO     │OpenClaw  │DS  │ L1 │vc-v1 │✓完 │[链接]│                      │
+│ │ag-chenxiaoer │[链接] │DeepSeek  │API🟡│06-12│[链接]│整 │      │                      │
+│ ├──────────────┼───────┼──────────┼────┼────┼──────┼────┼──────┤                      │
+│ │🟡陈方端      │syseng │OpenClaw  │灵芽│ L0 │vc-v1 │⚠运 │[链接]│                      │
+│ │ag-chenfangduan│[链接]│Sonnet    │🔴  │ —  │      │行态│      │                      │
+│ └──────────────┴───────┴──────────┴────┴────┴──────┴────┴──────┘                      │
+│                                                                                         │
+│ 后9列(继续右滚):                                                                        │
+│ ┌────┬──────────────────┬──────────────┬────────┬──────┬────┬────┬──────┬─────────┐   │
+│ │Gate│CHECKLIST         │遵循规范      │交付件  │落地  │记忆│访谈│搞定  │最新产出 │   │
+│ │    │                  │(standards)   │模版    │措施  │层  │    │      │         │   │
+│ ├────┼──────────────────┼──────────────┼────────┼──────┼────┼────┼──────┼─────────┤   │
+│ │[📄]│[📄 CHK]          │[OpenSpec]    │[需求]  │机读  │M1✓ │✅  │🟢🟢🟢│[查看]   │   │
+│ │    │                  │[gstack]      │[系统]  │双写  │M2✓ │pass│done  │         │   │
+│ ├────┼──────────────────┼──────────────┼────────┼──────┼────┼────┼──────┼─────────┤   │
+│ │[📄]│[📄 CHK]          │[gstack]      │[架构]  │机读  │M1✓ │✅  │🟢🟢🟢│[查看]   │   │
+│ │    │                  │[OpenSpec]    │        │双写  │M2✓ │pass│done  │         │   │
+│ ├────┼──────────────────┼──────────────┼────────┼──────┼────┼────┼──────┼─────────┤   │
+│ │[📄]│[📄 CHK]          │[OpenSpec]    │[WO模板]│机读  │M1✓ │✅  │🟢🟢🟢│[查看]   │   │
+│ │    │                  │[GSD]         │        │双写  │M2✓ │pass│done  │         │   │
+│ ├────┼──────────────────┼──────────────┼────────┼──────┼────┼────┼──────┼─────────┤   │
+│ │[📄]│[📄 CHK]          │[OpenSpec]    │[需求]  │⚠缺   │M1⚠ │⭕  │🟡🟡⬜│[查看]   │   │
+│ │    │                  │              │        │录    │    │pend│wip   │         │   │
+│ └────┴──────────────────┴──────────────┴────────┴──────┴────┴────┴──────┴─────────┘   │
+│                                                                                         │
+│ ▾ 运营部  ●在线3  ○离线0                                                              │
+│ [... 同样17列 ...]                                                                      │
+│                                                                                         │
+│ ▾ 设备                                                                                 │
+│   WSL/cx-home: 在线  Cursor IDE: 在线  OpenClaw Gateway: ●ready  Gemini: ○未连接      │
+└────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 #### UI 设计：新建工单面板（统一模板，嵌入看板）
@@ -2127,6 +2407,54 @@
 │      25% |              ●─●─●                                           │
 │       0% └──────────────────────────────                                 │
 │           05-26  06-01  06-08  06-15  06-17(今天)                       │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+#### UI 设计：项目看板——业务视图（FT 进度，W9补充）
+
+> 集成评审 C-20260617103705665（WARN）：没看到业务视图。
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│ [vcompany]  项目看板 · vcompany-v1  [业务视图]         [新建需求工单 +]  │
+├──────────────────────────────────────────────────────────────────────────┤
+│  ▌ FT 完成率总览   (27 FTs · 完成 12 · 进行中 9 · 待开始 6)             │
+│  ████████████▌            44%  完成                                      │
+│                                                                           │
+│  ▌ FT 进度列表                          [筛选▾] [功能域▾] [OR▾]         │
+│  ┌─────────────────────────────────────────────────────────────────┐    │
+│  │ 功能域: 公司建立                                                  │    │
+│  │ ┌──┬────────────────────┬────┬──────────────┬────────────────┐ │    │
+│  │ │状│ FT 名称            │OR  │ SR完成度      │ 用户验收状态  │ │    │
+│  │ ├──┼────────────────────┼────┼──────────────┼────────────────┤ │    │
+│  │ │✅│FT-VC-BUILD-001     │VC- │ 3/3 SR      │ ✅ PASS        │ │    │
+│  │ │  │IPD仓建立与门径     │001 │ ███████ 100% │ VP已签字      │ │    │
+│  │ ├──┼────────────────────┼────┼──────────────┼────────────────┤ │    │
+│  │ │🟡│FT-HMI-CONSOLE-001  │HMI │ 2/2 SR      │ 🟡 评审中     │ │    │
+│  │ │  │总裁桌面            │001 │ ███████ 100% │ 集成评审BLOCK  │ │    │
+│  │ └──┴────────────────────┴────┴──────────────┴────────────────┘ │    │
+│  │                                                                  │    │
+│  │ 功能域: 工单与执行                                               │    │
+│  │ ┌──┬────────────────────┬────┬──────────────┬────────────────┐ │    │
+│  │ │✅│FT-DISPATCH-001     │GOV │ 6/6 SR      │ ✅ PASS        │ │    │
+│  │ │  │工单统一派发路由    │001 │ ███████ 100% │ 系统工程师签字 │ │    │
+│  │ ├──┼────────────────────┼────┼──────────────┼────────────────┤ │    │
+│  │ │🔵│FT-HMI-TEAM-BOARD   │HMI │ 0/2 SR      │ ⬜ 待开始      │ │    │
+│  │ │  │团队管理看板        │BRD │ ░░░░░░░  0%  │ 未实现        │ │    │
+│  │ ├──┼────────────────────┼────┼──────────────┼────────────────┤ │    │
+│  │ │🔵│FT-HMI-IM-001       │IM  │ 0/4 SR      │ ⬜ 待开始      │ │    │
+│  │ │  │IM多媒体通道        │001 │ ░░░░░░░  0%  │ M1排期        │ │    │
+│  │ └──┴────────────────────┴────┴──────────────┴────────────────┘ │    │
+│  └─────────────────────────────────────────────────────────────────┘    │
+│                                                                           │
+│  ▌ SR 明细（点击FT展开）                                                 │
+│  ▾ FT-DISPATCH-001                                                       │
+│    SR-DISPATCH-NORMAL    ✅ 8/8场景  checker PASS                        │
+│    SR-DISPATCH-PREFLIGHT ✅ 8/8场景  checker PASS                        │
+│    SR-DISPATCH-GOVAUTH   ✅ 8/8场景  测试通过                            │
+│    SR-DISPATCH-BATCH     ✅ 8/8场景  TB-001验证通过                      │
+│    SR-DISPATCH-RETRY     ✅ 8/8场景  E1-E3全场景覆盖                     │
+│    SR-DISPATCH-CANCEL    ✅ 8/8场景  VP验收通过                          │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 

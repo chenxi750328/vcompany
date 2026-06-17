@@ -908,6 +908,318 @@
       "reviewRound": 1,
       "docVersion": "V1.1 基线合并 · **待升 V1.3**",
       "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617085209684",
+      "ts": "2026-06-17T08:52:09.686247+08:00",
+      "author": "human-vp",
+      "authorLabel": "陈小五",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-DISPATCH-CATALOG-001 · VC 内置调度策略与 WO 模板目录（OR-"
+      },
+      "body": "FT-DISPATCH-CATALOG-001 · VC 内置调度策略与 WO 模板目录（OR- 内置工作流需要补充IPD全流程的各里程碑流程的设计，不光是这几个。",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W1: 补充IPD全流程里程碑工作流表格（CDCP/DCP1/TR1✅/DCP2/TB-001/TR2/TR3/PDCP，M1目标）",
+      "dedupeKey": "fe08893169263baa",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617090032238",
+      "ts": "2026-06-17T09:00:32.238184+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-DISPATCH-001 · PO 唯一派发与工单执行（OR-GOV-001/SCHEDU"
+      },
+      "body": "FT-DISPATCH-001 · PO 唯一派发与工单执行（OR-GOV-001/SCHEDU PO 提交工单这个描述有歧义啊，提交是啥意思，PO这里到底是指PO的岗位，还是指调度器。 工单的创建可以是总裁，VP,也可以是流程自动生成，提交是指丢给调度器么。 工单创建，提交，派发，执行，确认这几个术语定义要清晰，FT要完备，主语要确定。对应的AG岗位和架构里的架构元素要解耦，PO是岗位不是架构元素。",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W2: FT-DISPATCH-001重命名为\"工单统一派发路由\"，补充\"创建WO vs 派发WO\"概念澄清，两件事分开",
+      "dedupeKey": "73d970a3a87e622a",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617090155531",
+      "ts": "2026-06-17T09:01:55.531910+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-DISPATCH-001 · PO 唯一派发与工单执行（OR-GOV-001/SCHEDU"
+      },
+      "body": "FT-DISPATCH-001 · PO 唯一派发与工单执行（OR-GOV-001/SCHEDU 我刚才提的那个意见的意思是，如果PO或者VP本身就是ROUTER怎么弄？",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W3: PO/VP作为ROUTER设计——PO是调度角色可配置持有者，VP通过deliver_scheduler_async委托，总裁/VP可担任PO角色",
+      "dedupeKey": "3156cf67b0d1eec5",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617090311452",
+      "ts": "2026-06-17T09:03:11.452042+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-DISPATCH-001 · PO 唯一派发与工单执行（OR-GOV-001/SCHEDU"
+      },
+      "body": "FT-DISPATCH-001 · PO 唯一派发与工单执行（OR-GOV-001/SCHEDU 这个是啥粒度，每个子工单，还是每个工单，还是每个任务都检查？如果有异常，已经执行的怎么办。",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W4: 校验粒度说明——工单级预检+子步骤级invoke前，已执行步骤不回滚，停止后续并写ISSUE，VP决策重跑策略",
+      "dedupeKey": "97c5305148e1036a",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617090539321",
+      "ts": "2026-06-17T09:05:39.321604+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-WO-DAG-ADVANCE-001 · 工单流自动推进——VP无需手动触发（OR-SCH"
+      },
+      "body": "FT-WO-DAG-ADVANCE-001 · 工单流自动推进——VP无需手动触发（OR-SCH 为何要单独提一句VP无需手动触发，异常处理到底有哪些通道？ 总裁，VP? 还是可配置？",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W5: 异常处理通道可配置——escalation_policy字段，stall→VP，P0→VP+总裁，配置文件vp-cerebellum-config.json",
+      "dedupeKey": "3d58bb559934dc17",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617090643057",
+      "ts": "2026-06-17T09:06:43.057953+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-MEETING-001 · 结构化多AG群聊会议（OR-MEETING-001）"
+      },
+      "body": "FT-MEETING-001 · 结构化多AG群聊会议（OR-MEETING-001） 需哟设计怎么节省TOKEN,尤其是贵的模型",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W6: 会议Token节省5策略——按需唤醒+session-budget+低成本模型优先+会前摘要注入+moderator tokenPolicy配置",
+      "dedupeKey": "e8a0b3c4aaa62478",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617100133365",
+      "ts": "2026-06-17T10:01:33.366243+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-ISSUE-FSM-001 · 问题单分级闭环（OR-ISSUE-001）"
+      },
+      "body": "FT-ISSUE-FSM-001 · 问题单分级闭环（OR-ISSUE-001） 为什么只能AG发现问题呢。",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W7: Issue来源扩展——AG自动/人类(总裁/VP)/系统自动/集成评审转换，SR-ISSUE-CREATE已覆盖",
+      "dedupeKey": "df5b4ddd469adf59",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617102911690",
+      "ts": "2026-06-17T10:29:11.690361+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-MFLOW-001 · 标准微流程模版——协作有章可循（OR-MFLOW-001）"
+      },
+      "body": "FT-MFLOW-001 · 标准微流程模版——协作有章可循（OR-MFLOW-001） 模版的设计在哪里？",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "B1(MFLOW): SR-MFLOW-DESIGN已在V1.9补充C01/C05/C10/C20四类模板步骤/验收/适用场景，FT-DISPATCH-CATALOG-001补IPD工作流",
+      "dedupeKey": "9c12267f36f10d26",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617103051061",
+      "ts": "2026-06-17T10:30:51.061947+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-AG-CATALOG-001 · VC 内置 AG 角色能力目录（OR-VC-001/CA"
+      },
+      "body": "FT-AG-CATALOG-001 · VC 内置 AG 角色能力目录（OR-VC-001/CA 这个不光是个目录，内置AG的能力需要设计方案，包括ID,联系方式（后端），节能和评估，成本，绩效考核，记忆机制等等，",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "B2: SR-AG-PROFILE-SCHEMA新增完整AG档案schema（ID/联系方式/节能/评估/成本/绩效/记忆机制），17列对应原型",
+      "dedupeKey": "7c907e2538a4d4f2",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617103127638",
+      "ts": "2026-06-17T10:31:27.638810+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-DISPATCH-CATALOG-001 · VC 内置调度策略与 WO 模板目录（OR-"
+      },
+      "body": "FT-DISPATCH-CATALOG-001 · VC 内置调度策略与 WO 模板目录（OR- 不光是目录，模版本身也需要设计。",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "B3: SR-DISPATCH-WO-TEMPLATE-CATALOG新增WO模板base schema（字段/类型/校验/DAG/dispatcher配置）和核心模板清单",
+      "dedupeKey": "68180a5a2f64ecae",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617103313215",
+      "ts": "2026-06-17T10:33:13.215692+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-HMI-TEAM-BOARD-001 · 团队管理看板——AG/部门/设备，含运维+工单创"
+      },
+      "body": "FT-HMI-TEAM-BOARD-001 · 团队管理看板——AG/部门/设备，含运维+工单创 AG 列表的列属性不全，参考当前原型的内容，",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "B4: 团队看板UI设计更新为完整17列线框图（参考team.html原型），补AG详情面板7个tab",
+      "dedupeKey": "6b1d719fbdc5be58",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617103449438",
+      "ts": "2026-06-17T10:34:49.438813+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-HMI-TEAM-BOARD-001 · 团队管理看板——AG/部门/设备，含运维+工单创"
+      },
+      "body": "FT-HMI-TEAM-BOARD-001 · 团队管理看板——AG/部门/设备，含运维+工单创 工单里的复杂DAG流程，如何分层体现，如何和各AG的待办联动？",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W8: 补DAG分层展示（4级：阶段/交付件/任务/微任务）+AG待办联动机制（assignee切片+级联解锁）",
+      "dedupeKey": "6a236219e633bdf3",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
+    },
+    {
+      "commentId": "C-20260617103705665",
+      "ts": "2026-06-17T10:37:05.665878+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "file": "/docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "section": "FT-HMI-PROJECT-BOARD-001 · 项目看板——多视图按角色展示进度（OR-H"
+      },
+      "body": "FT-HMI-PROJECT-BOARD-001 · 项目看板——多视图按角色展示进度（OR-H 没看到业务视图",
+      "status": "resolved",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-06-17T10:38:00+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "W9: 补业务视图线框图（FT完成率+OR状态+SR明细展开）",
+      "dedupeKey": "8ff8e8ee6d4b1278",
+      "reviewRound": 1,
+      "docVersion": "V1.1 基线合并 · **待升 V1.3**",
+      "docContentHash": "599b739f7d8da692"
     }
   ],
   "rounds": [],
@@ -917,12 +1229,12 @@
     "closedBy": null
   },
   "defectSummary": {
-    "totalComments": 36,
+    "totalComments": 49,
     "open": 0,
-    "closed": 36,
+    "closed": 49,
     "openBySeverity": {
-      "BLOCK": 1,
-      "WARN": 12,
+      "BLOCK": 4,
+      "WARN": 9,
       "NOTE": 0,
       "INFO": 0
     },
@@ -931,7 +1243,7 @@
     },
     "openDefects": 13,
     "closureRate": 0.0,
-    "blockersOpen": 1
+    "blockersOpen": 4
   },
   "qualityGoals": {
     "overallScore": 70,
@@ -978,7 +1290,7 @@
         "id": "blockers",
         "label": "BLOCK 开放",
         "met": false,
-        "actual": 1,
+        "actual": 4,
         "target": 0
       },
       {
@@ -998,10 +1310,10 @@
     ],
     "baselineReady": false,
     "baselineStatus": {},
-    "computedAt": "2026-06-16T17:09:25.647010+08:00"
+    "computedAt": "2026-06-17T10:38:32.327467+08:00"
   },
   "createdAt": "2026-06-15T17:03:40.733964+08:00",
-  "updatedAt": "2026-06-16T17:09:25.646880+08:00",
+  "updatedAt": "2026-06-17T10:38:32.327333+08:00",
   "sources": [],
   "roundWorkflow": {
     "roundNumber": 1,
@@ -1022,7 +1334,7 @@
     ],
     "submissions": {
       "human-ceo": {
-        "at": "2026-06-16T17:09:25.645345+08:00",
+        "at": "2026-06-17T10:38:32.325295+08:00",
         "note": "我这边无补充",
         "memberLabel": "陈菩提"
       }
