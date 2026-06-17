@@ -1,7 +1,7 @@
 {
   "projectId": "vcompany-v1",
   "schemaVersion": "tr1-or-v1",
-  "updatedAt": "2026-06-10T17:30:00+08:00",
+  "updatedAt": "2026-06-17T08:32:00+08:00",
   "templateRef": "docs/03-ipd/TR1-OR模版_V1.md",
   "presidentRulings": [
     {
@@ -601,7 +601,8 @@
         "ide_outbox_pass",
         "zero_script_new_ag",
         "registry_gate_enforced"
-      ]
+      ],
+      "dueAt": "M1"
     },
     {
       "orId": "OR-SCHEDULER-001",
@@ -631,7 +632,8 @@
         "wo_auto_advance",
         "vp_no_direct_dispatch",
         "blocked_wo_enforced"
-      ]
+      ],
+      "dueAt": "M1"
     },
     {
       "orId": "OR-ISSUE-001",
@@ -661,7 +663,8 @@
         "p0_vp_wake",
         "auto_triage_p1p2p3",
         "issue_wo_traceability"
-      ]
+      ],
+      "dueAt": "M1"
     },
     {
       "orId": "OR-VP-ROUTINE-001",
@@ -670,9 +673,12 @@
       "value": "VP 例行工作自动化后，VP 只看日报摘要和异常唤醒，不需要盯着每个工单步骤。总裁看到公司运转是自动的，不需要 VP 每步手动推。",
       "customerAndScenarios": "VP 小脑每日生成日报→异常唤醒 VP→VP 处理→继续自动运转。总裁只在 CEO 级问题时收到上报，其余由 VP 自主处理。",
       "acceptanceCases": [
-        "每日 09:30+ 生成 data/ops/vp-daily-report-<date>.json，含四类巡检结果",
+        "每日 09:30+ 生成 data/ops/vp-daily-report-<date>.json，含五类巡检结果（含成本）",
+        "每日成本同步 ag-cost-summary.json + 日闭环 MD；Cursor 配额 auto/API/合计 % 可见",
+        "计量开销超 dailyBudgetCny 或 Cursor 配额达 quotaCritical 时写入 issues 并视级唤醒",
         "P0 级问题自动写 vp-escalation-queue.jsonl（CEO 上报）",
-        "wo_scheduler_anomaly 触发 VP 唤醒，VP 处理后继续自动运转",
+        "wo_scheduler_anomaly 触发 VP 唤醒（调度/工单异常）",
+        "vp_routine_stall 触发 VP 唤醒（活跃工单或调度队列≥stall_hours 无进展，默认 30min，见 vp-cerebellum-config.routine）",
         "VP 不需要手动 deliver_scheduler_async 来推进正常工单"
       ],
       "specConstraints": [
@@ -691,7 +697,8 @@
         "p0_ceo_escalation",
         "vp_only_woken_for_anomaly",
         "no_manual_push_normal_flow"
-      ]
+      ],
+      "dueAt": "M1"
     },
     {
       "orId": "OR-TOOLCHAIN-001",
@@ -728,7 +735,8 @@
         "wo_template_has_tool_section",
         "tool_integration_design_exists",
         "must_haves_format_enforced"
-      ]
+      ],
+      "dueAt": "M1"
     },
     {
       "orId": "OR-CONTEXT-001",
@@ -801,10 +809,138 @@
           "difficulty": "中"
         },
         "pending": "系统工程师需求分析时做路线决策，批处理任务/长期会话/自治AG适用路线不同"
-      }
+      },
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-MEETING-001",
+      "title": "群聊会议——主持人主持 + 机要员纪要 + 多 AG 同场协作",
+      "description": "当前 AG 协作是点对点文件桥（PO→单 AG），缺『多 AG 同场会议』能力：无法让若干 AG 就一个议题在同一上下文里轮流发言、收敛结论。需支持：①创建群聊会议（指定议题、参会 AG 名单）；②设主持人（moderator）主持——控发言轮次/收敛/防跑题，仍守 INV-1 单一派发(主持人=会议内的编排代理，不等于 AG 横向自由互聊)；③机要员(secretary/机要员 AG)旁听全程并输出结构化会议纪要(决议/待办/分歧/出席)；④会议产出落 L1 真源可追溯。与 best-of-N、CCB、互搏等场景对接。",
+      "value": "把『需多角色同场讨论』的决策(CCB 决策、架构评审会、互搏、团建复盘)从串行文件桥升级为有主持有纪要的群聊会议，收敛更快、过程可审计、纪要自动化(机要员)，减少 VP/总裁手工拉群与记录。",
+      "customerAndScenarios": "场景1：CCB 决策——主持人(陈小七)拉相关 AG 进会议，逐轮收集立场→机要员输出 CCB 决策单。场景2：架构评审会——SR/AR/QA 同场评审 best-of-N 候选，主持人控轮次，机要员出评审纪要+verdict 汇总。场景3：互搏会议——左右脑+VP 同场，机要员落 debate 结论。总裁/VP 看纪要而非全程旁听。",
+      "acceptanceCases": [
+        "可创建会议：data/meetings/<id>.json 含议题/参会名单/主持人/机要员/状态(open→in_session→closed)",
+        "主持人控发言轮次：会议内派发经主持人代理(仍单一派发真源)，非 AG 自由互发",
+        "机要员输出结构化纪要：data/meetings/<id>/minutes.json 含 决议/待办(带 owner)/分歧/出席/逐轮发言索引",
+        "会议产出可追溯：纪要中决议可链到 OR/ISSUE/WO；纪要落 L1 版本化",
+        "纪要不替签批：会议纪要 verdict/决议须经既有门禁(撰写∥签批分离)，机要员只记录不裁决"
+      ],
+      "specConstraints": [
+        "守 INV-1：主持人是会议内编排代理(单一派发的会内投影)，不开 AG 横向自由互聊后门",
+        "守 INV-2：会议唤醒走事件门控，参会 AG 非全程占用贵资源会话，按轮次唤醒",
+        "机要员只记录不决策(撰写∥签批分离)；纪要为 L1 真源不可手改冒充",
+        "会议成本计入 UsageEvent；长会议须 session 预算管理(OR-CONTEXT-001)"
+      ],
+      "submittedBy": "human-ceo",
+      "submittedAt": "2026-06-15",
+      "dueAt": "M1",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "acceptance": [
+        "meeting_create",
+        "moderator_controls_turns",
+        "secretary_structured_minutes",
+        "minutes_traceable_l1",
+        "minutes_not_signoff"
+      ],
+      "source": "ceo_20260615"
+    },
+    {
+      "orId": "OR-XMACHINE-001",
+      "title": "AG 跨机/外网协作——跨主机接入、契约化传输、身份与信任边界",
+      "description": "当前 AG 协作默认同机文件桥；缺『跨机/外网 AG 接入本 VC 协作』能力(历史踩坑:另一台机器连 Redis 超时、外网 Agent 协同接入失败)。需支持:①跨主机/外网 AG 接入本 VC 参与工单与群聊会议;②契约化消息传输(不让上层直连共享中间件,避免连不上即整链超时);③跨机身份认证与信任边界(谁可接入、信任域、最小权限);④跨机失败作为正常结果纳入可靠性(远程不可达→fail-closed 不假绿)。架构落点:运行基座层(跨机接入网关)+数据面(契约化传输)+管理面(身份/信任)。守 INV-1(跨机仍 PO 单一派发,无 AG 横向直连)/INV-3(跨机产出仍验真)/INV-5(不可达 fail-closed)。",
+      "value": "把『多机/外网 AG 协同』从踩坑(连不上即挂)升级为有契约、有身份、有失败语义的一等能力;支撑第二用户跨机复制、外部 Agent 参会、算力跨机分布;消除『直连共享中间件超时拖垮全链』的历史反模式。",
+      "customerAndScenarios": "场景1:另一台机器上的 AG(或外网 Agent)接入本 VC 接工单、参与群聊会议(对接 OR-MEETING-001)。场景2:算力跨机分布,deep 任务路由到有 IDE-opus 的机器。场景3:第二用户跨机 clone VC 后两套实例间受控协作。总裁/VP 看跨机节点健康与信任状态。",
+      "acceptanceCases": [
+        "跨机 AG 经契约化传输接入,不直连共享中间件;远程不可达时 fail-closed 记 E 类异常不假绿",
+        "跨机接入有身份认证 + 信任域声明(谁可接入、最小权限),非信任源拒绝",
+        "跨机 AG 参与工单/群聊会议仍守 INV-1(经 PO/主持人单一派发,无横向直连)",
+        "跨机产出经 Checker 验真(INV-3),与同机同等可信判定",
+        "跨机传输契约化(消息 schema + 超时/重试/降级语义),正面对照历史『连 Redis 超时』教训"
+      ],
+      "specConstraints": [
+        "守 INV-1/INV-3/INV-5:跨机不开横向直连后门、产出验真、不可达 fail-closed",
+        "上层不直连共享中间件;经运行基座层跨机接入网关的契约化传输(L5 抽象边界,见运行基座层详设)",
+        "跨机身份/信任协议 TR2 设计;TR1 冻结接入接口与信任边界概念",
+        "跨机成本计 UsageEvent;跨机延迟/超时作为运行时受控泄漏在能力描述符声明"
+      ],
+      "submittedBy": "human-ceo",
+      "submittedAt": "2026-06-16",
+      "dueAt": "M1",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "acceptance": [
+        "xmachine_contract_transport",
+        "xmachine_identity_trust",
+        "xmachine_single_dispatch_kept",
+        "xmachine_verify_kept",
+        "xmachine_failclosed"
+      ],
+      "source": "ceo_20260616",
+      "tr1Notes": "承接 UC-8 跨机用例 + 变化轴 A10 + 架构债 DEBT-06;历史:陈正孤 Issue#2 跨机 Redis 超时"
+    },
+    {
+      "orId": "OR-HMI-BOARD-001",
+      "title": "全套管理看板——团队看板+项目看板+多视图（UI/CLI/SDK 均可接入）",
+      "description": "当前 HMI 仅有基础进展看板（dashboard），缺失三类关键看板：①总裁桌面（控制台+待办事项+关键指标概览）；②团队管理看板（部门/AG/设备：ID/联系方式/能力/规范/绩效/成本/运维管理，含工单创建、与AG交流创建工单）；③项目看板（管理视图/业务视图/开发视图/测试视图/待办和会议视图，各类工单进度）。三类看板须通过 UI（Web）、CLI、SDK 三种接口均可访问，支持二次开发扩展。",
+      "value": "总裁和VP通过统一看板5分钟掌握公司全局（团队状态+项目进展+异常）；AG和人类均可通过CLI/SDK接入，不依赖单一Web界面；团队管理实现AG/设备/成本的全生命周期可见；项目看板按角色提供不同视图，开发/测试/管理各取所需。",
+      "customerAndScenarios": "场景1：总裁桌面——总裁打开控制台，看到：①当前待办清单（需签批/需决策）②公司关键指标（团队健康/成本/进度）③一键进入各子看板。场景2：团队管理——VP在团队看板查看AG-X的能力等级/成本/相关工单，发现异常后在看板内直接创建修复工单（或与AG对话自动生成工单）。场景3：项目看板——总裁选'管理视图'看OR完成率和门径状态；开发看'开发视图'看AR工单进度；测试看'测试视图'看验收状态。场景4：CLI使用——`vc-cli board team --filter ag=陈方思`输出陈方思的当前状态；`vc-cli wo create --template WO-ISSUE-FIX`从CLI创建工单。",
+      "acceptanceCases": [
+        "总裁桌面：控制台页面含待办清单（需签批项可点击进入）+关键指标卡（成本/健康/进度）",
+        "团队看板：每个AG展示：ID/通道/能力等级/规范/绩效分/成本/相关工单/运维状态",
+        "团队看板：可在界面内创建工单（模板选择）或输入自然语言由系统生成工单草稿",
+        "项目看板：管理视图显示OR完成率+门径状态；业务视图显示FT进度；开发视图显示AR工单；测试视图显示验收状态",
+        "CLI接口：vc-cli board/wo/ag子命令可读取看板数据；vc-cli wo create可创建工单",
+        "SDK接口：提供Python SDK（vc-sdk）可查询看板数据和创建工单，供二次开发",
+        "所有界面数据来源一致（同一data/JSON真源），不同界面视图角度不同"
+      ],
+      "specConstraints": [
+        "数据真源唯一（data/*.json），UI/CLI/SDK均只读真源不另建数据层",
+        "工单创建须经dispatcher（INV-1），CLI/SDK创建工单等同于PO dispatch",
+        "与AG对话创建工单须有确认步骤，不允许AI无人确认自动提交（INV-4）",
+        "不同视图只是同一数据的不同呈现，不允许各视图有独立状态"
+      ],
+      "submittedBy": "human-ceo",
+      "submittedAt": "2026-06-17",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-HMI-001",
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-HMI-VP-WORKBENCH-001",
+      "title": "VP工作台——结构化任务规划接口（替代非正式聊天工单）",
+      "description": "当前VP通过IDE聊天窗口（非正式）进行任务规划和工单创建，存在三个问题：①工单不规范（格式随意、缺乏模板约束）；②不可审计（聊天记录非结构化）；③自动化缺失（M0前自动化还没理顺）。需要设计：VP工作台界面——VP可以在结构化环境中：规划迭代（按IPD阶段选WO模板）、查看当前任务队列、创建/批准/取消工单、与调度器交互（deliver_scheduler_async正式接口）、查看异常升级队列。同时定义M0期间的临时规范：聊天创建工单的最低格式要求。",
+      "value": "VP工作不再是'发消息+希望系统理解'，而是在结构化工作台内操作；工单创建有模板约束，可审计；M0期间即使通过聊天创建工单也有最低格式规范，为M1正式工作台奠基。",
+      "customerAndScenarios": "场景1：VP通过工作台规划TR1→TR2迁移——选'IPD TR2启动'模板→系统生成WO依赖链草稿→VP确认→dispatcher接受。场景2：VP通过CLI快速创建问题修复工单——`vc-cli wo create --template WO-ISSUE-FIX --target ag-chenfangsi`。场景3：M0临时规范——VP通过聊天创建工单时，必须包含：[WO类型][目标AG][任务描述][验收标准]四要素，否则系统提示格式错误。",
+      "acceptanceCases": [
+        "VP工作台页面：含当前任务队列/异常升级队列/快速创建工单入口",
+        "M0临时规范：聊天创建工单格式检查——缺四要素时系统提示而非静默接受",
+        "WO模板库：VP可从预置模板（WO-REQ/WO-DESIGN/WO-ISSUE-FIX等）选择创建",
+        "deliver_scheduler_async正式接口：VP委托调度器的动作通过此接口而非聊天"
+      ],
+      "specConstraints": [
+        "VP工作台不绕过dispatcher（INV-1），所有工单创建须经dispatcher",
+        "M0临时规范是格式提示，不是硬阻断（M0未完成不应引入过多阻断）",
+        "工作台是OR-HMI-BOARD-001的子模块（VP视图）"
+      ],
+      "submittedBy": "human-ceo",
+      "submittedAt": "2026-06-17",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-HMI-BOARD-001",
+      "dueAt": "M1"
     }
   ],
   "architectureGoals": [
+    "cross_machine_agent_collaboration_contract_transport_trust",
+    "group_meeting_moderated_with_secretary_minutes",
     "ag_capability_self_evolution_skill_perf_cost",
     "president_hmi_usability",
     "po_autonomous_progress_no_president_kick",
