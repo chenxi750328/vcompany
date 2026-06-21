@@ -287,35 +287,56 @@ vcompany 是**组织操作系统**——像 ERP 之于企业，有编制、成�
 
 这是一个值得深入回答的架构决策。结论是：**LangGraph 的执行模型与 vcompany AG 的执行模型存在结构性不匹配，但 M1/FlowRunner 阶段可以用 LangGraph 实现 WO DAG 的部分职责**。
 
-> **重要纠正（2026-06-21 总裁追问后修订）**：之前的理由"IDE会话不是函数"和"0-token铁律"是**错误的**——LangGraph node 完全可以写成等待文件出现的 async 函数，内部是 IDE 还是 CLI LangGraph 完全不管；LangGraph 图引擎本身也不消耗 LLM Token，只是运行进程。真正的决策理由只有下面两条。
+> **修订记录**：第一版理由（IDE会话不是函数/0-token铁律）被总裁指出是错的——LangGraph node 内部实现是 IDE 还是 CLI 没有限制，这不是架构约束。  
+> 第二版理由（工作流是数据不是代码）也被总裁指出有问题——数据 vs 代码不是核心，动态 DAG 也可以是数据。  
+> 以下是正确的分析。
 
-**一、核心问题：用了 LangGraph 之后得到什么、还要自建什么**
+**一、真正的问题：确定性的动态 DAG（运行时拓扑可变）**
 
-即使用 LangGraph 做调度器，**所有组织管理逻辑仍然要自建**：
-- checker 验真（LangGraph 信任 node 返回值，不管你内部实现了什么）
-- cost-ledger、roster、capability-matrix、evolution-ledger（组织管理层）
-- trigger-plane（事件门控，与 LangGraph 图引擎无关）
-- 所有 INV-1~5 保证
+vcompany 需要的不是静态 DAG，也不是"可配置的预定义分支"，而是**在执行过程中可以动态修改拓扑的 DAG，且每次变化都可审计可回溯**。
 
-用了 LangGraph，你只节省了"图结构+条件路由+checkpointer"这一块。而这块在 vcompany 里（WO DAG 的 `dependsOn[]` + wo-dag 推进脚本）比引入整个 LangChain 生态要轻得多。**性价比不划算。**
+典型场景：
+```
+场景1：WO-DESIGN-TR1 执行中发现 P0 缺陷
+  → 动态插入新节点：wo_dag.insert_before(WO-DESIGN, WO-ISSUE-FIX-001)
+  → WO-DESIGN 自动 blocked，等 fix 完成后继续
 
-**二、两个真实的架构取舍**
+场景2：VP 决定在 TR1 评审前增加一轮额外 BoN 评审
+  → 动态增加节点：wo_dag.add_node(WO-BON-REVIEW, depends_on=[WO-DESIGN])
+  → 不重启已完成的节点
 
-**取舍1：工作流是数据还是代码（核心）**
+场景3：TR1 失败需要回退
+  → 动态重路由：wo_dag.cancel_subtree(WO-TR2-*)
+  → wo_dag.reroute(WO-TR1-GATE, new_depends_on=[WO-TR1-REWORK])
+```
 
-| | LangGraph | vcompany WO DAG |
+**LangGraph 的核心限制**：图拓扑在 `graph.compile()` 时固定。你可以有条件路由（预先写好的 if/else 分支），但无法在运行时**插入一个事先没有在 graph 里定义过的新节点**。要做到上面的场景，必须退出当前图执行、重定义图、重新 compile、重新启动——这破坏了已完成节点的状态，且不可避免地引入中断。
+
+**vcompany WO DAG 的设计**：
+- 每个 WO 是独立的 JSON 文件（`data/work-orders/WO-xxx.json`），含 `dependsOn[]` 字段
+- DAG 引擎（wo-dag）只负责读 `dependsOn` 状态，不维护图的拓扑副本
+- 在任何时刻，VP/调度器可以直接修改任意 WO 的 `dependsOn`，wo-dag 下一个轮询周期自动生效
+- 每次修改都是 git commit，完整审计链（INV-3）
+
+```
+# vcompany 动态修改 DAG（不需要重启调度器，不影响已完成节点）
+WO-ISSUE-FIX-001.json → {"status":"open", "dependsOn":[], "blocks":["WO-DESIGN-TR1"]}
+WO-DESIGN-TR1.json    → {"status":"blocked", "waitingFor":["WO-ISSUE-FIX-001"]}
+# wo-dag 下一个轮询：检测到 WO-ISSUE-FIX-001 done → 自动解锁 WO-DESIGN-TR1
+```
+
+**二、开放式节点类型（taskType 注册与调度引擎解耦）**
+
+在 LangGraph 中，如果要支持一个新的任务类型（比如新增了一个 `market_insight_v2` taskType），你需要在图定义里增加对应的 node——这意味着改代码+重部署。
+
+在 vcompany 中，taskType 注册在 `data/task-type-registry.json`（一个 JSON 文件）。调度引擎（dispatcher/wo-dag）不感知 taskType 的存在——它只负责写 inbox 和检测 outbox。**调度引擎代码永远不需要随 taskType 扩展而修改**。这是 A4 变化轴（完成判定规则可替换）的本质。
+
+| | LangGraph | vcompany |
 |--|--|--|
-| 修改工作流 | 改 Python 代码 + 重部署 | 改 JSON，VP/总裁直接编辑，看板实时渲染 |
-| 新增 AG 角色 | 改代码 + 重部署 | 改 roster.json，零代码 |
-| 非程序员可操作 | ❌ | ✅ |
-
-vcompany 的设计原则：**工作流是数据**（A7 变化轴）。LangGraph 完全可以实现相同功能，但改一个 WO 依赖关系需要改 Python 代码再部署；vcompany 只需要 VP 改一行 JSON。
-
-**取舍2：引入依赖的性价比**
-
-引入 LangGraph = 引入 LangChain 生态（大量传递依赖）+ 需要 checkpointer（Redis/SQLite/Postgres）+ 需要适配层把 LangGraph state 映射到 vcompany 的文件队列事件模型。换来的好处（条件路由+checkpointer）在 vcompany 当前规模下自建轻量 wo-dag 完全覆盖，引入的依赖重量不值得。
-
-vcompany 的设计原则：**文件系统即队列**（A6 变化轴），0 额外服务依赖，可 git diff，可审计，崩溃重启后未消费条目不丢。
+| 新增 taskType | 修改图定义代码 + 重部署 | 修改 task-type-registry.json（数据）|
+| 运行时插入新 WO 节点 | 需退出图、重定义、重启 | 直接写新 WO JSON，下次轮询生效 |
+| 拓扑修改审计 | 图 state 历史（checkpointer 里）| git commit on WO JSON（INV-3 标准）|
+| 组织管理（roster/成本/绩效）| 自建 | 内置 |
 
 **三、LangGraph 可以用在哪里**
 
@@ -887,6 +908,7 @@ vcompany 并不排斥 CrewAI/LangGraph，可以作为 AG 的**内部执行引擎
 
 ### 9.1 版本历史
 
+- `20260621` **V1.17**：§4.1B 再次修订（总裁两轮纠正）——确定性动态DAG是核心需求：LangGraph图拓扑在compile时固定，运行时插入新节点需退出重启；vcompany WO DAG支持运行时拓扑修改（插入/删除/重路由），每次变化=WO JSON写入，git版本化可审计（INV-3）；第二原因：taskType与调度引擎解耦（A4变化轴），LangGraph新增taskType需改代码，vcompany只改registry JSON
 - `20260621` **V1.16**：§4.1B 补充"RUNTIME调度器为何自研不选LangGraph"——5个具体原因（0-token铁律/IDE会话模型/验真逻辑/文件系统存储/WO DAG数据化）；LangGraph适用场景（WO DAG条件路由/AG内部任务/human-in-the-loop）；M1 FlowRunner两种实现选项（纯自研vs LangGraph适配层，待CCB决策）
 - `20260621` **V1.15**：§4.1A CrewAI / LangGraph 竞品深度对比——一句话定位/核心维度对比表/编排模式详细对比/3个关键差异分析/方案选择决策树/与vcompany互补关系
 - `20260617` **V1.14**：补完整演进路线图（§4 OneTrack重写）——M0/M1/M2三阶段全系统演进计划；OpenClaw依赖分析（不是所有AG都需要，IDE桥/Shell探针/Gemini桥完全不依赖OpenClaw）；四个替代方案（Ollama本地/直接API/自建平台/保留OpenClaw）；迁移触发条件
