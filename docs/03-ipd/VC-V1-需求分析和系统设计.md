@@ -279,6 +279,108 @@ vcompany 是**组织操作系统**——像 ERP 之于企业，有编制、成�
 
 ---
 
+---
+
+#### 4.1B 为什么 runtime 调度器自研而不选 LangGraph？
+
+> 总裁追问（2026-06-21）：当前方案里的 RUNTIME 调度器为何要自研不选 LangGraph？
+
+这是一个值得深入回答的架构决策。结论是：**LangGraph 的执行模型与 vcompany AG 的执行模型存在结构性不匹配，但 M1/FlowRunner 阶段可以用 LangGraph 实现 WO DAG 的部分职责**。
+
+**一、核心不匹配：worker 模型根本不同**
+
+LangGraph 的基本假设：`node = async function(state) → new_state`（函数调用，同步返回）
+
+vcompany AG 的实际模型：
+```
+① dispatcher 写 inbox 文件（fire & forget）
+② trigger-plane 检测文件→emit 哨兵字符串到 stdout
+③ IDE 会话收到 notify_on_output 匹配→被唤醒（可能延迟数秒~数分钟）
+④ AG 执行任务（可能耗时数分钟~数小时）
+⑤ AG 写 outbox 文件（异步，时间不可预测）
+⑥ checker 扫描 outbox→验真→看板更新
+
+这整个过程不是一个可以放进 LangGraph node 的函数。
+```
+
+| 能力 | LangGraph 支持？ | vcompany 需要？ |
+|------|----------------|----------------|
+| 函数调用式执行 | ✅ | ❌（AG 是 IDE 会话，不是函数）|
+| IDE session 唤醒 | ❌ | ✅（INV-2 铁律）|
+| 文件队列监听 | ❌ | ✅（inbox/outbox 是存储）|
+| 空闲 Token = 0 | ❌（图引擎持续运行即消耗）| ✅（INV-2 强制）|
+| 双信号验真 | ❌（信任 node 返回值）| ✅（INV-3 强制）|
+| AG 跨会话持久记忆 | ❌（需自建）| ✅（近期记忆.md + M1-M4）|
+| 组织级 roster/成本/绩效 | ❌ | ✅ |
+
+**二、五个具体原因**
+
+**原因1：0-token 空闲铁律（最根本）**
+
+LangGraph 的图引擎在等待节点时**仍然占用进程，仍然有运行时成本**。vcompany INV-2 要求"贵资源（IDE-opus 会话）空闲时 Token = 0"——这只能通过**事件门控唤醒**实现（trigger-plane 哨兵），而不是 LangGraph 的 graph execution loop。
+
+```python
+# LangGraph 的等待模式（不符合 INV-2）
+while True:
+    result = await node_fn(state)   # 函数调用，等待中也占进程
+    
+# vcompany 的事件门控（符合 INV-2）  
+# 什么都不运行，直到文件变化触发 inotify/轮询
+```
+
+**原因2：AG 执行不是函数，是 IDE 会话**
+
+LangGraph 的 `node` 假设是一个可以立即调用并返回结果的函数。但 vcompany 的 AG（陈方思/陈方柱）是一个**常驻的 Cursor IDE 进程**，通过 `notify_on_output` 哨兵唤醒，执行时间不可预测（数分钟到数小时）。这个模型无法放进 LangGraph 的同步 node。
+
+**原因3：验真逻辑（checker）是 vcompany 独有的关注点**
+
+LangGraph 信任 node 的返回值就是结果。vcompany 需要额外的验真层：
+- 是不是真实 IDE 会话产出的（route 白名单）
+- 时间差是否合理（time_delta > 0）
+- nonce echo 是否匹配（M1）
+
+这套验真逻辑不在任何现有框架里，必须自建。
+
+**原因4：文件系统 = 唯一存储/队列**
+
+LangGraph 需要 checkpointer（Redis/Postgres/SQLite）持久化 state。vcompany 的设计原则是**文件系统即队列**（data/inbox/outbox/done/processing），0 额外服务依赖，可 git diff，可审计，崩溃重启后未消费条目不丢。
+
+引入 LangGraph 意味着引入 checkpointer 依赖——与"最小外部依赖，本地可运行"的设计原则冲突（见 A6 变化轴）。
+
+**原因5：WO DAG 是数据，不是代码**
+
+vcompany 的工单依赖链（`data/work-orders/*.json`）是**纯数据**，可以被非工程师读写、被看板渲染、被 VP 直接修改。LangGraph 的工作流是**代码**（Python graph 定义）——改工作流 = 改代码 + 重部署，不符合 vcompany 的"配置即变化"原则（A7 变化轴）。
+
+**三、LangGraph 可以用在哪里**
+
+虽然 LangGraph 不适合做 vcompany 的外层调度器，但**M1 阶段有合理的使用场景**：
+
+| 场景 | 用法 | 适配方式 |
+|------|------|---------|
+| **WO DAG 条件路由**（M1）| 用 LangGraph 的图引擎管理 WO 节点间的条件分支 | LangGraph state → vcompany 文件队列桥接层 |
+| **AG 内部复杂任务**（M1+）| AG 执行一个复杂的多步内部任务时，内部用 LangGraph 管理子步骤 | AG 内部使用，外部仍是 vcompany 的 invoke/outbox |
+| **human-in-the-loop 模式**（M1）| LangGraph 的 interrupt_before/after 机制比 vcompany 当前手工方式更规范 | 集成到 WO review 节点 |
+
+**四、FlowRunner（M1）的设计选项**
+
+M1 的 FlowRunner 可以有两种实现路线：
+
+```
+选项A（纯自研）：
+  wo-dag + 自建 DAG 推进引擎 + 条件路由 DSL
+  优点：0 额外依赖，与现有文件队列无缝衔接
+  缺点：工程量大，DAG 功能需从头实现
+
+选项B（LangGraph 适配层）：
+  LangGraph graph → 适配层 → vcompany 文件队列
+  适配层职责：graph.node(invoke) → 写 inbox；等待 outbox → 返回 state
+  优点：借用 LangGraph 成熟的 DAG 引擎和 human-interrupt
+  缺点：引入 LangChain 依赖；需维护适配层；持久化仍需 checkpointer
+
+TR1 裁定：M0 保持自研（文件队列+简单 wo-dag）；M1 FlowRunner 方案待 CCB 决策选A还是B，
+不在 TR1 冻结范围内（A2 变化轴保证接口不变，实现可替换）。
+```
+
 #### 与 vcompany 的互补关系
 
 vcompany 并不排斥 CrewAI/LangGraph，可以作为 AG 的**内部执行引擎**：
@@ -819,6 +921,7 @@ vcompany 并不排斥 CrewAI/LangGraph，可以作为 AG 的**内部执行引擎
 
 ### 9.1 版本历史
 
+- `20260621` **V1.16**：§4.1B 补充"RUNTIME调度器为何自研不选LangGraph"——5个具体原因（0-token铁律/IDE会话模型/验真逻辑/文件系统存储/WO DAG数据化）；LangGraph适用场景（WO DAG条件路由/AG内部任务/human-in-the-loop）；M1 FlowRunner两种实现选项（纯自研vs LangGraph适配层，待CCB决策）
 - `20260621` **V1.15**：§4.1A CrewAI / LangGraph 竞品深度对比——一句话定位/核心维度对比表/编排模式详细对比/3个关键差异分析/方案选择决策树/与vcompany互补关系
 - `20260617` **V1.14**：补完整演进路线图（§4 OneTrack重写）——M0/M1/M2三阶段全系统演进计划；OpenClaw依赖分析（不是所有AG都需要，IDE桥/Shell探针/Gemini桥完全不依赖OpenClaw）；四个替代方案（Ollama本地/直接API/自建平台/保留OpenClaw）；迁移触发条件
 - `20260617` **V1.13**：处置第三轮集成评审13条意见（4 BLOCK+9 WARN）——B2:AG档案完整schema（17列/节能/成本/绩效/记忆）；B3:WO模板schema设计（字段/校验/DAG/dispatcher）；B4:团队看板17列完整线框图（参考team.html原型）；B1:MFLOW模板已在V1.9；W2/W3:创建WO vs派发WO概念清晰+PO/VP作为ROUTER设计；W4:校验粒度+已执行步骤处理；W5:异常通道可配置（escalation_policy）；W6:会议Token节省5策略；W7:Issue来源扩展（人类/系统/评审转换）；W8:DAG分层展示+AG待办联动；W9:补业务视图线框图；W1:IPD全里程碑工作流表格
