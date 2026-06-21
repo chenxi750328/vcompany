@@ -281,92 +281,66 @@ vcompany 是**组织操作系统**——像 ERP 之于企业，有编制、成�
 
 ---
 
-#### 4.1B 为什么 runtime 调度器自研而不选 LangGraph？
+#### 4.1B WO DAG 调度器：自研 vs LangGraph 客观评估
 
-> 总裁追问（2026-06-21）：当前方案里的 RUNTIME 调度器为何要自研不选 LangGraph？
+> 总裁要求：客观真实的竞分，采用最佳方案。本节经多轮讨论后的客观评估，不预设结论。
 
-这是一个值得深入回答的架构决策。结论是：**LangGraph 的执行模型与 vcompany AG 的执行模型存在结构性不匹配，但 M1/FlowRunner 阶段可以用 LangGraph 实现 WO DAG 的部分职责**。
+**LangGraph 能做到的（已有能力）**
 
-> **修订记录**：第一版理由（IDE会话不是函数/0-token铁律）被总裁指出是错的——LangGraph node 内部实现是 IDE 还是 CLI 没有限制，这不是架构约束。  
-> 第二版理由（工作流是数据不是代码）也被总裁指出有问题——数据 vs 代码不是核心，动态 DAG 也可以是数据。  
-> 以下是正确的分析。
+| 能力 | 说明 |
+|------|------|
+| DAG 状态持久化 | checkpointer（Redis/SQLite/Postgres），进程崩溃可恢复 |
+| 条件路由 | `add_conditional_edges`，基于运行时状态决定下一节点 |
+| 人工中断 | `interrupt_before/after`，内置 human-in-the-loop |
+| 并行执行 | 多个独立分支可并行运行 |
+| 编译时优化 | 拓扑排序、关键路径分析、资源预分配 |
+| 动态图（有限）| 通过 subgraph/conditional routing 实现一定程度的动态行为；增量重编译需自行设计但可实现 |
+| 成熟生态 | 活跃维护，有大量工程实践 |
 
-**一、真正的问题：确定性的动态 DAG（运行时拓扑可变）**
+**LangGraph 需要额外工作的**
 
-vcompany 需要的不是静态 DAG，也不是"可配置的预定义分支"，而是**在执行过程中可以动态修改拓扑的 DAG，且每次变化都可审计可回溯**。
+| 需求 | 评估 |
+|------|------|
+| 运行中插入完全新类型的节点 | 需重新定义图；可通过增量重编译缓解，代价视实现方案而定 |
+| 与 vcompany 文件队列整合 | 需适配层（写 inbox/等 outbox/触发 checker），工程量待估 |
+| 多进程/多机执行 | 默认单进程；多进程需共享 checkpointer，增加配置复杂度 |
+| 组织管理（roster/成本/绩效）| 完全自建，与 LangGraph 无关 |
+| taskType 注册与调度解耦 | 需额外设计，不是 LangGraph 原生概念 |
 
-典型场景：
-```
-场景1：WO-DESIGN-TR1 执行中发现 P0 缺陷
-  → 动态插入新节点：wo_dag.insert_before(WO-DESIGN, WO-ISSUE-FIX-001)
-  → WO-DESIGN 自动 blocked，等 fix 完成后继续
+**自研 WO DAG 现状（M0）**
 
-场景2：VP 决定在 TR1 评审前增加一轮额外 BoN 评审
-  → 动态增加节点：wo_dag.add_node(WO-BON-REVIEW, depends_on=[WO-DESIGN])
-  → 不重启已完成的节点
+| 能力 | 现状 |
+|------|------|
+| 拓扑定义 | WO JSON `dependsOn[]`，文件即状态，天然持久化 |
+| 编译时优化 | **当前无**（M0 是逐轮询检测，无预分析）|
+| 并行执行 | **当前无明确设计**（理论上多 WO 可并行）|
+| 人工中断 | VP 直接修改 WO 状态，功能可用但不规范 |
+| 条件路由 | **当前只有线性依赖**，复杂分支未设计 |
+| 动态拓扑 | 直接修改 WO JSON 即生效，运行时修改和重编译均可支持，未设计优化 |
 
-场景3：TR1 失败需要回退
-  → 动态重路由：wo_dag.cancel_subtree(WO-TR2-*)
-  → wo_dag.reroute(WO-TR1-GATE, new_depends_on=[WO-TR1-REWORK])
-```
+**客观结论**
 
-**LangGraph 的核心限制**：图拓扑在 `graph.compile()` 时固定。你可以有条件路由（预先写好的 if/else 分支），但无法在运行时**插入一个事先没有在 graph 里定义过的新节点**。要做到上面的场景，必须退出当前图执行、重定义图、重新 compile、重新启动——这破坏了已完成节点的状态，且不可避免地引入中断。
+**M0**：自研够用——当前 DAG 结构简单（线性阶段依赖），不需要 LangGraph 的复杂特性。
 
-**vcompany WO DAG 的设计**：
-- 每个 WO 是独立的 JSON 文件（`data/work-orders/WO-xxx.json`），含 `dependsOn[]` 字段
-- DAG 引擎（wo-dag）只负责读 `dependsOn` 状态，不维护图的拓扑副本
-- 在任何时刻，VP/调度器可以直接修改任意 WO 的 `dependsOn`，wo-dag 下一个轮询周期自动生效
-- 每次修改都是 git commit，完整审计链（INV-3）
+**M1 FlowRunner**：需要真正评估，不宜在 TR1 预先排除 LangGraph。
 
-```
-# vcompany 动态修改 DAG（不需要重启调度器，不影响已完成节点）
-WO-ISSUE-FIX-001.json → {"status":"open", "dependsOn":[], "blocks":["WO-DESIGN-TR1"]}
-WO-DESIGN-TR1.json    → {"status":"blocked", "waitingFor":["WO-ISSUE-FIX-001"]}
-# wo-dag 下一个轮询：检测到 WO-ISSUE-FIX-001 done → 自动解锁 WO-DESIGN-TR1
-```
+| 维度 | LangGraph 路线 | 自研路线 |
+|------|---------------|---------|
+| 编译时优化 | ✅ 内置支持 | 需自建 |
+| 规范 human-in-the-loop | ✅ interrupt 机制 | 需自建 |
+| 与文件队列整合 | 需适配层（工程成本待估）| 天然匹配 |
+| 多进程协调 | 需共享 checkpointer | 文件系统天然支持 |
+| 依赖重量 | LangChain 生态（大）| 零框架依赖 |
+| 动态 DAG + 确定性 | 增量重编译可实现 | 直接文件修改，重编译需自建 |
 
-**二、开放式节点类型（taskType 注册与调度引擎解耦）**
+**M1 CCB 需要决策的四个问题**（TR1 不冻结，留待 TR2 设计时评估）：
 
-在 LangGraph 中，如果要支持一个新的任务类型（比如新增了一个 `market_insight_v2` taskType），你需要在图定义里增加对应的 node——这意味着改代码+重部署。
+1. M1 WO DAG 的复杂度和分支数量，是否值得引入编译优化？
+2. 动态插入新节点的频率与模式，倾向增量重编译还是运行时修改？
+3. vcompany 多进程模型（多 IDE 会话/daemon）与 LangGraph 单图运行器的适配层工程成本有多大？
+4. LangChain 依赖的长期维护成本 vs 自研 FlowRunner 的维护成本？
 
-在 vcompany 中，taskType 注册在 `data/task-type-registry.json`（一个 JSON 文件）。调度引擎（dispatcher/wo-dag）不感知 taskType 的存在——它只负责写 inbox 和检测 outbox。**调度引擎代码永远不需要随 taskType 扩展而修改**。这是 A4 变化轴（完成判定规则可替换）的本质。
-
-| | LangGraph | vcompany |
-|--|--|--|
-| 新增 taskType | 修改图定义代码 + 重部署 | 修改 task-type-registry.json（数据）|
-| 运行时插入新 WO 节点 | 需退出图、重定义、重启 | 直接写新 WO JSON，下次轮询生效 |
-| 拓扑修改审计 | 图 state 历史（checkpointer 里）| git commit on WO JSON（INV-3 标准）|
-| 组织管理（roster/成本/绩效）| 自建 | 内置 |
-
-**三、LangGraph 可以用在哪里**
-
-虽然 LangGraph 不适合做 vcompany 的外层调度器，但**M1 阶段有合理的使用场景**：
-
-| 场景 | 用法 | 适配方式 |
-|------|------|---------|
-| **WO DAG 条件路由**（M1）| 用 LangGraph 的图引擎管理 WO 节点间的条件分支 | LangGraph state → vcompany 文件队列桥接层 |
-| **AG 内部复杂任务**（M1+）| AG 执行一个复杂的多步内部任务时，内部用 LangGraph 管理子步骤 | AG 内部使用，外部仍是 vcompany 的 invoke/outbox |
-| **human-in-the-loop 模式**（M1）| LangGraph 的 interrupt_before/after 机制比 vcompany 当前手工方式更规范 | 集成到 WO review 节点 |
-
-**四、FlowRunner（M1）的设计选项**
-
-M1 的 FlowRunner 可以有两种实现路线：
-
-```
-选项A（纯自研）：
-  wo-dag + 自建 DAG 推进引擎 + 条件路由 DSL
-  优点：0 额外依赖，与现有文件队列无缝衔接
-  缺点：工程量大，DAG 功能需从头实现
-
-选项B（LangGraph 适配层）：
-  LangGraph graph → 适配层 → vcompany 文件队列
-  适配层职责：graph.node(invoke) → 写 inbox；等待 outbox → 返回 state
-  优点：借用 LangGraph 成熟的 DAG 引擎和 human-interrupt
-  缺点：引入 LangChain 依赖；需维护适配层；持久化仍需 checkpointer
-
-TR1 裁定：M0 保持自研（文件队列+简单 wo-dag）；M1 FlowRunner 方案待 CCB 决策选A还是B，
-不在 TR1 冻结范围内（A2 变化轴保证接口不变，实现可替换）。
-```
+**当前设计记录**：M0 使用自研轻量 wo-dag；M1 FlowRunner 的实现方案（纯自研 or LangGraph 适配层）是开放的设计决策，待上述四个问题有答案后由 CCB 决策。
 
 #### 与 vcompany 的互补关系
 
@@ -908,6 +882,7 @@ vcompany 并不排斥 CrewAI/LangGraph，可以作为 AG 的**内部执行引擎
 
 ### 9.1 版本历史
 
+- `20260621` **V1.18**：§4.1B 重写为客观竞分——不预设结论，给出LangGraph能做到/需额外工作的对比，自研M0现状，M1 FlowRunner两条路线的维度对比，留四个问题待M1/TR2评估后CCB决策
 - `20260621` **V1.17**：§4.1B 再次修订（总裁两轮纠正）——确定性动态DAG是核心需求：LangGraph图拓扑在compile时固定，运行时插入新节点需退出重启；vcompany WO DAG支持运行时拓扑修改（插入/删除/重路由），每次变化=WO JSON写入，git版本化可审计（INV-3）；第二原因：taskType与调度引擎解耦（A4变化轴），LangGraph新增taskType需改代码，vcompany只改registry JSON
 - `20260621` **V1.16**：§4.1B 补充"RUNTIME调度器为何自研不选LangGraph"——5个具体原因（0-token铁律/IDE会话模型/验真逻辑/文件系统存储/WO DAG数据化）；LangGraph适用场景（WO DAG条件路由/AG内部任务/human-in-the-loop）；M1 FlowRunner两种实现选项（纯自研vs LangGraph适配层，待CCB决策）
 - `20260621` **V1.15**：§4.1A CrewAI / LangGraph 竞品深度对比——一句话定位/核心维度对比表/编排模式详细对比/3个关键差异分析/方案选择决策树/与vcompany互补关系
