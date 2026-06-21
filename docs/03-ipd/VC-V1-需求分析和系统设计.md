@@ -287,69 +287,35 @@ vcompany 是**组织操作系统**——像 ERP 之于企业，有编制、成�
 
 这是一个值得深入回答的架构决策。结论是：**LangGraph 的执行模型与 vcompany AG 的执行模型存在结构性不匹配，但 M1/FlowRunner 阶段可以用 LangGraph 实现 WO DAG 的部分职责**。
 
-**一、核心不匹配：worker 模型根本不同**
+> **重要纠正（2026-06-21 总裁追问后修订）**：之前的理由"IDE会话不是函数"和"0-token铁律"是**错误的**——LangGraph node 完全可以写成等待文件出现的 async 函数，内部是 IDE 还是 CLI LangGraph 完全不管；LangGraph 图引擎本身也不消耗 LLM Token，只是运行进程。真正的决策理由只有下面两条。
 
-LangGraph 的基本假设：`node = async function(state) → new_state`（函数调用，同步返回）
+**一、核心问题：用了 LangGraph 之后得到什么、还要自建什么**
 
-vcompany AG 的实际模型：
-```
-① dispatcher 写 inbox 文件（fire & forget）
-② trigger-plane 检测文件→emit 哨兵字符串到 stdout
-③ IDE 会话收到 notify_on_output 匹配→被唤醒（可能延迟数秒~数分钟）
-④ AG 执行任务（可能耗时数分钟~数小时）
-⑤ AG 写 outbox 文件（异步，时间不可预测）
-⑥ checker 扫描 outbox→验真→看板更新
+即使用 LangGraph 做调度器，**所有组织管理逻辑仍然要自建**：
+- checker 验真（LangGraph 信任 node 返回值，不管你内部实现了什么）
+- cost-ledger、roster、capability-matrix、evolution-ledger（组织管理层）
+- trigger-plane（事件门控，与 LangGraph 图引擎无关）
+- 所有 INV-1~5 保证
 
-这整个过程不是一个可以放进 LangGraph node 的函数。
-```
+用了 LangGraph，你只节省了"图结构+条件路由+checkpointer"这一块。而这块在 vcompany 里（WO DAG 的 `dependsOn[]` + wo-dag 推进脚本）比引入整个 LangChain 生态要轻得多。**性价比不划算。**
 
-| 能力 | LangGraph 支持？ | vcompany 需要？ |
-|------|----------------|----------------|
-| 函数调用式执行 | ✅ | ❌（AG 是 IDE 会话，不是函数）|
-| IDE session 唤醒 | ❌ | ✅（INV-2 铁律）|
-| 文件队列监听 | ❌ | ✅（inbox/outbox 是存储）|
-| 空闲 Token = 0 | ❌（图引擎持续运行即消耗）| ✅（INV-2 强制）|
-| 双信号验真 | ❌（信任 node 返回值）| ✅（INV-3 强制）|
-| AG 跨会话持久记忆 | ❌（需自建）| ✅（近期记忆.md + M1-M4）|
-| 组织级 roster/成本/绩效 | ❌ | ✅ |
+**二、两个真实的架构取舍**
 
-**二、五个具体原因**
+**取舍1：工作流是数据还是代码（核心）**
 
-**原因1：0-token 空闲铁律（最根本）**
+| | LangGraph | vcompany WO DAG |
+|--|--|--|
+| 修改工作流 | 改 Python 代码 + 重部署 | 改 JSON，VP/总裁直接编辑，看板实时渲染 |
+| 新增 AG 角色 | 改代码 + 重部署 | 改 roster.json，零代码 |
+| 非程序员可操作 | ❌ | ✅ |
 
-LangGraph 的图引擎在等待节点时**仍然占用进程，仍然有运行时成本**。vcompany INV-2 要求"贵资源（IDE-opus 会话）空闲时 Token = 0"——这只能通过**事件门控唤醒**实现（trigger-plane 哨兵），而不是 LangGraph 的 graph execution loop。
+vcompany 的设计原则：**工作流是数据**（A7 变化轴）。LangGraph 完全可以实现相同功能，但改一个 WO 依赖关系需要改 Python 代码再部署；vcompany 只需要 VP 改一行 JSON。
 
-```python
-# LangGraph 的等待模式（不符合 INV-2）
-while True:
-    result = await node_fn(state)   # 函数调用，等待中也占进程
-    
-# vcompany 的事件门控（符合 INV-2）  
-# 什么都不运行，直到文件变化触发 inotify/轮询
-```
+**取舍2：引入依赖的性价比**
 
-**原因2：AG 执行不是函数，是 IDE 会话**
+引入 LangGraph = 引入 LangChain 生态（大量传递依赖）+ 需要 checkpointer（Redis/SQLite/Postgres）+ 需要适配层把 LangGraph state 映射到 vcompany 的文件队列事件模型。换来的好处（条件路由+checkpointer）在 vcompany 当前规模下自建轻量 wo-dag 完全覆盖，引入的依赖重量不值得。
 
-LangGraph 的 `node` 假设是一个可以立即调用并返回结果的函数。但 vcompany 的 AG（陈方思/陈方柱）是一个**常驻的 Cursor IDE 进程**，通过 `notify_on_output` 哨兵唤醒，执行时间不可预测（数分钟到数小时）。这个模型无法放进 LangGraph 的同步 node。
-
-**原因3：验真逻辑（checker）是 vcompany 独有的关注点**
-
-LangGraph 信任 node 的返回值就是结果。vcompany 需要额外的验真层：
-- 是不是真实 IDE 会话产出的（route 白名单）
-- 时间差是否合理（time_delta > 0）
-- nonce echo 是否匹配（M1）
-
-这套验真逻辑不在任何现有框架里，必须自建。
-
-**原因4：文件系统 = 唯一存储/队列**
-
-LangGraph 需要 checkpointer（Redis/Postgres/SQLite）持久化 state。vcompany 的设计原则是**文件系统即队列**（data/inbox/outbox/done/processing），0 额外服务依赖，可 git diff，可审计，崩溃重启后未消费条目不丢。
-
-引入 LangGraph 意味着引入 checkpointer 依赖——与"最小外部依赖，本地可运行"的设计原则冲突（见 A6 变化轴）。
-
-**原因5：WO DAG 是数据，不是代码**
-
-vcompany 的工单依赖链（`data/work-orders/*.json`）是**纯数据**，可以被非工程师读写、被看板渲染、被 VP 直接修改。LangGraph 的工作流是**代码**（Python graph 定义）——改工作流 = 改代码 + 重部署，不符合 vcompany 的"配置即变化"原则（A7 变化轴）。
+vcompany 的设计原则：**文件系统即队列**（A6 变化轴），0 额外服务依赖，可 git diff，可审计，崩溃重启后未消费条目不丢。
 
 **三、LangGraph 可以用在哪里**
 
