@@ -139,7 +139,7 @@
 | 项 | 真源 |
 |----|------|
 | 团队编制 A/B/C + 成本 | TR1-方案备选与成本估算_V1.md |
-| 编排/runtime 业界对标 | TR1-编排竞争分析与方案对比_V1.md（详见下方扩展） |
+| 编排/runtime 业界对标 | [TR1-编排竟分与方案对比_V1.md](TR1-编排竟分与方案对比_V1.md)（含评估矩阵/ADR/独立评审格式，2026-06-21 实体化）|
 | 演进与 Hermes 式 norm 闭环 | AG能力自我演进架构_V1.md §8 |
 | Workflow 反例 | TR1-Workflow教训与反模式清单_V1.md |
 | TR1 裁定 | **M0 方案 A（ManualPO）**；否决 Workflow 特性树；M1 FlowRunner |
