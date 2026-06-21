@@ -139,10 +139,159 @@
 | 项 | 真源 |
 |----|------|
 | 团队编制 A/B/C + 成本 | TR1-方案备选与成本估算_V1.md |
-| 编排/runtime 业界对标 | TR1-编排竞争分析与方案对比_V1.md |
+| 编排/runtime 业界对标 | TR1-编排竞争分析与方案对比_V1.md（详见下方扩展） |
 | 演进与 Hermes 式 norm 闭环 | AG能力自我演进架构_V1.md §8 |
 | Workflow 反例 | TR1-Workflow教训与反模式清单_V1.md |
 | TR1 裁定 | **M0 方案 A（ManualPO）**；否决 Workflow 特性树；M1 FlowRunner |
+
+---
+
+### 4.1A 竞品深度对比：CrewAI / LangGraph vs vcompany（2026-06-21 补充）
+
+> 总裁要求补充 CrewAI 和 LangGraph 的竞分和方案对比。
+
+#### 一句话定位
+
+| 系统 | 本质 | 适合场景 |
+|------|------|---------|
+| **CrewAI** | 角色扮演式多 AG 任务协作框架 | 快速原型：内容生成/研究分析/一次性多步任务 |
+| **LangGraph** | 状态机图驱动的工作流引擎 | 复杂分支工作流：含人工中断/条件路由/持久状态 |
+| **vcompany（本系统）** | AI 编排型**组织操作系统** | 生产级持续运营：有编制/成本/绩效/演进/合规要求的真实公司 |
+
+---
+
+#### 核心维度对比
+
+| 维度 | CrewAI | LangGraph | vcompany |
+|------|--------|-----------|---------|
+| **编排模式** | 角色+目标驱动，sequential/hierarchical crew | DAG 状态机，节点=AG/函数，边=条件路由 | Hub-Spoke 单一派发（INV-1）+ 文件桥 + 事件门控 |
+| **调度策略** | Manager agent 自动分配任务 | 图引擎按 state 路由下一节点 | WO DAG 显式依赖链 + dispatcher 唯一入口 |
+| **人控机制** | 有限（kickoff 前可介入）| 内置 interrupt_before/after（强）| INV-4 强制：演进/sign-off/高危操作必须人控；不可绕过 |
+| **可信完成** | 无内置假绿检测（信任 AG 自报）| 无内置验真（信任节点返回值）| 双信号裁决（ping AND outbox.done）+ checker 纯函数验真（INV-3）|
+| **成本控制** | 无内置 Token 铁律，运行即消耗 | 无内置 Token 铁律 | INV-2 强制：贵资源 O(任务数)不是O(时间)；空闲0Token；超cap自动停 |
+| **持久性/韧性** | Session 级，无内置跨会话持久 | Checkpointer 可持久（需配置）| systemd 常驻守护 + 文件队列（进程崩溃队列不丢）|
+| **AG 能力管理** | 无（角色是代码定义，不可演进）| 无 | roster + capability-matrix + evolution-ledger + 人控 apply（INV-4）|
+| **成本/绩效观测** | 无内置成本看板 | 无内置成本看板 | UsageEvent + cost-ledger + dashboard + 绩效考核 |
+| **组织结构** | 无（只有 crew，无部门/汇报线）| 无 | 编制名册 + 汇报线 + 岗位契约 + IPD 门径 |
+| **合规/审计** | 无（run 完即结束）| 有（state history 可回放）| 每步状态 append-only + git 版本化 + 门禁 PASS 留痕 |
+| **跨机协作** | 不支持 | 不支持（单进程/单集群）| UC-8 跨机接入网关 + identity-trust（A10 变化轴）|
+| **部署方式** | Python包，嵌入应用 | Python包，嵌入应用/LangSmith云 | 文件系统 + systemd + HTTP dashboard，可本地/私有化部署 |
+
+---
+
+#### 编排模式详细对比
+
+**CrewAI 编排模式：**
+```
+Crew
+ ├─ Agent 1（role="研究员", goal="...", tools=[SearchTool]）
+ │    └─ Task 1: "研究XX话题"
+ ├─ Agent 2（role="撰写者", goal="..."）
+ │    └─ Task 2: "根据研究写报告"（context=Task1输出）
+ └─ Process: sequential | hierarchical
+
+问题：AG角色是代码硬编码；任务完成=AG自报（无验真）；每次run重新开始（无持久编制）；无成本控制
+```
+
+**LangGraph 编排模式：**
+```python
+graph = StateGraph(AgentState)
+graph.add_node("researcher", research_agent)
+graph.add_node("writer", write_agent)
+graph.add_conditional_edges("researcher",
+    should_continue,           # 条件函数
+    {"continue": "writer", "end": END}
+)
+graph.add_edge("writer", END)
+
+优势：条件路由灵活；interrupt_before="human_review" 支持人工中断
+问题：状态机是工程师定义的代码，非数据驱动；无组织级管理；无成本铁律
+```
+
+**vcompany 编排模式：**
+```
+WO DAG（数据驱动，data/work-orders/*.json）:
+  WO-REQ-TR1 → WO-DESIGN-TR1 → WO-REVIEW-TR1（依赖链）
+      ↓ 完成后由 wo-dag 自动派下一步
+  dispatcher（唯一入口，INV-1）
+      ↓ preflight检查（通道健康/taskType/角色）
+  route-selector（按能力描述符，非硬编码）
+      ↓ invoke → file-bridge → inbox
+  AG 执行 → outbox
+      ↓ checker.verify（纯函数，双信号，INV-3）
+  看板绿点 ← PASS（真实完成）
+
+优势：编排是数据（JSON）不是代码；AG可热替换；成本有铁律；完成有验真；组织有管理
+```
+
+---
+
+#### 关键差异深度分析
+
+**1. 假绿问题（CrewAI/LangGraph 都有，vcompany 专项解决）**
+
+CrewAI/LangGraph 信任 AG 自报结果——AG 可以说"任务完成"但实际没有真正执行。vcompany 的解决方案：
+- **双信号裁决**：必须有 ping（主动信号）AND outbox.done（文件证据）才算完成
+- **checker 白名单**：route 字段必须在注册表白名单内（防 headless 伪造）
+- **nonce 注入**（M1）：唤醒时注入随机数，outbox 须回显，使零成本伪造成本非零
+
+**2. 成本失控（CrewAI/LangGraph 无铁律，vcompany 有架构级保证）**
+
+CrewAI/LangGraph：运行 crew/graph = 消耗 Token，无内置空转保护。  
+vcompany INV-2 铁律：`成本 = O(深度任务数)`，不是 `O(时间)`——
+- 贵资源（IDE-opus）**事件门控**：只有真有任务才激活，空闲 Token = 0
+- 日 cap 超限自动停派发，不靠人盯
+
+**3. AG 能力无法演进（CrewAI/LangGraph 静态，vcompany 有演进闭环）**
+
+CrewAI/LangGraph：AG 角色/能力是代码定义，改能力=改代码+重部署。  
+vcompany：能力演进是数据：`evolution-proposal → CCB 审批 → apply → capability-matrix 更新`，不改代码，人控，可回滚。
+
+**4. 组织vs工具（根本定位差异）**
+
+CrewAI/LangGraph 是**开发工具**——工程师用来构建 AI 应用的框架。  
+vcompany 是**组织操作系统**——像 ERP 之于企业，有编制、成本中心、绩效、合规、IPD 门径。
+
+---
+
+#### 方案选择决策树
+
+```
+需要 multi-agent 能力？
+├─ 是：继续
+└─ 否：单 AG 即可
+
+需要快速原型（<1周上线，一次性任务）？
+├─ 是：→ CrewAI（最快上手）
+└─ 否：继续
+
+需要复杂条件分支 + 人工中断流程？
+├─ 是，且不需要组织管理：→ LangGraph
+└─ 否，或需要组织管理：继续
+
+需要持续运营（成本可控/AG可演进/合规留痕/编制管理）？
+├─ 是：→ vcompany（本系统）
+└─ 否但需要复杂工作流：→ LangGraph
+
+需要私有化部署/离OpenClaw运行？
+└─ → vcompany（IDE桥/文件桥/Shell探针完全不依赖SaaS）
+```
+
+---
+
+#### 与 vcompany 的互补关系
+
+vcompany 并不排斥 CrewAI/LangGraph，可以作为 AG 的**内部执行引擎**：
+
+| 层次 | vcompany 负责 | CrewAI/LangGraph 可负责 |
+|------|-------------|----------------------|
+| 调度/派发/验真 | ✅ dispatcher + checker | — |
+| 成本/绩效/合规 | ✅ cost-ledger + gate | — |
+| 组织/演进管理 | ✅ roster + evolution-ledger | — |
+| AG **内部执行逻辑** | 文件桥 outbox（结果）| ✅ CrewAI crew 作为内部任务执行器 |
+| 复杂 AG 内部工作流 | 文件桥 outbox（结果）| ✅ LangGraph graph 作为 AG 内部状态机 |
+
+即：vcompany 是**组织外壳**（调度/验真/成本），CrewAI/LangGraph 可以是 AG 的**内部大脑**（执行复杂任务逻辑）——两者互补而非竞争。
 
 ---
 
@@ -670,6 +819,7 @@
 
 ### 9.1 版本历史
 
+- `20260621` **V1.15**：§4.1A CrewAI / LangGraph 竞品深度对比——一句话定位/核心维度对比表/编排模式详细对比/3个关键差异分析/方案选择决策树/与vcompany互补关系
 - `20260617` **V1.14**：补完整演进路线图（§4 OneTrack重写）——M0/M1/M2三阶段全系统演进计划；OpenClaw依赖分析（不是所有AG都需要，IDE桥/Shell探针/Gemini桥完全不依赖OpenClaw）；四个替代方案（Ollama本地/直接API/自建平台/保留OpenClaw）；迁移触发条件
 - `20260617` **V1.13**：处置第三轮集成评审13条意见（4 BLOCK+9 WARN）——B2:AG档案完整schema（17列/节能/成本/绩效/记忆）；B3:WO模板schema设计（字段/校验/DAG/dispatcher）；B4:团队看板17列完整线框图（参考team.html原型）；B1:MFLOW模板已在V1.9；W2/W3:创建WO vs派发WO概念清晰+PO/VP作为ROUTER设计；W4:校验粒度+已执行步骤处理；W5:异常通道可配置（escalation_policy）；W6:会议Token节省5策略；W7:Issue来源扩展（人类/系统/评审转换）；W8:DAG分层展示+AG待办联动；W9:补业务视图线框图；W1:IPD全里程碑工作流表格
 - `20260617` **V1.12**：总裁要求补具体UI设计——总裁桌面/团队管理看板/工单创建模板/项目看板（管理视图+开发视图+待办+会议视图）/IM多媒体通道界面/CLI界面示例 共7个ASCII线框图，元素和布局完整
