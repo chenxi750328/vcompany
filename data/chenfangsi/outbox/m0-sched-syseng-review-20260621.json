@@ -1,0 +1,56 @@
+{
+  "taskId": "m0-syseng-review-si-20260621",
+  "reviewer": "ag-chenfangsi",
+  "reviewedDoc": "docs/05-arch/M0-调度方案组件设计_V1.md",
+  "reviewedAt": "2026-06-21T12:25:00+08:00",
+  "route": "cursor-ide",
+  "startedAt": "2026-06-21T12:25:00+08:00",
+  "finishedAt": "2026-06-21T12:35:00+08:00",
+  "verdict": "WARN",
+  "summary": "§5节点判断规则覆盖了执行路径（谁执行节点），但未覆盖DAG推进路径（依赖完成后如何自动前移）——这两者是不同的关注点，存在覆盖缺口。RISK-M0-SCHED-01不需要新FT，但需要在FT-GATE-ENGINE-001补一条SR（trigger-plane变更门禁）。",
+  "items": [
+    {
+      "id": "R-01",
+      "severity": "WARN",
+      "location": "§5 节点类型判断规则",
+      "issue": "§5覆盖了'节点执行路径'（judge类型→谁执行），但SR-SCHEDULER-001 SR-DAG-AUTO-ADVANCE的8个场景中有5个未被覆盖：DAG-02多deps节点、DAG-03并行分支汇聚、DAG-04 scheduling-input探测、DAG-05 E2E探针、DAG-08 blocked状态保护。M0文档描述的是'节点如何被执行'，SR要求的是'DAG如何根据deps完成自动推进'——这是两个正交的关注点。",
+      "covered": ["DAG-01（部分，前置done→dispatch，但多deps/并行未覆盖）", "DAG-07（stall→唤醒VP）", "DAG-06（VP委托）"],
+      "notCovered": ["DAG-02 多deps等所有前置完成", "DAG-03 并行分支汇聚节点C", "DAG-04 scheduling-input探测触发", "DAG-05 E2E探针验证调度器活跃", "DAG-08 blocked状态阻止手改绕过"],
+      "recommendation": "M0范围内若确实不实现完整DAG推进（排TR2），需在§7 M0实现边界中明确标注这些场景为'M0不覆盖，排TR2'，并在§8已知问题登记。不能让评审者误以为§5已全量覆盖SR-SCHEDULER-001。"
+    },
+    {
+      "id": "R-02",
+      "severity": "NOTE",
+      "location": "§5 judge==human-vp 自执行逻辑",
+      "issue": "§5描述'小脑自执行'的边界不够清晰：小脑执行的是 probe/judge 节点，但这些节点对应的是哪些 taskType？对应哪些 SR？需要澄清'小脑自执行'和'通过dispatcher派AG执行'的边界，否则容易违反INV-1（单一派发）。",
+      "recommendation": "在§4.1或§5中明确：小脑自执行仅限于0-LLM的状态判断节点（probe_*/judge_*），不能执行需要派AG的业务节点；后者必须经dispatcher。"
+    },
+    {
+      "id": "R-03",
+      "severity": "NOTE",
+      "location": "RISK-M0-SCHED-01 trigger-plane被改残",
+      "issue": "RISK-M0-SCHED-01是流程风险（无变更门禁导致trigger-plane代码被错误修改），不是功能缺口。FT-TRIGGER-WAKE-001已覆盖trigger-plane的行为规格。",
+      "recommendation": "不需要新FT。但需要在FT-GATE-ENGINE-001增加一条SR（SR-GATE-TRIGGER-CHANGE）：'trigger-plane代码变更须经架构师评审+wake-replay-gate活测通过，否则gate FAIL'。这是流程门禁需求，不是新功能。建议RISK-M0-SCHED-01关联到DEBT-01（wake-replay-gate待补），并在系统设计文档§6.3 ADR或§3.7 NFR-TESTABILITY中补充这条约束。"
+    },
+    {
+      "id": "R-04",
+      "severity": "PASS",
+      "location": "§3 架构约束",
+      "issue": "无",
+      "recommendation": "§3的架构约束（A3/A2/INV-2/分层不倒置）与架构V4.0一致，trigger-plane冻结原则表述清晰。"
+    },
+    {
+      "id": "R-05",
+      "severity": "PASS",
+      "location": "§4 组件职责划分",
+      "issue": "无",
+      "recommendation": "cerebellum与trigger-plane的职责边界划分符合架构V4.0的控制面/L5分离原则；'小脑只写.vp-loop-sentinel.jsonl，不读trigger-plane内部状态'是正确的接口设计。"
+    }
+  ],
+  "openQuestion": "RISK-M0-SCHED-02（auto_vp_m0混在小脑tick里）是否违反L2/L5分层——这个问题留给架构师（陈方柱）评审，超出系统工程评审范围。",
+  "actionRequired": {
+    "docUpdate": "M0-调度方案组件设计_V1.md §7 M0实现边界，明确DAG-02/03/04/05/08为M0不覆盖（排TR2）",
+    "sysdesignUpdate": "VC-V1-需求分析和系统设计.md FT-GATE-ENGINE-001 补 SR-GATE-TRIGGER-CHANGE（trigger-plane变更门禁）",
+    "issueCreate": "建议登记ISSUE：SR-SCHEDULER-001 M0覆盖范围需在组件设计文档中明确边界"
+  }
+}

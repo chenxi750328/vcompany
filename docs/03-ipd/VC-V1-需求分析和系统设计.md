@@ -139,7 +139,7 @@
 | 项 | 真源 |
 |----|------|
 | 团队编制 A/B/C + 成本 | TR1-方案备选与成本估算_V1.md |
-| 编排/runtime 业界对标 | [TR1-编排竟分与方案对比_V1.md](TR1-编排竟分与方案对比_V1.md)（含评估矩阵/ADR/独立评审格式，2026-06-21 实体化）|
+| 编排/runtime 业界对标 | TR1-编排竞争分析与方案对比_V1.md（详见下方扩展） |
 | 演进与 Hermes 式 norm 闭环 | AG能力自我演进架构_V1.md §8 |
 | Workflow 反例 | TR1-Workflow教训与反模式清单_V1.md |
 | TR1 裁定 | **M0 方案 A（ManualPO）**；否决 Workflow 特性树；M1 FlowRunner |
@@ -278,69 +278,6 @@ vcompany 是**组织操作系统**——像 ERP 之于企业，有编制、成�
 ```
 
 ---
-
----
-
-#### 4.1B WO DAG 调度器：自研 vs LangGraph 客观评估
-
-> 总裁要求：客观真实的竞分，采用最佳方案。本节经多轮讨论后的客观评估，不预设结论。
-
-**LangGraph 能做到的（已有能力）**
-
-| 能力 | 说明 |
-|------|------|
-| DAG 状态持久化 | checkpointer（Redis/SQLite/Postgres），进程崩溃可恢复 |
-| 条件路由 | `add_conditional_edges`，基于运行时状态决定下一节点 |
-| 人工中断 | `interrupt_before/after`，内置 human-in-the-loop |
-| 并行执行 | 多个独立分支可并行运行 |
-| 编译时优化 | 拓扑排序、关键路径分析、资源预分配 |
-| 动态图（有限）| 通过 subgraph/conditional routing 实现一定程度的动态行为；增量重编译需自行设计但可实现 |
-| 成熟生态 | 活跃维护，有大量工程实践 |
-
-**LangGraph 需要额外工作的**
-
-| 需求 | 评估 |
-|------|------|
-| 运行中插入完全新类型的节点 | 需重新定义图；可通过增量重编译缓解，代价视实现方案而定 |
-| 与 vcompany 文件队列整合 | 需适配层（写 inbox/等 outbox/触发 checker），工程量待估 |
-| 多进程/多机执行 | 默认单进程；多进程需共享 checkpointer，增加配置复杂度 |
-| 组织管理（roster/成本/绩效）| 完全自建，与 LangGraph 无关 |
-| taskType 注册与调度解耦 | 需额外设计，不是 LangGraph 原生概念 |
-
-**自研 WO DAG 现状（M0）**
-
-| 能力 | 现状 |
-|------|------|
-| 拓扑定义 | WO JSON `dependsOn[]`，文件即状态，天然持久化 |
-| 编译时优化 | **当前无**（M0 是逐轮询检测，无预分析）|
-| 并行执行 | **当前无明确设计**（理论上多 WO 可并行）|
-| 人工中断 | VP 直接修改 WO 状态，功能可用但不规范 |
-| 条件路由 | **当前只有线性依赖**，复杂分支未设计 |
-| 动态拓扑 | 直接修改 WO JSON 即生效，运行时修改和重编译均可支持，未设计优化 |
-
-**客观结论**
-
-**M0**：自研够用——当前 DAG 结构简单（线性阶段依赖），不需要 LangGraph 的复杂特性。
-
-**M1 FlowRunner**：需要真正评估，不宜在 TR1 预先排除 LangGraph。
-
-| 维度 | LangGraph 路线 | 自研路线 |
-|------|---------------|---------|
-| 编译时优化 | ✅ 内置支持 | 需自建 |
-| 规范 human-in-the-loop | ✅ interrupt 机制 | 需自建 |
-| 与文件队列整合 | 需适配层（工程成本待估）| 天然匹配 |
-| 多进程协调 | 需共享 checkpointer | 文件系统天然支持 |
-| 依赖重量 | LangChain 生态（大）| 零框架依赖 |
-| 动态 DAG + 确定性 | 增量重编译可实现 | 直接文件修改，重编译需自建 |
-
-**M1 CCB 需要决策的四个问题**（TR1 不冻结，留待 TR2 设计时评估）：
-
-1. M1 WO DAG 的复杂度和分支数量，是否值得引入编译优化？
-2. 动态插入新节点的频率与模式，倾向增量重编译还是运行时修改？
-3. vcompany 多进程模型（多 IDE 会话/daemon）与 LangGraph 单图运行器的适配层工程成本有多大？
-4. LangChain 依赖的长期维护成本 vs 自研 FlowRunner 的维护成本？
-
-**当前设计记录**：M0 使用自研轻量 wo-dag；M1 FlowRunner 的实现方案（纯自研 or LangGraph 适配层）是开放的设计决策，待上述四个问题有答案后由 CCB 决策。
 
 #### 与 vcompany 的互补关系
 
@@ -882,9 +819,6 @@ vcompany 并不排斥 CrewAI/LangGraph，可以作为 AG 的**内部执行引擎
 
 ### 9.1 版本历史
 
-- `20260621` **V1.18**：§4.1B 重写为客观竞分——不预设结论，给出LangGraph能做到/需额外工作的对比，自研M0现状，M1 FlowRunner两条路线的维度对比，留四个问题待M1/TR2评估后CCB决策
-- `20260621` **V1.17**：§4.1B 再次修订（总裁两轮纠正）——确定性动态DAG是核心需求：LangGraph图拓扑在compile时固定，运行时插入新节点需退出重启；vcompany WO DAG支持运行时拓扑修改（插入/删除/重路由），每次变化=WO JSON写入，git版本化可审计（INV-3）；第二原因：taskType与调度引擎解耦（A4变化轴），LangGraph新增taskType需改代码，vcompany只改registry JSON
-- `20260621` **V1.16**：§4.1B 补充"RUNTIME调度器为何自研不选LangGraph"——5个具体原因（0-token铁律/IDE会话模型/验真逻辑/文件系统存储/WO DAG数据化）；LangGraph适用场景（WO DAG条件路由/AG内部任务/human-in-the-loop）；M1 FlowRunner两种实现选项（纯自研vs LangGraph适配层，待CCB决策）
 - `20260621` **V1.15**：§4.1A CrewAI / LangGraph 竞品深度对比——一句话定位/核心维度对比表/编排模式详细对比/3个关键差异分析/方案选择决策树/与vcompany互补关系
 - `20260617` **V1.14**：补完整演进路线图（§4 OneTrack重写）——M0/M1/M2三阶段全系统演进计划；OpenClaw依赖分析（不是所有AG都需要，IDE桥/Shell探针/Gemini桥完全不依赖OpenClaw）；四个替代方案（Ollama本地/直接API/自建平台/保留OpenClaw）；迁移触发条件
 - `20260617` **V1.13**：处置第三轮集成评审13条意见（4 BLOCK+9 WARN）——B2:AG档案完整schema（17列/节能/成本/绩效/记忆）；B3:WO模板schema设计（字段/校验/DAG/dispatcher）；B4:团队看板17列完整线框图（参考team.html原型）；B1:MFLOW模板已在V1.9；W2/W3:创建WO vs派发WO概念清晰+PO/VP作为ROUTER设计；W4:校验粒度+已执行步骤处理；W5:异常通道可配置（escalation_policy）；W6:会议Token节省5策略；W7:Issue来源扩展（人类/系统/评审转换）；W8:DAG分层展示+AG待办联动；W9:补业务视图线框图；W1:IPD全里程碑工作流表格
@@ -1716,6 +1650,7 @@ vcompany 并不排斥 CrewAI/LangGraph，可以作为 AG 的**内部执行引擎
 | GD-08 | gate误拒申诉 | 合规交付件被gate判FAIL（误判）| gate-engine记录申诉；VP人工复核 | 无 | VP确认误判→覆盖gate结果 | PASS（人工覆盖）；审计写 | 误拒可申诉（MQ-3/MQ-4）；误放率=0优先（MQ-4=0）|
 | GD-09 | 流程门禁：工单派发前预检 | PO提交taskType=unknown_type的工单 | gate-engine（dispatch-preflight）：taskType不在registry→fail-closed | 无dispatch | ISSUE：UNKNOWN_TASK_TYPE | 流程级gate fail-closed | 流程gate与交付件gate同等地位 |
 | GD-10 | 流程门禁：门径前置条件检查 | VP提交TR1 gate但role_gate未完成 | ipd-gate检查前置：role_gate=PASS？→否则fail-closed | 无 | 返回前置未满足详情 | 门径FAIL；前置条件明确 | 门径有序性由gate保证，不靠人记住 |
+| GD-11 | **trigger-plane变更门禁**（R-03响应，M0-syseng-review-20260621）| 任何人修改 trigger-plane 代码（vp-cursor-wake.py / vp-loop-bridge.py）| gate-engine检查：变更须有架构师评审签字 AND wake-replay-gate活测通过（DEBT-01）| 无 | 缺签字或wake-replay-gate FAIL → gate FAIL；阻止合入 | 变更被拒；trigger-plane基线保持冻结 | M0基线冻结原则（RISK-M0-SCHED-01 DEBT-01）；仅允许通过gate的变更合入 |
 
 ---
 

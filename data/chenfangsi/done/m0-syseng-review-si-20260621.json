@@ -1,0 +1,10 @@
+{
+  "id": "m0-syseng-review-si-20260621",
+  "persona": "陈方思",
+  "taskType": "deep_review",
+  "prompt": "[L3摘要]\nproject: vcompany-v1 | gate: TR1 | OR: data/tr1-or-list.json\ndeliverables.req: docs/03-ipd/VC-V1-需求分析和系统设计.md\ndeliverables.arch: docs/03-ipd/VC-V1-架构设计.md\ncostCap: ¥50/日 | roster: data/projects/vcompany-v1/roster.json\norgChart: docs/02-org/OpenClaw_AG全编制表.md | roleModelMap: data/projects/vcompany-v1/project-norms.json#roleModelMap\n→ 完整规范: data/projects/vcompany-v1/project-norms.json\n---\n【系统工程评审·deep_review】请陈方思评审 M0 调度方案需求覆盖。文档：docs/05-arch/M0-调度方案组件设计_V1.md。核心问题：1. §5节点判断规则是否覆盖SR-SCHEDULER-001？2. trigger-plane被改残需补FT/SR吗？落盘：data/chenfangsi/outbox/m0-sched-syseng-review-20260621.json",
+  "cwd": "/home/cx/vcompany",
+  "createdBy": "ag_dispatch_cli",
+  "createdAt": "2026-06-21T11:59:54.414270+08:00",
+  "memberId": "ag-chenfangsi"
+}
