@@ -21,6 +21,7 @@ data/*.json
 !data/ipd-milestones.json
 !data/qa-defect-baseline.json
 !data/config-manifest.json
+!data/ag-ide-loop-registry.json
 !data/tb-001-benchmark.json
 !data/tr1-or-list.json
 !data/ag-capability-matrix.json
