@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 SCRIPTS = VC / "scripts"
 HOOK_DIR = Path("/home/cx/.cursor/hooks")
 HOOK_SRC = VC / ".cursor" / "hooks.json"

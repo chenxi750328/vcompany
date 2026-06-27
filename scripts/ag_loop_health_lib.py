@@ -14,9 +14,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from vcompany_paths import VC as CODE_ROOT, data_root as deploy_data_root
-
-REGISTRY = deploy_data_root() / "ag-ide-loop-registry.json"
+VC = Path(__file__).resolve().parents[1]
+REGISTRY = VC / "data" / "ag-ide-loop-registry.json"
 
 
 def _load_json(path: Path) -> dict:
@@ -56,12 +55,7 @@ def role_config(role: str) -> dict:
 
 def _resolve(path_str: str) -> Path:
     p = Path(path_str)
-    if p.is_absolute():
-        return p
-    norm = path_str.replace("\\", "/")
-    if norm.startswith("data/"):
-        return deploy_data_root() / norm[len("data/") :]
-    return CODE_ROOT / p
+    return p if p.is_absolute() else VC / p
 
 
 def arm_path(role: str) -> Path:
@@ -85,7 +79,7 @@ def wake_unconsumed(role: str) -> bool:
 
 
 def _vp_run_status() -> dict:
-    return _load_json(deploy_data_root() / "cursor-agent-run-status.json")
+    return _load_json(VC / "data" / "cursor-agent-run-status.json")
 
 
 def loop_notify_suppressed(role: str) -> bool:
