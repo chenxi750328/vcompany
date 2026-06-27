@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "ag-memory-consolidate-registry-v1",
+  "updatedAt": "2026-06-27T10:25:00+08:00",
+  "governanceDoc": "docs/04-ops/AG工作区与记忆落盘规范_V1.md",
+  "skillRef": "skills/ag-memory-ops/SKILL.md",
+  "cli": "scripts/ag-memory-ops.py",
+  "transcriptDir": "/home/cx/.cursor/projects/home-cx/agent-transcripts",
+  "defaults": {
+    "enabled": true,
+    "intervalSec": 14400,
+    "sessionStartAlways": true,
+    "maxTranscriptsScan": 8,
+    "maxNewEntriesPerRun": 40,
+    "maxNewEntriesFirstRun": 120,
+    "minUserChars": 15,
+    "minAssistantChars": 80,
+    "seenHashCap": 800,
+    "dailyMemoryDir": "/home/cx/agentfuture/memory",
+    "scope": "session",
+    "memoryDirPattern": "data/{slug}/memory",
+    "vectorIndexPattern": "data/{slug}/.vector/index.sqlite"
+  },
+  "channelMap": {
+    "chenfangsi": "ag-chenfangsi",
+    "chenfangzhu": "ag-chenfangzhu"
+  },
+  "members": {
+    "human-vp": {
+      "displayName": "陈小五",
+      "matchKeywords": ["陈小五", "human-vp", "恢复记忆_陈小五", "VP IDE", "副总裁"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈小五/近期记忆.md",
+      "recentTitle": "陈小五 · 近期记忆",
+      "statePath": "/home/cx/vcompany/data/human-vp/.vp-memory-consolidate-state.json",
+      "lastReportPath": "/home/cx/vcompany/data/human-vp/.vp-memory-consolidate-last.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈小五.md",
+      "memoryDir": "/home/cx/vcompany/data/human-vp/memory",
+      "vectorIndexPath": "/home/cx/vcompany/data/human-vp/.vector/index.sqlite",
+      "primaryTranscriptId": "5d6b9b71-0056-4f52-9173-6df0b1df65da",
+      "scope": "all",
+      "vpIdeInit": "/home/cx/vcompany/scripts/ag-ide-init.py"
+    },
+    "ag-chenfangzhu": {
+      "displayName": "陈方柱",
+      "matchKeywords": ["陈方柱", "chenfangzhu", "恢复记忆_陈方柱", "chenfangzhu-ide"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈方柱/近期记忆.md",
+      "recentTitle": "陈方柱 · 近期记忆",
+      "statePath": "/home/cx/vcompany/data/chenfangzhu/.memory-consolidate-state.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈方柱.md",
+      "memoryDir": "/home/cx/vcompany/data/chenfangzhu/memory",
+      "vectorIndexPath": "/home/cx/vcompany/data/chenfangzhu/.vector/index.sqlite",
+      "scope": "session"
+    },
+    "ag-chenfangsi": {
+      "displayName": "陈方思",
+      "matchKeywords": ["陈方思", "chenfangsi", "恢复记忆_陈方思"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈方思/近期记忆.md",
+      "recentTitle": "陈方思 · 近期记忆",
+      "statePath": "/home/cx/vcompany/data/chenfangsi/.memory-consolidate-state.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈方思.md",
+      "memoryDir": "/home/cx/vcompany/data/chenfangsi/memory",
+      "vectorIndexPath": "/home/cx/vcompany/data/chenfangsi/.vector/index.sqlite",
+      "scope": "session"
+    },
+    "ag-chenxiaoliu": {
+      "displayName": "陈小六",
+      "matchKeywords": ["陈小六", "chenxiaoliu", "恢复记忆_陈小六", "ag-chenxiaoliu"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈小六/近期记忆.md",
+      "recentTitle": "陈小六 · 近期记忆",
+      "statePath": "/home/cx/vcompany/data/chenxiaoliu/.memory-consolidate-state.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈小六.md",
+      "scope": "session"
+    },
+    "ag-chenfangxian": {
+      "displayName": "陈方弦",
+      "matchKeywords": ["陈方弦", "chenfangxian", "恢复记忆_陈方弦"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈方弦/近期记忆.md",
+      "recentTitle": "陈方弦 · 近期记忆",
+      "statePath": "/home/cx/agentfuture/shared_rag/private/陈方弦/.memory-consolidate-state.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈方弦.md",
+      "scope": "session"
+    },
+    "ag-claude-agent": {
+      "displayName": "陈正孤",
+      "matchKeywords": ["陈正孤", "claude-agent", "恢复记忆_陈正孤", "cursor_陈正孤"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈正孤/近期记忆.md",
+      "recentTitle": "陈正孤 · 近期记忆",
+      "statePath": "/home/cx/agentfuture/shared_rag/private/陈正孤/.memory-consolidate-state.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈正孤.md",
+      "scope": "session"
+    },
+    "ag-chenzhengluo": {
+      "displayName": "陈正落",
+      "matchKeywords": ["陈正落", "恢复记忆_陈正落"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈正落/近期记忆.md",
+      "recentTitle": "陈正落 · 近期记忆",
+      "statePath": "/home/cx/agentfuture/shared_rag/private/陈正落/.memory-consolidate-state.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈正落.md",
+      "scope": "session"
+    },
+    "ag-chenzhenggong": {
+      "displayName": "陈正共",
+      "matchKeywords": ["陈正共", "恢复记忆_陈正共", "ChenZhengGong"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈正共/近期记忆.md",
+      "recentTitle": "陈正共 · 近期记忆",
+      "statePath": "/home/cx/agentfuture/shared_rag/private/陈正共/.memory-consolidate-state.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈正共.md",
+      "scope": "session"
+    },
+    "ag-chenlingma": {
+      "displayName": "陈灵码",
+      "matchKeywords": ["陈灵码", "恢复记忆_陈灵码"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈灵码/近期记忆.md",
+      "recentTitle": "陈灵码 · 近期记忆",
+      "statePath": "/home/cx/agentfuture/shared_rag/private/陈灵码/.memory-consolidate-state.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈灵码.md",
+      "scope": "session"
+    },
+    "ag-chenzhengwu": {
+      "displayName": "陈正鹜",
+      "matchKeywords": ["陈正鹜", "恢复记忆_陈正鹜", "ChenZhengWu"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈正鹜/近期记忆.md",
+      "recentTitle": "陈正鹜 · 近期记忆",
+      "statePath": "/home/cx/agentfuture/shared_rag/private/陈正鹜/.memory-consolidate-state.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈正鹜.md",
+      "scope": "session"
+    },
+    "ag-chendong": {
+      "displayName": "陈东",
+      "matchKeywords": ["陈东", "chendong", "恢复记忆_陈东", "ChenDong"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈东/近期记忆.md",
+      "recentTitle": "陈东 · 近期记忆",
+      "statePath": "/home/cx/neuromorphic-computing/chendong/data/.memory-consolidate-state.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈东.md",
+      "scope": "session"
+    },
+    "ag-gemini": {
+      "displayName": "陈方无",
+      "matchKeywords": ["陈方无", "chenfangwu", "恢复记忆_陈方无", "gemini"],
+      "recentMemory": "/home/cx/agentfuture/shared_rag/private/陈方无/近期记忆.md",
+      "recentTitle": "陈方无 · 近期记忆",
+      "statePath": "/home/cx/agentfuture/shared_rag/private/陈方无/.memory-consolidate-state.json",
+      "recoveryDoc": "/home/cx/agentfuture/docs/恢复记忆_陈方无.md",
+      "scope": "session"
+    }
+  }
+}
