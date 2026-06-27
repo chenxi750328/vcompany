@@ -1,7 +1,234 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-05-29T16:35:00+08:00",
+  "updated": "2026-06-26T10:12:14.410434+08:00",
+  "goQueueRef": "data/vp-go-queue.json",
+  "dashboardLinks": {
+    "reviews": "http://127.0.0.1:18766/dashboard/reviews.html",
+    "issues": "http://127.0.0.1:18766/dashboard/issues.html",
+    "workOrders": "http://127.0.0.1:18766/dashboard/work-orders-overview.html",
+    "manifest": "data/dashboard-links.json"
+  },
   "primary": [
+    {
+      "todoId": "m0-roster-full-25ag-20260618",
+      "tier": "primary",
+      "kind": "ceo_action",
+      "title": "全员 M0（25 AG）· M0.0 总裁判 / M0.1 VP判",
+      "department": "公司编制",
+      "project": "vcompany · M0",
+      "status": "open",
+      "priority": "P0",
+      "dueAt": "",
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "note": "WO-MGMT-M0-ROSTER-01 · 22/25 m0Ok · M0-beta 三口试见下条「评审方访谈+口试」（WO-INTERVIEW-03 一条待办，勿拆三条线）",
+      "docLinks": [
+        {
+          "label": "M0 全员清单",
+          "path": "data/m0-roster-checklist.json"
+        },
+        {
+          "label": "工单 WO-MGMT-M0-ROSTER-01",
+          "path": "http://127.0.0.1:18766/dashboard/work-orders-overview.html",
+          "http": true
+        },
+        {
+          "label": "VP 周期规划 §0.5",
+          "path": "docs/04-ops/VP周期规划_当前.md"
+        }
+      ],
+      "actions": [
+        "open_docs"
+      ],
+      "woRef": "WO-MGMT-M0-ROSTER-01",
+      "createdAt": "2026-06-18T17:00:00+08:00"
+    },
+    {
+      "todoId": "president-interview-reviewers-20260617",
+      "tier": "primary",
+      "kind": "ceo_action",
+      "title": "评审方访谈+口试 · 弦/端/孤（约 45 分钟）",
+      "department": "研发 / IPD",
+      "project": "vcompany v1 · TR1",
+      "status": "done",
+      "priority": "P0",
+      "dueAt": "2026-06-20",
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "note": "GO② WO-INTERVIEW-03 · 弦/端/孤 同一场次、一条待办；总裁台逐人聊完后点本项「三口试完成」，勿按三人拆三条批准线",
+      "docLinks": [
+        {
+          "label": "① 打开总裁台",
+          "path": "http://127.0.0.1:18766/dashboard/president-console.html",
+          "http": true
+        },
+        {
+          "label": "② 口试卡（复制粘贴用）",
+          "path": "docs/04-ops/总裁口试卡_评审方_2026-06-17.md"
+        },
+        {
+          "label": "③ 办事入口说明",
+          "path": "docs/04-ops/总裁办事入口_V1.md"
+        }
+      ],
+      "actions": [
+        "open_docs",
+        "reply",
+        "approve"
+      ],
+      "woRef": "WO-INTERVIEW-03",
+      "createdAt": "2026-06-17T12:00:00+08:00",
+      "presidentNote": "三口试已过·补跑闭环（总裁已批但未触发）",
+      "presidentAt": "2026-06-26T10:12:14.410434+08:00",
+      "completedAt": "2026-06-26T10:12:14.410434+08:00"
+    },
+    {
+      "todoId": "quad-sync-arch-syseng-20260615",
+      "tier": "primary",
+      "kind": "meeting",
+      "title": "四方讨论 · TR1 架构与系统设计对齐（你+VP+思+柱）",
+      "department": "研发 / IPD",
+      "project": "vcompany v1 · TR1",
+      "status": "open",
+      "priority": "P0",
+      "dueAt": "2026-06-18",
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "delegateVPs": [],
+      "note": "WO-MGMT-TR1-QUAD-SYNC · 厘清 L1-L5 出处、架构稿真实性、系统设计第二篇边界。思已重派重写；柱只备讨论材料。",
+      "docLinks": [
+        {
+          "label": "讨论议程与纪要",
+          "path": "docs/04-ops/会议纪要/方案讨论/2026-06-15_TR1架构与系统设计四方对齐.md"
+        },
+        {
+          "label": "需求分析和系统设计",
+          "path": "docs/03-ipd/VC-V1-需求分析和系统设计.md"
+        },
+        {
+          "label": "架构设计",
+          "path": "docs/03-ipd/VC-V1-架构设计.md"
+        },
+        {
+          "label": "L1-L5词典",
+          "path": "docs/05-arch/L1-L5运行时分层词典_V1.md"
+        }
+      ],
+      "actions": [
+        "schedule_meeting",
+        "open_docs"
+      ],
+      "woRef": "WO-MGMT-TR1-QUAD-SYNC",
+      "createdAt": "2026-06-15T19:30:00+08:00"
+    },
+    {
+      "todoId": "dashboard-quick-links-20260611",
+      "tier": "primary",
+      "kind": "dashboard_entry",
+      "title": "看板快捷入口（评审 / 问题单 / 工单）",
+      "department": "平台",
+      "project": "vcompany · 人机接口",
+      "status": "open",
+      "priority": "P1",
+      "dueAt": "",
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "delegateVPs": [],
+      "note": "IDE 内勿点相对路径 dashboard/*.html；用 HTTP 地址。服务：python3 scripts/vp-dashboard-serve.py",
+      "docLinks": [
+        {
+          "label": "集成评审看板",
+          "path": "http://127.0.0.1:18766/dashboard/reviews.html",
+          "http": true
+        },
+        {
+          "label": "问题单看板",
+          "path": "http://127.0.0.1:18766/dashboard/issues.html",
+          "http": true
+        },
+        {
+          "label": "工单总览",
+          "path": "http://127.0.0.1:18766/dashboard/work-orders-overview.html",
+          "http": true
+        },
+        {
+          "label": "总裁进展入口 doc",
+          "path": "docs/04-ops/总裁看进展_入口.md"
+        }
+      ],
+      "actions": [
+        "open_docs"
+      ],
+      "createdAt": "2026-06-11T10:00:00+08:00"
+    },
+    {
+      "todoId": "tr1-submit-approval-20260611",
+      "tier": "primary",
+      "kind": "dual_vp_ceo_approval",
+      "title": "TR1 提交包签批 · VP+总裁双批（WO-MGMT-TR1-SUBMIT）",
+      "department": "研发 / IPD",
+      "project": "vcompany v1 · TR1 门径",
+      "status": "pending_capability_baseline",
+      "priority": "P0",
+      "dueAt": "2026-06-12",
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "delegateVPs": [],
+      "note": "前置：双侧能力基线（见 WO-MGMT-BASELINE-GATE-01#presidentBrief）。柱思口试已过；柱架构稿抽检+评审方口试待安排。",
+      "docLinks": [
+        {
+          "label": "总裁裁定·TR1关键路径（BON一页纸·请签）",
+          "path": "docs/04-ops/总裁裁定_TR1关键路径_V1.md"
+        },
+        {
+          "label": "全量编制基线索引",
+          "path": "http://127.0.0.1:18766/dashboard/team-standards.html#full-baseline-index",
+          "http": true
+        },
+        {
+          "label": "TR1唯一逻辑链（BON）",
+          "path": "docs/04-ops/TR1关键路径唯一逻辑链_V1.md"
+        },
+        {
+          "label": "BON · CHECKLIST 产出看板",
+          "path": "http://127.0.0.1:18766/dashboard/bon-role-doc-review.html",
+          "http": true
+        },
+        {
+          "label": "需求分析和系统设计说明书（现稿）",
+          "path": "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计"
+        },
+        {
+          "label": "架构设计说明书（现稿）",
+          "path": "docs/03-ipd/VC-V1-架构设计.md",
+          "reviewId": "REV-document-VC-V1-架构设计"
+        },
+        {
+          "label": "OR 列表",
+          "path": "docs/03-ipd/TR1-OR列表_V1.md"
+        },
+        {
+          "label": "评审记录草稿",
+          "path": "docs/03-ipd/TR1-评审记录_20260529_草稿.md"
+        },
+        {
+          "label": "集成评审看板",
+          "path": "http://127.0.0.1:18766/dashboard/reviews.html",
+          "http": true
+        }
+      ],
+      "actions": [
+        "approve",
+        "reply"
+      ],
+      "createdAt": "2026-06-11T08:56:49.426740+08:00"
+    },
     {
       "todoId": "ceo-github-ag-bot-pat",
       "tier": "primary",
@@ -12,7 +239,9 @@
       "status": "已完成",
       "priority": "P0",
       "dueAt": "2026-05-30",
-      "assigneeVPs": ["陈小五-VP"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
       "delegateVPs": [],
       "note": "bot PAT 已写入 vcompany/.env（VCOMPANY_AG_*）；勿放 agentfuture/.env",
       "docLinks": [
@@ -21,7 +250,10 @@
           "path": "docs/04-ops/GitHub权限与Token分工_V1.md"
         }
       ],
-      "actions": ["open_docs", "reply"]
+      "actions": [
+        "open_docs",
+        "reply"
+      ]
     },
     {
       "todoId": "ceo-github-main-branch-protection",
@@ -30,10 +262,12 @@
       "title": "GitHub · main 分支保护（PR+Approve+CI）",
       "department": "治理 / 平台",
       "project": "vcompany · 权限硬门禁",
-      "status": "待总裁",
+      "status": "总裁已阅",
       "priority": "P0",
       "dueAt": "网络恢复后 48h 内",
-      "assigneeVPs": ["陈小五-VP"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
       "delegateVPs": [],
       "note": "Settings→Branches→main：必 PR、1 Approve、vcompany-ci/qa 必绿、禁止 bypass；详见 Token 分工文档 §5",
       "docLinks": [
@@ -46,7 +280,12 @@
           "path": "https://github.com/chenxi750328ai/vcompany/pull/1"
         }
       ],
-      "actions": ["open_docs", "reply"]
+      "actions": [
+        "open_docs",
+        "reply"
+      ],
+      "presidentNote": "总裁看板批准",
+      "presidentAt": "2026-06-08T14:45:51.837158+08:00"
     },
     {
       "todoId": "ceo-github-vp-delegate-optional",
@@ -55,10 +294,12 @@
       "title": "【可选】委托 VP merge · VP-bot PAT",
       "department": "治理 / 平台",
       "project": "vcompany · VP 授权",
-      "status": "待总裁",
+      "status": "总裁已阅",
       "priority": "P2",
       "dueAt": "需要放权 VP 时",
-      "assigneeVPs": ["陈小五-VP"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
       "delegateVPs": [],
       "note": "若需 VP 代 merge：建 vcompany-vp-bot → VCOMPANY_VP_GITHUB_PAT 写入 .env.vp.local（勿提交）；收回即删文件/撤销 PAT",
       "docLinks": [
@@ -67,7 +308,12 @@
           "path": "docs/04-ops/GitHub权限与Token分工_V1.md"
         }
       ],
-      "actions": ["open_docs", "reply"]
+      "actions": [
+        "open_docs",
+        "reply"
+      ],
+      "presidentNote": "总裁看板批准",
+      "presidentAt": "2026-06-08T14:45:55.468172+08:00"
     },
     {
       "todoId": "ceo-github-install-hooks-local",
@@ -76,10 +322,12 @@
       "title": "本机 · 安装 vcompany git hooks（每台一次）",
       "department": "治理 / 平台",
       "project": "vcompany · Author 门禁",
-      "status": "VP已装本机",
+      "status": "总裁已阅",
       "priority": "P1",
       "dueAt": "总裁本机首次推代码前",
-      "assigneeVPs": ["陈小五-VP"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
       "delegateVPs": [],
       "note": "bash scripts/install-vcompany-git-hooks.sh；commit 用 scripts/vcompany-commit.sh --as president|vp|pm",
       "docLinks": [
@@ -88,7 +336,11 @@
           "path": "CONTRIBUTING.md"
         }
       ],
-      "actions": ["open_docs"]
+      "actions": [
+        "open_docs"
+      ],
+      "presidentNote": "总裁看板批准",
+      "presidentAt": "2026-06-08T14:46:03.845998+08:00"
     }
   ],
   "secondary": [
@@ -99,11 +351,15 @@
       "title": "双AG会签 · manual(T3)验收口径",
       "department": "团队建设",
       "project": "团建 · TB-001",
-      "status": "待PO会签",
+      "status": "总裁已阅",
       "priority": "P0",
       "dueAt": "2026-05-27T18:00:00+08:00",
-      "assigneeVPs": ["陈小五-VP"],
-      "delegateVPs": ["陈小二 · PO会签"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "delegateVPs": [
+        "陈小二 · PO会签"
+      ],
       "poAgent": "main",
       "docLinks": [
         {
@@ -111,7 +367,12 @@
           "path": "docs/04-ops/待PO会签/双AG-20260527-manual验收.md"
         }
       ],
-      "actions": ["reply", "approve"]
+      "actions": [
+        "reply",
+        "approve"
+      ],
+      "presidentNote": "总裁看板批准",
+      "presidentAt": "2026-06-08T17:04:35.075038+08:00"
     },
     {
       "todoId": "dual-ag-20260527-ccb-reverify",
@@ -120,11 +381,15 @@
       "title": "双AG会签 · CCB 中途重验",
       "department": "团队建设",
       "project": "roster · benchmark",
-      "status": "待PO会签",
+      "status": "总裁已阅",
       "priority": "P0",
       "dueAt": "2026-05-27T18:00:00+08:00",
-      "assigneeVPs": ["陈小五-VP"],
-      "delegateVPs": ["陈小二 · PO会签"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "delegateVPs": [
+        "陈小二 · PO会签"
+      ],
       "poAgent": "main",
       "docLinks": [
         {
@@ -132,7 +397,12 @@
           "path": "docs/04-ops/待PO会签/双AG-20260527-ccb中途重验.md"
         }
       ],
-      "actions": ["reply", "approve"]
+      "actions": [
+        "reply",
+        "approve"
+      ],
+      "presidentNote": "总裁批注测试",
+      "presidentAt": "2026-06-08T14:45:05.344218+08:00"
     },
     {
       "todoId": "dual-ag-20260527-spawn-access",
@@ -141,11 +411,15 @@
       "title": "双AG会签 · spawn 门禁口径",
       "department": "方案讨论",
       "project": "spawn-access",
-      "status": "待PO会签",
+      "status": "总裁已阅",
       "priority": "P1",
       "dueAt": "2026-05-27T20:00:00+08:00",
-      "assigneeVPs": ["陈小五-VP"],
-      "delegateVPs": ["陈小二 · PO会签"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "delegateVPs": [
+        "陈小二 · PO会签"
+      ],
       "poAgent": "main",
       "docLinks": [
         {
@@ -153,7 +427,12 @@
           "path": "docs/04-ops/待PO会签/双AG-20260527-spawn门禁.md"
         }
       ],
-      "actions": ["reply", "approve"]
+      "actions": [
+        "reply",
+        "approve"
+      ],
+      "presidentNote": "总裁看板批准",
+      "presidentAt": "2026-06-08T14:46:22.207954+08:00"
     }
   ]
 }
