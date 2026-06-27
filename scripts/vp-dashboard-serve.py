@@ -30,7 +30,13 @@ from president_console_lib import (  # noqa: E402
     president_vp_post_reply,
 )
 from president_todos_lib import approve_todo, list_todos, president_mark_m0_ok, reply_todo  # noqa: E402
-from quad_sync_room_lib import get_meeting_messages, get_meeting_room, list_meeting_candidates, president_broadcast  # noqa: E402
+from quad_sync_room_lib import (  # noqa: E402
+    get_meeting_messages,
+    get_meeting_room,
+    list_meeting_candidates,
+    president_broadcast,
+    resolve_sent_by_from_request,
+)
 from flow_runner import list_flows, load_json as flow_load_json, run_path, tick_flow, init_run, flow_path, save_json_atomic as flow_save  # noqa: E402
 from work_order_lib import (  # noqa: E402
     list_work_orders,
@@ -991,13 +997,26 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 attendees = body.get("attendees")
                 if attendees is not None and not isinstance(attendees, list):
                     attendees = None
-                result = president_broadcast(text, attendees=attendees)
+                respondents = body.get("respondents")
+                if respondents is not None and not isinstance(respondents, list):
+                    respondents = None
+                hdrs = {k: v for k, v in self.headers.items()}
+                sent_by = resolve_sent_by_from_request(body, hdrs)
+                result = president_broadcast(
+                    text,
+                    attendees=attendees,
+                    sent_by=sent_by,
+                    respondents=respondents,
+                )
                 self._json_response(200, result)
             except ValueError as e:
                 err = str(e)
                 code = 400
                 if err == "no_ready_attendees":
                     code = 409
+                elif err == "respondent_not_seated":
+                    code = 400
+                    err = "respondent_not_seated: @ 到的 AG 须先勾选入席"
                 self._json_response(code, {"ok": False, "error": err})
             except json.JSONDecodeError:
                 self._json_response(400, {"error": "invalid json"})
