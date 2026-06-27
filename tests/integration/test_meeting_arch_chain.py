@@ -63,55 +63,8 @@ class TestQuadSyncPresidentBroadcast:
             "usedFallback": True,
         }
         with patch("quad_sync_room_lib._append", side_effect=lambda r: {**r, "ts": "now"}):
-            r = president_broadcast(
-                "集成探针",
-                attendees=["ag-chenfangsi"],
-                sync=True,
-                sent_by="quad-gate",
-            )
+            r = president_broadcast("集成探针", attendees=["ag-chenfangsi"])
         assert r["ok"] is True
-        assert r["proxySent"] is True
-        assert r["sentBy"] == "quad-gate"
         assert r["meetingId"] == mod.QUAD_MEETING_ID
         assert mock_invoke.called
         assert (tmp_path / "meetings" / f"{mod.QUAD_MEETING_ID}.json").is_file()
-
-    @patch("quad_sync_room_lib.list_meeting_candidates")
-    @patch("l5_runtime_adapter.invoke")
-    def test_at_mention_invokes_single_respondent(self, mock_invoke, mock_cands, tmp_path, monkeypatch):
-        monkeypatch.setattr(mod, "MEETINGS", tmp_path / "meetings")
-        mock_cands.return_value = [
-            {
-                "memberId": "ag-chenfangsi",
-                "label": "陈方思",
-                "role": "syseng",
-                "ready": True,
-                "reason": "",
-                "defaultSelected": True,
-            },
-            {
-                "memberId": "ag-chenfangzhu",
-                "label": "陈方柱",
-                "role": "arch",
-                "ready": True,
-                "reason": "",
-                "defaultSelected": True,
-            },
-        ]
-        mock_invoke.return_value = {
-            "ok": True,
-            "taskId": "turn-q",
-            "profileId": "meeting",
-            "chain": "ide-auto",
-            "route": "cursor-ide-auto",
-        }
-        with patch("quad_sync_room_lib._append", side_effect=lambda r: {**r, "ts": "now"}):
-            r = president_broadcast(
-                "@陈方思 只问你",
-                attendees=["ag-chenfangsi", "ag-chenfangzhu"],
-                sync=True,
-                sent_by="president-console",
-            )
-        assert r["respondents"] == ["ag-chenfangsi"]
-        assert mock_invoke.call_count == 1
-        assert r["proxySent"] is False

@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 if str(VC / "scripts") not in sys.path:
     sys.path.insert(0, str(VC / "scripts"))
 

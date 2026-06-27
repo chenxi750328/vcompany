@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 ROUTING = VC / "data" / "wo-task-routing-v1.json"
 EXCEPTIONS = VC / "data" / "exception-registry.jsonl"
 

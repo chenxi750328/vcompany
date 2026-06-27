@@ -10,7 +10,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 CONFIG_PATH = VC / "data" / "health-steward-config.json"
 HEALTH_PATH = VC / "data" / "team-channel-health.json"
 STATE_PATH = VC / "data" / ".health-steward.state"

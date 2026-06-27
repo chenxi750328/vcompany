@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 WO_DIR = VC / "data" / "work-orders"
 SKIP = frozenset({"done", "closed", "cancelled"})
 
