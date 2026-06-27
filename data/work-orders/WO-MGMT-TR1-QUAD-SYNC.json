@@ -117,54 +117,9 @@
       "command": null,
       "evidence": "纪要#总裁确认",
       "expect": "总裁签字或看板批示"
-    },
-    {
-      "id": "QUAD-V3",
-      "actor": "human-vp",
-      "action": "代发标注与 @定向派发（单测）",
-      "command": "PYTHONPATH=scripts pytest tests/unit/test_quad_meeting_targets.py tests/unit/test_quad_proxy_sent.py tests/integration/test_meeting_arch_chain.py::TestQuadSyncPresidentBroadcast -q",
-      "evidence": "tests/unit/test_quad_meeting_targets.py",
-      "expect": "exit 0；@陈方思 仅 invoke 1 人；quad-gate 探针 proxySent=true"
-    },
-    {
-      "id": "QUAD-V4",
-      "actor": "human-ceo",
-      "action": "总裁台可见代发 tag 与需回答 chip",
-      "command": null,
-      "evidence": "dashboard/president-console.html",
-      "expect": "真发无 proxy-tag；quad-room-probe.py --sent-by cursor-agent 显示 Agent 代发；@指定后气泡含需回答 chip"
     }
   ],
   "createdAt": "2026-06-15T19:30:00+08:00",
-  "updatedAt": "2026-06-27T16:41:50+08:00",
-  "progressNote": "代发标注+@定向派发 2026-06-27T16:41；QUAD-V3 单测 PASS",
-  "gitStrategy": {
-    "baseBranch": "origin/main",
-    "featureBranch": "feature/quad-sync-e2e-gates",
-    "registryRef": "feature/quad-sync-e2e-gates",
-    "mergePolicy": "pr-only",
-    "pathScope": [
-      "scripts/quad_*.py",
-      "scripts/quad-*.py",
-      "scripts/cursor-plan-wo-sync.py",
-      "data/work-orders/WO-MGMT-TR1-QUAD-SYNC.json",
-      "data/issues/ISSUE-20260626-001.json",
-      "tests/unit/test_quad_*.py",
-      "tests/integration/test_meeting_arch_chain.py"
-    ],
-    "excludePaths": [
-      "scripts/bridge-vcloop-*",
-      "scripts/bridge-loop-bridge.py",
-      "scripts/vp-loop-bridge.py",
-      "scripts/ag-ide-loop-*",
-      "scripts/ag_loop_health_lib.py"
-    ],
-    "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/6",
-    "commitPolicy": "禁止 git add .；commit 首行 [WO-ID]",
-    "outOfScope": [
-      "QUAD-V0：思侧 IDE loop 消费 wake（live E2E）",
-      "vcloop/rename 栈入库"
-    ],
-    "relatedVerifyIds": ["QUAD-V3", "QUAD-V4", "QUAD-V0", "QUAD-V0b"]
-  }
+  "updatedAt": "2026-06-27T15:05:54.229634+08:00",
+  "progressNote": "agent-executor 全节点完成 2026-06-27T15:05"
 }

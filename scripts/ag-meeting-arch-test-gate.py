@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 REPORT_DIR = VC / "data" / "reports" / "meeting-arch-test"
 SUMMARY = REPORT_DIR / "summary.json"
 

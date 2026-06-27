@@ -16,7 +16,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 CA = Path(os.path.expanduser("~/.local/bin/cursor-agent"))
 PROFILES = VC / "data" / "agent-runtime-profiles.json"
 
@@ -284,14 +284,10 @@ def _run_cli_auto(task_file: Path, root: Path, task: dict) -> dict:
             os.replace(task_file, done_dir / task_file.name)
         except OSError:
             pass
-    try:
-        outbox_rel = str(out_path.relative_to(VC))
-    except ValueError:
-        outbox_rel = str(out_path)
     return {
         "ok": status == "done",
         "route": res["route"],
-        "outbox": outbox_rel,
+        "outbox": str(out_path.relative_to(VC)),
         "outputHead": output[:200],
     }
 
