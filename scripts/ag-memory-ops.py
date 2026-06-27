@@ -20,7 +20,7 @@ from datetime import datetime
 from pathlib import Path
 
 _SCRIPTS = Path(__file__).resolve().parent
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 

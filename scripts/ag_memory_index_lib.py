@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 REGISTRY = VC / "data/ag-memory-consolidate-registry.json"
 CAPABILITIES = VC / "data/runtime-capabilities.json"
 
