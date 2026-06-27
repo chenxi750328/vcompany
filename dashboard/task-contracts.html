@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工单系统 · 开发工单</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6edf3; margin: 0; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; margin: 0 0 4px; }
+    .sub { color: #8b949e; font-size: 12px; margin-bottom: 14px; }
+    a { color: #58a6ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .btn { background: #21262d; border: 1px solid #30363d; color: #e6edf3; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .btn:hover { border-color: #58a6ff; }
+    .btn-primary { border-color: #238636; background: #1a3d2a; color: #56d364; }
+    .btn-warn { border-color: #9e6a03; color: #f0a500; }
+    .layout { display: grid; grid-template-columns: 280px 1fr; gap: 14px; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px; }
+    .list-item { padding: 8px; border-radius: 6px; cursor: pointer; margin-bottom: 4px; border: 1px solid transparent; }
+    .list-item:hover, .list-item.active { background: #1c2128; border-color: #30363d; }
+    .phase { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+    .ph-draft { background: #3d2d00; color: #f0a500; }
+    .ph-in_review { background: #1f3d5c; color: #58a6ff; }
+    .ph-baseline { background: #1f4d2a; color: #56d364; }
+    .ph-executing { background: #3d1f5c; color: #d2a8ff; }
+    .ph-done { background: #1c2128; color: #8b949e; }
+    .ph-sr_review { background: #1f3d5c; color: #79c0ff; }
+    .ph-ar_review { background: #3d1f4d; color: #d2a8ff; }
+    .signoff { font-size: 11px; padding: 8px; background: #0f1117; border: 1px solid #30363d; border-radius: 6px; margin: 6px 0; }
+    .sign-ok { color: #56d364; }
+    .sign-pending { color: #f0a500; }
+    .sign-reject { color: #f85149; }
+    .stepper { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .step { font-size: 11px; padding: 4px 8px; border-radius: 6px; border: 1px solid #30363d; color: #8b949e; }
+    .step.on { border-color: #f0a500; color: #f0a500; background: #2d2400; }
+    .step.done { border-color: #238636; color: #56d364; }
+    .layer { margin-bottom: 10px; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; }
+    .layer-h { background: #21262d; padding: 8px 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; }
+    .layer-h span.id { color: #58a6ff; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 400; }
+    .layer-b { padding: 10px; font-size: 12px; display: none; }
+    .layer.open .layer-b { display: block; }
+    .layer.or .layer-h { color: #f0a500; }
+    .layer.ft .layer-h { color: #56d364; }
+    .layer.sr .layer-h { color: #58a6ff; }
+    .layer.ar .layer-h { color: #d2a8ff; }
+    pre, .mono { font-family: ui-monospace, monospace; font-size: 11px; white-space: pre-wrap; color: #c9d1d9; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { padding: 5px 6px; border-bottom: 1px solid #21262d; text-align: left; vertical-align: top; }
+    th { color: #8b949e; }
+    .comp-card { background: #0f1117; border: 1px solid #30363d; border-radius: 6px; padding: 8px; margin: 6px 0; }
+    .tag-int { font-size: 10px; color: #8b949e; border: 1px solid #30363d; padding: 1px 5px; border-radius: 4px; }
+    #gate { font-size: 12px; margin-top: 8px; }
+    .ok { color: #56d364; }
+    .fail { color: #f85149; }
+    .review-form { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .review-form select, .review-form input, .review-form textarea {
+      background: #0f1117; border: 1px solid #30363d; color: #e6edf3; border-radius: 6px; font-size: 12px; padding: 5px 8px;
+    }
+    .review-form textarea { flex: 1; min-width: 200px; min-height: 48px; }
+    .note { font-size: 11px; padding: 6px; border-left: 3px solid #30363d; margin: 4px 0; background: #0f1117; }
+    .note.BLOCK { border-color: #f85149; }
+    .note.WARN { border-color: #f0a500; }
+  </style>
+</head>
+<body>
+  <h1>开发工单（契约正文）</h1>
+  <div class="sub">
+    工单系统 · kind=dev · 真源 <code>data/contracts/active/*.yaml</code> ·
+    <a href="/dashboard/work-orders-requirements.html">需求视图</a> ·
+    <a href="/dashboard/work-orders-project.html">项目管理</a> ·
+    <a href="/dashboard/reviews.html">集成评审</a> ·
+    <a href="/dashboard/issues.html">问题单</a> ·
+    <a href="/dashboard/md-viewer.html?src=/docs/templates/B档迭代契约_OR-FT-SR-AR_模板.md">模板说明</a>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="refreshList()">刷新</button>
+    <button class="btn" onclick="runGate()">跑闸门</button>
+    <span id="meta" class="sub" style="margin:0"></span>
+  </div>
+  <div class="layout">
+    <div class="card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">契约列表</div>
+      <div id="clist"></div>
+    </div>
+    <div class="card" id="detail">
+      <div class="sub">请选择左侧契约</div>
+    </div>
+  </div>
+
+<script>
+const PHASES = ['draft', 'in_review', 'sr_review', 'ar_review', 'baseline', 'executing', 'done'];
+const PHASE_LABEL = {
+  draft: '初稿', in_review: 'OR/FT评审', sr_review: 'SR·架构师', ar_review: 'AR·系统工程师',
+  baseline: '基线', executing: '执行', done: '完成'
+};
+const NEXT_ACTION = {
+  draft: { target: 'in_review', label: '提交 OR/FT 评审', cls: 'btn-primary' },
+  in_review: { target: 'sr_review', label: '提交架构师审 SR', cls: 'btn-primary' },
+  ar_review: { target: 'baseline', label: '锁定基线（须双签+闸门）', cls: 'btn-primary' },
+  baseline: { target: 'executing', label: '开始执行', cls: 'btn-primary' },
+  executing: { target: 'done', label: '标记验收完成', cls: 'btn-primary' },
+};
+
+let contracts = [];
+let currentId = null;
+let current = null;
+
+function e(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function phCls(p) { return 'ph-' + (p || 'draft'); }
+
+async function apiJson(url, opts) {
+  const r = await fetch(url, opts);
+  const ct = r.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) {
+    throw new Error(r.status === 404
+      ? 'API 404：请重启看板服务 systemctl --user restart vp-dashboard'
+      : `非 JSON 响应 HTTP ${r.status}`);
+  }
+  return r.json();
+}
+
+async function refreshList() {
+  const d = await apiJson('/api/task-contracts');
+  contracts = d.contracts || [];
+  document.getElementById('meta').textContent = `共 ${contracts.length} 份契约`;
+  const el = document.getElementById('clist');
+  el.innerHTML = '';
+  contracts.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'list-item' + (c.contractId === currentId ? ' active' : '');
+    div.onclick = () => loadDetail(c.contractId);
+    div.innerHTML = `
+      <div style="font-weight:600;font-size:12px">${e(c.title || c.contractId)}</div>
+      <div style="margin-top:4px">
+        <span class="phase ${phCls(c.phase)}">${e(PHASE_LABEL[c.phase] || c.phase)}</span>
+        ${c.issueId ? `<span class="mono" style="margin-left:6px">${e(c.issueId)}</span>` : ''}
+      </div>`;
+    el.appendChild(div);
+  });
+  if (!currentId && contracts.length) loadDetail(contracts[0].contractId);
+}
+
+async function loadDetail(id) {
+  currentId = id;
+  try {
+    await refreshList();
+    current = await apiJson('/api/task-contracts/' + encodeURIComponent(id));
+    if (current.error) throw new Error(current.error);
+    renderDetail();
+  } catch (err) {
+    document.getElementById('detail').innerHTML =
+      `<div class="fail">详情加载失败：${e(err.message)}<br><span class="sub">可试 systemctl --user restart vp-dashboard</span></div>`;
+  }
+}
+
+function stepperHtml(phase) {
+  const idx = PHASES.indexOf(phase);
+  return '<div class="stepper">' + PHASES.map((p, i) => {
+    let cls = 'step';
+    if (i < idx) cls += ' done';
+    if (i === idx) cls += ' on';
+    return `<span class="${cls}">${PHASE_LABEL[p]}</span>`;
+  }).join('') + '</div>';
+}
+
+function layerBlock(name, label, data, renderFn) {
+  if (!data) return '';
+  const id = data.orId || data.ftId || data.srId || data.arId || '';
+  return `<div class="layer ${name} open">
+    <div class="layer-h" onclick="this.parentElement.classList.toggle('open')">
+      ${label} <span class="id">${e(id)}</span>
+    </div>
+    <div class="layer-b">${renderFn(data)}</div>
+  </div>`;
+}
+
+function renderOr(o) {
+  return `
+    <p><strong>${e(o.title)}</strong></p>
+    <p class="mono">${e(o.customerAndScenarios)}</p>
+    <p>父 OR：${e(o.mapsToOr || '—')} · 验收面：${e((o.president?.surface || []).join(', '))}</p>
+    <ul>${(o.acceptanceCases || []).map(x => `<li>${e(x)}</li>`).join('')}</ul>`;
+}
+
+function renderFt(f) {
+  const sc = (f.scenarios || []).map(s =>
+    `<div class="comp-card"><strong>${e(s.id)}</strong><pre>Given: ${e(s.given)}\nWhen: ${e(s.when)}\nThen: ${e(s.then)}</pre></div>`
+  ).join('');
+  return `<p><strong>${e(f.title)}</strong></p>${sc}<p>探针：${e((f.probes || []).join(', '))}</p>`;
+}
+
+function renderSr(s) {
+  const roles = s.roles || {};
+  const layers = (s.archLayers || []).map(l =>
+    `<div class="comp-card"><strong>${e(l.layer)} ${e(l.name)}</strong> <span class="mono">${e(l.tr1Section||'')}</span>
+      <div>元素：${e((l.elements||[]).join(', '))}</div>
+      <div>${e(l.responsibility||'')}</div></div>`
+  ).join('');
+  const ifs = (s.interfaces || []).map(i =>
+    `<tr><td class="mono">${e(i.id)}</td><td>${e(i.name)}</td><td>${e(i.owner)}</td><td>${e((i.callers||[]).join(', '))}</td><td>${e(i.note||'')}</td></tr>`
+  ).join('');
+  return `
+    <p><strong>${e(s.title)}</strong> · 架构锚点：<a href="/dashboard/md-viewer.html?src=/${e(s.archAnchor||'')}" target="_blank">${e(s.archAnchor||'—')}</a></p>
+    <p>默认模式：<code>${e(s.defaultMode)}</code> · 分工：调度=${e(roles.scheduler)} · 门面=${e(roles.dispatcher_facade)}</p>
+    <div style="font-weight:600;margin:6px 0">TR1 架构分层（SR）</div>${layers || '<div class="sub">未填 archLayers</div>'}
+    <table><thead><tr><th>ID</th><th>接口</th><th>Owner</th><th>Callers</th><th>说明</th></tr></thead><tbody>${ifs}</tbody></table>`;
+}
+
+function renderAr(a) {
+  const comps = (a.components || []).map(c => `
+    <div class="comp-card">
+      <div><span class="mono" style="color:#58a6ff">${e(c.arId)}</span> <strong>${e(c.name)}</strong>
+        ${c.archLayer ? `<span class="tag-int">${e(c.archLayer)}</span>` : ''}
+        ${c.internal ? '<span class="tag-int">internal</span>' : ''}</div>
+      <div class="mono">${e(c.path)} · ${e(c.role || '')}</div>
+      <div>publicApi: ${e((c.publicApi||[]).join(', ') || '—')}</div>
+      ${c.mustOnlyCall ? `<div>只调: ${e(c.mustOnlyCall.join(', '))}</div>` : ''}
+      ${c.forbidden ? `<div style="color:#f85149">禁止: ${e((c.forbidden||[]).join(', '))}</div>` : ''}
+      <ul>${(c.acceptanceCases||[]).map(x=>`<li>${e(x)}</li>`).join('')}</ul>
+    </div>`).join('');
+  return comps + `<p style="margin-top:8px">包级验收：</p><ul>${(a.acceptanceCases||[]).map(x=>`<li>${e(x)}</li>`).join('')}</ul>`;
+}
+
+function renderDetail() {
+  if (!current || !current.contractId) {
+    document.getElementById('detail').innerHTML = '<div class="sub">加载失败</div>';
+    return;
+  }
+  const c = current;
+  const wf = c.workflow || {};
+  const phase = wf.phase || 'draft';
+  const act = NEXT_ACTION[phase];
+  const issueLink = wf.issueId
+    ? `<a href="/dashboard/issues.html">${e(wf.issueId)}</a>` : '—';
+
+  const reviews = wf.reviews || {};
+  const srR = reviews.sr || {};
+  const arR = reviews.ar || {};
+  const del = c.deliverables || {};
+  const srD = del.sr || {};
+  const arD = del.ar || {};
+  const signCls = s => s === 'approved' ? 'sign-ok' : (s === 'rejected' ? 'sign-reject' : 'sign-pending');
+  const delLine = (track, d, label) => {
+    if (d.ok) return `<div class="ok">${label}：outbox 已 PASS · ${e(d.path||'')}</div>`;
+    const hint = d.hint || d.state || '未就绪';
+    return `<div class="sign-pending">${label}：${e(hint)}${d.taskId ? ` · ${e(d.taskId)}` : ''}</div>`;
+  };
+
+  let actions = '';
+  if (act) {
+    actions += `<button class="btn ${act.cls}" onclick="transition('${act.target}')">${act.label}</button>`;
+  }
+  if (phase === 'in_review') {
+    actions += `<button class="btn btn-warn" onclick="transition('draft')">退回初稿</button>`;
+  }
+  if (phase === 'sr_review' && srR.status !== 'approved') {
+    if (srD.ok) {
+      actions += `<button class="btn btn-primary" onclick="signoff('sr','approve')">核验 outbox 并签批 SR</button>`;
+    } else {
+      actions += `<button class="btn" disabled title="${e(srD.hint||'')}">等待陈方柱 outbox（不可空签）</button>`;
+    }
+    actions += `<button class="btn btn-warn" onclick="signoff('sr','reject')">SR 退回</button>`;
+  }
+  if (phase === 'ar_review' && arR.status !== 'approved') {
+    if (arD.ok) {
+      actions += `<button class="btn btn-primary" onclick="signoff('ar','approve')">核验 outbox 并签批 AR</button>`;
+    } else {
+      actions += `<button class="btn" disabled title="${e(arD.hint||'')}">等待陈方思 outbox（不可空签）</button>`;
+    }
+    actions += `<button class="btn btn-warn" onclick="signoff('ar','reject')">AR 退回架构师</button>`;
+  }
+
+  const signoffHtml = `
+    <div class="signoff">
+      <span class="${signCls(srR.status)}">SR 签批 · ${e(srR.displayName||'陈方柱')}：${e(srR.status||'pending')}</span>
+      · <span class="${signCls(arR.status)}">AR 签批 · ${e(arR.displayName||'陈方思')}：${e(arR.status||'pending')}</span>
+      ${delLine('sr', srD, 'SR 交付物')}
+      ${delLine('ar', arD, 'AR 交付物')}
+      <div class="sub">人工签批须有 outbox verdict=PASS；下方「机读闸门」只扫代码禁止项，不等于架构评审通过</div>
+    </div>`;
+
+  const notes = (wf.reviewNotes || []).map(n =>
+    `<div class="note ${e(n.severity)}"><span class="mono">${e(n.ts)}</span> [${e(n.layer)}·${e(n.severity)}] ${e(n.author)}: ${e(n.text)}</div>`
+  ).join('') || '<div class="sub">暂无评审意见</div>';
+
+  document.getElementById('detail').innerHTML = `
+    <h2 style="margin:0 0 6px;font-size:16px;color:#e6edf3">${e(c.title)}</h2>
+    <div class="sub">${e(c.contractId)} · 关联问题单 ${issueLink} · <span class="phase ${phCls(phase)}">${e(PHASE_LABEL[phase])}</span></div>
+    ${stepperHtml(phase)}
+    <p style="font-size:12px">${e(c.summary || '')}</p>
+    ${signoffHtml}
+    <div class="toolbar">${actions}</div>
+    <div id="gate"></div>
+    ${layerBlock('or', 'OR · 业务目标', c.or, renderOr)}
+    ${layerBlock('ft', 'FT · 功能特性', c.ft, renderFt)}
+    ${layerBlock('sr', 'SR · 系统行为', c.sr, renderSr)}
+    ${layerBlock('ar', 'AR · 组件契约', c.ar, renderAr)}
+    <div style="margin-top:12px;font-size:13px;font-weight:600">评审意见</div>
+    ${notes}
+    <div class="review-form">
+      <select id="rvLayer"><option value="or">OR</option><option value="ft">FT</option><option value="sr">SR</option><option value="ar">AR</option></select>
+      <select id="rvSev"><option value="NOTE">NOTE</option><option value="WARN">WARN</option><option value="BLOCK">BLOCK</option></select>
+      <textarea id="rvText" placeholder="评审修改意见…"></textarea>
+      <button class="btn" onclick="addReview()">添加意见</button>
+    </div>`;
+  runGate(false);
+}
+
+async function signoff(track, action) {
+  const note = prompt(track.toUpperCase() + (action === 'approve' ? ' 通过备注（可空）' : ' 退回原因')) || '';
+  const d = await apiJson('/api/task-contracts/' + encodeURIComponent(currentId) + '/signoff', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      track, action,
+      by: track === 'sr' ? (current?.workflow?.reviews?.sr?.memberId || 'ag-chenfangzhu') : (current?.workflow?.reviews?.ar?.memberId || 'ag-chenfangsi'),
+      note,
+    }),
+  });
+  if (!d.ok) { alert(d.error || '签批失败'); return; }
+  if (d.notify) alert('已投递 AR 评审：\n' + d.notify.path);
+  await loadDetail(currentId);
+}
+
+async function runGate(showAlert) {
+  if (!currentId) return;
+  const d = await apiJson('/api/task-contracts/' + encodeURIComponent(currentId) + '/gate', { method: 'POST' });
+  const el = document.getElementById('gate');
+  if (el) {
+    el.innerHTML = d.ok
+      ? '<div class="ok">✓ 机读闸门（contract_gate）通过 — 仅代码禁止项，非 SR/AR 人工评审</div>'
+      : `<div class="fail">✗ 机读闸门未过<pre>${e(JSON.stringify(d.violations || d.error, null, 2))}</pre></div>`;
+  }
+  if (showAlert) alert(d.ok ? '闸门通过' : '闸门失败：' + JSON.stringify(d.violations || d.error));
+}
+
+async function transition(target) {
+  if (!currentId) return;
+  const note = target === 'baseline' ? '看板锁定基线' : (target === 'executing' ? '看板触发执行' : '');
+  const d = await apiJson('/api/task-contracts/' + encodeURIComponent(currentId) + '/transition', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ target, note, by: 'president-dashboard' }),
+  });
+  if (!d.ok) { alert(d.error || '转换失败'); return; }
+  if (d.notify) alert('已投递评审任务：\n' + d.notify.path);
+  if (d.execute) alert('已执行：\n' + JSON.stringify(d.execute, null, 2).slice(0, 800));
+  await loadDetail(currentId);
+}
+
+async function addReview() {
+  const text = document.getElementById('rvText').value.trim();
+  if (!text) return;
+  const d = await apiJson('/api/task-contracts/' + encodeURIComponent(currentId) + '/review', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      layer: document.getElementById('rvLayer').value,
+      severity: document.getElementById('rvSev').value,
+      text,
+      author: 'president-dashboard',
+    }),
+  });
+  if (!d.ok) { alert(d.error); return; }
+  document.getElementById('rvText').value = '';
+  await loadDetail(currentId);
+}
+
+refreshList().catch(err => {
+  document.getElementById('clist').innerHTML = `<div class="fail">${e(err.message)}</div>`;
+});
+</script>
+</body>
+</html>
