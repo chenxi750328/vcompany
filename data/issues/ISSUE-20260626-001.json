@@ -1,0 +1,135 @@
+{
+  "id": "ISSUE-20260626-001",
+  "kind": "issue_ticket",
+  "title": "【总裁台投递链】M0 口试暴露 session/harvest/提单治理缺口（母单）",
+  "severity": "P1",
+  "priority": "high",
+  "status": "in_fix",
+  "issueType": "design_defect",
+  "component": "scripts/president_console_lib.py, scripts/scheduler_lib.py, scripts/openclaw_session_lib.py, dashboard/president-console.html",
+  "discoveryPhase": "production",
+  "discoveredBy": "human-ceo",
+  "discoveredAt": "2026-06-26T09:00:00+08:00",
+  "owner": "ag-chenfangsi",
+  "assignee": "ag-chenfangsi",
+  "planFixAt": "2026-06-27T00:00:00+08:00",
+  "description": {
+    "phenomenon": "M0 总裁口试（陈方弦/陈方端/陈正孤）连续暴露总裁台 OpenClaw 投递链缺陷：session 索引损坏空转、harvest 截断/meta 误判、署名错误、CLI 回执未解析导致聊天区贴 raw JSON、缺 dispatch-trace 与后端/模型选项；6/25–6/26 hotfix 多经 Cursor 会话直改，未走 ISSUE 状态机。",
+    "reproduceSteps": [
+      "1. 总裁台选陈正孤，发送十一问口试 prompt",
+      "2. 后端 OpenClaw CLI，模型 auto",
+      "3. 观察聊天区回复：出现 runId/status/result/injectedWorkspaceFiles 等 raw JSON 前缀",
+      "4. 对比 data/ag-claude-agent/outbox/interview-20260626.json：AG 实际已正确 Q1–Q11 落盘"
+    ],
+    "expectedBehavior": "总裁台聊天区展示 AG 可读正文（Q1–Q11 + ref）；harvest 从 CLI stdout 或 session jsonl 提取 payloads[].text / finalAssistantVisibleText；session 损坏投递前 fail-closed 或 reset；缺陷登记 ISSUE 后修复。",
+    "actualBehavior": "部分投递空转（session_file_missing）；部分 harvest 贴 raw stdout JSON 前 8000 字；6/25–6/26 修复仅写 cursor-agent-execution-log，无 ISSUE 闭环。",
+    "evidence": {
+      "chenzhengguOutbox": "data/ag-claude-agent/outbox/interview-20260626.json",
+      "chenzhengguStdout": "data/.president-cli-president-chat-order-20260626-090301.stdout.json",
+      "chenzhengguJournalBadReply": "data/.president-journal.jsonl @2026-06-26T09:04:53 kind=openclaw_reply（以 raw JSON 开头）",
+      "sessionIncident": "president-chat-order-20260626-085041 · cursor-agent session_file_missing",
+      "executionLog": "data/cursor-agent-execution-log.jsonl 2026-06-25~26 fix 行（无对应 ISSUE 至本单前）",
+      "codeRef": "scheduler_lib.parse_openclaw_cli_response 未读 result.payloads；president_console_lib poll fallback raw[:8000]"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "总裁台 → OpenClaw Gateway/CLI → harvest → 聊天/journal 全链",
+    "functional": "总裁无法判读 AG 口试答复；M0.0 三口试 blocked",
+    "data": "outbox 正确但 journal 展示错误，易误判 AG 能力",
+    "duration": "6/25 起连续暴露",
+    "selfHealing": false,
+    "affectedAgents": ["ag-chenfangxian", "ag-chenfangduan", "ag-claude-agent"]
+  },
+  "subItems": [
+    {
+      "id": "PD-01",
+      "title": "OpenClaw session 索引/jsonl 不一致导致空转",
+      "status": "fixed",
+      "fixRef": "scripts/openclaw_session_lib.py + president_console_lib._dispatch_openclaw 投递前 reset",
+      "evidence": "president-chat-order-20260626-085041"
+    },
+    {
+      "id": "PD-02",
+      "title": "harvest 过早 complete / meta 截断",
+      "status": "fixed",
+      "fixRef": "president_console_lib longest_assistant + _gateway_harvest_ready",
+      "evidence": "陈方端 2026-06-25 incident"
+    },
+    {
+      "id": "PD-03",
+      "title": "聊天区 authorLabel 署名错误",
+      "status": "fixed",
+      "fixRef": "president_console_lib post_message author_label",
+      "evidence": "陈方端显示陈方弦"
+    },
+    {
+      "id": "PD-04",
+      "title": "dispatch-trace 黑盒",
+      "status": "fixed",
+      "fixRef": "GET /api/president/dispatch-trace",
+      "evidence": "data/.president-dispatch-trace/"
+    },
+    {
+      "id": "PD-05",
+      "title": "总裁台不可选后端/模型",
+      "status": "fixed",
+      "fixRef": "president_dispatch_options_lib + president-console.html 下拉",
+      "evidence": "dispatchBackend/dispatchModel API"
+    },
+    {
+      "id": "PD-06",
+      "title": "CLI stdout 嵌套 JSON 未解析，聊天贴 raw 回执",
+      "status": "in_fix",
+      "fixRef": "scheduler_lib.parse_openclaw_cli_response 读 result.payloads + meta.finalAssistantVisibleText",
+      "evidence": "president-chat-order-20260626-090301"
+    },
+    {
+      "id": "PD-07",
+      "title": "缺 session 健康门禁与总裁台 harvest 集成测试",
+      "status": "fixed",
+      "fixRef": "scripts/president-harvest-verify.py --gate + team-channel-health president_harvest_verify",
+      "evidence": "parse fixtures + session_integrity + cli_harvest_discipline + stale simulation"
+    },
+    {
+      "id": "PD-08",
+      "title": "CLI 异步 harvest 误收 session 旧答复",
+      "status": "fixed",
+      "fixRef": "poll cli_async wait stdout; _stamp_pending_baseline_reply for CLI",
+      "evidence": "president-chat-order-20260626-091643 stale Q11 reply"
+    },
+    {
+      "id": "PRES-E2E-V0",
+      "title": "总裁台单聊 live E2E（Proxy 同步 + journal 可读回复）",
+      "status": "fixed",
+      "fixRef": "scripts/president-single-chat-gate.py --gate",
+      "evidence": "data/reports/e2e-gate-run-20260627.json#PRES-E2E-V0 · president-chat-order-20260627-145046"
+    }
+  ],
+  "rootCauseAnalysis": {
+    "rootCauseStatement": "总裁台链路过早以 Gateway accepted 为成功，harvest /parser 与 OpenClaw CLI JSON  schema 不同步，session 完整性无 preflight；M0 口试前无端到端 ISSUE 登记与自动化门禁。",
+    "rootCauseCategory": ["Design", "Method", "Machine"]
+  },
+  "fix": {
+    "description": "母单跟踪 PD-01~07；PD-06 修复 parser 并可选 journal 补发可读答复；PD-07 补 health check 与集成测试；平台约束_V1 增补 session 索引/jsonl 纪律。",
+    "verification": [
+      "parse_openclaw_cli_response(data/.president-cli-president-chat-order-20260626-090301.stdout.json) 以 Q1 开头非 runId",
+      "总裁台重发陈正孤口试，journal openclaw_reply 无 raw JSON 前缀",
+      "team-channel-health 新增 openclaw_session_integrity check（PD-07）",
+      "PRES-E2E-V0: python3 scripts/president-single-chat-gate.py --gate exit 0；mode=president_cursor_proxy；journal 无 raw JSON"
+    ]
+  },
+  "history": [
+    {
+      "ts": "2026-06-26T09:30:00+08:00",
+      "action": "opened",
+      "by": "human-ceo",
+      "note": "总裁要求将 6/25–6/26 总裁台 hotfix 与陈正孤 raw JSON 回复问题正式提单"
+    },
+    {
+      "ts": "2026-06-26T09:35:00+08:00",
+      "action": "in_fix",
+      "by": "cursor-agent-session",
+      "note": "PD-06 parse_openclaw_cli_response 修复 result 嵌套；PD-01~05 已 hotfix 归入子项"
+    }
+  ]
+}
