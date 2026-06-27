@@ -54,8 +54,10 @@
           <p class="route-hint" id="routeHint">—</p>
         </div>
         <div id="quadPanel" style="display:none">
-          <p class="hint">勾选<strong>已健康</strong>的 AG 入席；发言经 VP 转派，IDE/文件桥回帖约 1～3 分钟。</p>
+          <p class="hint">勾选<strong>在席</strong> AG；输入 <code>@陈方思</code> 或 <code>【致：柱】</code> 指定<strong>需回答</strong>的人；未 @ 则全员需答。</p>
           <div id="meetingAttendees" class="meeting-attendees"></div>
+          <p class="hint quad-send-preview" id="quadSendPreview" style="display:none;margin-top:6px"></p>
+          <div id="mentionPicker" class="mention-picker" style="display:none"></div>
         </div>
       </div>
 
@@ -353,6 +355,47 @@
       dispatchPollTimer = setInterval(tick, 2000);
     }
 
+    function startQuadDispatchPolling(roundNum) {
+      stopDispatchPolling();
+      dispatchPollTick = 0;
+      const started = Date.now();
+      showDispatchProgress('四方会派发中', '第 ' + roundNum + ' 轮 · 思/柱 IDE 处理…', 0, 10, true);
+      const tick = async () => {
+        try {
+          dispatchPollTick += 1;
+          const q = await fetchJson('/api/president/quad-room?candidates=0');
+          renderQuadMessages(q.messages || []);
+          const elapsed = Math.floor((Date.now() - started) / 1000);
+          const activeRound = q.dispatchRound || roundNum;
+          const pending = q.pendingReplies || [];
+          const stillWaiting = q.dispatchInFlight || q.awaitingReplies;
+          if (!stillWaiting) {
+            stopDispatchPolling();
+            hideDispatchProgress();
+            return;
+          }
+          const detail = pending.length
+            ? '等待 ' + pending.map(p => p.label || p.memberId).join('、') + ' IDE 回帖…'
+            : '第 ' + activeRound + ' 轮 · moderator 派发 turn…';
+          showDispatchProgress(
+            '四方会派发中',
+            detail,
+            elapsed,
+            Math.min(88, 12 + dispatchPollTick * 5),
+            pending.length === 0 && q.dispatchInFlight
+          );
+          if (elapsed > 600) {
+            stopDispatchPolling();
+            hideDispatchProgress();
+            chatEl.appendChild(renderSystemLine('派发超时（10 分钟）— 请点刷新查看 thread'));
+            scrollChatToBottom(true);
+          }
+        } catch (_) { /* keep polling */ }
+      };
+      tick();
+      dispatchPollTimer = setInterval(tick, 2500);
+    }
+
     function roleLabel(r, ev) {
       if (ev && ev.authorLabel) return ev.authorLabel;
       const t = (ev && ev.text) || '';
@@ -431,6 +474,137 @@
       return 'default';
     }
 
+    function inferProxyBroadcast(ev) {
+      if (ev.proxySent && ev.proxyLabel) {
+        return { proxySent: true, proxyLabel: ev.proxyLabel };
+      }
+      if (ev.sentBy && ev.sentBy !== 'president-console') {
+        return { proxySent: true, proxyLabel: ev.proxyLabel || 'Agent 代发' };
+      }
+      if (ev.kind !== 'broadcast' || ev.sentBy) return null;
+      const text = ev.text || '';
+      if (/探针|测试·自动|响应探针|进度条探针|集成探针|【测试】|【探针】/.test(text)) {
+        return { proxySent: true, proxyLabel: '疑似 Agent 代发（历史）' };
+      }
+      return null;
+    }
+
+    function quadBroadcastMetaHtml(ev) {
+      let html = '';
+      const proxy = inferProxyBroadcast(ev);
+      if (proxy && proxy.proxyLabel) {
+        html += '<span class="proxy-tag">' + escapeHtml(proxy.proxyLabel) + '</span>';
+      }
+      const labels = ev.respondentLabels || [];
+      if (ev.kind === 'broadcast' && labels.length) {
+        html += '<span class="respond-chip">需回答：' + escapeHtml(labels.join('、')) + '</span>';
+      }
+      return html;
+    }
+
+    const QUAD_MENTION_ALIASES = {
+      '陈方思': 'ag-chenfangsi', '思': 'ag-chenfangsi', 'chenfangsi': 'ag-chenfangsi',
+      '陈方柱': 'ag-chenfangzhu', '柱': 'ag-chenfangzhu', 'chenfangzhu': 'ag-chenfangzhu',
+      '陈方弦': 'ag-chenfangxian', '弦': 'ag-chenfangxian',
+      '陈方端': 'ag-chenfangduan', '端': 'ag-chenfangduan',
+    };
+
+    function resolveMentionToken(token) {
+      const key = String(token || '').trim().toLowerCase();
+      if (!key) return null;
+      if (key.startsWith('ag-')) return key;
+      for (const [alias, mid] of Object.entries(QUAD_MENTION_ALIASES)) {
+        if (alias.toLowerCase() === key) return mid;
+      }
+      for (const c of meetingCandidates) {
+        if ((c.label || '').toLowerCase() === key) return c.memberId;
+        if ((c.memberId || '').toLowerCase() === key) return c.memberId;
+      }
+      return null;
+    }
+
+    function parseQuadRespondentsPreview(text) {
+      const seated = getSelectedMeetingAttendees();
+      const found = [];
+      const seen = new Set();
+      const mentionRe = /@([^\s@，。；;！!？?、]+)/g;
+      let m;
+      while ((m = mentionRe.exec(text || '')) !== null) {
+        const mid = resolveMentionToken(m[1]);
+        if (mid && seated.includes(mid) && !seen.has(mid)) {
+          seen.add(mid);
+          found.push(mid);
+        }
+      }
+      const zhizhiRe = /【致[:：]\s*([^】]+)】/g;
+      while ((m = zhizhiRe.exec(text || '')) !== null) {
+        for (const part of m[1].split(/[、,，/\s]+/)) {
+          const mid = resolveMentionToken(part);
+          if (mid && seated.includes(mid) && !seen.has(mid)) {
+            seen.add(mid);
+            found.push(mid);
+          }
+        }
+      }
+      const targets = found.length ? found : seated;
+      const labels = targets.map(id => {
+        const c = meetingCandidates.find(x => x.memberId === id);
+        return c ? c.label : id;
+      });
+      return { targets, labels, hasMention: found.length > 0 };
+    }
+
+    function updateQuadSendPreview() {
+      const el = document.getElementById('quadSendPreview');
+      if (!el || chatMode !== 'quad') return;
+      const text = inputEl.value.trim();
+      if (!text) {
+        el.style.display = 'none';
+        return;
+      }
+      const { labels, hasMention } = parseQuadRespondentsPreview(text);
+      if (!labels.length) {
+        el.style.display = 'none';
+        return;
+      }
+      el.style.display = '';
+      el.textContent = hasMention
+        ? ('将派发给（需回答）：' + labels.join('、'))
+        : ('将派发给（在席全员需回答）：' + labels.join('、'));
+    }
+
+    function hideMentionPicker() {
+      const mp = document.getElementById('mentionPicker');
+      if (mp) mp.style.display = 'none';
+    }
+
+    function showMentionPicker(filter) {
+      const mp = document.getElementById('mentionPicker');
+      if (!mp) return;
+      const q = (filter || '').toLowerCase();
+      const ready = meetingCandidates.filter(c => c.ready);
+      const items = ready.filter(c => !q || (c.label || '').includes(q) || (c.memberId || '').includes(q));
+      if (!items.length) {
+        hideMentionPicker();
+        return;
+      }
+      mp.innerHTML = items.map(c =>
+        '<button type="button" data-label="' + escapeHtml(c.label) + '">' + escapeHtml(c.label) + '</button>'
+      ).join('');
+      mp.style.display = '';
+      mp.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          const label = btn.dataset.label;
+          const val = inputEl.value;
+          const at = val.lastIndexOf('@');
+          inputEl.value = (at >= 0 ? val.slice(0, at) : val) + '@' + label + ' ';
+          hideMentionPicker();
+          updateQuadSendPreview();
+          inputEl.focus();
+        };
+      });
+    }
+
     function renderMsgBubble(ev) {
       const role = ev.role || 'system';
       const who = roleLabel(role, ev);
@@ -461,6 +635,7 @@
           '</div>'
         : '';
 
+      const broadcastMeta = (ev.kind === 'broadcast' || isPresident) ? quadBroadcastMetaHtml(ev) : '';
       let html = '';
       if (!isSystem) {
         html += '<div class="msg-avatar ' + (isPresident ? '' : avatarClass(role)) + '">' +
@@ -469,7 +644,7 @@
       html += '<div class="msg-bubble">';
       if (!isSystem) {
         html += '<div class="msg-meta"><span class="who">' + escapeHtml(who) +
-          '</span><span class="ts">' + ts + '</span>' + metaExtra + '</div>';
+          '</span><span class="ts">' + ts + '</span>' + broadcastMeta + metaExtra + '</div>';
       }
       html += '<div class="msg-body' + ((ev.text || '').length > MSG_COLLAPSE_CHARS ? ' is-collapsed' : '') + '">' +
         formatMessageBody(cleanDisplayText(ev)) + '</div>' + promptLink + '</div>';
@@ -925,7 +1100,20 @@
           chatEl.appendChild(renderSystemLine('四方会暂无消息 — 直接输入发言'));
           return;
         }
+        const metaKinds = new Set(['dispatch', 'fallback', 'system', 'secretary']);
         for (const ev of messages) {
+          const kind = ev.kind || '';
+          if (metaKinds.has(kind) || (ev.role === 'vp' && kind !== 'vp_note')) {
+            chatEl.appendChild(renderSystemLine(ev.text || ''));
+            continue;
+          }
+          const route = ev.route || '';
+          if (kind === 'outbox_reply' && route && !route.startsWith('cursor-ide')) {
+            chatEl.appendChild(renderSystemLine(
+              (ev.authorLabel || 'AG') + ' · 非 IDE 通道（' + route + '），不展示兜底正文'
+            ));
+            continue;
+          }
           chatEl.appendChild(renderMsgBubble({ ...ev, role: ev.role || 'system', text: ev.text || '' }));
         }
       });
@@ -1152,6 +1340,9 @@
         try {
           const q = await fetchJson('/api/president/quad-room?candidates=0');
           renderQuadMessages(q.messages || []);
+          if (q.dispatchInFlight || q.awaitingReplies) {
+            if (!dispatchPollTimer) startQuadDispatchPolling(q.dispatchRound || 0);
+          }
         } catch (e) {
           if (chatEl) {
             chatEl.innerHTML = '';
@@ -1223,15 +1414,20 @@
         if (chatMode === 'quad') {
           const attendees = getSelectedMeetingAttendees();
           if (!attendees.length) { alert('请至少勾选一个已健康的 AG'); return; }
+          showDispatchProgress('四方会发送中', '受理并派发 turn…', 0, 12, true);
           const res = await fetch('/api/president/quad-room', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text, attendees }),
+            body: JSON.stringify({ text, attendees, sentBy: 'president-console' }),
           });
           data = res.headers.get('content-type')?.includes('json') ? await res.json() : {};
           if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
         } else {
           if (!targetAgentEl.value) { alert('请先选择对话对象'); return; }
+          const agentLabel = (targetAgentEl.selectedOptions && targetAgentEl.selectedOptions[0])
+            ? targetAgentEl.selectedOptions[0].textContent.trim()
+            : 'AG';
+          showDispatchProgress('正在投递', agentLabel + ' · Cursor Proxy…', 0, 10, true);
           const res = await fetch('/api/president/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1252,6 +1448,7 @@
         if (chatMode === 'single' && data.ok !== false) {
           const syncDone = data.mode === 'president_cursor_proxy' && data.status === 'completed';
           if (syncDone) {
+            hideDispatchProgress();
             await refresh();
           } else {
             const agentLabel = (targetAgentEl.selectedOptions && targetAgentEl.selectedOptions[0])
@@ -1261,6 +1458,9 @@
           }
         } else {
           await refresh();
+          if (chatMode === 'quad' && (data.status === 'dispatching' || data.awaitingReplies)) {
+            startQuadDispatchPolling(data.round || data.dispatchRound || 0);
+          }
         }
         if (chatMode === 'single' && data.promptViewUrl) {
           const hint = renderSystemLine('');
@@ -1307,6 +1507,21 @@
       }
     });
     inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); });
+    inputEl.addEventListener('input', () => {
+      if (chatMode !== 'quad') {
+        hideMentionPicker();
+        return;
+      }
+      updateQuadSendPreview();
+      const val = inputEl.value;
+      const at = val.lastIndexOf('@');
+      if (at >= 0 && !/\s/.test(val.slice(at + 1))) {
+        showMentionPicker(val.slice(at + 1));
+      } else {
+        hideMentionPicker();
+      }
+    });
+    inputEl.addEventListener('blur', () => { setTimeout(hideMentionPicker, 150); });
 
     bootConsole();
     setInterval(() => { refreshSafe().catch(() => {}); }, 15000);
