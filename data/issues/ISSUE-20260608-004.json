@@ -1,0 +1,157 @@
+{
+  "id": "ISSUE-20260608-004",
+  "title": "【陈方柱人格】CLI/IDE 双路由缺人格一致性纪律，同一 AG 决策可能不一致",
+  "severity": "P3",
+  "priority": "normal",
+  "status": "closed",
+  "issueType": "arch",
+  "component": "tools/chenfangzhu/vp-bridge-router.py, data/chenfangzhu/README-contract.md",
+  "discoveryPhase": "production",
+  "discoveredBy": "ag-chenfangzhu",
+  "discoveredAt": "2026-06-08T16:16:00+08:00",
+  "owner": "ag-chenfangzhu",
+  "planFixAt": "2026-06-08T20:00:00+08:00",
+  "actualFixAt": "2026-06-08T16:39:00+08:00",
+  "woRef": "WO-DESIGN-TR1-ARCH",
+  "description": {
+    "phenomenon": "陈方柱有两条执行路径：routine（headless grok-4.3，冷启无记忆）和 deep（IDE opus，有会话上下文）。同一架构问题在两路径下判断尺度可能不同，导致前后决策不一致，下游无法信任其输出。",
+    "reproduceSteps": [
+      "1. 同一架构问题先走 routine（headless）得到 A 结论",
+      "2. 再走 deep（IDE opus）得到 B 结论（不同上下文，不同模型）",
+      "3. 下游消费哪个结论？outbox 谁覆盖谁？"
+    ],
+    "expectedBehavior": "同一人格对同一问题输出一致结论；dual-mode 时有明确优先级规则",
+    "actualBehavior": "无人格一致性纪律文档；路由表未区分『机械执行』和『有取舍的架构判断』；两路 outbox 无冲突解决规则",
+    "evidence": {
+      "riskDoc": "evidence.risk_1_标准漂移, risk_2_上下文割裂, risk_3_记忆写入竞争（原问题单 evidence 字段）",
+      "specGap": "README-contract.md 无人格一致性纪律节；OR-RUNTIME-001 验收无 persona 前言一致加载条目"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "所有经陈方柱处理的架构评审、设计建议类任务",
+    "functional": "降级——低风险 routine 任务无影响；涉及取舍的 deep 任务若走 headless 结论质量下降",
+    "data": "outbox 可能含互相矛盾的结论",
+    "duration": "路由器上线至修复，约 2 天",
+    "selfHealing": false,
+    "affectedAgents": [
+      "ag-chenfangzhu（陈方柱）",
+      "下游依赖其决策的 AG"
+    ]
+  },
+  "rootCauseAnalysis": {
+    "fiveWhy": [
+      {
+        "why": "为何结论可能不一致？",
+        "answer": "两条路径模型不同、上下文不同，无统一人格基线注入"
+      },
+      {
+        "why": "为何无统一人格基线？",
+        "answer": "persona 文档（恢复记忆_陈方柱）存在，但未强制作为两路执行的前置加载"
+      },
+      {
+        "why": "为何未强制？",
+        "answer": "路由器设计时只考虑了任务分流，未考虑人格一致性约束"
+      },
+      {
+        "why": "为何未考虑？",
+        "answer": "dual-mode AG 是新架构，没有前例，设计评审未质疑一致性问题"
+      },
+      {
+        "why": "根本原因",
+        "answer": "OR-RUNTIME-001 验收标准未包含人格一致性要求，TR1 架构评审未覆盖此场景"
+      }
+    ],
+    "rootCauseCategory": [
+      "Method（架构验收标准缺失）",
+      "Material（persona 文档未强制注入）"
+    ],
+    "rootCauseStatement": "dual-mode AG 人格一致性约束未在 OR-RUNTIME-001/TR1 架构验收中明确，路由器设计只做任务分流，未考虑跨模型的人格基线统一。"
+  },
+  "fix": {
+    "description": "落地 3 条人格一致性纪律（写入 README-contract.md）：①persona 文档为两路判断基线；②能力分级而非人格分级（routine=机械执行，deep=有取舍决策）；③结论单一署名出口（outbox 带 route/model，deep 覆盖 routine）。",
+    "changes": [
+      {
+        "file": "data/chenfangzhu/README-contract.md",
+        "desc": "新增人格一致性纪律节"
+      },
+      {
+        "file": "data/tr1-or-list.json",
+        "desc": "OR-RUNTIME-001 验收补 persona 前言一致加载条目（TODO）"
+      }
+    ],
+    "verification": "README-contract.md 含人格一致性纪律；同一架构问题两路输出核心结论一致"
+  },
+  "traceabilityReport": {
+    "lateralSpread": [
+      {
+        "scope": "其他 dual-mode AG（如果有）",
+        "method": "代码审查",
+        "conclusion": "当前仅陈方柱有 CLI+IDE 双路，不涉及其他 AG"
+      },
+      {
+        "scope": "PM loop 的 po + headless 两路（如果有）",
+        "method": "代码审查",
+        "conclusion": "陈小二只走 WebChat 单路，不受影响"
+      }
+    ],
+    "historicalSimilar": "无",
+    "newlyExposed": [
+      "OR-RUNTIME-001 的人格解耦设计未覆盖多模型一致性场景，TR2 需补充"
+    ]
+  },
+  "improvements": [
+    {
+      "id": "IM-001",
+      "description": "OR-RUNTIME-001 验收标准补充：dual-mode AG 须提供人格一致性测试（同一问题两路输出核心结论对比测试）",
+      "type": "architecture_doc",
+      "owner": "ag-chenfangzhu",
+      "planAt": "2026-06-20",
+      "verification": "data/tr1-or-list.json OR-RUNTIME-001 验收含人格一致性测试项"
+    },
+    {
+      "id": "IM-002",
+      "description": "在路由器 README-bridge.md 中明确：所有 deep 任务必须注入 persona 前言（从 persona 文档加载），禁止裸任务直接执行",
+      "type": "architecture_doc",
+      "owner": "ag-chenfangzhu",
+      "planAt": "2026-06-15",
+      "verification": "README-bridge.md 含 persona 注入规范"
+    }
+  ],
+  "history": [
+    {
+      "ts": "2026-06-08T16:16:00+08:00",
+      "by": "ag-chenfangzhu",
+      "status": "open",
+      "note": "deep_review 自审发现人格一致性风险"
+    },
+    {
+      "ts": "2026-06-08T16:18:57+08:00",
+      "by": "issue_flow",
+      "status": "triaged",
+      "note": "dispatch to ag-chenfangzhu (assignee_hint)"
+    },
+    {
+      "ts": "2026-06-08T16:39:26+08:00",
+      "by": "ag-chenfangzhu",
+      "status": "fix_done",
+      "note": "README-contract 补人格纪律，outbox PASS"
+    },
+    {
+      "ts": "2026-06-08T16:39:26+08:00",
+      "by": "issue_flow",
+      "status": "closed",
+      "note": "fix_complete 自动关闭"
+    }
+  ],
+  "closureCriteria": {
+    "codeFixed": true,
+    "commitRef": "data/chenfangzhu/README-contract.md (2026-06-08)",
+    "verificationPassed": true,
+    "verificationNote": "outbox fix-issue-20260608-004 route=opus-ide PASS",
+    "improvementsTracked": true,
+    "lateralSweepDone": true,
+    "approvalRequired": false
+  },
+  "createdAt": "2026-06-08T16:16:00+08:00",
+  "updatedAt": "2026-06-11T09:05:00+08:00"
+}

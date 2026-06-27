@@ -1,0 +1,94 @@
+{
+  "id": "ISSUE-20260611-004",
+  "title": "【vp-cerebellum+team-channel-health】daily 巡检误标 wo_scheduler_anomaly + probe spawn_fail 计数口径不一致",
+  "severity": "P2",
+  "priority": "normal",
+  "status": "closed",
+  "issueType": "design_defect",
+  "component": "scripts/vp-cerebellum.py, scripts/team-channel-health.py, scripts/vp_routine_lib.py",
+  "discoveryPhase": "production",
+  "discoveredBy": "vp-陈小五",
+  "discoveredAt": "2026-06-11T09:03:48+08:00",
+  "owner": "vp-陈小五",
+  "planFixAt": "2026-06-11T10:00:00+08:00",
+  "actualFixAt": "2026-06-11T09:15:00+08:00",
+  "woRef": null,
+  "description": {
+    "phenomenon": "09:03 daily 巡检触发 wo_scheduler_anomaly wake，但 wo_probe.issues=[]；daily report 显示 scheduler_down P0，根因是 probe-preflight-001 历史 spawn_fail 被 team-channel-health 计入，而 cerebellum probe_wo 已排除。",
+    "reproduceSteps": [
+      "1. dispatch log 末条含 probe-preflight-001 spawn_fail",
+      "2. 09:00+ 触发 run_vp_daily_routine",
+      "3. check_scheduler 返回 ok=false, spawn_fails=1",
+      "4. cerebellum: stall_hit=false, routine.needs_vp=true → escalate wo_scheduler_anomaly（wo=[]）"
+    ],
+    "expectedBehavior": "probe- 前缀不计入 spawn_fail；daily/periodic needs_vp 用 vp_daily_routine reason；scheduler 告警 severity 沿用 check_scheduler 返回值。",
+    "actualBehavior": "team-channel-health 计 probe fail；cerebellum 把所有 routine.needs_vp 标为 wo_scheduler_anomaly；vp_routine_lib 硬编码 P0。",
+    "evidence": {
+      "logRef": "data/vp-cerebellum.log:09:03:48 escalate:wo_scheduler_anomaly wo=[]",
+      "reportRef": "data/ops/vp-daily-report-2026-06-11.json scheduler.issues[0]",
+      "dispatchRef": "probe-preflight-001 spawn_fail 2026-06-10T20:31:54"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "每日 09:00+ daily 巡检唤醒链",
+    "functional": "VP 收到误导性 reason，排查方向偏离真实异常（团队打卡/合规 vs 调度器）",
+    "data": "无",
+    "duration": "每次 daily 巡检若含 probe fail 即误报",
+    "selfHealing": false,
+    "affectedAgents": [
+      "vp-陈小五"
+    ]
+  },
+  "rootCauseAnalysis": {
+    "fiveWhy": [
+      {
+        "why": "为何 wo=[] 仍 wo_scheduler_anomaly？",
+        "answer": "cerebellum elif needs_vp 未区分 routine vs wo_probe"
+      },
+      {
+        "why": "为何 daily scheduler_down？",
+        "answer": "check_scheduler 计 probe-preflight spawn_fail"
+      },
+      {
+        "why": "为何两脚本口径不同？",
+        "answer": "probe_wo 06-11 修了排除 probe-，team-channel-health 未同步"
+      },
+      {
+        "why": "为何运行中才发现？",
+        "answer": "缺跨模块 spawn_fail 计数契约测试"
+      },
+      {
+        "why": "根因",
+        "answer": "调度健康探针无统一 lib，各脚本独立实现"
+      }
+    ],
+    "rootCause": "spawn_fail 计数逻辑分散，cerebellum escalate reason 优先级未按信号源分流"
+  },
+  "fixPlan": {
+    "immediate": [
+      "team-channel-health: 6h 窗口 + 排除 probe-",
+      "vp-cerebellum: vp_daily_routine reason",
+      "vp_routine_lib: scheduler severity 透传 + heartbeat 10:00 前 grace"
+    ],
+    "preventive": [
+      "TR1 检查单登记探针口径",
+      "抽取 scheduler_spawn_fail_count() 到 scheduler_lib"
+    ]
+  },
+  "verification": {
+    "method": "python3 scripts/team-channel-health.py --json | scheduler.ok; vp-cerebellum --once 无 wo_scheduler_anomaly when wo_probe clean",
+    "verifiedAt": "2026-06-11T09:15:00+08:00",
+    "verifiedBy": "vp-陈小五"
+  },
+  "closedAt": "2026-06-11T09:15:31.488938+08:00",
+  "closedBy": "issue_flow",
+  "close_note": "same_day",
+  "history": [
+    {
+      "ts": "2026-06-11T09:15:31.488996+08:00",
+      "action": "close",
+      "by": "issue_flow",
+      "note": "same_day"
+    }
+  ]
+}

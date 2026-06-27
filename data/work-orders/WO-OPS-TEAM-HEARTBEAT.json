@@ -1,0 +1,44 @@
+{
+  "id": "WO-OPS-TEAM-HEARTBEAT",
+  "kind": "qa",
+  "title": "每日·团队通道开工打卡（AG 心跳）",
+  "status": "open",
+  "projectId": "vcompany-v1",
+  "ipdRef": {
+    "layer": "or",
+    "id": "OR-RUNTIME-001"
+  },
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-main",
+    "displayName": "陈小二"
+  },
+  "createdBy": {
+    "memberId": "ag-main",
+    "displayName": "陈小二",
+    "role": "pm_scheduler"
+  },
+  "plan": {
+    "costBudgetCny": 1,
+    "recurring": "daily@09:00",
+    "note": "自动触发；nextDue=每日打卡",
+    "effortSpawnMinutes": 60
+  },
+  "schedule": {
+    "cadence": "daily",
+    "localHour": 9,
+    "ttlSec": 86400
+  },
+  "links": {
+    "contractRef": null,
+    "flowId": null,
+    "issueId": null,
+    "deliverable": "data/ops/team-heartbeat-daily.json",
+    "taskTypeRegistry": "data/task-type-registry.json"
+  },
+  "templateRef": "docs/templates/工单_qa.md",
+  "createdAt": "2026-06-09T20:00:00+08:00",
+  "updatedAt": "2026-06-22T15:02:28.652258+08:00",
+  "traffic": "yellow",
+  "lastOpenedDate": "2026-06-22"
+}

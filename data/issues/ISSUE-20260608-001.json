@@ -1,0 +1,150 @@
+{
+  "id": "ISSUE-20260608-001",
+  "title": "【vp-bridge-router】DEEP_TYPES 缺少 bridge_health，路由落入 headless 而非 IDE 唤醒",
+  "severity": "P3",
+  "priority": "normal",
+  "status": "closed",
+  "issueType": "design_defect",
+  "component": "tools/chenfangzhu/vp-bridge-router.py, docs/04-ops/通道与模型路由纪律_V1.md",
+  "discoveryPhase": "production",
+  "discoveredBy": "ag-chenfangsi",
+  "discoveredAt": "2026-06-08T10:00:00+08:00",
+  "owner": "vp-陈小五",
+  "planFixAt": "2026-06-08T18:00:00+08:00",
+  "actualFixAt": "2026-06-08T16:39:00+08:00",
+  "woRef": null,
+  "description": {
+    "phenomenon": "taskType=bridge_health 的任务通过 vp-bridge-router 路由后进入 route_routine（headless grok），未触发 IDE 哨兵唤醒；陈方思处理的 bridge 健康巡检结果无法反馈到 IDE 大脑。",
+    "reproduceSteps": [
+      "1. 向 data/chenfangsi/inbox/ 投入 taskType=bridge_health 任务",
+      "2. 观察 vp-bridge-router.py 日志：route_task 返回 route_routine",
+      "3. 任务被 headless 处理，IDE 无哨兵触发"
+    ],
+    "expectedBehavior": "bridge_health 属架构/设计类深度任务，应走 route_deep（IDE 哨兵唤醒，opus 处理）",
+    "actualBehavior": "vp-bridge-router.py 的 DEEP_TYPES 集合未包含 bridge_health，任务落入 route_routine headless",
+    "evidence": {
+      "codeRef": "tools/chenfangzhu/vp-bridge-router.py DEEP_TYPES 集合",
+      "outboxRef": "data/chenfangsi/outbox/ISSUE-20260608-001.json：PASS — DEEP_TYPES 已含 bridge_health",
+      "specRef": "docs/04-ops/通道与模型路由纪律_V1.md §3.1（修复后补充）"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "所有 taskType=bridge_health 的派发任务",
+    "functional": "降级——任务被 headless 处理而非 IDE 大脑，处理质量下降",
+    "data": "无数据损坏",
+    "duration": "自路由器上线至 2026-06-08T16:39 修复，约 2 天",
+    "selfHealing": false,
+    "affectedAgents": [
+      "ag-chenfangsi（处理质量降级）"
+    ]
+  },
+  "rootCauseAnalysis": {
+    "fiveWhy": [
+      {
+        "why": "为何 bridge_health 走 headless？",
+        "answer": "DEEP_TYPES 集合未包含 bridge_health"
+      },
+      {
+        "why": "为何未包含？",
+        "answer": "路由器上线时 bridge_health taskType 尚未定义，后来新增时未同步更新 DEEP_TYPES"
+      },
+      {
+        "why": "为何新增 taskType 时未同步更新路由？",
+        "answer": "taskType 新增无明确 checklist，路由配置不在新增流程中"
+      },
+      {
+        "why": "为何无 checklist？",
+        "answer": "taskType 体系刚建立，配套规范未同步完善"
+      },
+      {
+        "why": "根本原因",
+        "answer": "taskType 注册流程（新增→路由更新→文档→测试）未标准化，靠人工记忆易遗漏"
+      }
+    ],
+    "rootCauseCategory": [
+      "Method（taskType 注册流程缺失）"
+    ],
+    "rootCauseStatement": "taskType 新增无标准注册流程，路由配置未纳入新增 checklist，靠人工记忆同步易遗漏。"
+  },
+  "fix": {
+    "description": "vp-bridge-router.py 的 DEEP_TYPES 集合增加 bridge_health；通道路由纪律文档 §3.1 补充 bridge_health 说明。",
+    "changes": [
+      {
+        "file": "tools/chenfangzhu/vp-bridge-router.py",
+        "desc": "DEEP_TYPES 加入 bridge_health"
+      },
+      {
+        "file": "docs/04-ops/通道与模型路由纪律_V1.md",
+        "desc": "§3.1 补 DEEP_TYPES/bridge_health 路由说明"
+      }
+    ],
+    "verification": "投入 taskType=bridge_health 任务，确认路由日志输出 route_deep，IDE 哨兵触发"
+  },
+  "traceabilityReport": {
+    "lateralSpread": [
+      {
+        "scope": "其他新增 taskType（syseng_inspection、arch_review 等）",
+        "method": "代码审查 DEEP_TYPES 集合",
+        "conclusion": "已在 DEEP_TYPES 中，不受影响"
+      },
+      {
+        "scope": "pm-loop-bridge 的 taskType 处理",
+        "method": "代码审查",
+        "conclusion": "pm-loop 不走路由器，不受影响"
+      }
+    ],
+    "historicalSimilar": "无记录",
+    "newlyExposed": [
+      "taskType 注册缺乏标准流程，后续新增 taskType 仍有遗漏风险（见改进措施）"
+    ]
+  },
+  "improvements": [
+    {
+      "id": "IM-001",
+      "description": "建立 taskType 注册 checklist：新增 taskType 必须同步更新 DEEP_TYPES/路由配置/task-type-registry.json/文档，写入 CONTRIBUTING.md",
+      "type": "process_change",
+      "owner": "vp-陈小五",
+      "planAt": "2026-06-15",
+      "verification": "CONTRIBUTING.md 含 taskType 注册 checklist；下次新增时复核"
+    },
+    {
+      "id": "IM-002",
+      "description": "补充 taskType 路由覆盖测试：遍历 task-type-registry.json 所有类型，验证每种类型在路由器中有明确 route 结果（不落入 fallback）",
+      "type": "test_supplement",
+      "owner": "ag-chenfangsi",
+      "planAt": "2026-06-20",
+      "verification": "tests/test_router_coverage.py PASS"
+    }
+  ],
+  "history": [
+    {
+      "ts": "2026-06-08T10:00:00+08:00",
+      "by": "ag-chenfangsi",
+      "status": "open",
+      "note": "发现 bridge_health 路由异常"
+    },
+    {
+      "ts": "2026-06-08T16:39:00+08:00",
+      "by": "vp-陈小五",
+      "status": "fix_done",
+      "note": "DEEP_TYPES 加 bridge_health，文档补充"
+    },
+    {
+      "ts": "2026-06-08T16:39:26+08:00",
+      "by": "issue_flow",
+      "status": "closed",
+      "note": "outbox 验证 PASS，issue_flow fix_complete"
+    }
+  ],
+  "closureCriteria": {
+    "codeFixed": true,
+    "commitRef": "tools/chenfangzhu/vp-bridge-router.py (2026-06-08)",
+    "verificationPassed": true,
+    "verificationNote": "outbox PASS — DEEP_TYPES 已含 bridge_health",
+    "improvementsTracked": true,
+    "lateralSweepDone": true,
+    "approvalRequired": false
+  },
+  "createdAt": "2026-06-08T10:00:00+08:00",
+  "updatedAt": "2026-06-11T09:05:00+08:00"
+}

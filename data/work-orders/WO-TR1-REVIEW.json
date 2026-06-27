@@ -1,0 +1,112 @@
+{
+  "id": "WO-TR1-REVIEW",
+  "kind": "mgmt",
+  "title": "管理·TR1 集成评审（peer + AR + REV + BON）",
+  "status": "in_progress",
+  "blockedBy": [
+    "WO-REQ-TR1-ANALYSIS",
+    "WO-DESIGN-TR1-ARCH",
+    "WO-MGMT-TR1-SUBMIT"
+  ],
+  "blockReason": "双侧三绿齐 + 提交包双批未完成",
+  "templateRef": "docs/templates/工单_管理.md",
+  "projectId": "vcompany-v1",
+  "ipdRef": {
+    "gate": "TR1",
+    "phase": "CDCP后-PDCP前"
+  },
+  "dependsOn": [
+    "WO-MGMT-BASELINE-GATE-01",
+    "WO-REQ-TR1-ANALYSIS",
+    "WO-DESIGN-TR1-ARCH",
+    "WO-MGMT-TR1-SUBMIT"
+  ],
+  "unlockCondition": "撰写方+评审方双侧三绿齐（roleInterviewOk + skillInterviewOk）",
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "participants": {
+    "authors": [
+      "ag-chenfangsi",
+      "ag-chenfangzhu"
+    ],
+    "peerReviewers": [
+      "ag-chenfangduan",
+      "ag-chenfangxian"
+    ],
+    "arReviewer": "ag-chenfangsi",
+    "integrationRev": "ag-claude-agent",
+    "president": "human-ceo"
+  },
+  "plan": {
+    "note": "locked 至 GO 队列 seq⑦ 解 lock；Track B 文档准备可并行",
+    "effortSpawnMinutes": 0
+  },
+  "links": {
+    "deliverablesPack": "data/projects/vcompany-v1/deliverables-v1.json",
+    "checklist": "docs/03-ipd/TR1-检查单_草案.md",
+    "reviewTemplate": "docs/03-ipd/TR1-评审记录_华为模版_V1.md",
+    "planDoc": "docs/04-ops/VP周期规划_当前.md",
+    "siSiDiscussion": "docs/04-ops/VP与陈方思_TR1能力补齐与流程启动_20260616.md"
+  },
+  "goal": "四件套集成评审过点：两篇交付件 peer+REV 清零 P0；VP TR1 签字；BON Tier B/C 深审归档",
+  "deliverables": [
+    "docs/03-ipd/TR1-评审记录_华为模版_V1.md — 填完 §4.4 QA",
+    "data/reviews/REV-document-VC-V1-需求分析和系统设计.json",
+    "data/reviews/REV-document-VC-V1-架构设计.json",
+    "data/reviews/tr1-bon-tier-bc-summary.json"
+  ],
+  "verification": [
+    {
+      "id": "TR1-V0",
+      "actor": "human-vp",
+      "action": "双侧三绿齐",
+      "command": "python3 scripts/interview_registry_sync.py && python3 -c \"import json; r=json.load(open('data/team-interview-registry.json')); need=['ag-chenfangzhu','ag-chenfangsi','ag-chenfangxian','ag-chenfangduan','ag-claude-agent']; m={x['memberId']:x for x in r['members']}; assert all(m[i].get('roleInterviewOk') and m[i].get('skillInterviewOk') for i in need)\"",
+      "evidence": "data/team-interview-registry.json",
+      "expect": "5 人全 role+skill OK"
+    },
+    {
+      "id": "TR1-V1",
+      "actor": "ag-chenfangduan",
+      "action": "REQ peer 评审",
+      "command": "test -f data/reviews/REV-document-VC-V1-需求分析和系统设计.json",
+      "evidence": "data/reviews/REV-document-VC-V1-需求分析和系统设计.json",
+      "expect": "closure.verdict 非空"
+    },
+    {
+      "id": "TR1-V2",
+      "actor": "ag-chenfangxian",
+      "action": "ARCH peer 评审",
+      "command": "test -f data/reviews/arch-peer-chenfangxian-WO-DESIGN-TR1-ARCH.json",
+      "evidence": "data/reviews/arch-peer-chenfangxian-WO-DESIGN-TR1-ARCH.json",
+      "expect": "verdict PASS 或 WARN 已处置"
+    },
+    {
+      "id": "TR1-V3",
+      "actor": "ag-claude-agent",
+      "action": "集成 REV 两篇",
+      "command": "python3 scripts/qa-delivery-scope-check.py",
+      "evidence": "data/reviews/REV-document-VC-V1-架构设计.json",
+      "expect": "P0=0"
+    },
+    {
+      "id": "TR1-V4",
+      "actor": "human-vp",
+      "action": "TR1 检查单必过项",
+      "command": "python3 scripts/benchmark-file-gate.py && python3 scripts/roster-t3-gate.py",
+      "evidence": "docs/03-ipd/TR1-检查单_草案.md",
+      "expect": "机读 gate OK"
+    }
+  ],
+  "createdAt": "2026-06-16T00:00:00+08:00",
+  "updatedAt": "2026-06-27T11:03:11.239842+08:00",
+  "note": "2026-06-16 总裁令启动 TR1 流程时补建；status=locked 直至 vp-go-queue seq⑦ 解 lock",
+  "unlockedAt": "2026-06-27T06:40:58.319267+08:00",
+  "unlockNote": "routine_stall_wake·GO⑥登记·registry已齐",
+  "dispatchNote": "routine_stall_wake·spawn 陈正孤 TR1 集成 REV",
+  "executionState": {
+    "dispatchedAt": "2026-06-27T11:03:11.239842+08:00",
+    "taskId": "WO-TR1-REVIEW-integration-rev-20260627"
+  }
+}

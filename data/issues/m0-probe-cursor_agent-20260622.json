@@ -1,0 +1,57 @@
+{
+  "id": "m0-probe-cursor_agent-20260622",
+  "kind": "issue_ticket",
+  "severity": "P2",
+  "title": "M0 探针派发：ag-cursor-agent 仓库内补丁（route 修正）",
+  "status": "closed",
+  "woId": "WO-MGMT-M0-ROSTER-01",
+  "taskId": "m0-probe-cursor_agent-20260622",
+  "reporter": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "assignee": {
+    "memberId": "ag-main",
+    "displayName": "陈小二"
+  },
+  "createdAt": "2026-06-22T07:18:55+08:00",
+  "closedAt": "2026-06-22T07:21:09+08:00",
+  "closedBy": "ag-main",
+  "discoveredAt": "2026-06-22",
+  "component": "ag_dispatch / openclaw routing",
+  "description": "VP M0 roster 探针 ag-cursor-agent：sessions_send 404 导致 spawn_fail；旧 outbox route=vp-session 门禁不通过。调度器 cursor-cli fallback 完成补丁+outbox。",
+  "dispatch": {
+    "method": "scheduler",
+    "memberId": "ag-cursor-agent",
+    "openclawAgentId": "cursor-agent",
+    "taskId": "m0-probe-cursor_agent-20260622",
+    "delivery": {
+      "ok": true,
+      "mode": "cursor_cli_fallback",
+      "agentId": "cursor-agent",
+      "surface": "cursor_ide_vp_session",
+      "note": "sessions_send http_404; 调度器经 Cursor CLI 代陈正飞落盘"
+    }
+  },
+  "evidence": {
+    "pmDispatchError": "Tool not available: sessions_send (http_404)",
+    "outbox": "data/cursor-agent/outbox/m0-probe.json",
+    "schedulerOutbox": "data/ag-main/outbox/scheduler-dispatch-m0-cursor_agent-20260622.json",
+    "verifyGate": "python3 scripts/m0-probe-verify-gate.py ag-cursor-agent"
+  },
+  "resolution": "调度器 cursor-cli fallback：陈正飞 M0 探针 outbox 已落盘，route=cursor-cli-ag-cursor-agent，complianceReceipt.gateResult=PASS。",
+  "history": [
+    {
+      "ts": "2026-06-22T07:18:55+08:00",
+      "action": "dispatch",
+      "by": "human-vp",
+      "note": "vp_m0_roster wake → ag_dispatch cursor-agent spawn_fail"
+    },
+    {
+      "ts": "2026-06-22T07:21:09+08:00",
+      "action": "close",
+      "by": "ag-main",
+      "note": "scheduler cursor-cli fallback + m0-probe outbox verified"
+    }
+  ]
+}

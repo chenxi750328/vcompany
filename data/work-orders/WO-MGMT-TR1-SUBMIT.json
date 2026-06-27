@@ -1,0 +1,34 @@
+{
+  "id": "WO-MGMT-TR1-SUBMIT",
+  "kind": "mgmt",
+  "title": "管理·TR1 提交包装订",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "ipdRef": null,
+  "dependsOn": [
+    "WO-DESIGN-TR1-ARCH"
+  ],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "plan": {
+    "note": "顺延：待 WO-DESIGN-TR1-ARCH AR 签批 done 后装订",
+    "dueExtendedAt": "2026-06-15T17:07:16.179711+08:00",
+    "dueExtendNote": "TR1 提交·锁至双侧基线齐",
+    "effortSpawnMinutes": 0
+  },
+  "approvalTags": [
+    "company_process"
+  ],
+  "templateRef": "docs/templates/工单_管理.md",
+  "links": {
+    "tr1List": "docs/03-ipd/TR1-OR列表_V1.md",
+    "deliverableReq": "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+    "deliverableArch": "docs/03-ipd/VC-V1-架构设计.md",
+    "tr1ReviewDraft": "docs/03-ipd/TR1-评审记录_20260529_草稿.md"
+  },
+  "createdAt": "2026-05-26T00:00:00+08:00",
+  "updatedAt": "2026-06-11T06:05:00+08:00",
+  "note": "WO-DESIGN-TR1-ARCH done，TR1 装订启动"
+}

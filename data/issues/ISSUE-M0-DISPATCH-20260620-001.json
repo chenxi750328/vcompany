@@ -1,0 +1,55 @@
+{
+  "id": "ISSUE-M0-DISPATCH-20260620-001",
+  "kind": "issue_ticket",
+  "severity": "P2",
+  "title": "M0 探针派发失败：ag-chenzhenggong 路由误落 cursor-agent",
+  "status": "closed",
+  "woId": "WO-MGMT-M0-ROSTER-01",
+  "taskId": "m0-probe-ag-chenzhenggong-202606201149",
+  "reporter": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "assignee": {
+    "memberId": "ag-main",
+    "displayName": "陈小二"
+  },
+  "createdAt": "2026-06-20T11:49:59+08:00",
+  "closedAt": "2026-06-20T11:55:45+08:00",
+  "closedBy": "ag-main",
+  "discoveredAt": "2026-06-20",
+  "component": "ag_dispatch / openclaw routing",
+  "description": "VP M0 roster 探针 ag-chenzhenggong 经 ag_dispatch 误路由 cursor-agent，CLI 返回 composer-2 不可用；chenzhenggong 未注册。",
+  "dispatch": {
+    "method": "scheduler",
+    "memberId": "ag-chenzhenggong",
+    "openclawAgentId": "chenzhenggong",
+    "taskId": "m0-probe-ag-chenzhenggong-202606201149",
+    "delivery": {
+      "ok": true,
+      "mode": "scheduler_repair",
+      "agentId": "chenzhenggong",
+      "surface": "openclaw_register+outbox"
+    }
+  },
+  "evidence": {
+    "pmDispatchError": "Cannot use this model: composer-2",
+    "outbox": "data/chenzhenggong/outbox/m0-probe.json",
+    "schedulerOutbox": "data/ag-main/outbox/scheduler-dispatch-m0-chenzhenggong-20260620.json"
+  },
+  "resolution": "调度器注册 chenzhenggong agent、修正 team-members/interview-route/issue-dispatch-config 路由；陈正共 M0 探针 outbox 已落盘含 identity+职责+complianceReceipt。",
+  "history": [
+    {
+      "ts": "2026-06-20T11:49:59+08:00",
+      "action": "dispatch",
+      "by": "human-vp",
+      "note": "vp_m0_roster wake → ag_dispatch cursor-agent FAIL"
+    },
+    {
+      "ts": "2026-06-20T11:55:45+08:00",
+      "action": "close",
+      "by": "ag-main",
+      "note": "scheduler repair: register chenzhenggong + m0-probe outbox"
+    }
+  ]
+}

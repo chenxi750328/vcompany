@@ -1,0 +1,102 @@
+{
+  "id": "WO-SKILL-BASELINE-02",
+  "kind": "mgmt",
+  "title": "评审方技能口试（弦/端/孤）",
+  "status": "done",
+  "blockReason": "依赖 WO-INTERVIEW-03 十一问完成",
+  "blockedBy": [
+    "WO-INTERVIEW-03"
+  ],
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-INTERVIEW-03"
+  ],
+  "owner": {
+    "memberId": "human-president",
+    "displayName": "总裁"
+  },
+  "vpOwner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "goSeq": 4,
+  "goal": "评审方三人各岗 3 道评估题达入门；登记 team-interview-registry skillInterviewOk",
+  "templateRef": "docs/templates/工单_管理.md",
+  "presidentCard": "docs/04-ops/总裁口试卡_评审方_2026-06-17.md",
+  "presidentEntryDoc": "docs/04-ops/总裁办事入口_V1.md",
+  "plan": {
+    "costBudgetCny": 0,
+    "effortMinutes": 45,
+    "note": "紧接 WO-INTERVIEW-03 后同一总裁台 session 可合并",
+    "scheduledStart": "WO-INTERVIEW-03 done 当日或次日",
+    "milestones": [
+      {
+        "id": "SK02-M1",
+        "title": "陈方弦 arch peer 口试",
+        "owner": "human-president",
+        "status": "done",
+        "effortMinutes": 15
+      },
+      {
+        "id": "SK02-M2",
+        "title": "陈方端 syseng peer 口试",
+        "owner": "human-president",
+        "status": "done",
+        "effortMinutes": 15
+      },
+      {
+        "id": "SK02-M3",
+        "title": "陈正孤 QA rev 口试 + VP 登记",
+        "owner": "human-president",
+        "status": "done",
+        "effortMinutes": 15
+      }
+    ],
+    "humanEffortMinutes": 45
+  },
+  "presidentAction": {
+    "steps": [
+      "打开 http://127.0.0.1:18766/dashboard/president-console.html",
+      "打开 docs/04-ops/总裁口试卡_评审方_2026-06-17.md",
+      "下拉选 陈方弦/陈方端/陈正孤，各粘贴口试段发送",
+      "口试完成后在本窗告诉 VP 登记"
+    ],
+    "minutes": 45
+  },
+  "subjects": [
+    {
+      "memberId": "ag-chenfangxian",
+      "role": "arch peer"
+    },
+    {
+      "memberId": "ag-chenfangduan",
+      "role": "syseng peer"
+    },
+    {
+      "memberId": "ag-claude-agent",
+      "role": "qa rev"
+    }
+  ],
+  "verification": [
+    {
+      "id": "SK02-V1",
+      "actor": "human-president",
+      "action": "总裁台按口试卡提问三人",
+      "command": null,
+      "evidence": "docs/04-ops/总裁口试卡_评审方_2026-06-17.md",
+      "expect": "三人均有 SKILL JSON + registry skillInterviewOk"
+    },
+    {
+      "id": "SK02-V2",
+      "actor": "human-vp",
+      "action": "登记 registry",
+      "command": "python3 scripts/skill_registry_record.py verify --wo WO-SKILL-BASELINE-02",
+      "evidence": "data/team-interview-registry.json",
+      "expect": "exit 0"
+    }
+  ],
+  "updatedAt": "2026-06-26T10:59:26.207290+08:00",
+  "completedAt": "2026-06-26T10:59:26.207290+08:00",
+  "completedBy": "human-president",
+  "progressNote": "总裁免除口试·视同通过"
+}

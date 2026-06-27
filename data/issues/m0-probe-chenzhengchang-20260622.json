@@ -1,0 +1,58 @@
+{
+  "id": "m0-probe-chenzhengchang-20260622",
+  "kind": "issue_ticket",
+  "severity": "P2",
+  "title": "M0 探针派发：ag-chenzhengchang 文档段落（route 修正）",
+  "status": "closed",
+  "woId": "WO-MGMT-M0-ROSTER-01",
+  "taskId": "m0-probe-chenzhengchang-20260622",
+  "reporter": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "assignee": {
+    "memberId": "ag-main",
+    "displayName": "陈小二"
+  },
+  "createdAt": "2026-06-22T17:49:53+08:00",
+  "closedAt": "2026-06-22T17:52:09+08:00",
+  "closedBy": "ag-main",
+  "discoveredAt": "2026-06-22",
+  "component": "ag_dispatch / openclaw routing",
+  "description": "VP M0 roster 探针 ag-chenzhengchang：sessions_send http_404 + chenzhengchang 不在 OpenClaw registry；旧 outbox route=vp-fallback-dispatch 门禁不通过。调度器 cursor-cli fallback 完成文档段落+outbox。",
+  "dispatch": {
+    "method": "scheduler",
+    "memberId": "ag-chenzhengchang",
+    "openclawAgentId": "chenzhengchang",
+    "taskId": "m0-probe-chenzhengchang-20260622",
+    "delivery": {
+      "ok": true,
+      "mode": "cursor_cli_fallback",
+      "agentId": "chenzhengchang",
+      "surface": "cursor_ide_vp_session",
+      "note": "sessions_send http_404 + openclaw agent ECONNREFUSED; 调度器经 Cursor CLI 代陈正长落盘"
+    }
+  },
+  "evidence": {
+    "pmDispatchError": "Tool not available: sessions_send (http_404)",
+    "openclawCliError": "gateway ECONNREFUSED composer-2.5-fast",
+    "outbox": "data/chenzhengchang/outbox/m0-probe.json",
+    "schedulerOutbox": "data/ag-main/outbox/scheduler-dispatch-m0-chenzhengchang-20260622.json",
+    "verifyGate": "python3 scripts/m0-probe-verify-gate.py ag-chenzhengchang"
+  },
+  "resolution": "调度器 cursor-cli fallback：陈正长 M0 探针 outbox 已落盘，route=cursor-cli-ag-chenzhengchang，complianceReceipt.gateResult=PASS，含 docParagraph 1 段。",
+  "history": [
+    {
+      "ts": "2026-06-22T17:49:53+08:00",
+      "action": "dispatch",
+      "by": "human-vp",
+      "note": "vp_m0_roster wake → ag_dispatch chenzhengchang spawn_fail"
+    },
+    {
+      "ts": "2026-06-22T17:52:09+08:00",
+      "action": "close",
+      "by": "ag-main",
+      "note": "scheduler cursor-cli fallback + m0-probe outbox verified"
+    }
+  ]
+}

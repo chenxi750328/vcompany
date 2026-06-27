@@ -1,0 +1,132 @@
+{
+  "id": "ISSUE-20260608-002",
+  "title": "【issue_flow】问题单 MVP 端到端冒烟：outbox 自动登记→分派链路缺验证",
+  "severity": "P3",
+  "priority": "normal",
+  "status": "closed",
+  "issueType": "test_gap",
+  "component": "scripts/issue_flow.py, scripts/pm_openclaw_wake.py",
+  "discoveryPhase": "integration_test",
+  "discoveredBy": "ag-chenfangsi",
+  "discoveredAt": "2026-06-08T11:35:00+08:00",
+  "owner": "ag-main",
+  "planFixAt": "2026-06-08T20:00:00+08:00",
+  "actualFixAt": "2026-06-10T20:32:00+08:00",
+  "woRef": null,
+  "description": {
+    "phenomenon": "问题单流程建立后，缺少端到端冒烟验证：AG outbox 写出 issue_ticket → issue_flow.tick 登记 data/issues/ → ag_dispatch 派发 → WebChat 调度器可见，全链路是否可通未经验证。",
+    "reproduceSteps": [
+      "1. AG 写 outbox/ISSUE-*.json（kind=issue_ticket）",
+      "2. 执行 python3 scripts/issue_flow.py --once",
+      "3. 观察 data/issues/ 是否生成对应 JSON",
+      "4. 观察 scheduler-dispatch-log.jsonl 是否有 spawn_ok"
+    ],
+    "expectedBehavior": "全链路在 60s 内自动完成，调度器 WebChat 收到派发",
+    "actualBehavior": "链路未经验证，存在隐性断点风险（后续实际发现了 ag_dispatch 队列不排水 ISSUE-20260611-001）",
+    "evidence": {
+      "flowTest": "python3 scripts/issue_flow.py --once 返回 tick=23945, ok=True",
+      "stateFile": "data/.issue-flow.state.json 记录 processed_outbox 多项",
+      "dispatchLog": "data/scheduler-dispatch-log.jsonl 含多条 dispatch 成功记录"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "问题单 MVP 全链路",
+    "functional": "降级——链路存在但未验证，存在静默失败风险",
+    "data": "无",
+    "duration": "问题单流程建立至 2026-06-10 验证，约 2 天",
+    "selfHealing": false,
+    "affectedAgents": [
+      "全体 AG（任何写问题单的 AG）"
+    ]
+  },
+  "rootCauseAnalysis": {
+    "fiveWhy": [
+      {
+        "why": "为何缺少端到端验证？",
+        "answer": "问题单流程是新建立的 MVP，上线时没有配套冒烟测试"
+      },
+      {
+        "why": "为何没有冒烟测试？",
+        "answer": "新流程上线无验收 checklist 要求冒烟测试"
+      },
+      {
+        "why": "根本原因",
+        "answer": "新流程/新功能上线验收标准未明确要求 E2E 冒烟，过度依赖人工观察"
+      }
+    ],
+    "rootCauseCategory": [
+      "Method（新流程上线验收标准缺失）"
+    ],
+    "rootCauseStatement": "新流程上线无强制 E2E 冒烟要求，依赖人工观察，导致隐性断点（如 ISSUE-20260611-001 的队列不排水）在生产中才暴露。"
+  },
+  "fix": {
+    "description": "执行 issue_flow.py 全链路冒烟验证，确认 outbox intake + dispatch 管线运作正常；补充验证记录至本问题单。",
+    "changes": [
+      {
+        "file": "data/issues/ISSUE-20260608-002.json",
+        "desc": "补充验证记录"
+      }
+    ],
+    "verification": "issue_flow --once 返回 ok=True，多条 issue 派发 spawn_ok 确认"
+  },
+  "traceabilityReport": {
+    "lateralSpread": [
+      {
+        "scope": "ag_dispatch 排水链路（ISSUE-20260611-001 后续发现的深层缺陷）",
+        "method": "生产验证",
+        "conclusion": "存在——本问题单验证过程中发现队列排水断链，已记录为 ISSUE-20260611-001 并修复"
+      }
+    ],
+    "historicalSimilar": "无",
+    "newlyExposed": [
+      "新流程 MVP 上线应强制 E2E 冒烟，见改进措施 IM-001"
+    ]
+  },
+  "improvements": [
+    {
+      "id": "IM-001",
+      "description": "建立新流程/新功能上线 checklist，必须包含 E2E 冒烟测试（端到端验证一条路径）才可标记上线完成",
+      "type": "process_change",
+      "owner": "vp-陈小五",
+      "planAt": "2026-06-15",
+      "verification": "CONTRIBUTING.md 含新功能上线 checklist；下次新流程上线时复核"
+    }
+  ],
+  "history": [
+    {
+      "ts": "2026-06-08T11:35:00+08:00",
+      "by": "ag-chenfangsi",
+      "status": "open",
+      "note": "提交冒烟验证需求"
+    },
+    {
+      "ts": "2026-06-08T11:35:07+08:00",
+      "by": "issue_flow",
+      "status": "triaged",
+      "note": "dispatch to ag-main"
+    },
+    {
+      "ts": "2026-06-10T20:32:00+08:00",
+      "by": "ag-main",
+      "status": "verified",
+      "note": "全链路验证通过"
+    },
+    {
+      "ts": "2026-06-11T09:05:00+08:00",
+      "by": "vp-陈小五",
+      "status": "closed",
+      "note": "问题单规范补充，关闭"
+    }
+  ],
+  "closureCriteria": {
+    "codeFixed": false,
+    "commitRef": "N/A（验证问题单，无代码修改）",
+    "verificationPassed": true,
+    "verificationNote": "issue_flow tick=23945 ok=True，多条 spawn_ok",
+    "improvementsTracked": true,
+    "lateralSweepDone": true,
+    "approvalRequired": false
+  },
+  "createdAt": "2026-06-08T11:35:00+08:00",
+  "updatedAt": "2026-06-11T09:05:00+08:00"
+}

@@ -1,0 +1,60 @@
+{
+  "id": "WO-DESIGN-WO-TEMPLATE-HUMAN-01",
+  "kind": "design",
+  "title": "设计·总裁可读工单模版（陈方思主笔·与VP共定）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "ipdRef": {
+    "layer": "sr",
+    "id": "SR-IF-WO-HUMAN-001"
+  },
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenfangsi",
+    "displayName": "陈方思"
+  },
+  "reviewer": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "plan": {
+    "note": "总裁 2026-06-16：规划格式须统一；各处同源=工单 JSON",
+    "effortSpawnMinutes": 120
+  },
+  "templateRef": "docs/templates/工单_设计.md",
+  "goal": "在现有工单模版总览基础上，增补「总裁可读字段」与固定四段式展示约定；与 VP 讨论后落盘 docs/templates/工单_总裁可读段_V1.md",
+  "deliverables": [
+    "docs/templates/工单_总裁可读段_V1.md — 每个工单 JSON 可选字段 presidentBrief{oneLiner,yourAction[],autoRunning[],blocked,glossary}",
+    "docs/templates/工单_模版总览.md — 增补总裁可读段引用",
+    "data/chenfangsi/outbox/wo-template-human-01.json — 回执"
+  ],
+  "acceptanceCriteria": [
+    "总裁能只看 presidentBrief 四段式即懂，不必读 verification[] 表",
+    "与 president-human-brief SKILL 四段式一致",
+    "VP 与思各留一条讨论记录在 outbox 或 shared_rag"
+  ],
+  "verification": [
+    {
+      "id": "WTH-V0",
+      "actor": "ag-chenfangsi",
+      "action": "模版文件落盘",
+      "command": "test -f docs/templates/工单_总裁可读段_V1.md",
+      "evidence": "docs/templates/工单_总裁可读段_V1.md",
+      "expect": "文件存在"
+    },
+    {
+      "id": "WTH-V1",
+      "actor": "human-vp",
+      "action": "VP 共审定稿",
+      "command": null,
+      "evidence": "data/chenfangsi/outbox/wo-template-human-01.json",
+      "expect": "verdict=agreed"
+    }
+  ],
+  "links": {
+    "skillRef": ".cursor/skills/president-human-brief/SKILL.md",
+    "discussion": "总裁反馈：规划看不懂、格式不统一、缩写过多"
+  },
+  "createdAt": "2026-06-16T18:00:00+08:00",
+  "updatedAt": "2026-06-16T18:00:00+08:00"
+}

@@ -1,0 +1,96 @@
+{
+  "id": "WO-DEV-INTERVIEW-CLI-001",
+  "kind": "dev",
+  "title": "修复·OpenClaw 访谈 CLI 超时（ISSUE-20260612-004）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "taskCategory": "openclaw_platform_script",
+  "routingRef": "data/wo-task-routing-v1.json",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "developer": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP",
+    "role": "vp_platform_dev"
+  },
+  "roleNote": "修的是 scripts/vp_interview_openclaw_cli.py（OpenClaw 封装），不是 Cursor CLI 通道本身；禁止派 ag-chenfangjin/ag-cursor-agent（共用 openclawAgentId=cursor-agent）",
+  "peerReview": {
+    "memberId": "ag-chenfangsi",
+    "displayName": "陈方思",
+    "role": "syseng_ar_sign_only"
+  },
+  "issueRef": "data/issues/ISSUE-20260612-004.json",
+  "unblocks": [
+    "WO-INTERVIEW-03"
+  ],
+  "goal": "OpenClaw 访谈脚本可自动完成；agent 注册见 WO-DEV-AG-REGISTER-01（PO）",
+  "templateRef": "docs/templates/工单_开发.md",
+  "skillRef": {
+    "promptBaseline": "wo-dev",
+    "minLevel": "routine"
+  },
+  "plan": {
+    "costBudgetCny": 1,
+    "effortSpawnMinutes": 90,
+    "note": "VP 在 Cursor IDE 直改 scripts；T2 注册=PO",
+    "milestones": [
+      {
+        "id": "T1",
+        "title": "gateway pairing / scope 修复",
+        "taskCategory": "runtime_openclaw_gateway",
+        "owner": "ag-main",
+        "status": "scheduled",
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "T2",
+        "title": "agent 注册",
+        "woRef": "WO-DEV-AG-REGISTER-01",
+        "owner": "ag-main",
+        "status": "done",
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "T3",
+        "title": "openclaw_interview_cli_lib 退避+分块",
+        "taskCategory": "openclaw_platform_script",
+        "owner": "human-vp",
+        "status": "scheduled",
+        "dependsOn": [
+          "T2"
+        ],
+        "effortSpawnMinutes": 90,
+        "dispatchMethod": "vp_ide"
+      }
+    ]
+  },
+  "mitigationUntilFixed": {
+    "who": "human-president",
+    "how": "AG 就绪后总裁台访谈",
+    "doc": "docs/04-ops/总裁办事入口_V1.md"
+  },
+  "verification": [
+    {
+      "id": "ICLI-V1",
+      "actor": "human-vp",
+      "action": "单 AG Q1-4 块 120s 内出 outbox",
+      "command": "python3 scripts/vp_interview_openclaw_cli.py --member ag-chenfangxian --dry-run",
+      "evidence": "data/chenfangxian/outbox/interview-test-*.json",
+      "expect": "exit 0; 无 timeout"
+    },
+    {
+      "id": "ICLI-V2",
+      "actor": "human-vp",
+      "action": "关 ISSUE-20260612-004",
+      "command": null,
+      "evidence": "data/issues/ISSUE-20260612-004.json",
+      "expect": "status=closed"
+    }
+  ],
+  "tasks": [],
+  "createdAt": "2026-06-17T12:00:00+08:00",
+  "updatedAt": "2026-06-17T19:00:00+08:00"
+}

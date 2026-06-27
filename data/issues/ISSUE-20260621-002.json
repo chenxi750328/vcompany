@@ -1,0 +1,42 @@
+{
+  "id": "ISSUE-20260621-002",
+  "kind": "issue_ticket",
+  "status": "closed",
+  "severity": "P2",
+  "title": "【命名不一致】AR-COMP-CEREBELLUM-001 使用非架构元素 id，须改为 AR-COMP-VP-CONSOLE-001",
+  "component": "docs/03-ipd/VC-V1-需求分析和系统设计.md §8, docs/05-arch/M0-调度方案组件设计_V1.md",
+  "discoveredAt": "2026-06-21T13:00:00+08:00",
+  "reporter": "human-ceo",
+  "assignee": "ag-chenfangzhu",
+  "rootCause": "V4.0 架构重构将旧 AE-13「例行巡检」合并为元素 vp-console，但 AR 编号仍沿用口语/脚本名 CEREBELLUM，违反架构 P8「逻辑/开发/构建三视图元素同名一致」及 AR 命名惯例（AR-COMP-{元素id}-001）",
+  "evidence": {
+    "archElement": "经营控制与巡检台｜vp-console（§5.2 元素表，无 cerebellum id）",
+    "wrongAr": "AR-COMP-CEREBELLUM-001",
+    "correctAr": "AR-COMP-VP-CONSOLE-001",
+    "peerPattern": "AR-COMP-TRIGGER-001→trigger-plane, AR-COMP-BRIDGE-001→file-bridge, AR-COMP-SCHEDULER-001→dispatcher",
+    "occurrences": "~25+ 引用于 VC-V1 系统设计/M0 组件设计/VP小脑参考/config/outbox"
+  },
+  "fix": {
+    "rename": "AR-COMP-CEREBELLUM-001 → AR-COMP-VP-CONSOLE-001（全仓替换 + 追溯矩阵）",
+    "discipline": [
+      "AR 编号 slug 必须等于架构元素 id（vp-console 不是 cerebellum）",
+      "「小脑」仅作员工级 ag-internal 层或运维口语；不得进入 AR/元素 id",
+      "脚本 vp-cerebellum.py 保留（实现文件名），与元素 vp-console 的映射在 §6.5 已写明"
+    ],
+    "optionalAlias": "修订史可记一行「原 AR-COMP-CEREBELLUM-001 已废弃」"
+  },
+  "history": [
+    {
+      "ts": "2026-06-21T13:00:00+08:00",
+      "action": "opened",
+      "by": "ag-chenfangsi",
+      "note": "总裁指出 AR 编号含非架构元素名；系统工程师登记 ISSUE，归架构师会签后批量改名"
+    },
+    {
+      "ts": "2026-06-21T14:00:00+08:00",
+      "action": "closed",
+      "by": "ag-chenfangzhu",
+      "note": "全仓 AR-COMP-CEREBELLUM-001→AR-COMP-VP-CONSOLE-001；脚本 vp-cerebellum.py 保留为实现映射"
+    }
+  ]
+}

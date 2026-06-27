@@ -1,0 +1,39 @@
+{
+  "id": "president-chat-order-20260617-144609",
+  "kind": "president_order",
+  "status": "closed",
+  "severity": "P2",
+  "title": "总裁令·修复后弦测试 → 陈方弦",
+  "component": "president-console",
+  "discoveredAt": "2026-06-17T14:46:09+08:00",
+  "assignee_hint": "ag-chenfangxian",
+  "assigned_to": "ag-chenfangxian",
+  "dispatch": {
+    "method": "openclaw_spawn",
+    "agentId": "chenfangxian",
+    "taskId": "president-chat-order-20260617-144609",
+    "delivery": {
+      "ok": true,
+      "mode": "sessions_spawn",
+      "runId": "521ec6e2-2827-4448-9689-3a4df7079a08"
+    },
+    "note": "A2A→cursor-agent 误路由已纠正；Gateway spawn chenfangxian subagent"
+  },
+  "history": [
+    {
+      "ts": "2026-06-17T14:52:22.209070+08:00",
+      "action": "scheduler_dispatch",
+      "by": "ag-main",
+      "target": "ag-chenfangxian"
+    },
+    {
+      "ts": "2026-06-17T14:54:26.841717+08:00",
+      "action": "close",
+      "by": "ag-main",
+      "note": "陈方弦 outbox 已回写"
+    }
+  ],
+  "closedAt": "2026-06-17T14:54:26.841717+08:00",
+  "closedBy": "ag-main:scheduler",
+  "fix_outbox": "data/chenfangxian/outbox/president-chat-order-20260617-144609.json"
+}

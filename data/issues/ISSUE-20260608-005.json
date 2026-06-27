@@ -1,0 +1,141 @@
+{
+  "id": "ISSUE-20260608-005",
+  "title": "【issue-dispatch-config】分派规则仅按组件路径匹配，治理类问题单错派组件 owner",
+  "severity": "P3",
+  "priority": "normal",
+  "status": "closed",
+  "issueType": "process_defect",
+  "component": "data/issue-dispatch-config.json, scripts/issue_flow.py",
+  "discoveryPhase": "integration_test",
+  "discoveredBy": "ag-chenfangzhu",
+  "discoveredAt": "2026-06-08T16:20:00+08:00",
+  "owner": "ag-main",
+  "planFixAt": "2026-06-10T00:00:00+08:00",
+  "actualFixAt": "2026-06-10T20:35:00+08:00",
+  "woRef": null,
+  "description": {
+    "phenomenon": "issueType=governance 的问题单（如流程规范缺失、CCB 决策缺口）被路由到组件路径匹配的 component_rules，错误派给组件技术 owner（如 ag-chenfangsi），而非应由 @scheduler（陈小二）处理的流程/治理责任人。",
+    "reproduceSteps": [
+      "1. 提交 issueType=governance, component=scripts/issue_flow.py 的问题单",
+      "2. 观察 issue_flow.match_rule() 返回 component_rules 匹配结果",
+      "3. 问题单被派给 ag-chenfangsi（bridge 组件 owner）而非调度器"
+    ],
+    "expectedBehavior": "issueType 优先于 component 路径匹配；governance/process 类问题单派给 @scheduler",
+    "actualBehavior": "issue-dispatch-config.json 原始版本缺少 type_rules 节，match_rule 直接落入 component_rules",
+    "evidence": {
+      "configBefore": "issue-dispatch-config.json 无 type_rules 节（修复前）",
+      "configAfter": "type_rules 含 governance→@scheduler, doc/arch→ag-chenfangzhu 映射（修复后）",
+      "matchPriority": "assignee_hint > type_rules > component_rules > default（修复后优先级）"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "issueType=governance/process/doc/arch 的问题单",
+    "functional": "部分失效——问题单能到达某个 AG，但 AG 职责不匹配，处理质量下降或不处理",
+    "data": "无",
+    "duration": "问题单流程建立至 2026-06-10 修复，约 2 天",
+    "selfHealing": false,
+    "affectedAgents": [
+      "ag-chenfangsi（被错误分派非职责内问题单）",
+      "@scheduler（应收未收）"
+    ]
+  },
+  "rootCauseAnalysis": {
+    "fiveWhy": [
+      {
+        "why": "为何治理类被派给组件 owner？",
+        "answer": "match_rule 无 type_rules，直接落入 component_rules"
+      },
+      {
+        "why": "为何无 type_rules？",
+        "answer": "问题单 MVP 建立时只设计了组件路径匹配，未考虑问题类型维度"
+      },
+      {
+        "why": "为何未考虑？",
+        "answer": "问题单分派模型参考的是代码 bug 路由，未考虑治理/流程类问题的特殊性"
+      },
+      {
+        "why": "根本原因",
+        "answer": "问题单分类体系（issueType）设计在先，分派规则设计在后，两者未同步；MVP 上线时 type_rules 为空占位"
+      }
+    ],
+    "rootCauseCategory": [
+      "Method（分派规则与分类体系未同步设计）"
+    ],
+    "rootCauseStatement": "问题单分类（issueType）和分派规则（type_rules）未协同设计，MVP 上线时 type_rules 为空，导致类型优先级失效。"
+  },
+  "fix": {
+    "description": "issue-dispatch-config.json 增加 type_rules 节；issue_flow.match_rule() 调整优先级为 assignee_hint > type_rules > component_rules > default。",
+    "changes": [
+      {
+        "file": "data/issue-dispatch-config.json",
+        "desc": "新增 type_rules：governance/process→@scheduler，doc/arch→ag-chenfangzhu"
+      },
+      {
+        "file": "scripts/issue_flow.py",
+        "desc": "match_rule 增加 type_rules 匹配阶段，优先于 component_rules"
+      }
+    ],
+    "verification": "issueType=governance → 路由至 ag-main；issueType=doc → 路由至 ag-chenfangzhu；assignee_hint 仍覆盖所有规则"
+  },
+  "traceabilityReport": {
+    "lateralSpread": [
+      {
+        "scope": "issueType=bug 的问题单路由",
+        "method": "配置检查",
+        "conclusion": "bug 类走 component_rules（正确），不受 type_rules 影响"
+      },
+      {
+        "scope": "缺少 issueType 字段的旧问题单",
+        "method": "data/issues/ 扫描",
+        "conclusion": "无 issueType 字段时 fallback 到 component_rules，行为与修复前一致，不引入新问题"
+      }
+    ],
+    "historicalSimilar": "无",
+    "newlyExposed": [
+      "问题单模板中 issueType 字段为可选，应改为必填（见改进措施）"
+    ]
+  },
+  "improvements": [
+    {
+      "id": "IM-001",
+      "description": "问题单模板（docs/templates/问题单模板.md）将 issueType 改为必填字段，并在模板中列出所有合法值",
+      "type": "process_change",
+      "owner": "vp-陈小五",
+      "planAt": "2026-06-11",
+      "verification": "问题单模板 issueType 标注必填；issue_flow intake 对缺失 issueType 写警告日志"
+    },
+    {
+      "id": "IM-002",
+      "description": "补充分派规则覆盖测试：遍历所有合法 issueType，验证每种类型都有明确分派结果（不落入 default）",
+      "type": "test_supplement",
+      "owner": "ag-main",
+      "planAt": "2026-06-20",
+      "verification": "tests/test_dispatch_rules.py PASS"
+    }
+  ],
+  "history": [
+    {
+      "ts": "2026-06-08T16:20:00+08:00",
+      "by": "ag-chenfangzhu",
+      "status": "open",
+      "note": "发现分派规则缺 type_rules"
+    },
+    {
+      "ts": "2026-06-10T20:33:56+08:00",
+      "by": "issue_flow",
+      "status": "closed",
+      "note": "fix_complete，outbox 验证 PASS"
+    }
+  ],
+  "closureCriteria": {
+    "codeFixed": true,
+    "commitRef": "data/issue-dispatch-config.json, scripts/issue_flow.py (2026-06-10)",
+    "verificationPassed": true,
+    "verificationNote": "4 类 issueType 路由全部验证正确",
+    "improvementsTracked": true,
+    "lateralSweepDone": true,
+    "approvalRequired": false
+  },
+  "createdAt": "2026-06-08T16:20:00+08:00",
+  "updatedAt": "2026-06-11T09:05:00+08:00"
+}

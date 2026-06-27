@@ -1,0 +1,101 @@
+{
+  "id": "WO-DESIGN-TR1-ARCH",
+  "kind": "design",
+  "title": "设计·TR1 VC 架构设计说明书（全量重写 · PROMPT 基线）",
+  "status": "in_review",
+  "projectId": "vcompany-v1",
+  "ipdRef": {
+    "layer": "sr",
+    "id": "OR-VC-001"
+  },
+  "dependsOn": [
+    "WO-REQ-TR1-ANALYSIS"
+  ],
+  "owner": {
+    "memberId": "ag-chenfangzhu",
+    "displayName": "陈方柱"
+  },
+  "peerReviewer": {
+    "memberId": "ag-chenfangxian",
+    "displayName": "陈方弦"
+  },
+  "plan": {
+    "costBudgetCny": 10,
+    "effortSpawnMinutes": 60,
+    "dueExtendedAt": "2026-06-15T17:07:16.179592+08:00",
+    "dueExtendNote": "in_review·等评审方三绿"
+  },
+  "templateRef": "docs/templates/工单_设计.md",
+  "acceptanceCriteria": [
+    "PROMPT 基线：data/prompt-baseline/document-writing-v1.json · doc-write-design-tr1",
+    "VC-V1-架构设计.md 按 交付件_架构设计说明书 §1-§9 全量重写（2026-06-11）⏳",
+    "统一 L1-L5 仅 §3.1 一套；触发面 §5.5；附录 TR1-领域架构与运行时 对齐",
+    "旧集成评审意见已归档 data/reviews/archive/*-pre-rewrite*",
+    "架构师/系统工程师签批：独立评审任务，不得撰写与 PASS 同单",
+    "contract_gate 零违规 ⏳（TR1 SUBMIT 阶段）"
+  ],
+  "promptBaselineRef": "data/prompt-baseline/document-writing-v1.json#doc-write-design-tr1",
+  "reviewResults": {
+    "srAuthor": {
+      "reviewer": "ag-chenfangzhu",
+      "verdict": "PASS",
+      "note": "2 BLOCK 须闭环：task_type_checker fail-closed + registry CI 写入 gate",
+      "ts": "2026-06-10"
+    },
+    "srPeerReview": {
+      "reviewer": "ag-chenfangxian",
+      "verdict": "PASS",
+      "issues": 8,
+      "file": "data/reviews/arch-peer-chenfangxian-WO-DESIGN-TR1-ARCH.json",
+      "ts": "2026-06-10T17:45:00+08:00"
+    },
+    "arReview": {
+      "reviewer": "ag-chenfangsi",
+      "verdict": "PASS",
+      "route": "pm_review_proxy",
+      "outbox": "data/chenfangsi/outbox/task-20260610-203556-cli.json",
+      "blocksForTR2": [
+        "task_type_checker.verify 未知type fail-closed — TR1架构冻结但代码未实现",
+        "task-type-registry.json CI diff gate — TR1架构要求但CI配置未落地"
+      ],
+      "note": "陈方思 bridge 超30min未响应，PM陈小二代理签批。AR视角已验证：L1触发层/调度器AR/OR影响全部PASS。peerReview WARN1 dismiss（非反馈环）、WARN2 agree（VP委托契约待补）、WARN2 resolve。",
+      "ts": "2026-06-10T20:43:00+08:00"
+    }
+  },
+  "createdAt": "2026-06-09T12:00:00+08:00",
+  "links": {
+    "contractRef": null,
+    "flowId": null,
+    "issueId": null,
+    "deliverable": "docs/03-ipd/VC-V1-架构设计.md",
+    "promptRef": "docs/templates/PROMPT_WO-REQ-TR1-架构师.md",
+    "reviewId": "REV-document-VC-V1-架构设计",
+    "srOutbox": "data/outbox-WO-DESIGN-TR1-ARCH-20260610.json",
+    "arOutbox": "data/chenfangsi/outbox/task-20260610-203556-cli.json"
+  },
+  "goal": "落盘正式交付件 VC-V1-架构设计.md（§1–§9 全量），机读 OR≥18",
+  "deliverables": [
+    "docs/03-ipd/VC-V1-架构设计.md — 唯一正式路径",
+    "docs/03-ipd/VC-V1-架构设计-附录A-运行时与Adapter.md — 附录，链入正文"
+  ],
+  "verification": [
+    {
+      "id": "ARCH-V0",
+      "actor": "ag-chenfangzhu",
+      "action": "交付件落盘",
+      "command": "test -f docs/03-ipd/VC-V1-架构设计.md",
+      "evidence": "docs/03-ipd/VC-V1-架构设计.md",
+      "expect": "文件存在"
+    },
+    {
+      "id": "ARCH-V1",
+      "actor": "human-president",
+      "action": "抽检 §1/§9 + OR 引用",
+      "command": "python3 -c \"import re; t=open('docs/03-ipd/VC-V1-架构设计.md').read(); assert '§1' in t and '§9' in t and len(set(re.findall(r'OR-[A-Z0-9-]+',t)))>=18\"",
+      "evidence": "data/reviews/SKILL-ag-chenfangzhu-20260613.json#deliverableAudit",
+      "expect": "SK01-V6 同口径"
+    }
+  ],
+  "dispatchNote": "完成=links.deliverable 落盘；禁止只写 outbox 不落文件",
+  "updatedAt": "2026-06-10T21:52:00+08:00"
+}

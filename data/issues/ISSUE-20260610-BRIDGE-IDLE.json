@@ -1,0 +1,173 @@
+{
+  "id": "ISSUE-20260610-BRIDGE-IDLE",
+  "title": "【bridge-loop】会话空闲时新任务到达 processing/ 不自动处理，唤醒链断路",
+  "severity": "P2",
+  "priority": "high",
+  "status": "closed",
+  "issueType": "design_defect",
+  "component": "scripts/bridge_daemon_lib.py, scripts/bridge-loop-bridge.py",
+  "discoveryPhase": "production",
+  "discoveredBy": "ag-chenfangsi",
+  "discoveredAt": "2026-06-10T15:28:00+08:00",
+  "owner": "vp-陈小五",
+  "planFixAt": "2026-06-11T00:00:00+08:00",
+  "actualFixAt": "2026-06-10T20:30:00+08:00",
+  "woRef": null,
+  "description": {
+    "phenomenon": "陈方思/陈方柱小脑（bridge 通道）空闲后，新任务到达 processing/，bridge-loop 发哨兵至 /tmp 日志文件，IDE 会话 notify_on_output 未连通，不触发新回合，须人工发消息才响应。",
+    "reproduceSteps": [
+      "1. IDE 会话空闲（无新消息）",
+      "2. VP 通过 bridge_enqueue 向 data/chenfangsi/inbox/ 投入新任务",
+      "3. bridge-loop 检测到任务，打印 AGENT_LOOP_WAKE_chenfangsi 至 /tmp/bridge-loop-chenfangsi.log",
+      "4. IDE session notify_on_output 无反应（监听的是 IDE terminal，不是文件）",
+      "5. 须人工向 IDE 会话发消息才触发处理"
+    ],
+    "expectedBehavior": "bridge-loop 在 IDE terminal 运行，哨兵打印到 IDE stdout，notify_on_output 命中，IDE 自动新回合处理积压任务",
+    "actualBehavior": "bridge_daemon_lib.ensure_loop_running() 后台起 bridge-loop 并重定向 stdout→/tmp 日志文件，IDE notify 永远无法捕获",
+    "evidence": {
+      "codeRef": "scripts/bridge_daemon_lib.py:ensure_loop_running() with log_path.open('a') as logf: Popen(...stdout=logf)",
+      "logEvidence": "/tmp/bridge-loop-chenfangsi.log 有哨兵输出，IDE terminal 无",
+      "specRef": "data/chenfangsi/AGENTS.md §小脑：新 deep 单进 processing/ 由 loop 自动 rearm wake"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "所有 bridge 通道 AG（ag-chenfangsi、ag-chenfangzhu）的会话空闲期任务处理",
+    "functional": "全失效——会话空闲时新任务无法自动触发处理，须人工介入",
+    "data": "任务积压在 processing/，无数据损坏",
+    "duration": "自 2026-06-09 bridge_daemon_lib 引入 ensure_loop_running() 至修复，约 24h",
+    "selfHealing": false,
+    "affectedAgents": [
+      "ag-chenfangsi",
+      "ag-chenfangzhu"
+    ]
+  },
+  "rootCauseAnalysis": {
+    "fiveWhy": [
+      {
+        "why": "为何新任务不自动触发？",
+        "answer": "bridge-loop 哨兵进了文件，IDE notify 收不到"
+      },
+      {
+        "why": "为何进文件？",
+        "answer": "ensure_loop_running() 以 Popen stdout→logf 后台起 bridge-loop"
+      },
+      {
+        "why": "为何这样实现？",
+        "answer": "ensure_boot_stack() 追求『机器级自启，不依赖 IDE』，与 AGENTS.md 的『IDE terminal 里跑』设计矛盾"
+      },
+      {
+        "why": "为何矛盾未被发现？",
+        "answer": "两个设计目标写在不同文档（bridge_daemon_lib 注释 vs AGENTS.md），没有统一的运行时约束文档"
+      },
+      {
+        "why": "根本原因",
+        "answer": "bridge loop 运行时约束（必须 IDE terminal stdout）未集中文档化，设计时两个目标相互矛盾，无人发现"
+      }
+    ],
+    "rootCauseCategory": [
+      "Method（运行时约束文档分散）",
+      "Machine（无唤醒链 E2E 测试）"
+    ],
+    "rootCauseStatement": "与 ISSUE-20260611-002 同根因：bridge/VP/PM loop 的『必须 IDE terminal』约束未集中记录，各处分散设计导致实现与约束矛盾。"
+  },
+  "fix": {
+    "description": "bridge_daemon_lib.ensure_loop_running() 改为只检测进程（pgrep）；bridge-loop 由 IDE 会话手动在 terminal 中启动，配置 notify_on_output。",
+    "changes": [
+      {
+        "file": "scripts/bridge_daemon_lib.py",
+        "desc": "ensure_loop_running 改为 _detect_loop_pid，不后台起日志版"
+      }
+    ],
+    "verification": "IDE terminal 跑 bridge-loop-bridge.py chenfangsi，向 inbox 投任务，30s 内 IDE 收到 AGENT_LOOP_WAKE_chenfangsi 触发新回合"
+  },
+  "traceabilityReport": {
+    "lateralSpread": [
+      {
+        "scope": "VP loop (vp-loop-bridge.py)",
+        "method": "代码审查",
+        "conclusion": "同类问题，已记录为 ISSUE-20260611-002，同步修复"
+      },
+      {
+        "scope": "PM loop (pm-loop-bridge.py)",
+        "method": "代码审查",
+        "conclusion": "同类问题，同步修复"
+      },
+      {
+        "scope": "bridge-loop-bridge 的 bridge 通道（chenfangzhu）",
+        "method": "代码审查",
+        "conclusion": "同样受影响，同步修复"
+      }
+    ],
+    "historicalSimilar": "ISSUE-20260611-002（VP loop 同类问题）——同一根因在多个 loop 中重复出现",
+    "newlyExposed": [
+      "bridge_daemon_lib 的 ensure_boot_stack() 注释写『机器级自启』与 AGENTS.md 写『IDE terminal』的矛盾是系统性设计矛盾，需统一文档",
+      "bridge 通道 AGENTS.md 中的小脑启动 SOP 不完整，需补充 IDE notify_on_output 配置步骤"
+    ]
+  },
+  "improvements": [
+    {
+      "id": "IM-001",
+      "description": "建立唯一的 loop 运行时约束文档（docs/05-arch/运行时约束_V1.md）：明确所有 loop（VP/PM/bridge）必须在 IDE terminal 运行，禁止后台日志版；所有 ensure_loop 系列函数仅做检测不做启动",
+      "type": "architecture_doc",
+      "owner": "ag-chenfangzhu",
+      "planAt": "2026-06-15",
+      "verification": "文档存在；bridge_daemon_lib 所有 ensure_* 函数注释引用此文档"
+    },
+    {
+      "id": "IM-002",
+      "description": "各 AG 的 AGENTS.md 小脑章节补充 IDE notify_on_output 配置步骤和验证方法（写入 pattern 和验证命令）",
+      "type": "process_change",
+      "owner": "ag-chenfangsi",
+      "planAt": "2026-06-15",
+      "verification": "data/chenfangsi/AGENTS.md 和 data/chenfangzhu/AGENTS.md 含完整启动+验证步骤"
+    },
+    {
+      "id": "IM-003",
+      "description": "补充 bridge loop 唤醒链 liveness 测试：投入测试任务后 30s 内 IDE 收到哨兵，否则报 FAIL",
+      "type": "test_supplement",
+      "owner": "ag-chenfangsi",
+      "planAt": "2026-06-20",
+      "verification": "tests/test_bridge_loop_liveness.sh PASS"
+    }
+  ],
+  "history": [
+    {
+      "ts": "2026-06-10T15:28:00+08:00",
+      "by": "ag-chenfangsi",
+      "status": "open",
+      "note": "发现会话空闲时新任务不处理"
+    },
+    {
+      "ts": "2026-06-10T20:30:00+08:00",
+      "by": "vp-陈小五",
+      "status": "fixed",
+      "note": "ensure_loop_running 改为只检测，不后台起日志版"
+    },
+    {
+      "ts": "2026-06-11T09:05:00+08:00",
+      "by": "vp-陈小五",
+      "status": "fixed",
+      "note": "华为规范问题单补充完整"
+    },
+    {
+      "ts": "2026-06-11T09:15:31.519302+08:00",
+      "action": "close",
+      "by": "issue_flow",
+      "note": "same_day: bridge_daemon fix verified"
+    }
+  ],
+  "closureCriteria": {
+    "codeFixed": true,
+    "commitRef": "scripts/bridge_daemon_lib.py (2026-06-10 20:30)",
+    "verificationPassed": false,
+    "verificationNote": "代码已修复；IDE terminal liveness 验证待补",
+    "improvementsTracked": true,
+    "lateralSweepDone": true,
+    "approvalRequired": false
+  },
+  "createdAt": "2026-06-10T15:28:00+08:00",
+  "updatedAt": "2026-06-11T09:05:00+08:00",
+  "closedAt": "2026-06-11T09:15:31.519279+08:00",
+  "closedBy": "issue_flow",
+  "close_note": "same_day: bridge_daemon fix verified"
+}

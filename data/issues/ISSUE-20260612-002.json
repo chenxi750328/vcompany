@@ -1,0 +1,32 @@
+{
+  "id": "ISSUE-20260612-002",
+  "title": "【流程缺陷】系统工程师越权直接修改 bridge_loop_lib.py 未走开发评审流程",
+  "severity": "P2",
+  "priority": "high",
+  "status": "closed",
+  "issueType": "process_defect",
+  "component": "scripts/bridge_loop_lib.py, 流程：角色分工与代码评审门禁",
+  "discoveryPhase": "production",
+  "discoveredBy": "ag-chenfangsi（自发现）",
+  "discoveredAt": "2026-06-12T16:21:45.081405+08:00",
+  "owner": "ag-chenfangsi",
+  "planFixAt": "2026-06-12T16:21:45.081405+08:00",
+  "actualFixAt": "2026-06-12T16:21:45.081405+08:00",
+  "rootCause": "系统工程师陈方思在处理 ISSUE-20260612-001（bridge_health 路由 gap）时，直接修改了 bridge_loop_lib.py 源码，未经：① 提交给开发 ag-chenfangjin 实现；② code review；③ 单元测试（tests/test_task_type_checker.py 类）；④ contract_gate 门禁验证。违反了系统工程与开发的角色边界（见 docs/05-arch/系统设计与架构设计分工_V1.md）。",
+  "immediateAction": "已手动还原 bridge_loop_lib.py 至原始内容（187行）；已删除越权的 fix/ 分支尝试。",
+  "correctiveAction": "1. 将修复方案以问题单描述形式补充到 ISSUE-20260612-001（系统工程师职责）\n2. 由 ag-chenfangjin 按描述实现，走 code review + test gate\n3. 将「系统工程师不得直接改代码」加入陈方思小脑待办，强化纪律",
+  "preventiveAction": "更新 AGENTS.md §巡检纪律 加一条：代码缺陷/架构 gap → 只提问题单+方案描述，不直接改代码；把开发工单派给 ag-chenfangjin",
+  "woRef": "ISSUE-20260612-001",
+  "note": "代码已还原，流程无残留影响",
+  "closedAt": "2026-06-17T14:52:22.190864+08:00",
+  "closedBy": "ag-main:scheduler",
+  "close_note": "代码已还原；预防措施已记入 AGENTS.md",
+  "history": [
+    {
+      "ts": "2026-06-17T14:52:22.190878+08:00",
+      "action": "close",
+      "by": "ag-main",
+      "note": "bundle BUNDLE-MAIN-001"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "WO-SKILL-BASELINE-01",
+  "kind": "mgmt",
+  "title": "撰写方技能基线口试（柱/思）",
+  "status": "done",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-INTERVIEW-01",
+    "WO-MGMT-BASELINE-GATE-01"
+  ],
+  "owner": {
+    "memberId": "human-president",
+    "displayName": "总裁"
+  },
+  "vpOwner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "goSeq": 3,
+  "templateRef": "docs/templates/工单_管理.md",
+  "docRef": "docs/04-ops/技能基线口试清单_2026-06-12.md",
+  "presidentCard": "docs/04-ops/总裁口试卡_撰写方_2026-06-12.md",
+  "subjects": [
+    {
+      "memberId": "ag-chenfangzhu",
+      "role": "arch",
+      "workspace": "cx-vp-chenfangzhu.code-workspace",
+      "questions": 3,
+      "reviewPattern": "data/reviews/SKILL-ag-chenfangzhu-YYYYMMDD.json"
+    },
+    {
+      "memberId": "ag-chenfangsi",
+      "role": "syseng",
+      "workspace": "cx-vp-chenfangsi.code-workspace",
+      "questions": 4,
+      "note": "含总裁现场访谈纪律题",
+      "reviewPattern": "data/reviews/SKILL-ag-chenfangsi-YYYYMMDD.json"
+    }
+  ],
+  "verification": [
+    {
+      "id": "SK01-V1",
+      "actor": "human-president",
+      "action": "开 workspace 按口试卡口头提问",
+      "command": null,
+      "evidence": "docs/04-ops/总裁口试卡_撰写方_2026-06-12.md",
+      "expect": "柱3题+思4题（含纪律题）均有记录"
+    },
+    {
+      "id": "SK01-V2",
+      "actor": "human-vp",
+      "action": "写口试记录 JSON",
+      "command": null,
+      "evidence": "data/reviews/SKILL-ag-chenfangzhu-YYYYMMDD.json",
+      "expect": "verdict PASS|FAIL; memberId; questions[] 逐题摘要"
+    },
+    {
+      "id": "SK01-V3",
+      "actor": "human-vp",
+      "action": "登记 registry（柱）",
+      "command": "python3 scripts/skill_registry_record.py record --member ag-chenfangzhu --review data/reviews/SKILL-ag-chenfangzhu-YYYYMMDD.json --level 入门 --verdict PASS",
+      "evidence": "data/team-interview-registry.json",
+      "expect": "exit 0; skillInterviewOk=true; skillLevel=入门"
+    },
+    {
+      "id": "SK01-V4",
+      "actor": "human-vp",
+      "action": "登记 registry（思）",
+      "command": "python3 scripts/skill_registry_record.py record --member ag-chenfangsi --review data/reviews/SKILL-ag-chenfangsi-YYYYMMDD.json --level 入门 --verdict PASS",
+      "evidence": "data/team-interview-registry.json",
+      "expect": "exit 0; skillInterviewOk=true; skillLevel=入门"
+    },
+    {
+      "id": "SK01-V5",
+      "actor": "human-vp",
+      "action": "机读验收本工单 subjects 齐",
+      "command": "python3 scripts/skill_registry_record.py verify --wo WO-SKILL-BASELINE-01",
+      "evidence": "data/team-interview-registry.json",
+      "expect": "exit 0; failures=[]"
+    },
+    {
+      "id": "SK01-V6",
+      "actor": "human-president",
+      "action": "抽检柱架构交付件（防思类 prompt 增量事故）",
+      "command": "test -f docs/03-ipd/VC-V1-架构设计.md && python3 -c \"import re; t=open('docs/03-ipd/VC-V1-架构设计.md').read(); assert '§1' in t and '§9' in t and len(set(re.findall(r'OR-[A-Z0-9-]+',t)))>=18\"",
+      "evidence": "data/reviews/SKILL-ag-chenfangzhu-20260613.json#deliverableAudit",
+      "expect": "总裁目视§1-§9 + 机读 OR 引用≥18；通过后 deliverableAudit.status=done"
+    },
+    {
+      "id": "SK01-V7",
+      "actor": "human-vp",
+      "action": "关单",
+      "command": "python3 -c \"import json; assert json.load(open('data/work-orders/WO-SKILL-BASELINE-01.json'))['status']=='done'\"",
+      "evidence": "data/work-orders/WO-SKILL-BASELINE-01.json",
+      "expect": "SK01-V5+V6 通过后 VP 改 status=done; 双写 vp-go-queue seq③"
+    }
+  ],
+  "updatedAt": "2026-06-17T12:00:00+08:00",
+  "closedAt": "2026-06-17T12:00:00+08:00",
+  "closeNote": "SK01-V5+V6 通过；总裁 2026-06-17 架构稿目视 PASS",
+  "plan": {}
+}

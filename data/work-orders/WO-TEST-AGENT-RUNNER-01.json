@@ -1,0 +1,52 @@
+{
+  "id": "WO-TEST-AGENT-RUNNER-01",
+  "kind": "test",
+  "title": "试跑·Agent回执+小脑检查",
+  "status": "done",
+  "projectId": "vcompany-v1",
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "plan": {
+    "dueAt": "2026-06-21",
+    "note": "验证 Agent 回执协议：in_progress/need_human/done + 小脑 verify"
+  },
+  "workflow": {
+    "dag": [
+      {
+        "id": "write_evidence",
+        "action": "创建 evidence 文件并写入 PASS 标记",
+        "hint": "mkdir -p data/.wo-test-agent-runner && echo WO-TEST-AGENT-RUNNER-01-PASS > data/.wo-test-agent-runner/evidence.txt",
+        "verify": {
+          "command": "test -f data/.wo-test-agent-runner/evidence.txt && grep -q WO-TEST-AGENT-RUNNER-01-PASS data/.wo-test-agent-runner/evidence.txt",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "write_done_marker",
+        "action": "追加 done 标记文件",
+        "hint": "echo done > data/.wo-test-agent-runner/done.marker",
+        "dependsOn": [
+          "write_evidence"
+        ],
+        "verify": {
+          "command": "test -f data/.wo-test-agent-runner/done.marker",
+          "expect": "exit 0"
+        }
+      }
+    ]
+  },
+  "verification": [
+    {
+      "id": "TEST-V1",
+      "actor": "human-vp",
+      "action": "两节点 evidence + done.marker 齐全",
+      "command": "test -f data/.wo-test-agent-runner/done.marker",
+      "expect": "exit 0"
+    }
+  ],
+  "createdAt": "2026-06-20T14:00:00+08:00",
+  "updatedAt": "2026-06-20T21:47:43.249082+08:00",
+  "progressNote": "agent-executor init 2026-06-20T21:47"
+}

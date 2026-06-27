@@ -1,0 +1,42 @@
+{
+  "id": "ISSUE-20260614-002",
+  "kind": "issue_ticket",
+  "status": "closed",
+  "severity": "P0",
+  "title": "【infra】cursor-ecs-proxy-restart.bat 已执行仍无 Sonnet — CURSOR2 保护致 Global User=direct 清空模型目录",
+  "component": "ecs-proxy start-cursor-launch.ps1, Ecs-GetProxyPatch direct, ProtectedWorkspaces CURSOR2",
+  "discoveredAt": "2026-06-14T16:30:00+08:00",
+  "reporter": "user",
+  "assignee": "ecs-proxy-dev",
+  "evidence": {
+    "userAction": "用户已双击 cursor-ecs-proxy-restart.bat（= ecs-go.ps1 proxy-restart），非未执行",
+    "launchLog": "%USERPROFILE%\\.ecs-proxy\\last-cursor-launch.log — Global User = direct (CURSOR2 protected)",
+    "cursorSession": "20260614T161713，主进程 --proxy-server=172.28.16.1:7890 --disable-http2",
+    "tunnel": "7890 pid=61800 egress=US",
+    "symptom": "Agent 窗与 Edit 窗模型下拉均无 Sonnet；catalogModelId=default resolvedParams=0",
+    "regression": "同日 14:49 曾出现 catalogModelId=claude-sonnet-4-6（目录有 Sonnet 但 resolvedParams=0）；16:17+ 目录降级为 default",
+    "wslSignal": "Ignoring capabilities from non-authoritative host (got 1, expected 3)",
+    "userSettingsConflict": "User settings http.proxy='' cursor.network.http2=true；进程 --disable-http2；direct 补丁硬编码 http2:true"
+  },
+  "rootCause": "proxy-restart 为保护 ProtectedWorkspaces=CURSOR2，强制 Global User=direct（无 http.proxy），模型目录拉取走直连/CN 路径，Sonnet 从全局目录剔除；BAT 本身运行正常，无法修复此设计缺陷",
+  "requestedFix": [
+    "proxy-restart 在 CURSOR2 保护模式下仍须保证 Win 侧模型目录走 US 代理（至少 User disableHttp2 与进程一致；或 catalog 专用代理层）",
+    "Ecs-GetProxyPatch direct 勿硬编码 cursor.network.http2=true，应跟随 Http2Enabled",
+    "验收：/home/cx WSL 窗 Agent+Edit 下拉可见 claude-sonnet-4-6，日志 resolvedParams=3"
+  ],
+  "userImpact": "用户已按文档执行 BAT，不应再被要求重复同样操作",
+  "history": [
+    {
+      "ts": "2026-06-14T16:30:00+08:00",
+      "action": "opened",
+      "by": "ag-chenfangsi",
+      "note": "用户指正：已用 BAT，agent 误建议重复执行"
+    },
+    {
+      "ts": "2026-06-15T15:19:00+08:00",
+      "action": "closed",
+      "by": "user",
+      "note": "Sonnet 已恢复可用，用户确认关闭"
+    }
+  ]
+}

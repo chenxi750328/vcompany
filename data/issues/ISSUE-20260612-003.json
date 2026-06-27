@@ -1,0 +1,35 @@
+{
+  "id": "ISSUE-20260612-003",
+  "title": "【流程缺陷】系统工程师直接 dispatch 给陈方柱，绕过调度器陈小二",
+  "severity": "P2",
+  "priority": "high",
+  "status": "closed",
+  "closedAt": "2026-06-17T18:30:00+08:00",
+  "closedBy": "human-vp",
+  "closeReason": "文档侧已闭环(AGENTS/ag-constraints)；代码拦截归 WO-GOV-DISCIPLINE-01→陈方锦；撤回思 bridge 错派",
+  "issueType": "process_defect",
+  "component": "流程：SR-SCHEDULER-001，bridge_enqueue.py 调用规范",
+  "discoveredBy": "VP（用户反馈）",
+  "discoveredAt": "2026-06-12T16:30:41.240779+08:00",
+  "owner": "ag-chenfangjin",
+  "fixWo": "WO-GOV-DISCIPLINE-01",
+  "rootCause": "陈方思用 bridge_enqueue.py ag-chenfangzhu 直接写 data/chenfangzhu/inbox/，绕过调度器陈小二。违反 SR-SCHEDULER-001（陈小二是唯一 dispatch 节点）和自己编写的 VC-V1-需求分析和系统设计.md §2.4 SC-GOV-01。",
+  "immediateAction": "已将越权任务从 chenfangzhu/processing 撤回，标注 _abort=True 归档到 done/。",
+  "correctiveAction": "需经 ISSUE-20260612-001 的架构评估请求，应通过 vp-debate-queue.py 向 VP 反馈，由 VP 委托陈小二决策是否派单。",
+  "preventiveAction": "在 AGENTS.md §绝对禁止 补充：不得直接 bridge_enqueue 给其他 AG，必须经调度器。",
+  "assigned_to": "ag-chenfangjin",
+  "dispatch": {
+    "method": "bridge",
+    "recalledAt": "2026-06-17T18:30:00+08:00",
+    "recallReason": "错派思；代码任务归 WO-GOV milestone GD01-T3/T4",
+    "taskId": "issue-fix-issue-20260612-003"
+  },
+  "history": [
+    {
+      "ts": "2026-06-17T18:30:00+08:00",
+      "action": "closed",
+      "by": "human-vp",
+      "note": "superseded by WO-GOV-DISCIPLINE-01 plan milestones"
+    }
+  ]
+}

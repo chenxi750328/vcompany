@@ -1,0 +1,69 @@
+{
+  "id": "WO-CORE-05",
+  "kind": "mgmt",
+  "title": "总裁登记 skillLevel（TR1 战斗编组）",
+  "status": "done",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-INTERVIEW-02"
+  ],
+  "owner": {
+    "memberId": "human-president",
+    "displayName": "总裁"
+  },
+  "vpOwner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "goSeq": 6,
+  "goal": "五人 skillLevel 登记至 team-members.json；双侧三绿齐",
+  "deliverables": [
+    "data/team-members.json — 战斗编组 skillLevel",
+    "data/team-interview-registry.json — presidentSkillRegistered"
+  ],
+  "subjects": [
+    {
+      "memberId": "ag-chenfangzhu",
+      "skillLevel": "入门"
+    },
+    {
+      "memberId": "ag-chenfangsi",
+      "skillLevel": "入门"
+    },
+    {
+      "memberId": "ag-chenfangxian",
+      "skillLevel": "入门"
+    },
+    {
+      "memberId": "ag-chenfangduan",
+      "skillLevel": "入门"
+    },
+    {
+      "memberId": "ag-claude-agent",
+      "skillLevel": "入门"
+    }
+  ],
+  "verification": [
+    {
+      "id": "C05-V1",
+      "actor": "human-vp",
+      "action": "registry 双侧三绿 + skillLevel",
+      "command": "python3 scripts/core05_complete.py --gate",
+      "evidence": "data/team-interview-registry.json",
+      "expect": "exit 0; COMBAT_GROUP 全 role+skill+level OK"
+    },
+    {
+      "id": "C05-V2",
+      "actor": "human-vp",
+      "action": "team-members skillLevel 同步",
+      "command": "python3 scripts/core05_complete.py --gate",
+      "evidence": "data/team-members.json",
+      "expect": "5 人 skillLevel 非空"
+    }
+  ],
+  "completedAt": "2026-06-27T06:40:58.319267+08:00",
+  "completedBy": "human-vp",
+  "progressNote": "routine_stall_wake·GO⑥登记·registry已齐",
+  "presidentWaiver": true,
+  "updatedAt": "2026-06-27T06:40:58.319267+08:00"
+}

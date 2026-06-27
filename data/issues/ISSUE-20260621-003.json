@@ -1,0 +1,63 @@
+{
+  "id": "ISSUE-20260621-003",
+  "kind": "issue_ticket",
+  "status": "closed",
+  "severity": "P1",
+  "title": "【M0 边界】vp-console 仍内嵌 wo_advance / m0_roster 调度逻辑，须迁入 AR-COMP-SCHEDULER-001",
+  "component": "scripts/vp-cerebellum.py, scripts/wo-agent-executor-tick.py, data/ag-cerebellum-registry.json",
+  "discoveredAt": "2026-06-21T15:30:00+08:00",
+  "reporter": "ag-chenfangsi",
+  "assignee": "ag-chenfangzhu",
+  "relatedDocs": [
+    "docs/05-arch/M0-调度方案组件设计_V1.md",
+    "docs/04-ops/VP小脑与秘书机制参考_V1.md",
+    "docs/03-ipd/VC-V1-架构设计.md §5.2 / P19"
+  ],
+  "relatedWo": [
+    "WO-MGMT-M0-ROSTER-01",
+    "WO-TEST-AGENT-RUNNER-01"
+  ],
+  "rootCause": "总裁 2026-06-21 裁定 DAG 推进现拆 SCHEDULER、不等 TR2；文档 V1.1 已写边界，但 vp-cerebellum.py 仍直接 import wo_advance_lib.tick_all_active_wos 与 m0_roster_tick_lib.tick_m0_roster，违反「vp-console 只读快照 + escalate」",
+  "evidence": {
+    "partialSplit": "agent_executor 已 subprocess 调用 wo-agent-executor-tick.py，读 data/ops/wo-agent-executor-last-tick.json 后 write_wake",
+    "unifiedScheduler": "scripts/wo-scheduler-tick.py 已创建；vp-cerebellum subprocess 读 data/ops/scheduler-last-tick.json",
+    "stillCoupled": [
+      "scripts/vp-cerebellum.py:469 import wo_advance_lib.tick_all_active_wos",
+      "scripts/vp-cerebellum.py:653 import m0_roster_tick_lib.tick_m0_roster"
+    ],
+    "docClaim": "M0 组件设计 §4.2 称 vp-cerebellum「不含 DAG 推进」——与 wo_advance 内嵌矛盾",
+    "grepPass": "rg 'try_auto_vp_m0' scripts/vp-cerebellum.py → 无匹配（auto_vp_m0 已迁出）"
+  },
+  "fix": {
+    "targetBoundary": {
+      "AR-COMP-SCHEDULER-001": "WO 推进（wo_advance）、M0 roster tick、agent_executor tick、auto_vp_m0、verify/advance",
+      "AR-COMP-VP-CONSOLE-001": "0-LLM 巡检、读 scheduler 快照、escalate、唯一 write_wake、deliver_scheduler_async"
+    },
+    "implementation": [
+      "新建 scripts/wo-scheduler-tick.py：顺序调用 tick_all_active_wos + tick_m0_roster + tick_agent_executor；publish 统一快照 data/ops/scheduler-last-tick.json（或扩展现有 last-tick 结构）",
+      "vp-cerebellum.py：移除 wo_advance_lib / m0_roster_tick_lib 直调；改为 subprocess wo-scheduler-tick.py（或仅读快照，scheduler 由 @scheduler poller 独立跑）",
+      "ag-cerebellum-registry.json：@scheduler.poller 增补 wo-scheduler-tick（与 issue_flow tick 并列或合并策略须 WO 定案）",
+      "保留 vp-cerebellum 对 wo-agent-executor-last-tick.json 的 needs_wake 消费链直至统一快照落地"
+    ],
+    "gates": [
+      "rg 'wo_advance_lib|m0_roster_tick_lib' scripts/vp-cerebellum.py → 无 import",
+      "rg 'try_auto_vp_m0' scripts/vp-cerebellum.py → 无匹配",
+      "python3 scripts/wo-agent-executor-tick.py → last-tick needs_wake/autoVpM0 字段正确",
+      "python3 scripts/vp-cerebellum.py --once → needs_wake 时写 .vp-brain-wake，且不执行 advance"
+    ]
+  },
+  "history": [
+    {
+      "ts": "2026-06-21T15:30:00+08:00",
+      "action": "opened",
+      "by": "ag-chenfangsi",
+      "note": "M0 文档 V1.2 对齐审计：agent_executor 已拆，wo_advance/m0_roster 仍混在 vp-console；登记 ISSUE 待实现 WO"
+    },
+    {
+      "ts": "2026-06-21T16:14:00+08:00",
+      "action": "closed",
+      "by": "human-vp",
+      "note": "wo-scheduler-tick.py 落地；vp-cerebellum 移除 wo_advance/m0_roster 直调；grep gate PASS"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "id": "WO-INTERVIEW-03",
+  "kind": "mgmt",
+  "title": "评审方岗位访谈（十一问）· 弦/端/孤",
+  "status": "done",
+  "blockReason": null,
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-MGMT-BASELINE-GATE-01"
+  ],
+  "blockedBy": [],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "goSeq": 2,
+  "subjects": [
+    {
+      "memberId": "ag-chenfangxian",
+      "displayName": "陈方弦",
+      "channel": "openclaw",
+      "presidentEntry": "总裁台→陈方弦"
+    },
+    {
+      "memberId": "ag-chenfangduan",
+      "displayName": "陈方端",
+      "channel": "openclaw",
+      "presidentEntry": "总裁台→陈方端"
+    },
+    {
+      "memberId": "ag-claude-agent",
+      "displayName": "陈正孤",
+      "channel": "openclaw",
+      "presidentEntry": "总裁台→陈正孤"
+    }
+  ],
+  "templateRef": "docs/templates/工单_管理.md",
+  "docRef": "docs/04-ops/AG岗位访谈议题_V1.md",
+  "presidentEntryDoc": "docs/04-ops/总裁办事入口_V1.md",
+  "presidentCard": "docs/04-ops/总裁口试卡_评审方_2026-06-17.md",
+  "goal": "弦/端/孤 完成十一问并 outbox 落盘；就绪后总裁台手动或 CLI 自动二选一",
+  "plan": {
+    "costBudgetCny": 0,
+    "effortSpawnMinutes": 90,
+    "note": "总裁访谈约 45min；前置注册+CLI 由 PO/开发完成",
+    "milestones": [
+      {
+        "id": "IV03-M1",
+        "title": "OpenClaw 注册弦/端",
+        "owner": "ag-main",
+        "woRef": "WO-DEV-AG-REGISTER-01",
+        "status": "done",
+        "doneWhen": "ag_readiness_lib 对 ag-chenfangxian/ag-chenfangduan ok=true",
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "IV03-M2",
+        "title": "访谈 CLI 可跑（或明确走手动轨）",
+        "owner": "human-vp",
+        "woRef": "WO-DEV-INTERVIEW-CLI-001",
+        "status": "scheduled",
+        "dependsOn": [
+          "IV03-M1"
+        ],
+        "doneWhen": "vp_interview_openclaw_cli dry-run exit 0 或 ISSUE-004 closed+手动轨启用",
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "IV03-M3",
+        "title": "总裁台十一问（弦/端/孤）",
+        "owner": "human-president",
+        "status": "in_progress",
+        "blockedBy": [],
+        "effortMinutes": 45,
+        "doneWhen": "三人各有合法 outbox/interview-*.json"
+      }
+    ]
+  },
+  "blocker": {
+    "issueId": "ISSUE-20260612-004",
+    "summary": "OpenClaw 访谈 CLI 120s 超时",
+    "workaround": "AG 就绪后总裁台手动访谈",
+    "fixWo": "WO-DEV-INTERVIEW-CLI-001",
+    "unblockWhen": "WO-DEV-AG-REGISTER-01 verification REG-V1+REG-V2 PASS"
+  },
+  "verification": [
+    {
+      "id": "IV03-V1",
+      "actor": "human-president",
+      "action": "总裁台手动访谈（无 IDE 窗的 AG）",
+      "command": null,
+      "evidence": "docs/04-ops/总裁办事入口_V1.md",
+      "expect": "三人各有 outbox/interview-*.json"
+    },
+    {
+      "id": "IV03-V2",
+      "actor": "human-vp",
+      "action": "registry 登记 roleInterviewOk",
+      "command": "python3 scripts/interview_registry_sync.py",
+      "evidence": "data/team-interview-registry.json",
+      "expect": "ag-chenfangxian/ag-chenfangduan/ag-claude-agent roleInterviewOk=true"
+    }
+  ],
+  "updatedAt": "2026-06-26T10:12:14.410434+08:00",
+  "progressNote": "三口试已过·补跑闭环（总裁已批但未触发）",
+  "completedAt": "2026-06-26T10:12:14.410434+08:00",
+  "completedBy": "human-president"
+}

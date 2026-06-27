@@ -1,0 +1,27 @@
+{
+  "id": "WO-REQ-VC-DECOMPOSE",
+  "kind": "req",
+  "title": "需求分解·FLOWTEST OR→FT 场景",
+  "status": "done",
+  "projectId": "vcompany-v1",
+  "ipdRef": {
+    "layer": "ft",
+    "id": "FT-FLOWTEST-001"
+  },
+  "dependsOn": [
+    "WO-REQ-VC-ANALYSIS"
+  ],
+  "owner": {
+    "memberId": "ag-main",
+    "displayName": "陈小二"
+  },
+  "plan": {
+    "dueAt": "2026-06-08"
+  },
+  "links": {
+    "contractRef": "ag-dispatch-v1"
+  },
+  "templateRef": "docs/templates/工单_需求.md",
+  "createdAt": "2026-06-08T17:00:00+08:00",
+  "updatedAt": "2026-06-08T18:00:00+08:00"
+}
