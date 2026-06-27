@@ -23,7 +23,7 @@
 
 | 环境 | Sign in | 聊天/API | vcompany 用法 |
 |------|---------|----------|---------------|
-| **Windows 本机 VS Code** | ✅ 可用 | ✅（`127.0.0.1:56866` + Lantern） | **Gemini 唯一入口** |
+| **Windows 本机 VS Code** | ✅ 可用 | ✅（ECS2 WireGuard UDP `10.66.66.1:7890`） | **Gemini 唯一入口** |
 | **Remote-WSL** | ❌ 浏览器能登 Google，回 VS Code **登录失败** | ❌ `oauth2.googleapis.com` 超时 | Cursor/终端/仓开发；**不做 Gemini Sign in** |
 
 **原因（两段）**
@@ -41,8 +41,8 @@
 
 **A — Windows 本机**
 
-1. `文件 → 打开工作区` → `agentfuture/cx-vp.code-workspace`（**不要** Remote-WSL）  
-2. `"http.proxy": "http://127.0.0.1:56866"` → Reload → Sign in  
+1. `文件 → 打开工作区` → `cx-vp.code-workspace`（已配 `http.proxy: http://10.66.66.1:7890`）
+2. 确保 ECS2 隧道（方案②）在线 → Reload → Sign in  
 
 **B — 凭证同步（回答「能不能拷过去」：能拷，但有两关）**
 
@@ -69,6 +69,16 @@ GEMINI_PROXY=http://$(ip route | awk '/default/{print $3}'):56866 /home/cx/bin/g
 
 **编码/仓**：日常仍可用 **WSL Remote**（Cursor、bash）；Gemini 按 A 或 B。  
 **团建陈方无**：市场交付 `vcompany/docs/01-market/tb-001-insight.md`（A 或 B 任一通路）。
+
+---
+
+## 2.1 陈方无自动化文件桥（2026-06-08 验通）
+
+VP 投递 `data/chenfangwu/inbox/*.json` → **`vp-bridge-router`** → Windows **pywinauto** 向 Gemini **订阅聊天**发送 **`/process-inbox`** → Agent 按 **`GEMINI.md`** 写 outbox 并归档。
+
+- **不是** API / A2A / DS 顶替  
+- **`/process-inbox`**：写在 `GEMINI.md` 里的自定义触发词（Google 自动加载该文件），非 Cursor Skill  
+- 全文：[`陈方无GeminiIDE文件桥与process-inbox_V1.md`](陈方无GeminiIDE文件桥与process-inbox_V1.md)
 
 ---
 
@@ -117,24 +127,16 @@ Post https://cloudcode-pa.googleapis.com/.../generateChat
 /home/cx/bin/gemini-network-check.sh
 ```
 
-**修复（总裁环境：Windows Lantern · 56866）**
+**修复（总裁环境：ECS2 代理 · 7890）**
 
 | 打开方式 | `http.proxy` |
 |----------|----------------|
-| **Windows 本机 VS Code** | `http://127.0.0.1:56866` |
-| **WSL Remote** | `http://172.28.16.1:56866`（WSL 网关=Windows；见 `gemini-lantern-wsl-host.sh`） |
+| **Windows 本机 VS Code** | `http://10.66.66.1:7890` |
+| **WSL Remote** | `http://172.28.16.1:7890`（WSL 网关=Windows） |
 
-已写入：
+已写入 `cx-vp.code-workspace`。Gemini Sign in 走 7890，Google OAuth 可达。
 
-- `C:\Users\chenx\AppData\Roaming\Code\User\settings.json`（Windows）
-- `~/.vscode-server/data/Machine/settings.json`（WSL Remote）
-
-**注意**：Lantern 默认只监听 Windows `127.0.0.1` 时，WSL 连 `172.28.16.1:56866` 可能仍失败 → 需在 Lantern **允许局域网/共享代理**，或 **Gemini 用 Windows 本机 VS Code**（推荐最省事）。
-
-**修复二选一**（必须有一条能通 `oauth2.googleapis.com`）：
-
-1. **Lantern 已开** + 上表 proxy + Reload + **Gemini Sign in**  
-2. **WSL 仍不通**：改用 **Windows 本机** 打开 `cx-vp.code-workspace`
+> **注意**：旧 Lantern 56866 已停用。当前方案②（陈小六搭建）：Win WireGuard UDP → ECS2，7890 代理 Cursor + Gemini 美国 API。
 
 修好后：**Reload Window** → Gemini 里再发一句 `hi` 测试。
 
@@ -193,7 +195,7 @@ Post https://cloudcode-pa.googleapis.com/.../generateChat
 ## 9. 仍 ERROR 时（仅 Windows 本机试）
 
 1. **Cmd+Shift+P** → `Developer: Reload Window`（仅当 guard 刚修完 settings）  
-2. 确认 **代理**：要则起 `56866`；不要则在 VS Code 关掉 `HTTP_PROXY` 环境  
+| **旧代理** | 扩展曾配 `HTTP_PROXY=127.0.0.1:56866`（Lantern），该端口 **当前未监听** → 等于没出口；**现用 7890（方案② WireGuard）** |  
 3. **Output** → `Gemini Code Assist` / `Gemini Code Assist Debug` 看最后一行 error  
 4. **若在 WSL Remote**：停止排查 Sign in，改 Windows 本机（见 §2）  
 5. 仍断：扩展降级（记下版本 2.82.0）

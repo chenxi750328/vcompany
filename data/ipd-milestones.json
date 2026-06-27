@@ -1,5 +1,5 @@
 {
-  "updated": "2026-05-29T15:40:28.511164+08:00",
+  "updated": "2026-06-27T15:38:16.987935+08:00",
   "project": "vcompany · 虚拟公司 v1",
   "window": {
     "start": "2026-05-26",
@@ -60,8 +60,8 @@
   ],
   "burndown": {
     "total_points": 100,
-    "remaining_points": 47,
-    "completed_points": 53,
+    "remaining_points": 46,
+    "completed_points": 54,
     "ideal": [
       {
         "date": "2026-05-26",
@@ -94,24 +94,74 @@
     ],
     "actual": [
       {
-        "date": "2026-05-26",
-        "remaining": 72,
-        "note": "CDCP Go + TR1 材料齐套"
+        "date": "2026-06-14",
+        "remaining": 42,
+        "note": "TR1 评审日；互搏 35/40 done"
       },
       {
-        "date": "2026-05-27",
-        "remaining": 47,
-        "note": "TR1 评审日；互搏 15/30 done"
+        "date": "2026-06-15",
+        "remaining": 42,
+        "note": "TR1 评审日；互搏 36/43 done"
       },
       {
-        "date": "2026-05-28",
-        "remaining": 47,
-        "note": "TR1 评审日；互搏 20/40 done"
+        "date": "2026-06-16",
+        "remaining": 42,
+        "note": "TR1 评审日；互搏 36/43 done"
       },
       {
-        "date": "2026-05-29",
-        "remaining": 47,
-        "note": "TR1 评审日；互搏 24/48 done"
+        "date": "2026-06-17",
+        "remaining": 42,
+        "note": "TR1 评审日；互搏 36/43 done"
+      },
+      {
+        "date": "2026-06-18",
+        "remaining": 43,
+        "note": "TR1 评审日；互搏 36/45 done"
+      },
+      {
+        "date": "2026-06-19",
+        "remaining": 43,
+        "note": "TR1 评审日；互搏 36/45 done"
+      },
+      {
+        "date": "2026-06-20",
+        "remaining": 43,
+        "note": "TR1 评审日；互搏 36/47 done"
+      },
+      {
+        "date": "2026-06-21",
+        "remaining": 45,
+        "note": "TR1 评审日；互搏 36/55 done"
+      },
+      {
+        "date": "2026-06-22",
+        "remaining": 45,
+        "note": "TR1 评审日；互搏 36/55 done"
+      },
+      {
+        "date": "2026-06-23",
+        "remaining": 46,
+        "note": "TR1 评审日；互搏 37/61 done"
+      },
+      {
+        "date": "2026-06-24",
+        "remaining": 46,
+        "note": "TR1 评审日；互搏 37/61 done"
+      },
+      {
+        "date": "2026-06-25",
+        "remaining": 46,
+        "note": "TR1 评审日；互搏 37/61 done"
+      },
+      {
+        "date": "2026-06-26",
+        "remaining": 46,
+        "note": "TR1 评审日；互搏 37/61 done"
+      },
+      {
+        "date": "2026-06-27",
+        "remaining": 46,
+        "note": "TR1 评审日；互搏 37/63 done"
       }
     ]
   },
@@ -162,12 +212,12 @@
     ]
   },
   "debate": {
-    "done": 24,
-    "pending": 24,
-    "total": 48
+    "done": 37,
+    "pending": 26,
+    "total": 63
   },
   "blockers": [
     "TR1 总裁 + VP 签字",
-    "互搏队列 24 项 pending（TR1 后收敛）"
+    "互搏队列 26 项 pending（TR1 后收敛）"
   ]
 }

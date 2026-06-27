@@ -1,0 +1,24 @@
+{
+  "id": "WO-MGMT-TR1-PREP",
+  "kind": "mgmt",
+  "title": "管理·TR1 准备（日程/资源/成本帽）",
+  "status": "done",
+  "projectId": "vcompany-v1",
+  "ipdRef": null,
+  "dependsOn": [],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "plan": {
+    "dueAt": "2026-05-26",
+    "costBudgetCny": 50
+  },
+  "links": {
+    "budgetRef": "data/tr1-claude-budget.json",
+    "materials": "/dashboard/tr1-materials.html"
+  },
+  "templateRef": "docs/templates/工单_管理.md",
+  "createdAt": "2026-05-26T00:00:00+08:00",
+  "updatedAt": "2026-05-27T00:00:00+08:00"
+}

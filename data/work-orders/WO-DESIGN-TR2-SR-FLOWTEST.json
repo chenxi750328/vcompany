@@ -1,0 +1,38 @@
+{
+  "id": "WO-DESIGN-TR2-SR-FLOWTEST",
+  "kind": "design",
+  "title": "TR2·SR 设计正式化（FLOWTEST 试点）",
+  "status": "draft",
+  "projectId": "vcompany-v1",
+  "ipdRef": {
+    "layer": "sr",
+    "id": "SR-FLOWTEST-001"
+  },
+  "dependsOn": [
+    "WO-REQ-TR2-DECOMPOSE"
+  ],
+  "blockedReason": "等待 TR2 分解基线；实现样板见 WO-DESIGN-FLOWTEST-001",
+  "owner": {
+    "memberId": "ag-chenfangzhu",
+    "displayName": "陈方柱"
+  },
+  "createdBy": {
+    "memberId": "ag-main",
+    "displayName": "陈小二",
+    "role": "pm_scheduler"
+  },
+  "plan": {
+    "dueAt": "2026-06-25",
+    "dueExtendedAt": "2026-06-15T17:07:16.181561+08:00",
+    "dueExtendNote": "draft·TR2 后排"
+  },
+  "links": {
+    "pilotDesignDone": "WO-DESIGN-FLOWTEST-001",
+    "contractRef": "ag-dispatch-v1",
+    "srOutbox": "data/chenfangzhu/outbox/contract-sr-ag-dispatch-v1-20260608-183004.json"
+  },
+  "notes": "TR3 试点已完成 SR 签批；本工单仅做 TR2 追溯正式化，预期快速关单",
+  "templateRef": "docs/templates/工单_设计.md",
+  "createdAt": "2026-06-09T14:00:00+08:00",
+  "updatedAt": "2026-06-09T14:00:00+08:00"
+}

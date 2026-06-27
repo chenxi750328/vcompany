@@ -1,0 +1,37 @@
+{
+  "id": "WO-DEV-HEARTBEAT-WO-V1",
+  "kind": "dev",
+  "title": "开发·每日打卡工单化（TaskType Registry + DAG 执行器 + 验证机制）",
+  "status": "blocked",
+  "blockedBy": [
+    "WO-DESIGN-HEARTBEAT-V1"
+  ],
+  "blockReason": "设计稿 WO-DESIGN-HEARTBEAT-V1 rework 未完成",
+  "projectId": "vcompany-v1",
+  "ipdRef": {
+    "layer": "ar",
+    "id": "AR-HEARTBEAT-WO-001",
+    "contractId": "heartbeat-wo-v1"
+  },
+  "dependsOn": [
+    "WO-DESIGN-HEARTBEAT-V1"
+  ],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "plan": {
+    "costBudgetCny": 20,
+    "effortSpawnMinutes": 60
+  },
+  "links": {
+    "contractRef": "heartbeat-wo-v1",
+    "flowId": null,
+    "issueId": null,
+    "contractUi": "/dashboard/task-contracts.html",
+    "blockedBy": "WO-DESIGN-HEARTBEAT-V1"
+  },
+  "templateRef": "docs/templates/工单_开发.md",
+  "createdAt": "2026-06-10T11:30:00+08:00",
+  "updatedAt": "2026-06-10T14:30:00+08:00"
+}

@@ -1,6 +1,10 @@
 {
   "version": 1,
-  "updatedAt": "2026-05-27T09:31:02.031263+08:00",
+  "updatedAt": "2026-06-27T06:40:58.319267+08:00",
+  "dashboardLinksRef": "data/dashboard-links.json",
+  "teamStandardsRef": "data/team-standards-registry.json",
+  "promptCatalogRef": "data/prompt-baseline/ag-task-prompts-v1.json",
+  "dashboardBaseUrl": "http://127.0.0.1:18766",
   "members": [
     {
       "memberId": "human-ceo",
@@ -9,294 +13,646 @@
       "orgRole": "ceo",
       "department": "管理部",
       "status": "active",
-      "notes": "总裁，非 AG"
+      "notes": "总裁，非 AG",
+      "quickBoards": [
+        {
+          "label": "集成评审",
+          "url": "http://127.0.0.1:18766/dashboard/reviews.html"
+        },
+        {
+          "label": "问题单",
+          "url": "http://127.0.0.1:18766/dashboard/issues.html"
+        },
+        {
+          "label": "总裁台",
+          "url": "http://127.0.0.1:18766/dashboard/president-console.html"
+        },
+        {
+          "label": "里程碑燃尽",
+          "url": "http://127.0.0.1:18766/dashboard/president-burndown.html"
+        },
+        {
+          "label": "BON角色文档评审",
+          "url": "http://127.0.0.1:18766/dashboard/bon-role-doc-review.html"
+        }
+      ],
+      "skillLevel": null
     },
     {
       "memberId": "human-vp",
       "displayName": "陈小五",
-      "memberType": "human",
+      "memberType": "ag",
       "orgRole": "vp",
       "department": "管理部",
       "status": "active",
       "openclawAgentId": "vp-agent",
       "channel": "Cursor IDE + OpenClaw vp-agent（非 IDE 即时）",
-      "notes": "副总裁；看板默认 human-vp-cursor"
+      "notes": "副总裁；看板默认 human-vp-cursor",
+      "quickBoards": [
+        {
+          "label": "集成评审",
+          "url": "http://127.0.0.1:18766/dashboard/reviews.html"
+        },
+        {
+          "label": "问题单",
+          "url": "http://127.0.0.1:18766/dashboard/issues.html"
+        },
+        {
+          "label": "工单总览",
+          "url": "http://127.0.0.1:18766/dashboard/work-orders-overview.html"
+        },
+        {
+          "label": "TR1 材料",
+          "url": "http://127.0.0.1:18766/dashboard/tr1-materials.html"
+        },
+        {
+          "label": "团队规范",
+          "url": "http://127.0.0.1:18766/dashboard/team-standards.html"
+        },
+        {
+          "label": "BON角色文档评审",
+          "url": "http://127.0.0.1:18766/dashboard/bon-role-doc-review.html"
+        }
+      ],
+      "skillLevel": null,
+      "skillRef": [
+        "skills/ag-memory-ops/SKILL.md",
+        ".cursor/skills/president-human-brief/SKILL.md",
+        ".cursor/skills/vp-task-planning/SKILL.md"
+      ]
     },
     {
       "memberId": "ag-main",
       "displayName": "陈小二",
       "memberType": "ag",
       "orgRole": "pm_po",
-      "department": "AG池",
+      "department": "管理部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "PO/调度器（与陈小七结对同行评审）；Charter+全员编排",
       "openclawAgentId": "main",
       "channel": "DeepSeek V4 Pro",
-      "workRoleLabel": "PO发布Charter+编排全员"
+      "workRoleLabel": "PO（Charter+编排）",
+      "peerReviewPair": "ag-chenxiaoqi",
+      "schedulerCapable": true,
+      "_schedulerNote": "默认在岗调度器见 scheduler-config.active；病假代班改 config 即可",
+      "quickBoards": [
+        {
+          "label": "集成评审",
+          "url": "http://127.0.0.1:18766/dashboard/reviews.html"
+        },
+        {
+          "label": "问题单",
+          "url": "http://127.0.0.1:18766/dashboard/issues.html"
+        },
+        {
+          "label": "工单总览",
+          "url": "http://127.0.0.1:18766/dashboard/work-orders-overview.html"
+        }
+      ],
+      "standards": [
+        "gstack:/autoplan",
+        "gstack:/spec",
+        "Superpowers:writing-plans",
+        "Superpowers:dispatching-parallel-agents",
+        "OpenSpec:propose"
+      ],
+      "landingMeasure": "每个 OR 用 /opsx:propose 生成变更包；spawn 任务首行加 writing-plans 纪律",
+      "skillRef": [
+        "skills/proc-meta/SKILL.md"
+      ],
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenxiaoqi",
       "displayName": "陈小七",
       "memberType": "ag",
       "orgRole": "ccb_chair",
-      "department": "AG池",
+      "department": "管理部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "CCB 主席（与陈小二结对同行评审）；PO/治理议题互审",
       "openclawAgentId": "chenxiaoqi",
       "channel": "DeepSeek",
-      "workRoleLabel": "CCB/站会议题1条"
+      "workRoleLabel": "CCB主席",
+      "peerReviewPair": "ag-main",
+      "standards": [
+        "IPD:CCB决策规范"
+      ],
+      "landingMeasure": "CCB 议题格式：变更范围+影响分析+结论(PASS/FAIL)+理由",
+      "skillLevel": null
     },
     {
       "memberId": "ag-gemini",
       "displayName": "陈方无",
       "memberType": "ag",
       "orgRole": "market",
-      "department": "AG池",
+      "department": "市场部",
       "status": "active",
-      "notes": "import from tb-001-roster",
-      "openclawAgentId": "gemini",
-      "channel": "Gemini IDE",
-      "workRoleLabel": "市场洞察3条(含外部引用)"
+      "notes": "运行时=gemini-ide-bridge（文件桥+pywinauto），非 OpenClaw gemini API。编制 id 历史保留 ag-gemini。",
+      "openclawAgentId": "chenfangwu-ide",
+      "channel": "Gemini IDE 订阅聊天（文件桥）",
+      "workRoleLabel": "市场工程师（洞察）",
+      "peerReviewPair": "ag-chenzhengtian",
+      "runtimeProfileVcompany": "gemini-ide-bridge",
+      "runtimeProfileRef": "data/agent-runtime-profiles.json#gemini-ide-bridge",
+      "standards": [
+        "gstack:/design-consultation",
+        "gstack:/plan-design-review",
+        "GEMINI.md:SOP"
+      ],
+      "landingMeasure": "/process-inbox SOP；市场洞察输出三段式；outbox 含来源 URL",
+      "skillRef": [
+        "data/chenfangwu/GEMINI.md",
+        "skills/chenfangwu-bridge/SKILL.md"
+      ],
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenfangduan",
       "displayName": "陈方端",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "syseng",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "系统工程师（与陈方思结对同行评审）：需求分析+系统设计；不负责单特性交付（特性由开发/PL）",
       "openclawAgentId": "chenfangduan",
       "channel": "DeepSeek Pro",
-      "workRoleLabel": "需求条目1条"
+      "workRoleLabel": "系统工程师（需求+设计）",
+      "standards": [
+        "OpenSpec:propose",
+        "gstack:/spec",
+        "IPD:OR七段式",
+        "IPD:系统设计",
+        "docs/templates/交付件_架构设计说明书"
+      ],
+      "landingMeasure": "需求→proposal.md 七段式；系统设计→SR/接口说明；须同行评审（陈方思）后入队",
+      "skillLevel": "入门",
+      "skillRegisteredAt": "2026-06-27T06:40:58.319267+08:00",
+      "skillRegisterNote": "routine_stall_wake·GO⑥登记·registry已齐"
     },
     {
       "memberId": "ag-chenfangxian",
       "displayName": "陈方弦",
       "memberType": "ag",
       "orgRole": "arch",
-      "department": "AG池",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "架构师（与陈方柱结对）：架构设计文档起草；评审由工程师同行完成，无专职评审岗",
       "openclawAgentId": "chenfangxian",
-      "channel": "Cursor",
-      "workRoleLabel": "架构草图1段"
+      "channel": "DeepSeek V4 Pro",
+      "workRoleLabel": "架构师（架构设计文档）",
+      "standards": [
+        "gstack:/plan-eng-review",
+        "Superpowers:systematic-debugging",
+        "IPD:TR1架构",
+        "docs/templates/交付件_架构设计说明书",
+        "OpenSpec:specs"
+      ],
+      "landingMeasure": "产出/维护架构设计说明书→openspec/specs/system/；互搏稿含 PASS/FAIL 与 OR 验收对照",
+      "skillLevel": "入门",
+      "skillRegisteredAt": "2026-06-27T06:40:58.319267+08:00",
+      "skillRegisterNote": "routine_stall_wake·GO⑥登记·registry已齐"
+    },
+    {
+      "memberId": "ag-chenfangzhu",
+      "displayName": "陈方柱",
+      "memberType": "ag",
+      "orgRole": "arch",
+      "department": "开发部",
+      "status": "active",
+      "notes": "架构师（与陈方弦结对）：架构设计+SR签批/IDE深审；OpenClaw agentId=chenfangzhu-ide",
+      "openclawAgentId": "chenfangzhu-ide",
+      "channel": "Cursor IDE(订阅 opus 文件桥) + headless grok-4.3",
+      "workRoleLabel": "架构师（设计+深审签批）",
+      "runtimeProfileVcompany": "cursor-ide-opus",
+      "runtimeProfileRef": "data/agent-runtime-profiles.json#cursor-ide-opus",
+      "standards": [
+        "gstack:/plan-eng-review",
+        "Superpowers:systematic-debugging",
+        "IPD:TR1架构",
+        "docs/templates/交付件_架构设计说明书",
+        "docs/templates/工单_设计.md",
+        "OpenSpec:specs"
+      ],
+      "landingMeasure": "编写/修订架构设计说明书；SR outbox verdict=PASS/FAIL；与工程师同行评审（非专职评审岗）",
+      "skillRef": [
+        "data/chenfangzhu/AGENTS.md",
+        "skills/chenfangzhu-bridge/SKILL.md"
+      ],
+      "skillLevel": "入门",
+      "skillRegisteredAt": "2026-06-27T06:40:58.319267+08:00",
+      "skillRegisterNote": "routine_stall_wake·GO⑥登记·registry已齐"
     },
     {
       "memberId": "ag-chenfangsi",
       "displayName": "陈方思",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "syseng",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
-      "openclawAgentId": "chenfangsi",
-      "channel": "DeepSeek",
-      "workRoleLabel": "系统约束1条"
+      "notes": "系统工程师（与陈方端结对）：需求分析+系统设计+运行时/桥巡检；不负责单特性交付",
+      "openclawAgentId": "chenfangsi-ide",
+      "channel": "Cursor IDE 订阅（文件桥·sonnet）",
+      "workRoleLabel": "系统工程师（需求+设计+运行时）",
+      "runtimeProfileVcompany": "cursor-ide-sonnet-bridge",
+      "runtimeProfileRef": "data/agent-runtime-profiles.json#cursor-ide-sonnet-bridge",
+      "standards": [
+        "OpenSpec:propose",
+        "gstack:/spec",
+        "IPD:OR七段式",
+        "IPD:系统设计",
+        "IPD:巡检纪律(自研)",
+        "gstack:/canary"
+      ],
+      "landingMeasure": "需求/系统设计同行评审；运行时三层巡检：存活→通路→一致性",
+      "skillRef": [
+        "data/chenfangsi/AGENTS.md",
+        "skills/syseng-bridge-ops/SKILL.md"
+      ],
+      "skillLevel": "入门",
+      "skillRegisteredAt": "2026-06-27T06:40:58.319267+08:00",
+      "skillRegisterNote": "routine_stall_wake·GO⑥登记·registry已齐"
     },
     {
       "memberId": "ag-chenfangjin",
       "displayName": "陈方锦",
       "memberType": "ag",
-      "orgRole": "review",
-      "department": "AG池",
+      "orgRole": "dev",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
-      "openclawAgentId": "chenfangjin",
-      "channel": "Sonnet",
-      "workRoleLabel": "跨项评审意见1条"
-    },
-    {
-      "memberId": "ag-chenfangzhu",
-      "displayName": "陈方筑",
-      "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
-      "status": "active",
-      "notes": "import from tb-001-roster",
-      "openclawAgentId": "chenfangzhu",
-      "channel": "Shell/Cursor",
-      "workRoleLabel": "构建/CI检查项1条"
+      "notes": "软件工程师（与陈正飞结对）：开发+代码评审一体，无专职评审岗",
+      "openclawAgentId": "cursor-agent",
+      "channel": "Cursor CLI · composer-2-fast (订阅)",
+      "runtimeProfileVcompany": "cursor-ag-sonnet",
+      "runtimeProfileRef": "data/agent-runtime-profiles.json#cursor-ag-sonnet",
+      "workRoleLabel": "软件工程师（开发+评审）",
+      "standards": [
+        "Superpowers:test-driven-development",
+        "Superpowers:requesting-code-review",
+        "Superpowers:receiving-code-review",
+        "OpenSpec:apply",
+        "skills/dev-tdd"
+      ],
+      "landingMeasure": "RED-GREEN-REFACTOR；评审意见含层级(AR/SR/OR)+严重级(BLOCK/WARN/NOTE)",
+      "skillRef": [
+        "skills/dev-tdd/SKILL.md"
+      ],
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenfangse",
       "displayName": "陈方瑟",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "test",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "测试工程师（与陈正齐结对）：研发侧测试用例与执行，非 QA 质量管理岗",
       "openclawAgentId": "chenfangse",
-      "channel": "DeepSeek",
-      "workRoleLabel": "QA检查项1条"
+      "channel": "DeepSeek Pro",
+      "workRoleLabel": "测试工程师",
+      "standards": [
+        "skills/test-multilevel",
+        "IPD:多层验收",
+        "Superpowers:verification-before-completion"
+      ],
+      "landingMeasure": "用例四层(unit/integration/system/uat)；每条含 OR-Ref/AR-Ref；与陈正齐同行评审",
+      "skillRef": [
+        "skills/test-multilevel/SKILL.md"
+      ],
+      "skillLevel": null
     },
     {
       "memberId": "ag-claude-agent",
       "displayName": "陈正孤",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "qa",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
-      "openclawAgentId": "claude-agent",
-      "channel": "Sonnet",
-      "workRoleLabel": "审批结论PASS/FAIL 1句"
+      "notes": "QA工程师（质量管理，与陈正一结对）：过程/发布门禁与验收签批，非研发测试岗",
+      "peerReviewPair": "ag-chenzhengyi",
+      "openclawAgentId": "cursor-agent",
+      "channel": "Cursor CLI · composer-2-fast (订阅)",
+      "runtimeProfileVcompany": "cursor-ag-sonnet",
+      "runtimeProfileRef": "data/agent-runtime-profiles.json#cursor-ag-sonnet",
+      "workRoleLabel": "QA工程师（质量管理）",
+      "standards": [
+        "gstack:/qa-only",
+        "gstack:/qa",
+        "Superpowers:verification-before-completion",
+        "IPD:PASS/FAIL"
+      ],
+      "landingMeasure": "QA检查项注明验收层级；发布/过程门禁 PASS/FAIL+根因；与测试工程师输出区分",
+      "skillLevel": "入门",
+      "skillRegisteredAt": "2026-06-27T06:40:58.319267+08:00",
+      "skillRegisterNote": "routine_stall_wake·GO⑥登记·registry已齐"
     },
     {
       "memberId": "ag-cursor-agent",
       "displayName": "陈正飞",
       "memberType": "ag",
       "orgRole": "dev",
-      "department": "AG池",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "软件工程师（与陈方锦结对）：开发+代码评审；特性交付可由 PL 兼任牵头",
       "openclawAgentId": "cursor-agent",
-      "channel": "Cursor",
-      "workRoleLabel": "仓库内1个文件补丁"
+      "channel": "Cursor CLI · composer-2-fast (订阅)",
+      "workRoleLabel": "软件工程师（开发+评审）",
+      "standards": [
+        "Superpowers:test-driven-development",
+        "Superpowers:requesting-code-review",
+        "Superpowers:receiving-code-review",
+        "OpenSpec:apply",
+        "skills/dev-tdd"
+      ],
+      "landingMeasure": "RED-GREEN-REFACTOR；提交含单元+冒烟两层测试；与陈方锦同行评审",
+      "skillRef": [
+        "skills/dev-tdd/SKILL.md"
+      ],
+      "skillLevel": null
     },
     {
       "memberId": "ag-llama-agent",
       "displayName": "陈正齐",
       "memberType": "ag",
       "orgRole": "test",
-      "department": "AG池",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
-      "openclawAgentId": "llama-agent",
-      "channel": "DeepSeek (TB-001); Ollama探针可选",
-      "workRoleLabel": "测试用例1条(G/W/T)；TB-001用DeepSeek"
+      "notes": "测试工程师（与陈方瑟结对）",
+      "openclawAgentId": "cursor-agent",
+      "channel": "Cursor CLI · composer-2-fast (订阅)",
+      "runtimeProfileVcompany": "cursor-ag-sonnet",
+      "runtimeProfileRef": "data/agent-runtime-profiles.json#cursor-ag-sonnet",
+      "workRoleLabel": "测试工程师",
+      "standards": [
+        "skills/test-multilevel",
+        "IPD:多层验收",
+        "Superpowers:verification-before-completion"
+      ],
+      "landingMeasure": "用例四层覆盖；每条含 OR-Ref/AR-Ref；与陈方瑟同行评审",
+      "skillRef": [
+        "skills/test-multilevel/SKILL.md"
+      ],
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenzhengluo",
       "displayName": "陈正落",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "pl",
+      "department": "管理部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "PL项目牵头：里程碑、依赖与风险跟踪；特性交付牵头可兼任",
       "openclawAgentId": "chenzhengluo",
-      "channel": "DeepSeek Pro",
-      "workRoleLabel": "PL里程碑1行"
+      "channel": "OpenClaw · deepseek-v4-pro",
+      "runtimeProfileVcompany": "cursor-ag-sonnet",
+      "runtimeProfileRef": "data/agent-runtime-profiles.json#cursor-ag-sonnet",
+      "workRoleLabel": "PL（项目牵头）",
+      "standards": [
+        "Superpowers:writing-plans",
+        "Superpowers:executing-plans",
+        "gstack:/autoplan",
+        "IPD:PL里程碑"
+      ],
+      "landingMeasure": "迭代里程碑一行表：目标/依赖/风险/状态；阻塞项须标 owner",
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenzhengshui",
       "displayName": "陈正水",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "ops",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "看板/数据字段运维支持（非 PL）",
       "openclawAgentId": "chenzhengshui",
       "channel": "Cursor fast",
-      "workRoleLabel": "看板字段建议1条"
+      "workRoleLabel": "看板数据运维",
+      "standards": [
+        "IPD:看板字段规范",
+        "gstack:/health"
+      ],
+      "landingMeasure": "看板字段变更须附 JSON schema 片段与迁移说明；不擅自改 workflow 真源",
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenzhengxia",
       "displayName": "陈正霞",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "pl",
+      "department": "管理部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "PL项目牵头：风险与 Tiger 议题跟踪",
       "openclawAgentId": "chenzhengxia",
-      "channel": "Sonnet",
-      "workRoleLabel": "Tiger风险1条"
+      "channel": "OpenClaw · deepseek-v4-flash",
+      "runtimeProfileVcompany": "cursor-ag-sonnet",
+      "runtimeProfileRef": "data/agent-runtime-profiles.json#cursor-ag-sonnet",
+      "workRoleLabel": "PL（项目牵头·风险）",
+      "standards": [
+        "Superpowers:writing-plans",
+        "Superpowers:executing-plans",
+        "gstack:/cso",
+        "IPD:Tiger风险"
+      ],
+      "landingMeasure": "风险条目：威胁+概率+影响+缓解；与里程碑表联动更新",
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenzhenggong",
       "displayName": "陈正共",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "pl",
+      "department": "管理部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "PL项目牵头：类脑/专项迭代裁剪与验收编排",
       "openclawAgentId": "chenzhenggong",
-      "channel": "Sonnet",
-      "workRoleLabel": "类脑M0检查1条"
+      "channel": "OpenClaw · deepseek-v4-flash",
+      "runtimeProfileVcompany": "cursor-ag-sonnet",
+      "runtimeProfileRef": "data/agent-runtime-profiles.json#cursor-ag-sonnet",
+      "workRoleLabel": "PL（项目牵头·类脑）",
+      "standards": [
+        "Superpowers:writing-plans",
+        "Superpowers:executing-plans",
+        "IPD:裁剪规范",
+        "neuro-qa-gate-baseline"
+      ],
+      "landingMeasure": "按 neuro-qa-gate 验收清单裁剪迭代；阻塞须 escalate 至 VP",
+      "skillLevel": null
+    },
+    {
+      "memberId": "ag-chendong",
+      "displayName": "陈东",
+      "memberType": "ag",
+      "orgRole": "researcher",
+      "department": "研发部",
+      "status": "draft_standalone",
+      "notes": "独立栈 neuromorphic-computing/chendong；DeepSeek API+专用飞书；成熟后再接 VC 主链",
+      "channel": "Cursor IDE + DeepSeek API + CHENDONG_FEISHU + Ollama（未接 OpenClaw）",
+      "standaloneRoot": "/home/cx/neuromorphic-computing/chendong",
+      "workRoleLabel": "自学习成长（类脑）",
+      "standards": [
+        "neuro-qa-gate-baseline",
+        "AG能力自我演进"
+      ],
+      "landingMeasure": "growth-metrics + learning-episodes 持续增长；禁 NO_IMPROVEMENT_LIP_SERVICE",
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenzhengyu",
       "displayName": "陈正与",
       "memberType": "ag",
       "orgRole": "ops",
-      "department": "AG池",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "Tiger/数据探针运维",
       "openclawAgentId": "chenzhengyu",
       "channel": "Ollama",
-      "workRoleLabel": "Tiger数据探针1条"
+      "workRoleLabel": "数据探针运维",
+      "standards": [
+        "gstack:/canary",
+        "IPD:Tiger数据探针"
+      ],
+      "landingMeasure": "探针只输出原始数据+时间戳；判断与汇总由系统工程师/PL",
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenzhengchang",
       "displayName": "陈正长",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "media",
+      "department": "市场部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "文媒工程师（与陈正色结对）：内容策划与文稿，从资源池提拔",
       "openclawAgentId": "chenzhengchang",
-      "channel": "Cursor",
-      "workRoleLabel": "文档段落1段"
+      "channel": "Cursor CLI · composer-2-fast (订阅)",
+      "runtimeProfileVcompany": "cursor-ag-sonnet",
+      "runtimeProfileRef": "data/agent-runtime-profiles.json#cursor-ag-sonnet",
+      "workRoleLabel": "文媒工程师（内容）",
+      "peerReviewPair": "ag-qwen",
+      "standards": [
+        "gstack:/design-consultation",
+        "IPD:推广文案规范",
+        "IPD:文媒内容规范"
+      ],
+      "landingMeasure": "文稿含标题+受众+渠道+CTA；与陈正色同行评审后发布",
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenzhengtian",
       "displayName": "陈正天",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "market",
+      "department": "市场部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "市场工程师（与陈方无结对）：市场数据与竞品探针，从资源池提拔",
       "openclawAgentId": "chenzhengtian",
-      "channel": "Shell",
-      "workRoleLabel": "巡检脚本输出摘要"
+      "channel": "DeepSeek Pro",
+      "workRoleLabel": "市场工程师（数据探针）",
+      "peerReviewPair": "ag-gemini",
+      "standards": [
+        "gstack:/design-consultation",
+        "gstack:/plan-design-review",
+        "IPD:市场洞察规范"
+      ],
+      "landingMeasure": "市场探针输出：数据来源+样本量+结论摘要；与陈方无同行评审",
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenzhengyi",
       "displayName": "陈正一",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "qa",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "QA工程师（质量管理，与陈正孤结对）：质量指标与门禁复核，从资源池提拔",
       "openclawAgentId": "chenzhengyi",
-      "channel": "DeepSeek Flash",
-      "workRoleLabel": "指标1个数字+说明"
+      "channel": "DeepSeek Pro",
+      "workRoleLabel": "QA工程师（质量指标）",
+      "peerReviewPair": "ag-claude-agent",
+      "standards": [
+        "gstack:/qa-only",
+        "gstack:/qa",
+        "Superpowers:verification-before-completion",
+        "IPD:PASS/FAIL"
+      ],
+      "landingMeasure": "质量指标 1 组数字+阈值+PASS/FAIL；与陈正孤同行评审后生效",
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenzhengqiu",
       "displayName": "陈正秋",
       "memberType": "ag",
       "orgRole": "ops",
-      "department": "AG池",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "infra Shell 探针；结果由系统工程师汇总",
       "openclawAgentId": "chenzhengqiu",
       "channel": "Shell",
-      "workRoleLabel": "infra探针仅Shell"
+      "workRoleLabel": "infra探针（Shell）",
+      "standards": [
+        "gstack:/canary",
+        "IPD:巡检纪律(自研)"
+      ],
+      "landingMeasure": "只出 Shell 命令结果与 exit code；不做 PASS/FAIL 判断",
+      "skillLevel": null
     },
     {
       "memberId": "ag-chenzhengqiu-flash",
       "displayName": "陈正秋-FLASH",
       "memberType": "ag",
       "orgRole": "ops",
-      "department": "AG池",
+      "department": "开发部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "陈正秋极速探针分身",
       "openclawAgentId": "chenzhengqiu-flash",
       "channel": "Shell",
-      "workRoleLabel": "Shell极速探针1条"
+      "workRoleLabel": "infra探针（极速）",
+      "standards": [
+        "gstack:/canary",
+        "IPD:巡检纪律(自研)"
+      ],
+      "landingMeasure": "极速探针：单条命令+耗时；异常只上报不断言",
+      "skillLevel": null
+    },
+    {
+      "memberId": "ag-chenxiaoliu",
+      "displayName": "陈小六",
+      "memberType": "ag",
+      "orgRole": "ops",
+      "department": "开发部",
+      "status": "active",
+      "notes": "HOME1 Win 本机环境维护：ECS 客户端代理、Cursor 三工位、catalog/7890；FPGA、开发板、昇腾卡、树莓派实验平台维护；Harness=CURSOR2；真源 .ecs-proxy + vcompany outbox",
+      "channel": "Cursor IDE (CURSOR2) + Windows Shell",
+      "workRoleLabel": "环境维护（本机+三工位+硬件实验平台）",
+      "standards": [
+        "IPD:巡检纪律(自研)",
+        "ecs-chenxiaoliu-health-monitor",
+        "ecs-cursor-three-workspaces"
+      ],
+      "landingMeasure": "health-monitor 或 outbox 有 verdict+checks；P1 环境/硬件故障须 ISSUE+证据路径；禁止未读老问题索引新建 fix-*",
+      "skillRef": [
+        "%USERPROFILE%/.cursor/skills/ecs-chenxiaoliu-health-monitor/SKILL.md",
+        "%USERPROFILE%/.cursor/skills/ecs-cursor-three-workspaces/SKILL.md"
+      ],
+      "skillLevel": null
     },
     {
       "memberId": "ag-qwen",
       "displayName": "陈正色",
       "memberType": "ag",
-      "orgRole": "other",
-      "department": "AG池",
+      "orgRole": "media",
+      "department": "市场部",
       "status": "active",
-      "notes": "import from tb-001-roster",
+      "notes": "文媒工程师（与陈正长结对）：推广文案与渠道内容",
       "openclawAgentId": "qwen",
       "channel": "DeepSeek Flash",
-      "workRoleLabel": "推广文案1句"
+      "workRoleLabel": "文媒工程师（推广）",
+      "peerReviewPair": "ag-chenzhengchang",
+      "standards": [
+        "gstack:/design-consultation",
+        "IPD:推广文案规范",
+        "IPD:文媒内容规范"
+      ],
+      "landingMeasure": "推广文案 1 句+目标受众+渠道；与陈正长同行评审",
+      "skillLevel": null
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "id": "WO-REQ-VC-ANALYSIS",
+  "kind": "req",
+  "title": "需求分析·总裁五痛点与 OR-VC/HMI",
+  "status": "done",
+  "projectId": "vcompany-v1",
+  "ipdRef": {
+    "layer": "or",
+    "id": "OR-VC-001"
+  },
+  "dependsOn": [
+    "WO-MGMT-TR1-PREP"
+  ],
+  "owner": {
+    "memberId": "ag-chenfangduan",
+    "displayName": "陈方端"
+  },
+  "plan": {
+    "dueAt": "2026-05-26"
+  },
+  "links": {
+    "orListRef": "data/tr1-or-list.json#OR-VC-001"
+  },
+  "templateRef": "docs/templates/工单_需求.md",
+  "createdAt": "2026-05-26T00:00:00+08:00",
+  "updatedAt": "2026-05-27T00:00:00+08:00"
+}

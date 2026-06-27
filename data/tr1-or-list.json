@@ -1,7 +1,7 @@
 {
   "projectId": "vcompany-v1",
   "schemaVersion": "tr1-or-v1",
-  "updatedAt": "2026-05-29T17:00:00+08:00",
+  "updatedAt": "2026-06-27T10:15:00+08:00",
   "templateRef": "docs/03-ipd/TR1-OR模版_V1.md",
   "presidentRulings": [
     {
@@ -29,7 +29,10 @@
         "docs/04-ops/人机接口与易用性_V1.md",
         "data/config-manifest.json"
       ],
-      "mapsToOr": ["OR-VC-001", "OR-HMI-001"]
+      "mapsToOr": [
+        "OR-VC-001",
+        "OR-HMI-001"
+      ]
     },
     {
       "kind": "hmi_team",
@@ -39,7 +42,10 @@
         "dashboard/president-burndown.html",
         "data/team-members.json"
       ],
-      "mapsToOr": ["OR-HMI-001", "OR-VC-001"]
+      "mapsToOr": [
+        "OR-HMI-001",
+        "OR-VC-001"
+      ]
     },
     {
       "kind": "login_access",
@@ -49,7 +55,10 @@
         "docs/04-ops/AG通道与登录矩阵_V1.md",
         "scripts/spawn-access-check.py"
       ],
-      "mapsToOr": ["OR-GOV-001", "OR-HMI-001"]
+      "mapsToOr": [
+        "OR-GOV-001",
+        "OR-HMI-001"
+      ]
     },
     {
       "kind": "micro_flow",
@@ -58,19 +67,34 @@
         "data/micro-flow-catalog.json",
         "docs/05-arch/微流程模版与技能体系_V1.md"
       ],
-      "mapsToOr": ["OR-MFLOW-001", "OR-VC-001"]
+      "mapsToOr": [
+        "OR-MFLOW-001",
+        "OR-VC-001"
+      ]
     },
     {
       "kind": "debate_tr1",
       "title": "VP 互搏 TR1 定案 ×8",
-      "docs": ["data/vp-debate-outcomes/"],
-      "mapsToOr": ["OR-EVOL-001", "OR-SPEC-001", "OR-TB-001", "OR-GOV-001"]
+      "docs": [
+        "data/vp-debate-outcomes/"
+      ],
+      "mapsToOr": [
+        "OR-EVOL-001",
+        "OR-SPEC-001",
+        "OR-TB-001",
+        "OR-GOV-001"
+      ]
     },
     {
       "kind": "matrix_wave0",
       "title": "Wave-0 doc-only matrix 政策",
-      "docs": ["data/ag-capability-matrix.json#wave0EditPolicy"],
-      "mapsToOr": ["OR-CAP-001", "OR-EVOL-001"]
+      "docs": [
+        "data/ag-capability-matrix.json#wave0EditPolicy"
+      ],
+      "mapsToOr": [
+        "OR-CAP-001",
+        "OR-EVOL-001"
+      ]
     },
     {
       "kind": "vc_bootstrap_r18",
@@ -79,7 +103,11 @@
         "docs/03-ipd/VC从0到1_场景与角色工作台_V1.md",
         "docs/03-ipd/VC-bootstrap-checklist_M0.md"
       ],
-      "mapsToOr": ["OR-VC-BOOTSTRAP-001", "OR-VC-001", "OR-HMI-001"]
+      "mapsToOr": [
+        "OR-VC-BOOTSTRAP-001",
+        "OR-VC-001",
+        "OR-HMI-001"
+      ]
     }
   ],
   "ors": [
@@ -109,7 +137,13 @@
       "status": "in_review",
       "owner": "vp",
       "orAnchor": "docs/00-charter/公司章程_V0.md",
-      "acceptance": ["dcp1_go_recorded", "tr1_vp_sign", "ci_green", "president_entry_burndown_http", "config_manifest"]
+      "acceptance": [
+        "dcp1_go_recorded",
+        "tr1_vp_sign",
+        "ci_green",
+        "president_entry_burndown_http",
+        "config_manifest"
+      ]
     },
     {
       "orId": "OR-HMI-001",
@@ -137,7 +171,12 @@
       "owner": "vp",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/04-ops/总裁体验四痛点与对策_V1.md",
-      "acceptance": ["config_manifest", "team_admin_web", "spawn_access_check_no_president_login", "feishu_progress_20min"],
+      "acceptance": [
+        "config_manifest",
+        "team_admin_web",
+        "spawn_access_check_no_president_login",
+        "feishu_progress_20min"
+      ],
       "source": "president_cursor_session"
     },
     {
@@ -164,7 +203,11 @@
       "owner": "vp",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/05-arch/微流程模版与技能体系_V1.md",
-      "acceptance": ["micro_flow_catalog", "proc_meta_skill", "tr1_lock_requirements"],
+      "acceptance": [
+        "micro_flow_catalog",
+        "proc_meta_skill",
+        "tr1_lock_requirements"
+      ],
       "source": "president_cursor_session"
     },
     {
@@ -193,7 +236,13 @@
       "owner": "vp",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/03-ipd/VC从0到1_场景与角色工作台_V1.md",
-      "acceptance": ["scenario_s0_s6_documented", "role_workbench_table", "bootstrap_checklist_m0", "no_one_click_saas_m0", "m1_wizard_pdcp_scheduled"],
+      "acceptance": [
+        "scenario_s0_s6_documented",
+        "role_workbench_table",
+        "bootstrap_checklist_m0",
+        "no_one_click_saas_m0",
+        "m1_wizard_pdcp_scheduled"
+      ],
       "tr1Notes": "总裁 2026-05-27 认可 R-18；第二用户可复制本仓+清单",
       "source": "president_r18_approval"
     },
@@ -224,8 +273,18 @@
       "owner": "po",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/03-ipd/TB-001-charter.md",
-      "acceptance": ["roster_23_final", "mean_score_gte_70", "cost_within_cap", "vp_tb_001", "manual_tape_teamPass", "ccb_before_vp_t3"],
-      "tr1Notes": ["debate-tr1-verify-manual", "debate-tr1-ccb-vs-vp-t3"]
+      "acceptance": [
+        "roster_23_final",
+        "mean_score_gte_70",
+        "cost_within_cap",
+        "vp_tb_001",
+        "manual_tape_teamPass",
+        "ccb_before_vp_t3"
+      ],
+      "tr1Notes": [
+        "debate-tr1-verify-manual",
+        "debate-tr1-ccb-vs-vp-t3"
+      ]
     },
     {
       "orId": "OR-DFX-001",
@@ -251,7 +310,11 @@
       "owner": "vp",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/03-ipd/TB-001-可靠性异常与重试_V1.md",
-      "acceptance": ["e1_e5_documented", "roster_reliability_fields", "usage_event_schema"]
+      "acceptance": [
+        "e1_e5_documented",
+        "roster_reliability_fields",
+        "usage_event_schema"
+      ]
     },
     {
       "orId": "OR-GOV-001",
@@ -279,8 +342,16 @@
       "owner": "po",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/03-ipd/TB-001-团建执行流与IPD映射_V1.md",
-      "acceptance": ["no_agent_lateral_chat", "po_batch_spawn", "ag_access_catalog", "spawn_access_check"],
-      "tr1Notes": ["debate-tr1-spec-run-pdcp", "login_four_types"]
+      "acceptance": [
+        "no_agent_lateral_chat",
+        "po_batch_spawn",
+        "ag_access_catalog",
+        "spawn_access_check"
+      ],
+      "tr1Notes": [
+        "debate-tr1-spec-run-pdcp",
+        "login_four_types"
+      ]
     },
     {
       "orId": "OR-MKT-001",
@@ -305,7 +376,9 @@
       "owner": "gemini",
       "parentOr": "OR-TB-001",
       "orAnchor": "docs/01-market/tb-001-insight.md",
-      "acceptance": ["insight_gte_3_urls"]
+      "acceptance": [
+        "insight_gte_3_urls"
+      ]
     },
     {
       "orId": "OR-CAP-001",
@@ -331,8 +404,14 @@
       "owner": "vp",
       "parentOr": "OR-TB-001",
       "orAnchor": "docs/02-org/AG能力等级认证说明_V1.md",
-      "acceptance": ["gte_21_agents_score_60", "wave0_edit_policy"],
-      "tr1Notes": ["debate-tr1-wave0-matrix-doc", "debate-tr1-matrix-wave0-changelog"]
+      "acceptance": [
+        "gte_21_agents_score_60",
+        "wave0_edit_policy"
+      ],
+      "tr1Notes": [
+        "debate-tr1-wave0-matrix-doc",
+        "debate-tr1-matrix-wave0-changelog"
+      ]
     },
     {
       "orId": "OR-EVOL-001",
@@ -360,7 +439,12 @@
       "owner": "vp",
       "parentOr": "OR-VC-001",
       "orAnchor": "docs/05-arch/AG能力自我演进架构_V1.md",
-      "acceptance": ["evolution_loop_documented", "evolution_proposal_schema", "vp_gated_apply", "held_until_schema"],
+      "acceptance": [
+        "evolution_loop_documented",
+        "evolution_proposal_schema",
+        "vp_gated_apply",
+        "held_until_schema"
+      ],
       "tr1Notes": [
         "debate-tr1-evolution-without-tb001",
         "debate-tr1-evo-held-schema",
@@ -394,13 +478,581 @@
       "owner": "vp",
       "parentOr": "OR-EVOL-001",
       "orAnchor": "docs/03-ipd/TR1-规范注册与执行落地_V1.md",
-      "acceptance": ["spec_registry", "spec_run_plan", "publish_manifest", "tr1_design_doc", "plan_live_tr1_demo"],
-      "tr1Notes": ["debate-tr1-spec-run-pdcp", "debate-tr1-tr1-demo-plan-live", "debate-tr1-verify-policy-enum"]
+      "acceptance": [
+        "spec_registry",
+        "spec_run_plan",
+        "publish_manifest",
+        "tr1_design_doc",
+        "plan_live_tr1_demo"
+      ],
+      "tr1Notes": [
+        "debate-tr1-spec-run-pdcp",
+        "debate-tr1-tr1-demo-plan-live",
+        "debate-tr1-verify-policy-enum"
+      ]
+    },
+    {
+      "orId": "OR-RUNTIME-001",
+      "title": "AG 人格/运行时解耦 + 订阅 IDE-opus 文件桥（陈方柱）",
+      "description": "把 AG『人格(编制)』与『运行时(通道+模型)』彻底解耦，OpenClaw spawn 时按 profileId 选运行时。背景：spike 实证 opus 仅 Cursor IDE GUI 可用，headless cursor-agent/CLI/SDK-local 仅 grok/kimi/composer（显式拒绝 opus）。In：runtime-profiles 人格/运行时分离（已具基础）、陈方柱 v1 文件桥(OpenClaw→inbox→0-token 路由→headless 或唤醒常驻 IDE-opus 会话→outbox)、混合分流(routine=headless grok / deep_review=opus)。Out(本 OR 目标)：OpenClaw 原生按 profileId 调订阅 IDE-opus(需 OpenAI 兼容桥端点/自定义 provider)、分身(同一人格陈方弦多运行时可选)。",
+      "value": "用订阅版 opus 替代灵芽 metered 深审，opus 成本= O(deep 任务数) 而非 O(时间)，空闲零烧；同一人格可在 灵芽-opus / IDE-opus / headless-grok 间按成本-质量择优；降低 reconnect 与 cap 焦虑。",
+      "customerAndScenarios": "VP/架构深审走 IDE-opus；PO 日常架构条目走 headless grok(并发·近免费)；总裁看成本下降。场景：OpenClaw 派架构任务→按 taskType 自动分流→deep 唤醒 IDE opus 一次→结果回 outbox。",
+      "acceptanceCases": [
+        "spike 证据：headless cursor-agent --list-models 无 opus 且 --model opus 被拒(已录)",
+        "文件桥 routine(headless grok) 与 deep(唤醒 opus IDE 会话) 两路端到端实测通过",
+        "人格一致性：routine/deep 两模型执行前加载同一 persona 前言；outbox 单一署名出口(route/model)；deep 覆盖 routine 冲突(README-contract 人格一致性纪律)",
+        "agent-runtime-profiles.json 含 cursor-ide-opus profile 且人格/运行时分离",
+        "0-token 路由层空闲不唤醒 opus(成本随 deep 任务数而非时间)",
+        "OpenClaw 可按 profileId 选运行时调订阅 IDE-opus(目标·需桥端点)",
+        "分身：同一人格(陈方弦)可指定不同运行时 spawn(目标)"
+      ],
+      "specConstraints": [
+        "opus 仅 IDE GUI 可用；headless 仅 grok/kimi/composer(spike 实证)",
+        "TOKEN 闸门：每日 opus 任务 cap、deep 批处理、工作时段闸(仿 vp-cerebellum)",
+        "禁止固定间隔 /loop 空转唤醒 opus(只能事件门控)",
+        "命名：拼音『柱』与陈方筑『筑』均=chenfangzhu，OpenClaw agentId 用 chenfangzhu-ide 避冲突",
+        "不改 main 直推；live openclaw.json 改动需备份+网关验证"
+      ],
+      "submittedBy": "陈方弦-ARCH",
+      "submittedAt": "2026-06-06",
+      "dueAt": "M1",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "vp",
+      "parentOr": "OR-GOV-001",
+      "orAnchor": "docs/03-ipd/TR1-领域架构与运行时_V1.md",
+      "acceptance": [
+        "persona_runtime_decoupled",
+        "headless_no_opus_spiked",
+        "file_bridge_routine_deep_verified",
+        "zero_token_router",
+        "openclaw_profileid_runtime_select",
+        "persona_runtime_twin"
+      ],
+      "tr1Notes": [
+        "陈方柱 v1 原型已跑通(tools/chenfangzhu, data/chenfangzhu)；OpenClaw 原生订阅-opus 调用=本 OR 终态(桥端点/自定义 provider)"
+      ],
+      "source": "chenfangxian_arch_spike_20260606"
+    },
+    {
+      "orId": "OR-RUNTIME-002",
+      "title": "VP 唤醒投递从 stop-hook 迁事件门控 + 与陈方柱 watcher 统一",
+      "description": "VP 当前位置：stop-hook vp-cursor-wake.py 靠 Cursor 的 stop 生命周期自唤醒，脆弱，done.jsonl 中 stale/unconsumed/followup 补丁多。新轨（已实现·待合并）：vp-loop-bridge.py 0-token 轮询 .vp-loop-sentinel.jsonl → stdout emit AGENT_LOOP_WAKE_vp 哨兵 → notify_on_output 唤醒 VP IDE 会话。陈方柱同理：chenfangzhu-router.py → AGENT_LOOP_WAKE_chenfangzhu。两套哨兵/数据源/目标会话独立，可合并为一个守护进程同时盯两条队列，运维减半。In：双轨共存(旧 stop-hook 兜底 + 新 loop 桥)、单 watcher 守护两条队列、配置文件统一(循环引用 vp-cerebellum-config.json 限流/间隔/休息)。Out(本 OR 可选的 M1+)：完全摘除 stop-hook(需长期验证无漏唤醒后才切)。",
+      "value": "VP 唤醒从「stop 自唤醒黑魔法」变为「事件门控」— 0-token 层只在真有事时 emit 一行哨兵；与陈方柱共用同一套守护原语 → 运维成本减半 → token 成本更可控。工作区改单根 /home/cx 后路径序列化也稳定，不再出现 \\home\\cx 类反斜杠 bug。",
+      "customerAndScenarios": "VP 被互搏议题、日计划批准、gateway 挂等事件唤醒；陈方柱被 OpenClaw deep_review 任务唤醒。场景：小脑写 wake→emit_loop_sentinel 追尾→守护进程读→emit 哨兵→各自 IDE 会话分别被 notify_on_output 唤醒。",
+      "acceptanceCases": [
+        "vp-loop-bridge.py(已写)+ vp_wake_store emit_loop_sentinel(已写) 双轨注入，与旧 hook 共存不冲突",
+        "哨兵正则 AGENT_LOOP_WAKE_vp ≠ AGENT_LOOP_WAKE_chenfangzhu，不同会话独立唤醒(已设计)",
+        "单 watcher 守护合并后，同一后台 shell stdout 两套哨兵互不串扰",
+        "工作区改单根 /home/cx(已改) - workspace 变 none 根因修复",
+        "合并后运维：一个 systemd unit / 一个 Cursor 后台 shell arm，而非两个"
+      ],
+      "specConstraints": [
+        "旧 stop-hook 保留作兜底，不此时摘除",
+        "哨兵与数据源独立(VP=.vp-loop-sentinel.jsonl append-log; 陈方柱=inbox/*.json file-queue)",
+        "禁止无新哨兵条目时空转唤醒 IDE 会话",
+        "合并 watcher 时保留各自 POLL 间隔 / 限流参数(可不同)"
+      ],
+      "submittedBy": "陈方柱-ARCH",
+      "submittedAt": "2026-06-06",
+      "dueAt": "M1",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "vp",
+      "parentOr": "OR-RUNTIME-001",
+      "orAnchor": "tools/chenfangzhu/README-contract.md + scripts/vp-loop-bridge.py",
+      "acceptance": [
+        "dual_track_working",
+        "sentinel_regex_isolated",
+        "single_watcher_no_conflict",
+        "single_root_workspace_fixed",
+        "unified_systemd_unit"
+      ],
+      "tr1Notes": [
+        "VP 20260606 已写 vp-loop-bridge.py + vp_wake_store emit_loop_sentinel + 改工作区单根 /home/cx；陈方柱 chenfangzhu-router.py 哨兵同原语；合并即本 OR 目标"
+      ],
+      "source": "chenfangzhu_arch_20260606"
+    },
+    {
+      "orId": "OR-VERIFY-001",
+      "title": "真实交付验证机制——TaskType Registry + 泛化 Checker + WO DAG",
+      "description": "当前每日打卡存在假绿：headless/脚本代写 outbox 被误判为真实 IDE 完成。需建立 TaskType Registry（各通道打卡方式定义真源）+ 泛化 Checker（纯函数，按 taskType 验证 evidence）+ WO DAG（调度配置与执行解耦）。Checker 版本化、有 owner、有测试，禁止随意改动。",
+      "value": "看板绿点可信任：绿=真实通道完成（IDE/OpenClaw/Shell），而非脚本冒充。新增 AG 只改 WO DAG members，零脚本改动。",
+      "customerAndScenarios": "总裁/VP 看 team-admin 看板绿点，可信任 AG 真在线。场景：每日 09:00+ 打卡工单触发→各 AG 按通道完成→Checker 验收→绿点。",
+      "acceptanceCases": [
+        "headless outbox 反例：Checker 拒绝（tests/test_task_type_checker.py 通过）",
+        "真实 IDE outbox 正例：route=cursor-ide，startedAt≠finishedAt，Checker 通过",
+        "新增 AG 只改 WO DAG members 字段，零脚本改动（FT-S3 可验证）",
+        "TaskType Registry 改动须经 dev→test→QA gate，contract_gate 零违规"
+      ],
+      "specConstraints": [
+        "Checker.verify 为纯函数，无 IO 副作用",
+        "Registry 为唯一真源，禁止绕过 gate 直接修改",
+        "WO DAG 成员列表来自工单配置，脚本不得硬编码"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P0",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-RUNTIME-001",
+      "acceptance": [
+        "headless_rejected",
+        "ide_outbox_pass",
+        "zero_script_new_ag",
+        "registry_gate_enforced"
+      ],
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-SCHEDULER-001",
+      "title": "调度器职责归位——L1 触发层架构定义 + WO DAG 自动推进 + E2E 探针",
+      "description": "当前调度器职责分裂：VP/pm-loop/陈小二三方都在做 dispatch，调度器健康检查只验基础设施不验真实处理能力。需定义：L1 触发层（谁在什么条件下触发执行器）、调度器 E2E 探针（真实任务往返验证）、WO DAG 推进引擎（节点完成自动触发下一步）。",
+      "value": "VP 只做战略决策和异常升级；陈小二是唯一调度者；pm-loop 只检测状态+刷新 brief，不直接 dispatch；WO 节点完成自动推进，不需要人盯。",
+      "customerAndScenarios": "VP 看到工单自动在推进（看板颜色变化），只在异常时收到唤醒。总裁看到团队运转不需要 VP 每步手动触发。",
+      "acceptanceCases": [
+        "调度器 E2E 探针：发一条探针任务给陈小二，她回复确认，才算绿",
+        "WO 节点完成 → pm-loop 检测 → 刷新 scheduling-input → 唤醒陈小二 → 陈小二决策下一步",
+        "VP 不直接 dispatch 任务（所有 dispatch 经陈小二）",
+        "WO blocked 状态被系统检测并阻止绕过"
+      ],
+      "specConstraints": [
+        "L1 触发层（health-steward/cron）→ L2 执行器（WO DAG）→ L3 验证（Checker），层次不得倒置",
+        "调度器（陈小二）是唯一 dispatch 节点，VP 通过 deliver_scheduler_async 委托",
+        "pm-loop 只写 scheduling-input 和唤醒信号，不直接调 dispatch_task"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "acceptance": [
+        "scheduler_e2e_probe",
+        "wo_auto_advance",
+        "vp_no_direct_dispatch",
+        "blocked_wo_enforced"
+      ],
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-ISSUE-001",
+      "title": "问题单（Issue）流程——分级分诊 + 状态机 + 与 WO 追溯关系",
+      "description": "全仓无问题单标准模板/提交入口/状态机。CCB 决策范围列有「问题单决策」但引用文档缺失。需定义：问题单分级（P0-P3）、状态机（open→triage→in_fix→verify→closed）、与 WO 的追溯关系（一张 Issue 对应哪些修复 WO）、P0/P1 知晓 CCB 的通道。",
+      "value": "问题发现→追踪→修复→验收形成闭环，不再靠人工发现和口头追踪。VP/总裁可在看板上看到 Issue 状态，不用每次来问。",
+      "customerAndScenarios": "AG 发现 bug → 写 ISSUE-*.json → 调度器分诊（P0 唤醒 VP，P1 自动派 AG）→ 修复 → QA verify → closed。总裁看 issues.html 看板了解质量状态。",
+      "acceptanceCases": [
+        "data/issues/ISSUE-SCHEMA.json 定义标准字段 + 状态机",
+        "P0 Issue 触发 VP 唤醒（vp-cerebellum 检测）",
+        "P1/P2/P3 Issue 调度器自动分诊派发",
+        "Issue 关闭须关联 WO done 且 QA verify PASS"
+      ],
+      "specConstraints": [
+        "P0/P1 Issue 须有 CCB 知晓记录",
+        "Issue 不得无主（必须有 assignee）",
+        "修复 WO 必须 dependsOn Issue（追溯）"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "acceptance": [
+        "issue_schema_defined",
+        "p0_vp_wake",
+        "auto_triage_p1p2p3",
+        "issue_wo_traceability"
+      ],
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-VP-ROUTINE-001",
+      "title": "VP 例行工作日历——团队健康/规范执行/项目进展/调度器周期巡检",
+      "description": "VP 目前靠人工盯着工单进展、手动触发各步骤，效率极低。需建立 VP 例行工作机制：每日巡检（团队打卡、规范执行情况）、每 2h 项目进展检查、异常自动唤醒、CEO 级问题自动上报。VP 只在有实质异常时介入，不做日常运维。",
+      "value": "VP 例行工作自动化后，VP 只看日报摘要和异常唤醒，不需要盯着每个工单步骤。总裁看到公司运转是自动的，不需要 VP 每步手动推。",
+      "customerAndScenarios": "VP 小脑每日生成日报→异常唤醒 VP→VP 处理→继续自动运转。总裁只在 CEO 级问题时收到上报，其余由 VP 自主处理。",
+      "acceptanceCases": [
+        "每日 09:30+ 生成 data/ops/vp-daily-report-<date>.json，含五类巡检结果（含成本）",
+        "每日成本同步 ag-cost-summary.json + 日闭环 MD；Cursor 配额 auto/API/合计 % 可见",
+        "计量开销超 dailyBudgetCny 或 Cursor 配额达 quotaCritical 时写入 issues 并视级唤醒",
+        "P0 级问题自动写 vp-escalation-queue.jsonl（CEO 上报）",
+        "wo_scheduler_anomaly 触发 VP 唤醒（调度/工单异常）",
+        "vp_routine_stall 触发 VP 唤醒（活跃工单或调度队列≥stall_hours 无进展，默认 30min，见 vp-cerebellum-config.routine）",
+        "VP 不需要手动 deliver_scheduler_async 来推进正常工单"
+      ],
+      "specConstraints": [
+        "VP 例行工作 token 消耗：巡检脚本为 0 LLM，VP IDE 仅在异常时消耗",
+        "CEO 上报通道：vp-escalation-queue.jsonl，不占用 VP IDE 回合",
+        "12:00-14:00 不主动唤醒（休息窗口）"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "acceptance": [
+        "daily_report_generated",
+        "p0_ceo_escalation",
+        "vp_only_woken_for_anomaly",
+        "no_manual_push_normal_flow"
+      ],
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-TOOLCHAIN-001",
+      "title": "开发工具链规范——OpenSpec/Superpowers/gstack/GSD 与 IPD 对齐落地",
+      "description": "vcompany 引入四类外部开发工具规范，已有 AG 规范落地矩阵，但工具理念未显式进入 OR 包和系统设计文档。需在 OR 层明确：各工具在 VC 研发流程中的定位（需求/设计/开发/测试/QA）、与 IPD 阶段的映射、实际落地方式（命令/Skill/理念），以及工具整合的调度实现层设计。",
+      "value": "AG 执行任务时有标准规范依据（不是口头约定），评审时有工具层面的可验证标准，新 AG 入职看 OR 就知道用什么工具怎么用。",
+      "customerAndScenarios": "系统工程师写需求分析时参考 OpenSpec propose 理念；开发工程师用 TDD（Superpowers）；架构师用 gstack /plan-eng-review；QA 用 GSD verify-work 理念验收。总裁看到各阶段有工具支撑，不是靠 LLM 自由发挥。",
+      "acceptanceCases": [
+        "规范落地矩阵（data/team-members.json standards 字段）覆盖全部 active AG",
+        "工单模板（工单_需求/设计/开发/qa.md）含「适用规范」章节，注明工具来源",
+        "工具整合调度实现层设计文档存在（说明哪些工具命令在哪个阶段由谁触发）",
+        "GSD must-haves 格式：每条验收标准可机器验证或人工直接复现（不允许主观表述）"
+      ],
+      "specConstraints": [
+        "工具理念作为规范引入，不强制安装对应 CLI（除非明确测试通过）",
+        "工具整合的调度实现层（CLI 调用时机/方式）在 TR2 SR 阶段设计，不在 OR 层定义",
+        "工具规范不得覆盖已有 IPD 流程，只能补充和增强"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "orAnchor": "docs/04-ops/规范落地矩阵_V1.md",
+      "toolRefs": {
+        "OpenSpec": "需求/实现/归档：/opsx:propose → apply → archive；变更可追溯",
+        "Superpowers": "TDD/代码评审/验收前检查：test-driven-development / verification-before-completion",
+        "gstack": "多角色评审：/plan-eng-review（架构）/ /qa-only（QA）/ /review（评审）/ /ship（发布）",
+        "GSD": "里程碑→切片→任务分解；must-haves（机器可验证输出）；verify-work（场景驱动验收）"
+      },
+      "acceptance": [
+        "standards_all_ag",
+        "wo_template_has_tool_section",
+        "tool_integration_design_exists",
+        "must_haves_format_enforced"
+      ],
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-CONTEXT-001",
+      "title": "AG 上下文预算管理——调度层保证 AG 处理性能最高",
+      "description": "AG 的 LLM session 随任务累积上下文，当 contextTokens 接近 context window 上限时，模型推理质量显著下降（遗忘、混乱、响应变慢）。当前调度层不感知 session context 大小，无机制在上下文膨胀前主动介入。需在调度层实现：contextTokens 监控、阈值触发 session 轮换、任务级 session 隔离、记忆下卸与重注入。",
+      "value": "AG 始终在 fresh 或低负载 context 下工作，推理质量最高；避免因上下文过大导致的幻觉、遗忘、性能下降；调度器对 session 健康状态可见，不再是黑盒。",
+      "customerAndScenarios": "场景1：陈小二 WebChat session contextTokens 超 800K，调度器检测到后在下次派任前注入摘要+开新 session。场景2：重要深审任务（陈方柱 deep_review）每次在独立 session 执行，完成后提取结论写 近期记忆.md，关 session。场景3：VP 例行巡检发现某 AG session token 使用率 > 80%，触发 session 轮换告警。",
+      "acceptanceCases": [
+        "pm-loop 每轮从 OpenClaw sessions_list 读取 contextTokens，写入 data/ops/ag-session-health.json",
+        "contextTokens > 阈值（如 800K）触发 session_refresh 事件，调度器派发 memory-consolidation 任务",
+        "重要任务（deep_review/互搏）使用独立 session 执行，完成后关闭",
+        "关 session 前自动提取摘要写 data/<ag>/近期记忆.md，新 session 启动时注入"
+      ],
+      "specConstraints": [
+        "contextTokens 阈值可配置（默认 80% context window）",
+        "session_refresh 不打断正在执行的任务，等当前任务完成后执行",
+        "记忆提取为 LLM 调用，消耗 token，须纳入成本预算",
+        "任务隔离 session 的创建/销毁由 ag_dispatch 层管理，上层业务无感"
+      ],
+      "submittedBy": "human-vp",
+      "submittedAt": "2026-06-10",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-SCHEDULER-001",
+      "acceptance": [
+        "session_health_monitored",
+        "context_threshold_triggers_refresh",
+        "deep_review_session_isolated",
+        "memory_offload_on_close"
+      ],
+      "designDecision": {
+        "question": "上下文管理技术路线：AG内部闭环 vs 外部调度器干预 vs 混合",
+        "routeA": {
+          "name": "AG内部闭环",
+          "desc": "AG自主感知context膨胀，自触发记忆整理和session轮换",
+          "pros": [
+            "AG最清楚内容重要性，整理质量高",
+            "自治能力强"
+          ],
+          "cons": [
+            "LLM无精确context自感知",
+            "外部不可见"
+          ],
+          "difficulty": "中高"
+        },
+        "routeB": {
+          "name": "外部调度器干预",
+          "desc": "pm-loop监控contextTokens，超阈值强制session轮换",
+          "pros": [
+            "外部可见可监控",
+            "不依赖AG自感知"
+          ],
+          "cons": [
+            "调度器不知道内容重要性",
+            "可能打断正在执行任务"
+          ],
+          "difficulty": "低"
+        },
+        "routeC": {
+          "name": "混合",
+          "desc": "调度器监控何时，AG负责整理什么",
+          "pros": [
+            "外部可见性+AG内容判断",
+            "职责清晰"
+          ],
+          "cons": [
+            "需AG与调度器协议设计"
+          ],
+          "difficulty": "中"
+        },
+        "pending": "系统工程师需求分析时做路线决策，批处理任务/长期会话/自治AG适用路线不同"
+      },
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-MEETING-001",
+      "title": "群聊会议——主持人主持 + 机要员纪要 + 多 AG 同场协作",
+      "description": "当前 AG 协作是点对点文件桥（PO→单 AG），缺『多 AG 同场会议』能力：无法让若干 AG 就一个议题在同一上下文里轮流发言、收敛结论。需支持：①创建群聊会议（指定议题、参会 AG 名单）；②设主持人（moderator）主持——控发言轮次/收敛/防跑题，仍守 INV-1 单一派发(主持人=会议内的编排代理，不等于 AG 横向自由互聊)；③机要员(secretary/机要员 AG)旁听全程并输出结构化会议纪要(决议/待办/分歧/出席)；④会议产出落 L1 真源可追溯。与 best-of-N、CCB、互搏等场景对接。",
+      "value": "把『需多角色同场讨论』的决策(CCB 决策、架构评审会、互搏、团建复盘)从串行文件桥升级为有主持有纪要的群聊会议，收敛更快、过程可审计、纪要自动化(机要员)，减少 VP/总裁手工拉群与记录。",
+      "customerAndScenarios": "场景1：CCB 决策——主持人(陈小七)拉相关 AG 进会议，逐轮收集立场→机要员输出 CCB 决策单。场景2：架构评审会——SR/AR/QA 同场评审 best-of-N 候选，主持人控轮次，机要员出评审纪要+verdict 汇总。场景3：互搏会议——左右脑+VP 同场，机要员落 debate 结论。总裁/VP 看纪要而非全程旁听。",
+      "acceptanceCases": [
+        "可创建会议：data/meetings/<id>.json 含议题/参会名单/主持人/机要员/状态(open→in_session→closed)",
+        "主持人控发言轮次：会议内派发经主持人代理(仍单一派发真源)，非 AG 自由互发",
+        "机要员输出结构化纪要：data/meetings/<id>/minutes.json 含 决议/待办(带 owner)/分歧/出席/逐轮发言索引",
+        "会议产出可追溯：纪要中决议可链到 OR/ISSUE/WO；纪要落 L1 版本化",
+        "纪要不替签批：会议纪要 verdict/决议须经既有门禁(撰写∥签批分离)，机要员只记录不裁决"
+      ],
+      "specConstraints": [
+        "守 INV-1：主持人是会议内编排代理(单一派发的会内投影)，不开 AG 横向自由互聊后门",
+        "守 INV-2：会议唤醒走事件门控，参会 AG 非全程占用贵资源会话，按轮次唤醒",
+        "机要员只记录不决策(撰写∥签批分离)；纪要为 L1 真源不可手改冒充",
+        "会议成本计入 UsageEvent；长会议须 session 预算管理(OR-CONTEXT-001)"
+      ],
+      "submittedBy": "human-ceo",
+      "submittedAt": "2026-06-15",
+      "dueAt": "M1",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "acceptance": [
+        "meeting_create",
+        "moderator_controls_turns",
+        "secretary_structured_minutes",
+        "minutes_traceable_l1",
+        "minutes_not_signoff"
+      ],
+      "source": "ceo_20260615"
+    },
+    {
+      "orId": "OR-XMACHINE-001",
+      "title": "AG 跨机/外网协作——跨主机接入、契约化传输、身份与信任边界",
+      "description": "当前 AG 协作默认同机文件桥；缺『跨机/外网 AG 接入本 VC 协作』能力(历史踩坑:另一台机器连 Redis 超时、外网 Agent 协同接入失败)。需支持:①跨主机/外网 AG 接入本 VC 参与工单与群聊会议;②契约化消息传输(不让上层直连共享中间件,避免连不上即整链超时);③跨机身份认证与信任边界(谁可接入、信任域、最小权限);④跨机失败作为正常结果纳入可靠性(远程不可达→fail-closed 不假绿)。架构落点:运行基座层(跨机接入网关)+数据面(契约化传输)+管理面(身份/信任)。守 INV-1(跨机仍 PO 单一派发,无 AG 横向直连)/INV-3(跨机产出仍验真)/INV-5(不可达 fail-closed)。",
+      "value": "把『多机/外网 AG 协同』从踩坑(连不上即挂)升级为有契约、有身份、有失败语义的一等能力;支撑第二用户跨机复制、外部 Agent 参会、算力跨机分布;消除『直连共享中间件超时拖垮全链』的历史反模式。",
+      "customerAndScenarios": "场景1:另一台机器上的 AG(或外网 Agent)接入本 VC 接工单、参与群聊会议(对接 OR-MEETING-001)。场景2:算力跨机分布,deep 任务路由到有 IDE-opus 的机器。场景3:第二用户跨机 clone VC 后两套实例间受控协作。总裁/VP 看跨机节点健康与信任状态。",
+      "acceptanceCases": [
+        "跨机 AG 经契约化传输接入,不直连共享中间件;远程不可达时 fail-closed 记 E 类异常不假绿",
+        "跨机接入有身份认证 + 信任域声明(谁可接入、最小权限),非信任源拒绝",
+        "跨机 AG 参与工单/群聊会议仍守 INV-1(经 PO/主持人单一派发,无横向直连)",
+        "跨机产出经 Checker 验真(INV-3),与同机同等可信判定",
+        "跨机传输契约化(消息 schema + 超时/重试/降级语义),正面对照历史『连 Redis 超时』教训"
+      ],
+      "specConstraints": [
+        "守 INV-1/INV-3/INV-5:跨机不开横向直连后门、产出验真、不可达 fail-closed",
+        "上层不直连共享中间件;经运行基座层跨机接入网关的契约化传输(L5 抽象边界,见运行基座层详设)",
+        "跨机身份/信任协议 TR2 设计;TR1 冻结接入接口与信任边界概念",
+        "跨机成本计 UsageEvent;跨机延迟/超时作为运行时受控泄漏在能力描述符声明"
+      ],
+      "submittedBy": "human-ceo",
+      "submittedAt": "2026-06-16",
+      "dueAt": "M1",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-GOV-001",
+      "acceptance": [
+        "xmachine_contract_transport",
+        "xmachine_identity_trust",
+        "xmachine_single_dispatch_kept",
+        "xmachine_verify_kept",
+        "xmachine_failclosed"
+      ],
+      "source": "ceo_20260616",
+      "tr1Notes": "承接 UC-8 跨机用例 + 变化轴 A10 + 架构债 DEBT-06;历史:陈正孤 Issue#2 跨机 Redis 超时"
+    },
+    {
+      "orId": "OR-HMI-BOARD-001",
+      "title": "全套管理看板——团队看板+项目看板+多视图（UI/CLI/SDK 均可接入）",
+      "description": "当前 HMI 仅有基础进展看板（dashboard），缺失三类关键看板：①总裁桌面（控制台+待办事项+关键指标概览）；②团队管理看板（部门/AG/设备：ID/联系方式/能力/规范/绩效/成本/运维管理，含工单创建、与AG交流创建工单）；③项目看板（管理视图/业务视图/开发视图/测试视图/待办和会议视图，各类工单进度）。三类看板须通过 UI（Web）、CLI、SDK 三种接口均可访问，支持二次开发扩展。",
+      "value": "总裁和VP通过统一看板5分钟掌握公司全局（团队状态+项目进展+异常）；AG和人类均可通过CLI/SDK接入，不依赖单一Web界面；团队管理实现AG/设备/成本的全生命周期可见；项目看板按角色提供不同视图，开发/测试/管理各取所需。",
+      "customerAndScenarios": "场景1：总裁桌面——总裁打开控制台，看到：①当前待办清单（需签批/需决策）②公司关键指标（团队健康/成本/进度）③一键进入各子看板。场景2：团队管理——VP在团队看板查看AG-X的能力等级/成本/相关工单，发现异常后在看板内直接创建修复工单（或与AG对话自动生成工单）。场景3：项目看板——总裁选'管理视图'看OR完成率和门径状态；开发看'开发视图'看AR工单进度；测试看'测试视图'看验收状态。场景4：CLI使用——`vc-cli board team --filter ag=陈方思`输出陈方思的当前状态；`vc-cli wo create --template WO-ISSUE-FIX`从CLI创建工单。",
+      "acceptanceCases": [
+        "总裁桌面：控制台页面含待办清单（需签批项可点击进入）+关键指标卡（成本/健康/进度）",
+        "团队看板：每个AG展示：ID/通道/能力等级/规范/绩效分/成本/相关工单/运维状态",
+        "团队看板：可在界面内创建工单（模板选择）或输入自然语言由系统生成工单草稿",
+        "项目看板：管理视图显示OR完成率+门径状态；业务视图显示FT进度；开发视图显示AR工单；测试视图显示验收状态",
+        "CLI接口：vc-cli board/wo/ag子命令可读取看板数据；vc-cli wo create可创建工单",
+        "SDK接口：提供Python SDK（vc-sdk）可查询看板数据和创建工单，供二次开发",
+        "所有界面数据来源一致（同一data/JSON真源），不同界面视图角度不同"
+      ],
+      "specConstraints": [
+        "数据真源唯一（data/*.json），UI/CLI/SDK均只读真源不另建数据层",
+        "工单创建须经dispatcher（INV-1），CLI/SDK创建工单等同于PO dispatch",
+        "与AG对话创建工单须有确认步骤，不允许AI无人确认自动提交（INV-4）",
+        "不同视图只是同一数据的不同呈现，不允许各视图有独立状态"
+      ],
+      "submittedBy": "human-ceo",
+      "submittedAt": "2026-06-17",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-HMI-001",
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-HMI-VP-WORKBENCH-001",
+      "title": "VP工作台——结构化任务规划接口（替代非正式聊天工单）",
+      "description": "当前VP通过IDE聊天窗口（非正式）进行任务规划和工单创建，存在三个问题：①工单不规范（格式随意、缺乏模板约束）；②不可审计（聊天记录非结构化）；③自动化缺失（M0前自动化还没理顺）。需要设计：VP工作台界面——VP可以在结构化环境中：规划迭代（按IPD阶段选WO模板）、查看当前任务队列、创建/批准/取消工单、与调度器交互（deliver_scheduler_async正式接口）、查看异常升级队列。同时定义M0期间的临时规范：聊天创建工单的最低格式要求。",
+      "value": "VP工作不再是'发消息+希望系统理解'，而是在结构化工作台内操作；工单创建有模板约束，可审计；M0期间即使通过聊天创建工单也有最低格式规范，为M1正式工作台奠基。",
+      "customerAndScenarios": "场景1：VP通过工作台规划TR1→TR2迁移——选'IPD TR2启动'模板→系统生成WO依赖链草稿→VP确认→dispatcher接受。场景2：VP通过CLI快速创建问题修复工单——`vc-cli wo create --template WO-ISSUE-FIX --target ag-chenfangsi`。场景3：M0临时规范——VP通过聊天创建工单时，必须包含：[WO类型][目标AG][任务描述][验收标准]四要素，否则系统提示格式错误。",
+      "acceptanceCases": [
+        "VP工作台页面：含当前任务队列/异常升级队列/快速创建工单入口",
+        "M0临时规范：聊天创建工单格式检查——缺四要素时系统提示而非静默接受",
+        "WO模板库：VP可从预置模板（WO-REQ/WO-DESIGN/WO-ISSUE-FIX等）选择创建",
+        "deliver_scheduler_async正式接口：VP委托调度器的动作通过此接口而非聊天"
+      ],
+      "specConstraints": [
+        "VP工作台不绕过dispatcher（INV-1），所有工单创建须经dispatcher",
+        "M0临时规范是格式提示，不是硬阻断（M0未完成不应引入过多阻断）",
+        "工作台是OR-HMI-BOARD-001的子模块（VP视图）"
+      ],
+      "submittedBy": "human-ceo",
+      "submittedAt": "2026-06-17",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-HMI-BOARD-001",
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-HMI-WO-UNIFIED-001",
+      "title": "工单创建统一规范——聊天/看板/CLI/IM 跨通道一致接口",
+      "description": "当前工单创建分散在多个通道（聊天窗口/看板界面/VP控制台/CLI），格式不统一、体验不一致、校验规则不同。需要定义统一的工单创建规范：①无论通过哪个通道创建，工单格式和校验规则完全一致；②所有通道共享同一套WO模板库；③工单草稿-确认-提交流程统一；④跨通道可追溯（一张工单可在任何通道查看和操作）。现有原型（陈小五实现的看板和控制台）作为参考基线，本OR定义规范化设计。",
+      "value": "VP和总裁无论从哪个界面创建工单，体验一致、格式规范；不会因通道不同而漏填字段或格式错误；减少工单返工和沟通成本。",
+      "customerAndScenarios": "场景1：VP在聊天窗口输入'给陈方思创建一个TR2需求分解工单'，系统弹出统一的WO-REQ-TR2模板填写界面（与看板界面完全相同）。场景2：VP在看板创建工单→保存草稿→切换到CLI查看到同一草稿→确认提交。场景3：语音输入'创建一个P1问题单，分配给陈方思，描述是...'，系统填充WO-ISSUE-FIX模板并显示预览确认。",
+      "acceptanceCases": [
+        "同一WO模板在聊天/看板/CLI/IM通道的字段定义完全一致",
+        "任何通道创建的草稿在其他通道可见和编辑",
+        "四要素校验（WO类型/目标AG/任务描述/验收标准）在所有通道一致执行",
+        "工单最终通过dispatcher接受（INV-1），通道无关",
+        "模板变更只需改一处（WO模板库），所有通道自动生效"
+      ],
+      "specConstraints": [
+        "WO模板库是唯一真源（data/wo-templates/），所有通道读同一库",
+        "跨通道草稿通过data/wo-drafts/共享，不依赖特定通道的session",
+        "校验逻辑在dispatcher层统一执行，通道层只做格式转换",
+        "不允许通道有自己的'宽松模式'——校验规则对所有通道一致"
+      ],
+      "submittedBy": "human-ceo",
+      "submittedAt": "2026-06-17",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-HMI-BOARD-001",
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-HMI-IM-001",
+      "title": "IM 多媒体通道——文字/语音/图像/视频，按场景选最高效的交互模态",
+      "description": "当前与AG的交互以文字为主（IDE聊天/CLI），但不同场景下其他模态可能更高效：①语音——快速口述状态更新/查询/指令，不需要打字，适合移动场景或手头有其他工作时；②图像——截图给AG分析（错误界面/UI稿/架构图），比文字描述更精确；③视频——录制演示给AG看（如何复现问题/期望的交互流程/设计原型），比截图更完整。需要支持：统一的IM通道，根据输入类型自动路由到合适的模型和处理流程，输出结果可以是文字/语音/图像的混合。",
+      "value": "总裁和VP可以选择最自然的方式与AG交流，提升交互效率；语音输入让移动场景可用；图像/视频输入减少需求描述歧义；多媒体输出让AG的回复更直观。",
+      "customerAndScenarios": "场景1（语音）：VP开车时语音问'今天成本超标了吗？'→系统语音回复'今日成本XX，未超标，最大单项是陈方柱深审3次'。场景2（图像）：总裁截图一个UI设计稿→'按这个风格改看板'→AG分析图像给出修改建议。场景3（视频）：VP录制一段'这是bug的复现步骤'→AG分析视频给出问题单草稿。场景4（混合输出）：总裁问项目进度→AG用文字概述+图表（燃尽图截图）回复。",
+      "acceptanceCases": [
+        "文字输入：与现有IDE聊天一致，但统一到IM通道框架",
+        "语音输入：录音→STT→AG处理→TTS输出；延迟<配置响应超时",
+        "图像输入：截图/照片→视觉模型分析→文字/操作回复",
+        "视频输入：录制→视频理解模型→结构化分析结果",
+        "混合输出：AG可以返回文字+图表+语音，由客户端选择渲染方式",
+        "所有通道的输入最终都转换为结构化指令（可能需要人工确认复杂操作）"
+      ],
+      "specConstraints": [
+        "语音/视频处理依赖外部模型（STT/TTS/视觉），M1引入，M0不依赖",
+        "图像输入M1引入（依赖多模态模型可用性）",
+        "高成本多媒体操作须纳入cost-ledger（INV-2 贵资源控制）",
+        "涉及敏感内容的多媒体输入须有隐私声明和数据不留存机制",
+        "复杂操作（如从视频生成工单）须有人工确认步骤（INV-4）"
+      ],
+      "submittedBy": "human-ceo",
+      "submittedAt": "2026-06-17",
+      "priority": "P1",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-HMI-BOARD-001",
+      "dueAt": "M1"
+    },
+    {
+      "orId": "OR-MEM-001",
+      "title": "L5 统一 AG 记忆机制（AG-MEM）— 叙事真源 + 语义索引 + capabilities 声明",
+      "description": "In：在 L5 内部建立 AG-MEM 子系统（consolidate/index/search/restore 四动词）；叙事真源统一到 vcompany/data/<ag>/memory/；向量索引真源 data/<ag>/.vector/index.sqlite（Ollama nomic-embed-text）；capabilities.memory 字段声明；G-MEM 门禁补 TR1 集成评审漏项；OpenClaw memory-core 降为 adapter。Out：对 L2 新增第 5 接口；项目记忆/任务记忆向量库；调度器直接调 search API。",
+      "value": "三端（Cursor/OpenClaw/总裁台）共用同一记忆链，消除 OpenClaw 独占向量与 VP-only grep 分裂；L5 四接口边界保持；OR-CONTEXT-001 session 下卸与 index 同一机制；集成评审可机读 G-MEM。",
+      "customerAndScenarios": "场景1：任意 AG 冷启动 restore 按 read_order 读 narrative + vectorRuntime 元数据一致。场景2：session context 超阈 OR-CONTEXT-001 触发 consolidate 后自动 index。场景3：OpenClaw 会话内 memory_search 命中 VC 索引而非漂移的 ~/.openclaw/memory。场景4：集成评审跑 G-MEM-01～05。",
+      "acceptanceCases": [
+        "docs/05-arch/AG-MEM机制设计_V1.md 存在且 OR §9 / 系统设计 SR-AG-MEM-001 可追溯",
+        "data/runtime-capabilities.json 含 memory.narrative 与 memory.semanticSearch 字段",
+        "ag-memory-ops restore 输出 vectorRuntime 指向 VC 路径（非仅 OpenClaw home）",
+        "G-MEM-01～05 纳入 ag-memory-ops-gate 或 ag-memory-index-gate（P2 后全绿）",
+        "注册 AG consolidate 主写 data/<ag>/memory/（shared_rag 降为 mirror）",
+        "OpenClaw embed 锁 nomic-embed-text 或与 VC index metadata 一致（无 403/模型漂移）"
+      ],
+      "specConstraints": [
+        "L5 对上仍仅 invoke/capabilities/outbox/health；search 不得成为第 5 接口",
+        "叙事与索引双真源均在 vcompany 仓；禁止 OpenClaw workspace 为唯一 SoT",
+        "与 OR-CONTEXT-001 衔接：session_refresh → consolidate → index",
+        "成本：index/consolidate 的 LLM/embed 调用纳入 cost-ledger",
+        "命名统一 ag-*（ag-memory-ops/index/search/recall）；vp-* 仅兼容别名"
+      ],
+      "submittedBy": "human-ceo",
+      "submittedAt": "2026-06-27",
+      "dueAt": "TR1",
+      "priority": "P0",
+      "status": "draft",
+      "owner": "ag-chenfangsi",
+      "parentOr": "OR-CONTEXT-001",
+      "orAnchor": "docs/05-arch/AG-MEM机制设计_V1.md",
+      "acceptance": [
+        "ag_mem_design_doc",
+        "runtime_capabilities_memory_fields",
+        "restore_vector_runtime_vc_paths",
+        "g_mem_gate_checks",
+        "narrative_sot_data_ag_memory",
+        "openclaw_embed_index_aligned"
+      ],
+      "designDecision": {
+        "question": "语义检索放 L5 内部还是 OpenClaw 独占？",
+        "chosen": "L5 内部 AG-MEM + capabilities 字段；OpenClaw 为 adapter",
+        "rationale": "TR1 集成评审漏项 closure；避免影子 L5 接口"
+      },
+      "tr1Notes": [
+        "设计稿已由 Cursor Agent 2026-06-27 起草；陈方思补系统设计 SR/AR 与架构 OR 映射"
+      ],
+      "source": "president_mem_mechanism_20260627"
     }
   ],
   "architectureGoals": [
+    "cross_machine_agent_collaboration_contract_transport_trust",
+    "group_meeting_moderated_with_secretary_minutes",
     "ag_capability_self_evolution_skill_perf_cost",
     "president_hmi_usability",
-    "po_autonomous_progress_no_president_kick"
+    "po_autonomous_progress_no_president_kick",
+    "persona_runtime_decoupling_and_subscription_ide_opus_bridge",
+    "vp_wake_migration_from_stop_hook_to_event_gating_unified_watcher",
+    "real_delivery_verification_no_fake_green",
+    "scheduler_role_clarified_l1_trigger_architecture",
+    "issue_flow_closed_loop",
+    "vp_routine_automated_minimal_manual_intervention",
+    "l5_unified_ag_mem_narrative_and_semantic_index"
   ]
 }

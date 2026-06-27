@@ -1,0 +1,35 @@
+{
+  "id": "WO-DEV-AGDISPATCH-001",
+  "kind": "dev",
+  "title": "开发·AG 投递单接口（ag-dispatch）",
+  "status": "executing",
+  "projectId": "vcompany-v1",
+  "ipdRef": {
+    "layer": "ar",
+    "id": "AR-FLOWTEST-PACK-001",
+    "contractId": "ag-dispatch-v1"
+  },
+  "dependsOn": [
+    "WO-DESIGN-FLOWTEST-001"
+  ],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "plan": {
+    "dueAt": "2026-06-20",
+    "costBudgetCny": null,
+    "note": "核心排水逻辑已上线(2026-06-10)，顺延至AR签批+集成测试",
+    "dueExtendedAt": "2026-06-15T17:07:16.180664+08:00",
+    "dueExtendNote": "基建轨·非阻塞主链"
+  },
+  "links": {
+    "contractRef": "ag-dispatch-v1",
+    "flowId": null,
+    "issueId": "ISSUE-20260608-FLOWTEST",
+    "contractUi": "/dashboard/task-contracts.html"
+  },
+  "templateRef": "docs/templates/工单_开发.md",
+  "createdAt": "2026-06-08T19:00:00+08:00",
+  "updatedAt": "2026-06-11T06:36:00+08:00"
+}

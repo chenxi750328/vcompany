@@ -1,0 +1,84 @@
+{
+  "id": "WO-DESIGN-HEARTBEAT-V1",
+  "kind": "design",
+  "title": "设计·每日打卡工单化 SR/AR（TaskType Registry + DAG 执行器 + 验证机制）",
+  "status": "rework",
+  "projectId": "vcompany-v1",
+  "ipdRef": {
+    "layer": "sr",
+    "id": "SR-HEARTBEAT-WO-001"
+  },
+  "dependsOn": [
+    "WO-OPS-TEAM-HEARTBEAT"
+  ],
+  "owner": {
+    "memberId": "ag-chenfangzhu",
+    "displayName": "陈方柱"
+  },
+  "plan": {
+    "costBudgetCny": 5,
+    "effortSpawnMinutes": 180,
+    "note": "并行轨 rework；不等 TR1 主链"
+  },
+  "templateRef": "docs/templates/工单_设计.md",
+  "links": {
+    "contractRef": "heartbeat-wo-v1",
+    "designDoc": "docs/05-arch/TaskTypeRegistry设计_V1.md",
+    "srOutbox": "data/outbox-wo-design-heartbeat-v1.json"
+  },
+  "reviews": {
+    "status": "failed",
+    "dispatchedAt": "2026-06-10T16:05:00+08:00",
+    "completedAt": "2026-06-10T16:11:00+08:00",
+    "summary": {
+      "srDev": "FAIL (3 BLOCK, 2 WARN, 2 NOTE)",
+      "srDevPeer": "FAIL (3 BLOCK, 2 WARN, 1 NOTE)",
+      "ftTest": "FAIL (3 BLOCK, 4 WARN, 2 NOTE)",
+      "ftTestPeer": "FAIL (3 BLOCK, 3 WARN, 3 NOTE)"
+    },
+    "consensusBlockers": [
+      "data/task-type-registry.json 不存在——SR-IF-01 无 schema/规格",
+      "scripts/task_type_checker.py 不存在——SR-IF-02 无实现参考",
+      "scripts/run-team-heartbeat-wo.py 不存在——SR-IF-03 无代码",
+      "WO-OPS-TEAM-HEARTBEAT.json 缺少 dag 字段——SR-IF-03 given 不可执行",
+      "FT-S2 反例覆盖不足——仅 start_eq_end，未覆盖 headless/ping缺失/route不含cursor-ide",
+      "FT-S3 三处文档矛盾——只改 team-members.json vs 也改 WO DAG members vs 只改WO DAG"
+    ],
+    "nextSteps": [
+      "先写 task-type-registry JSON schema，定义 4+ taskType 的 completionCheck",
+      "给 WO-OPS-TEAM-HEARTBEAT.json 加 dag 字段定义四类节点",
+      "统一 FT-S3 真源（只改 team-members.json 还是也改 WO DAG）",
+      "补全 FT-S2 反例矩阵为 parametrized 五条路径",
+      "FT-S1 when 改为显式 CLI 触发或声明与 gate-e2e-run 等价"
+    ],
+    "tasks": [
+      {
+        "taskId": "rev-sr-dev-1-heartbeat",
+        "role": "developer",
+        "status": "done",
+        "verdict": "FAIL"
+      },
+      {
+        "taskId": "rev-sr-dev-2-heartbeat",
+        "role": "developer_peer",
+        "status": "done",
+        "verdict": "FAIL"
+      },
+      {
+        "taskId": "rev-sr-test-1-heartbeat",
+        "role": "tester",
+        "status": "done",
+        "verdict": "FAIL"
+      },
+      {
+        "taskId": "rev-sr-test-2-heartbeat",
+        "role": "tester_peer",
+        "status": "done",
+        "verdict": "FAIL"
+      }
+    ]
+  },
+  "createdAt": "2026-06-10T11:48:00+08:00",
+  "updatedAt": "2026-06-11T06:07:00+08:00",
+  "reworkNote": "4条SR/FT评审全FAIL：需补 TaskType Registry schema + WO DAG + run脚本骨架，再重新评审"
+}

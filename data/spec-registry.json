@@ -50,10 +50,11 @@
     },
     {
       "specDocId": "SD-ARCH-001",
-      "path": "docs/03-ipd/TR1-领域架构与运行时_V1.md",
+      "path": "docs/03-ipd/VC-V1-架构设计.md",
       "type": "architecture",
-      "owner": "vp",
-      "capId": "ARCH-01"
+      "owner": "ag-chenfangzhu",
+      "capId": "ARCH-01",
+      "appendix": "docs/03-ipd/TR1-领域架构与运行时_V1.md"
     },
     {
       "specDocId": "SD-ARCH-002",

@@ -1,19 +1,33 @@
 {
   "folders": [
     {
-      "name": "agentfuture",
-      "path": "/home/cx/agentfuture"
+      "name": "cx-home",
+      "path": "/home/cx"
     },
     {
-      "name": "vcompany",
-      "path": "/home/cx/vcompany"
-    },
-    {
-      "name": "cx-bin",
-      "path": "/home/cx/bin"
+      "name": "human-vp",
+      "path": "/home/cx/vcompany/data/human-vp"
     }
   ],
   "settings": {
+    "window.title": "cx · human-vp",
+    "http.proxy": "http://10.66.66.1:7890",
+    "https.proxy": "http://10.66.66.1:7890",
+    "http.proxySupport": "override",
+    "http.noProxy": [
+      "localhost",
+      "127.0.0.1",
+      "::1",
+      "[::1]",
+      "*.local",
+      "<local>",
+      "<loopback>",
+      "*.wsl.local",
+      "wsl.local",
+      "192.168.*"
+    ],
+    "cursor.network.http2": false,
+    "cursor.general.disableHttp2": true,
     "files.watcherExclude": {
       "**/workflow-impl-feat*": true,
       "**/lingya-usage-logs/**": true,
@@ -27,7 +41,16 @@
       "**/memory/archive/**": true,
       "**/.cursor-server/**": true,
       "**/.cursor/projects/**": true,
-      "**/docs.backup-*/**": true
+      "**/docs.backup-*/**": true,
+      "**/.local/**": true,
+      "**/.npm/**": true,
+      "**/.ollama/**": true,
+      "**/.cache/**": true,
+      "**/.trae-cn-server/**": true,
+      "**/.gemini/**": true,
+      "**/actions-runner-vcompany/**": true,
+      "**/snap/**": true,
+      "**/.openclaw/**": true
     },
     "files.exclude": {
       "**/__pycache__": true,
@@ -40,7 +63,44 @@
       "**/shared_rag/private/**/memory/archive": true,
       "**/memory/archive": true,
       "**/.cursor-server": true,
-      "**/.cursor/projects": true
-    }
+      "**/.cursor/projects": true,
+      "**/.local": true,
+      "**/.npm": true,
+      "**/.ollama": true,
+      "**/.cache": true,
+      "**/.trae-cn-server": true,
+      "**/.gemini": true,
+      "**/actions-runner-vcompany": true,
+      "**/snap": true,
+      "**/.openclaw": true,
+      "**/.vscode-server": true
+    },
+    "http.proxyStrictSSL": false,
+    "terminal.integrated.env.windows": {
+      "HTTPS_PROXY": "http://172.28.16.1:7890",
+      "HTTP_PROXY": "http://172.28.16.1:7890",
+      "NO_PROXY": "localhost,127.0.0.1,::1,[::1],*.local,<local>,<loopback>,*.wsl.local,wsl.local,192.168.*"
+    },
+    "terminal.integrated.env.linux": {
+      "HTTPS_PROXY": "http://10.66.66.1:7890",
+      "HTTP_PROXY": "http://10.66.66.1:7890",
+      "NO_PROXY": "localhost,127.0.0.1,::1,[::1],*.local,<local>,<loopback>,*.wsl.local,wsl.local,192.168.*",
+      "VP_BRAIN_CHANNEL": "human-vp"
+    },
+    "ecsProxy.mode": "wsl-proxy",
+    "ecsProxy.wslHost": "10.66.66.1",
+    "ecsProxy.transport": "wireguard",
+    "git.autoRepositoryDetection": false,
+    "git.openRepositoryInParentFolders": "never",
+    "git.scanRepositories": [
+      "/home/cx/agentfuture",
+      "/home/cx/vcompany",
+      "/home/cx/tigertrade",
+      "/home/cx/.openclaw"
+    ],
+    "git.autorefresh": false,
+    "git.decorations.enabled": false,
+    "scm.diffDecorations": "none",
+    "git.untrackedChanges": "hidden"
   }
 }
