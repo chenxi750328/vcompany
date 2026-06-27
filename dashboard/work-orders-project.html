@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工单系统 · 项目管理视图</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6edf3; margin: 0; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; margin: 0 0 4px; }
+    .sub { color: #8b949e; font-size: 12px; margin-bottom: 14px; }
+    a { color: #58a6ff; text-decoration: none; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid #21262d; text-align: left; vertical-align: top; }
+    th { color: #f0a500; }
+    .risk { color: #f85149; font-size: 11px; }
+    .burn { height: 8px; background: #21262d; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+    .burn > div { height: 100%; background: #238636; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .nav-tabs a { font-size: 12px; padding: 6px 12px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; }
+    .nav-tabs a.active { border-color: #f0a500; color: #f0a500; }
+  </style>
+  <link rel="stylesheet" href="/dashboard/work-orders-health-bar.css" />
+  <script src="/dashboard/work-orders-dim.js"></script>
+</head>
+<body>
+  <h1>工单系统 · 项目管理视图</h1>
+  <div class="sub">
+    工单依赖 · 资源/Flow · 目标计划 ·
+    <a href="/dashboard/president-burndown.html">燃尽图</a> ·
+    <a href="/dashboard/flows.html">WORKFLOW</a>
+  </div>
+  <div class="nav-tabs">
+    <a href="/dashboard/work-orders-overview.html">项目总览</a>
+    <a href="/dashboard/work-orders-requirements.html">需求视图</a>
+    <a href="/dashboard/work-orders-project.html" class="active">项目管理视图</a>
+    <a href="/dashboard/work-orders-dag.html">DAG</a>
+    <a href="/dashboard/flows.html">WORKFLOW</a>
+    <a href="/dashboard/scheduling-input.html">调度输入</a>
+    <a href="/dashboard/work-orders.html">工单列表</a>
+  </div>
+  <div id="health-bar"></div>
+  <div id="sum" class="sub"></div>
+  <div class="grid">
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:14px;color:#58a6ff">工单总览</h2>
+      <table><thead><tr><th>灯</th><th>归因</th><th>类型</th><th>ID</th><th>说明</th><th>依赖</th></tr></thead><tbody id="wotb"></tbody></table>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:14px;color:#58a6ff">风险与问题</h2>
+      <div id="risks"></div>
+      <h2 style="margin:16px 0 8px;font-size:14px;color:#58a6ff">里程碑 / 燃尽</h2>
+      <div id="mile"></div>
+      <p class="sub" id="flowref"></p>
+    </div>
+  </div>
+
+<script>
+const PROJECT = 'vcompany-v1';
+const LIGHT = { red: '🔴', yellow: '🟡', green: '🟢' };
+function e(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function load() {
+  const d = await fetch('/api/projects/' + PROJECT).then(r => r.json());
+  const done = d.workOrdersDone || 0;
+  const total = d.workOrderCount || 1;
+  document.getElementById('sum').innerHTML =
+    `${e(LIGHT[d.traffic])} 项目综合 · 工单 ${done}/${total} 绿 · 开放问题 ${d.openIssueCount||0} · TR1 ${e(d.plan?.tr1Target||'—')}`;
+  document.getElementById('wotb').innerHTML = (d.workOrders||[]).map(w => `<tr>
+    <td>${e(LIGHT[w.traffic])}</td>
+    <td>${typeof dimBadges==='function'?dimBadges(w.trafficCauses||(w.trafficCause?[w.trafficCause]:[])):'—'}</td>
+    <td>${e(w.kindLabel||w.kind)}</td>
+    <td><a href="${w.kind==='dev'?'/dashboard/task-contracts.html':w.kind==='issue'?'/dashboard/issues.html':'/dashboard/work-orders.html?id='+encodeURIComponent(w.id)}">${e(w.id)}</a></td>
+    <td class="sub">${e((w.trafficCause&&w.trafficCause.detail)||w.status)}</td>
+    <td class="sub">${e((w.dependsOn||[]).join(', '))}</td>
+  </tr>`).join('');
+  document.getElementById('risks').innerHTML = (d.risks||[]).length
+    ? (d.risks||[]).map(r => `<div class="risk">· ${typeof dimBadge==='function'&&r.trafficCause?dimBadge(r.trafficCause)+' ':''}${e(r.type)} ${e(r.id)} ${e(r.blockedBy||'')} ${r.trafficCause?e(r.trafficCause.detail):''}</div>`).join('')
+    : '<span class="sub">无红灯风险</span>';
+  document.getElementById('mile').innerHTML = `
+    <div class="sub">完成度 ${Math.round(100*done/total)}%</div>
+    <div class="burn"><div style="width:${Math.round(100*done/total)}%"></div></div>
+    <ul style="font-size:11px;padding-left:18px;margin:8px 0">${(d.milestones||[]).map(m=>`<li>${e(m.title||m.trackId)} · ${e(m.status||'—')}</li>`).join('')||'<li>见 ipd-milestones</li>'}</ul>`;
+  const wf = d.workflowRefs || {};
+  document.getElementById('flowref').innerHTML =
+    `Flow: ${(wf.flows||[]).map(f=>`<a href="/dashboard/flows.html">${e(f)}</a>`).join(' · ')} · 开放问题单: ${e((wf.issuesOpen||[]).join(', '))}`;
+}
+
+load().catch(err => { document.getElementById('sum').textContent = err.message; });
+
+window.WO_PROJECT = PROJECT;
+function loadScript(src, next) {
+  const s = document.createElement('script');
+  s.src = src;
+  s.onload = next;
+  document.body.appendChild(s);
+}
+loadScript('/dashboard/work-orders-health-bar.js', () =>
+  renderWorkOrderHealthBar(document.getElementById('health-bar'))
+);
+</script>
+</body>
+</html>

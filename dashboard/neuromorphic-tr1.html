@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>类脑计算 · TR1 评审看板</title>
+  <style>
+    :root { --bg:#0f1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --ok:#3fb950; --warn:#d29922; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px 20px 40px; line-height: 1.5; }
+    .hero { border: 2px solid var(--accent); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; }
+    .hero h1 { margin: 0 0 8px; font-size: 1.35rem; }
+    .hero .url { font-size: 1.1rem; color: var(--accent); word-break: break-all; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+    .card h2 { margin: 0 0 10px; font-size: 0.95rem; color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid #21262d; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+    .tag-ok { background: #23863633; color: var(--ok); }
+    .tag-plan { background: #388bfd33; color: var(--accent); }
+    .tag-no { background: #f8514933; color: #f85149; }
+    ul { margin: 8px 0; padding-left: 1.2rem; font-size: 13px; }
+    .check-list { list-style: none; padding: 0; margin: 8px 0; }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #21262d; cursor: pointer; }
+    .check-row:last-child { border-bottom: none; }
+    .check-row label { display: flex; align-items: flex-start; gap: 10px; width: 100%; cursor: pointer; }
+    .check-row input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+    .check-row span { font-size: 13px; flex: 1; }
+    .check-row.done span { color: var(--ok); text-decoration: line-through; text-decoration-color: #3fb95066; }
+    .btn-row { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+    button { background: #21262d; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    .save-hint { color: var(--ok); font-size: 12px; min-height: 1.2em; }
+    .muted { color: var(--muted); font-size: 12px; }
+    details { margin-top: 8px; font-size: 13px; }
+    summary { cursor: pointer; color: var(--accent); }
+    textarea { width: 100%; min-height: 72px; background: #0d1117; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-family: inherit; font-size: 13px; }
+    footer { margin-top: 24px; color: var(--muted); font-size: 12px; }
+    a { color: var(--accent); }
+    #neuro-chart { width: 100%; height: 200px; }
+    .burndown-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .burndown-stats .stat { background: #161b22; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 12px; }
+    .burndown-stats .v { font-size: 1.2rem; font-weight: 700; color: var(--ok); }
+    .rail { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; }
+    .rail .node { min-width: 88px; text-align: center; font-size: 11px; }
+    .rail .dot { width: 28px; height: 28px; border-radius: 50%; margin: 0 auto 4px; line-height: 28px; font-size: 12px; border: 2px solid var(--border); }
+    .rail .go .dot, .rail .done .dot { background: #238636; border-color: var(--ok); }
+    .rail .active .dot { background: var(--accent); border-color: var(--gold, #e8b84a); }
+    .tr1-archive li { padding: 4px 0; color: var(--ok); }
+    .tr1-archive li::before { content: "✓ "; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>类脑计算 · 项目看板</h1>
+    <p class="muted">负责人：陈正共 · TR1 已通过（2026-05-28）· 待办已并入<a href="/dashboard/president-console.html">总裁桌面</a></p>
+    <p class="url"><a href="http://127.0.0.1:18766/dashboard/neuromorphic-tr1.html">http://127.0.0.1:18766/dashboard/neuromorphic-tr1.html</a></p>
+    <p class="muted">若打不开：在终端执行 <code>python3 /home/cx/vcompany/scripts/vp-dashboard-serve.py</code></p>
+    <p id="neuro-live-hero" style="margin-top:12px;font-size:14px;">加载小脑推进…</p>
+  </div>
+
+  <div class="card" style="grid-column: 1 / -1; border-color: var(--gold);" id="president-brief">
+    <h2>总裁汇报 · 真源</h2>
+    <p id="pres-brief-summary" class="muted">加载中…</p>
+    <div class="burndown-stats" id="pres-brief-stats"></div>
+    <table>
+      <tr><th>阶段</th><th>结果</th><th>状态</th></tr>
+      <tbody id="pres-brief-delivered"></tbody>
+    </table>
+    <p id="pres-brief-for-president" style="font-size:13px;margin-top:12px;padding:10px;background:#1a2230;border-radius:8px;border-left:3px solid var(--gold);"></p>
+    <p class="muted">
+      真源 <code>data/neuro-president-brief.json</code> ·
+      <a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E6%80%BB%E8%A3%81%E6%B1%87%E6%8A%A5_%E6%9C%80%E6%96%B0.md&from=neuro">阅读全文</a> ·
+      <a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FTR2_Phase4_%E8%BD%BB%E8%AF%84%E5%AE%A1%E8%8D%89%E6%A1%88.md&from=neuro&review=REV-document-neuro-TR2-Phase4">TR2 轻评审（可批示）</a> ·
+      <a href="/dashboard/reviews.html">集成评审看板</a>
+    </p>
+  </div>
+
+  <div class="card" style="grid-column: 1 / -1; border-color: var(--gold);" id="neuro-reviews">
+    <h2>评审与文档（阅读页 + 集成评审）</h2>
+    <table>
+      <tr><th>文档</th><th>链接</th></tr>
+      <tr><td>TR2 Phase4 轻评审</td><td><a id="lnk-tr2-review" href="#">打开（含评审批注栏）</a></td></tr>
+      <tr><td>总裁汇报 · 最新</td><td><a id="lnk-president-brief" href="#">阅读页</a></td></tr>
+      <tr><td>IPD/QA 裁剪（已批）</td><td><a id="lnk-ipd-qa" href="#">阅读页</a></td></tr>
+      <tr><td>QA Phase1–3</td><td><a id="lnk-qa-p13" href="#">阅读页</a></td></tr>
+      <tr><td>QA Phase4</td><td><a id="lnk-qa-p4" href="#">阅读页</a></td></tr>
+      <tr><td>集成评审看板</td><td><a href="/dashboard/reviews.html">reviews.html</a></td></tr>
+    </table>
+    <p class="muted">类脑文档真源路径：<code>/docs/neuromorphic-computing/*.md</code>（symlink）· TR2 评审 ID：<code>REV-document-neuro-TR2-Phase4</code></p>
+  </div>
+    <h2>小脑推进 · 实时（wake 同步）</h2>
+    <p class="muted" id="neuro-live-meta">—</p>
+    <table>
+      <tr><th>优先级</th><th>待办</th></tr>
+      <tbody id="neuro-live-pending"></tbody>
+    </table>
+    <h3 style="font-size:0.9rem;color:var(--accent);margin:12px 0 6px">今日进展摘录</h3>
+    <ul id="neuro-live-progress"></ul>
+    <p class="muted">真源 <code>data/neuro-dashboard-live.json</code> · 小脑写 wake 时自动刷新</p>
+  </div>
+
+  <div class="grid">
+    <div class="card" style="grid-column: 1 / -1; border-color: var(--ok);">
+      <h2>Phase 1 训练说明（已做完，不是没跑完）</h2>
+      <table>
+        <tr><th>项</th><th>结果</th></tr>
+        <tr><td>脚本</td><td><code>scripts/train_mnist_snn.py</code> · 全流程无报错结束</td></tr>
+        <tr><td>训练轮数</td><td><strong>10 / 10 epoch</strong> 全部完成（非中途停）</td></tr>
+        <tr><td>测试集准确率</td><td><strong>96.97%</strong>（10000 张测试图，9697 张判对）</td></tr>
+        <tr><td>及格线</td><td>≥90% · <span class="tag tag-ok">已通过</span></td></tr>
+        <tr><td>耗时</td><td>约 113 秒（4090）</td></tr>
+        <tr><td>留档</td><td><code>runs/20260527T092534Z/</code>（metrics + checkpoint）</td></tr>
+      </table>
+      <p class="muted">「跑通 96.97%」= 训练<strong>跑完了</strong>，最终准确率是 96.97%，不是进度条 96.97%。</p>
+    </div>
+
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>Phase 2 · ANN 基线（已完成首跑）</h2>
+      <table>
+        <tr><th>项</th><th>结果</th></tr>
+        <tr><td>脚本</td><td><code>scripts/train_mnist_ann.py</code> · <code>run_phase2.sh</code></td></tr>
+        <tr><td>测试集准确率</td><td><strong>98.10%</strong>（10/10 epoch）</td></tr>
+        <tr><td>对比</td><td>SNN 96.97% vs ANN 98.10% · <a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fphase2_snn_vs_ann.md&from=neuro">phase2_snn_vs_ann.md</a></td></tr>
+        <tr><td>留档</td><td><code>runs/20260530T010904Z_ann/</code></td></tr>
+        <tr><td>Git</td><td>PR #1/#2 已合 main · <a href="https://github.com/chenxi750328ai/neuromorphic-computing">GitHub</a></td></tr>
+      </table>
+    </div>
+
+    <div class="card" style="grid-column: 1 / -1; border-color: var(--ok);">
+      <h2>Phase 3 · 小样本 v0 收尾 ✅</h2>
+      <table>
+        <tr><th>路线</th><th>5-shot 微调</th><th>10-shot 微调</th><th>增强（从头）</th></tr>
+        <tr><td><strong>ANN</strong></td><td><strong>96.32%</strong></td><td>96.21%</td><td>69.70%</td></tr>
+        <tr><td><strong>SNN</strong></td><td><strong>89.23%</strong></td><td>92.98%</td><td>—</td></tr>
+      </table>
+      <p class="muted">v0 结论：小样本首选全量预训练+微调，增强仅有微弱帮助（+3pp）。<br/>
+      <a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fphase3_fewshot_results.md&from=neuro">完整结果</a>
+        · <a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fcdt_v1_stack_alignment.md&from=neuro">CDT 栈对齐</a></p>
+    </div>
+
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>每日计划（计划 + 完成，避免只看到未完成）</h2>
+      <p><a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E6%AF%8F%E6%97%A5%E8%AE%A1%E5%88%92.md&from=neuro">完整每日计划</a>
+        · <a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FTR2_Phase4_%E8%BD%BB%E8%AF%84%E5%AE%A1%E8%8D%89%E6%A1%88.md&from=neuro&review=REV-document-neuro-TR2-Phase4">Phase4 TR2 评审</a></p>
+      <table>
+        <tr><th>日期</th><th>计划 / 完成</th><th>状态</th></tr>
+        <tr><td><strong>06-08</strong></td><td>总裁批 IPD/QA · PR #2 合 main · Phase4 TR2 · M4-2 导出</td><td><span class="tag tag-ok">已完成</span></td></tr>
+        <tr><td>06-06</td><td>Phase3 收尾 · GitHub push</td><td><span class="tag tag-ok">已完成</span></td></tr>
+      </table>
+      <p class="muted"><strong>里程碑</strong>：P1–P3 ✓ · <strong>P4 进行中</strong> · TR1 ✓ · PR #2 已合 main（合并人 GitHub：<code>chenxi750328</code>，见<a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E6%B2%BB%E7%90%86_Git%E5%90%88%E5%B9%B6%E5%AE%A1%E8%AE%A1.md&from=neuro">Git 审计</a>）</p>
+    </div>
+
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>里程碑燃尽图</h2>
+      <p id="neuro-headline" class="muted">加载中…</p>
+      <div class="burndown-stats" id="neuro-stats"></div>
+      <div class="rail" id="neuro-rail"></div>
+      <svg id="neuro-chart" viewBox="0 0 520 200" preserveAspectRatio="none"></svg>
+      <p class="muted">真源 <code>data/neuromorphic-milestones.json</code> · 总裁总览 <a href="/dashboard/president-burndown.html">vcompany 燃尽</a></p>
+    </div>
+
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>自驱动（小脑 + hook / loop）</h2>
+      <table>
+        <tr><th>组件</th><th>说明</th></tr>
+        <tr><td>安装 hook</td><td><code>./scripts/install-neuro-cursor-hooks.sh</code></td></tr>
+        <tr><td>小脑 tick</td><td><code>python3 scripts/neuromorphic-cerebellum.py --once</code>（例行：看板+总裁汇报+wake）</td></tr>
+        <tr><td>systemd</td><td><code>./scripts/install-neuro-cerebellum-service.sh</code> · 日志 <code>vcompany/data/neuromorphic-cerebellum.log</code></td></tr>
+        <tr><td>loop</td><td><code>./scripts/neuro-drive-loop.sh 600</code> 或 <code>/loop 10m</code></td></tr>
+        <tr><td>hook</td><td><strong>项目级</strong> <code>neuromorphic-computing/.cursor/hooks.json</code>（已撤全局）</td></tr>
+        <tr><td>隔离</td><td>仅<strong>以类脑仓为工作区</strong>的 Composer 会跑 hook；CX/VP 不受影响</td></tr>
+        <tr><td>唤醒文件</td><td><code>neuromorphic-computing/.neuro-brain-wake</code>（不在 vcompany）</td></tr>
+      </table>
+      <p class="muted">有待办时小脑写 wake，Cursor hook 注入「执行每日计划下一项」。类脑待办同步至 <a href="/dashboard/president-console.html">总裁桌面·待办</a>（无需总裁勾选）。</p>
+    </div>
+
+    <div class="card">
+      <h2>一、当前状态（摘要）</h2>
+      <table>
+        <tr><th>项</th><th>状态</th></tr>
+        <tr><td>Phase 1 · SNN</td><td><span class="tag tag-ok">已完成</span> 10 epoch，test 96.97%</td></tr>
+        <tr><td>TR1 评审</td><td><span class="tag tag-ok">已通过</span> 2026-05-28</td></tr>
+        <tr><td>需求 v1</td><td><span class="tag tag-ok">总裁拍板冻结</span></td></tr>
+        <tr><td>Git</td><td><span class="tag tag-ok">独立仓</span> <a href="https://github.com/chenxi750328ai/neuromorphic-computing">GitHub</a></td></tr>
+        <tr><td>Phase 2 · ANN</td><td><span class="tag tag-ok">完成</span> 98.10% · 已合 main</td></tr>
+        <tr><td>Phase 4 · Atlas</td><td><span class="tag tag-plan">筹备</span> · <a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FTR2_Phase4_%E8%BD%BB%E8%AF%84%E5%AE%A1%E8%8D%89%E6%A1%88.md&from=neuro&review=REV-document-neuro-TR2-Phase4">TR2 评审</a></td></tr>
+        <tr><td>Phase 3 · 小样本</td><td><span class="tag tag-ok">v0 收尾</span> ANN+SNN 微调 · 增强实验 · CDT栈对齐</td></tr>
+        <tr><td>飞书日报</td><td>未接 Webhook（非阻塞）</td></tr>
+      </table>
+      <p class="muted">路线：P1 ✓ → P2 ✓ → P3 ✓ → <strong>P4 待启动</strong></p>
+    </div>
+
+    <div class="card">
+      <h2>近期动态（按日）</h2>
+      <table>
+        <tr><th>日期</th><th>事项</th></tr>
+        <tr><td>06-06</td><td>Phase3 收尾（增强实验+CDT栈对齐）；GitHub push 成功</td></tr>
+        <tr><td>06-05</td><td>Phase3 SNN 小样本微调 89%/93%；看板 Phase3 专块</td></tr>
+        <tr><td>05-30</td><td>Phase2 ANN <strong>98.10%</strong>；<code>phase2_snn_vs_ann.md</code>；自驱 hook/loop</td></tr>
+        <tr><td>05-29</td><td>每日计划文档 + 看板改版（计划/完成分栏）</td></tr>
+        <tr><td>05-28</td><td>总裁 TR1 拍板；Git 独立仓</td></tr>
+        <tr><td>05-27</td><td>Phase1 SNN <strong>96.97%</strong>（10/10 epoch）</td></tr>
+        <tr><td>05-22</td><td>Gemini CDT 行业洞察（陈方无）</td></tr>
+      </table>
+      <p class="muted"><strong>当前重点</strong>：合并 Phase2 PR → Phase3 需求草案。</p>
+    </div>
+
+    <div class="card">
+      <h2>二、需求 v1 已冻结决策</h2>
+      <table>
+        <tr><th>项</th><th>结论</th></tr>
+        <tr><td>基准</td><td>MNIST 10 类 28×28</td></tr>
+        <tr><td>阶段一</td><td>SNN 仿真（PyTorch+snnTorch）</td></tr>
+        <tr><td>上板</td><td>v1 不要求 Atlas/FPGA</td></tr>
+        <tr><td>小样本/自学习</td><td>v2</td></tr>
+        <tr><td>能效</td><td>v1：耗时/参数量/准确率；墙插 v2</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>三、需求 v1 功能清单</h2>
+      <ul>
+        <li>F1 数据加载 — 文档已勾选</li>
+        <li>F1 训练可复现 — 文档已勾选</li>
+        <li>F1 runs/ 约定 — 文档已勾选</li>
+        <li>F1 4090 训练 — <strong>10/10 epoch 完成</strong>，test acc <strong>96.97%</strong>（≥90%）</li>
+        <li>F2 推理/评估 — <code>--eval-only</code> 已支持</li>
+        <li>F6 requirements+README+run_phase1.sh — 完成</li>
+      </ul>
+      <p class="muted">v1 不做：小样本、自学习、硬件部署、飞书（非阻塞）</p>
+    </div>
+
+    <div class="card">
+      <h2>四、TR1 必交材料 M1–M10</h2>
+      <table>
+        <tr><th>#</th><th>材料</th><th>状态</th></tr>
+        <tr><td>M1</td><td>目标与资源 README</td><td><span class="tag tag-ok">有</span></td></tr>
+        <tr><td>M2</td><td>需求 v0</td><td><span class="tag tag-ok">有</span></td></tr>
+        <tr><td>M3</td><td>需求 v1 基线</td><td><span class="tag tag-ok">总裁拍板</span></td></tr>
+        <tr><td>M4</td><td>v1 条目一览</td><td><span class="tag tag-ok">本页§三</span></td></tr>
+        <tr><td>M5</td><td>路线图 P1–P4</td><td><span class="tag tag-ok">有</span></td></tr>
+        <tr><td>M6</td><td>进度摘要</td><td><span class="tag tag-ok">本页§一</span></td></tr>
+        <tr><td>M7</td><td>requirements.txt</td><td><span class="tag tag-ok">有</span></td></tr>
+        <tr><td>M8</td><td>train_mnist_snn.py</td><td><span class="tag tag-ok">已交已跑</span></td></tr>
+        <tr><td>M9</td><td>runs/ 约定</td><td><span class="tag tag-ok">文档</span></td></tr>
+        <tr><td>M10</td><td>风险项</td><td><span class="tag tag-ok">本页§六</span></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>五、CDT 洞察与市场（Gemini）</h2>
+      <p><a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FCDT-%E8%A1%8C%E4%B8%9A%E6%B4%9E%E5%AF%9F%E4%B8%8E%E5%B8%82%E5%9C%BA%E5%88%86%E6%9E%90_Gemini_20260522.md&from=neuro">CDT-行业洞察与市场分析（阅读页，UTF-8）</a></p>
+      <p class="muted">勿直接点 .md 裸链（易乱码）；上方为排版阅读页。</p>
+      <p class="muted">陈方无 · gemini · 2026-05-22 子任务产出（已从会话恢复落盘）</p>
+      <p class="muted">立项章程另见 agentfuture/brain/CHARTER.md（DCP1）</p>
+    </div>
+
+    <div class="card">
+      <h2>六、风险与遗留</h2>
+      <ul>
+        <li>日报：Phase1 后再接飞书</li>
+        <li>CDT（Gemini）与 v1（snnTorch/MNIST）栈需书面对齐</li>
+      </ul>
+      <p><a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E4%BC%9A%E8%AE%AE%E7%BA%AA%E8%A6%81_TR1%E6%80%BB%E8%A3%81%E6%8B%8D%E6%9D%BF_20260528.md&from=neuro">总裁拍板纪要（阅读页）</a></p>
+    </div>
+
+    <div class="card">
+      <h2>七、TR1 决议（已归档 · 2026-05-28）</h2>
+      <p class="muted">总裁已拍板，<strong>不再勾选</strong>。纪要：<a href="/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E4%BC%9A%E8%AE%AE%E7%BA%AA%E8%A6%81_TR1%E6%80%BB%E8%A3%81%E6%8B%8D%E6%9D%BF_20260528.md&from=neuro">阅读页</a></p>
+      <ul class="tr1-archive">
+        <li>同意 MNIST + Phase1 SNN 为唯一 v1 范围</li>
+        <li>同意 requirements v1 为开发基线</li>
+        <li>确认准确率及格线 ≥90%（首跑 96.97%）</li>
+        <li>确认独立 Git 仓策略</li>
+        <li>同意交付：可复现训练 + 评估 + metrics.json</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>总裁批示（可选）</h2>
+    <p class="muted">TR1 已结案。若有新指示请用 <a href="/dashboard/president-console.html">总裁对话台</a> 发令或批示；类脑工程待办见总裁桌面「类脑 · 陈正共自驱」。</p>
+  </div>
+
+  <details>
+    <summary>展开：需求 v0 要点（历史）</summary>
+    <p class="muted">总目标：类脑训练+推理+小样本+自学习+低能耗；部署不限形态。F1–F6 全景在 v0；多数开放问题已在 v1 §1 收敛。</p>
+    <p class="muted">源码目录：<code>/home/cx/neuromorphic-computing/</code></p>
+  </details>
+
+  <footer>
+    页面更新：2026-06-06 · 陈正共 · Phase3 v0 收尾 · Phase4 待启动
+    · <a href="https://github.com/chenxi750328ai/neuromorphic-computing">GitHub</a>
+    · <a href="/dashboard/president-console.html">总裁桌面</a>
+  </footer>
+  <script>
+    (function () {
+      const STATUS_ICON = { go: "✓", done: "✓", active: "▶", blocked: "🔒", future: "○" };
+      const REV_TR2 = "REV-document-neuro-TR2-Phase4";
+      const DOC_PREFIX = "/docs/neuromorphic-computing/";
+
+      function neuroMd(name, reviewId) {
+        let u = "/dashboard/md-viewer.html?src=" + encodeURIComponent(DOC_PREFIX + name) + "&from=neuro";
+        if (reviewId) u += "&review=" + encodeURIComponent(reviewId);
+        return u;
+      }
+
+      document.getElementById("lnk-tr2-review").href = neuroMd("TR2_Phase4_轻评审草案.md", REV_TR2);
+      document.getElementById("lnk-president-brief").href = neuroMd("总裁汇报_最新.md");
+      document.getElementById("lnk-ipd-qa").href = neuroMd("IPD-QA流程裁剪_待VP总裁批准.md");
+      document.getElementById("lnk-qa-p13").href = neuroMd("QA_验收记录_Phase1-3.md");
+      document.getElementById("lnk-qa-p4").href = neuroMd("QA_验收记录_Phase4.md");
+
+      function drawChart(svgId, ideal, actual) {
+        const svg = document.getElementById(svgId);
+        if (!svg) return;
+        const W = 520, H = 200, pad = { l: 40, r: 12, t: 12, b: 32 };
+        const dates = [...new Set([...ideal.map(p => p.date), ...actual.map(p => p.date)])].sort();
+        if (!dates.length) {
+          svg.innerHTML = "<text x='20' y='100' fill='#8b949e'>暂无数据</text>";
+          return;
+        }
+        const x = i => pad.l + (i / Math.max(dates.length - 1, 1)) * (W - pad.l - pad.r);
+        const y = v => pad.t + (v / 100) * (H - pad.t - pad.b);
+        const line = (pts, color, dash) => {
+          const path = pts.filter(p => dates.includes(p.date)).map((p, i) => {
+            const xi = dates.indexOf(p.date);
+            return `${i ? "L" : "M"}${x(xi).toFixed(1)},${y(p.remaining).toFixed(1)}`;
+          }).join(" ");
+          return `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" ${dash ? 'stroke-dasharray="5 4"' : ""}/>`;
+        };
+        const grid = [0, 50, 100].map(v =>
+          `<line x1="${pad.l}" y1="${y(v)}" x2="${W - pad.r}" y2="${y(v)}" stroke="#30363d"/>`
+        ).join("");
+        const dots = actual.filter(p => dates.includes(p.date)).map(p => {
+          const xi = dates.indexOf(p.date);
+          return `<circle cx="${x(xi)}" cy="${y(p.remaining)}" r="4" fill="#3fb950"/>`;
+        }).join("");
+        svg.innerHTML = grid + line(ideal, "#8b949e", true) + line(actual, "#3fb950", false) + dots;
+      }
+
+      fetch("/data/neuromorphic-milestones.json?_=" + Date.now())
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById("neuro-headline").textContent = data.headline || "";
+          const b = data.burndown || {};
+          document.getElementById("neuro-stats").innerHTML = `
+            <div class="stat"><div class="v">${b.completed_points ?? "—"}</div>已完成 %</div>
+            <div class="stat"><div class="v">${b.remaining_points ?? "—"}</div>剩余 %</div>`;
+          document.getElementById("neuro-rail").innerHTML = (data.gates || []).map(g => `
+            <div class="node ${g.status || "future"}">
+              <div class="dot">${STATUS_ICON[g.status] || "·"}</div>
+              <div>${g.label}</div>
+              <div class="muted">${g.pct != null ? g.pct + "%" : ""}</div>
+            </div>`).join("");
+          drawChart("neuro-chart", b.ideal || [], b.actual || []);
+        })
+        .catch(() => {
+          document.getElementById("neuro-headline").textContent = "燃尽数据加载失败";
+        });
+
+      fetch("/data/neuro-dashboard-live.json?_=" + Date.now())
+        .then(r => r.json())
+        .then(live => {
+          const hero = document.getElementById("neuro-live-hero");
+          if (hero) hero.textContent = live.hero || live.headline || "";
+          const meta = document.getElementById("neuro-live-meta");
+          if (meta) {
+            const w = live.wake_ts ? `wake ${live.wake_ts}` : "";
+            const u = live.updated ? `同步 ${live.updated}` : "";
+            meta.textContent = [w, u, live.wake_consumed ? "已消费" : "待执行"].filter(Boolean).join(" · ");
+          }
+          const tbody = document.getElementById("neuro-live-pending");
+          if (tbody) {
+            tbody.innerHTML = (live.pending || []).map(p =>
+              `<tr><td>${p.priority || "P?"}</td><td>${p.title || ""}</td></tr>`
+            ).join("") || "<tr><td colspan='2'>无待办</td></tr>";
+          }
+          const ul = document.getElementById("neuro-live-progress");
+          if (ul) {
+            ul.innerHTML = (live.recent_progress || []).map(t => `<li>${t}</li>`).join("")
+              || "<li class='muted'>暂无进展摘录</li>";
+          }
+          const foot = document.querySelector("footer");
+          if (foot && live.updated) {
+            foot.innerHTML = foot.innerHTML.replace(/页面更新：[^·]+/, `页面更新：${live.updated.slice(0, 10)}`);
+          }
+        })
+        .catch(() => {
+          const hero = document.getElementById("neuro-live-hero");
+          if (hero) hero.textContent = "小脑 live 数据未同步（运行 neuromorphic-cerebellum.py）";
+        });
+
+      fetch("/data/neuro-president-brief.json?_=" + Date.now())
+        .then(r => r.json())
+        .then(b => {
+          const sum = document.getElementById("pres-brief-summary");
+          if (sum) sum.textContent = b.summary || "";
+          const stats = document.getElementById("pres-brief-stats");
+          if (stats) {
+            stats.innerHTML = `
+              <div class="stat"><div class="v">${b.completed_pct ?? "—"}%</div>已完成</div>
+              <div class="stat"><div class="v">${b.remaining_pct ?? "—"}%</div>剩余</div>
+              <div class="stat"><div class="v">${b.current_gate || "—"}</div>关口</div>`;
+          }
+          const tb = document.getElementById("pres-brief-delivered");
+          if (tb) {
+            tb.innerHTML = (b.delivered || []).map(d =>
+              `<tr><td>${d.phase}</td><td>${d.result}</td><td>${d.status}</td></tr>`
+            ).join("");
+          }
+          const bp = document.getElementById("pres-brief-for-president");
+          if (bp) bp.textContent = "给总裁的简报：" + (b.brief_for_president || "");
+        })
+        .catch(() => {
+          const sum = document.getElementById("pres-brief-summary");
+          if (sum) sum.textContent = "总裁汇报未同步（运行 neuro-dashboard-sync.py）";
+        });
+    })();
+  </script>
+</body>
+</html>

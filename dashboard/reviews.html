@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>集成评审</title>
+  <link rel="stylesheet" href="/dashboard/work-orders-health-bar.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6edf3; margin: 0; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; margin: 0 0 4px; }
+    .sub { color: #8b949e; font-size: 12px; margin-bottom: 12px; }
+    a { color: #58a6ff; text-decoration: none; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .btn { background: #21262d; border: 1px solid #30363d; color: #e6edf3; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .btn:hover { border-color: #58a6ff; }
+    .layout { display: grid; grid-template-columns: 260px 1fr 280px; gap: 12px; }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px; }
+    .card h2 { margin: 0 0 8px; font-size: 14px; color: #58a6ff; }
+    .item { padding: 8px; border-radius: 6px; cursor: pointer; margin-bottom: 4px; border: 1px solid transparent; font-size: 12px; }
+    .item:hover, .item.on { background: #1c2128; border-color: #30363d; }
+    .cmt { border-left: 3px solid #30363d; padding: 8px 10px; margin: 8px 0; background: #0d1117; font-size: 12px; }
+    .cmt.BLOCK { border-color: #f85149; }
+    .cmt.WARN { border-color: #f0a500; }
+    .cmt.NOTE { border-color: #58a6ff; }
+    .cmt.INFO { border-color: #484f58; }
+    .cmt.fixed, .cmt.wontfix, .cmt.deferred { opacity: 0.75; }
+    .meta { font-size: 11px; color: #8b949e; margin-top: 4px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .form-row select, .form-row input, .form-row textarea {
+      background: #0d1117; border: 1px solid #30363d; color: #e6edf3; border-radius: 6px; font-size: 12px; padding: 5px 8px;
+    }
+    .form-row textarea { flex: 1; min-width: 100%; min-height: 64px; }
+    .stat { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; }
+    .stat span { background: #21262d; padding: 4px 8px; border-radius: 4px; }
+    .hot { font-size: 11px; color: #8b949e; margin: 4px 0; }
+    .mono { font-family: ui-monospace, monospace; font-size: 11px; }
+    .score-big { font-size: 28px; font-weight: 700; color: #f0a500; }
+    .grade { font-size: 14px; padding: 2px 8px; border-radius: 6px; background: #21262d; margin-left: 8px; }
+    .bar-row { margin: 6px 0; font-size: 11px; }
+    .bar-track { height: 6px; background: #21262d; border-radius: 3px; margin-top: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #238636; }
+    .bar-fill.low { background: #f85149; }
+    .bar-fill.mid { background: #d29922; }
+    .crit { font-size: 11px; margin: 3px 0; }
+    .crit.ok { color: #56d364; }
+    .crit.no { color: #f85149; }
+    .btn-baseline { border-color: #238636; background: #1a3d2a; color: #56d364; }
+    .btn-baseline:disabled { opacity: 0.4; cursor: not-allowed; }
+    .ag-panel { font-size: 11px; margin-bottom: 10px; padding: 8px; background: #0d1117; border-radius: 6px; max-height: 120px; overflow-y: auto; }
+    .ag-row { margin: 3px 0; }
+    .tag-ag { color: #56d364; font-size: 10px; }
+    .tag-human { color: #58a6ff; font-size: 10px; }
+    .flt-cmt { margin-left: 8px; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <h1>集成评审</h1>
+  <div class="sub">
+    文档 · 代码 · 契约 · 问题单 — 人/AG 统一意见、闭环、缺陷分析 ·
+    <b>人审文档</b>：请在正文用 <a href="/dashboard/md-viewer.html?src=%2Fdocs%2F04-ops%2F文档评审批注约定_V1.md&from=reviews">Markdown 批注块</a>（IDE 最顺手），看板仅汇总 ·
+    <b>AG 意见</b>：来自各成员 <code>outbox</code>，同步后可见；计入 <code>ag-review-contributions.json</code> 绩效/任职参考 ·
+    <b>流程</b>：批注录入 → 同步 →「本轮提交·请作者处理」一次性派发 ·
+    真源 <code>data/reviews/</code> ·
+    <a href="/dashboard/task-contracts.html">开发工单</a> ·
+    <a href="/dashboard/work-orders-overview.html">项目总览</a>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="syncAll()">同步契约/outbox/问题</button>
+    <button class="btn" onclick="loadList()">刷新</button>
+    <a class="btn" href="/dashboard/tr1-materials.html">TR1 材料索引</a>
+    <select id="fltType" onchange="loadList()">
+      <option value="">全部类型</option>
+      <option value="contract">契约</option>
+      <option value="document">文档</option>
+      <option value="code">代码</option>
+      <option value="issue">问题</option>
+    </select>
+    <select id="fltStatus" onchange="loadList()">
+      <option value="">全部状态</option>
+      <option value="open">open</option>
+      <option value="in_progress">in_progress</option>
+      <option value="awaiting_author">awaiting_author</option>
+      <option value="ready_to_close">ready_to_close</option>
+      <option value="closed">closed</option>
+    </select>
+    <span id="syncMsg" class="sub"></span>
+    <select id="fltAuthor" class="flt-cmt" onchange="renderCommentsFilter()">
+      <option value="">全部意见</option>
+      <option value="ag">仅 AG 专家</option>
+      <option value="human">仅人</option>
+    </select>
+  </div>
+  <div class="ag-panel" id="ag-panel">AG 贡献加载中…</div>
+  <div class="layout">
+    <div class="card">
+      <h2>评审列表</h2>
+      <div id="list">加载中…</div>
+    </div>
+    <div class="card" id="detail">
+      <div class="sub">选择左侧评审项</div>
+    </div>
+    <div class="card" id="quality">
+      <h2>质量评估</h2>
+      <div class="sub">缺陷分析 · 质量目标 · 评分 · 基线发布</div>
+    </div>
+  </div>
+
+<script>
+const AUTHORS = [
+  { id: 'human-vp', label: '陈小五-VP', kind: 'human' },
+  { id: 'human-ceo', label: '陈菩提', kind: 'human' },
+  { id: 'ag-chenfangzhu', label: '陈方柱', kind: 'ag' },
+  { id: 'ag-chenfangsi', label: '陈方思', kind: 'ag' },
+  { id: 'ag-cursor-agent', label: '陈正飞·开发', kind: 'ag' },
+  { id: 'ag-llama-agent', label: '陈正齐·测试', kind: 'ag' },
+  { id: 'ag-claude-agent', label: '陈正孤·同行评审', kind: 'ag' },
+  { id: 'ag-chenfangse', label: '陈方瑟·QA过程审计', kind: 'ag' },
+  { id: 'ag-main', label: '陈小二', kind: 'ag' },
+];
+let currentId = null;
+let currentReview = null;
+let deliverableMeta = {};
+
+async function loadDeliverableMeta() {
+  try {
+    const d = await fetch('/data/projects/vcompany-v1/deliverables-v1.json').then(r => r.json());
+    for (const item of d.integrationReviewPack || []) {
+      if (item.reviewId) {
+        deliverableMeta[item.reviewId] = { title: item.title, kind: item.kind, seq: item.seq };
+      }
+      if (item.kind === 'deliverable' && item.path) {
+        deliverableMeta['path:' + item.path.replace(/^\//, '')] = item;
+      }
+    }
+  } catch (_) {}
+}
+
+function displayTitle(r) {
+  const m = deliverableMeta[r.reviewId];
+  if (m) return m.title;
+  const p = deliverableMeta['path:' + (r.targetRef || '').replace(/^\//, '')];
+  if (p) return p.title;
+  return r.title || r.targetId;
+}
+
+function sortReviews(rows) {
+  const rank = (r) => {
+    const m = deliverableMeta[r.reviewId];
+    if (m && m.kind === 'deliverable') return m.seq || 0;
+    if (r.targetType === 'document') return 50;
+    if (r.targetType === 'contract') return 60;
+    return 90;
+  };
+  return rows.slice().sort((a, b) => rank(a) - rank(b) || (a.reviewId || '').localeCompare(b.reviewId || ''));
+}
+
+async function loadAgPanel() {
+  try {
+    const d = await fetch('/api/reviews/ag-contributions').then(r => r.json());
+    const rows = d.byMember || [];
+    document.getElementById('ag-panel').innerHTML = rows.length
+      ? '<b>AG 评审贡献（任职/绩效参考）</b><br>' + rows.map(m =>
+        `<div class="ag-row"><span class="tag-ag">AG</span> ${e(m.displayName)} · 意见 ${m.comments} · 参与评审 ${m.reviewsTouched} · BLOCK ${m.block} WARN ${m.warn} · outbox ${(m.sources||{}).outbox||0}</div>`
+      ).join('') + '<div class="sub" style="margin-top:4px">不含系统脚本（pm-openclaw-wake 等调度基础设施，归属陈小二岗位）</div>'
+      : '<span class="sub">暂无 AG 意见 — 点「同步」导入 outbox</span>';
+  } catch (err) {
+    document.getElementById('ag-panel').textContent = 'AG 贡献加载失败';
+  }
+}
+
+function e(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function targetLink(r) {
+  if (r.targetType === 'contract') return `/dashboard/task-contracts.html`;
+  if (r.targetType === 'issue') return `/dashboard/issues.html`;
+  if (r.targetRef && (r.targetType === 'document' || r.targetType === 'code'))
+    return `/dashboard/md-viewer.html?src=/${encodeURIComponent(r.targetRef.replace(/^\//,''))}&review=${encodeURIComponent(r.reviewId)}`;
+  return null;
+}
+
+async function syncAll() {
+  document.getElementById('syncMsg').textContent = '同步中…';
+  const d = await fetch('/api/reviews/sync', { method: 'POST' }).then(r => r.json());
+  document.getElementById('syncMsg').textContent = `已同步 ${(d.synced||[]).length} 项`;
+  loadList();
+  loadAgPanel();
+  if (currentId) openReview(currentId);
+}
+
+async function loadList() {
+  const listEl = document.getElementById('list');
+  try {
+  const type = document.getElementById('fltType').value;
+  const status = document.getElementById('fltStatus').value;
+  let url = '/api/reviews?project=vcompany-v1';
+  if (type) url += '&type=' + encodeURIComponent(type);
+  if (status) url += '&status=' + encodeURIComponent(status);
+  const res = await fetch(url);
+  if (!res.ok) {
+    listEl.innerHTML =
+      `<span class="sub" style="color:#f85149">API ${res.status} — 请重启看板：<code>python3 scripts/vp-dashboard-serve.py</code></span>`;
+    return;
+  }
+  const d = await res.json();
+  const rows = sortReviews(d.reviews || []);
+  document.getElementById('list').innerHTML = rows.length ? rows.map(r => {
+    const ds = r.defectSummary || {};
+    const qa = r.qualityAssessment || {};
+    const blk = ds.blockersOpen || 0;
+    const sc = qa.overallScore != null ? `${qa.overallScore}分` : '—';
+    const ready = qa.baselineReady ? '🟢可基线' : '';
+    const dm = deliverableMeta[r.reviewId];
+    const badge = dm && dm.kind === 'deliverable' ? '<span style="color:#f0a500">[交付件]</span> ' : '';
+    const label = displayTitle(r);
+    return `<div class="item ${r.reviewId===currentId?'on':''}" onclick="openReview('${e(r.reviewId)}')">
+      <div>${badge}<span class="mono">${e(r.targetType)}</span> · ${e(label)}</div>
+      <div class="meta">${sc} ${e(qa.grade||'')} · ${e(r.status)} · BLOCK ${blk} ${ready}</div>
+    </div>`;
+  }).join('') : '<span class="sub">无评审，点「同步」</span>';
+  let q = new URLSearchParams(location.search).get('id');
+  if (q === 'REV-document-_') q = 'REV-document-交付件_需求分析说明书';
+  if (q && !currentId) openReview(q);
+  } catch (err) {
+    listEl.innerHTML = `<span class="sub" style="color:#f85149">加载失败：${e(err.message)} — 请确认看板服务已启动</span>`;
+  }
+}
+
+async function openReview(id) {
+  currentId = id;
+  await loadList();
+  const res = await fetch('/api/reviews/' + encodeURIComponent(id));
+  if (!res.ok) {
+    document.getElementById('detail').innerHTML = `<span class="sub" style="color:#f85149">加载评审失败 API ${res.status}</span>`;
+    return;
+  }
+  const r = await res.json();
+  currentReview = r;
+  const link = targetLink(r);
+  const revs = (r.reviewers||[]).map(x => `${e(x.displayName||x.memberId)}(${e(x.role||x.track||'')})`).join(' · ');
+  const contractPhaseHtml = r.contractPhase ? `<span class="mono">契约 phase=${e(r.contractPhase)}</span>` : '';
+  const owner = r.ownerMemberId ? `作者 ${e(r.ownerMemberId)}` : '作者未登记';
+  const wo = r.woRef ? ` · 工单 ${e(r.woRef)}` : '';
+  const wf = r.roundWorkflow || {};
+  const roundPhase = wf.phase || (r.status === 'awaiting_author' ? 'awaiting_author' : 'collecting');
+  const phaseLabel = {collecting:'收意见', awaiting_author:'作者修改中', open:'收意见', in_progress:'收意见'}[roundPhase] || roundPhase;
+  const rounds = `第 ${wf.roundNumber || ((r.rounds||[]).length+1)} 轮 · ${phaseLabel}`;
+  const docVer = (wf.docBinding||{}).version ? ` · 文档 ${e(wf.docBinding.version)}` : '';
+  const req = wf.requiredSubmitters || [];
+  const subs = Object.keys(wf.submissions || {});
+  const pending = req.filter(x => !subs.includes(x));
+  const revById = Object.fromEntries((r.reviewers||[]).map(x => [x.memberId, x]));
+  const contentReq = req.filter(id => (revById[id]||{}).reviewerKind !== 'process_audit');
+  const auditReq = req.filter(id => (revById[id]||{}).reviewerKind === 'process_audit');
+  const gateLine = (ids, title) => ids.length ? `<div class="sub" style="margin:4px 0"><b>${title}</b>：${ids.map(id=>{
+    const done = (wf.submissions||{})[id];
+    const label = (revById[id]||{}).displayName || (AUTHORS.find(a=>a.id===id)||{}).label || id;
+    const role = (revById[id]||{}).role ? `(${e(revById[id].role)})` : '';
+    return done ? `✓ ${e(label)}${role}` : `○ ${e(label)}${role}`;
+  }).join(' · ')}</div>` : '';
+  const gateHtml = gateLine(contentReq, '内容评审·本轮提交') + gateLine(auditReq, 'QA·过程审计提交');
+  const locked = roundPhase === 'awaiting_author';
+  document.getElementById('detail').innerHTML = `
+    <h2 style="margin:0 0 6px;font-size:15px;color:#f0a500">${e(r.title)}</h2>
+    <div class="sub">${e(r.reviewId)} · ${e(r.targetType)}/${e(r.targetId)} ${contractPhaseHtml}
+      ${link ? ` · <a href="${link}">打开标的</a>` : ''}
+      ${r.targetRef ? ` · <span class="mono">${e(r.targetRef)}</span>` : ''}
+    </div>
+    <div class="sub">${owner}${wo} · <b>${rounds}</b>${docVer}</div>
+    ${gateHtml}
+    ${revs ? `<div class="sub">评审专家：${revs}</div>` : ''}
+    <div class="stat" style="margin:8px 0">
+      <span>状态 ${e(r.status)}</span>
+      <span>开 ${(r.defectSummary||{}).open||0}</span>
+      <span>BLOCK ${(r.defectSummary||{}).blockersOpen||0}</span>
+      <span>闭环率 ${Math.round(((r.defectSummary||{}).closureRate||0)*100)}%</span>
+    </div>
+    <div class="toolbar" style="margin:8px 0">
+      ${locked ? `<button class="btn" style="border-color:#56d364;color:#56d364" onclick="reopenRound()">作者改完·开启下一轮</button>
+        <span class="sub">作者修改中，评审人不能加意见</span>` :
+        `<button class="btn" style="border-color:#f0a500;color:#f0a500" onclick="submitRound()">本轮提交（我这边无补充）</button>
+        <span class="sub">内容评审 + QA过程审计均提交后 → 作者修改 · 还缺：${pending.length ? pending.map(id=>(revById[id]||{}).displayName||(AUTHORS.find(a=>a.id===id)||{}).label||id).join('、') : '无'}</span>`}
+    </div>
+    <div id="comments"></div>
+    <h2 style="margin-top:14px;font-size:13px">${locked ? '添加评审意见（已锁定）' : '添加评审意见'}</h2>
+    <div class="form-row" ${locked ? 'style="opacity:0.45;pointer-events:none"' : ''}>
+      <select id="author">${AUTHORS.map(a=>`<option value="${a.id}" data-kind="${a.kind}">${e(a.label)}</option>`).join('')}</select>
+      <select id="sev"><option>BLOCK</option><option>WARN</option><option selected>NOTE</option><option>INFO</option></select>
+      <select id="cat">
+        <option value="general">一般</option>
+        <option value="defect">缺陷</option>
+        <option value="architecture">架构</option>
+        <option value="quality">质量</option>
+        <option value="scope">范围</option>
+        <option value="doc">文档</option>
+        <option value="code">代码</option>
+      </select>
+      <input id="locFile" placeholder="文件/层（可选）" style="min-width:180px" />
+      <textarea id="body" placeholder="评审意见…"></textarea>
+      <button class="btn" onclick="submitComment()">提交</button>
+    </div>
+    <div class="form-row" style="margin-top:12px">
+      <button class="btn" onclick="closeRev('PASS')">关闭评审·通过</button>
+      <button class="btn" onclick="closeRev('CONDITIONAL')">有条件通过</button>
+      <button class="btn" onclick="closeRev('FAIL')">关闭·不通过</button>
+    </div>`;
+  renderComments(r);
+  loadQuality(id);
+}
+
+function renderCommentsFilter() {
+  if (currentReview) renderComments(currentReview);
+}
+
+function renderComments(r) {
+  const el = document.getElementById('comments');
+  if (!el) return;
+  const flt = document.getElementById('fltAuthor')?.value || '';
+  let cmts = (r.comments || []).slice().sort((a,b) => (a.ts||'').localeCompare(b.ts||''));
+  if (flt === 'ag') cmts = cmts.filter(c => c.authorKind === 'ag' || String(c.author||'').startsWith('ag-'));
+  if (flt === 'human') cmts = cmts.filter(c => c.authorKind === 'human' || String(c.author||'').startsWith('human-'));
+  const agN = (r.comments||[]).filter(c => c.authorKind==='ag' || String(c.author||'').startsWith('ag-')).length;
+  const humanN = (r.comments||[]).length - agN;
+  el.innerHTML = `<div class="sub" style="margin-bottom:6px">共 ${(r.comments||[]).length} 条 · AG ${agN} · 人 ${humanN}</div>` +
+    (cmts.length ? cmts.map(c => {
+    const st = c.status || 'open';
+    const open = ['open','reopened'].includes(st);
+    const isAg = c.authorKind === 'ag' || String(c.author||'').startsWith('ag-');
+    const resolveBtns = open ? `
+      <button class="btn" style="margin-top:6px;font-size:10px" onclick="resolveC('${e(c.commentId)}','fixed')">已修复</button>
+      <button class="btn" style="margin-top:6px;font-size:10px" onclick="resolveC('${e(c.commentId)}','wontfix')">不修复</button>
+      <button class="btn" style="margin-top:6px;font-size:10px" onclick="resolveC('${e(c.commentId)}','deferred')">延期</button>` : '';
+    return `<div class="cmt ${e(c.severity)} ${e(st)}">
+      <div><strong>${e(c.severity)}</strong> · ${e(c.authorLabel||c.author)} <span class="${isAg?'tag-ag':'tag-human'}">${isAg?'AG':'人'}</span> <span class="dim-badge dim-${c.category==='defect'?'quality':'progress'}">${e(c.category)}</span></div>
+      <div style="margin-top:4px">${e(c.body)}</div>
+      <div class="meta">${e(c.ts)} · ${e(st)} · ${e(c.source||'')}
+        ${c.reviewRound ? ' · 轮'+e(c.reviewRound) : ''}
+        ${c.docVersion ? ' · 文档'+e(c.docVersion) : ''}
+        ${(r.roundWorkflow&&r.roundWorkflow.docBinding&&c.docContentHash&&c.docContentHash!==r.roundWorkflow.docBinding.contentHash) ? ' · <span style="color:#f0a500">正文已改版·按意见正文核对</span>' : ''}
+        ${c.location&&c.location.file ? ' · '+e(c.location.file):''}
+        ${c.location&&c.location.layer ? ' · '+e(c.location.layer):''}
+        ${c.resolution ? ' · 处置: '+e(c.resolution):''}</div>
+      ${resolveBtns}
+    </div>`;
+  }).join('') : '<span class="sub">暂无意见</span>');
+}
+
+async function submitComment() {
+  const sel = document.getElementById('author');
+  const body = document.getElementById('body').value.trim();
+  if (!body) return alert('请填写意见');
+  const loc = document.getElementById('locFile').value.trim();
+  await fetch('/api/reviews/' + encodeURIComponent(currentId) + '/comments', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      author: sel.value,
+      authorKind: sel.selectedOptions[0].dataset.kind,
+      severity: document.getElementById('sev').value,
+      category: document.getElementById('cat').value,
+      body,
+      location: loc ? { file: loc } : {},
+    }),
+  });
+  document.getElementById('body').value = '';
+  openReview(currentId);
+}
+
+async function resolveC(cid, status) {
+  const resolution = prompt('处置说明（可选）', '') || '';
+  await fetch(`/api/reviews/${encodeURIComponent(currentId)}/comments/${encodeURIComponent(cid)}/resolve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status, by: document.getElementById('author')?.value || 'human-vp', resolution }),
+  });
+  openReview(currentId);
+}
+
+async function submitRound() {
+  if (!currentId) return;
+  const note = prompt('本轮说明（可选）', '我这边无补充') || '';
+  try {
+    const res = await fetch('/api/reviews/' + encodeURIComponent(currentId) + '/submit-round', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ by: document.getElementById('author')?.value || 'human-vp', note }),
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || res.status);
+    if (j.gateClosed) {
+      alert('评审专家已全部提交 · 已进入作者修改阶段');
+    } else {
+      alert('已登记你的提交 · 还缺：' + (j.pendingLabels || j.pendingSubmitters || []).join('、'));
+    }
+    openReview(currentId);
+    loadList();
+  } catch (err) {
+    alert('提交失败：' + err.message);
+  }
+}
+
+async function reopenRound() {
+  if (!currentId) return;
+  const note = prompt('开启下一轮说明（可选）', '作者已按意见改版') || '';
+  try {
+    const res = await fetch('/api/reviews/' + encodeURIComponent(currentId) + '/reopen-round', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ by: document.getElementById('author')?.value || 'human-vp', note }),
+    });
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.error || res.status);
+    alert('已开启第 ' + ((j.review||{}).roundWorkflow||{}).roundNumber + ' 轮收意见');
+    openReview(currentId);
+    loadList();
+  } catch (err) {
+    alert('操作失败：' + err.message);
+  }
+}
+
+async function closeRev(verdict) {
+  const note = prompt('关闭说明', '') || '';
+  await fetch('/api/reviews/' + encodeURIComponent(currentId) + '/close', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ verdict, by: 'human-vp', note }),
+  });
+  openReview(currentId);
+  loadList();
+}
+
+function scoreBar(label, val, target) {
+  const v = val || 0;
+  const cls = v >= target ? '' : (v >= target * 0.85 ? ' mid' : ' low');
+  return `<div class="bar-row">${e(label)} <b>${v}</b> / ${target}
+    <div class="bar-track"><div class="bar-fill${cls}" style="width:${Math.min(100,v)}%"></div></div></div>`;
+}
+
+async function loadQuality(id) {
+  const q = await fetch('/api/reviews/' + encodeURIComponent(id) + '/quality').then(r => r.json());
+  const s = (q.defects && q.defects.summary) || {};
+  const goals = q.qualityGoals || {};
+  const scores = q.scores || {};
+  const criteria = (q.criteria || []).map(c =>
+    `<div class="crit ${c.met?'ok':'no'}">${c.met?'✓':'✗'} ${e(c.label)}：${e(c.actual)} / 目标 ${e(c.target)}</div>`
+  ).join('');
+  const baselineBtn = q.baselineReady
+    ? `<button class="btn btn-baseline" onclick="deliverBaseline()">发布版本·基线化交付</button>`
+    : `<button class="btn btn-baseline" disabled title="未达质量目标">未达标·不可基线</button>`;
+  const delivered = q.baselineDelivery && q.baselineDelivery.baselinedAt
+    ? `<div class="meta" style="margin-top:8px;color:#56d364">已基线 ${e(q.baselineDelivery.baselinedAt)} · ${e(q.baselineDelivery.by)}</div>` : '';
+  document.getElementById('quality').innerHTML = `
+    <h2>质量评估</h2>
+    <div><span class="score-big">${e(q.overallScore)}</span><span class="grade">${e(q.grade)}</span></div>
+    <div class="meta" style="margin:6px 0">${q.baselineReady ? '🟢 达标，可发布基线' : '🔴 未达标'}</div>
+    ${scoreBar('缺陷分', scores.defect, goals.defectScore||75)}
+    ${scoreBar('闭环分', scores.closure, goals.closureScore||85)}
+    ${q.targetType==='contract' ? scoreBar('闸门分', scores.gate, goals.gateScore||100) + scoreBar('签批分', scores.signoff, goals.signoffScore||100) : ''}
+    <h2 style="font-size:12px;margin-top:12px">质量目标核验</h2>
+    ${criteria || '<span class="sub">—</span>'}
+    <div style="margin-top:10px">${baselineBtn}</div>
+    ${delivered}
+    <h2 style="font-size:12px;margin-top:14px">缺陷分析</h2>
+    <div class="stat">
+      <span>开 ${s.open||0}</span>
+      <span>BLOCK ${(s.openBySeverity||{}).BLOCK||0}</span>
+      <span>WARN ${(s.openBySeverity||{}).WARN||0}</span>
+    </div>
+    <div class="meta" style="margin:6px 0">平均闭环 ${q.defects&&q.defects.avgResolveHours!=null ? q.defects.avgResolveHours+'h' : '—'}</div>
+    ${((q.defects&&q.defects.topOpen)||[]).map(t => `<div class="hot">[${e(t.severity)}] ${e((t.body||'').slice(0,72))}</div>`).join('') || '<span class="sub">无开放缺陷</span>'}
+    ${q.closure&&q.closure.verdict ? `<div class="meta" style="margin-top:8px">评审结论 ${e(q.closure.verdict)}</div>` : ''}
+    ${q.processAudit ? `<h2 style="font-size:12px;margin-top:14px">QA 过程审计</h2>
+      <div class="sub">评过程规范与质量达标，非主审文档正文</div>
+      ${(q.processAudit.checks||[]).map(c => `<div class="crit ${c.met?'ok':'no'}">${c.met?'✓':'✗'} ${e(c.label)}：${e(c.actual)}${c.target!=null?' / 目标 '+e(c.target):''}</div>`).join('')}` : ''}`;
+}
+
+async function deliverBaseline() {
+  const note = prompt('基线化说明（可选）', '质量评估达标') || '';
+  try {
+    const d = await fetch('/api/reviews/' + encodeURIComponent(currentId) + '/baseline', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ by: 'human-vp', note }),
+    }).then(async r => {
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || r.status);
+      return j;
+    });
+    alert('基线化成功 · 综合分 ' + (d.qualityAssessment&&d.qualityAssessment.overallScore));
+    openReview(currentId);
+    loadList();
+  } catch (err) {
+    alert('基线化失败：' + err.message);
+  }
+}
+
+loadDeliverableMeta().then(() => { loadList(); loadAgPanel(); });
+</script>
+</body>
+</html>

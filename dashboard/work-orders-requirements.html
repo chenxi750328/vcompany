@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工单系统 · 需求视图</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6edf3; margin: 0; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; margin: 0 0 4px; }
+    .sub { color: #8b949e; font-size: 12px; margin-bottom: 14px; }
+    a { color: #58a6ff; text-decoration: none; }
+    .tree { margin-top: 12px; }
+    .node { margin-left: 0; border-left: 2px solid #30363d; padding-left: 12px; margin-bottom: 10px; }
+    .node .node { margin-left: 8px; }
+    .nh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+    .layer { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: #21262d; color: #8b949e; }
+    .layer-or { color: #f0a500; }
+    .layer-ft { color: #56d364; }
+    .layer-sr { color: #58a6ff; }
+    .layer-ar { color: #d2a8ff; }
+    .light { font-size: 14px; }
+    .wo { font-size: 11px; margin: 4px 0 0 0; }
+    .wo a { margin-right: 8px; }
+    .mono { font-family: ui-monospace, monospace; font-size: 11px; color: #8b949e; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .nav-tabs a { font-size: 12px; padding: 6px 12px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; color: #58a6ff; text-decoration: none; }
+    .nav-tabs a.active { border-color: #f0a500; color: #f0a500; }
+  </style>
+  <link rel="stylesheet" href="/dashboard/work-orders-health-bar.css" />
+  <script src="/dashboard/work-orders-dim.js"></script>
+</head>
+<body>
+  <h1>工单系统 · 需求视图</h1>
+  <div class="sub">业务需求图（DAG）· 主链为分解边 · 另有 mapsTo 跨链 · <a href="/dashboard/work-orders-dag.html">DAG 全边表</a></div>
+  <div class="nav-tabs">
+    <a href="/dashboard/work-orders-overview.html">项目总览</a>
+    <a href="/dashboard/work-orders-requirements.html" class="active">需求视图</a>
+    <a href="/dashboard/work-orders-project.html">项目管理视图</a>
+    <a href="/dashboard/work-orders-dag.html">DAG</a>
+    <a href="/dashboard/flows.html">WORKFLOW</a>
+    <a href="/dashboard/scheduling-input.html">调度输入</a>
+    <a href="/dashboard/work-orders.html">工单列表</a>
+  </div>
+  <div id="health-bar"></div>
+  <div id="root" class="sub">加载中…</div>
+
+<script>
+const PROJECT = 'vcompany-v1';
+const LIGHT = { red: '🔴', yellow: '🟡', green: '🟢' };
+const KIND = { req: '需求', design: '设计', dev: '开发', mgmt: '管理', issue: '问题' };
+
+function e(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function woLink(w) {
+  if (w.kind === 'dev') return `/dashboard/task-contracts.html`;
+  if (w.kind === 'issue') return `/dashboard/issues.html`;
+  return `/dashboard/work-orders.html?id=${encodeURIComponent(w.id)}`;
+}
+
+function renderNode(n, depth) {
+  if (!n || !n.id) return '';
+  const layer = n.layer || 'or';
+  const wos = (n.workOrders || []).map(w => {
+    const dim = (w.trafficCause && typeof dimBadge === 'function') ? dimBadge(w.trafficCause) : '';
+    return `<span class="wo"><a href="${woLink(w)}">${e(LIGHT[w.traffic]||'🟡')} ${dim} ${e(KIND[w.kind]||w.kind)} · ${e(w.id)}</a>${w.trafficCause?`<span class="mono"> ${e(w.trafficCause.detail)}</span>`:''}</span>`;
+  }).join('');
+  const kids = (n.children || []).map(c => renderNode(c, depth + 1)).join('');
+  return `<div class="node">
+    <div class="nh">
+      <span class="light">${e(LIGHT[n.traffic]||'🟡')}</span>
+      ${n.trafficCause && typeof dimBadge === 'function' ? dimBadge(n.trafficCause) : ''}
+      <span class="layer layer-${e(layer)}">${e(layer.toUpperCase())}</span>
+      <span class="mono">${e(n.id)}</span>
+      <span>${e(n.title||'')}</span>
+      ${n.mapsToOr ? `<span class="mono" title="mapsTo 边">↗ ${e(n.mapsToOr)}</span>` : ''}
+    </div>
+    ${wos}
+    ${kids}
+  </div>`;
+}
+
+async function load() {
+  const r = await fetch('/api/projects/' + PROJECT + '/requirements');
+  const d = await r.json();
+  const openIss = (d.openIssues||[]).map(i =>
+    `<span class="wo"><a href="/dashboard/issues.html">${e(LIGHT[i.traffic]||'🟡')} 问题 · ${e(i.id)}</a></span>`
+  ).join('');
+  document.getElementById('root').innerHTML = `
+    <div class="nh" style="margin-bottom:8px">
+      <span class="light">${e(LIGHT[d.tree?.traffic]||'🟡')}</span>
+      <strong>${e(d.title)}</strong>
+      ${d.tree?.mapsToOr ? `<span class="mono">父 OR ${e(d.tree.mapsToOr)}</span>` : ''}
+    </div>
+    ${openIss ? `<div class="sub" style="margin-bottom:8px">开放问题工单：${openIss}</div>` : ''}
+    ${(d.reqGraph&&d.reqGraph.crossLinks&&d.reqGraph.crossLinks.length)
+      ? `<div class="sub" style="margin-bottom:8px">跨链 mapsTo：${d.reqGraph.crossLinks.map(l=>`<span class="mono">${e(l.from)}→${e(l.to)}</span>`).join(' · ')}</div>` : ''}
+    <div class="tree">${renderNode(d.tree, 0)}</div>`;
+}
+
+load().catch(err => {
+  document.getElementById('root').innerHTML = `<span style="color:#f85149">${e(err.message)}</span>`;
+});
+
+window.WO_PROJECT = PROJECT;
+function loadScript(src, next) {
+  const s = document.createElement('script');
+  s.src = src;
+  s.onload = next;
+  document.body.appendChild(s);
+}
+loadScript('/dashboard/work-orders-health-bar.js', () =>
+  renderWorkOrderHealthBar(document.getElementById('health-bar'))
+);
+</script>
+</body>
+</html>
