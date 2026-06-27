@@ -11,7 +11,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 _SCRIPTS = VC / "scripts"
 _TOOLS = VC / "tools" / "chenfangzhu"
 for _p in (_SCRIPTS, _TOOLS):
@@ -113,11 +113,7 @@ def invoke(
 
         root = data_root(member_id)
         if root:
-            ob_path = root / "outbox" / f"{task_id}.json"
-            try:
-                outbox_ref = str(ob_path.relative_to(VC))
-            except ValueError:
-                outbox_ref = str(ob_path)
+            outbox_ref = str((root / "outbox" / f"{task_id}.json").relative_to(VC))
 
     return {
         "ok": bool(exec_result.get("ok")),

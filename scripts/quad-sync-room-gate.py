@@ -9,19 +9,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
-from datetime import datetime, timedelta
 from pathlib import Path
 
-_SCRIPTS = Path(__file__).resolve().parent
+VC = Path("/home/cx/vcompany")
+_SCRIPTS = VC / "scripts"
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
-
-from vcompany_paths import bootstrap_deploy_env, vcompany_root  # noqa: E402
-
-bootstrap_deploy_env()
-VC = vcompany_root()
 
 from ag_bridge_config_lib import bridge_config_path  # noqa: E402
 from ag_loop_health_lib import check_loop_health  # noqa: E402
@@ -259,11 +253,7 @@ def run_e2e_gate(*, member_id: str) -> int:
                 "probeOutboxRoute": result.get("route"),
                 "usedFallback": False,
                 "outboxRef": result.get("outboxRef"),
-                "bridgeConfig": (
-                    str(bridge_config_path().relative_to(VC))
-                    if bridge_config_path().is_relative_to(VC)
-                    else str(bridge_config_path())
-                ),
+                "bridgeConfig": str(bridge_config_path().relative_to(VC)),
             },
             ensure_ascii=False,
         )
