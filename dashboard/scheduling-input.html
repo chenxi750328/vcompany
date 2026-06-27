@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>调度输入 · VP/PM</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6edf3; margin: 0; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; margin: 0 0 4px; }
+    .sub { color: #8b949e; font-size: 12px; margin-bottom: 14px; line-height: 1.6; }
+    a { color: #58a6ff; text-decoration: none; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .nav-tabs a { font-size: 12px; padding: 6px 12px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; }
+    .nav-tabs a.active { border-color: #f0a500; color: #f0a500; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 14px; color: #58a6ff; }
+    .btn { background: #21262d; border: 1px solid #30363d; color: #e6edf3; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; margin-right: 8px; }
+    .btn:hover { border-color: #58a6ff; }
+    pre.brief { font-size: 12px; background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 12px; white-space: pre-wrap; line-height: 1.5; margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid #21262d; text-align: left; vertical-align: top; }
+    th { color: #f0a500; }
+    .mono { font-family: ui-monospace, monospace; font-size: 11px; color: #8b949e; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+    .pill.ok { background: #1f4d2a; color: #56d364; }
+    .pill.no { background: #3d1f1f; color: #f85149; }
+    .warn { background: #3d2d00; border: 1px solid #9e6a03; border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #f0a500; margin-bottom: 14px; }
+  </style>
+  <link rel="stylesheet" href="/dashboard/work-orders-health-bar.css" />
+</head>
+<body>
+  <h1>调度输入</h1>
+  <div class="sub">
+    VP / PM 资源编排快照 · 聚合项目健康 + 团队通道 + 成本 + 待办队列<br>
+    <strong>请用看板打开本页</strong>（勿直接打开 <code>data/scheduling-input.json</code>，那是机读真源）：
+    <span class="mono">http://127.0.0.1:18766/dashboard/scheduling-input.html</span>
+  </div>
+  <div class="nav-tabs">
+    <a href="/dashboard/work-orders-overview.html">项目总览</a>
+    <a href="/dashboard/work-orders-requirements.html">需求视图</a>
+    <a href="/dashboard/work-orders-project.html">项目管理</a>
+    <a href="/dashboard/work-orders-dag.html">DAG</a>
+    <a href="/dashboard/flows.html">WORKFLOW</a>
+    <a href="/dashboard/scheduling-input.html" class="active">调度输入</a>
+    <a href="/dashboard/work-orders.html">工单列表</a>
+  </div>
+
+  <div id="health-bar"></div>
+
+  <div class="warn" id="serve-warn" style="display:none">
+    当前可能未通过 vp-dashboard（18766）访问。请运行：
+    <code>systemctl --user restart vp-dashboard</code> 后用上方完整 URL 打开。
+  </div>
+
+  <div class="card">
+    <h2>团队就绪</h2>
+    <div id="team">加载中…</div>
+  </div>
+
+  <div class="card">
+    <h2>调度简报</h2>
+    <pre class="brief" id="brief">加载中…</pre>
+    <p style="margin:10px 0 0"><button class="btn" onclick="load(true)">刷新快照</button></p>
+  </div>
+
+  <div class="card">
+    <h2>推荐动作</h2>
+    <table>
+      <thead><tr><th>P</th><th>归因</th><th>动作</th><th>指派</th><th>方式</th></tr></thead>
+      <tbody id="recs"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>节点编译 · bundles</h2>
+    <p class="sub" style="margin:0 0 8px">同 AG + 同通道合并投递，共享上下文路径去重（省 spawn / TOKEN）</p>
+    <div id="bundle-stats" class="mono" style="font-size:11px;margin-bottom:8px">—</div>
+    <table>
+      <thead><tr><th>bundle</th><th>指派</th><th>项数</th><th>工单</th><th>省 spawn</th></tr></thead>
+      <tbody id="bundles"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>工作队列</h2>
+    <table>
+      <thead><tr><th>工单</th><th>类型</th><th>灯</th><th>主因</th><th>负责人</th></tr></thead>
+      <tbody id="queue"></tbody>
+    </table>
+  </div>
+
+<script>
+function woHref(id) {
+  return '/dashboard/work-orders.html?id=' + encodeURIComponent(id);
+}
+function e(s) { return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+async function load(refresh) {
+  const url = '/api/scheduling-input' + (refresh ? '?refresh=1' : '');
+  const si = await fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const c = si.constraints || {};
+  const team = si.team || {};
+  document.getElementById('team').innerHTML = `
+    <span class="pill ${c.readyForFlow?'ok':'no'}">readyForFlow=${c.readyForFlow}</span>
+    <span class="pill ${c.teamOk?'ok':'no'}" style="margin-left:8px">teamOk=${c.teamOk}</span>
+    <div class="sub" style="margin-top:8px">失败项：${e((c.failedChecks||[]).join(', ') || '—')}</div>
+    <div class="sub">在岗调度器：${e(team.activeScheduler&&team.activeScheduler.displayName||'—')}</div>`;
+  document.getElementById('brief').textContent = si.brief || '—';
+  const recs = si.recommendations || [];
+  document.getElementById('recs').innerHTML = recs.length ? recs.map(r => `<tr>
+    <td>${r.priority}</td>
+    <td>${e(r.dimLabel||r.dim)}</td>
+    <td>${r.workOrderId ? `<a href="${woHref(r.workOrderId)}">${e(r.action)}</a>` : e(r.action)}</td>
+    <td class="mono">${e(Array.isArray(r.assignee)?r.assignee.join(', '):(r.assignee||'—'))}</td>
+    <td class="mono">${e(r.method||'')}</td>
+  </tr>`).join('') : '<tr><td colspan="5" class="sub">无</td></tr>';
+  const cb = si.compiledBundles || {};
+  const bst = cb.stats || {};
+  document.getElementById('bundle-stats').textContent = bst.bundleCount
+    ? `可合并 ${bst.mergedTasks||0} 项 → ${bst.bundleCount} bundle · 省 spawn≈${bst.estimatedSpawnSave||0} · token≈${bst.estimatedTokenSave||0}`
+    : '暂无可合并 bundle（队列项不足或依赖未满足）';
+  const bl = cb.bundles || [];
+  document.getElementById('bundles').innerHTML = bl.length ? bl.map(b => `<tr>
+    <td class="mono">${e(b.bundleId)}</td>
+    <td class="mono">${e(b.assignee)}</td>
+    <td>${b.taskCount}</td>
+    <td>${(b.workOrderIds||[]).map(id => `<a href="${woHref(id)}">${e(id)}</a>`).join(', ')}</td>
+    <td>${b.estimatedSpawnSave||0}</td>
+  </tr>`).join('') : '<tr><td colspan="5" class="sub">无</td></tr>';
+  const q = si.workQueue || [];
+  document.getElementById('queue').innerHTML = q.length ? q.map(w => `<tr>
+    <td><a href="${woHref(w.id)}">${e(w.id)}</a></td>
+    <td>${e(w.kindLabel||w.kind)}</td>
+    <td>${e(w.traffic)}</td>
+    <td>${e(w.primaryDimLabel||w.primaryDim)}</td>
+    <td class="mono">${e(w.owner||w.suggestedAssignee||'—')}</td>
+  </tr>`).join('') : '<tr><td colspan="5" class="sub">队列为空</td></tr>';
+}
+
+if (location.protocol === 'file:') {
+  document.getElementById('serve-warn').style.display = 'block';
+}
+load(false).catch(err => {
+  document.getElementById('brief').textContent = '加载失败：' + err.message;
+  document.getElementById('serve-warn').style.display = 'block';
+});
+
+function loadScript(src, next) {
+  const s = document.createElement('script');
+  s.src = src;
+  s.onload = next;
+  document.body.appendChild(s);
+}
+loadScript('/dashboard/work-orders-health-bar.js', () =>
+  renderWorkOrderHealthBar(document.getElementById('health-bar'))
+);
+</script>
+</body>
+</html>
