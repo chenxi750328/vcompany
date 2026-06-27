@@ -6,7 +6,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 TEAM = VC / "data" / "team-members.json"
 ROSTER = VC / "dashboard" / "tb-001-roster.json"
 

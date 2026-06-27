@@ -11,13 +11,10 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from vcompany_paths import VC, bootstrap_deploy_env, data_root
-
-bootstrap_deploy_env()
+VC = Path("/home/cx/vcompany")
 CFG = VC / "data" / "president-channel-config.json"
-_EVENT_DATA = data_root()
-EVENTS_LOG = _EVENT_DATA / ".president-events.jsonl"
-ORDERS_LOG = _EVENT_DATA / ".president-orders.jsonl"
+EVENTS_LOG = VC / "data" / ".president-events.jsonl"
+ORDERS_LOG = VC / "data" / ".president-orders.jsonl"
 TZ = timezone.utc  # noqa: F811 isort: skip
 
 _TOOLS = VC / "tools" / "chenfangzhu"
@@ -1778,7 +1775,7 @@ def president_submit(
 
 # ── Journal helpers (used by president_todos_lib) ──────────────────────────
 
-LOG = data_root() / ".president-journal.jsonl"
+LOG = VC / "data" / ".president-journal.jsonl"
 LOG.parent.mkdir(parents=True, exist_ok=True)
 
 

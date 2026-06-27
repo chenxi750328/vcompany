@@ -9,7 +9,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 WAKE = VC / ".vp-brain-wake"
 STATE = VC / "data" / ".vp-console-autowake-state.json"
 LOG = VC / "data" / ".vp-console-autowake.jsonl"

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 COMMANDS_DIR = VC / ".cursor/commands"
 
 # 总裁台可发令的聊天宏（非 IDE slash）
