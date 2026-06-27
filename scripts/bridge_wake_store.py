@@ -7,22 +7,17 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-from vcompany_paths import data_root as deploy_data_root
-
+VC = Path("/home/cx/vcompany")
 BRIDGE_CHANNELS = ("chenfangsi", "chenfangzhu")
-LOOP_SENTINEL_LOG = deploy_data_root() / ".bridge-loop-sentinel.jsonl"
-
-
-def _channel_root(channel: str) -> Path:
-    return deploy_data_root() / channel
-
-
-def wake_path(channel: str) -> Path:
-    return _channel_root(channel) / ".bridge-wake.json"
+LOOP_SENTINEL_LOG = VC / "data" / ".bridge-loop-sentinel.jsonl"
 
 
 def _now() -> str:
     return datetime.now().astimezone().isoformat()
+
+
+def wake_path(channel: str) -> Path:
+    return VC / "data" / channel / ".bridge-wake.json"
 
 
 def save_json_atomic(path: Path, data: dict) -> None:
@@ -91,7 +86,7 @@ def archive_consumed(channel: str) -> None:
     wake = load_wake(channel)
     if not wake or not (wake.get("cursor") or {}).get("consumed"):
         return
-    done = _channel_root(channel) / "done"
+    done = VC / "data" / channel / "done"
     done.mkdir(parents=True, exist_ok=True)
     tid = wake.get("taskId") or "wake"
     dest = done / f".bridge-wake-{tid}.json"

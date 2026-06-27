@@ -5,16 +5,15 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from vcompany_paths import data_root
+VC = Path("/home/cx/vcompany")
+CANONICAL = VC / "data" / "ag-bridge-config.json"
+LEGACY = VC / "data" / "vp-bridge-config.json"
 
 
 def bridge_config_path() -> Path:
-    dr = data_root()
-    canonical = dr / "ag-bridge-config.json"
-    legacy = dr / "vp-bridge-config.json"
-    if canonical.is_file():
-        return canonical
-    return legacy
+    if CANONICAL.is_file():
+        return CANONICAL
+    return LEGACY
 
 
 def load_bridge_config() -> dict:

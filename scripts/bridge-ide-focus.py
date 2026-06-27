@@ -11,7 +11,7 @@ if str(_SCRIPTS) not in sys.path:
 
 from bridge_wake_store import BRIDGE_CHANNELS, save_json_atomic  # noqa: E402
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 FOCUS = VC / "data" / ".bridge-ide-focus.json"
 
 
