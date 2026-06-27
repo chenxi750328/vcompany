@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 
 # > **【评审·WARN·陈菩提】** 正文…
 _MARKER_RE = re.compile(

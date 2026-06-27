@@ -9,7 +9,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 WO_DIR = VC / "data" / "work-orders"
 PROJECTS = VC / "data" / "projects"
 CONTRACTS = VC / "data" / "contracts" / "active"

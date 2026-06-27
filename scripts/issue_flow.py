@@ -15,7 +15,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 CONFIG_PATH = VC / "data" / "issue-dispatch-config.json"
 STATE_PATH = VC / "data" / ".issue-flow.state.json"
 TOOLS = VC / "tools" / "chenfangzhu"

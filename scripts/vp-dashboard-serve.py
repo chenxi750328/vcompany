@@ -15,13 +15,6 @@ _SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
-from vcompany_paths import bootstrap_deploy_env, data_root, load_deploy_profile, vcompany_root  # noqa: E402
-
-_BOOT = bootstrap_deploy_env()
-VC = vcompany_root()
-DATA = data_root()
-DEFAULT_PORT = 18766
-
 from president_console_commands_lib import list_president_commands  # noqa: E402
 from president_channel_dispatch import list_routable_agents  # noqa: E402
 from president_console_lib import (  # noqa: E402
@@ -34,13 +27,7 @@ from president_console_lib import (  # noqa: E402
     president_vp_post_reply,
 )
 from president_todos_lib import approve_todo, list_todos, president_mark_m0_ok, reply_todo  # noqa: E402
-from quad_sync_room_lib import (  # noqa: E402
-    get_meeting_messages,
-    get_meeting_room,
-    list_meeting_candidates,
-    president_broadcast,
-    resolve_sent_by_from_request,
-)
+from quad_sync_room_lib import get_meeting_messages, get_meeting_room, list_meeting_candidates, president_broadcast  # noqa: E402
 from flow_runner import list_flows, load_json as flow_load_json, run_path, tick_flow, init_run, flow_path, save_json_atomic as flow_save  # noqa: E402
 from work_order_lib import (  # noqa: E402
     list_work_orders,
@@ -89,7 +76,6 @@ from review_lib import (  # noqa: E402
     sync_issue_review,
     reopen_review_round,
     refresh_review_doc_binding,
-    register_document_review,
     submit_review_round,
 )
 from vcompany_team_lib import (  # noqa: E402
@@ -132,7 +118,7 @@ def _handle_heartbeat_ping(body: dict) -> dict:
     if not ch:
         return {"ok": False, "error": f"unknown channel for {member_id}"}
 
-    root = DATA / ch
+    root = VC / "data" / ch
     outbox_path = root / "outbox" / f"{task_id}.json"
     proc_path = root / "processing" / f"{task_id}.json"
 
@@ -165,7 +151,7 @@ def _handle_heartbeat_ping(body: dict) -> dict:
             pass
 
     # 更新心跳状态
-    state_path = DATA / "ag-heartbeat-state.json"
+    state_path = VC / "data" / "ag-heartbeat-state.json"
     try:
         state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.is_file() else {}
         by_member = state.get("byMember") or {}
@@ -264,36 +250,6 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
     def _handle_reviews_post(self, path: str) -> bool:
         """集成评审 API 的 POST 路由（须在 do_POST 中调用）。"""
-        if path == "/api/reviews/register":
-            try:
-                body = self._read_json_body()
-                doc_path = (body.get("docPath") or body.get("path") or "").strip()
-                if not doc_path:
-                    self._json_response(400, {"error": "docPath required"})
-                    return True
-                review = register_document_review(
-                    doc_path,
-                    wo_id=body.get("woId"),
-                    title=body.get("title"),
-                    review_id=body.get("reviewId"),
-                    deliverable_id=body.get("deliverableId"),
-                )
-                bind = (review.get("roundWorkflow") or {}).get("docBinding") or {}
-                self._json_response(
-                    200,
-                    {
-                        "ok": True,
-                        "reviewId": review["reviewId"],
-                        "title": review.get("title"),
-                        "docVersion": bind.get("version"),
-                        "contentHash": bind.get("contentHash"),
-                    },
-                )
-            except ValueError as e:
-                self._json_response(400, {"error": str(e)})
-            except json.JSONDecodeError:
-                self._json_response(400, {"error": "invalid json"})
-            return True
         if path == "/api/reviews/sync":
             self._json_response(200, sync_all_reviews())
             return True
@@ -512,7 +468,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                     "reviews",
                 ],
             }
-            ch_path = DATA / "team-channel-health.json"
+            ch_path = VC / "data" / "team-channel-health.json"
             if ch_path.is_file():
                 try:
                     payload["channelHealth"] = json.loads(ch_path.read_text(encoding="utf-8"))
@@ -607,7 +563,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self._json_response(200, payload)
             return
         if path == "/api/president/vp-health":
-            snap_path = DATA / "president-vp-health.json"
+            snap_path = VC / "data" / "president-vp-health.json"
             if not snap_path.is_file():
                 try:
                     from operational_health_lib import (  # noqa: E402
@@ -826,7 +782,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 return
         if path.startswith("/api/workflows/"):
             wf_id = unquote(path.split("/")[3] or "")
-            wf_path = DATA / "workflows" / f"{wf_id}.json"
+            wf_path = VC / "data" / "workflows" / f"{wf_id}.json"
             if wf_path.is_file():
                 self._json_response(200, json.loads(wf_path.read_text(encoding="utf-8")))
             else:
@@ -1032,26 +988,13 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 attendees = body.get("attendees")
                 if attendees is not None and not isinstance(attendees, list):
                     attendees = None
-                respondents = body.get("respondents")
-                if respondents is not None and not isinstance(respondents, list):
-                    respondents = None
-                hdrs = {k: v for k, v in self.headers.items()}
-                sent_by = resolve_sent_by_from_request(body, hdrs)
-                result = president_broadcast(
-                    text,
-                    attendees=attendees,
-                    sent_by=sent_by,
-                    respondents=respondents,
-                )
+                result = president_broadcast(text, attendees=attendees)
                 self._json_response(200, result)
             except ValueError as e:
                 err = str(e)
                 code = 400
                 if err == "no_ready_attendees":
                     code = 409
-                elif err == "respondent_not_seated":
-                    code = 400
-                    err = "respondent_not_seated: @ 到的 AG 须先勾选入席"
                 self._json_response(code, {"ok": False, "error": err})
             except json.JSONDecodeError:
                 self._json_response(400, {"error": "invalid json"})
