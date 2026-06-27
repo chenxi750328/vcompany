@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-from vcompany_paths import VC
+VC = Path("/home/cx/vcompany")
 ROOM = VC / "data" / ".quad-sync-room.jsonl"
 _PROBE_RE = re.compile(r"(探针|测试·自动|响应探针|进度条探针|集成探针|【测试】|【探针】)")
 
