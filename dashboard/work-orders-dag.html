@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工单系统 · DAG 视图</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6edf3; margin: 0; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; margin: 0 0 4px; }
+    .sub { color: #8b949e; font-size: 12px; margin-bottom: 14px; line-height: 1.6; }
+    a { color: #58a6ff; text-decoration: none; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .nav-tabs a { font-size: 12px; padding: 6px 12px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; }
+    .nav-tabs a.active { border-color: #f0a500; color: #f0a500; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; padding: 10px 12px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; font-size: 12px; }
+    .toolbar label { color: #8b949e; display: flex; align-items: center; gap: 6px; }
+    .toolbar select { background: #0d1117; border: 1px solid #30363d; color: #e6edf3; border-radius: 4px; padding: 4px 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 14px; color: #58a6ff; }
+    .counts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .counts span { background: #21262d; padding: 4px 10px; border-radius: 6px; font-size: 11px; }
+    .counts .muted { color: #8b949e; border: 1px dashed #484f58; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid #21262d; text-align: left; vertical-align: top; }
+    th { color: #f0a500; }
+    .mono { font-family: ui-monospace, monospace; font-size: 11px; color: #8b949e; }
+    .spine { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 10px 0; }
+    .spine-step { flex: 1; min-width: 140px; border: 2px solid #30363d; border-radius: 8px; padding: 8px; background: #0d1117; font-size: 11px; }
+    .spine-step.green { border-color: #2ea043; }
+    .spine-step.yellow { border-color: #d29922; }
+    .spine-step.red { border-color: #f85149; }
+    .spine-step .ph { color: #8b949e; font-size: 10px; }
+    .edge-open { color: #f85149; }
+    .edge-wait { color: #d29922; }
+    .edge-ok { color: #56d364; }
+    .btn { background: #21262d; border: 1px solid #30363d; color: #e6edf3; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .hint { font-size: 11px; color: #8b949e; margin-top: 6px; }
+  </style>
+  <link rel="stylesheet" href="/dashboard/work-orders-health-bar.css" />
+</head>
+<body>
+  <h1>工单系统 · DAG 视图（收敛）</h1>
+  <div class="sub">
+    全量 DAG 机读在 API；本页默认 <strong>焦点透镜</strong>。编译输出为 <strong>JIT 快照</strong>（约 60s 有效），
+    <strong>spawn 真源</strong>仍是调度解释器（workQueue），动态新增工单/问题单不等待重编译。
+  </div>
+  <div class="nav-tabs">
+    <a href="/dashboard/work-orders-overview.html">项目总览</a>
+    <a href="/dashboard/work-orders-requirements.html">需求视图</a>
+    <a href="/dashboard/work-orders-project.html">项目管理</a>
+    <a href="/dashboard/work-orders-dag.html" class="active">DAG</a>
+    <a href="/dashboard/flows.html">WORKFLOW</a>
+    <a href="/dashboard/scheduling-input.html">调度输入</a>
+    <a href="/dashboard/work-orders.html">工单列表</a>
+  </div>
+  <div id="health-bar"></div>
+
+  <div class="toolbar">
+    <label>透镜
+      <select id="f-lens" onchange="load()">
+        <option value="focus">焦点（默认）</option>
+        <option value="issues">仅问题单</option>
+        <option value="full">全量</option>
+      </select>
+    </label>
+    <label>阶段
+      <select id="f-phase" onchange="load()">
+        <option value="">全部</option>
+        <option value="TR1">TR1</option>
+        <option value="TR2">TR2</option>
+        <option value="TR3">TR3</option>
+      </select>
+    </label>
+    <label>工单类型
+      <select id="f-kind" onchange="load()">
+        <option value="">全部</option>
+        <option value="req">需求</option>
+        <option value="design">设计</option>
+        <option value="dev">开发</option>
+        <option value="mgmt">管理</option>
+        <option value="issue">问题</option>
+      </select>
+    </label>
+    <label>邻居跳数
+      <select id="f-hops" onchange="load()">
+        <option value="0">0</option>
+        <option value="1" selected>1</option>
+        <option value="2">2</option>
+      </select>
+    </label>
+    <button class="btn" onclick="load()">刷新</button>
+  </div>
+  <p class="hint" id="lens-hint"></p>
+
+  <div id="sum" class="counts">加载中…</div>
+
+  <div class="card">
+    <h2>WORKFLOW 主轴</h2>
+    <div id="spine" class="spine"></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>管理 DAG · 未闭合依赖</h2>
+      <table>
+        <thead><tr><th>状态</th><th>from → to</th><th>阻塞灯</th></tr></thead>
+        <tbody id="mgmt-edges"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>可开工（焦点内）</h2>
+      <div id="ready"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>节点编译 · bundles（TOKEN ROI）</h2>
+    <p class="sub" style="margin:0 0 8px">
+      同 assignee + method 合并为一次 spawn；共享 <code>contextRefs</code> 禁止重复贴全文。
+      API <code>/api/projects/vcompany-v1/bundles</code>
+    </p>
+    <div id="bundle-stats" class="counts"></div>
+    <table>
+      <thead><tr><th>bundle</th><th>指派</th><th>项</th><th>工单</th><th>省 spawn</th></tr></thead>
+      <tbody id="bundle-rows"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>执行 DAG · 编译输出（优化后）</h2>
+    <p class="sub" style="margin:0 0 8px">
+      源 IR 经 DCE/剪枝/拓扑分层 → 调度器实际消费的波次；非全量展示图。
+      真源 <code>scheduling-input.json#compiledExecution</code>
+    </p>
+    <div id="exec-stats" class="counts"></div>
+    <table>
+      <thead><tr><th>波次</th><th>op</th><th>工单</th><th>指派</th><th>方式</th></tr></thead>
+      <tbody id="exec-nodes"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>业务图 · 焦点边</h2>
+    <table>
+      <thead><tr><th>类型</th><th>from → to</th><th>基线</th></tr></thead>
+      <tbody id="req-edges"></tbody>
+    </table>
+  </div>
+
+<script>
+const PROJECT = 'vcompany-v1';
+const LIGHT = { red: '🔴', yellow: '🟡', green: '🟢' };
+const LENS_HINT = {
+  focus: '非绿灯 + 未闭合依赖 + 邻居跳数；已绿工单折叠进「隐藏」计数',
+  full: '全量展开，仅建议在节点 &lt; 30 时使用',
+  issues: '仅问题单及其交付需求节点'
+};
+function e(s) { return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function woHref(id) { return '/dashboard/work-orders.html?id=' + encodeURIComponent(id); }
+
+function queryString() {
+  const p = new URLSearchParams();
+  p.set('lens', document.getElementById('f-lens').value);
+  const ph = document.getElementById('f-phase').value;
+  if (ph) p.set('phase', ph);
+  const k = document.getElementById('f-kind').value;
+  if (k) p.set('kind', k);
+  p.set('hops', document.getElementById('f-hops').value);
+  return p.toString();
+}
+
+function edgeClass(st) {
+  if (st === 'satisfied') return 'edge-ok';
+  if (st === 'waiting') return 'edge-wait';
+  return 'edge-open';
+}
+
+function rollupText(rollup, full) {
+  if (!rollup || rollup.lens === 'full') return '';
+  const parts = [];
+  if (rollup.hiddenNodes) {
+    const by = rollup.hiddenByKind || rollup.hiddenByLayer || {};
+    const detail = Object.keys(by).map(k => `${k}:${by[k]}`).join(' ');
+    parts.push(`隐藏 ${rollup.hiddenNodes} 节点${detail ? ' ('+detail+')' : ''}`);
+  }
+  if (full) parts.push(`全量共 ${full.mgmtNodeCount} 管理 / ${full.reqNodeCount} 业务节点`);
+  return parts.join(' · ');
+}
+
+async function load() {
+  const lens = document.getElementById('f-lens').value;
+  document.getElementById('lens-hint').textContent = LENS_HINT[lens] || '';
+
+  const [d, compiled, bundles] = await Promise.all([
+    fetch('/api/projects/' + PROJECT + '/dag?' + queryString()).then(r => r.json()),
+    fetch('/api/projects/' + PROJECT + '/compiled').then(r => r.json()),
+    fetch('/api/projects/' + PROJECT + '/bundles').then(r => r.json()),
+  ]);
+  const bst = (bundles && bundles.stats) || {};
+  document.getElementById('bundle-stats').innerHTML = [
+    `<span>bundle ${bst.bundleCount||0}</span>`,
+    `<span>合并 ${bst.mergedTasks||0} 项</span>`,
+    `<span>省 spawn≈${bst.estimatedSpawnSave||0}</span>`,
+    `<span>省 token≈${bst.estimatedTokenSave||0}</span>`,
+  ].join('');
+  const bl = (bundles && bundles.bundles) || [];
+  document.getElementById('bundle-rows').innerHTML = bl.length ? bl.slice(0, 12).map(b => `<tr>
+    <td class="mono">${e(b.bundleId)}</td>
+    <td class="mono">${e(b.assignee)}</td>
+    <td>${b.taskCount}</td>
+    <td>${(b.workOrderIds||[]).map(id => `<a href="${woHref(id)}">${e(id)}</a>`).join(', ')}</td>
+    <td>${b.estimatedSpawnSave||0}</td>
+  </tr>`).join('') : '<tr><td colspan="5" class="sub">无可合并项</td></tr>';
+  const ex = (compiled && compiled.execution) || {};
+  const st = ex.optimizeStats || {};
+  const fp = ex.sourceFingerprint || {};
+  const dg = ex.dynamicGraph || {};
+  document.getElementById('exec-stats').innerHTML = [
+    fp.revision ? `<span class="mono">指纹 ${e(fp.revision)}</span>` : '',
+    `<span>${e(dg.model||'jit')}</span>`,
+    `<span>DCE 剔除已绿 ${st.dceRemoved||0}</span>`,
+    `<span>剪枝依赖 ${st.prunedDepends||0}</span>`,
+    `<span>可执行 ${st.runnable||0}</span>`,
+    `<span>阻塞 ${st.blocked||0}</span>`,
+    `<span>双批门 ${st.humanGates||0}</span>`,
+    `<span>波次 ${st.waveCount||0}</span>`,
+    ex.constraints && !ex.constraints.spawnAllowed ? '<span style="color:#f85149">spawn 暂停</span>' : ''
+  ].join('');
+  const execNodes = (ex.nodes || []).filter(n => n.op !== 'blocked').slice(0, 24);
+  document.getElementById('exec-nodes').innerHTML = execNodes.length ? execNodes.map(n => `<tr>
+    <td>${n.wave < 0 ? '—' : 'W'+n.wave}</td>
+    <td class="mono">${e(n.op)}</td>
+    <td><a href="${woHref(n.id)}">${e(n.id)}</a></td>
+    <td class="mono">${e(Array.isArray(n.assignee)?n.assignee.join(','):(n.assignee||'—'))}</td>
+    <td class="mono">${e(n.method||'')}</td>
+  </tr>`).join('') : '<tr><td colspan="5" class="sub">无可执行节点</td></tr>';
+  const s = d.summary || {};
+  const full = d.full || {};
+  const mgmtR = (d.rollup && d.rollup.mgmt) || {};
+
+  document.getElementById('sum').innerHTML = [
+    `<span>展示 ${s.mgmtNodeCount} 管理节点</span>`,
+    `<span>${s.mgmtEdgeCount} 依赖边（未闭合 ${s.openDepends}）</span>`,
+    `<span>可开工 ${s.readyWorkOrders}</span>`,
+    `<span>业务 ${s.reqNodeCount} 节点 / ${s.reqEdgeCount} 边</span>`,
+    (s.hiddenMgmtNodes || s.hiddenReqNodes)
+      ? `<span class="muted">收敛隐藏 管理${s.hiddenMgmtNodes||0} · 业务${s.hiddenReqNodes||0}</span>` : '',
+    s.hasCycle ? '<span style="color:#f85149">⚠ 有环</span>' : ''
+  ].join('');
+  if (mgmtR.hiddenNodes) {
+    document.getElementById('sum').innerHTML += `<span class="muted">${e(rollupText(mgmtR, full))}</span>`;
+  }
+
+  const spine = (d.mgmt && d.mgmt.workflowSpine) || [];
+  document.getElementById('spine').innerHTML = spine.map(st => {
+    const wos = (st.workOrders || []).filter(w => w.traffic !== 'green').map(w =>
+      `<a href="${woHref(w.id)}">${e(LIGHT[w.traffic]||'🟡')} ${e(w.id)}</a>`)
+      .join('<br>');
+    const wosAllGreen = (st.workOrders || []).length && !(st.workOrders || []).some(w => w.traffic !== 'green');
+    const body = wos || (wosAllGreen ? '<span class="mono">本步已绿</span>' : '<span class="mono">未实例化</span>');
+    return `<div class="spine-step ${e(st.traffic||'yellow')}">
+      <div class="ph">${e(st.phaseLabel)}</div>
+      <strong>${e(st.title)}</strong>
+      <div style="margin-top:6px">${body}</div>
+    </div>`;
+  }).join('');
+
+  const edges = (d.mgmt && d.mgmt.edges) || [];
+  document.getElementById('mgmt-edges').innerHTML = edges.length ? edges.map(ed => `<tr>
+    <td class="${edgeClass(ed.status)}">${e(ed.status)}</td>
+    <td><a href="${woHref(ed.from)}">${e(ed.from)}</a> → <a href="${woHref(ed.to)}">${e(ed.to)}</a></td>
+    <td>${e(ed.blockerTraffic||'—')}</td>
+  </tr>`).join('') : '<tr><td colspan="3" class="sub">焦点内无未闭合依赖</td></tr>';
+
+  const ready = (d.mgmt && d.mgmt.readyNodeIds) || [];
+  document.getElementById('ready').innerHTML = ready.length
+    ? ready.map(id => `<div style="margin:4px 0"><a href="${woHref(id)}">${e(id)}</a></div>`).join('')
+    : '<span class="sub">无</span>';
+
+  const reqEdges = (d.req && d.req.edges) || [];
+  document.getElementById('req-edges').innerHTML = reqEdges.length ? reqEdges.map(ed => `<tr>
+    <td class="mono">${e(ed.type)}</td>
+    <td>${ed.type==='deliveredBy'?`<a href="${woHref(ed.from)}">${e(ed.from)}</a>`:e(ed.from)} → ${e(ed.to)}</td>
+    <td>${ed.baseline ? '基线' : '草案'}</td>
+  </tr>`).join('') : '<tr><td colspan="3" class="sub">焦点内无业务边</td></tr>';
+}
+
+load().catch(err => { document.getElementById('sum').textContent = err.message; });
+
+function loadScript(src, next) {
+  const s = document.createElement('script');
+  s.src = src;
+  s.onload = next;
+  document.body.appendChild(s);
+}
+loadScript('/dashboard/work-orders-health-bar.js', () =>
+  renderWorkOrderHealthBar(document.getElementById('health-bar'))
+);
+</script>
+</body>
+</html>

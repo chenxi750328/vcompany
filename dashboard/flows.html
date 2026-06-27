@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vcompany · Flow 编排</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6edf3; margin: 0; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; margin: 0 0 4px; }
+    .sub { color: #8b949e; font-size: 12px; margin-bottom: 14px; line-height: 1.6; }
+    .btn { background: #21262d; border: 1px solid #30363d; color: #e6edf3; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; margin-right: 8px; margin-bottom: 8px; }
+    .btn:hover { border-color: #58a6ff; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 14px; color: #58a6ff; }
+    .pipe { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+    .step { flex: 1; min-width: 140px; background: #0f1117; border: 2px solid #30363d; border-radius: 8px; padding: 10px; text-align: center; }
+    .step.green { border-color: #2ea043; }
+    .step.run { border-color: #f0a500; animation: pulse 2s infinite; }
+    .step.pending { border-color: #484f58; opacity: 0.7; }
+    .step.fail { border-color: #f85149; }
+    @keyframes pulse { 50% { border-color: #d29922; } }
+    .arrow { color: #484f58; font-size: 18px; }
+    .lbl { font-size: 11px; color: #8b949e; margin-top: 4px; }
+    .st { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; }
+    .st-green { background: #1f4d2a; color: #56d364; }
+    .st-run { background: #3d2d00; color: #f0a500; }
+    .st-pending { background: #1c2128; color: #8b949e; }
+    .st-fail { background: #4d1f1f; color: #f85149; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid #21262d; text-align: left; }
+    th { color: #f0a500; }
+    .mono { font-family: ui-monospace, monospace; font-size: 11px; color: #8b949e; }
+    .warn { background: #3d2d00; border: 1px solid #9e6a03; border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #f0a500; margin-bottom: 14px; line-height: 1.5; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; color: #8b949e; font-size: 11px; }
+    pre { background: #0f1117; padding: 8px; border-radius: 6px; font-size: 10px; overflow: auto; max-height: 200px; }
+    a { color: #58a6ff; }
+  </style>
+</head>
+<body>
+  <h1>Flow 编排看板</h1>
+  <div class="sub">
+    <strong>本页 = WORKFLOW 看板</strong>（HTML，不是 JSON 文件）<br>
+    请用浏览器打开：
+    <a href="http://127.0.0.1:18766/dashboard/flows.html" style="font-family:ui-monospace;font-size:11px;color:#f0a500">http://127.0.0.1:18766/dashboard/flows.html</a>
+    <br>
+    勿在 IDE 里双击 <code>flows.html</code> 或 <code>ipd-tr-workflow-v1.json</code>（会变成纯文本/文件预览，API 调不通）。<br>
+    规范 JSON（机读）：
+    <a href="/api/workflows/ipd-tr-workflow-v1">API</a> ·
+    <a href="#" onclick="toggleWfJson();return false">页内预览</a> ·
+    执行编排 <code>tb-001-pilot</code> ·
+    <a href="/dashboard/scheduling-input.html">调度输入</a> ·
+    <a href="/dashboard/issues.html">问题单</a>
+  </div>
+  <div class="warn" id="serve-warn" style="display:none">
+    当前是 <code>file://</code> 或看板服务未启动，页面无法加载 WORKFLOW 数据。
+    请运行 <code>systemctl --user restart vp-dashboard</code> 后用上方 <strong>http://127.0.0.1:18766/...</strong> 打开。
+  </div>
+  <details id="wf-json-box" style="display:none;margin-bottom:14px"><summary style="cursor:pointer;color:#8b949e;font-size:12px">ipd-tr-workflow-v1.json（机读）</summary><pre id="wf-json" style="background:#0f1117;padding:10px;border-radius:6px;font-size:10px;overflow:auto;max-height:240px"></pre></details>
+  <div class="nav-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <a href="/dashboard/work-orders-overview.html" style="font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid #30363d;background:#161b22;color:#58a6ff;text-decoration:none">项目总览</a>
+    <a href="/dashboard/work-orders-requirements.html" style="font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid #30363d;background:#161b22;color:#58a6ff;text-decoration:none">需求视图</a>
+    <a href="/dashboard/work-orders-project.html" style="font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid #30363d;background:#161b22;color:#58a6ff;text-decoration:none">项目管理</a>
+    <a href="/dashboard/work-orders-dag.html" style="font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid #30363d;background:#161b22;color:#58a6ff;text-decoration:none">DAG</a>
+    <a href="/dashboard/flows.html" style="font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid #f0a500;background:#161b22;color:#f0a500;text-decoration:none">WORKFLOW</a>
+    <a href="/dashboard/scheduling-input.html" style="font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid #30363d;background:#161b22;color:#58a6ff;text-decoration:none">调度输入</a>
+    <a href="/dashboard/work-orders.html" style="font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid #30363d;background:#161b22;color:#58a6ff;text-decoration:none">工单列表</a>
+  </div>
+
+  <div class="card" id="ipdTrCard">
+    <h2>IPD TR 工单 WORKFLOW · ipd-tr-workflow-v1</h2>
+    <p class="sub" style="margin:0 0 10px">
+      TR1 需求分析+架构设计 → TR2 FT/SR → TR3 AR+开发 ·
+      双批项见 <code>work-order-approval-policy.json</code>
+    </p>
+    <div id="ipdPhases"></div>
+  </div>
+
+  <div class="warn" id="hint">
+    <strong>说明：</strong>本页展示 <em>编排状态</em>，不是原始 JSON 调试器。
+    Flow 只负责「按顺序往 inbox 投任务」；<strong>陈方思/陈方柱/陈方无</strong> 需在各自 IDE 会话里真正执行并写 outbox，Flow 才会变绿。
+  </div>
+
+  <button class="btn" onclick="refresh()">刷新</button>
+  <button class="btn" onclick="startPilot()">启动 tb-001-pilot</button>
+  <button class="btn" onclick="tickPilot()">推进一拍</button>
+
+  <div class="card" id="pilotCard">
+    <h2 id="flowTitle">tb-001-pilot · 加载中…</h2>
+    <div class="pipe" id="pipe"></div>
+    <table>
+      <thead><tr><th>步骤</th><th>责任 AG</th><th>状态</th><th>taskId</th><th>说明</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <details><summary>原始 JSON（调试）</summary><pre id="raw"></pre></details>
+  </div>
+
+<script>
+const STEP_META = {
+  'pilot-syseng': { ag: '陈方思', channel: 'IDE 文件桥 · bridge_health', need: 'cx-vp-chenfangsi 工作区 + 处理 processing/' },
+  'pilot-arch':   { ag: '陈方柱', channel: 'routine→headless 或 IDE', need: 'headless 需 agent login；深审需 IDE 会话' },
+  'pilot-market': { ag: '陈方无', channel: 'Gemini IDE · pywinauto', need: 'Windows chenfangwu-gemini 窗 + 聊天面板' },
+};
+
+function stCls(s) {
+  if (s === 'green') return 'st-green';
+  if (s === 'running') return 'st-run';
+  if (s === 'failed') return 'st-fail';
+  return 'st-pending';
+}
+function stepCls(s) {
+  if (s === 'green') return 'green';
+  if (s === 'running') return 'run';
+  if (s === 'failed') return 'fail';
+  return 'pending';
+}
+
+function renderPilot(flow, run) {
+  document.getElementById('flowTitle').textContent =
+    `${flow.label || flow.flowId} · 编排 ${run.status || '—'} · PO=${run.orchestrator || 'ag-main'}`;
+
+  const order = (flow.steps || []).sort((a,b) => (a.order||0)-(b.order||0));
+  const pipe = document.getElementById('pipe');
+  pipe.innerHTML = '';
+  order.forEach((s, i) => {
+    const st = (run.steps || {})[s.stepId] || {};
+    const div = document.createElement('div');
+    div.className = 'step ' + stepCls(st.status);
+    div.innerHTML = `<div><strong>${s.label || s.stepId}</strong></div>
+      <div class="lbl">${STEP_META[s.stepId]?.ag || s.memberId}</div>
+      <div style="margin-top:6px"><span class="st ${stCls(st.status)}">${st.status || 'pending'}</span></div>`;
+    pipe.appendChild(div);
+    if (i < order.length - 1) {
+      const ar = document.createElement('span');
+      ar.className = 'arrow';
+      ar.textContent = '→';
+      pipe.appendChild(ar);
+    }
+  });
+
+  const tb = document.getElementById('tb');
+  tb.innerHTML = '';
+  order.forEach(s => {
+    const st = (run.steps || {})[s.stepId] || {};
+    const meta = STEP_META[s.stepId] || {};
+    const tr = document.createElement('tr');
+    let note = meta.need || '—';
+    if (st.status === 'running') note = '⏳ 已投 inbox/processing，等 IDE 写 outbox';
+    tr.innerHTML = `<td>${s.label || s.stepId}</td>
+      <td>${meta.ag || s.memberId}<div class="mono">${meta.channel || ''}</div></td>
+      <td><span class="st ${stCls(st.status)}">${st.status || 'pending'}</span></td>
+      <td class="mono">${st.taskId || '—'}</td>
+      <td style="font-size:11px;color:#8b949e">${note}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+async function refresh() {
+  const r = await fetch('/api/flows');
+  const d = await r.json();
+  document.getElementById('raw').textContent = JSON.stringify(d, null, 2);
+  try {
+    const fr = await fetch('/data/flows/tb-001-pilot.json');
+    const flowDef = await fr.json();
+    const run = (d.runs || {})['tb-001-pilot'] || { steps: {}, status: '未启动' };
+    renderPilot(flowDef, run);
+    if (run.status === 'running' && Object.values(run.steps||{}).some(s => s.status === 'running')) {
+      document.getElementById('hint').innerHTML =
+        '<strong>当前卡点：</strong>有步骤 <code>running</code> = 任务已在 <code>processing/</code>，路由器已打哨兵 <code>AGENT_LOOP_WAKE_chenfangsi</code>，但 <strong>IDE 会话未消费</strong>。请打开陈方思工作区处理 inbox，或在本会话说「处理陈方思 inbox」。';
+    }
+  } catch (e) {
+    document.getElementById('flowTitle').textContent = '加载失败：' + e.message;
+  }
+}
+
+async function startPilot() {
+  await fetch('/api/flows/tb-001-pilot/start', { method: 'POST' });
+  refresh();
+}
+async function tickPilot() {
+  await fetch('/api/flows/tb-001-pilot/tick', { method: 'POST' });
+  refresh();
+}
+const LIGHT = { red: '🔴', yellow: '🟡', green: '🟢' };
+
+async function renderIpdWorkflow() {
+  try {
+    const dag = await fetch('/api/projects/vcompany-v1/dag').then(r => r.json());
+    const spine = (dag.mgmt && dag.mgmt.workflowSpine) || [];
+    const byPhase = {};
+    spine.forEach(st => {
+      const k = st.phaseLabel || st.phaseId;
+      (byPhase[k] = byPhase[k] || []).push(st);
+    });
+    const el = document.getElementById('ipdPhases');
+    el.innerHTML = Object.keys(byPhase).map(ph => {
+      const steps = byPhase[ph].map(s => {
+        const appr = s.approval === 'vp_ceo_dual' ? '🔒 VP+总裁' : (s.approval === 'self' ? '自闭环' : s.approval || '');
+        const cls = s.traffic === 'green' ? 'green' : (s.traffic === 'red' ? 'fail' : 'pending');
+        const wos = (s.workOrderIds || []).map(id =>
+          `<a href="/dashboard/work-orders.html?id=${encodeURIComponent(id)}" style="color:#58a6ff">${id}</a>`
+        ).join(', ') || '—';
+        return `<div class="step ${cls}" style="min-width:160px;text-align:left">
+          <div>${LIGHT[s.traffic]||'🟡'} <strong>${s.title || s.stepId}</strong></div>
+          <div class="lbl">${s.workOrderPattern || ''}</div>
+          <div class="lbl mono">${wos}</div>
+          <div class="lbl">${appr}</div>
+        </div>`;
+      }).join('<span class="arrow">→</span>');
+      return `<div style="margin-bottom:14px"><div style="font-size:13px;color:#f0a500;margin-bottom:6px">${ph}</div>
+        <div class="pipe" style="margin:0">${steps}</div></div>`;
+    }).join('') || '<span class="sub">无 WORKFLOW 主轴</span>';
+  } catch (e) {
+    document.getElementById('ipdPhases').innerHTML = '<span class="sub">WORKFLOW 加载失败：' + e.message + '</span>';
+  }
+}
+
+async function toggleWfJson() {
+  const box = document.getElementById('wf-json-box');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  if (!document.getElementById('wf-json').textContent) {
+    const j = await fetch('/api/workflows/ipd-tr-workflow-v1').then(r => r.json());
+    document.getElementById('wf-json').textContent = JSON.stringify(j, null, 2);
+  }
+}
+
+if (location.protocol === 'file:') {
+  document.getElementById('serve-warn').style.display = 'block';
+}
+
+refresh();
+renderIpdWorkflow();
+</script>
+</body>
+</html>

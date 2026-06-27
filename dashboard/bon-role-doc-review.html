@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vcompany · BON 角色文档评审看板</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, "Microsoft YaHei", sans-serif; background: #0f1117; color: #e6edf3; margin: 0; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; margin: 0 0 4px; }
+    h2 { font-size: 14px; color: #f0a500; margin: 18px 0 8px; }
+    .sub { color: #8b949e; font-size: 12px; margin-bottom: 12px; line-height: 1.6; }
+    .sub a { color: #58a6ff; }
+    .warn { color: #f85149; font-size: 11px; padding: 8px 10px; background: #2d1b1b; border-radius: 6px; margin-bottom: 12px; }
+    .ok { color: #3fb950; font-size: 11px; padding: 8px 10px; background: #1a2e1a; border-radius: 6px; margin-bottom: 12px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 12px; font-size: 12px; }
+    .card h3 { margin: 0 0 6px; font-size: 13px; color: #58a6ff; }
+    .tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 10px; margin-right: 4px; }
+    .t1 { background: #2a1a3a; color: #d2a8ff; }
+    .t2 { background: #1a2a3a; color: #79c0ff; }
+    .t3 { background: #3a2a00; color: #f0a500; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 16px; }
+    thead th { background: #161b22; color: #f0a500; padding: 6px 8px; text-align: left; border-bottom: 2px solid #30363d; }
+    tbody tr { border-bottom: 1px solid #21262d; }
+    tbody tr:hover { background: #1c2128; }
+    td { padding: 6px 8px; vertical-align: top; }
+    .lnk { color: #58a6ff; text-decoration: none; }
+    .lnk:hover { text-decoration: underline; }
+    .layer { font-family: ui-monospace, monospace; color: #d2a8ff; font-size: 10px; }
+    .rec { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.55; }
+    .rec b { color: #f0a500; }
+  </style>
+</head>
+<body>
+  <h1>AG 编制 · 四层规范 + 三层记忆 · 评审看板</h1>
+  <div class="sub">
+    真源：<code>data/bon-role-doc-review-registry.json</code> ·
+    <a href="/dashboard/team-standards.html">团队规范看板</a> ·
+    <a href="/dashboard/team-admin.html">团队管理</a>
+  </div>
+  <div class="warn" id="status-warn">状态加载中…</div>
+
+  <h2>四层规范 + 三层记忆（总裁修订 V2）</h2>
+  <div class="rec" id="layer-model"></div>
+
+  <h2>三路 BON 方案卡片</h2>
+  <div class="cards" id="route-cards"></div>
+
+  <h2>合并建议（待你拍板）</h2>
+  <div class="rec" id="merge-rec"></div>
+
+  <h2>12 个 BON 文件 · 点读（md-viewer）</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>路</th>
+        <th>模型</th>
+        <th>层</th>
+        <th>文件</th>
+        <th>打开</th>
+      </tr>
+    </thead>
+    <tbody id="artifact-tb"></tbody>
+  </table>
+
+  <h2>正式文件（尚未替换）</h2>
+  <table>
+    <thead><tr><th>现行文件</th><th>打开</th></tr></thead>
+    <tbody id="formal-tb"></tbody>
+  </table>
+
+  <script>
+    const MD = (p) => "/dashboard/md-viewer.html?src=" + encodeURIComponent("/" + p.replace(/^\//, ""));
+
+    const LAYER_LABEL = {
+      design: "设计文档",
+      agents: "L1 · AGENTS.md",
+      charter: "L2 · 岗位宪章",
+      project: "L3 · 项目规范",
+      prompt: "L4 · 任务 PROMPT",
+      memory: "记忆层"
+    };
+
+    async function load() {
+      const data = await fetch("/data/bon-role-doc-review-registry.json").then((r) => r.json());
+      const st = data.status || "unknown";
+      const awaiting = ["awaiting_vp_review", "awaiting_vp_review_v2", "awaiting_bon_checklist_output"].includes(st);
+      document.getElementById("status-warn").className = awaiting ? "warn" : "ok";
+      const chk = data.checklistDeliverable || {};
+      document.getElementById("status-warn").textContent =
+        st === "awaiting_bon_checklist_output"
+          ? `⏸ BON 待产出：全岗位业界 CHECKLIST（${chk.scope || "11 岗位"}）。VP 只监控验收，不合格返工 BON；VP 占位稿 ${chk.vpDraftGlob || ""} 不得合并。`
+          : st === "awaiting_vp_review" || st === "awaiting_vp_review_v2"
+          ? "⏸ 等待总裁/VP 评审：BON 三路 + V2 四层规范/三层记忆稿已落盘；正式文件尚未替换。请点读对比后拍板。"
+          : `状态：${st} · ${data.summary || ""}`;
+
+      const lm = data.layerModel || {};
+      const normRows = (lm.norms || []).map((n) =>
+        `<tr><td><b>${n.id}</b> ${n.name}</td><td><code style="font-size:10px">${n.path}</code></td><td>${n.question || ""}</td></tr>`
+      ).join("");
+      const memRows = (lm.memory || []).map((m) =>
+        `<tr><td><b>${m.id}</b> ${m.name}</td><td><code style="font-size:10px">${m.path}</code></td><td>${m.owner || ""}</td></tr>`
+      ).join("");
+      document.getElementById("layer-model").innerHTML = `
+        <p><b>AG↔项目</b>：${(data.agProjectBinding || {}).rule || ""}</p>
+        <table style="margin:8px 0"><thead><tr><th>规范层</th><th>路径</th><th>答什么</th></tr></thead><tbody>${normRows}</tbody></table>
+        <table style="margin:8px 0"><thead><tr><th>记忆层</th><th>路径</th><th>Owner</th></tr></thead><tbody>${memRows}</tbody></table>
+        ${data.designDocV2 ? `<p>修订稿：<a class="lnk" href="${MD(data.designDocV2)}">DESIGN-AG编制四层规范与记忆_V1.md</a></p>` : ""}
+        ${chk.owner ? `<p><b>CHECKLIST 产出</b>：责任方 <b>${chk.owner}</b> · 状态 ${chk.status || "—"} · VP：${chk.vpRole || ""}</p>` : ""}
+        ${data.designChecklist ? `<p><b>架构 CHECKLIST（VP 占位）</b>：<a class="lnk" href="${MD(data.designChecklist.doc)}">规范说明</a> · <a class="lnk" href="${MD(data.designChecklist.json)}">机读清单</a> · ${data.designChecklist.note || ""}</p>` : ""}`;
+
+      document.getElementById("route-cards").innerHTML = (data.routes || []).map((r, i) => {
+        const cls = ["t1", "t2", "t3"][i] || "t1";
+        return `<div class="card"><h3>${r.id}</h3>
+          <span class="tag ${cls}">${r.model || ""}</span><br>
+          <span style="color:#8b949e">${r.perspective || ""}</span><br>
+          <span style="color:#c9d1d9;margin-top:6px;display:block">强项：${r.strength || ""}</span></div>`;
+      }).join("");
+
+      const rec = data.mergeRecommendation || {};
+      const row = (k, label) => {
+        const x = rec[k];
+        if (!x) return "";
+        return `<tr><td><b>${label}</b></td><td>${x.primary || "—"}</td><td>${(x.absorbFrom || []).join(" + ") || "—"}</td></tr>`;
+      };
+      document.getElementById("merge-rec").innerHTML = `
+        <table style="margin:0">
+          <thead><tr><th>层</th><th>建议主骨架</th><th>吸收</th></tr></thead>
+          <tbody>
+            ${row("designDoc", "设计文档")}
+            ${row("agentsMd", "AGENTS.md")}
+            ${row("roleCharter", "岗位宪章")}
+            ${row("taskPrompt", "任务 PROMPT")}
+          </tbody>
+        </table>
+        <p style="margin:10px 0 0;color:#8b949e">共识：${(data.consensus || []).join(" · ")}</p>`;
+
+      const routeMap = Object.fromEntries((data.routes || []).map((r) => [r.id, r]));
+      document.getElementById("artifact-tb").innerHTML = (data.artifacts || []).map((a) => {
+        const r = routeMap[a.route] || {};
+        return `<tr>
+          <td><b>${a.route}</b></td>
+          <td style="color:#8b949e;font-size:10px">${r.model || ""}</td>
+          <td><span class="layer">${LAYER_LABEL[a.layer] || a.layer}</span></td>
+          <td><code style="font-size:10px">${a.path}</code></td>
+          <td><a class="lnk" href="${MD(a.path)}" target="_blank">点读</a></td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("formal-tb").innerHTML = (data.formalFilesNotYetReplaced || []).map((p) =>
+        `<tr><td><code>${p}</code></td><td><a class="lnk" href="${MD(p)}" target="_blank">现行版</a></td></tr>`
+      ).join("");
+    }
+
+    load().catch((e) => {
+      document.getElementById("status-warn").textContent = "加载失败：" + e.message + "（请先启动 vp-dashboard-serve）";
+    });
+  </script>
+</body>
+</html>
