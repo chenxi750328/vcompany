@@ -26,10 +26,53 @@ data/*.json
 !data/team-role-catalog.json
 !data/vp-feishu-config.json
 !data/micro-flow-catalog.json
+!data/feature-branches.json
+!data/cursor-plan-wo-registry.json
+!data/vp-bridge-config.json
+!data/agent-runtime-profiles.json
+!data/ag-cost-config.json
 data/spec-runs/*.json
 !data/.gitkeep
 !data/README.md
+!data/reports/
+!data/reports/**
 .vp-brain-wake
 .neuro-brain-wake
 data/*.log
 data/.vp-brain-wake.done.jsonl
+tools/cursor-dfx/reports/*.txt
+!tools/cursor-dfx/reports/.gitkeep
+
+.openclaw/
+.coverage
+htmlcov/
+
+# President / quad runtime
+data/.president-*
+data/.quad-sync-room.jsonl
+data/.vp-console-autowake.jsonl
+data/.president-dispatch-prompts/
+
+# Bridge / loop runtime (vcloop 栈不入库)
+data/.*.pid
+data/.bridge-*
+data/.vcloop-*
+data/*/.bridge-wake.json
+data/*/.vcloop-loop-state.json
+data/.vp-*-state
+data/.health-steward.state
+data/.pm-dispatch-*
+data/.pm-loop-*
+data/.notify-verify/
+data/.wo-test-agent-runner/
+data/*/stale/
+
+# AG file-bridge operational dirs
+data/*/inbox/
+data/*/processing/
+data/*/done/
+data/*/outbox/
+
+# Dispatch / execution logs (reports 目录 whitelist 见上)
+data/*.jsonl
+data/reports/meeting-arch-test/coverage-html/
