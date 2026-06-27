@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "cursor-plan-wo-registry-v2",
+  "plansDir": "/home/cx/.cursor/plans",
+  "e2eReport": "data/reports/e2e-gate-run-20260627.json",
+  "bindings": {
+    "四方会代发与定向_ec4b0842.plan.md": {
+      "woId": "WO-MGMT-TR1-QUAD-SYNC",
+      "verifyFocus": ["QUAD-V3", "QUAD-V4"],
+      "todoVerify": {
+        "proxy-sent-model": "QUAD-V3",
+        "mention-parse-lib": "QUAD-V3",
+        "respondents-dispatch": "QUAD-V3",
+        "tests": "QUAD-V3",
+        "proxy-ui": "QUAD-V4",
+        "mention-ui": "QUAD-V4"
+      }
+    },
+    "思柱e2e真测计划_61733f96.plan.md": {
+      "woId": "WO-MGMT-TR1-QUAD-SYNC",
+      "issueId": "ISSUE-20260626-001",
+      "verifyFocus": ["QUAD-V0", "QUAD-V0b", "PRES-E2E-V0"],
+      "todoVerify": {
+        "run-e2e-gates": ["QUAD-V0", "QUAD-V0b", "PRES-E2E-V0"],
+        "pres-single-chat-gate": "PRES-E2E-V0",
+        "quad-gate-enhance": "QUAD-V0"
+      },
+      "todoLocal": {
+        "reopen-wo-issue": "test -f data/issues/ISSUE-20260626-001.json",
+        "service-preflight": "curl -sf http://127.0.0.1:18766/api/health >/dev/null"
+      }
+    },
+    "重挂思_loop_1m_19110182.plan.md": {
+      "woId": "WO-MGMT-TR1-QUAD-SYNC",
+      "verifyFocus": ["QUAD-V0"],
+      "note": "loop 在 ≠ QUAD-V0 PASS；以 IDE outbox route 为准",
+      "todoVerify": {
+        "process-wake": "QUAD-V0",
+        "arm-loop": "QUAD-V0"
+      },
+      "todoLocal": {
+        "cleanup-check": "test -f scripts/bridge-vcloop-loop.sh",
+        "log-report": "grep -qE 'loop|bridge-vcloop|cursor_agent_log' data/cursor-agent-execution-log.jsonl"
+      }
+    },
+    "git_拆分提交计划_e66ced48.plan.md": {
+      "woId": null,
+      "verifyFocus": [],
+      "note": "无 VC 工单；以 git 工作区洁净度机判",
+      "todoLocal": {
+        "backup-snapshot": "git rev-parse origin/main >/dev/null 2>&1",
+        "pr0-gitignore": "test -f .gitignore",
+        "pr3-scheduler-bridge": "test -f scripts/scheduler_lib.py",
+        "pr1-president": "test -f scripts/president_console_lib.py",
+        "pr2-quad-gates": "test -f scripts/quad-sync-room-gate.py",
+        "pr4-6-remainder": "[ -z \"$(git status --porcelain)\" ]",
+        "branch-reconcile": "[ -z \"$(git status --porcelain)\" ]"
+      }
+    },
+    "hermes_gateway_配置_3e4c36d5.plan.md": {
+      "woId": null,
+      "verifyFocus": [],
+      "note": "Hermes 工具链，非 vcompany WO",
+      "todoLocal": {
+        "upgrade-hermes": "hermes --version 2>/dev/null | grep -qE 'v0\\.(1[7-9]|[2-9][0-9])'",
+        "deepseek-env": "test -f /home/cx/.hermes/.env",
+        "start-gateway": "hermes gateway status 2>/dev/null | grep -qi running",
+        "start-dashboard": "curl -sf http://127.0.0.1:9119/ >/dev/null 2>&1",
+        "e2e-verify": "hermes --version 2>/dev/null | grep -qE 'v0\\.(1[7-9]|[2-9][0-9])' && hermes kanban list >/dev/null 2>&1"
+      }
+    },
+    "陈小五恢复记忆_e3b54319.plan.md": {
+      "woId": null,
+      "verifyFocus": [],
+      "todoLocal": {
+        "run-restore-cli": "grep -q memory_restore data/cursor-agent-execution-log.jsonl",
+        "read-disk-order": "test -f data/human-vp/.vp-memory-consolidate-last.json",
+        "log-progress": "grep -q memory_restore data/cursor-agent-execution-log.jsonl"
+      }
+    }
+  }
+}

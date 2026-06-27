@@ -1,0 +1,141 @@
+{
+  "id": "WO-MGMT-TR1-QUAD-SYNC",
+  "kind": "mgmt",
+  "title": "管理·TR1 架构与系统设计四方对齐讨论（总裁+VP+思+柱）",
+  "status": "done",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-MGMT-BASELINE-GATE-01"
+  ],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "chair": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "participants": [
+    {
+      "memberId": "human-ceo",
+      "role": "总裁",
+      "must": true
+    },
+    {
+      "memberId": "human-vp",
+      "role": "VP/主持",
+      "must": true
+    },
+    {
+      "memberId": "ag-chenfangsi",
+      "role": "系统工程师",
+      "must": true
+    },
+    {
+      "memberId": "ag-chenfangzhu",
+      "role": "架构师",
+      "must": true
+    }
+  ],
+  "templateRef": "docs/templates/工单_管理.md",
+  "plan": {
+    "effortSpawnMinutes": 60,
+    "note": "讨论先于集成评审开闸；不等双侧三绿",
+    "milestones": [
+      {
+        "id": "QS-M1",
+        "title": "思准备 Q1/Q4 发言要点",
+        "owner": "ag-chenfangsi",
+        "status": "scheduled",
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "QS-M2",
+        "title": "柱准备架构边界材料",
+        "owner": "ag-chenfangzhu",
+        "status": "scheduled",
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "QS-M3",
+        "title": "总裁+VP 四方会议",
+        "owner": "human-ceo",
+        "status": "scheduled",
+        "effortMinutes": 60
+      }
+    ]
+  },
+  "goal": "厘清系统设计(思) vs 架构设计(柱)边界；核实 L1-L5 分层出处与真实性；形成可执行修订决议",
+  "deliverables": [
+    "docs/04-ops/会议纪要/方案讨论/2026-06-15_TR1架构与系统设计四方对齐.md",
+    "data/meeting-minutes-registry.jsonl 登记",
+    "修订决议→回写 WO-REQ-TR1-ANALYSIS / WO-DESIGN-TR1-ARCH verification"
+  ],
+  "links": {
+    "agenda": "docs/04-ops/会议纪要/方案讨论/2026-06-15_TR1架构与系统设计四方对齐.md",
+    "reqDeliverable": "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+    "archDeliverable": "docs/03-ipd/VC-V1-架构设计.md",
+    "layerDict": "docs/05-arch/L1-L5运行时分层词典_V1.md",
+    "divisionDoc": "docs/05-arch/系统设计与架构设计分工_V1.md"
+  },
+  "agendaTopics": [
+    "Q1 第二篇系统设计谁写、写到哪一层？与架构 4+1 切分",
+    "Q2 L1-L5 分层词典谁维护？柱稿 §3.1 与旧「L1=触发层」废止是否真理解",
+    "Q3 架构说明书是否柱亲笔？哪些章节是 VP/模板填的？如何验收真实性",
+    "Q4 两篇交付件当前最大冲突点（接口/AR/层号）清单",
+    "Q5 讨论后动作：思重写范围、柱补证/重写范围、何时开集成评审"
+  ],
+  "verification": [
+    {
+      "id": "QUAD-V0",
+      "actor": "human-vp",
+      "action": "四方会 E2E 门禁（思 · IDE outbox route）",
+      "command": "python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangsi",
+      "evidence": "data/chenfangsi/outbox/quad-gate-turn-invoke-chenfangsi.json",
+      "expect": "exit 0；probeRoute 以 cursor-ide 开头；usedFallback=false"
+    },
+    {
+      "id": "QUAD-V0b",
+      "actor": "human-vp",
+      "action": "四方会 E2E 门禁（柱 · IDE outbox route）",
+      "command": "python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangzhu",
+      "evidence": "data/chenfangzhu/outbox/quad-gate-turn-invoke-chenfangzhu.json",
+      "expect": "exit 0；probeRoute 以 cursor-ide 开头；usedFallback=false"
+    },
+    {
+      "id": "QUAD-V1",
+      "actor": "human-vp",
+      "action": "纪要落盘含五议题决议",
+      "command": "test -f docs/04-ops/会议纪要/方案讨论/2026-06-15_TR1架构与系统设计四方对齐.md && grep -q '决议' docs/04-ops/会议纪要/方案讨论/2026-06-15_TR1架构与系统设计四方对齐.md",
+      "evidence": "docs/04-ops/会议纪要/方案讨论/2026-06-15_TR1架构与系统设计四方对齐.md",
+      "expect": "总裁+VP+思+柱 四方发言记录 + 每项决议"
+    },
+    {
+      "id": "QUAD-V2",
+      "actor": "human-ceo",
+      "action": "总裁确认决议",
+      "command": null,
+      "evidence": "纪要#总裁确认",
+      "expect": "总裁签字或看板批示"
+    },
+    {
+      "id": "QUAD-V3",
+      "actor": "human-vp",
+      "action": "代发标注与 @定向派发（单测）",
+      "command": "PYTHONPATH=scripts pytest tests/unit/test_quad_meeting_targets.py tests/unit/test_quad_proxy_sent.py tests/integration/test_meeting_arch_chain.py::TestQuadSyncPresidentBroadcast -q",
+      "evidence": "tests/unit/test_quad_meeting_targets.py",
+      "expect": "exit 0；@陈方思 仅 invoke 1 人；quad-gate 探针 proxySent=true"
+    },
+    {
+      "id": "QUAD-V4",
+      "actor": "human-ceo",
+      "action": "总裁台可见代发 tag 与需回答 chip",
+      "command": null,
+      "evidence": "dashboard/president-console.html",
+      "expect": "真发无 proxy-tag；quad-room-probe.py --sent-by cursor-agent 显示 Agent 代发；@指定后气泡含需回答 chip"
+    }
+  ],
+  "createdAt": "2026-06-15T19:30:00+08:00",
+  "updatedAt": "2026-06-27T16:41:50+08:00",
+  "progressNote": "代发标注+@定向派发 2026-06-27T16:41；QUAD-V3 单测 PASS"
+}
