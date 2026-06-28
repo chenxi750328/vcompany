@@ -11,10 +11,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-VC = Path("/home/cx/vcompany")
+_SCRIPTS = Path(__file__).resolve().parent
+VC = _SCRIPTS.parent
 DEFAULT_PORT = 18766
-
-_SCRIPTS = VC / "scripts"
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
@@ -29,6 +28,15 @@ from president_console_lib import (  # noqa: E402
     president_submit,
     president_vp_post_reply,
 )
+# Nested libs hardcode /home/cx/vcompany/scripts — restore worktree precedence
+_ws = str(_SCRIPTS)
+for _p in list(sys.path):
+    if _p.endswith("/vcompany/scripts") and _p != _ws:
+        sys.path.remove(_p)
+if sys.path[0] != _ws:
+    if _ws in sys.path:
+        sys.path.remove(_ws)
+    sys.path.insert(0, _ws)
 from president_todos_lib import approve_todo, list_todos, president_mark_m0_ok, reply_todo  # noqa: E402
 from quad_sync_room_lib import (  # noqa: E402
     get_meeting_messages,
