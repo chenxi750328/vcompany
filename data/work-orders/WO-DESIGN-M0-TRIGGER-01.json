@@ -1,0 +1,28 @@
+{
+  "id": "WO-DESIGN-M0-TRIGGER-01",
+  "kind": "design",
+  "title": "设计·M0 trigger-plane 开发设计",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-MGMT-M0-STACK-01"],
+  "owner": { "memberId": "ag-chenfangsi", "displayName": "陈方思" },
+  "deliverables": ["DEL-M0-trigger-design"],
+  "verification": [
+    {
+      "id": "TR-DES-01",
+      "qualityGoalId": "Q-DES-004",
+      "deliverableId": "DEL-M0-trigger-design",
+      "command": "test -f docs/03-ipd/m0-design/trigger-plane-开发设计_V1.md",
+      "evidence": "docs/03-ipd/m0-design/trigger-plane-开发设计_V1.md",
+      "expect": "开发设计落盘；对齐 WO-INFRA-BRIDGE-02"
+    }
+  ],
+  "gitStrategy": {
+    "pathScope": ["docs/03-ipd/m0-design/trigger-plane-开发设计_V1.md"],
+    "arElements": ["trigger-plane", "daemon-comms", "runtime-adapter"],
+    "ftCoverage": ["SC-DISP-01", "SC-DISP-02", "SC-DISN-01"],
+    "mergePolicy": "pr-only"
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "WO-TEST-M0-TRIGGER-01",
+  "kind": "test",
+  "title": "测试·M0 trigger-plane wake 链",
+  "status": "open",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-DEV-M0-TRIGGER-01"],
+  "owner": { "memberId": "ag-chenzhengqi", "displayName": "陈正齐" },
+  "deliverables": ["DEL-M0-trigger-test"],
+  "verification": [
+    {
+      "id": "TR-TST-01",
+      "qualityGoalId": "Q-TST-001",
+      "deliverableId": "DEL-M0-trigger-test",
+      "command": "test -f docs/03-ipd/m0-design/trigger-plane-测试方案_V1.md",
+      "evidence": "docs/03-ipd/m0-design/trigger-plane-测试方案_V1.md",
+      "expect": "测试方案落盘"
+    },
+    {
+      "id": "TR-TST-02",
+      "qualityGoalId": "Q-TST-003",
+      "command": "python3 scripts/team-channel-health.py --json 2>/dev/null | head -c 200 || echo pending",
+      "evidence": "data/health-snapshot-latest.json",
+      "expect": "bridge-loop pid 存活；gateway active"
+    }
+  ],
+  "gitStrategy": { "dependsOnMerge": [4] },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

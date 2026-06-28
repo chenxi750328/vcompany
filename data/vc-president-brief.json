@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "vc-president-brief-v1",
+  "updatedAt": "2026-06-28T22:00:00+08:00",
+  "sourceWo": "WO-MGMT-M0-STACK-01",
+  "sourceField": "presidentBrief",
+  "headline": "TR1 文档已进 main；M0 五栈待您 Approve 6 条 PR",
+  "sections": {
+    "oneLiner": "M0五栈合main：总裁台·会议·看板·工单·唤醒",
+    "yourAction": [
+      {
+        "item": "GitHub Approve PR #5→#3→#6→#7→#8→#4",
+        "why": "解总裁台 crash，闭合 M0 运行时",
+        "minutes": 15,
+        "link": "docs/04-ops/PR评审清单_M0栈_V1.md"
+      },
+      {
+        "item": "确认 PDCP QA 裁剪表 M0 简化项",
+        "why": "M0 可简化但须有流程记录；模块开发设计不可 waive",
+        "minutes": 5,
+        "link": "docs/03-ipd/PDCP-QA裁剪表_vcompany-v1.md"
+      }
+    ],
+    "autoRunning": [
+      {
+        "who": "VP陈小五",
+        "what": "M0 mini-IPD 工单链与 registry 已落盘",
+        "woId": "WO-MGMT-M0-STACK-01"
+      },
+      {
+        "who": "陈正孤",
+        "what": "TR1 集成 REV 进行中",
+        "woId": "WO-TR1-REVIEW"
+      },
+      {
+        "who": "陈方思",
+        "what": "REQ OR-MEM-001 增量（wake 链通后）",
+        "woId": "WO-REQ-TR1-ANALYSIS"
+      }
+    ],
+    "blocked": "PR #5 未合 → vp-dashboard crash；PR #4 未合 → 单聊/会议 live gate blocked",
+    "glossary": [
+      { "abbr": "M0", "human": "最小可运营态：总裁能发令、看进展、开会、工单推进" },
+      { "abbr": "五栈", "human": "总裁台、会议、看板、工单执行、唤醒链五个代码模块" },
+      { "abbr": "mini-IPD", "human": "每个模块仍走设计→开发→测试，M0 可裁剪文档厚度" },
+      { "abbr": "TR1", "human": "第一次技术评审：需求+架构两篇主文档" }
+    ]
+  },
+  "m0MergeSequence": [
+    { "order": 1, "pr": 5, "branch": "feature/president-console-core", "priority": "P0" },
+    { "order": 2, "pr": 3, "branch": "chore/gitignore-runtime-exclusions" },
+    { "order": 3, "pr": 6, "branch": "feature/quad-sync-e2e-gates" },
+    { "order": 4, "pr": 7, "branch": "feature/dashboard-pages" },
+    { "order": 5, "pr": 8, "branch": "feature/ag-memory-wo-executor" },
+    { "order": 6, "pr": 4, "branch": "feature/l5-runtime-bridge" }
+  ],
+  "tr1Status": {
+    "reqDoc": "merged PR #10",
+    "archDoc": "merged PR #10",
+    "review": "WO-TR1-REVIEW in_progress"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "WO-DEV-M0-DASHBOARD-01",
+  "kind": "dev",
+  "title": "开发·M0 dashboard 看板页（PR #7）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-DESIGN-M0-DASHBOARD-01"],
+  "owner": { "memberId": "human-vp", "displayName": "陈小五-VP" },
+  "verification": [
+    {
+      "id": "DB-DEV-01",
+      "qualityGoalId": "Q-DEV-001",
+      "command": "gh pr view 7 --json reviewDecision -q '.reviewDecision' 2>/dev/null || echo PENDING",
+      "evidence": "https://github.com/chenxi750328ai/vcompany/pull/7",
+      "expect": "PR qa + APPROVED"
+    }
+  ],
+  "gitStrategy": {
+    "featureBranch": "feature/dashboard-pages",
+    "registryRef": "feature/dashboard-pages",
+    "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/7",
+    "mergePolicy": "pr-only",
+    "pathScope": ["dashboard/work-orders*.html", "dashboard/team-admin.html", "dashboard/issues.html"],
+    "arElements": ["dashboard"],
+    "dependsOnMerge": [5]
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

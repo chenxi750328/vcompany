@@ -1,0 +1,29 @@
+{
+  "id": "WO-CHORE-GITIGNORE-01",
+  "kind": "mgmt",
+  "title": "Chore·M0 .gitignore 运行时排除（PR #3）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-MGMT-M0-STACK-01"],
+  "owner": { "memberId": "human-vp", "displayName": "陈小五-VP" },
+  "goal": "PR #3 chore 合 main；M0 tailor 轻量流程",
+  "verification": [
+    {
+      "id": "CH-DEV-01",
+      "qualityGoalId": "Q-DEV-001",
+      "command": "gh pr view 3 --json reviewDecision -q '.reviewDecision' 2>/dev/null || echo PENDING",
+      "evidence": "https://github.com/chenxi750328ai/vcompany/pull/3",
+      "expect": "PR APPROVED"
+    }
+  ],
+  "gitStrategy": {
+    "featureBranch": "chore/gitignore-runtime-exclusions",
+    "registryRef": "chore/gitignore-runtime-exclusions",
+    "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/3",
+    "mergePolicy": "pr-only",
+    "pathScope": [".gitignore", "data/reports/.gitkeep"],
+    "commitPolicy": "commit 首行 [WO-CHORE-GITIGNORE-01]"
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

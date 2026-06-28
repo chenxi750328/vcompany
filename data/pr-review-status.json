@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "pr-review-status-v1",
+  "updatedAt": "2026-06-28T22:00:00+08:00",
+  "sourceWo": "WO-MGMT-M0-STACK-01",
+  "mergeSequence": [5, 3, 6, 7, 8, 4],
+  "agentPolicy": "禁止 gh pr merge；总裁 Approve 后 merge-pr.sh",
+  "prs": [
+    {
+      "order": 1,
+      "number": 5,
+      "headRefName": "feature/president-console-core",
+      "registryBranch": "feature/president-console-core",
+      "woDev": "WO-DEV-M0-GOV-CONSOLE-01",
+      "state": "OPEN",
+      "reviewDecision": "PENDING",
+      "priority": "P0",
+      "blocker": "vp-dashboard crash"
+    },
+    {
+      "order": 2,
+      "number": 3,
+      "headRefName": "chore/gitignore-runtime-exclusions",
+      "woDev": "WO-CHORE-GITIGNORE-01",
+      "state": "OPEN",
+      "reviewDecision": "PENDING"
+    },
+    {
+      "order": 3,
+      "number": 6,
+      "headRefName": "feature/quad-sync-e2e-gates",
+      "woDev": "WO-MGMT-TR1-QUAD-SYNC",
+      "state": "OPEN",
+      "reviewDecision": "PENDING"
+    },
+    {
+      "order": 4,
+      "number": 7,
+      "headRefName": "feature/dashboard-pages",
+      "woDev": "WO-DEV-M0-DASHBOARD-01",
+      "state": "OPEN",
+      "reviewDecision": "PENDING"
+    },
+    {
+      "order": 5,
+      "number": 8,
+      "headRefName": "feature/ag-memory-wo-executor",
+      "woDev": "WO-DEV-M0-WO-DAG-01",
+      "state": "OPEN",
+      "reviewDecision": "PENDING"
+    },
+    {
+      "order": 6,
+      "number": 4,
+      "headRefName": "feature/bridge-vcloop-runtime",
+      "registryBranch": "feature/l5-runtime-bridge",
+      "woDev": "WO-DEV-M0-TRIGGER-01",
+      "state": "OPEN",
+      "reviewDecision": "PENDING",
+      "note": "逻辑名 l5-runtime-bridge；GitHub 枝仍为 bridge-vcloop-runtime"
+    }
+  ],
+  "checklistRef": "docs/04-ops/PR评审清单_M0栈_V1.md"
+}
