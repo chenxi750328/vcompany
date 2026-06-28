@@ -1,0 +1,39 @@
+{
+  "id": "WO-DEV-M0-TRIGGER-01",
+  "kind": "dev",
+  "title": "开发·M0 L5 runtime bridge（PR #4）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-DESIGN-M0-TRIGGER-01"],
+  "owner": { "memberId": "human-vp", "displayName": "陈小五-VP" },
+  "parallelWorkOrders": ["WO-INFRA-BRIDGE-02"],
+  "verification": [
+    {
+      "id": "TR-DEV-01",
+      "qualityGoalId": "Q-DEV-001",
+      "command": "gh pr view 4 --json reviewDecision -q '.reviewDecision' 2>/dev/null || echo PENDING",
+      "evidence": "https://github.com/chenxi750328ai/vcompany/pull/4",
+      "expect": "PR qa + APPROVED"
+    }
+  ],
+  "gitStrategy": {
+    "featureBranch": "feature/l5-runtime-bridge",
+    "registryRef": "feature/l5-runtime-bridge",
+    "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/4",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/bridge-loop-bridge.py",
+      "scripts/bridge_loop_lib.py",
+      "scripts/ag-ide-loop-*.py",
+      "scripts/vp-loop-bridge.py",
+      "scripts/l5_*.py"
+    ],
+    "excludePaths": ["scripts/bridge-vcloop-*"],
+    "arElements": ["trigger-plane", "daemon-comms", "runtime-adapter"],
+    "dependsOnMerge": [5, 6],
+    "commitPolicy": "commit 首行 [WO-DEV-M0-TRIGGER-01]",
+    "relatedVerifyIds": ["TR-TST-01", "TR-TST-02"]
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

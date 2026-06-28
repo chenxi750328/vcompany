@@ -1,0 +1,41 @@
+{
+  "id": "WO-DEV-M0-WO-DAG-01",
+  "kind": "dev",
+  "title": "开发·M0 wo-dag executor（PR #8）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-DESIGN-M0-WO-DAG-01"],
+  "owner": { "memberId": "human-vp", "displayName": "陈小五-VP" },
+  "verification": [
+    {
+      "id": "WD-DEV-01",
+      "qualityGoalId": "Q-DEV-001",
+      "command": "gh pr view 8 --json reviewDecision -q '.reviewDecision' 2>/dev/null || echo PENDING",
+      "evidence": "https://github.com/chenxi750328ai/vcompany/pull/8",
+      "expect": "PR qa + APPROVED"
+    },
+    {
+      "id": "WD-DEV-02",
+      "qualityGoalId": "Q-DEV-002",
+      "command": "test -f scripts/wo-agent-executor-init.py || test -f scripts/cursor_agent_log.py",
+      "evidence": "scripts/wo-agent-executor-*.py",
+      "expect": "executor 脚本在 pathScope"
+    }
+  ],
+  "gitStrategy": {
+    "featureBranch": "feature/ag-memory-wo-executor",
+    "registryRef": "feature/ag-memory-wo-executor",
+    "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/8",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/ag-memory-ops.py",
+      "scripts/wo-agent-executor-*.py",
+      "scripts/cursor_agent_log.py",
+      "scripts/cursor_agent_run_lib.py"
+    ],
+    "arElements": ["wo-dag", "checker"],
+    "relatedVerifyIds": ["WD-TST-01"]
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

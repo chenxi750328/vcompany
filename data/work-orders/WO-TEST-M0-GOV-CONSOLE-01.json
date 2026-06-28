@@ -1,0 +1,43 @@
+{
+  "id": "WO-TEST-M0-GOV-CONSOLE-01",
+  "kind": "test",
+  "title": "测试·M0 gov-console 验证",
+  "status": "open",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-DEV-M0-GOV-CONSOLE-01"],
+  "owner": { "memberId": "ag-chenzhengqi", "displayName": "陈正齐" },
+  "templateRef": "docs/templates/交付件_测试方案.md",
+  "goal": "gov-console 测试方案/报告 + gate 可复现",
+  "deliverables": ["DEL-M0-gov-console-test"],
+  "links": { "path": "docs/03-ipd/m0-design/gov-console-测试方案_V1.md" },
+  "verification": [
+    {
+      "id": "GC-TST-01",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-TST-001",
+      "deliverableId": "DEL-M0-gov-console-test",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#section2",
+      "command": "test -f docs/03-ipd/m0-design/gov-console-测试方案_V1.md",
+      "evidence": "docs/03-ipd/m0-design/gov-console-测试方案_V1.md",
+      "expect": "测试方案落盘；覆盖声明含 gate 命令"
+    },
+    {
+      "id": "GC-TST-02",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-TST-003",
+      "command": "python3 scripts/president-single-chat-gate.py --gate",
+      "evidence": "scripts/president-single-chat-gate.py",
+      "expect": "exit 0；dependsOnMerge [4] 未合时标 blocked 于 gitStrategy.outOfScope"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "mergePolicy": "pr-only",
+    "dependsOnMerge": [4],
+    "outOfScope": ["GC-TST-02 live：PR #4 trigger-plane 未合 main"],
+    "pathScope": ["docs/03-ipd/m0-design/gov-console-测试方案_V1.md", "tests/unit/test_president*.py"],
+    "relatedVerifyIds": ["GC-TST-01", "GC-TST-02"]
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

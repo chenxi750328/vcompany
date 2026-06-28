@@ -1,0 +1,17 @@
+{
+  "projectId": "vcompany-v1",
+  "name": "虚拟公司 v1",
+  "deliverablesRegistry": "data/projects/vcompany-v1/deliverables-v1.json",
+  "qualityPlanRef": "docs/03-ipd/VC-V1-全项目流程与质量目标_草案.md",
+  "workOrders": [
+    "WO-MGMT-BASELINE-GATE-01",
+    "WO-MGMT-M0-STACK-01",
+    "WO-MGMT-M0-ROSTER-01",
+    "WO-REQ-TR1-ANALYSIS",
+    "WO-DESIGN-TR1-ARCH",
+    "WO-MGMT-TR1-SUBMIT",
+    "WO-TR1-REVIEW",
+    "WO-MGMT-TR1-QUAD-SYNC"
+  ],
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "WO-TEST-M0-DASHBOARD-01",
+  "kind": "test",
+  "title": "测试·M0 dashboard 验证",
+  "status": "open",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-DEV-M0-DASHBOARD-01"],
+  "owner": { "memberId": "ag-chenzhengqi", "displayName": "陈正齐" },
+  "deliverables": ["DEL-M0-dashboard-test"],
+  "verification": [
+    {
+      "id": "DB-TST-01",
+      "qualityGoalId": "Q-TST-001",
+      "deliverableId": "DEL-M0-dashboard-test",
+      "command": "test -f docs/03-ipd/m0-design/dashboard-测试方案_V1.md",
+      "evidence": "docs/03-ipd/m0-design/dashboard-测试方案_V1.md",
+      "expect": "测试方案落盘"
+    },
+    {
+      "id": "DB-TST-02",
+      "qualityGoalId": "Q-TST-003",
+      "command": "curl -sf -o /dev/null -w '%{http_code}' http://127.0.0.1:18766/dashboard/work-orders.html || echo 000",
+      "evidence": "dashboard/work-orders.html",
+      "expect": "HTTP 200（#5+#7 合 main 后）"
+    }
+  ],
+  "gitStrategy": { "dependsOnMerge": [5, 7] },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

@@ -1,0 +1,88 @@
+{
+  "id": "WO-MGMT-TR1-QUAD-SYNC",
+  "kind": "dev",
+  "title": "开发·M0 meeting/quad E2E（PR #6）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-DESIGN-M0-MEETING-01"],
+  "owner": { "memberId": "human-vp", "displayName": "陈小五-VP" },
+  "templateRef": "docs/templates/PROMPT_WO-DEV-开发.md",
+  "goal": "PR #6 quad gate、代发/@定向、moderator 代码合 main",
+  "deliverables": ["DEL-M0-meeting-design"],
+  "verification": [
+    {
+      "id": "QUAD-V3",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-TST-002",
+      "command": "PYTHONPATH=scripts pytest tests/unit/test_quad_meeting_targets.py tests/unit/test_quad_proxy_sent.py tests/integration/test_meeting_arch_chain.py::TestQuadSyncPresidentBroadcast -q",
+      "evidence": "tests/unit/test_quad_meeting_targets.py",
+      "expect": "exit 0"
+    },
+    {
+      "id": "QUAD-V0",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-TST-003",
+      "command": "python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangsi",
+      "evidence": "data/chenfangsi/outbox/quad-gate-turn-invoke-chenfangsi.json",
+      "expect": "exit 0；live 依赖 #4"
+    },
+    {
+      "id": "QUAD-V0b",
+      "qualityGoalId": "Q-TST-003",
+      "command": "python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangzhu",
+      "evidence": "data/chenfangzhu/outbox/quad-gate-turn-invoke-chenfangzhu.json",
+      "expect": "exit 0"
+    },
+    {
+      "id": "QUAD-V1",
+      "qualityGoalId": "Q-DEL-001",
+      "command": "test -f docs/04-ops/会议纪要/方案讨论/2026-06-15_TR1架构与系统设计四方对齐.md && grep -q '决议' docs/04-ops/会议纪要/方案讨论/2026-06-15_TR1架构与系统设计四方对齐.md",
+      "evidence": "docs/04-ops/会议纪要/方案讨论/2026-06-15_TR1架构与系统设计四方对齐.md",
+      "expect": "纪要含决议"
+    },
+    {
+      "id": "QUAD-V2",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-GATE-TR1-001",
+      "command": null,
+      "evidence": "纪要#总裁确认",
+      "expect": "总裁签字或批示"
+    },
+    {
+      "id": "QUAD-DEV-01",
+      "processRef": "④ 开发",
+      "qualityGoalId": "Q-DEV-001",
+      "command": "gh pr view 6 --json reviewDecision -q '.reviewDecision' 2>/dev/null || echo PENDING",
+      "evidence": "https://github.com/chenxi750328ai/vcompany/pull/6",
+      "expect": "PR qa + APPROVED"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/quad-sync-e2e-gates",
+    "registryRef": "feature/quad-sync-e2e-gates",
+    "mergePolicy": "pr-only",
+    "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/6",
+    "pathScope": [
+      "scripts/quad_*.py",
+      "scripts/quad-*.py",
+      "scripts/cursor-plan-wo-sync.py",
+      "tests/unit/test_quad_*.py",
+      "tests/integration/test_meeting_arch_chain.py"
+    ],
+    "excludePaths": [
+      "scripts/bridge-vcloop-*",
+      "scripts/bridge-loop-bridge.py",
+      "scripts/ag-ide-loop-*"
+    ],
+    "arElements": ["moderator", "route-selector", "runtime-adapter"],
+    "ftCoverage": ["FT-MEETING-001"],
+    "dependsOnMerge": [5],
+    "commitPolicy": "禁止 git add .；commit 首行 [WO-MGMT-TR1-QUAD-SYNC]",
+    "outOfScope": ["QUAD-V0 live：IDE loop 消费 wake（#4）"],
+    "relatedVerifyIds": ["QUAD-V3", "QUAD-V0", "QUAD-V0b", "QUAD-DEV-01"]
+  },
+  "createdAt": "2026-06-15T19:30:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00",
+  "progressNote": "v6 IPD：作为 M0 meeting 模块 DEV WO；原四方会对齐纪要保留 QUAD-V1/V2"
+}

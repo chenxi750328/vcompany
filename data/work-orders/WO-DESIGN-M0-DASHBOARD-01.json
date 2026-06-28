@@ -1,0 +1,28 @@
+{
+  "id": "WO-DESIGN-M0-DASHBOARD-01",
+  "kind": "design",
+  "title": "设计·M0 dashboard 开发设计",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-MGMT-M0-STACK-01"],
+  "owner": { "memberId": "ag-chenfangzhu", "displayName": "陈方柱" },
+  "deliverables": ["DEL-M0-dashboard-design"],
+  "verification": [
+    {
+      "id": "DB-DES-01",
+      "qualityGoalId": "Q-DES-004",
+      "deliverableId": "DEL-M0-dashboard-design",
+      "command": "test -f docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+      "evidence": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+      "expect": "开发设计落盘"
+    }
+  ],
+  "gitStrategy": {
+    "pathScope": ["docs/03-ipd/m0-design/dashboard-开发设计_V1.md"],
+    "arElements": ["dashboard"],
+    "ftCoverage": ["PROG-01", "PROG-02", "PROG-03", "DASH-01", "DASH-02", "DASH-03"],
+    "mergePolicy": "pr-only"
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

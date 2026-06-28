@@ -1,0 +1,39 @@
+{
+  "id": "WO-DESIGN-M0-GOV-CONSOLE-01",
+  "kind": "design",
+  "title": "设计·M0 gov-console 开发设计",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-MGMT-M0-STACK-01"],
+  "owner": { "memberId": "ag-chenfangzhu", "displayName": "陈方柱" },
+  "templateRef": "docs/templates/交付件_开发设计说明书.md",
+  "processRef": "deliverables-v1.json#m0ModuleDeliverables[gov-console]",
+  "goal": "落盘 gov-console AR 级开发设计说明书，dev-v1 §2 CHECKLIST 全填",
+  "deliverables": ["DEL-M0-gov-console-design"],
+  "links": {
+    "deliverableId": "DEL-M0-gov-console-design",
+    "path": "docs/03-ipd/m0-design/gov-console-开发设计_V1.md"
+  },
+  "verification": [
+    {
+      "id": "GC-DES-01",
+      "processRef": "③ 设计",
+      "qualityGoalId": "Q-DES-004",
+      "deliverableId": "DEL-M0-gov-console-design",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#section2",
+      "command": "test -f docs/03-ipd/m0-design/gov-console-开发设计_V1.md && grep -q 'CHECKLIST' docs/03-ipd/m0-design/gov-console-开发设计_V1.md",
+      "evidence": "docs/03-ipd/m0-design/gov-console-开发设计_V1.md",
+      "expect": "开发设计落盘；mandatory CHECKLIST disposition 已填"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "mergePolicy": "pr-only",
+    "pathScope": ["docs/03-ipd/m0-design/gov-console-开发设计_V1.md", "data/work-orders/WO-DESIGN-M0-GOV-CONSOLE-01.json"],
+    "arElements": ["gov-console", "vp-console", "file-bridge"],
+    "ftCoverage": ["EXEC-01", "EXEC-02", "EXEC-03", "EXEC-04", "EXEC-05", "EXEC-06", "DASH-04"],
+    "commitPolicy": "commit 首行 [WO-DESIGN-M0-GOV-CONSOLE-01]"
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

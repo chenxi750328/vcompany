@@ -1,0 +1,34 @@
+{
+  "id": "WO-DESIGN-M0-MEETING-01",
+  "kind": "design",
+  "title": "设计·M0 meeting/quad 开发设计",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-MGMT-M0-STACK-01"],
+  "owner": { "memberId": "ag-chenfangzhu", "displayName": "陈方柱" },
+  "templateRef": "docs/templates/交付件_开发设计说明书.md",
+  "goal": "落盘 moderator/quad AR 级开发设计",
+  "deliverables": ["DEL-M0-meeting-design"],
+  "links": { "path": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md" },
+  "verification": [
+    {
+      "id": "MT-DES-01",
+      "qualityGoalId": "Q-DES-004",
+      "deliverableId": "DEL-M0-meeting-design",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#section2",
+      "command": "test -f docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+      "evidence": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+      "expect": "开发设计落盘"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "pathScope": ["docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md"],
+    "arElements": ["moderator", "route-selector", "runtime-adapter"],
+    "ftCoverage": ["FT-MEETING-001"],
+    "mergePolicy": "pr-only",
+    "commitPolicy": "commit 首行 [WO-DESIGN-M0-MEETING-01]"
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

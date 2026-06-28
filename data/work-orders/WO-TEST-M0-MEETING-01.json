@@ -1,0 +1,41 @@
+{
+  "id": "WO-TEST-M0-MEETING-01",
+  "kind": "test",
+  "title": "测试·M0 meeting/quad 验证",
+  "status": "open",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-MGMT-TR1-QUAD-SYNC"],
+  "owner": { "memberId": "ag-chenzhengqi", "displayName": "陈正齐" },
+  "deliverables": ["DEL-M0-meeting-test"],
+  "verification": [
+    {
+      "id": "MT-TST-01",
+      "qualityGoalId": "Q-TST-001",
+      "deliverableId": "DEL-M0-meeting-test",
+      "command": "test -f docs/03-ipd/m0-design/meeting-quad-测试方案_V1.md",
+      "evidence": "docs/03-ipd/m0-design/meeting-quad-测试方案_V1.md",
+      "expect": "测试方案落盘"
+    },
+    {
+      "id": "MT-TST-02",
+      "qualityGoalId": "Q-TST-003",
+      "command": "PYTHONPATH=scripts pytest tests/unit/test_quad_meeting_targets.py tests/unit/test_quad_proxy_sent.py -q",
+      "evidence": "WO-MGMT-TR1-QUAD-SYNC#QUAD-V3",
+      "expect": "exit 0"
+    },
+    {
+      "id": "MT-TST-03",
+      "qualityGoalId": "Q-TST-003",
+      "command": "python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangsi",
+      "evidence": "WO-MGMT-TR1-QUAD-SYNC#QUAD-V0",
+      "expect": "exit 0；dependsOnMerge [4] 未合时 outOfScope"
+    }
+  ],
+  "gitStrategy": {
+    "dependsOnMerge": [4],
+    "outOfScope": ["MT-TST-03 live E2E：PR #4 未合"],
+    "relatedVerifyIds": ["QUAD-V3", "QUAD-V0", "QUAD-V0b"]
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

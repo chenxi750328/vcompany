@@ -1,0 +1,216 @@
+{
+  "schemaVersion": "deliverables-v1",
+  "projectId": "vcompany-v1",
+  "updatedAt": "2026-06-28T22:00:00+08:00",
+  "namingRule": "VC-V1-{type}_{versionOrDate}.md；门径版本由 version-manifest/git tag 管",
+  "processRef": "docs/03-ipd/VC-V1-全项目流程与质量目标_草案.md",
+  "tailoringRef": "docs/03-ipd/PDCP-QA裁剪表_vcompany-v1.md",
+  "integrationReviewPack": [
+    {
+      "deliverableId": "DEL-TR1-req-doc",
+      "path": "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+      "woId": "WO-REQ-TR1-ANALYSIS",
+      "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+      "checklistRef": "data/role-standards/checklists/syseng-v1.json",
+      "status": "archived"
+    },
+    {
+      "deliverableId": "DEL-TR1-arch-doc",
+      "path": "docs/03-ipd/VC-V1-架构设计.md",
+      "woId": "WO-DESIGN-TR1-ARCH",
+      "reviewId": "REV-document-VC-V1-架构设计",
+      "checklistRef": "data/role-standards/checklists/arch-v1.json",
+      "status": "archived"
+    }
+  ],
+  "gateDeliverables": [
+    {
+      "deliverableId": "DEL-GATE-TR1-review",
+      "path": "docs/03-ipd/TR1-评审记录_华为模版_V1.md",
+      "woId": "WO-TR1-REVIEW",
+      "qualityGoalId": "Q-GATE-TR1-001",
+      "status": "draft"
+    },
+    {
+      "deliverableId": "DEL-GATE-PDCP-tailor",
+      "path": "docs/03-ipd/PDCP-QA裁剪表_vcompany-v1.md",
+      "woId": "WO-MGMT-M0-STACK-01",
+      "qualityGoalId": "Q-GATE-PDCP-003",
+      "status": "active"
+    }
+  ],
+  "m0ModuleDeliverables": [
+    {
+      "moduleId": "gov-console",
+      "arElements": ["gov-console", "vp-console", "file-bridge"],
+      "ftCoverage": ["EXEC-01", "EXEC-02", "EXEC-03", "EXEC-04", "EXEC-05", "EXEC-06", "DASH-04"],
+      "pr": 5,
+      "woChain": [
+        "WO-DESIGN-M0-GOV-CONSOLE-01",
+        "WO-DEV-M0-GOV-CONSOLE-01",
+        "WO-TEST-M0-GOV-CONSOLE-01"
+      ],
+      "design": {
+        "deliverableId": "DEL-M0-gov-console-design",
+        "path": "docs/03-ipd/m0-design/gov-console-开发设计_V1.md",
+        "checklistRef": "data/role-standards/checklists/dev-v1.json#section2"
+      },
+      "test": {
+        "deliverableId": "DEL-M0-gov-console-test",
+        "path": "docs/03-ipd/m0-design/gov-console-测试方案_V1.md",
+        "checklistRef": "data/role-standards/checklists/test-v1.json#section2"
+      },
+      "rev": "GitHub PR #5 CR + APPROVED"
+    },
+    {
+      "moduleId": "meeting-quad",
+      "arElements": ["moderator", "route-selector", "runtime-adapter"],
+      "ftCoverage": ["FT-MEETING-001"],
+      "pr": 6,
+      "woChain": [
+        "WO-DESIGN-M0-MEETING-01",
+        "WO-MGMT-TR1-QUAD-SYNC",
+        "WO-TEST-M0-MEETING-01"
+      ],
+      "design": {
+        "deliverableId": "DEL-M0-meeting-design",
+        "path": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+        "checklistRef": "data/role-standards/checklists/dev-v1.json#section2"
+      },
+      "test": {
+        "deliverableId": "DEL-M0-meeting-test",
+        "path": "docs/03-ipd/m0-design/meeting-quad-测试方案_V1.md",
+        "checklistRef": "data/role-standards/checklists/test-v1.json#section2"
+      },
+      "rev": "QUAD-V2 总裁确认 + PR #6 CR"
+    },
+    {
+      "moduleId": "dashboard",
+      "arElements": ["dashboard"],
+      "ftCoverage": ["PROG-01", "PROG-02", "PROG-03", "DASH-01", "DASH-02", "DASH-03"],
+      "pr": 7,
+      "woChain": [
+        "WO-DESIGN-M0-DASHBOARD-01",
+        "WO-DEV-M0-DASHBOARD-01",
+        "WO-TEST-M0-DASHBOARD-01"
+      ],
+      "design": {
+        "deliverableId": "DEL-M0-dashboard-design",
+        "path": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+        "checklistRef": "data/role-standards/checklists/dev-v1.json#section2"
+      },
+      "test": {
+        "deliverableId": "DEL-M0-dashboard-test",
+        "path": "docs/03-ipd/m0-design/dashboard-测试方案_V1.md",
+        "checklistRef": "data/role-standards/checklists/test-v1.json#section2"
+      },
+      "rev": "GitHub PR #7 CR"
+    },
+    {
+      "moduleId": "wo-dag",
+      "arElements": ["wo-dag", "checker"],
+      "ftCoverage": ["DAG-01", "DAG-02", "DAG-03"],
+      "pr": 8,
+      "woChain": [
+        "WO-DESIGN-M0-WO-DAG-01",
+        "WO-DEV-M0-WO-DAG-01",
+        "WO-TEST-M0-WO-DAG-01"
+      ],
+      "design": {
+        "deliverableId": "DEL-M0-wo-dag-design",
+        "path": "docs/03-ipd/m0-design/wo-dag-开发设计_V1.md",
+        "checklistRef": "data/role-standards/checklists/dev-v1.json#section2"
+      },
+      "test": {
+        "deliverableId": "DEL-M0-wo-dag-test",
+        "path": "docs/03-ipd/m0-design/wo-dag-测试方案_V1.md",
+        "checklistRef": "data/role-standards/checklists/test-v1.json#section2"
+      },
+      "rev": "GitHub PR #8 CR"
+    },
+    {
+      "moduleId": "trigger-plane",
+      "arElements": ["trigger-plane", "daemon-comms", "runtime-adapter"],
+      "ftCoverage": ["SC-DISP-01", "SC-DISP-02", "SC-DISN-01"],
+      "pr": 4,
+      "woChain": [
+        "WO-DESIGN-M0-TRIGGER-01",
+        "WO-DEV-M0-TRIGGER-01",
+        "WO-TEST-M0-TRIGGER-01"
+      ],
+      "design": {
+        "deliverableId": "DEL-M0-trigger-design",
+        "path": "docs/03-ipd/m0-design/trigger-plane-开发设计_V1.md",
+        "checklistRef": "data/role-standards/checklists/dev-v1.json#section2"
+      },
+      "test": {
+        "deliverableId": "DEL-M0-trigger-test",
+        "path": "docs/03-ipd/m0-design/trigger-plane-测试方案_V1.md",
+        "checklistRef": "data/role-standards/checklists/test-v1.json#section2"
+      },
+      "rev": "GitHub PR #4 CR；对齐 WO-INFRA-BRIDGE-02"
+    }
+  ],
+  "checklistBindings": [
+    {
+      "deliverableId": "DEL-M0-gov-console-design",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json",
+      "section": "2",
+      "mandatory": true
+    },
+    {
+      "deliverableId": "DEL-M0-gov-console-test",
+      "checklistRef": "data/role-standards/checklists/test-v1.json",
+      "section": "2",
+      "mandatory": true
+    },
+    {
+      "deliverableId": "DEL-M0-meeting-design",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json",
+      "section": "2",
+      "mandatory": true
+    },
+    {
+      "deliverableId": "DEL-M0-meeting-test",
+      "checklistRef": "data/role-standards/checklists/test-v1.json",
+      "section": "2",
+      "mandatory": true
+    },
+    {
+      "deliverableId": "DEL-M0-dashboard-design",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json",
+      "section": "2",
+      "mandatory": true
+    },
+    {
+      "deliverableId": "DEL-M0-dashboard-test",
+      "checklistRef": "data/role-standards/checklists/test-v1.json",
+      "section": "2",
+      "mandatory": true
+    },
+    {
+      "deliverableId": "DEL-M0-wo-dag-design",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json",
+      "section": "2",
+      "mandatory": true
+    },
+    {
+      "deliverableId": "DEL-M0-wo-dag-test",
+      "checklistRef": "data/role-standards/checklists/test-v1.json",
+      "section": "2",
+      "mandatory": true
+    },
+    {
+      "deliverableId": "DEL-M0-trigger-design",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json",
+      "section": "2",
+      "mandatory": true
+    },
+    {
+      "deliverableId": "DEL-M0-trigger-test",
+      "checklistRef": "data/role-standards/checklists/test-v1.json",
+      "section": "2",
+      "mandatory": true
+    }
+  ]
+}

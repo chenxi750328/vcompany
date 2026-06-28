@@ -1,0 +1,52 @@
+{
+  "id": "WO-DEV-M0-GOV-CONSOLE-01",
+  "kind": "dev",
+  "title": "开发·M0 gov-console + 总裁台（PR #5）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-DESIGN-M0-GOV-CONSOLE-01"],
+  "owner": { "memberId": "human-vp", "displayName": "陈小五-VP" },
+  "templateRef": "docs/templates/PROMPT_WO-DEV-开发.md",
+  "goal": "PR #5 代码合 main：president-console、single-chat gate、vp-dashboard-serve",
+  "deliverables": ["DEL-M0-gov-console-design"],
+  "verification": [
+    {
+      "id": "GC-DEV-01",
+      "processRef": "④ 开发",
+      "qualityGoalId": "Q-DEV-001",
+      "command": "gh pr view 5 --json statusCheckRollup,reviewDecision -q '.reviewDecision' 2>/dev/null || echo PENDING",
+      "evidence": "https://github.com/chenxi750328ai/vcompany/pull/5",
+      "expect": "PR qa tier green + APPROVED"
+    },
+    {
+      "id": "GC-REV-01",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-GATE-TR1-004",
+      "command": null,
+      "evidence": "GitHub PR #5 reviews",
+      "expect": "CR APPROVED 记录"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/president-console-core",
+    "registryRef": "feature/president-console-core",
+    "mergePolicy": "pr-only",
+    "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/5",
+    "pathScope": [
+      "scripts/president_*.py",
+      "scripts/president-*.py",
+      "scripts/president_channel_dispatch.py",
+      "scripts/vp-dashboard-serve.py",
+      "dashboard/president-console.html",
+      "dashboard/president-console.css"
+    ],
+    "arElements": ["gov-console", "vp-console", "file-bridge"],
+    "ftCoverage": ["EXEC-01", "EXEC-02", "EXEC-03", "EXEC-04", "EXEC-05", "EXEC-06", "DASH-04"],
+    "dependsOnMerge": [],
+    "commitPolicy": "禁止 git add .；commit 首行 [WO-DEV-M0-GOV-CONSOLE-01]",
+    "relatedVerifyIds": ["GC-TST-01", "GC-TST-02"]
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

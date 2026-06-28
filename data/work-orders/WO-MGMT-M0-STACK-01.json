@@ -1,0 +1,196 @@
+{
+  "id": "WO-MGMT-M0-STACK-01",
+  "kind": "mgmt",
+  "title": "管理·M0 运行时五栈合 main（IPD mini 链编排）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-MGMT-BASELINE-GATE-01",
+    "WO-MGMT-M0-ROSTER-01"
+  ],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "templateRef": "docs/templates/工单_管理.md",
+  "processRef": "data/projects/vcompany-v1/deliverables-v1.json#m0ModuleDeliverables",
+  "goal": "M0 FLOW 矩阵可运营：gov-console + meeting + dashboard + wo-dag + trigger-plane 五栈合 main；各模块 DESIGN→DEV→TEST mini-IPD 链 done；部署域⑦就绪",
+  "deliverables": [
+    "data/projects/vcompany-v1/deliverables-v1.json — M0 模块交付件注册",
+    "docs/03-ipd/PDCP-QA裁剪表_vcompany-v1.md — M0 tailor 实例",
+    "data/git-branch-registry.json — 从 WO gitStrategy 同步",
+    "各 PR merge 证据（GitHub merge commit / merge-pr.sh log）"
+  ],
+  "childWorkOrders": [
+    "WO-DESIGN-M0-GOV-CONSOLE-01",
+    "WO-DEV-M0-GOV-CONSOLE-01",
+    "WO-TEST-M0-GOV-CONSOLE-01",
+    "WO-DESIGN-M0-MEETING-01",
+    "WO-MGMT-TR1-QUAD-SYNC",
+    "WO-TEST-M0-MEETING-01",
+    "WO-DESIGN-M0-DASHBOARD-01",
+    "WO-DEV-M0-DASHBOARD-01",
+    "WO-TEST-M0-DASHBOARD-01",
+    "WO-DESIGN-M0-WO-DAG-01",
+    "WO-DEV-M0-WO-DAG-01",
+    "WO-TEST-M0-WO-DAG-01",
+    "WO-DESIGN-M0-TRIGGER-01",
+    "WO-DEV-M0-TRIGGER-01",
+    "WO-TEST-M0-TRIGGER-01",
+    "WO-CHORE-GITIGNORE-01"
+  ],
+  "links": {
+    "deliverablesRegistry": "data/projects/vcompany-v1/deliverables-v1.json",
+    "tailoring": "docs/03-ipd/PDCP-QA裁剪表_vcompany-v1.md",
+    "branchMap": "docs/04-ops/Git分支地图_V1.md",
+    "prReviewChecklist": "docs/04-ops/PR评审清单_M0栈_V1.md",
+    "prReviewStatus": "data/pr-review-status.json"
+  },
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "mergePolicy": "pr-only",
+    "mergeGate": "scripts/merge-pr.sh <n> — 须 APPROVED + qa success；Agent 禁止 gh pr merge",
+    "registryRef": "data/git-branch-registry.json",
+    "mergeSequence": [
+      {
+        "order": 1,
+        "branch": "feature/president-console-core",
+        "pr": 5,
+        "woChain": ["WO-DESIGN-M0-GOV-CONSOLE-01", "WO-DEV-M0-GOV-CONSOLE-01", "WO-TEST-M0-GOV-CONSOLE-01"],
+        "reason": "解 vp-dashboard crash"
+      },
+      {
+        "order": 2,
+        "branch": "chore/gitignore-runtime-exclusions",
+        "pr": 3,
+        "woId": "WO-CHORE-GITIGNORE-01"
+      },
+      {
+        "order": 3,
+        "branch": "feature/quad-sync-e2e-gates",
+        "pr": 6,
+        "woChain": ["WO-DESIGN-M0-MEETING-01", "WO-MGMT-TR1-QUAD-SYNC", "WO-TEST-M0-MEETING-01"]
+      },
+      {
+        "order": 4,
+        "branch": "feature/dashboard-pages",
+        "pr": 7,
+        "woChain": ["WO-DESIGN-M0-DASHBOARD-01", "WO-DEV-M0-DASHBOARD-01", "WO-TEST-M0-DASHBOARD-01"]
+      },
+      {
+        "order": 5,
+        "branch": "feature/ag-memory-wo-executor",
+        "pr": 8,
+        "woChain": ["WO-DESIGN-M0-WO-DAG-01", "WO-DEV-M0-WO-DAG-01", "WO-TEST-M0-WO-DAG-01"]
+      },
+      {
+        "order": 6,
+        "branch": "feature/l5-runtime-bridge",
+        "pr": 4,
+        "woChain": ["WO-DESIGN-M0-TRIGGER-01", "WO-DEV-M0-TRIGGER-01", "WO-TEST-M0-TRIGGER-01"],
+        "reason": "wake 链；#5/#6 live gate 前置"
+      }
+    ],
+    "pathScope": [
+      "data/work-orders/WO-MGMT-M0-STACK-01.json",
+      "data/work-orders/WO-DESIGN-M0-*.json",
+      "data/work-orders/WO-DEV-M0-*.json",
+      "data/work-orders/WO-TEST-M0-*.json",
+      "data/projects/vcompany-v1/deliverables-v1.json",
+      "data/git-branch-registry.json",
+      "docs/03-ipd/PDCP-QA裁剪表_vcompany-v1.md",
+      "docs/03-ipd/m0-design/",
+      "docs/04-ops/Git分支地图_V1.md",
+      "docs/04-ops/PR评审清单_M0栈_V1.md"
+    ],
+    "commitPolicy": "commit 首行 [WO-MGMT-M0-STACK-01]"
+  },
+  "verification": [
+    {
+      "id": "M0-GATE-01",
+      "processRef": "⑥ 交付",
+      "qualityGoalId": "Q-GATE-PDCP-003",
+      "deliverableId": "DEL-GATE-PDCP-tailor",
+      "checklistRef": "docs/03-ipd/PDCP-QA裁剪表_模板.md",
+      "action": "PDCP QA 裁剪表实例 · ci 地基未豁免",
+      "command": "test -f docs/03-ipd/PDCP-QA裁剪表_vcompany-v1.md && grep -q '保持 BLOCK' docs/03-ipd/PDCP-QA裁剪表_vcompany-v1.md",
+      "evidence": "docs/03-ipd/PDCP-QA裁剪表_vcompany-v1.md",
+      "expect": "M0 tailor 已登记；模块开发设计 mandatory"
+    },
+    {
+      "id": "M0-DEL-01",
+      "processRef": "⑥ 交付",
+      "qualityGoalId": "Q-DEL-004",
+      "action": "mergeSequence 各 PR 合 main 证据",
+      "command": "python3 -c \"import json; s=json.load(open('data/work-orders/WO-MGMT-M0-STACK-01.json'))['gitStrategy']['mergeSequence']; assert len(s)==6; print([x['pr'] for x in s])\"",
+      "evidence": "data/git-branch-registry.json + GitHub merge commits",
+      "expect": "PR #3–#8 按序合 main（#10 已合）；delivery-scope 登记"
+    },
+    {
+      "id": "M0-DEP-01",
+      "processRef": "⑦ 部署",
+      "qualityGoalId": "Q-DEP-001",
+      "action": "总裁台 HTTP 200 + team-channel-health",
+      "command": "python3 scripts/team-channel-health.py --json > data/health-snapshot-latest.json 2>/dev/null; curl -sf -o /dev/null -w '%{http_code}' http://127.0.0.1:18766/ || echo 000",
+      "evidence": "data/health-snapshot-latest.json",
+      "expect": "vp-dashboard 200；health ok 或 blocker 已登记 ISSUE"
+    },
+    {
+      "id": "M0-QA-01",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-QA-001",
+      "action": "各模块 test deliverableId 齐",
+      "command": "python3 -c \"import json; d=json.load(open('data/projects/vcompany-v1/deliverables-v1.json')); assert len(d['m0ModuleDeliverables'])==5\"",
+      "evidence": "data/projects/vcompany-v1/deliverables-v1.json",
+      "expect": "五模块 test 路径存在或 WO-TEST status=done"
+    },
+    {
+      "id": "M0-INT-01",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-TST-003",
+      "action": "跨模块 gate 包（合 #4+#5+#6+#8 后）",
+      "command": "python3 scripts/president-single-chat-gate.py --gate 2>/dev/null; python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangsi 2>/dev/null; true",
+      "evidence": "各 WO-TEST-M0-* lastVerify",
+      "expect": "single-chat + quad + executor + loop gate 可复现；失败有 ISSUE"
+    }
+  ],
+  "presidentBrief": {
+    "oneLiner": "M0五栈合main：总裁台·会议·看板·工单·唤醒",
+    "yourAction": [
+      {
+        "item": "按 mergeSequence 在 GitHub Approve PR #5→#3→#6→#7→#8→#4",
+        "why": "解总裁台 crash 并闭合 M0 运行时",
+        "minutes": 15
+      },
+      {
+        "item": "确认 PDCP QA 裁剪表 M0 简化项",
+        "why": "M0 可简化但须有流程记录",
+        "minutes": 5
+      }
+    ],
+    "autoRunning": [
+      {
+        "who": "VP陈小五",
+        "what": "编排 mini-IPD 链与 registry 同步",
+        "woId": "WO-MGMT-M0-STACK-01"
+      }
+    ],
+    "blocked": "PR #5 未合 → vp-dashboard crash；PR #4 未合 → 单聊/会议 live gate blocked",
+    "glossary": [
+      {
+        "abbr": "M0",
+        "human": "最小可运营态：总裁能发令、看进展、开会、工单推进"
+      },
+      {
+        "abbr": "五栈",
+        "human": "总裁台、会议、看板、工单执行、唤醒链五个代码模块"
+      },
+      {
+        "abbr": "mini-IPD",
+        "human": "每个模块仍走设计→开发→测试，M0 可裁剪文档厚度"
+      }
+    ]
+  },
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "WO-TEST-M0-WO-DAG-01",
+  "kind": "test",
+  "title": "测试·M0 wo-dag 验证",
+  "status": "open",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-DEV-M0-WO-DAG-01"],
+  "owner": { "memberId": "ag-chenzhengqi", "displayName": "陈正齐" },
+  "deliverables": ["DEL-M0-wo-dag-test"],
+  "verification": [
+    {
+      "id": "WD-TST-01",
+      "qualityGoalId": "Q-TST-001",
+      "deliverableId": "DEL-M0-wo-dag-test",
+      "command": "test -f docs/03-ipd/m0-design/wo-dag-测试方案_V1.md",
+      "evidence": "docs/03-ipd/m0-design/wo-dag-测试方案_V1.md",
+      "expect": "测试方案落盘"
+    },
+    {
+      "id": "WD-TST-02",
+      "qualityGoalId": "Q-TST-003",
+      "command": "test -f data/.wo-test-agent-runner/done.marker 2>/dev/null || echo pending",
+      "evidence": "WO-TEST-AGENT-RUNNER-01",
+      "expect": "executor tick 或等价 gate PASS"
+    }
+  ],
+  "createdAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-28T22:00:00+08:00"
+}
