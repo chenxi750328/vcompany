@@ -2,7 +2,7 @@
   "id": "WO-REQ-TR1-ANALYSIS",
   "kind": "req",
   "title": "需求·TR1 VC 项目需求分析和系统设计说明书",
-  "status": "in_progress",
+  "status": "executing",
   "redispatch": {
     "at": "2026-06-27T20:32:44.070065+08:00",
     "by": "human-vp",
@@ -135,9 +135,14 @@
       "全文从零重写（正文 V1.18 已存在）",
       "fix/rename-loop-to-vcloop 整枝 merge（含 vcloop/rename 栈，另 WO 或永不合并）"
     ],
-    "relatedVerifyIds": ["REQ-V0", "REQ-V1", "REQ-V2", "REQ-V3"]
+    "relatedVerifyIds": [
+      "REQ-V0",
+      "REQ-V1",
+      "REQ-V2",
+      "REQ-V3"
+    ]
   },
   "createdAt": "2026-06-09T12:00:00+08:00",
-  "updatedAt": "2026-06-28T13:30:00+08:00",
-  "progressNote": "6/28 docs/tr1-deliverables PR#10；wake 已 supersede 为 OR-MEM-001 增量；非重写"
+  "updatedAt": "2026-06-28T14:30:00+08:00",
+  "progressNote": "6/28 答疑：Git地图改 GitHub PR#；总裁台待办挂 #10。qa 有 success run，最新 push 后 2 条仍 queued→总裁 Merge 前看 Actions 绿"
 }

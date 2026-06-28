@@ -1,7 +1,73 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-05-29T16:35:00+08:00",
+  "updated": "2026-06-28T14:30:00+08:00",
   "primary": [
+    {
+      "todoId": "ceo-tr1-merge-pr10",
+      "tier": "primary",
+      "kind": "ceo_action",
+      "title": "GitHub · Merge PR #10（TR1 交付件 · 3713 行 REQ+ARCH）",
+      "department": "IPD / TR1",
+      "project": "vcompany · WO-REQ-TR1-ANALYSIS",
+      "status": "待总裁",
+      "priority": "P0",
+      "dueAt": "qa 绿后 24h 内",
+      "assigneeVPs": ["陈小五-VP"],
+      "delegateVPs": [],
+      "note": "分支 docs/tr1-deliverables；main 尚无正式交付件。等 vcompany-ci/qa 绿后在 GitHub Merge。#10 优先于 #6（#6 是四方会代码，不阻塞文档）。",
+      "docLinks": [
+        {
+          "label": "PR #10 · TR1 交付件",
+          "path": "https://github.com/chenxi750328ai/vcompany/pull/10"
+        },
+        {
+          "label": "Git 分支地图",
+          "path": "docs/04-ops/Git分支地图_V1.md"
+        },
+        {
+          "label": "WO-REQ-TR1-ANALYSIS",
+          "path": "data/work-orders/WO-REQ-TR1-ANALYSIS.json"
+        }
+      ],
+      "actions": ["open_docs", "reply", "approve"]
+    },
+    {
+      "todoId": "ceo-tr1-merge-stack-after-pr10",
+      "tier": "primary",
+      "kind": "ceo_action",
+      "title": "GitHub · TR1 代码栈 PR（#10 合后再审）",
+      "department": "工程 / TR1",
+      "project": "vcompany · PR 栈",
+      "status": "待总裁",
+      "priority": "P1",
+      "dueAt": "#10 merge 后",
+      "assigneeVPs": ["陈小五-VP"],
+      "delegateVPs": [],
+      "note": "建议顺序：#3 gitignore → #5 总裁台 → #6 四方会 gate → #7 看板 → #8 executor。内部旧称 PR2=#6、PR1=#5，勿与 #10 混淆。",
+      "docLinks": [
+        {
+          "label": "PR #3 chore gitignore",
+          "path": "https://github.com/chenxi750328ai/vcompany/pull/3"
+        },
+        {
+          "label": "PR #5 president-console",
+          "path": "https://github.com/chenxi750328ai/vcompany/pull/5"
+        },
+        {
+          "label": "PR #6 quad-sync",
+          "path": "https://github.com/chenxi750328ai/vcompany/pull/6"
+        },
+        {
+          "label": "PR #7 dashboard",
+          "path": "https://github.com/chenxi750328ai/vcompany/pull/7"
+        },
+        {
+          "label": "PR #8 ag-memory-executor",
+          "path": "https://github.com/chenxi750328ai/vcompany/pull/8"
+        }
+      ],
+      "actions": ["open_docs", "reply"]
+    },
     {
       "todoId": "ceo-github-ag-bot-pat",
       "tier": "primary",
