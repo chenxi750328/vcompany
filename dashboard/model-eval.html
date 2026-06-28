@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>AG 外部 Benchmark · vcompany</title>
+  <style>
+    :root { --bg:#0f1117; --text:#e5e7eb; --muted:#9ca3af; --go:#86efac; --border:#2a3142; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; }
+    h1 { font-size: 1.25rem; }
+    .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #1a2030; }
+    .pass { color: var(--go); }
+    .fail { color: #fca5a5; }
+    a { color: #93c5fd; }
+    .score { font-size: 1.5rem; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <h1>AG 外部 Benchmark 报告</h1>
+  <p class="meta">真源 <code>data/model-eval/registry-v1.json</code> · 非 TB-001 团建 · 非 M0 口试</p>
+  <div id="root">加载中…</div>
+  <script>
+    async function load() {
+      const root = document.getElementById('root');
+      try {
+        const [regRes, repRes] = await Promise.all([
+          fetch('/data/model-eval/registry-v1.json'),
+          fetch('/data/model-eval/reports/latest.json'),
+        ]);
+        const reg = regRes.ok ? await regRes.json() : { suites: [] };
+        const rep = repRes.ok ? await repRes.json() : null;
+        let html = '<h2>已登记榜单</h2><table><tr><th>ID</th><th>名称</th><th>状态</th><th>说明</th></tr>';
+        for (const s of (reg.suites || [])) {
+          html += `<tr><td>${s.id}</td><td>${s.title || ''}</td><td>${s.status}</td><td>${s.note || s.origin || ''}</td></tr>`;
+        }
+        html += '</table>';
+        if (rep) {
+          const sc = rep.score || {};
+          html += `<h2>最新跑分 · ${rep.suiteId} · ${rep.mode}</h2>`;
+          html += `<div class="score">${sc.passed}/${sc.total} · ${sc.pct}%</div>`;
+          html += `<p class="meta">${rep.ts || ''} · agent: ${rep.agentId || '—'}</p>`;
+          html += '<table><tr><th>题</th><th>L</th><th>结果</th><th>答案摘要</th></tr>';
+          for (const t of (rep.tasks || [])) {
+            html += `<tr><td>${t.taskId}</td><td>${t.level}</td><td class="${t.pass ? 'pass' : 'fail'}">${t.pass ? 'PASS' : 'FAIL'}</td><td>${(t.answer || '').slice(0,120)}</td></tr>`;
+          }
+          html += '</table>';
+        } else {
+          html += '<p>尚无报告。运行：<code>python3 scripts/model-eval-run.py --suite gaia-lite-v1</code></p>';
+        }
+        html += '<p><a href="/dashboard/president-console.html">← 总裁台</a></p>';
+        root.innerHTML = html;
+      } catch (e) {
+        root.textContent = '加载失败: ' + e.message;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
