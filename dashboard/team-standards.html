@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vcompany · 团队规范看板</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, "Microsoft YaHei", sans-serif; background: #0f1117; color: #e6edf3; margin: 0; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; margin: 0 0 4px; }
+    .sub { color: #8b949e; font-size: 12px; margin-bottom: 12px; line-height: 1.5; }
+    .sub a { color: #58a6ff; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 12px; font-size: 12px; }
+    .card h3 { margin: 0 0 6px; font-size: 13px; color: #f0a500; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+    .toolbar input, .toolbar select { background: #161b22; border: 1px solid #30363d; color: #e6edf3; padding: 5px 8px; border-radius: 6px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    thead th { background: #161b22; color: #f0a500; padding: 6px 8px; text-align: left; border-bottom: 2px solid #30363d; position: sticky; top: 0; z-index: 1; }
+    tbody tr { border-bottom: 1px solid #21262d; }
+    tbody tr:hover { background: #1c2128; }
+    td { padding: 6px 8px; vertical-align: top; line-height: 1.45; }
+    .name { color: #58a6ff; font-weight: 600; white-space: nowrap; }
+    .std-tag { display: inline-block; padding: 1px 5px; margin: 1px 2px 1px 0; border-radius: 3px; font-size: 10px; }
+    .t-os { background: #1a3a1a; color: #56d364; border: 1px solid #2ea043; }
+    .t-sp { background: #1a1a3a; color: #a5b4fc; border: 1px solid #6e56cf; }
+    .t-gs { background: #3a2a00; color: #f0a500; border: 1px solid #9e6a03; }
+    .t-ipd { background: #2a1a1a; color: #ff7b72; border: 1px solid #8b2020; }
+    .t-sk { background: #1a2a2a; color: #79c0ff; border: 1px solid #1f6feb; }
+    .lnk { color: #58a6ff; text-decoration: none; display: block; margin: 2px 0; }
+    .lnk:hover { text-decoration: underline; }
+    .pid { font-family: ui-monospace, monospace; color: #d2a8ff; font-size: 10px; }
+    .warn { color: #f85149; font-size: 11px; padding: 8px 10px; background: #2d1b1b; border-radius: 6px; margin-bottom: 10px; }
+    .wo-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .wo-chip { background: #21262d; border: 1px solid #30363d; border-radius: 6px; padding: 4px 8px; font-size: 11px; }
+    .vp-todo { background: #1a2332; border: 1px solid #1f6feb; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; }
+    .vp-todo h3 { margin: 0 0 6px; font-size: 13px; color: #79c0ff; }
+    .vp-todo .st { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; margin-left: 6px; }
+    .st-open { background: #3d2a00; color: #f0a500; }
+    .st-progress { background: #1a3a5c; color: #79c0ff; }
+    .review-pack { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; }
+    .review-pack h2 { margin: 0 0 8px; font-size: 15px; color: #f0a500; }
+    .pack-sec { margin: 10px 0; }
+    .pack-sec h4 { margin: 0 0 4px; font-size: 12px; color: #c9d1d9; }
+    .pack-links a { display: inline-block; margin: 2px 8px 2px 0; color: #58a6ff; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <h1>团队规范看板</h1>
+  <div class="sub">
+    真源：<code>data/team-standards-registry.json</code> ·
+    <code>data/prompt-baseline/ag-task-prompts-v1.json</code> ·
+    <a href="/dashboard/team-admin.html">团队管理</a> ·
+    <a href="/dashboard/md-viewer.html?src=/docs/04-ops/AG岗位任务与PROMPT规范_V1.md">PROMPT规范全文</a> ·
+    <a href="/dashboard/md-viewer.html?src=/docs/04-ops/规范落地矩阵_V1.md">四工具矩阵</a> ·
+    <a href="/dashboard/bon-role-doc-review.html" style="color:#f0a500;font-weight:600">BON 编制与 CHECKLIST</a> ·
+    <a href="#full-baseline-index">全量编制基线</a> ·
+    <a href="/dashboard/md-viewer.html?src=/docs/04-ops/AG工作区与记忆落盘规范_V1.md">工作区与记忆</a> ·
+    <a href="/dashboard/md-viewer.html?src=/docs/templates/工单_模版总览.md">交付件模版总览</a> ·
+    <a href="/dashboard/md-viewer.html?src=/docs/04-ops/OpenClaw-Harness文件与四层规范对照_V1.md">Harness 对照</a> ·
+    <a href="/dashboard/md-viewer.html?src=/docs/04-ops/AG编制四层对照与缺口_V1.md">四层对照与缺口</a> ·
+    <a href="/dashboard/md-viewer.html?src=/docs/04-ops/编制基线与交付件模版区分_V1.md">基线 vs 模版</a>
+    <br>最下 AG 表：<b>L1 实例</b>=<code>data/&lt;人&gt;/AGENTS.md</code>（编制基线）· <b>Skill/桥接</b>=Superpowers/OpenClaw 技能 · <b>职责宪章</b>=L2 <code>roles/*.md</code>（勿与 L1 混读）
+  </div>
+  <div class="warn">派发纪律：PM/ag_dispatch <b>只许 promptRef + spawnHeader</b>，禁止临时拼 PROMPT。<b>业界 CHECKLIST 由 BON 团队输出</b>，VP 只监控验收、不合格返工 BON；<code>checklists/*-v1.json</code> 当前为 VP 占位稿，非正式基线。</div>
+
+  <div class="review-pack" id="full-baseline-index">
+    <h2 id="full-baseline-index-title">全量编制基线索引</h2>
+    <div class="sub" id="full-baseline-note" style="margin-bottom:8px"></div>
+    <div id="full-baseline-body"></div>
+  </div>
+
+  <div id="vp-todos"></div>
+
+  <h2 style="font-size:14px;color:#f0a500;margin:12px 0 6px" id="l3-project">L3 项目编制 · vcompany-v1</h2>
+  <div id="l3-panel" class="review-pack" style="margin-bottom:12px"></div>
+
+  <h2 style="font-size:14px;color:#f0a500;margin:12px 0 6px" id="l1-registry">L1 编制基线 · 实例登记（非母版）</h2>
+  <table style="margin-bottom:14px;font-size:11px">
+    <thead><tr><th>AG</th><th>岗位</th><th>L1 状态</th><th>身份文件</th><th>小脑</th></tr></thead>
+    <tbody id="l1-tb"></tbody>
+  </table>
+
+  <h2 style="font-size:14px;color:#f0a500;margin:12px 0 6px">业界规范 CHECKLIST · 状态（BON 产出）</h2>
+  <div class="sub" id="chk-governance-note" style="margin-bottom:6px"></div>
+  <table style="margin-bottom:14px">
+    <thead><tr><th>岗位</th><th>机读清单（占位）</th><th>产出模版</th><th>节</th><th>状态</th></tr></thead>
+    <tbody id="role-chk-tb"></tbody>
+  </table>
+
+  <div class="cards" id="tool-cards"></div>
+  <div class="wo-grid" id="wo-kinds"></div>
+
+  <div class="toolbar">
+    <label>筛选</label>
+    <input id="q" placeholder="姓名 / 岗位 / prompt id" />
+    <select id="role-filter"><option value="">全部岗位</option></select>
+    <span class="sub" id="count" style="margin:0"></span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>AG</th>
+        <th>岗位</th>
+        <th>L2 宪章</th>
+        <th>L1 身份</th>
+        <th>L4 PROMPT</th>
+        <th>Gate</th>
+        <th>最新产出</th>
+      </tr>
+    </thead>
+    <tbody id="tb"></tbody>
+  </table>
+
+  <script>
+    const MD = (p) => "/dashboard/md-viewer.html?src=" + encodeURIComponent("/" + p.replace(/^\//, ""));
+
+    function stdClass(s) {
+      if (!s) return "t-sk";
+      if (s.startsWith("OpenSpec") || s.startsWith("openspec")) return "t-os";
+      if (s.startsWith("Superpowers")) return "t-sp";
+      if (s.startsWith("gstack")) return "t-gs";
+      if (s.startsWith("IPD") || s.startsWith("docs/") || s.startsWith("neuro")) return "t-ipd";
+      if (s.startsWith("skills") || s.endsWith("SKILL.md") || s.endsWith("AGENTS.md")) return "t-sk";
+      return "t-ipd";
+    }
+
+    function stdTags(arr) {
+      return (arr || []).map((s) => `<span class="std-tag ${stdClass(s)}">${s}</span>`).join("");
+    }
+
+    let l1ByMember = {};
+    const l1StColor = { complete: "#56d364", runtime_only: "#f0a500", missing: "#f85149", gemini: "#79c0ff", bon_draft: "#d2a8ff" };
+
+    function isL1IdentityPath(p) {
+      return /AGENTS\.md$/i.test(p) || /GEMINI\.md$/i.test(p);
+    }
+
+    function l1Cell(m) {
+      const a = l1ByMember[m.memberId];
+      if (!a || !a.identityFile) {
+        const st = a && a.l1Status ? a.l1Status : "missing";
+        const c = l1StColor[st] || "#484f58";
+        return `<span style="color:${c}">${st}</span>`;
+      }
+      const c = l1StColor[a.l1Status] || "#8b949e";
+      return `<a class="lnk" href="${MD(a.identityFile)}" target="_blank">${a.identityFile.split("/").pop()}</a><br><span style="color:${c};font-size:10px">L1 · ${a.l1Status || "—"}</span>`;
+    }
+
+    function skillLinks(m) {
+      const refs = (m.skillRef || []).filter((r) => !isL1IdentityPath(r));
+      if (!refs.length) return '<span style="color:#484f58">—</span>';
+      return refs.map((r) => `<a class="lnk" href="${MD(r)}" target="_blank">${r.split("/").slice(-2).join("/")}</a>`).join("");
+    }
+
+    function promptLinks(m) {
+      const ps = m.prompts || [];
+      if (!ps.length) return '<span style="color:#484f58">—</span>';
+      return ps.map((p) =>
+        `<a class="lnk" href="${MD(p.promptRef)}" target="_blank"><span class="pid">${p.id}</span> ${p.title || ""}</a>`
+      ).join("");
+    }
+
+    let rows = [];
+
+    let chkGov = {};
+
+    async function loadRoleChecklists() {
+      const [cat, baseline] = await Promise.all([
+        fetch("/data/role-standards/catalog-v1.json").then((r) => r.json()),
+        fetch("/data/ag-baseline-registry.json").then((r) => r.json()).catch(() => ({})),
+      ]);
+      chkGov = baseline.checklistGovernance || cat.checklistGovernance || {};
+      const st = chkGov.status || "awaiting_bon_output";
+      const stColor = st === "awaiting_bon_output" ? "#f0a500" : "#8b949e";
+      document.getElementById("chk-governance-note").innerHTML =
+        `产出方：<b>${chkGov.authoringOwner || "bon-team"}</b> · VP 职责：${chkGov.vpRole || "监控验收"} · ` +
+        `<a href="${chkGov.authoringBoard || "/dashboard/bon-role-doc-review.html"}">BON 看板</a> · ` +
+        `<span style="color:${stColor}">${chkGov.vpDraftStatus || "占位稿"}</span>`;
+      document.getElementById("role-chk-tb").innerHTML = (cat.roles || []).map((r) => {
+        const tpls = (r.deliverableTemplates || []).map((t) =>
+          `<a class="lnk" href="${MD(t)}">${t.split("/").pop()}</a>`
+        ).join("<br>") || "—";
+        const chk = [
+          r.checklistRef ? `<a class="lnk" href="${MD(r.checklistRef)}">${r.checklistRef.split("/").pop()}</a>` : "",
+          r.checklistDesignRef ? `<a class="lnk" href="${MD(r.checklistDesignRef)}">${r.checklistDesignRef.split("/").pop()}</a>` : ""
+        ].filter(Boolean).join("<br>") || "—";
+        const sec = [r.checklistSection, r.checklistDesignSection].filter(Boolean).join("<br>") || "—";
+        return `<tr>
+          <td><b>${r.label}</b><br><span style="color:#484f58;font-size:10px">${r.orgRole}</span></td>
+          <td style="color:#8b949e">${chk}</td>
+          <td>${tpls}</td>
+          <td>${sec}</td>
+          <td style="color:${stColor}">待 BON</td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function loadVpTodos() {
+      const m = await fetch("/data/vp-todos-manifest.json").then((r) => r.json()).catch(() => ({ items: [] }));
+      const html = (m.items || []).map((t) => {
+        const st = (t.status || "open").includes("progress") ? "st-progress" : "st-open";
+        const links = (t.docLinks || []).map((d) => {
+          const href = d.http ? d.path : MD(d.path);
+          return `<a class="lnk" href="${href}" target="_blank">${d.label}</a>`;
+        }).join(" · ");
+        const subs = (t.subtasks || []).map((s) =>
+          `<li style="color:${s.status === "done" ? "#56d364" : "#8b949e"}">${s.title} <span style="font-size:10px">[${s.status}]</span></li>`
+        ).join("");
+        return `<div class="vp-todo"><h3>${t.title}<span class="st ${st}">${t.status}</span></h3>
+          <div style="color:#8b949e;margin-bottom:6px">${t.note || ""}</div>
+          ${links ? `<div>${links}</div>` : ""}
+          ${subs ? `<ul style="margin:6px 0 0 16px;padding:0">${subs}</ul>` : ""}</div>`;
+      }).join("");
+      document.getElementById("vp-todos").innerHTML = html || "";
+    }
+
+    async function renderFullBaselineIndex() {
+      const reg = await fetch("/data/ag-baseline-registry.json").then((r) => r.json()).catch(() => ({}));
+      const idx = reg.fullBaselineIndex || {};
+      document.getElementById("full-baseline-index-title").textContent = idx.title || "全量编制基线索引";
+      document.getElementById("full-baseline-note").textContent = idx.purpose || "";
+      document.getElementById("full-baseline-body").innerHTML = (idx.sections || []).map((sec) => {
+        const links = (sec.paths || []).map((p) =>
+          `<a href="${MD(p)}" target="_blank">${p.split("/").pop()}</a>`
+        ).join("");
+        const glob = sec.glob ? `<div style="color:#484f58;font-size:10px;margin-top:2px">机读：${sec.glob}</div>` : "";
+        const q = sec.question ? `<div style="color:#8b949e;font-size:10px">${sec.question}</div>` : "";
+        return `<div class="pack-sec"><h4>${sec.label}</h4>${q}<div class="pack-links">${links}</div>${glob}</div>`;
+      }).join("");
+      const arch = reg.architectureDomainRefs;
+      if (arch && arch.paths && arch.paths.length) {
+        document.getElementById("full-baseline-body").innerHTML +=
+          `<div class="pack-sec" style="border-top:1px solid #30363d;padding-top:8px;margin-top:8px">
+            <h4 style="color:#8b949e">架构域参考（非团队管理）</h4>
+            <div style="color:#484f58;font-size:10px;margin-bottom:4px">${arch.note || ""}</div>
+            <div class="pack-links">${arch.paths.map((p) => `<a href="${MD(p)}">${p.split("/").pop()}</a>`).join("")}</div>
+            ${arch.authoritativeIn ? `<div style="color:#484f58;font-size:10px;margin-top:2px">权威嵌入：${arch.authoritativeIn}</div>` : ""}
+          </div>`;
+      }
+    }
+
+    async function loadL3(reg) {
+      const l3 = reg.l3Project || {};
+      document.getElementById("l3-panel").innerHTML = `
+        <div class="pack-links">
+          <a href="${MD(l3.projectNorms)}">project-norms.json</a>
+          <a href="${MD(l3.roster)}">roster.json（谁在本项目）</a>
+          <a href="${MD(l3.projectMemory)}">memory.json</a>
+        </div>
+        <div class="sub" style="margin-top:6px">L3 回答：本项目 OR/门径/交付件路径/编制 — 不在 AGENTS.md 写 projectId</div>`;
+    }
+
+    async function loadL1Registry() {
+      const r = await fetch("/data/ag-identity-registry.json").then((x) => x.json()).catch(() => ({}));
+      l1ByMember = Object.fromEntries((r.agents || []).map((a) => [a.memberId, a]));
+      const stColor = l1StColor;
+      document.getElementById("l1-tb").innerHTML = (r.agents || []).map((a) => {
+        const f = a.identityFile ? `<a class="lnk" href="${MD(a.identityFile)}">${a.identityFile.split("/").pop()}</a>` : "—";
+        const c = stColor[a.l1Status] || "#8b949e";
+        return `<tr>
+          <td><b>${a.displayName}</b><br><span style="color:#484f58">${a.memberId}</span></td>
+          <td>${a.orgRole || "—"}</td>
+          <td style="color:${c}">${a.l1Status || "—"}</td>
+          <td>${f}</td>
+          <td>${a.hasCerebellum ? "✓" : "—"}</td>
+        </tr>`;
+      }).join("") + `<tr><td colspan="5" style="color:#8b949e">合计 ${(r.summary || {}).totalListed || 0} 登记 · complete ${(r.summary || {}).complete || 0} · missing ${(r.summary || {}).missing || 0} · <a class="lnk" href="${MD(r.governanceDoc || "")}">缺口说明</a></td></tr>`;
+    }
+
+    async function load() {
+      await Promise.all([
+        loadRoleChecklists().catch(() => {}),
+        loadVpTodos().catch(() => {}),
+        loadL1Registry().catch(() => {}),
+      ]);
+      const data = await fetch("/api/team-standards").then((r) => r.json());
+      const reg = data.registry || {};
+      loadL3(reg);
+      await renderFullBaselineIndex();
+      document.getElementById("tool-cards").innerHTML = (reg.toolFrameworks || []).map((t) =>
+        `<div class="card"><h3>${t.label}</h3>${(t.commands || t.skills || t.topics || []).map((x) => `<span class="std-tag ${t.tagClass}">${x}</span>`).join(" ")}</div>`
+      ).join("");
+
+      const pmap = Object.fromEntries((data.promptCatalog.prompts || []).map((p) => [p.id, p]));
+      document.getElementById("wo-kinds").innerHTML = (reg.woKinds || []).map((w) => {
+        const p = pmap[w.promptId];
+        return `<span class="wo-chip"><b>${w.label}</b> kind=${w.kind} · <a class="lnk" style="display:inline" href="${MD(w.woTemplate)}">工单模版</a>${p ? ` · <a class="lnk" style="display:inline" href="${MD(p.promptRef)}">${w.promptId}</a>` : ""}</span>`;
+      }).join("");
+
+      rows = data.members || [];
+      const roles = [...new Set(rows.map((m) => m.orgRole).filter(Boolean))].sort();
+      const sel = document.getElementById("role-filter");
+      sel.innerHTML = '<option value="">全部岗位</option>' + roles.map((r) => `<option value="${r}">${r}</option>`).join("");
+      render();
+    }
+
+    // 岗位 → 规范文件映射
+    const ROLE_FILES = {
+      arch:      { role: "docs/04-ops/roles/架构师.md",    prompt: "docs/templates/PROMPT_WO-DESIGN-TR1-架构师.md",    gate: "data/role-standards/gates/arch-delivery-gate-v1.json" },
+      syseng:    { role: "docs/04-ops/roles/系统工程师.md", prompt: "docs/templates/PROMPT_WO-REQ-TR1-系统工程师.md",   gate: "data/role-standards/gates/syseng-delivery-gate-v1.json" },
+      vp:        { role: "docs/04-ops/roles/副总裁.md",     prompt: "docs/templates/PROMPT_WO-ACCEPT-VP-岗位验收.md",  gate: "data/role-standards/gates/vp-acceptance-gate-v1.json" },
+      pm_po:     { role: "docs/04-ops/roles/PO.md",         prompt: "docs/templates/PROMPT_WO-MGMT-管理.md",           gate: null },
+      dev:       { role: "docs/04-ops/roles/开发.md",       prompt: "docs/templates/PROMPT_WO-DEV-开发.md",            gate: null },
+      qa:        { role: "docs/04-ops/roles/QA.md",         prompt: "docs/templates/PROMPT_WO-QA-检查.md",             gate: "data/role-standards/gates/vp-acceptance-gate-v1.json" },
+      test:      { role: "docs/04-ops/roles/测试.md",       prompt: null,                                              gate: null },
+      pl:        { role: "docs/04-ops/roles/PL.md",         prompt: "docs/templates/PROMPT_WO-MGMT-管理.md",           gate: null },
+      ccb_chair: { role: "docs/04-ops/roles/CCB.md",        prompt: null,                                              gate: null },
+      market:    { role: "docs/04-ops/roles/市场.md",       prompt: null,                                              gate: null },
+      ops:       { role: "docs/04-ops/roles/运维探针.md",   prompt: null,                                              gate: null },
+    };
+
+    // 成员 → 最新产出文件
+    const LATEST_OUTPUT = {
+      "ag-chenfangzhu": "data/chenfangzhu/outbox/arch-design-update-20260610.json",
+      "ag-chenfangsi":  "data/chenfangsi/outbox/req-analysis-update-20260610.json",
+    };
+
+    function fileLink(path, label) {
+      if (!path) return '<span style="color:#484f58">—</span>';
+      return `<a class="lnk" href="${MD(path)}" target="_blank">${label || path.split("/").pop()}</a>`;
+    }
+
+    function render() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const role = document.getElementById("role-filter").value;
+      const filtered = rows.filter((m) => {
+        if (role && m.orgRole !== role) return false;
+        if (!q) return true;
+        const blob = [m.displayName, m.memberId, m.workRoleLabel, m.orgRole].join(" ").toLowerCase();
+        return blob.includes(q);
+      });
+      document.getElementById("count").textContent = `显示 ${filtered.length} / ${rows.length} AG`;
+      document.getElementById("tb").innerHTML = filtered.map((m) => {
+        const rf = ROLE_FILES[m.orgRole] || {};
+        const latest = LATEST_OUTPUT[m.memberId];
+        return `<tr>
+          <td><span class="name">${m.displayName}</span><br><span style="color:#484f58;font-size:10px">${m.memberId}</span><br><span style="color:#484f58;font-size:10px">${m.channel || ""}</span></td>
+          <td>${m.workRoleLabel || m.orgRole || "—"}</td>
+          <td>${fileLink(rf.role, "宪章")}</td>
+          <td>${l1Cell(m)}</td>
+          <td>${fileLink(rf.prompt, "PROMPT")}</td>
+          <td>${fileLink(rf.gate, "Gate")}</td>
+          <td>${fileLink(latest, "最新outbox")}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("q").oninput = render;
+    document.getElementById("role-filter").onchange = render;
+    load().catch((e) => { document.getElementById("tb").innerHTML = `<tr><td colspan="7" style="color:#f85149">${e.message}</td></tr>`; });
+  </script>
+</body>
+</html>

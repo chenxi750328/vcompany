@@ -5,58 +5,591 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>文档阅读</title>
   <style>
-    :root { --bg:#0f1117; --text:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#58a6ff; }
-    body { font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px 24px 48px; line-height: 1.6; max-width: 900px; }
-  .bar { margin-bottom: 16px; font-size: 13px; color: var(--muted); }
-  .bar a { color: var(--accent); }
-  #doc h1,#doc h2,#doc h3 { color: var(--accent); margin-top: 1.2em; }
-  #doc table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; }
-  #doc th,#doc td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
-  #doc th { background: #161b22; }
-  #doc code { background: #161b22; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
-  #doc blockquote { border-left: 3px solid var(--accent); margin: 12px 0; padding-left: 12px; color: var(--muted); }
-  #doc hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
-  .err { color: #f85149; }
+    :root { --bg:#0f1117; --text:#e6edf3; --muted:#8b949e; --border:#30363d; --accent:#58a6ff; --gold:#e8b84a; --go:#3fb950; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.6; }
+    .wrap { display: grid; grid-template-columns: 1fr; gap: 0; min-height: 100vh; }
+    .wrap.review-mode { grid-template-columns: 1fr 320px; }
+    @media (max-width: 960px) { .wrap.review-mode { grid-template-columns: 1fr; } }
+    .main { padding: 16px 24px 48px; max-width: 900px; }
+    .bar { margin-bottom: 16px; font-size: 13px; color: var(--muted); }
+    .bar a { color: var(--accent); }
+    .approve-panel { display: none; border: 2px solid var(--gold); border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; background: #161b22; }
+    .approve-panel.show { display: block; }
+    .approve-panel h2 { margin: 0 0 8px; font-size: 1rem; color: var(--gold); }
+    .approve-panel textarea { width: 100%; min-height: 56px; margin: 8px 0; background: #0d1117; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; }
+    .approve-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .approve-actions button { border: 1px solid var(--border); background: #21262d; color: var(--text); border-radius: 8px; padding: 8px 14px; cursor: pointer; font: inherit; }
+    .approve-actions button.primary { background: var(--gold); color: #1a1200; border-color: var(--gold); font-weight: 600; }
+    .approve-done { color: var(--go); font-size: 14px; }
+    .approve-err { color: #f85149; font-size: 13px; }
+    #doc h1,#doc h2,#doc h3 { color: var(--accent); margin-top: 1.2em; }
+    #doc table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; }
+    #doc th,#doc td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    #doc th { background: #161b22; }
+    #doc code { background: #161b22; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    #doc blockquote { border-left: 3px solid var(--accent); margin: 12px 0; padding: 8px 12px; color: var(--muted); background: #161b22; border-radius: 0 6px 6px 0; }
+    #doc blockquote.review-open { border-left-color: #f85149; background: #2d1b1b; color: #e6edf3; }
+    #doc blockquote.review-warn { border-left-color: var(--gold); background: #2d2a1b; }
+    #doc hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+    #doc .mermaid { background: #161b22; border: 1px solid var(--border); border-radius: 8px; padding: 16px 12px; margin: 16px 0; overflow-x: auto; text-align: center; }
+    #doc .mermaid svg { max-width: 100%; height: auto; }
+    #doc .mermaid-err { color: #f85149; font-size: 12px; margin: 8px 0; white-space: pre-wrap; text-align: left; }
+    .err { color: #f85149; }
+    .review-side { display: none; border-left: 1px solid var(--border); background: #161b22; padding: 14px 12px; font-size: 12px; overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
+    .wrap.review-mode .review-side { display: block; }
+    .review-side h2 { margin: 0 0 8px; font-size: 14px; color: var(--gold); }
+    .review-side .hint { color: var(--muted); font-size: 11px; margin-bottom: 10px; line-height: 1.45; }
+    .review-side textarea, .review-side select, .review-side input { width: 100%; background: #0d1117; border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 12px; margin: 4px 0; }
+    .review-side textarea { min-height: 72px; }
+    .review-side button { border: 1px solid var(--border); background: #21262d; color: var(--text); border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 12px; margin: 4px 4px 4px 0; }
+    .review-side button.primary { border-color: var(--gold); color: var(--gold); }
+    .cmt { border-left: 3px solid var(--border); padding: 6px 8px; margin: 8px 0; background: #0d1117; }
+    .cmt.BLOCK { border-color: #f85149; }
+    .cmt.WARN { border-color: var(--gold); }
+    .cmt-meta { color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .cmt-actions button { font-size: 10px; padding: 3px 6px; margin: 4px 4px 0 0; }
+    #doc h1, #doc h2, #doc h3, #doc p, #doc li { cursor: pointer; }
+    #doc .pick-on { outline: 1px dashed var(--gold); background: rgba(232,184,74,0.08); }
+    .pick-hint { color: var(--gold); font-size: 11px; }
+    .snippet { background: #0d1117; border: 1px dashed var(--border); padding: 8px; font-family: ui-monospace, monospace; font-size: 11px; white-space: pre-wrap; margin-top: 8px; }
+    #doc-version-banner { display: none; border: 1px solid var(--gold); border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; background: #1a1608; color: var(--gold); font-size: 13px; }
+    #doc-version-banner.show { display: block; }
+    #doc-version-banner button { margin-left: 10px; border: 1px solid var(--gold); background: transparent; color: var(--gold); border-radius: 6px; padding: 2px 8px; cursor: pointer; font: inherit; font-size: 12px; }
   </style>
 </head>
 <body>
-  <p class="bar"><a id="back-link" href="/dashboard/tr1-materials.html">← TR1 材料索引</a> · <span id="path-label"></span></p>
-  <div id="doc"><p class="muted">加载中…</p></div>
+  <div class="wrap" id="layout">
+    <div class="main">
+      <p class="bar">
+        <a id="back-link" href="/dashboard/tr1-materials.html">← TR1 材料索引</a> ·
+        <span id="path-label"></span> ·
+        <a href="/docs/04-ops/文档评审批注约定_V1.md" id="review-guide" style="display:none">批注约定</a>
+      </p>
+      <div id="approve-panel" class="approve-panel">
+        <h2>总裁批示 · 类脑 IPD/QA 裁剪</h2>
+        <p class="bar" style="margin:0">VP 已确认（CI 不裁剪）。请在下方批注后点击按钮，批示将写入文档 §5 与 QA 记录。</p>
+        <textarea id="approve-note" placeholder="批注（可选）…"></textarea>
+        <div class="approve-actions">
+          <button type="button" class="primary" id="btn-approve">批准生效</button>
+          <button type="button" id="btn-conditional">附条件批准</button>
+          <button type="button" id="btn-reject">驳回</button>
+        </div>
+        <p id="approve-msg"></p>
+      </div>
+      <div id="doc-version-banner"></div>
+      <div id="doc"><p class="muted">加载中…</p></div>
+    </div>
+    <aside class="review-side" id="review-side">
+      <h2>评审批注</h2>
+      <p class="hint"><span class="pick-hint">点左侧标题/段落</span>可自动填章节。<b>提交意见</b>即写入集成评审真源（<code>data/reviews/</code>），不丢、不必粘贴进文档。文档批注块仅作可选 Git 镜像。</p>
+      <label>级别</label>
+      <select id="rv-sev"><option>BLOCK</option><option selected>WARN</option><option>NOTE</option><option>INFO</option></select>
+      <label>作者</label>
+      <select id="rv-author">
+        <option value="human-vp" data-label="陈小五-VP">陈小五-VP</option>
+        <option value="human-ceo" data-label="陈菩提">陈菩提</option>
+        <option value="ag-chenfangzhu" data-label="陈方柱">陈方柱</option>
+        <option value="ag-chenfangsi" data-label="陈方思">陈方思</option>
+        <option value="ag-cursor-agent" data-label="陈正飞">陈正飞</option>
+        <option value="ag-llama-agent" data-label="陈正齐">陈正齐</option>
+        <option value="ag-claude-agent" data-label="陈正孤" data-kind="content">陈正孤·同行评审</option>
+        <option value="ag-chenfangse" data-label="陈方瑟" data-kind="process_audit">陈方瑟·QA过程审计</option>
+      </select>
+      <label>章节（可选）</label>
+      <input id="rv-section" placeholder="§2.1 或标题关键词" />
+      <label>意见</label>
+      <textarea id="rv-body" placeholder="评审意见…"></textarea>
+      <button type="button" class="primary" id="btn-submit-comment">提交评审意见</button>
+      <button type="button" id="btn-submit-round" style="border-color:var(--gold);color:var(--gold)">本轮提交（我这边无补充）</button>
+      <p class="hint" id="rv-role-hint"></p>
+      <button type="button" id="btn-reopen-round" style="border-color:#56d364;color:#56d364;display:none">作者改完·开启下一轮</button>
+      <p class="hint" id="rv-phase-hint"></p>
+      <button type="button" id="btn-copy-marker">可选：复制为文档批注块</button>
+      <button type="button" id="btn-sync-markers">从文档同步批注（IDE 写了批注块时用）</button>
+      <a href="/dashboard/reviews.html" style="font-size:11px;color:var(--accent)">集成评审看板 →</a>
+      <div id="rv-snippet" class="snippet" style="display:none"></div>
+      <h2 style="margin-top:14px;font-size:13px">已登记意见</h2>
+      <div id="rv-list"></div>
+    </aside>
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    if (typeof mermaid !== "undefined") {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "dark",
+        securityLevel: "loose",
+        fontFamily: 'system-ui, "Segoe UI", "Microsoft YaHei", sans-serif',
+        flowchart: { htmlLabels: true, useMaxWidth: true, curve: "basis" },
+        sequence: { useMaxWidth: true, wrap: true },
+      });
+    }
+  </script>
   <script>
     (function () {
+      const TODO_ID = "neuro-ipd-qa-president-approve-20260608";
       const params = new URLSearchParams(location.search);
-      const src = params.get("src");
       const from = params.get("from");
+      const reviewId = params.get("review");
+
+      function decodeUriPath(path) {
+        let p = path || "";
+        for (let i = 0; i < 4; i++) {
+          if (!/%[0-9A-Fa-f]{2}/.test(p)) break;
+          try {
+            const next = decodeURIComponent(p);
+            if (next === p) break;
+            p = next;
+          } catch (_) { break; }
+        }
+        return p;
+      }
+
+      function normalizeDocSrc(raw) {
+        if (!raw) return raw;
+        let p = decodeUriPath(raw);
+        if (!p.startsWith("/")) p = "/" + p;
+        return p;
+      }
+
+      const src = normalizeDocSrc(params.get("src"));
+
+      function mdViewerUrl(absPath, hash) {
+        const path = normalizeDocSrc(absPath);
+        let u = "/dashboard/md-viewer.html?src=" + encodeURIComponent(path) + "&from=" + (from || "tr1");
+        if (reviewId) u += "&review=" + encodeURIComponent(reviewId);
+        return u + (hash || "");
+      }
+      const layout = document.getElementById("layout");
+      const doc = document.getElementById("doc");
       const back = document.getElementById("back-link");
       const backs = {
         tr1: { href: "/dashboard/tr1-materials.html", label: "← TR1 材料索引" },
         neuro: { href: "/dashboard/neuromorphic-tr1.html", label: "← 类脑 TR1 看板" },
         burndown: { href: "/dashboard/president-burndown.html", label: "← 里程碑燃尽" },
         console: { href: "/dashboard/president-console.html", label: "← 总裁对话台" },
+        reviews: { href: "/dashboard/reviews.html", label: "← 集成评审" },
       };
       const b = backs[from] || backs.tr1;
       back.href = b.href;
       back.textContent = b.label;
-      const doc = document.getElementById("doc");
-      const label = document.getElementById("path-label");
+      if (reviewId) {
+        if (reviewId === "REV-document-_") {
+          const u = new URL(location.href);
+          u.searchParams.set("review", "REV-document-交付件_需求分析说明书");
+          location.replace(u.toString());
+          return;
+        }
+        layout.classList.add("review-mode");
+        document.getElementById("review-guide").style.display = "inline";
+        document.getElementById("review-guide").href =
+          "/dashboard/md-viewer.html?src=" + encodeURIComponent("/docs/04-ops/文档评审批注约定_V1.md") + "&from=reviews";
+      }
+
+      function neuroDocUrl(relPath, reviewId) {
+        const p = relPath.startsWith("/") ? relPath : "/docs/neuromorphic-computing/" + relPath.replace(/^\.\//, "");
+        let u = "/dashboard/md-viewer.html?src=" + encodeURIComponent(p) + "&from=neuro";
+        if (reviewId) u += "&review=" + encodeURIComponent(reviewId);
+        return u;
+      }
+
+      function resolveDocHref(href) {
+        if (!href || /^https?:\/\//i.test(href) || href.startsWith("mailto:")) return href;
+        if (href.startsWith("/dashboard/md-viewer.html")) {
+          const u = new URL(href, location.origin);
+          const inner = u.searchParams.get("src");
+          if (!inner) return href;
+          const fixed = normalizeDocSrc(inner);
+          const rebuilt = mdViewerUrl(fixed, u.hash || "");
+          return rebuilt;
+        }
+        const hashIdx = href.indexOf("#");
+        const hash = hashIdx >= 0 ? href.slice(hashIdx) : "";
+        let path = decodeUriPath(hashIdx >= 0 ? href.slice(0, hashIdx) : href);
+        if (!path) return href;
+        const base = (src || "").replace(/^\//, "");
+        const dirParts = base.split("/");
+        dirParts.pop();
+        if (!path.startsWith("/")) {
+          const out = dirParts.slice();
+          for (const seg of path.split("/")) {
+            const segDec = decodeUriPath(seg);
+            if (!segDec || segDec === ".") continue;
+            if (segDec === "..") out.pop();
+            else out.push(segDec);
+          }
+          path = "/" + out.join("/");
+        } else {
+          path = normalizeDocSrc(path);
+        }
+        if (path.startsWith("/docs/neuromorphic-computing/") || (src || "").includes("neuromorphic-computing")) {
+          if (/\.md$/i.test(path) && !path.startsWith("/docs/neuromorphic-computing/")) {
+            const baseName = path.split("/").pop();
+            if (baseName) path = "/docs/neuromorphic-computing/" + baseName;
+          }
+        }
+        if (/\.md$/i.test(path)) return mdViewerUrl(path, hash);
+        if (!path.startsWith("/")) path = "/" + path;
+        return path + hash;
+      }
+
+      function rewriteDocLinks() {
+        doc.querySelectorAll("a[href]").forEach((a) => {
+          const raw = a.getAttribute("href");
+          const resolved = resolveDocHref(raw);
+          if (resolved && resolved !== raw) a.setAttribute("href", resolved);
+        });
+      }
+
+      function bindDocLinkClicks() {
+        if (doc.dataset.linksBound) return;
+        doc.dataset.linksBound = "1";
+        doc.addEventListener("click", (ev) => {
+          const a = ev.target.closest("a[href]");
+          if (!a || !doc.contains(a)) return;
+          const raw = a.getAttribute("href");
+          if (!raw || /^https?:\/\//i.test(raw) || raw.startsWith("mailto:")) return;
+          const resolved = resolveDocHref(raw);
+          if (resolved.startsWith("/dashboard/md-viewer.html")) {
+            ev.preventDefault();
+            location.assign(resolved);
+          }
+        });
+      }
+
+      function scrollToHash() {
+        const h = location.hash.replace(/^#/, "");
+        if (!h) return;
+        const slug = decodeURIComponent(h).toLowerCase();
+        const sec = slug.match(/^(\d+(?:\.\d+)*)/);
+        for (const el of doc.querySelectorAll("h1,h2,h3,h4")) {
+          const id = (el.id || "").toLowerCase();
+          const txt = (el.textContent || "").trim();
+          if (id === slug || id.includes(slug)) {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+            return;
+          }
+          if (sec) {
+            const re = new RegExp("^" + sec[1].replace(/\./g, "\\.") + "(?:[\\s\\.、]|$)");
+            if (re.test(txt)) {
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+              return;
+            }
+          }
+        }
+      }
+
+      async function renderMermaidBlocks(container) {
+        if (typeof mermaid === "undefined") return;
+        const codes = container.querySelectorAll("pre > code.language-mermaid, pre > code.lang-mermaid");
+        const nodes = [];
+        codes.forEach((code) => {
+          const pre = code.parentElement;
+          if (!pre) return;
+          const div = document.createElement("div");
+          div.className = "mermaid";
+          div.textContent = code.textContent;
+          pre.replaceWith(div);
+          nodes.push(div);
+        });
+        if (!nodes.length) return;
+        try {
+          await mermaid.run({ nodes, suppressErrors: true });
+        } catch (e) {
+          nodes.forEach((n) => {
+            if (n.querySelector("svg")) return;
+            const src = n.textContent;
+            n.innerHTML = '<p class="mermaid-err">图渲染失败：' + String(e.message || e) + "</p>";
+            const fallback = document.createElement("pre");
+            fallback.textContent = src;
+            n.appendChild(fallback);
+          });
+        }
+      }
+
+      async function renderMd(text) {
+        if (typeof marked !== "undefined") {
+          doc.innerHTML = marked.parse(text, { gfm: true, breaks: true, headerIds: true, mangle: false });
+        } else {
+          doc.innerHTML = "<pre style=\"white-space:pre-wrap\">" + text.replace(/</g, "&lt;") + "</pre>";
+        }
+        doc.querySelectorAll("blockquote").forEach((bq) => {
+          const t = bq.textContent || "";
+          if (t.indexOf("【评审·") < 0) return;
+          if (t.indexOf("BLOCK") >= 0) bq.classList.add("review-open");
+          else if (t.indexOf("WARN") >= 0) bq.classList.add("review-warn");
+        });
+        rewriteDocLinks();
+        bindDocLinkClicks();
+        attachPickTargets();
+        await renderMermaidBlocks(doc);
+        scrollToHash();
+      }
+
+      function sectionFromEl(el) {
+        const t = (el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80);
+        const m = t.match(/§[\d.]+[A-Za-z]?/);
+        if (m) return m[0];
+        if (/^h[1-3]$/i.test(el.tagName)) return t.slice(0, 48);
+        let prev = el;
+        while (prev && prev !== doc) {
+          if (/^H[1-3]$/.test(prev.tagName)) {
+            const ht = (prev.textContent || "").trim();
+            const hm = ht.match(/§[\d.]+[A-Za-z]?/);
+            return hm ? hm[0] : ht.slice(0, 48);
+          }
+          prev = prev.previousElementSibling || prev.parentElement;
+        }
+        return t.slice(0, 32);
+      }
+
+      function attachPickTargets() {
+        if (!reviewId) return;
+        doc.querySelectorAll("h1,h2,h3,p,li").forEach((el) => {
+          el.addEventListener("click", (ev) => {
+            if (ev.target.closest("a")) return;
+            ev.stopPropagation();
+            doc.querySelectorAll(".pick-on").forEach((x) => x.classList.remove("pick-on"));
+            el.classList.add("pick-on");
+            document.getElementById("rv-section").value = sectionFromEl(el);
+          });
+        });
+      }
+
+      function formatMarker(sev, authorLabel, body, section) {
+        let text = body.trim();
+        if (section && text.indexOf("§") < 0) text = section.trim() + " " + text;
+        return "> **【评审·" + sev + "·" + authorLabel + "】** " + text;
+      }
+
+      function parseDocVersion(text) {
+        const m1 = text.match(/当前稿版本[^\n]*\*\*V([\d.]+)\*\*/);
+        if (m1) return "V" + m1[1];
+        const m2 = text.match(/\|\s*版本\s*\|\s*(V[\d.]+)/);
+        return m2 ? m2[1] : null;
+      }
+
+      function updateDocVersionBanner(text) {
+        const el = document.getElementById("doc-version-banner");
+        if (!el) return;
+        const bodyVer = parseDocVersion(text || "");
+        const bind = window.__reviewDocBinding || {};
+        const bindVer = bind.version || "";
+        const hash = bind.contentHash ? bind.contentHash.slice(0, 8) : "—";
+        const parts = [];
+        if (bodyVer) parts.push("正文版本 " + bodyVer);
+        if (bindVer) parts.push("评审绑定 " + bindVer);
+        parts.push("hash=" + hash);
+        el.className = "show";
+        el.innerHTML = parts.join(" · ") +
+          ' <button type="button" id="btn-force-reload-doc">强制刷新正文</button>';
+        const btn = document.getElementById("btn-force-reload-doc");
+        if (btn) btn.onclick = () => reloadDoc(true);
+      }
+
+      async function reloadDoc(force) {
+        if (!src || !src.startsWith("/")) return;
+        const cacheBust = (src.includes("?") ? "&" : "?") + "_t=" + Date.now();
+        const t = await fetch(src + cacheBust, { cache: force ? "reload" : "default" }).then((x) => {
+          if (!x.ok) throw new Error("HTTP " + x.status);
+          return x.text();
+        });
+        window.__lastDocText = t;
+        await renderMd(t);
+        updateDocVersionBanner(t);
+        if (reviewId) await loadReview();
+      }
+
+      function updateRoleUi() {
+        const sel = document.getElementById("rv-author");
+        const opt = sel.selectedOptions[0];
+        const isAudit = opt && opt.dataset.kind === "process_audit";
+        document.getElementById("btn-submit-comment").textContent = isAudit ? "登记过程审计发现" : "提交评审意见";
+        document.getElementById("btn-submit-round").textContent = isAudit ? "过程审计·本轮提交" : "本轮提交（我这边无补充）";
+        const rh = document.getElementById("rv-role-hint");
+        if (rh) rh.textContent = isAudit
+          ? "QA 审计评审流程与质量达标（闸门/闭环/质量分），非主审文档正文"
+          : "内容评审：评交付件正文、可实现性、可验证性";
+      }
+
+      async function loadReview() {
+        if (!reviewId) return;
+        try {
+          const r = await fetch("/api/reviews/" + encodeURIComponent(reviewId) + "?_t=" + Date.now());
+          if (!r.ok) return;
+          const data = await r.json();
+          window.__reviewDocBinding = (data.roundWorkflow || {}).docBinding || {};
+          updateDocVersionBanner(window.__lastDocText || "");
+          updateRoleUi();
+          const wf = data.roundWorkflow || {};
+          const locked = (wf.phase || data.status) === "awaiting_author";
+          document.getElementById("btn-submit-comment").disabled = locked;
+          document.getElementById("btn-submit-round").style.display = locked ? "none" : "inline-block";
+          document.getElementById("btn-reopen-round").style.display = locked ? "inline-block" : "none";
+          const ph = document.getElementById("rv-phase-hint");
+          const bind = wf.docBinding || {};
+          if (ph) {
+            const hashHint = bind.contentHash ? ` · hash=${bind.contentHash.slice(0, 8)}` : "";
+            ph.textContent = locked
+              ? "作者修改中 · 不可加意见"
+              : `第${wf.roundNumber || 1}轮收意见 · 文档 ${bind.version || "—"}${hashHint}`;
+          }
+          const list = document.getElementById("rv-list");
+          const comments = data.comments || [];
+          const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+          list.innerHTML = comments.length ? comments.map((c) => {
+            const isHuman = c.authorKind === "human" || String(c.author||"").startsWith("human-");
+            const canEdit = isHuman && c.source !== "outbox";
+            const acts = canEdit ? `<div class="cmt-actions">
+              <button type="button" data-edit="${esc(c.commentId)}">改</button>
+              <button type="button" data-del="${esc(c.commentId)}">删</button>
+            </div>` : "";
+            const tag = (c.authorKind === "ag" || String(c.author||"").startsWith("ag-")) ? "AG" : "人";
+            return `<div class="cmt ${c.severity || ""}"><div>${esc(c.body)}</div>
+              <div class="cmt-meta">${esc(c.severity)} · ${esc(c.authorLabel||c.author)} · ${tag} · ${esc(c.status||"open")} · ${esc(c.source||"")}</div>${acts}</div>`;
+          }).join("") : '<span class="hint">暂无；在文档中加批注块后同步</span>';
+          list.querySelectorAll("[data-del]").forEach((btn) => {
+            btn.onclick = async () => {
+              if (!confirm("删除这条意见？")) return;
+              await fetch(`/api/reviews/${encodeURIComponent(reviewId)}/comments/${encodeURIComponent(btn.dataset.del)}`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "delete", by: "human-vp" }),
+              });
+              loadReview();
+            };
+          });
+          list.querySelectorAll("[data-edit]").forEach((btn) => {
+            btn.onclick = async () => {
+              const body = prompt("修改意见正文", "");
+              if (body === null) return;
+              await fetch(`/api/reviews/${encodeURIComponent(reviewId)}/comments/${encodeURIComponent(btn.dataset.edit)}`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "update", by: "human-vp", body }),
+              });
+              loadReview();
+            };
+          });
+        } catch (e) { /* ignore */ }
+      }
+
+      async function submitComment() {
+        const sev = document.getElementById("rv-sev").value;
+        const sel = document.getElementById("rv-author");
+        const author = sel.value;
+        const body = document.getElementById("rv-body").value.trim();
+        const section = document.getElementById("rv-section").value.trim();
+        if (!body) return alert("请填写意见");
+        if (!reviewId) return alert("缺少 review 参数");
+        const fullBody = (section ? section + " " : "") + body;
+        const isAudit = sel.selectedOptions[0] && sel.selectedOptions[0].dataset.kind === "process_audit";
+        const res = await fetch("/api/reviews/" + encodeURIComponent(reviewId) + "/comments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            author,
+            authorKind: author.startsWith("human-") ? "human" : "ag",
+            severity: sev,
+            category: isAudit ? "process_audit" : "general",
+            body: fullBody,
+            location: { file: src, section: section || undefined },
+          }),
+        });
+        const j = await res.json();
+        if (!res.ok) return alert(j.error || "提交失败");
+        document.getElementById("rv-body").value = "";
+        loadReview();
+        alert("意见已保存。可在集成评审看板查看，或点「本轮提交·请作者处理」派给作者。");
+      }
+
+      document.getElementById("rv-author").onchange = updateRoleUi;
+      document.getElementById("btn-submit-comment").onclick = submitComment;
+      updateRoleUi();
+
+      document.getElementById("btn-copy-marker").onclick = async () => {
+        const sev = document.getElementById("rv-sev").value;
+        const sel = document.getElementById("rv-author");
+        const authorLabel = sel.selectedOptions[0].dataset.label;
+        const body = document.getElementById("rv-body").value.trim();
+        const section = document.getElementById("rv-section").value.trim();
+        if (!body) return alert("请填写意见");
+        const line = formatMarker(sev, authorLabel, body, section);
+        document.getElementById("rv-snippet").style.display = "block";
+        document.getElementById("rv-snippet").textContent = line;
+        try { await navigator.clipboard.writeText(line + "\n"); alert("批注块已复制（可选粘贴进 IDE 文档）"); } catch (e) { alert(line); }
+      };
+
+      document.getElementById("btn-submit-round").onclick = async () => {
+        if (!reviewId) return;
+        const sel = document.getElementById("rv-author");
+        const note = prompt("本轮说明（可选）", "我这边无补充") || "";
+        const res = await fetch("/api/reviews/" + encodeURIComponent(reviewId) + "/submit-round", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ by: sel.value, note }),
+        });
+        const j = await res.json();
+        if (!res.ok) return alert(j.error || "提交失败");
+        if (j.gateClosed) alert("全员已提交 · 进入作者修改");
+        else alert("已登记 · 还缺：" + (j.pendingLabels || []).join("、"));
+        loadReview();
+      };
+
+      document.getElementById("btn-reopen-round").onclick = async () => {
+        if (!reviewId) return;
+        const sel = document.getElementById("rv-author");
+        const note = prompt("开启下一轮说明", "作者已改版") || "";
+        const res = await fetch("/api/reviews/" + encodeURIComponent(reviewId) + "/reopen-round", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ by: sel.value, note }),
+        });
+        const j = await res.json();
+        if (!res.ok) return alert(j.error || "失败");
+        alert("已开启第 " + ((j.review||{}).roundWorkflow||{}).roundNumber + " 轮");
+        loadReview();
+      };
+
+      document.getElementById("btn-sync-markers").onclick = async () => {
+        if (!reviewId || !src) return;
+        const rel = decodeURIComponent(src).replace(/^\//, "");
+        const r = await fetch("/api/reviews/import-markers", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ docPath: rel, reviewId }),
+        });
+        const j = await r.json();
+        if (!r.ok) return alert(j.error || r.status);
+        const rm = j.removed ? "，移除 " + j.removed + " 条已删批注" : "";
+        alert("已从文档导入 " + (j.imported || 0) + " 条新批注" + rm);
+        loadReview();
+        const t = await fetch(src + ((src.includes("?") ? "&" : "?") + "_t=" + Date.now())).then((x) => x.text());
+        await renderMd(t);
+      };
+
+      async function loadApprovalStatus() {
+        const panel = document.getElementById("approve-panel");
+        if (!src || src.indexOf("IPD-QA") < 0) return;
+        panel.classList.add("show");
+        try {
+          const r = await fetch("/api/neuromorphic/ipd-qa/status");
+          const data = await r.json();
+          if (data.status && data.status !== "pending") {
+            panel.querySelector(".approve-actions").style.display = "none";
+            document.getElementById("approve-note").style.display = "none";
+          }
+        } catch (e) { /* */ }
+      }
+
       if (!src || !src.startsWith("/")) {
-        doc.innerHTML = "<p class=\"err\">缺少参数 src（须以 / 开头的站内路径）</p>";
+        doc.innerHTML = "<p class=\"err\">缺少参数 src</p>";
         return;
       }
-      label.textContent = decodeURIComponent(src);
-      document.title = label.textContent.split("/").pop() || "文档";
-      fetch(src)
-        .then((r) => {
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          return r.text();
-        })
-        .then((text) => {
-          doc.innerHTML = marked.parse(text, { gfm: true, breaks: true });
-        })
-        .catch((e) => {
-          doc.innerHTML = "<p class=\"err\">加载失败：" + e.message + "</p>";
-        });
+      document.getElementById("path-label").textContent = decodeURIComponent(src);
+      document.title = document.getElementById("path-label").textContent.split("/").pop() || "文档";
+      loadApprovalStatus();
+      reloadDoc(true).catch((e) => { doc.innerHTML = "<p class=\"err\">加载失败：" + e.message + "</p>"; });
     })();
   </script>
 </body>

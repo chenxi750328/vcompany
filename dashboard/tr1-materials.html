@@ -110,8 +110,13 @@
       <h2 id="sec-admission">一、TR1 准入（8 项 · 缺一不得开会）</h2>
       <ul class="docs" id="admission-list"><li class="muted">加载…</li></ul>
     </div>
+    <div class="card" style="grid-column: 1 / -1; border-color: #e8b84a;">
+      <h2>集成评审 · 四件套（模版×2 + 检查单 + 交付件×2）</h2>
+      <p class="muted" style="margin:0 0 10px">真源 <code>data/projects/vcompany-v1/deliverables-v1.json</code> · 门径/TR 不进文件名 · <a href="reviews.html">集成评审看板 →</a></p>
+      <ul class="docs" id="integration-pack-list"><li class="muted">加载…</li></ul>
+    </div>
     <div class="card">
-      <h2>二、评审与检查单</h2>
+      <h2>二、其他评审辅助材料</h2>
       <ul class="docs" id="review-list"></ul>
     </div>
     <div class="card">
@@ -132,14 +137,21 @@
   <script>
     const FROM = "tr1";
 
-    function mdViewer(relPath) {
+    const REVIEW_IDS = {
+      "docs/03-ipd/VC-V1-需求分析和系统设计.md": "REV-document-VC-V1-需求分析和系统设计",
+      "docs/03-ipd/VC-V1-架构设计.md": "REV-document-VC-V1-架构设计",
+    };
+
+    function mdViewer(relPath, reviewId) {
       const src = "/" + relPath.replace(/^\//, "");
-      return `/dashboard/md-viewer.html?src=${encodeURIComponent(src)}&from=${FROM}`;
+      let u = `/dashboard/md-viewer.html?src=${encodeURIComponent(src)}&from=${FROM}`;
+      if (reviewId) u += `&review=${encodeURIComponent(reviewId)}`;
+      return u;
     }
 
     function assetHref(relPath) {
       const p = relPath.replace(/^\//, "");
-      if (p.endsWith(".md")) return mdViewer(p);
+      if (p.endsWith(".md")) return mdViewer(p, REVIEW_IDS[p] || "");
       return "/" + p;
     }
 
@@ -150,8 +162,13 @@
       return `<li><a href="${href}">${b}<span>${label || relPath.split("/").pop()}</span></a></li>`;
     }
 
+    const INTEGRATION_KIND_BADGE = {
+      template: '<span class="badge json">模版</span>',
+      checklist: '<span class="badge ok">检查单</span>',
+      deliverable: '<span class="badge ok">交付件</span>',
+    };
+
     const REVIEW = [
-      ["docs/03-ipd/TR1-检查单_草案.md", "TR1 检查单（草案 · 必过项）"],
       ["docs/03-ipd/QA与工程门禁基线_V1.md", "QA 与工程门禁基线"],
       ["docs/03-ipd/QA缺陷密度与AG基线_V1.md", "QA 缺陷密度与 AG 基线"],
       ["docs/03-ipd/QA组织与职责_RACI_V1.md", "QA 组织与职责 RACI"],
@@ -188,18 +205,37 @@
       ["data/ccb-reverify-policy.json", "CCB 重验策略"],
       ["data/vp-debate-queue.jsonl", "互搏队列（jsonl）"],
       ["data/ipd-milestones.json", "IPD 里程碑 / 燃尽真源"],
-      ["data/delivery-scope-v1.json", "交付范围（已交付/未交付）"],
+      ["data/projects/vcompany-v1/deliverables-v1.json", "TR1 交付件路径真源（仅两篇+附录链接）"],
       ["data/qa-defect-baseline.json", "QA 缺陷密度目标"],
     ];
 
     document.getElementById("review-list").innerHTML = REVIEW.map(([p, l]) => li(p, l)).join("");
+
+    fetch("/data/projects/vcompany-v1/deliverables-v1.json")
+      .then((r) => r.json())
+      .then((d) => {
+        const pack = d.integrationReviewPack || [];
+        const rows = pack.map((item) => {
+          const badge = INTEGRATION_KIND_BADGE[item.kind] || "";
+          const label = `${item.seq}. ${item.title}` + (item.note ? ` — ${item.note}` : "");
+          if (item.kind === "deliverable" && item.reviewId) {
+            REVIEW_IDS[item.path] = item.reviewId;
+          }
+          return li(item.path, label, badge);
+        });
+        document.getElementById("integration-pack-list").innerHTML = rows.join("") || "<li class=\"muted\">无 integrationReviewPack</li>";
+      })
+      .catch(() => {
+        document.getElementById("integration-pack-list").innerHTML = "<li class=\"muted\">无法加载 deliverables-v1.json</li>";
+      });
+
     document.getElementById("ops-list").innerHTML = OPS.map(([p, l]) => li(p, l)).join("");
     document.getElementById("json-list").innerHTML = JSON_SRC.map(([p, l]) => li(p, l)).join("");
 
     const ADMISSION_PATH = {
       "OR 列表": "docs/03-ipd/TR1-OR列表_V1.md",
-      "需求分析": "docs/03-ipd/TR1-需求分析_V1.md",
-      "领域架构": "docs/03-ipd/TR1-领域架构与运行时_V1.md",
+      "需求分析和系统设计": "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+      "架构设计": "docs/03-ipd/VC-V1-架构设计.md",
       "方案成本": "docs/03-ipd/TR1-方案备选与成本估算_V1.md",
       "竞争分析": "docs/03-ipd/TR1-编排竞争分析与方案对比_V1.md",
       "runtime schema": "data/schemas/runtime-invoke-v1.schema.json",

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工单系统 · 项目总览</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6edf3; margin: 0; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; margin: 0 0 4px; }
+    .sub { color: #8b949e; font-size: 12px; margin-bottom: 14px; }
+    a { color: #58a6ff; text-decoration: none; }
+    .hero { background: linear-gradient(135deg, #161b22 0%, #1c2128 100%); border: 1px solid #30363d; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+    .hero-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+    .hero-light { font-size: 32px; line-height: 1; }
+    .hero-title { font-size: 16px; font-weight: 600; }
+    .risk-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #21262d; color: #f0a500; }
+    .risk-pill.high { background: #3d1f1f; color: #f85149; }
+    .risk-pill.mid { background: #3d2e1f; color: #d29922; }
+    .pipeline { display: flex; align-items: stretch; gap: 0; margin: 14px 0 10px; flex-wrap: wrap; }
+    .pipe-node { flex: 1; min-width: 120px; text-align: center; padding: 10px 8px; border: 1px solid #30363d; background: #0d1117; position: relative; }
+    .pipe-node:first-child { border-radius: 8px 0 0 8px; }
+    .pipe-node:last-child { border-radius: 0 8px 8px 0; }
+    .pipe-node.weak { border-color: #f85149; box-shadow: inset 0 0 0 1px #f8514966; }
+    .pipe-node .plbl { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; }
+    .pipe-node.or .plbl { color: #f0a500; }
+    .pipe-node.ft .plbl { color: #56d364; }
+    .pipe-node.sr .plbl { color: #58a6ff; }
+    .pipe-node.ar .plbl { color: #d2a8ff; }
+    .pipe-node .plight { font-size: 22px; margin-top: 4px; }
+    .pipe-arrow { color: #484f58; align-self: center; font-size: 14px; padding: 0 2px; }
+    .heads { margin: 8px 0 0; padding-left: 18px; font-size: 12px; color: #c9d1d9; }
+    .heads li { margin: 4px 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px; }
+    .card h2 { margin: 0 0 10px; font-size: 14px; color: #58a6ff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid #21262d; text-align: left; vertical-align: top; }
+    th { color: #f0a500; }
+    .mono { font-family: ui-monospace, monospace; font-size: 11px; color: #8b949e; }
+    .path { font-size: 11px; color: #8b949e; margin-top: 6px; }
+    .matrix { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mcell { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 8px 10px; min-width: 100px; font-size: 11px; }
+    .mcell .mk { font-weight: 600; margin-bottom: 4px; }
+    .block { border-left: 3px solid #f85149; padding-left: 10px; margin-bottom: 8px; font-size: 12px; }
+    .counts { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; margin-top: 8px; }
+    .counts span { background: #21262d; padding: 4px 8px; border-radius: 4px; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .nav-tabs a { font-size: 12px; padding: 6px 12px; border-radius: 6px; border: 1px solid #30363d; background: #161b22; }
+    .nav-tabs a.active { border-color: #f0a500; color: #f0a500; }
+  </style>
+  <link rel="stylesheet" href="/dashboard/work-orders-health-bar.css" />
+</head>
+<body>
+  <h1>工单系统 · 项目总览</h1>
+  <div class="sub">
+    一屏看清 IPD 链短板、瓶颈工单与依赖阻塞 ·
+    <a href="/dashboard/index.html">PM 看板</a>
+  </div>
+  <div class="nav-tabs">
+    <a href="/dashboard/work-orders-overview.html" class="active">项目总览</a>
+    <a href="/dashboard/work-orders-requirements.html">需求视图</a>
+    <a href="/dashboard/work-orders-project.html">项目管理视图</a>
+    <a href="/dashboard/work-orders-dag.html">DAG</a>
+    <a href="/dashboard/flows.html">WORKFLOW</a>
+    <a href="/dashboard/scheduling-input.html">调度输入</a>
+    <a href="/dashboard/work-orders.html">工单列表</a>
+  </div>
+
+  <div id="hero" class="hero">加载中…</div>
+
+  <div class="card" style="margin-bottom:12px" id="dag-card">
+    <h2>管理 DAG 摘要</h2>
+    <p class="sub" style="margin:0 0 8px">
+      工单依赖图（非树）· <a href="/dashboard/work-orders-dag.html">打开 DAG 视图</a>
+    </p>
+    <div id="dag-sum" class="counts">加载中…</div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <h2>调度输入 · VP / PM 资源编排</h2>
+    <p class="sub" style="margin:0 0 8px">项目健康 + 团队通道 + 成本 ·
+      <a href="/dashboard/scheduling-input.html">打开调度输入页</a> ·
+      机读真源 <code>data/scheduling-input.json</code></p>
+    <pre id="sched-brief" style="font-size:11px;background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:10px;white-space:pre-wrap;margin:0 0 8px">加载中…</pre>
+    <div id="sched-recs" class="sub"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <h2>归因雷达 · 黄/红灯因什么？</h2>
+    <p class="sub" style="margin:0 0 10px">质量 / 进度 / 成本 / 闸门 / 依赖 / 范围 — 非绿灯必须可归因</p>
+    <div id="dims" class="dim-grid">加载中…</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>短板 · 最弱 IPD 节点</h2>
+      <div id="weak"></div>
+    </div>
+    <div class="card">
+      <h2>瓶颈工单（红/黄优先）</h2>
+      <table>
+        <thead><tr><th>灯</th><th>归因</th><th>类型</th><th>ID</th><th>说明</th></tr></thead>
+        <tbody id="bn"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>依赖阻塞链</h2>
+      <div id="block"></div>
+    </div>
+    <div class="card">
+      <h2>类型热力 · 管理工单</h2>
+      <div id="matrix" class="matrix"></div>
+      <h2 style="margin-top:14px">管理类（IPD 外）</h2>
+      <div id="mgmt"></div>
+    </div>
+  </div>
+
+<script src="/dashboard/work-orders-dim.js"></script>
+<script>
+const PROJECT = 'vcompany-v1';
+const LIGHT = { red: '🔴', yellow: '🟡', green: '🟢' };
+const KIND = { req: '需求', design: '设计', dev: '开发', mgmt: '管理', issue: '问题' };
+
+function e(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function woHref(w) {
+  if (w.kind === 'dev' || (typeof w === 'string' && w.startsWith('WO-DEV'))) return '/dashboard/task-contracts.html';
+  if (w.kind === 'issue' || (typeof w === 'string' && w.startsWith('ISSUE-'))) return '/dashboard/issues.html';
+  const id = typeof w === 'string' ? w : w.id;
+  return '/dashboard/work-orders.html?id=' + encodeURIComponent(id);
+}
+function riskClass(score) {
+  if (score >= 10) return 'high';
+  if (score >= 5) return 'mid';
+  return '';
+}
+
+async function load() {
+  const d = await fetch('/api/projects/' + PROJECT + '/overview').then(r => r.json());
+  const c = d.counts || {};
+  const wl = d.weakestLink;
+  const weakId = wl && wl.id;
+
+  const pipeHtml = (d.pipeline || []).map((p, i) => {
+    const isWeak = weakId && wl.layer === p.layer;
+    const arrow = i < d.pipeline.length - 1 ? '<span class="pipe-arrow">→</span>' : '';
+    return `<div class="pipe-node ${p.layer}${isWeak ? ' weak' : ''}">
+      <div class="plbl">${e(p.label)}</div>
+      <div class="plight">${e(LIGHT[p.traffic])}</div>
+      <div class="mono">${p.nodeCount} 节点</div>
+    </div>${arrow}`;
+  }).join('');
+
+  document.getElementById('hero').innerHTML = `
+    <div class="hero-top">
+      <span class="hero-light">${e(LIGHT[d.traffic])}</span>
+      <div>
+        <div class="hero-title">${e(d.title)}</div>
+        <div class="sub" style="margin:4px 0 0">工单 ${c.done||0}/${c.total||0} 绿 · 红 ${c.red||0} · 黄 ${c.yellow||0} · 阻塞 ${c.blocked||0}</div>
+      </div>
+      <span class="risk-pill ${riskClass(d.riskScore||0)}">风险指数 ${d.riskScore||0}</span>
+      ${(d.primaryDims||[])[0] ? dimBadge({dim:d.primaryDims[0].dim, label:'主因·'+d.primaryDims[0].label, detail:''}) : ''}
+      <span class="sub">TR1 ${e(d.plan?.tr1Target||'—')}</span>
+    </div>
+    <div class="pipeline">${pipeHtml}</div>
+    <ul class="heads">${(d.headlines||[]).map(h => `<li>${e(h)}</li>`).join('')}</ul>
+    <div class="counts">
+      <span>IPD 树根 ${e(LIGHT[d.ipdTreeTraffic])}</span>
+      <span><a href="/dashboard/work-orders-requirements.html">下钻需求树</a></span>
+      <span><a href="/dashboard/work-orders-project.html">下钻工单表</a></span>
+    </div>`;
+
+  if (wl) {
+    const pathStr = (wl.path || []).map(s => `${s.layer?.toUpperCase()||'?'} ${s.id||''} ${LIGHT[s.traffic]}`).join(' → ');
+    const wos = (wl.workOrders || []).map(w =>
+      `<a href="${woHref(w)}">${e(w.id)}</a> ${e(LIGHT[w.traffic])} ${e(KIND[w.kind]||w.kind)}`
+    ).join(' · ');
+    document.getElementById('weak').innerHTML = `
+      <div>${e(LIGHT[wl.traffic])} <b>${e(wl.layerLabel)}</b> · <span class="mono">${e(wl.id)}</span></div>
+      <div style="margin-top:6px;font-size:13px">${e(wl.title)}</div>
+      ${wl.trafficCause ? `<div style="margin-top:6px">${dimBadge(wl.trafficCause)} <span class="sub">${e(wl.trafficCause.detail)}</span></div>` : ''}
+      ${wl.trafficCauses && wl.trafficCauses.length > 1 ? `<div style="margin-top:4px">${dimBadges(wl.trafficCauses)}</div>` : ''}
+      ${wl.reason ? `<div class="sub" style="margin-top:6px">关联：${e(wl.reason)}</div>` : ''}
+      <div class="path">${e(pathStr)}</div>
+      ${wos ? `<div style="margin-top:8px;font-size:12px">工单：${wos}</div>` : ''}`;
+  } else {
+    document.getElementById('weak').innerHTML = '<span class="sub">无 IPD 树</span>';
+  }
+
+  const ds = d.dagSummary || {};
+  document.getElementById('dag-sum').innerHTML = [
+    `<span>焦点 ${ds.mgmtNodeCount||0} 工单</span>`,
+    `<span>未闭合 ${ds.openDepends||0}</span>`,
+    `<span>可开工 ${ds.readyWorkOrders||0}</span>`,
+    (ds.fullMgmtNodeCount && ds.fullMgmtNodeCount > (ds.mgmtNodeCount||0))
+      ? `<span class="mono" style="color:#8b949e">全量 ${ds.fullMgmtNodeCount}（已收敛隐藏 ${ds.hiddenMgmtNodes||0}）</span>` : '',
+    ds.hasCycle ? '<span style="color:#f85149">有环</span>' : ''
+  ].join('');
+
+  try {
+    const si = await fetch('/api/scheduling-input').then(r => r.json());
+    document.getElementById('sched-brief').textContent = si.brief || '—';
+    const recs = (si.recommendations || []).slice(0, 6);
+    document.getElementById('sched-recs').innerHTML = recs.length
+      ? '<table><thead><tr><th>P</th><th>归因</th><th>动作</th><th>指派</th></tr></thead><tbody>'
+        + recs.map(r => `<tr>
+          <td>${r.priority}</td>
+          <td>${typeof dimBadge==='function'?dimBadge({dim:r.dim,label:r.dimLabel||r.dim,detail:r.reason}):e(r.dimLabel||r.dim)}</td>
+          <td>${e(r.action)}</td>
+          <td class="mono">${e(r.assignee||'—')} · ${e(r.method||'')}</td>
+        </tr>`).join('')
+        + '</tbody></table>'
+      : '<span class="sub">无待调度项</span>';
+  } catch (e) {
+    document.getElementById('sched-brief').textContent = '调度输入未就绪：' + e.message;
+  }
+
+  const dims = d.primaryDims || [];
+  document.getElementById('dims').innerHTML = dims.length
+    ? dims.map((x, i) => `<div class="dim-card${i===0?' primary':''}">
+        <div class="dk">${dimBadge({dim:x.dim, label:x.label})} 🔴${x.red} 🟡${x.yellow}</div>
+        <div class="dc">${x.workOrderIds.length} 项：${x.workOrderIds.slice(0,4).map(id=>`<a href="${woHref(id)}">${e(id)}</a>`).join(' · ')}</div>
+      </div>`).join('')
+    : '<span class="sub">全部绿灯，无归因项</span>';
+
+  const bns = d.bottlenecks || [];
+  document.getElementById('bn').innerHTML = bns.length ? bns.map(w => `<tr>
+    <td>${e(LIGHT[w.traffic])}</td>
+    <td>${dimBadges(w.trafficCauses || (w.trafficCause ? [w.trafficCause] : []))}</td>
+    <td>${e(w.kindLabel||KIND[w.kind]||w.kind)}</td>
+    <td><a href="${woHref(w)}">${e(w.id)}</a></td>
+    <td class="sub">${e((w.trafficCause&&w.trafficCause.detail)||w.reason||w.status)}</td>
+  </tr>`).join('') : '<tr><td colspan="5" class="sub">无红/黄瓶颈</td></tr>';
+
+  const blocks = d.blockedChains || [];
+  document.getElementById('block').innerHTML = blocks.length
+    ? blocks.map(b => `<div class="block">
+        <a href="${woHref(b.blockerId)}">${e(b.blockerId)}</a> ${e(b.blockerKind)} 🔴
+        阻塞 → <a href="${woHref(b.blockedId)}">${e(b.blockedId)}</a> ${e(b.blockedKind)}
+        <div class="sub">${e(b.blockerTitle)} → ${e(b.blockedTitle)}</div>
+      </div>`).join('')
+    : '<span class="sub">无依赖阻塞</span>';
+
+  const mx = d.kindMatrix || {};
+  document.getElementById('matrix').innerHTML = Object.keys(mx).map(k => {
+    const v = mx[k];
+    return `<div class="mcell"><div class="mk">${e(k)}</div>
+      🔴${v.red||0} 🟡${v.yellow||0} 🟢${v.green||0}</div>`;
+  }).join('') || '<span class="sub">—</span>';
+
+  const mgmt = d.mgmtWorkOrders || [];
+  document.getElementById('mgmt').innerHTML = mgmt.length
+    ? mgmt.map(m => `<div style="font-size:12px;margin:4px 0">${e(LIGHT[m.traffic])}
+        <a href="${woHref(m.id)}">${e(m.id)}</a> · ${e(m.status)}</div>`).join('')
+    : '<span class="sub">无管理工单</span>';
+}
+
+load().catch(err => { document.getElementById('hero').textContent = err.message; });
+</script>
+</body>
+</html>
