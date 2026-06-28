@@ -159,7 +159,7 @@
       "scripts/ag-ide-loop-*",
       "scripts/ag_loop_health_lib.py"
     ],
-    "prSlice": "PR2 feature/quad-sync-e2e-gates",
+    "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/6",
     "commitPolicy": "禁止 git add .；commit 首行 [WO-ID]",
     "outOfScope": [
       "QUAD-V0：思侧 IDE loop 消费 wake（live E2E）",
