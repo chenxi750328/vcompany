@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+VC = Path(__file__).resolve().parents[1]
 
 
 def _load_json(path: Path) -> dict:
