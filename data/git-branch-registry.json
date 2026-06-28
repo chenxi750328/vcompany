@@ -1,14 +1,16 @@
 {
   "schemaVersion": "git-branch-registry-v1",
-  "updatedAt": "2026-06-28T22:00:00+08:00",
+  "updatedAt": "2026-06-29T01:20:00+08:00",
   "baseBranch": "origin/main",
-  "sourceOfTruth": "data/work-orders/WO-MGMT-M0-STACK-01.json#gitStrategy.mergeSequence",
+  "sourceOfTruth": "data/work-orders/WO-MGMT-M0-STACK-01.json#gitStrategy",
   "namingConvention": {
     "feature": "feature/<topic> — 代码/运行时功能",
     "docs": "docs/<topic> — IPD 交付件与纯文档",
     "chore": "chore/<topic> — gitignore、registry、工具链",
+    "integration": "integration/<label> — M0 五栈集成试用枝，worktree 部署",
     "archive": "archive/<label> — tag 或只读备份枝，neverMergeWholeBranch"
   },
+  "integrationBranch": "integration/m0-runtime",
   "branches": {
     "docs/tr1-deliverables": {
       "purpose": "TR1 IPD 交付件（REQ + ARCH）与 tr1-or-list",
@@ -41,6 +43,7 @@
         "scripts/president_*.py",
         "scripts/president-*.py",
         "scripts/president_channel_dispatch.py",
+        "scripts/operational_health_lib.py",
         "scripts/vp-dashboard-serve.py",
         "dashboard/president-console.html",
         "dashboard/president-console.css"
@@ -146,6 +149,22 @@
       "status": "archived",
       "neverMergeWholeBranch": true,
       "ref": "fix/rename-loop-to-vcloop"
+    },
+    "integration/m0-runtime": {
+      "purpose": "M0 五栈集成 · 总裁试用 / M0-INT 验收",
+      "workOrders": ["WO-MGMT-M0-STACK-01"],
+      "worktree": "/home/cx/.cursor/worktrees/vcompany-m0-runtime",
+      "m0Stack": "all",
+      "integrationMergeOrder": [
+        "chore/gitignore-runtime-exclusions",
+        "feature/bridge-vcloop-runtime",
+        "feature/president-console-core",
+        "feature/quad-sync-e2e-gates",
+        "feature/dashboard-pages",
+        "feature/ag-memory-wo-executor"
+      ],
+      "status": "active",
+      "deployRef": "systemd vp-dashboard.service WorkingDirectory"
     },
     "deprecated/feature-vc-salvage-no-vcloop": {
       "purpose": "6/27 临时集成枝（已拆分为 PR 栈）",

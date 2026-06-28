@@ -37,6 +37,7 @@
       "scripts/president_*.py",
       "scripts/president-*.py",
       "scripts/president_channel_dispatch.py",
+      "scripts/operational_health_lib.py",
       "scripts/vp-dashboard-serve.py",
       "dashboard/president-console.html",
       "dashboard/president-console.css"

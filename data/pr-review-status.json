@@ -3,6 +3,8 @@
   "updatedAt": "2026-06-28T22:00:00+08:00",
   "sourceWo": "WO-MGMT-M0-STACK-01",
   "mergeSequence": [5, 3, 6, 7, 8, 4],
+  "githubStackChain": "main←#3←#4←#5←#6←#7←#8",
+  "integrationBranch": "integration/m0-runtime",
   "agentPolicy": "禁止 gh pr merge；总裁 Approve 后 merge-pr.sh",
   "prs": [
     {

@@ -51,6 +51,17 @@
     "mergePolicy": "pr-only",
     "mergeGate": "scripts/merge-pr.sh <n> — 须 APPROVED + qa success；Agent 禁止 gh pr merge",
     "registryRef": "data/git-branch-registry.json",
+    "integrationBranch": "integration/m0-runtime",
+    "integrationWorktree": "/home/cx/.cursor/worktrees/vcompany-m0-runtime",
+    "integrationMergeOrder": [
+      { "order": 1, "branch": "chore/gitignore-runtime-exclusions", "pr": 3, "reason": "hygiene 地基" },
+      { "order": 2, "branch": "feature/bridge-vcloop-runtime", "pr": 4, "reason": "wake/loop 前置" },
+      { "order": 3, "branch": "feature/president-console-core", "pr": 5, "reason": "gov-console" },
+      { "order": 4, "branch": "feature/quad-sync-e2e-gates", "pr": 6, "reason": "meeting/quad" },
+      { "order": 5, "branch": "feature/dashboard-pages", "pr": 7, "reason": "dashboard 页" },
+      { "order": 6, "branch": "feature/ag-memory-wo-executor", "pr": 8, "reason": "wo-dag/executor" }
+    ],
+    "githubStackNote": "GitHub 当前栈式 base 链 main←#3←#4←#5←#6←#7←#8；合 main 序见 mergeSequence；集成试用见 integrationBranch",
     "mergeSequence": [
       {
         "order": 1,
