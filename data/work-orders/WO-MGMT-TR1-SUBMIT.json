@@ -30,5 +30,18 @@
   },
   "createdAt": "2026-05-26T00:00:00+08:00",
   "updatedAt": "2026-06-11T06:05:00+08:00",
-  "note": "WO-DESIGN-TR1-ARCH done，TR1 装订启动"
+  "note": "WO-DESIGN-TR1-ARCH done，TR1 装订启动",
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "docs/tr1-deliverables",
+    "registryRef": "docs/tr1-deliverables",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "docs/03-ipd/TR1-评审记录_*.md",
+      "data/projects/vcompany-v1/deliverables-v1.json"
+    ],
+    "commitPolicy": "commit 首行 [WO-ID]",
+    "outOfScope": ["修改 REQ/ARCH 交付件正文（只装订）"],
+    "relatedVerifyIds": []
+  }
 }

@@ -20,5 +20,18 @@
   },
   "templateRef": "docs/templates/工单_管理.md",
   "createdAt": "2026-05-26T00:00:00+08:00",
-  "updatedAt": "2026-05-27T00:00:00+08:00"
+  "updatedAt": "2026-05-27T00:00:00+08:00",
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "docs/tr1-deliverables",
+    "registryRef": "docs/tr1-deliverables",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "docs/04-ops/会议纪要/",
+      "data/meeting-minutes-registry.jsonl"
+    ],
+    "commitPolicy": "commit 首行 [WO-ID]",
+    "outOfScope": ["代码/脚本路径"],
+    "relatedVerifyIds": []
+  }
 }

@@ -100,7 +100,7 @@
     }
   ],
   "createdAt": "2026-06-16T00:00:00+08:00",
-  "updatedAt": "2026-06-27T11:03:11.239842+08:00",
+  "updatedAt": "2026-06-28T11:40:02.582466+08:00",
   "note": "2026-06-16 总裁令启动 TR1 流程时补建；status=locked 直至 vp-go-queue seq⑦ 解 lock",
   "unlockedAt": "2026-06-27T06:40:58.319267+08:00",
   "unlockNote": "routine_stall_wake·GO⑥登记·registry已齐",
@@ -108,5 +108,30 @@
   "executionState": {
     "dispatchedAt": "2026-06-27T11:03:11.239842+08:00",
     "taskId": "WO-TR1-REVIEW-integration-rev-20260627"
+  },
+  "progressNote": "TR1-V0 PASS；阻塞=REQ PR 合 main + 评审 REV",
+  "lastVerify": {
+    "TR1-V0": {
+      "ok": true,
+      "exitCode": 0,
+      "evidence": "data/team-interview-registry.json",
+      "note": "5人全 role+skill OK"
+    }
+  },
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "mergePolicy": "pr-only",
+    "registryRef": "docs/tr1-deliverables",
+    "pathScope": [
+      "data/reviews/REV-document-VC-V1-*.json",
+      "data/reviews/tr1-bon-tier-bc-summary.json",
+      "docs/03-ipd/TR1-评审记录_华为模版_V1.md"
+    ],
+    "commitPolicy": "禁止改交付件正文；只写 reviews/ 与评审记录",
+    "outOfScope": [
+      "docs/03-ipd/VC-V1-需求分析和系统设计.md 正文",
+      "docs/03-ipd/VC-V1-架构设计.md 正文"
+    ],
+    "relatedVerifyIds": ["TR1-V0", "TR1-V1", "TR1-V2", "TR1-V3", "TR1-V4"]
   }
 }

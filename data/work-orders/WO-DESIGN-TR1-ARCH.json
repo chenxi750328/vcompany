@@ -2,7 +2,7 @@
   "id": "WO-DESIGN-TR1-ARCH",
   "kind": "design",
   "title": "设计·TR1 VC 架构设计说明书（全量重写 · PROMPT 基线）",
-  "status": "in_review",
+  "status": "done",
   "projectId": "vcompany-v1",
   "ipdRef": {
     "layer": "sr",
@@ -97,5 +97,22 @@
     }
   ],
   "dispatchNote": "完成=links.deliverable 落盘；禁止只写 outbox 不落文件",
-  "updatedAt": "2026-06-10T21:52:00+08:00"
+  "updatedAt": "2026-06-27T20:32:44.070065+08:00",
+  "progressNote": "routine_stall_wake·AR+peer PASS→done",
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "docs/tr1-deliverables",
+    "registryRef": "docs/tr1-deliverables",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "docs/03-ipd/VC-V1-架构设计.md",
+      "docs/03-ipd/VC-V1-架构设计-附录A-运行时与Adapter.md"
+    ],
+    "commitPolicy": "禁止 git add .；commit 首行 [WO-ID]",
+    "outOfScope": [
+      "全文从零重写（1192 行已在 salvage PR6 入库）",
+      "fix/rename-loop-to-vcloop 整枝 merge"
+    ],
+    "relatedVerifyIds": []
+  }
 }
