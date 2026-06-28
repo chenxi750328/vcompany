@@ -137,5 +137,34 @@
   ],
   "createdAt": "2026-06-15T19:30:00+08:00",
   "updatedAt": "2026-06-27T16:41:50+08:00",
-  "progressNote": "代发标注+@定向派发 2026-06-27T16:41；QUAD-V3 单测 PASS"
+  "progressNote": "代发标注+@定向派发 2026-06-27T16:41；QUAD-V3 单测 PASS",
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/quad-sync-e2e-gates",
+    "registryRef": "feature/quad-sync-e2e-gates",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/quad_*.py",
+      "scripts/quad-*.py",
+      "scripts/cursor-plan-wo-sync.py",
+      "data/work-orders/WO-MGMT-TR1-QUAD-SYNC.json",
+      "data/issues/ISSUE-20260626-001.json",
+      "tests/unit/test_quad_*.py",
+      "tests/integration/test_meeting_arch_chain.py"
+    ],
+    "excludePaths": [
+      "scripts/bridge-vcloop-*",
+      "scripts/bridge-loop-bridge.py",
+      "scripts/vp-loop-bridge.py",
+      "scripts/ag-ide-loop-*",
+      "scripts/ag_loop_health_lib.py"
+    ],
+    "prSlice": "PR2 feature/quad-sync-e2e-gates",
+    "commitPolicy": "禁止 git add .；commit 首行 [WO-ID]",
+    "outOfScope": [
+      "QUAD-V0：思侧 IDE loop 消费 wake（live E2E）",
+      "vcloop/rename 栈入库"
+    ],
+    "relatedVerifyIds": ["QUAD-V3", "QUAD-V4", "QUAD-V0", "QUAD-V0b"]
+  }
 }
