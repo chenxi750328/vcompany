@@ -9,12 +9,12 @@
       "title": "GitHub · Merge PR #10（TR1 交付件 · 3713 行 REQ+ARCH）",
       "department": "IPD / TR1",
       "project": "vcompany · WO-REQ-TR1-ANALYSIS",
-      "status": "待总裁",
+      "status": "已完成",
       "priority": "P0",
-      "dueAt": "qa 绿后 24h 内",
+      "dueAt": "2026-06-28",
       "assigneeVPs": ["陈小五-VP"],
       "delegateVPs": [],
-      "note": "分支 docs/tr1-deliverables；main 尚无正式交付件。等 vcompany-ci/qa 绿后在 GitHub Merge。#10 优先于 #6（#6 是四方会代码，不阻塞文档）。",
+      "note": "已于 2026-06-28 merge 进 main（commit d4158a6）。3713 行 REQ+ARCH 已在 main。余 OR-MEM-001 增量待思补。",
       "docLinks": [
         {
           "label": "PR #10 · TR1 交付件",

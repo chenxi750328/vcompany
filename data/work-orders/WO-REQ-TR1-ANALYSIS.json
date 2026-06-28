@@ -144,5 +144,5 @@
   },
   "createdAt": "2026-06-09T12:00:00+08:00",
   "updatedAt": "2026-06-28T14:30:00+08:00",
-  "progressNote": "6/28 答疑：Git地图改 GitHub PR#；总裁台待办挂 #10。qa 有 success run，最新 push 后 2 条仍 queued→总裁 Merge 前看 Actions 绿"
+  "progressNote": "6/28 PR#10 已合 main（d4158a6）；Git地图/总裁台待办已更新；余 OR-MEM-001 增量 + 代码栈 PR#3–#8"
 }
