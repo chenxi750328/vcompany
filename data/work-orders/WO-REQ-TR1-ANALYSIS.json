@@ -112,6 +112,7 @@
     "baseBranch": "origin/main",
     "registryRef": "docs/tr1-deliverables",
     "featureBranch": "docs/tr1-deliverables",
+    "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/10",
     "mergePolicy": "pr-only",
     "canonicalHistoryBranch": "fix/rename-loop-to-vcloop",
     "canonicalCommit": "383b3ed",
@@ -126,7 +127,8 @@
       "notContentRewrite": true,
       "restoredAt": "2026-06-28T13:22:22+08:00",
       "restoredCommit": "58efa5b",
-      "restoredOnBranch": "docs/tr1-deliverables"
+      "restoredOnBranch": "docs/tr1-deliverables",
+      "prUrl": "https://github.com/chenxi750328ai/vcompany/pull/10"
     },
     "outOfScope": [
       "全文从零重写（正文 V1.18 已存在）",
