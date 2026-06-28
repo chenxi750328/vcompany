@@ -7,9 +7,10 @@
     "at": "2026-06-27T20:32:44.070065+08:00",
     "by": "human-vp",
     "reason": "routine_stall_wake·误判交付件缺失（实为分支未合并）·已撤销重写语义",
-    "taskId": "task-wo-req-tr1-rewrite-20260627-stall",
+    "taskId": "task-or-mem-001-increment-20260628",
+    "cancelledTaskId": "task-wo-req-tr1-rewrite-20260627-stall",
     "supersededBy": "gitStrategy.branchRecovery·2026-06-28",
-    "note": "正文 3713 行已在 fix/rename-loop-to-vcloop@383b3ed；6/28 恢复至 docs/tr1-deliverables 线（58efa5b）。余下 OR-MEM-001 增量，非全文重写。"
+    "note": "正文 3713 行已在 docs/tr1-deliverables PR#10。余下 OR-MEM-001 增量 task-or-mem-001-increment-20260628，非全文重写。"
   },
   "projectId": "vcompany-v1",
   "ipdRef": {
@@ -138,5 +139,5 @@
   },
   "createdAt": "2026-06-09T12:00:00+08:00",
   "updatedAt": "2026-06-28T13:30:00+08:00",
-  "progressNote": "6/28 文档已从 fix/rename@383b3ed 恢复；目标枝 docs/tr1-deliverables；阻塞=PR合main+OR-MEM-001增量；非重写"
+  "progressNote": "6/28 docs/tr1-deliverables PR#10；wake 已 supersede 为 OR-MEM-001 增量；非重写"
 }

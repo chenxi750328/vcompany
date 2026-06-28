@@ -1,6 +1,6 @@
 {
   "schemaVersion": "git-branch-registry-v1",
-  "updatedAt": "2026-06-28T13:45:00+08:00",
+  "updatedAt": "2026-06-28T14:00:00+08:00",
   "baseBranch": "origin/main",
   "namingConvention": {
     "feature": "feature/<topic> — 代码/运行时功能",
@@ -27,7 +27,8 @@
         "docs/tr1-data-sync"
       ],
       "canonicalHistoryBranch": "fix/rename-loop-to-vcloop",
-      "canonicalCommit": "383b3ed"
+      "canonicalCommit": "383b3ed",
+      "prUrl": "https://github.com/chenxi750328ai/vcompany/pull/10"
     },
     "feature/president-console-core": {
       "purpose": "总裁台投递链 + single-chat gate",
@@ -40,7 +41,7 @@
         "dashboard/president-console.css"
       ],
       "status": "active",
-      "prSlice": "PR1"
+      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/5"
     },
     "feature/quad-sync-e2e-gates": {
       "purpose": "四方会 E2E gate + 代发/@定向",
@@ -52,7 +53,7 @@
         "tests/integration/test_meeting_arch_chain.py"
       ],
       "status": "active",
-      "prSlice": "PR2",
+      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/6"
       "replaces": ["feature/vc-salvage-no-vcloop"]
     },
     "feature/dashboard-pages": {
@@ -60,7 +61,7 @@
       "workOrders": [],
       "pathScope": ["dashboard/work-orders*.html", "dashboard/team-admin.html", "dashboard/issues.html"],
       "status": "active",
-      "prSlice": "PR4"
+      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/7"
     },
     "feature/ag-memory-wo-executor": {
       "purpose": "AG 记忆 + wo-agent executor + cursor_agent_log",
@@ -71,14 +72,14 @@
         "scripts/cursor_agent_log.py"
       ],
       "status": "active",
-      "prSlice": "PR5"
+      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/8"
     },
     "chore/gitignore-runtime-exclusions": {
       "purpose": "PR0 .gitignore 运行时排除",
       "workOrders": [],
       "pathScope": [".gitignore", "data/reports/.gitkeep"],
       "status": "active",
-      "prSlice": "PR0"
+      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/3"
     },
     "archive/pre-salvage-rename-loop-20260627": {
       "purpose": "历史备份：fix/rename-loop-to-vcloop 整枝（含 vcloop + TR1 混堆 50 commits）",
