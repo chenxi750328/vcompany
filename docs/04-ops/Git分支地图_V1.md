@@ -45,14 +45,16 @@ flowchart TB
 
 ## 活枝一览
 
-| 分支 | 干什么 | 关联 WO | PR |
-|------|--------|---------|-----|
-| `docs/tr1-deliverables` | TR1 需求+架构交付件、`tr1-or-list` | WO-REQ-TR1-ANALYSIS、WO-DESIGN-TR1-ARCH | PR6 |
-| `feature/president-console-core` | 总裁台、single-chat gate | WO-MGMT-TR1-QUAD-SYNC（部分） | PR1 |
-| `feature/quad-sync-e2e-gates` | 四方会 gate、代发/@ | WO-MGMT-TR1-QUAD-SYNC | PR2 |
-| `feature/dashboard-pages` | 看板 HTML 页 | — | PR4 |
-| `feature/ag-memory-wo-executor` | AG 记忆、工单 executor | WO-TEST-AGENT-RUNNER-01 | PR5 |
-| `chore/gitignore-runtime-exclusions` | `.gitignore` 运行时规则 | — | PR0 |
+> **PR 列 = GitHub 真实 PR 号**（非内部栈 PR0–PR6 序号）。机读链接见 [`data/git-branch-registry.json`](../../data/git-branch-registry.json) 各枝 `prSlice` / `prUrl`。
+
+| 分支 | 干什么 | 关联 WO | GitHub PR |
+|------|--------|---------|-----------|
+| `docs/tr1-deliverables` | TR1 需求+架构交付件、`tr1-or-list` | WO-REQ-TR1-ANALYSIS、WO-DESIGN-TR1-ARCH | [#10](https://github.com/chenxi750328ai/vcompany/pull/10) **优先合** |
+| `feature/president-console-core` | 总裁台、single-chat gate | WO-MGMT-TR1-QUAD-SYNC（部分） | [#5](https://github.com/chenxi750328ai/vcompany/pull/5) |
+| `feature/quad-sync-e2e-gates` | 四方会 gate、代发/@ | WO-MGMT-TR1-QUAD-SYNC | [#6](https://github.com/chenxi750328ai/vcompany/pull/6) |
+| `feature/dashboard-pages` | 看板 HTML 页 | — | [#7](https://github.com/chenxi750328ai/vcompany/pull/7) |
+| `feature/ag-memory-wo-executor` | AG 记忆、工单 executor | WO-TEST-AGENT-RUNNER-01 | [#8](https://github.com/chenxi750328ai/vcompany/pull/8) |
+| `chore/gitignore-runtime-exclusions` | `.gitignore` 运行时规则 | — | [#3](https://github.com/chenxi750328ai/vcompany/pull/3) |
 
 ---
 
@@ -72,7 +74,7 @@ flowchart TB
 |------|------|
 | 正文在哪 | 曾在 `fix/rename-loop-to-vcloop@383b3ed`（3713 行） |
 | 为何看起来没了 | salvage 从 `main` 拣文件时漏拣已 commit 正文，只拣了 3 行跳转页 |
-| 正确动作 | `docs/tr1-deliverables` PR 合进 `main`；余下 OR-MEM-001 等 **增量**，非全文重写 |
+| 正确动作 | [#10](https://github.com/chenxi750328ai/vcompany/pull/10) 合进 `main`；余下 OR-MEM-001 等 **增量**，非全文重写 |
 
 ---
 
