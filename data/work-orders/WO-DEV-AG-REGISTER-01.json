@@ -1,0 +1,105 @@
+{
+  "id": "WO-DEV-AG-REGISTER-01",
+  "kind": "qa",
+  "title": "OpenClaw 注册评审方 agent（chenfangxian/chenfangduan）",
+  "status": "done",
+  "projectId": "vcompany-v1",
+  "taskCategory": "runtime_openclaw_register",
+  "routingRef": "data/wo-task-routing-v1.json",
+  "dependsOn": [],
+  "unblocks": [
+    "WO-INTERVIEW-03"
+  ],
+  "owner": {
+    "memberId": "ag-main",
+    "displayName": "陈小二",
+    "role": "po_scheduler"
+  },
+  "accountable": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "createdBy": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "templateRef": "docs/templates/工单_qa.md",
+  "goal": "PO/调度在 OpenClaw gateway 注册 chenfangxian、chenfangduan；补齐 outbox；ag_readiness_lib PASS 后再开 GO②",
+  "roleNote": "运行时注册属 PO/VP；非系统工程师（2026-06-17 总裁纠正派单策略）",
+  "skillRef": {
+    "promptBaseline": "wo-issue",
+    "minLevel": "routine",
+    "tools": [
+      "openclaw agents",
+      "ag_readiness_lib"
+    ]
+  },
+  "plan": {
+    "costBudgetCny": 0.5,
+    "effortSpawnMinutes": 60,
+    "milestones": [
+      {
+        "id": "REG-M1",
+        "title": "openclaw agents add chenfangxian",
+        "owner": "ag-main",
+        "status": "done",
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "REG-M2",
+        "title": "openclaw agents add chenfangduan + outbox 目录",
+        "owner": "ag-main",
+        "status": "done",
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "REG-M3",
+        "title": "readiness + team-channel-health deployed",
+        "owner": "human-vp",
+        "status": "done",
+        "dependsOn": [
+          "REG-M1",
+          "REG-M2"
+        ],
+        "effortSpawnMinutes": 30,
+        "doneAt": "2026-06-18T11:35:00+08:00"
+      }
+    ]
+  },
+  "acceptanceCriteria": [
+    "openclaw agents list 含 chenfangxian、chenfangduan",
+    "data/chenfangxian/outbox/、data/chenfangduan/outbox/ 存在",
+    "python3 -c \"import sys; sys.path.insert(0,'scripts'); from ag_readiness_lib import check_openclaw_member_ready; assert check_openclaw_member_ready('ag-chenfangxian').get('ok'); assert check_openclaw_member_ready('ag-chenfangduan').get('ok')\"",
+    "team-channel-health 对应成员 deployed=true"
+  ],
+  "verification": [
+    {
+      "id": "REG-V1",
+      "actor": "ag-main",
+      "action": "注册两 agent 并写 outbox",
+      "command": "openclaw agents list --json",
+      "evidence": "data/ag-main/outbox/WO-DEV-AG-REGISTER-01.json",
+      "expect": "chenfangxian+chenfangduan in list"
+    },
+    {
+      "id": "REG-V2",
+      "actor": "human-vp",
+      "action": "机读 readiness",
+      "command": "python3 -c \"import sys; sys.path.insert(0,'scripts'); from wo_routing_lib import validate_wo_owner; import json; wo=json.load(open('data/work-orders/WO-DEV-AG-REGISTER-01.json')); print(validate_wo_owner(wo))\"",
+      "evidence": "scripts/ag_readiness_lib.py",
+      "expect": "ok"
+    }
+  ],
+  "orgChartRef": "docs/02-org/OpenClaw_AG全编制表.md",
+  "modelCompileRef": "data/projects/vcompany-v1/project-norms.json#roleModelMap",
+  "refs": [
+    "data/wo-task-routing-v1.json#runtime_openclaw_register",
+    "docs/02-org/OpenClaw_AG全编制表.md",
+    "data/projects/vcompany-v1/project-norms.json#roleModelMap",
+    "data/chenfangxian/AGENTS.md",
+    "data/chenfangduan/AGENTS.md",
+    "scripts/ag_readiness_lib.py"
+  ],
+  "createdAt": "2026-06-17T15:55:00+08:00",
+  "updatedAt": "2026-06-18T11:35:00+08:00"
+}

@@ -1,0 +1,45 @@
+{
+  "id": "WO-INTERVIEW-02",
+  "kind": "mgmt",
+  "title": "VP 汇总报告（访谈+技能双侧三绿）",
+  "status": "done",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-INTERVIEW-01",
+    "WO-INTERVIEW-03",
+    "WO-SKILL-BASELINE-01",
+    "WO-SKILL-BASELINE-02"
+  ],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "goSeq": 5,
+  "goal": "汇总 TR1 战斗编组十一问+技能结论；registry 双侧三绿齐",
+  "deliverables": [
+    "docs/04-ops/双侧能力基线_访谈技能汇总_20260626.md"
+  ],
+  "templateRef": "docs/templates/工单_管理.md",
+  "verification": [
+    {
+      "id": "IV02-V1",
+      "actor": "human-vp",
+      "action": "registry 双侧三绿",
+      "command": "python3 scripts/interview_summary_complete.py --gate",
+      "evidence": "data/team-interview-registry.json",
+      "expect": "exit 0; COMBAT_GROUP 全 role+skill OK"
+    },
+    {
+      "id": "IV02-V2",
+      "actor": "human-vp",
+      "action": "汇总报告落盘",
+      "command": "test -f docs/04-ops/双侧能力基线_访谈技能汇总_20260626.md",
+      "evidence": "docs/04-ops/双侧能力基线_访谈技能汇总_20260626.md",
+      "expect": "exit 0"
+    }
+  ],
+  "completedAt": "2026-06-26T18:07:44.092619+08:00",
+  "completedBy": "human-vp",
+  "progressNote": "routine_stall_wake·GO⑤汇总",
+  "updatedAt": "2026-06-26T18:07:44.092619+08:00"
+}

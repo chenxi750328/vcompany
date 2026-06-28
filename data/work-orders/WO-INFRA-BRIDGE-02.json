@@ -1,0 +1,118 @@
+{
+  "id": "WO-INFRA-BRIDGE-02",
+  "kind": "infra",
+  "title": "Bridge 访谈路由与 IDE 可观测性（禁 headless 串台）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "taskCategory": "openclaw_platform_script",
+  "routingRef": "data/wo-task-routing-v1.json",
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP",
+    "role": "vp_platform_dev"
+  },
+  "peerReview": {
+    "memberId": "ag-chenfangsi",
+    "displayName": "陈方思",
+    "role": "syseng_runtime_inspect"
+  },
+  "templateRef": "docs/templates/工单_开发.md",
+  "goal": "访谈 WO 禁 headless；完成判定以 interview outbox 为准",
+  "plan": {
+    "costBudgetCny": 0,
+    "dueExtendedAt": "2026-06-15T17:07:16.179804+08:00",
+    "dueExtendNote": "并行轨·父工单 WO-MGMT-BASELINE-GATE-01",
+    "effortSpawnMinutes": 60
+  },
+  "context": {
+    "rootCause": "访谈工单 taskType=routine → chenfangsi 通道 routineExec=headless；router 以 WO stub 误判 done；思 workspace 未开窗时 hook 未注入",
+    "presidentAsk": "思应是 IDE Bridge，为何 headless；IDE 触发为何聊天记录不可见"
+  },
+  "acceptance": [
+    "WO-INTERVIEW* 永不经 headless（router + enqueue 双保险）",
+    "完成判定以 interview-*.json q1-11 为准，非 outbox/WO-*.json stub",
+    "缺 deliverable 自动重投 inbox（bridge sweep + openclaw gate）",
+    "总裁可在 bridge-cursor-hook.log / outbox 审计，不依赖误读聊天记录"
+  ],
+  "tasks": [
+    {
+      "id": "BR02-T1",
+      "title": "router 访谈禁 headless + already_done 看 deliverable",
+      "status": "done",
+      "artifacts": [
+        "tools/chenfangzhu/vp-bridge-router.py"
+      ]
+    },
+    {
+      "id": "BR02-T2",
+      "title": "interview_gate_lib 机判 + bridge sweep",
+      "status": "done",
+      "artifacts": [
+        "scripts/interview_gate_lib.py",
+        "scripts/bridge_loop_lib.py",
+        "scripts/bridge-cursor-wake.py"
+      ]
+    },
+    {
+      "id": "BR02-T3",
+      "title": "派发 taskType=interview（vp_interview_dispatch + bridge_enqueue）",
+      "status": "done",
+      "artifacts": [
+        "scripts/vp_interview_dispatch.py",
+        "tools/chenfangzhu/bridge_enqueue.py"
+      ]
+    },
+    {
+      "id": "BR02-T4",
+      "title": "openclaw 访谈 gate 自动重投 + agentId 归一化 + A2A CLI fallback",
+      "status": "in_progress",
+      "owner": "ag-chenfangjin",
+      "artifacts": [
+        "scripts/scheduler_lib.py",
+        "scripts/ag_dispatch.py",
+        "scripts/pm-loop-bridge.py"
+      ],
+      "blocker": "弦/端 openclawAgentId 未注册；sessions_send A2A forbidden",
+      "effortSpawnMinutes": 30
+    },
+    {
+      "id": "BR02-T5",
+      "title": "思/柱访谈须开对应 workspace（cx-vp-chenfangsi）纪律入 AGENTS.md",
+      "status": "scheduled",
+      "owner": "ag-chenfangsi",
+      "effortSpawnMinutes": 30
+    },
+    {
+      "id": "BR02-T7",
+      "title": "router 单实例 pidfile/flock + health 多实例判 FAIL",
+      "status": "scheduled",
+      "owner": "ag-chenfangsi",
+      "note": "2026-06-15 健康检查：pids=658+231611；team-channel-health 仍 OK",
+      "effortSpawnMinutes": 30
+    }
+  ],
+  "verification": [
+    {
+      "id": "BR02-V1",
+      "actor": "vp-cerebellum",
+      "action": "路由器单实例",
+      "command": "python3 -c \"import subprocess; p=[x for x in subprocess.run(['pgrep','-f','vp-bridge-router.py'],capture_output=True,text=True).stdout.split() if x]; assert len(p)==1, p\"",
+      "evidence": "data/health-snapshot-latest.json#checks.bridge_router",
+      "expect": "exit 0; len(pids)==1"
+    },
+    {
+      "id": "BR02-V2",
+      "actor": "human-vp",
+      "action": "思 inbox 无滞留访谈工单",
+      "command": "test ! -f data/chenfangsi/inbox/WO-INTERVIEW-11q-ag-chenfangsi-v2.json",
+      "evidence": "data/chenfangsi/inbox/",
+      "expect": "exit 0 或工单已消费进 done"
+    }
+  ],
+  "links": {
+    "planDoc": "docs/04-ops/VP周期规划_当前.md",
+    "goQueue": "data/vp-go-queue.json",
+    "config": "data/vp-bridge-config.json"
+  },
+  "updatedAt": "2026-06-15T15:30:00+08:00"
+}

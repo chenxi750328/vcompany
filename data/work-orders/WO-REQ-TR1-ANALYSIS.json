@@ -1,0 +1,148 @@
+{
+  "id": "WO-REQ-TR1-ANALYSIS",
+  "kind": "req",
+  "title": "需求·TR1 VC 项目需求分析和系统设计说明书",
+  "status": "executing",
+  "redispatch": {
+    "at": "2026-06-27T20:32:44.070065+08:00",
+    "by": "human-vp",
+    "reason": "routine_stall_wake·误判交付件缺失（实为分支未合并）·已撤销重写语义",
+    "taskId": "task-or-mem-001-increment-20260628",
+    "cancelledTaskId": "task-wo-req-tr1-rewrite-20260627-stall",
+    "supersededBy": "gitStrategy.branchRecovery·2026-06-28",
+    "note": "正文 3713 行已在 docs/tr1-deliverables PR#10。余下 OR-MEM-001 增量 task-or-mem-001-increment-20260628，非全文重写。"
+  },
+  "projectId": "vcompany-v1",
+  "ipdRef": {
+    "layer": "or",
+    "id": "OR-VC-001"
+  },
+  "dependsOn": [
+    "WO-MGMT-TR1-PREP"
+  ],
+  "owner": {
+    "memberId": "ag-chenfangsi",
+    "displayName": "陈方思"
+  },
+  "peerReviewer": {
+    "memberId": "ag-chenfangduan",
+    "displayName": "陈方端"
+  },
+  "plan": {
+    "costBudgetCny": 5,
+    "effortSpawnMinutes": 240,
+    "dueExtendedAt": "2026-06-15T17:07:16.179430+08:00",
+    "dueExtendNote": "TR1 主链·交付件落盘+机判门禁"
+  },
+  "goal": "产出并落盘正式交付件 VC-V1-需求分析和系统设计.md（第一篇 OR 全量七段式 + 第二篇 §1–§8），机判 PASS 后同行评审",
+  "deliverables": [
+    "docs/03-ipd/VC-V1-需求分析和系统设计.md — 唯一正式路径，禁止写旧名 VC-需求分析_TR1_V1.md",
+    "data/tr1-or-list.json — OR 真源（19 条七段式）",
+    "data/chenfangsi/outbox/<taskId>.json — 回执含 deliverables[] 与 complianceReceipt"
+  ],
+  "links": {
+    "contractRef": null,
+    "flowId": null,
+    "issueId": "ISSUE-20260612-005",
+    "deliverable": "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+    "promptRef": "docs/templates/PROMPT_WO-REQ-TR1-系统工程师.md",
+    "orPackage": "data/tr1-or-list.json",
+    "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+    "gateId": "syseng-delivery-gate-v1"
+  },
+  "templateRef": "docs/templates/工单_需求.md",
+  "acceptanceCriteria": [
+    "交付件落盘路径 = links.deliverable（仅此一路径）",
+    "19/19 OR 七段式 + 交付件全文引用",
+    "第二篇 §1 备选 A/B/C + §2 FT 场景 IPO + §8 AR 追溯",
+    "思自跑 syseng-delivery-gate-v1 PASS 后提交 outbox",
+    "陈方端同行评审 verdict=PASS"
+  ],
+  "verification": [
+    {
+      "id": "REQ-V0",
+      "actor": "ag-chenfangsi",
+      "action": "交付件落盘（唯一路径）",
+      "command": "test -f docs/03-ipd/VC-V1-需求分析和系统设计.md && test $(wc -l < docs/03-ipd/VC-V1-需求分析和系统设计.md) -gt 100",
+      "evidence": "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+      "expect": "文件存在且非空；旧路径仅为跳转页"
+    },
+    {
+      "id": "REQ-V1",
+      "actor": "ag-chenfangsi",
+      "action": "OR 七段式 + 交付件引用全覆盖",
+      "command": "python3 scripts/check_or_coverage.py --deliverable docs/03-ipd/VC-V1-需求分析和系统设计.md",
+      "evidence": "data/tr1-or-list.json",
+      "expect": "exit 0；19/19 PASS"
+    },
+    {
+      "id": "REQ-V2",
+      "actor": "ag-chenfangsi",
+      "action": "系统设计结构门禁（gate 自检）",
+      "command": "python3 scripts/role_gate.py --gate syseng-delivery-gate-v1 --var deliverable=docs/03-ipd/VC-V1-需求分析和系统设计.md --var outbox=data/chenfangsi/outbox/<taskId>.json --strict",
+      "evidence": "data/chenfangsi/outbox/<taskId>.json#complianceReceipt",
+      "expect": "exit 0；gateResult=PASS；outbox.deliverables 含正式路径"
+    },
+    {
+      "id": "REQ-V3",
+      "actor": "ag-chenfangsi",
+      "action": "outbox 回执字段契约",
+      "command": "python3 -c \"import json,sys; o=json.load(open(sys.argv[1])); d=o.get('deliverables') or []; assert o.get('woId')=='WO-REQ-TR1-ANALYSIS'; assert 'docs/03-ipd/VC-V1-需求分析和系统设计.md' in d; r=o.get('complianceReceipt') or {}; assert r.get('gateId')=='syseng-delivery-gate-v1'\" data/chenfangsi/outbox/<taskId>.json",
+      "evidence": "data/chenfangsi/outbox/<taskId>.json",
+      "expect": "woId、deliverables[]、complianceReceipt.gateId 齐全"
+    },
+    {
+      "id": "REQ-V5",
+      "actor": "ag-chenfangduan",
+      "action": "同行评审 PASS",
+      "command": null,
+      "evidence": "data/chenfangduan/outbox/*WO-REQ* 或 REV-document-VC-V1-需求分析和系统设计",
+      "expect": "verdict=PASS 或集成评审无 BLOCK 开放"
+    },
+    {
+      "id": "REQ-V4",
+      "actor": "human-vp",
+      "action": "关单（核验思已自跑 gate，VP 不代跑 role_gate）",
+      "command": "python3 -c \"import json,glob; p=sorted(glob.glob('data/chenfangsi/outbox/*.json'))[-1]; o=json.load(open(p)); r=o.get('complianceReceipt') or {}; assert r.get('gateId')=='syseng-delivery-gate-v1' and r.get('gateResult')=='PASS'; assert 'docs/03-ipd/VC-V1-需求分析和系统设计.md' in (o.get('deliverables') or [])\"",
+      "evidence": "data/chenfangsi/outbox/<taskId>.json#complianceReceipt",
+      "expect": "思 REQ-V0–V3 已过；VP 只读回执+改 status=done，禁止 VP 代写/代跑 gate"
+    }
+  ],
+  "dispatchNote": "派发必须带 promptRef=L4 PROMPT；禁止 VP 手写增量 prompt；完成=文件落盘+gate PASS+outbox，不是口头 done",
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "registryRef": "docs/tr1-deliverables",
+    "featureBranch": "docs/tr1-deliverables",
+    "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/10",
+    "mergePolicy": "pr-only",
+    "canonicalHistoryBranch": "fix/rename-loop-to-vcloop",
+    "canonicalCommit": "383b3ed",
+    "pathScope": [
+      "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+      "data/tr1-or-list.json",
+      "data/chenfangsi/outbox/"
+    ],
+    "branchRecovery": {
+      "problem": "TR1 交付件 50+ commit 堆在 fix/rename-loop-to-vcloop，从未 PR 进 main；salvage 漏拣致工作区假缺失",
+      "resolution": "版本管理：从 canonicalHistoryBranch 恢复/merge 至 featureBranch → PR 进 main",
+      "notContentRewrite": true,
+      "restoredAt": "2026-06-28T13:22:22+08:00",
+      "restoredCommit": "58efa5b",
+      "restoredOnBranch": "docs/tr1-deliverables",
+      "prUrl": "https://github.com/chenxi750328ai/vcompany/pull/10"
+    },
+    "outOfScope": [
+      "全文从零重写（正文 V1.18 已存在）",
+      "fix/rename-loop-to-vcloop 整枝 merge（含 vcloop/rename 栈，另 WO 或永不合并）"
+    ],
+    "relatedVerifyIds": [
+      "REQ-V0",
+      "REQ-V1",
+      "REQ-V2",
+      "REQ-V3"
+    ]
+  },
+  "createdAt": "2026-06-09T12:00:00+08:00",
+  "updatedAt": "2026-06-28T14:30:00+08:00",
+  "progressNote": "6/28 答疑：Git地图改 GitHub PR#；总裁台待办挂 #10。qa 有 success run，最新 push 后 2 条仍 queued→总裁 Merge 前看 Actions 绿"
+}

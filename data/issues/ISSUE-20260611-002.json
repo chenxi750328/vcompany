@@ -1,0 +1,182 @@
+{
+  "id": "ISSUE-20260611-002",
+  "title": "【bridge_daemon】VP/PM loop 后台起日志版，IDE notify 哑火",
+  "severity": "P1",
+  "priority": "urgent",
+  "status": "closed",
+  "issueType": "design_defect",
+  "component": "scripts/bridge_daemon_lib.py, scripts/vp-loop-bridge.py",
+  "discoveryPhase": "production",
+  "discoveredBy": "vp-陈小五",
+  "discoveredAt": "2026-06-10T19:00:00+08:00",
+  "owner": "vp-陈小五",
+  "planFixAt": "2026-06-11T00:00:00+08:00",
+  "actualFixAt": "2026-06-10T20:30:00+08:00",
+  "woRef": null,
+  "description": {
+    "phenomenon": "vp-loop-bridge 跑着（pgrep 可见 pid），但 IDE 后台 shell 的 notify_on_output 长时间没有触发 AGENT_LOOP_WAKE_vp，VP 小脑写出的 wake 没有被消费。",
+    "reproduceSteps": [
+      "1. 触发 health_steward 打卡，其中调用 ensure_boot_stack() → ensure_vp_loop_running()",
+      "2. pgrep -af vp-loop-bridge 可见进程，但 cwd 不在 IDE 后台 shell",
+      "3. 观察 /tmp/vp-loop-bridge.log：哨兵确实写入了 log 文件",
+      "4. 观察 IDE 后台 shell notify 终端：AGENT_LOOP_WAKE_vp 从未触发"
+    ],
+    "expectedBehavior": "vp-loop-bridge 运行在 IDE 后台 shell（由用户手动启动），其 stdout 进入 IDE terminal buffer，IDE notify_on_output 可匹配 ^AGENT_LOOP_WAKE_vp 并触发通知。",
+    "actualBehavior": "bridge_daemon_lib.ensure_vp_loop_running() 用 subprocess.Popen(..., stdout=logf) 把进程起在后台并重定向 stdout 到 /tmp/vp-loop-bridge.log。该进程的 stdout 不属于任何 IDE terminal，notify_on_output 永远无法捕获其输出。",
+    "evidence": {
+      "codeRef": "scripts/bridge_daemon_lib.py:ensure_vp_loop_running() 第 144-152 行，with log_path.open('a') as logf: Popen(..., stdout=logf)",
+      "docRef": "data/chenfangzhu/AGENTS.md：'VP loop 由 IDE 后台 shell 启动，notify 监听 AGENT_LOOP_WAKE_vp'",
+      "contradiction": "文档和代码相互矛盾：文档写 IDE 后台，代码写机器后台"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "所有依赖 VP loop 哨兵触发的唤醒链（vp_routine_stall / wo_scheduler_anomaly / debate_tick）",
+    "functional": "全失效——唤醒链完全依赖 IDE notify，日志版 loop 导致 VP 从不被唤醒",
+    "data": "积压——.vp-brain-wake 文件写出后无人消费，触发循环 stall",
+    "duration": "自 2026-06-09 bridge_daemon_lib 引入 ensure_vp_loop_running() 起，约 30h",
+    "selfHealing": false,
+    "affectedAgents": [
+      "vp-陈小五（大脑）",
+      "vp-cerebellum（间接，stall 无法被处理）"
+    ]
+  },
+  "rootCauseAnalysis": {
+    "fiveWhy": [
+      {
+        "why": "为什么 VP 大脑没有被唤醒？",
+        "answer": "IDE notify_on_output 没有触发"
+      },
+      {
+        "why": "为什么 notify_on_output 没有触发？",
+        "answer": "vp-loop-bridge 的 stdout 没有流向 IDE terminal"
+      },
+      {
+        "why": "为什么 stdout 没有流向 IDE terminal？",
+        "answer": "ensure_vp_loop_running() 用 Popen 后台起进程并把 stdout 重定向到文件"
+      },
+      {
+        "why": "为什么会这样实现？",
+        "answer": "ensure_boot_stack() 的设计目标是『机器级自启，不依赖 IDE 开窗』，与 AGENTS.md 的『IDE 后台 shell』设计互相矛盾，开发时选了错误的实现路径"
+      },
+      {
+        "why": "根本原因：为什么设计矛盾没有被发现？",
+        "answer": "VP loop 的运行时约束（必须在 IDE terminal 的 stdout）从未被写进 AR 边界或接口文档，设计评审没有质疑这个实现方式，也没有端到端的唤醒链测试"
+      }
+    ],
+    "rootCauseCategory": [
+      "Method（架构接口文档缺失）",
+      "Machine（无唤醒链 E2E 测试）"
+    ],
+    "rootCauseStatement": "VP loop 的运行时约束（必须 IDE terminal stdout）未文档化，ensure_boot_stack() 追求『机器自启』目标时走了与唤醒链不兼容的路径，且无测试发现。"
+  },
+  "fix": {
+    "description": "ensure_vp_loop_running() / ensure_pm_loop_running() 改为只检测进程是否存活（pgrep），禁止后台起日志版。VP/PM loop 必须由 IDE 后台 shell 手动绑定，由用户或 SOP 脚本启动。",
+    "changes": [
+      {
+        "file": "scripts/bridge_daemon_lib.py",
+        "desc": "新增 _detect_loop_pid()；ensure_vp_loop_running/pm 改为调用 _detect_loop_pid，不再调 Popen；ensure_boot_stack 注释更新：VP/PM loop 仅检测"
+      },
+      {
+        "file": "docs/04-ops/SOP/",
+        "desc": "补充 VP 小脑恢复 SOP（TODO：TR2 补齐）"
+      }
+    ],
+    "verification": "触发 ensure_vp_loop_running()，观察返回 hint 字段提示用户在 IDE 手动启动；不产生新后台进程"
+  },
+  "traceabilityReport": {
+    "lateralSpread": [
+      {
+        "scope": "PM loop (ensure_pm_loop_running)",
+        "method": "代码审查",
+        "conclusion": "同样问题——已同步修复"
+      },
+      {
+        "scope": "bridge loop (ensure_loop_running for chenfangzhu/chenfangsi)",
+        "method": "代码审查",
+        "conclusion": "bridge loop 由 router/IDE 会话管理，不走 notify_on_output，不受此问题影响"
+      },
+      {
+        "scope": "health_work_order_lib.py 的 ensure_boot_stack() 调用",
+        "method": "代码审查 + grep",
+        "conclusion": "打卡路径会触发 ensure_boot_stack()，进而触发 ensure_vp_loop_running()——已通过修复连带修复"
+      }
+    ],
+    "historicalSimilar": "ISSUE-20260610-BRIDGE-IDLE.json（陈方思 bridge loop 绑错，6/10 发现）——同类：loop 进程存在但输出不在正确 terminal",
+    "newlyExposed": [
+      "vp-loop-bridge 运行时约束（必须 IDE terminal）从未写进任何 AR 文档或 AGENTS.md",
+      "bridge_daemon_lib 的 ensure_boot_stack() 职责混乱：既包含机器自启逻辑，又包含 IDE 依赖逻辑，两者设计目标互相矛盾"
+    ]
+  },
+  "improvements": [
+    {
+      "id": "IM-001",
+      "description": "在 docs/05-arch/运行时约束_V1.md 中明确列出：VP/PM loop 必须运行在 IDE terminal stdout，禁止以 subprocess.Popen 后台起；bridge loop 可机器起。作为 AR 边界约束登记进 AR-COMP-VP-LOOP-001",
+      "type": "architecture_doc",
+      "owner": "ag-chenfangzhu",
+      "planAt": "2026-06-15",
+      "verification": "文档包含 VP loop 运行时约束表，设计评审清单含此项检查"
+    },
+    {
+      "id": "IM-002",
+      "description": "补充唤醒链 liveness 测试：启动 vp-loop-bridge 后 30s 内，向 .vp-loop-sentinel.jsonl 写一条测试哨兵，验证 IDE terminal 中出现 AGENT_LOOP_WAKE_vp",
+      "type": "test_supplement",
+      "owner": "ag-chenfangsi",
+      "planAt": "2026-06-15",
+      "verification": "tests/test_vp_loop_liveness.sh PASS"
+    },
+    {
+      "id": "IM-003",
+      "description": "VP 小脑恢复 SOP 写入 .cursor/commands/恢复VP小脑.md：kill 旧进程 → IDE 后台 shell 起 vp-loop-bridge → 重启 vp-cerebellum → 验证 notify 可达",
+      "type": "process_change",
+      "owner": "vp-陈小五",
+      "planAt": "2026-06-12",
+      "verification": "按 SOP 操作一遍，验证步骤可执行"
+    }
+  ],
+  "closureCriteria": {
+    "codeFixed": true,
+    "commitRef": "scripts/bridge_daemon_lib.py (2026-06-10 20:30)",
+    "verificationPassed": true,
+    "verificationNote": "触发 ensure_vp_loop_running()，返回 hint 提示手动起，未产生后台进程",
+    "improvementsTracked": true,
+    "lateralSweepDone": true,
+    "approvalRequired": false
+  },
+  "history": [
+    {
+      "ts": "2026-06-10T19:00:00+08:00",
+      "by": "vp-陈小五",
+      "status": "open",
+      "note": "发现 notify 哑火，loop 在 /tmp 日志"
+    },
+    {
+      "ts": "2026-06-10T19:30:00+08:00",
+      "by": "vp-陈小五",
+      "status": "triaged",
+      "note": "定位 Popen stdout→logf 实现"
+    },
+    {
+      "ts": "2026-06-10T20:30:00+08:00",
+      "by": "vp-陈小五",
+      "status": "fix_done",
+      "note": "ensure_vp/pm_loop_running 改为只检测"
+    },
+    {
+      "ts": "2026-06-10T20:35:00+08:00",
+      "by": "vp-陈小五",
+      "status": "verified",
+      "note": "验证无新后台进程，hint 正确"
+    },
+    {
+      "ts": "2026-06-11T09:15:31.421430+08:00",
+      "action": "close",
+      "by": "issue_flow",
+      "note": "same_day"
+    }
+  ],
+  "createdAt": "2026-06-11T09:00:00+08:00",
+  "updatedAt": "2026-06-11T09:00:00+08:00",
+  "closedAt": "2026-06-11T09:15:31.421395+08:00",
+  "closedBy": "issue_flow",
+  "close_note": "same_day"
+}

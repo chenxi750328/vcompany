@@ -1,0 +1,44 @@
+{
+  "id": "ISSUE-20260612-005",
+  "title": "【流程缺陷】WO-REQ-TR1-ANALYSIS 任务 prompt 未明确全量覆盖要求，导致交付不完整",
+  "severity": "P2",
+  "priority": "high",
+  "status": "closed",
+  "issueType": "process_defect",
+  "component": "data/chenfangsi/processing/task-wo-req-tr1-20260612.json, docs/templates/PROMPT_WO-REQ-TR1-系统工程师.md",
+  "discoveryPhase": "system_test",
+  "discoveredBy": "VP（用户评审）",
+  "discoveredAt": "2026-06-12T16:59:50.848045+08:00",
+  "owner": "ag-chenfangsi",
+  "planFixAt": "2026-06-12T16:59:50.848045+08:00",
+  "rootCause": "任务 prompt（data/chenfangsi/done/req-analysis-update-20260610.json）由 human-vp 手写内联 prompt，写「重点补充新增4条OR」，未走 L4 模版 docs/templates/PROMPT_WO-REQ-TR1-系统工程师.md，也未要求全量覆盖。6/12 重派虽带 promptRef，首版交付仍按增量理解；gate 当时未强制 check_or_coverage。",
+  "accountability": {
+    "primary": "human-vp（陈小五）— 6/10 派发绕过 L4 模版",
+    "secondary": "syseng-delivery-gate-v1 — 缺 OR 全量机判（已补步骤0）",
+    "tertiary": "ag-chenfangsi — 按 prompt 字面执行，非主责",
+    "evidence": [
+      "data/chenfangsi/done/req-analysis-update-20260610.json#createdBy=human-vp",
+      "data/chenfangsi/outbox/task-wo-req-tr1-20260612.json",
+      "data/chenfangsi/outbox/doc-update-full-or-20260612.json"
+    ]
+  },
+  "correctiveAction": "1. 更新 PROMPT_WO-REQ-TR1-系统工程师.md：在任务开头加「全量覆盖验证」步骤——执行前先运行 check_or_coverage.py 确认现状，再决定补充范围；\n2. 工单模板（WO-REQ 类）加标准前置步骤：【完整性自查】python3 scripts/check_or_coverage.py；\n3. prompt 中明确区分「新增OR」与「已有OR验证」两个任务",
+  "preventiveAction": "在 docs/templates/PROMPT_WO-REQ-TR1-系统工程师.md 第一步加：\n「0. 完整性现状扫描（必做）：python3 scripts/check_or_coverage.py，输出作为本次任务的 baseline，缺失项全部纳入本次交付范围。」",
+  "assignee": "ag-chenfangsi（syseng_design 描述）→ PO 派开发 WO 更新 prompt 模板",
+  "note": "此问题单指向 prompt 工程缺陷，而非执行者理解偏差",
+  "closedAt": "2026-06-17T14:52:22.191612+08:00",
+  "closedBy": "ag-main:scheduler",
+  "close_note": "docs/templates/PROMPT_WO-REQ-TR1-系统工程师.md 步骤0 check_or_coverage 已落地",
+  "fix": {
+    "appliedAt": "2026-06-17T14:52:22.191624+08:00",
+    "evidence": "docs/templates/PROMPT_WO-REQ-TR1-系统工程师.md#步骤-0"
+  },
+  "history": [
+    {
+      "ts": "2026-06-17T14:52:22.191628+08:00",
+      "action": "close",
+      "by": "ag-main",
+      "note": "preventiveAction 已落地"
+    }
+  ]
+}

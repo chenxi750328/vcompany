@@ -1,0 +1,184 @@
+{
+  "id": "ISSUE-20260611-001",
+  "title": "【ag_dispatch】写队列不排水：任务积压调度器收不到 spawn",
+  "severity": "P1",
+  "priority": "high",
+  "status": "closed",
+  "issueType": "design_defect",
+  "component": "scripts/ag_dispatch.py, scripts/pm_openclaw_wake.py, scripts/pm-loop-bridge.py",
+  "discoveryPhase": "production",
+  "discoveredBy": "vp-陈小五",
+  "discoveredAt": "2026-06-10T19:30:00+08:00",
+  "owner": "ag-chenfangsi",
+  "planFixAt": "2026-06-11T00:00:00+08:00",
+  "actualFixAt": "2026-06-10T20:31:00+08:00",
+  "woRef": "WO-DEV-AGDISPATCH-001",
+  "description": {
+    "phenomenon": "通过 ag_dispatch.dispatch_task() 派发的任务（如 arch-peer-review-chenfangxian）写入 .pm-dispatch-queue.jsonl 后，调度器迟迟不响应；.pm-brain-wake.json 始终 consumed=false；人工查看调度日志无对应 spawn_ok 记录。",
+    "reproduceSteps": [
+      "1. 调用 ag_dispatch.dispatch_task(member_id='ag-chenfangxian', ...)，route=openclaw",
+      "2. 观察 data/.pm-dispatch-queue.jsonl 最后一行：条目已写入",
+      "3. 等待 10min，观察 data/scheduler-dispatch-log.jsonl：无对应 spawn_ok",
+      "4. 调用 python3 scripts/pm_openclaw_wake.py --once：返回 pending=0, delivered=[]"
+    ],
+    "expectedBehavior": "dispatch_task() 写队列后，pm-loop 每轮 tick 调用 ag_dispatch.tick()，ag_dispatch.tick() 内部经 HTTP 向 OpenClaw Gateway 发出 spawn，调度日志记录 spawn_ok。",
+    "actualBehavior": "ag_dispatch.tick() 内部只调用 pm_openclaw_wake.consume_once()，consume_once() 只扫 data/issues/ISSUE-*.json 中 pending 状态的 issue 文件，从不处理 .pm-dispatch-queue.jsonl 中的 ag_dispatch 类条目。队列永久积压，HTTP spawn 从未发出。",
+    "evidence": {
+      "logPath": "data/scheduler-dispatch-log.jsonl",
+      "queuePath": "data/.pm-dispatch-queue.jsonl",
+      "codeRef": "scripts/ag_dispatch.py:tick() -> pm_openclaw_wake.consume_once() -> list_pending_scheduler_issues()",
+      "specRef": "ag_dispatch.py 头注释：'3. drain — 异步排水（OpenClaw HTTP 等），仅由 tick() / pm-loop 触发'（设计正确，实现缺失）"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "所有 openclaw 通道 AG 的任务派发（非 bridge 通道不受影响）",
+    "functional": "全失效——所有经 ag_dispatch 派发的 openclaw 任务均无法送达调度器",
+    "data": "积压——.pm-dispatch-queue.jsonl 堆积未排水条目",
+    "duration": "自 6/9 后台 bridge_daemon 将 loop 改为日志版后持续，约 24h 未被发现",
+    "selfHealing": false,
+    "affectedAgents": [
+      "ag-chenfangxian",
+      "ag-chenfangsi via scheduler",
+      "ag-main as scheduler"
+    ]
+  },
+  "rootCauseAnalysis": {
+    "fiveWhy": [
+      {
+        "why": "为什么调度器收不到任务？",
+        "answer": "ag_dispatch.tick() 没有排水 .pm-dispatch-queue.jsonl"
+      },
+      {
+        "why": "为什么 tick() 没有排水队列？",
+        "answer": "tick() 委托给 consume_once()，consume_once() 只扫 issue 文件，未实现队列排水逻辑"
+      },
+      {
+        "why": "为什么 consume_once() 没有覆盖队列？",
+        "answer": "队列排水是后来（6/9 bridge_daemon 改造时）新增的需求，pm_openclaw_wake.py 当时未同步更新"
+      },
+      {
+        "why": "为什么 bridge_daemon 改造时未同步更新 consume_once()？",
+        "answer": "改造涉及多文件（bridge_daemon_lib / ag_dispatch / pm_openclaw_wake），责任人只改了前两个，pm_openclaw_wake 未在变更影响分析中列出"
+      },
+      {
+        "why": "根本原因：为什么变更影响分析漏掉了 pm_openclaw_wake？",
+        "answer": "ag_dispatch.tick() → pm_openclaw_wake.consume_once() 的调用链没有文档化，也没有集成测试覆盖，改造时无法感知下游影响"
+      }
+    ],
+    "rootCauseCategory": [
+      "Method（变更影响分析缺失）",
+      "Machine（无跨层集成测试）"
+    ],
+    "rootCauseStatement": "ag_dispatch→pm_openclaw_wake 的调用链未文档化且无集成测试，导致 bridge_daemon 改造时漏掉下游更新，队列排水逻辑缺失。"
+  },
+  "fix": {
+    "description": "在 pm_openclaw_wake.py 新增 consume_dispatch_queue()，读取 .pm-dispatch-queue.jsonl 未排水字节，逐条经 Gateway HTTP deliver；pm-loop-bridge.py 每轮无条件调用 ag_dispatch.tick()（原先仅在有哨兵时调用）。",
+    "changes": [
+      {
+        "file": "scripts/pm_openclaw_wake.py",
+        "desc": "新增 consume_dispatch_queue()、_entry_already_spawned()、load/save_drain_state()；consume_once() 冒头调队列排水"
+      },
+      {
+        "file": "scripts/pm-loop-bridge.py",
+        "desc": "run_dispatch_drain() 从 if n: 块内移到每轮无条件执行"
+      }
+    ],
+    "verification": "运行 python3 scripts/pm_openclaw_wake.py --once 后观察 data/scheduler-dispatch-log.jsonl 有 spawn_ok；data/.pm-dispatch-drain.state offset == queue file size"
+  },
+  "traceabilityReport": {
+    "lateralSpread": [
+      {
+        "scope": "bridge 通道（ag-chenfangzhu/chenfangsi）",
+        "method": "代码审查 bridge_enqueue.py + _persist_bridge()",
+        "conclusion": "不受影响——bridge 通道走 inbox 文件投递，不经队列"
+      },
+      {
+        "scope": "pm_openclaw_wake.deliver_issue() 路径",
+        "method": "代码审查",
+        "conclusion": "不受影响——deliver_issue 直接调 deliver_scheduler_async，绕过队列"
+      },
+      {
+        "scope": "wo_advance_lib 中的 deliver_scheduler_async 调用",
+        "method": "代码审查",
+        "conclusion": "不受影响——wo_advance 直接调 deliver_scheduler_async，不经 ag_dispatch 队列"
+      }
+    ],
+    "historicalSimilar": "暂无记录",
+    "newlyExposed": [
+      "ag_dispatch 调用链文档缺失——无法通过查文档感知变更影响范围",
+      "dispatch_tail 积压未被监控报警，只能靠人工巡检发现"
+    ]
+  },
+  "improvements": [
+    {
+      "id": "IM-001",
+      "description": "补充 ag_dispatch→pm_openclaw_wake 调用链的集成测试：dispatch_task() 后等待 ≤60s，验证 scheduler-dispatch-log.jsonl 存在对应 spawn_ok",
+      "type": "test_supplement",
+      "owner": "ag-chenfangsi",
+      "planAt": "2026-06-15",
+      "verification": "CI 运行 tests/test_ag_dispatch_integration.py PASS"
+    },
+    {
+      "id": "IM-002",
+      "description": "在 scheduling-input.json 中增加 dispatch_queue_lag_sec 字段（当前排水延迟），超过 120s 标为 WARN 并写入 exception-registry；pm-loop 自动告警",
+      "type": "monitoring_improvement",
+      "owner": "vp-陈小五",
+      "planAt": "2026-06-15",
+      "verification": "人为暂停 drain 120s，验证 scheduling-input 出现 dispatch_queue_lag WARN"
+    },
+    {
+      "id": "IM-003",
+      "description": "多文件变更必须输出变更影响分析（Changed Files → 下游调用方 → 是否需同步更新），写入 CONTRIBUTING.md §变更纪律",
+      "type": "process_change",
+      "owner": "vp-陈小五",
+      "planAt": "2026-06-12",
+      "verification": "CONTRIBUTING.md 包含变更影响分析模板，下次多文件变更时复核"
+    }
+  ],
+  "closureCriteria": {
+    "codeFixed": true,
+    "commitRef": "scripts/pm_openclaw_wake.py, scripts/pm-loop-bridge.py (2026-06-10 20:31)",
+    "verificationPassed": true,
+    "verificationNote": "pm_openclaw_wake --once 返回 delivered×24 条，scheduler-dispatch-log 有 spawn_ok",
+    "improvementsTracked": true,
+    "lateralSweepDone": true,
+    "approvalRequired": false
+  },
+  "history": [
+    {
+      "ts": "2026-06-10T19:30:00+08:00",
+      "by": "vp-陈小五",
+      "status": "open",
+      "note": "发现 arch-peer-review 队列积压"
+    },
+    {
+      "ts": "2026-06-10T20:00:00+08:00",
+      "by": "vp-陈小五",
+      "status": "triaged",
+      "note": "定位根因：consume_once 不扫队列"
+    },
+    {
+      "ts": "2026-06-10T20:31:00+08:00",
+      "by": "vp-陈小五",
+      "status": "fix_done",
+      "note": "新增 consume_dispatch_queue，pm-loop 每轮排水"
+    },
+    {
+      "ts": "2026-06-10T20:35:00+08:00",
+      "by": "vp-陈小五",
+      "status": "verified",
+      "note": "spawn_ok 确认，drain.state offset=queue size"
+    },
+    {
+      "ts": "2026-06-11T09:15:31.379549+08:00",
+      "action": "close",
+      "by": "issue_flow",
+      "note": "same_day: fix verified"
+    }
+  ],
+  "createdAt": "2026-06-11T09:00:00+08:00",
+  "updatedAt": "2026-06-11T09:00:00+08:00",
+  "closedAt": "2026-06-11T09:15:31.379525+08:00",
+  "closedBy": "issue_flow",
+  "close_note": "same_day: fix verified"
+}

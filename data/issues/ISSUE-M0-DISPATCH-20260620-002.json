@@ -1,0 +1,56 @@
+{
+  "id": "ISSUE-M0-DISPATCH-20260620-002",
+  "kind": "issue_ticket",
+  "severity": "P2",
+  "title": "M0 探针派发：ag-chenzhengluo PL 里程碑探针",
+  "status": "closed",
+  "woId": "WO-MGMT-M0-ROSTER-01",
+  "taskId": "m0-probe-ag-chenzhengluo-202606201149",
+  "reporter": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "assignee": {
+    "memberId": "ag-main",
+    "displayName": "陈小二"
+  },
+  "createdAt": "2026-06-20T11:49:55+08:00",
+  "closedAt": "2026-06-20T11:57:06.433187+08:00",
+  "closedBy": "ag-main",
+  "discoveredAt": "2026-06-20",
+  "component": "ag_dispatch / openclaw routing",
+  "description": "VP M0 roster 探针 ag-chenzhengluo 初派 cursor-agent 失败；调度器改路由 sessions_spawn chenzhengluo 完成 PL 里程碑一行。",
+  "dispatch": {
+    "method": "scheduler",
+    "memberId": "ag-chenzhengluo",
+    "openclawAgentId": "chenzhengluo",
+    "taskId": "m0-probe-ag-chenzhengluo-202606201149",
+    "delivery": {
+      "ok": true,
+      "mode": "sessions_spawn",
+      "agentId": "chenzhengluo",
+      "runId": "2d08c50a-2ebe-4986-9971-bdf1d0135f19",
+      "surface": "openclaw_gateway_mcp"
+    }
+  },
+  "evidence": {
+    "pmDispatchError": "cursor-agent composer-2 unavailable + A2A forbidden",
+    "outbox": "data/chenzhengluo/outbox/m0-probe.json",
+    "schedulerOutbox": "data/ag-main/outbox/scheduler-dispatch-m0-chenzhengluo-20260620.json"
+  },
+  "resolution": "调度器 sessions_spawn chenzhengluo；陈正落 M0 探针 outbox 已落盘含 identity+职责+milestoneLine+complianceReceipt。",
+  "history": [
+    {
+      "ts": "2026-06-20T11:49:55+08:00",
+      "action": "dispatch",
+      "by": "human-vp",
+      "note": "vp_m0_roster wake → ag_dispatch cursor-agent FAIL"
+    },
+    {
+      "ts": "2026-06-20T11:57:06.433187+08:00",
+      "action": "close",
+      "by": "ag-main",
+      "note": "scheduler spawn chenzhengluo + m0-probe outbox verified"
+    }
+  ]
+}

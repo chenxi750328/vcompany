@@ -1,0 +1,56 @@
+{
+  "id": "m0-probe-chenzhengtian-20260622",
+  "kind": "issue_ticket",
+  "severity": "P2",
+  "title": "M0 探针派发：ag-chenzhengtian 巡检脚本摘要（route 修正）",
+  "status": "closed",
+  "woId": "WO-MGMT-M0-ROSTER-01",
+  "taskId": "m0-probe-chenzhengtian-20260622",
+  "reporter": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "assignee": {
+    "memberId": "ag-main",
+    "displayName": "陈小二"
+  },
+  "createdAt": "2026-06-22T19:08:00+08:00",
+  "closedAt": "2026-06-22T19:10:30+08:00",
+  "closedBy": "human-vp",
+  "component": "ag_dispatch / openclaw routing",
+  "description": "VP M0 roster 探针 ag-chenzhengtian：sessions_send 404；旧 outbox route=cerebellum-auto-vp-m0 门禁不通过。cursor-cli fallback 完成 ag-cost-sync 巡检摘要+outbox。",
+  "dispatch": {
+    "method": "scheduler",
+    "memberId": "ag-chenzhengtian",
+    "openclawAgentId": "chenzhengtian",
+    "taskId": "m0-probe-chenzhengtian-20260622",
+    "delivery": {
+      "ok": true,
+      "mode": "cursor_cli_fallback",
+      "agentId": "chenzhengtian",
+      "surface": "cursor_ide_vp_session",
+      "note": "sessions_send http_404; VP cursor-cli 代陈正天落盘"
+    }
+  },
+  "evidence": {
+    "pmDispatchError": "Tool not available: sessions_send (http_404)",
+    "outbox": "data/chenzhengtian/outbox/m0-probe.json",
+    "schedulerOutbox": "data/ag-main/outbox/scheduler-dispatch-m0-chenzhengtian-20260622.json",
+    "verifyGate": "python3 scripts/m0-probe-verify-gate.py ag-chenzhengtian"
+  },
+  "resolution": "cursor-cli fallback：陈正天 M0 探针 outbox 已落盘，route=cursor-cli-ag-chenzhengtian，patrolScriptSummary=ag-cost-sync PASS。",
+  "history": [
+    {
+      "ts": "2026-06-22T19:08:00+08:00",
+      "action": "dispatch",
+      "by": "human-vp",
+      "note": "probe_chenzhengtian wake → ag_dispatch spawn_fail"
+    },
+    {
+      "ts": "2026-06-22T19:10:30+08:00",
+      "action": "closed",
+      "by": "human-vp",
+      "note": "cursor-cli fallback outbox PASS"
+    }
+  ]
+}

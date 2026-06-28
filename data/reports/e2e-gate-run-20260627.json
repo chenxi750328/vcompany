@@ -1,0 +1,28 @@
+{
+  "ts": "2026-06-27T14:53:00+08:00",
+  "woId": "WO-MGMT-TR1-QUAD-SYNC",
+  "issueId": "ISSUE-20260626-001",
+  "results": {
+    "PRES-E2E-V0": {
+      "ok": true,
+      "command": "python3 scripts/president-single-chat-gate.py --gate",
+      "evidence": "data/.president-journal.jsonl",
+      "mode": "president_cursor_proxy",
+      "taskId": "president-chat-order-20260627-145046"
+    },
+    "QUAD-V0b": {
+      "ok": true,
+      "command": "python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangzhu",
+      "evidence": "data/chenfangzhu/outbox/quad-gate-turn-invoke-chenfangzhu.json",
+      "probeRoute": "cursor-ide-opus",
+      "probeChain": "ide-primary"
+    },
+    "QUAD-V0": {
+      "ok": false,
+      "command": "python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangsi",
+      "failReason": "CLI fallback cli-auto; 思 loop 无 watcherPid/notify 未消费 wake",
+      "probeRoute": "headless:auto",
+      "loopHealthNote": "pgrep 无 bridge-vcloop chenfangsi；柱 60s loop 已 PASS"
+    }
+  }
+}

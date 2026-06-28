@@ -1,0 +1,23 @@
+{
+  "id": "PROBE-AG-DISPATCH-001",
+  "kind": "issue_ticket",
+  "severity": "P3",
+  "title": "门面探针：ag_dispatch 单接口测试",
+  "status": "verified",
+  "reporter": { "memberId": "ag-main", "displayName": "ag_dispatch_cli" },
+  "assignee": { "memberId": "ag-main", "displayName": "陈小二" },
+  "createdAt": "2026-06-08T17:41:33+08:00",
+  "verifiedAt": "2026-06-10T20:38:00+08:00",
+  "evidence": {
+    "dispatchTest": {
+      "member_id": "ag-main",
+      "task_id": "PROBE-AG-DISPATCH-001",
+      "route": "openclaw",
+      "status": "submitted",
+      "ok": true
+    },
+    "pipelineChain": "该探针本身经由 issue_flow → ag_dispatch → WebChat 到达本会话，全链路通路"
+  },
+  "resolution": "ag_dispatch.dispatch_task 正常工作：ag-main → openclaw route → submitted → pm_loop notify。探针本身到达本会话证明了 issue_flow → ag_dispatch → WebChat 全链路可达。",
+  "closedBy": "ag-main"
+}

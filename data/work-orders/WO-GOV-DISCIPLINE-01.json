@@ -1,0 +1,90 @@
+{
+  "id": "WO-GOV-DISCIPLINE-01",
+  "kind": "governance",
+  "title": "AG 禁止项机读化 + 工具层拦截（思访谈教训推广）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "templateRef": "docs/templates/工单_管理.md",
+  "taskCategory": "governance_vp",
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "contributors": [
+    {
+      "memberId": "ag-chenfangsi",
+      "displayName": "陈方思",
+      "scope": "本岗 L1 ag-constraints + AGENTS §绝对禁止"
+    }
+  ],
+  "goal": "禁止项双写 AGENTS+ag-constraints；调度层硬拒跨 AG 派发并写 audit",
+  "plan": {
+    "costBudgetCny": 1,
+    "effortSpawnMinutes": 180,
+    "note": "并行轨；不挡 TR1 主链 GO②",
+    "milestones": [
+      {
+        "id": "GD01-T1",
+        "title": "思 ag-constraints.json 真源",
+        "owner": "ag-chenfangsi",
+        "dueAt": "2026-06-12",
+        "status": "done",
+        "artifact": "data/chenfangsi/ag-constraints.json"
+      },
+      {
+        "id": "GD01-T2",
+        "title": "AGENTS.md §绝对禁止 四条",
+        "owner": "ag-chenfangsi",
+        "dueAt": "2026-06-12",
+        "status": "done",
+        "artifact": "data/chenfangsi/AGENTS.md"
+      },
+      {
+        "id": "GD01-T3",
+        "title": "bridge_enqueue 跨 AG 前置校验",
+        "owner": "ag-chenfangjin",
+        "status": "scheduled",
+        "ref": "TODO-LONGTERM-006",
+        "doneWhen": "跨 AG enqueue exit 1 + audit 行写入",
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "GD01-T4",
+        "title": "ag_dispatch preflight 读 constraints",
+        "owner": "ag-chenfangjin",
+        "status": "scheduled",
+        "dependsOn": [
+          "GD01-T3"
+        ],
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "GD01-T5",
+        "title": "推广模板：各 P0 AG 一份 ag-constraints.json",
+        "owner": "ag-chenfangsi",
+        "status": "scheduled",
+        "scope": "柱/弦/端/孤",
+        "effortSpawnMinutes": 30
+      }
+    ]
+  },
+  "trigger": {
+    "event": "总裁现场访谈 2026-06-12",
+    "incidents": [
+      "ISSUE-20260612-003",
+      "私自改代码",
+      "横向 dispatch 陈方柱"
+    ]
+  },
+  "acceptance": [
+    "L1 AGENTS.md §绝对禁止 与机读 ag-constraints.json 双写一致",
+    "bridge_enqueue / ag_dispatch 对跨 AG 目标硬拒绝（非仅文档）",
+    "违规尝试写 audit 到 data/ops/ag-constraint-violations.jsonl",
+    "project-norms 增加 disciplineEnforcement 指针，不只落文档"
+  ],
+  "links": {
+    "issue": "data/issues/ISSUE-20260612-003.json",
+    "cerebellumTodos": "data/chenfangsi/.cerebellum-todos.json"
+  },
+  "updatedAt": "2026-06-17T18:00:00+08:00"
+}

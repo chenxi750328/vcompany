@@ -1,0 +1,83 @@
+{
+  "id": "ISSUE-20260612-001",
+  "kind": "issue_ticket",
+  "status": "closed",
+  "severity": "P2",
+  "title": "桥 loop_rearm 对未消费 deep 任务无退避/无 stale 回收，导致哨兵风暴（实测持续约37h）",
+  "component": "tools/chenfangzhu/vp-bridge-router.py + scripts/bridge_wake_store.py loop_rearm",
+  "issueType": null,
+  "assignee_hint": null,
+  "task_type": null,
+  "persona": "陈方柱",
+  "discoveredAt": "2026-06-12T15:08:00+08:00",
+  "evidence": {
+    "observed": "陈方思 design-block-fix-heartbeat deep 任务滞留 chenfangsi/processing 无人消费，桥每轮 loop_rearm 重发哨兵，从 2026-06-10 20:35 持续刷到 2026-06-12 期间，sentinel 日志反复追加同一任务",
+    "code_gap": "vp-bridge-router/bridge_wake_store 的 loop_rearm 无『同一未消费任务退避』与『超 N 次/超时归档』机制；只有 outbox 幂等去重(防重复执行)，不防重复 emit 哨兵",
+    "impact": "①哨兵风暴刷屏、反复唤醒监听会话 ②若目标为 opus 会话则反复烧 token(本例陈方思 sonnet 仅刷屏，但机制风险对所有通道) ③与 vp-cerebellum 已有的 reclaim_stale_unconsumed_wake 能力不对称——桥缺同款回收",
+    "contrast": "vp-cerebellum.py 有 reclaim_stale_unconsumed_wake(consume_by/stale_min/followup_stale)，桥未移植"
+  },
+  "proposed_fix": "为桥的 loop_rearm 加 stale 治理(仿 cerebellum reclaim_stale_unconsumed_wake)：①未消费任务记 rearm 计数+首次 ts；②超 max_rearm(如10) 或超时(如30min) → 退避(指数)或归档到 <ch>/stale/ + 写告警 + 停止 emit；③可选 deadline 字段。落点：bridge_wake_store.emit_loop_sentinel + vp-bridge-router 主循环。",
+  "source_channel": "chenfangzhu",
+  "source_outbox": "data/chenfangzhu/outbox/ISSUE-20260612-001.json",
+  "registeredAt": "2026-06-12T15:05:27.046037+08:00",
+  "history": [
+    {
+      "ts": "2026-06-12T15:05:27.046060+08:00",
+      "action": "register",
+      "by": "issue_flow"
+    },
+    {
+      "ts": "2026-06-12T15:05:27.060739+08:00",
+      "action": "dispatch",
+      "assignee": "ag-chenfangsi",
+      "method": "bridge",
+      "rule": "vp-bridge-router|bridge_enqueue|bridge-loop|/bridge/",
+      "dispatch": {
+        "ok": true,
+        "memberId": "ag-chenfangsi",
+        "taskId": "issue-fix-issue-20260612-001",
+        "route": "bridge",
+        "status": "submitted",
+        "artifact": {
+          "ok": true,
+          "taskId": "issue-fix-issue-20260612-001",
+          "inboxPath": "/home/cx/vcompany/data/chenfangsi/inbox/issue-fix-issue-20260612-001.json",
+          "bridgeRoot": "/home/cx/vcompany/data/chenfangsi"
+        },
+        "notify": {
+          "ok": true,
+          "channel": "bridge_loop"
+        },
+        "source": "issue_flow:ISSUE-20260612-001"
+      }
+    },
+    {
+      "ts": "2026-06-12T16:24:29.090485+08:00",
+      "action": "fix_complete",
+      "outbox": "data/chenfangsi/outbox/issue-fix-issue-20260612-001.json",
+      "route": "cursor-ide-sonnet"
+    }
+  ],
+  "assigned_to": "ag-chenfangsi",
+  "dispatch": {
+    "method": "bridge",
+    "route": "bridge",
+    "ok": true,
+    "taskId": "issue-fix-issue-20260612-001",
+    "inboxPath": "/home/cx/vcompany/data/chenfangsi/inbox/issue-fix-issue-20260612-001.json",
+    "bridgeRoot": "/home/cx/vcompany/data/chenfangsi"
+  },
+  "fix_task_id": "issue-fix-issue-20260612-001",
+  "assignee": "ag-chenfangjin",
+  "syseng_design": {
+    "author": "ag-chenfangsi",
+    "ts": "2026-06-12T16:22:16.399850+08:00",
+    "sr_description": "SR-BRIDGE-STALE-001 · 桥 loop_rearm stale 治理\n\n【问题根因（SR 视角）】\n  bridge_loop_lib.tick_channel 对未消费 deep 任务的 loop_rearm 无退避/无超时回收机制。\n  与 vp-cerebellum.reclaim_stale_unconsumed_wake 的能力不对称。\n\n【期望系统行为（IPO）】\n  输入：pending 任务文件 + wake 文件中的 rearm 历史（rearm_count, first_rearm_ts）\n  处理：\n    1. 每次 rearm 时在 wake cursor 中递增 rearm_count，记录 first_rearm_ts\n    2. 进入 tick_channel 时先判断是否 stale：\n       - rearm_count >= MAX_REARM（建议环境变量 BRIDGE_STALE_REARM_MAX，默认 10）\n       - 或 age(now - first_rearm_ts) >= STALE_TIMEOUT（建议 BRIDGE_STALE_TIMEOUT_SEC，默认 1800s）\n    3. 若 stale：移动任务文件至 <ch>/stale/<id>.json + 写告警文件 <ch>/stale/<id>.stale-alert.json\n              + 追加归档日志 data/.bridge-stale.jsonl + 清 wake 文件 + 停止 emit\n    4. 若不 stale 且需要 rearm：正常写 wake + emit 哨兵，同时把新计数写入 cursor\n  输出：action=stale_archived（归档）或 action=rearmed（正常唤醒）\n\n【接口约束】\n  - 仅改 scripts/bridge_loop_lib.py（tick_channel, _need_rearm）\n  - 新增 _stale_age_sec / _is_stale / _archive_stale 三个纯函数（无 IO 副作用，可独立单测）\n  - _archive_stale 调用 save_json_atomic（已有），不得引入新依赖\n  - stale 归档不影响 outbox/done 路径；<ch>/stale/ 是独立目录\n\n【验收标准（由 ag-chenfangse 测试）】\n  1. 单测：_is_stale({rearm_count: 10}) == (True, ...)\n  2. 单测：_is_stale({first_rearm_ts: <2小时前>}) == (True, ...)\n  3. 集成：向 chenfangsi/inbox 投一个 bridge_health 任务，不消费，等 BRIDGE_STALE_REARM_MAX 次后\n           验证 chenfangsi/stale/<id>.json 存在，sentinel 日志不再追加\n  4. 正常路径不受影响：首次 rearm 时 action=rearmed，wake 文件含 rearm_count=1\n\n【不做（SR 边界）】\n  不改 bridge_wake_store.py，不改 vp-bridge-router.py 主循环，不改 DEEP_TYPES 集合",
+    "dev_owner": "ag-chenfangjin",
+    "test_owner": "ag-chenfangse",
+    "woRef_needed": "WO-DEV-BRIDGE-STALE-001（待 PO 派单）"
+  },
+  "closedAt": "2026-06-12T16:24:29.090379+08:00",
+  "closedBy": "issue_flow:fix_complete",
+  "fix_outbox": "data/chenfangsi/outbox/issue-fix-issue-20260612-001.json"
+}

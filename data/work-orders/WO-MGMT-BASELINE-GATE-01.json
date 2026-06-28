@@ -1,0 +1,134 @@
+{
+  "id": "WO-MGMT-BASELINE-GATE-01",
+  "kind": "mgmt",
+  "title": "管理·双侧能力基线门禁（当前 VP 主战役）",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "approvalTags": [
+    "company_process",
+    "ipd_gate_change"
+  ],
+  "approvals": {
+    "president": {
+      "status": "approved",
+      "approvedAt": "2026-06-13T13:00:00+08:00",
+      "approvedBy": "human-ceo",
+      "displayName": "陈菩提",
+      "note": "批准双侧能力基线门禁父工单与 DAG 主链执行；TR1 集成评审保持 locked 至双侧三绿齐"
+    }
+  },
+  "goAuthorized": true,
+  "goAuthorizedAt": "2026-06-13T13:00:00+08:00",
+  "plan": {
+    "costBudgetCny": 0,
+    "note": "双侧三绿齐前 WO-TR1-REVIEW 保持 locked",
+    "dueExtendedAt": "2026-06-15T17:07:16.179186+08:00",
+    "dueExtendNote": "总裁 GO 主战役·双侧三绿齐前顺延",
+    "effortSpawnMinutes": 0
+  },
+  "goal": "组织撰写方+评审方双侧能力基线（十一问+技能入门）验收；双侧三绿齐后解锁 WO-TR1-REVIEW；并行轨基建/纪律/记忆守卫登记结案",
+  "deliverables": [
+    "data/team-interview-registry.json — 柱/思/弦/端/孤 roleInterviewOk + skillInterviewOk 双侧三绿",
+    "WO-INTERVIEW-02 — VP 访谈+技能汇总报告",
+    "WO-CORE-05 — 总裁登记 skillLevel",
+    "并行轨结案或 verification 登记：WO-INFRA-BRIDGE-02 · WO-GOV-DISCIPLINE-01 · WO-OR-CEREBELLUM-SEC-01",
+    "data/vp-go-queue.json seq⑦ WO-TR1-REVIEW 可解 lock"
+  ],
+  "workflow": "draft → in_progress（总裁 GO 2026-06-13）→ 子工单 DAG 推进 → verification[] 全过 → done",
+  "currentBeat": {
+    "goSeq": 7,
+    "wo": "WO-TR1-REVIEW",
+    "blocker": "WO-REQ-TR1-ANALYSIS · WO-DESIGN-TR1-ARCH · WO-MGMT-TR1-SUBMIT",
+    "actor": "human-vp",
+    "readyAt": "2026-06-27T06:40:58.319267+08:00",
+    "note": "GO⑥ 登记完成 → TR1 集成评审解 lock"
+  },
+  "templateRef": "docs/templates/工单_管理.md",
+  "childWorkOrders": [
+    "WO-INTERVIEW-01",
+    "WO-INTERVIEW-03",
+    "WO-SKILL-BASELINE-01",
+    "WO-SKILL-BASELINE-02",
+    "WO-INTERVIEW-02",
+    "WO-CORE-05",
+    "WO-TR1-REVIEW"
+  ],
+  "parallelWorkOrders": [
+    "WO-MGMT-M0-ROSTER-01",
+    "WO-INFRA-BRIDGE-02",
+    "WO-GOV-DISCIPLINE-01",
+    "WO-OR-CEREBELLUM-SEC-01",
+    "WO-INFRA-CTX-GUARD-01",
+    "WO-REQ-TR1-ANALYSIS",
+    "WO-DESIGN-TR1-ARCH",
+    "WO-DESIGN-WO-TEMPLATE-HUMAN-01",
+    "WO-MGMT-TR1-SUBMIT"
+  ],
+  "presidentBrief": {
+    "oneLiner": "双侧三绿齐；skillLevel 已登记",
+    "yourAction": [],
+    "vpNext": "spawn 陈正孤 TR1 集成 REV"
+  },
+  "links": {
+    "goQueue": "data/vp-go-queue.json",
+    "planDoc": "docs/04-ops/VP周期规划_当前.md",
+    "registry": "data/team-interview-registry.json"
+  },
+  "verification": [
+    {
+      "id": "MGMT-V0",
+      "actor": "human-president",
+      "action": "总裁批准父工单与 DAG 执行（GO）",
+      "command": null,
+      "evidence": "data/work-orders/WO-MGMT-BASELINE-GATE-01.json#approvals.president",
+      "expect": "approvals.president.status=approved; goAuthorized=true"
+    },
+    {
+      "id": "MGMT-V1",
+      "actor": "human-vp",
+      "action": "父工单纳库",
+      "command": "python3 -c \"import json; d=json.load(open('data/projects/vcompany-v1.json')); assert 'WO-MGMT-BASELINE-GATE-01' in d['workOrders']\"",
+      "evidence": "data/projects/vcompany-v1.json",
+      "expect": "exit 0"
+    },
+    {
+      "id": "MGMT-V2",
+      "actor": "human-vp",
+      "action": "主链 GO①③ 子工单状态与 registry 对齐",
+      "command": "python3 scripts/interview_registry_sync.py && python3 scripts/skill_registry_record.py verify --wo WO-SKILL-BASELINE-01",
+      "evidence": "data/team-interview-registry.json",
+      "expect": "interview sync count≥2; skill verify exit 0 when GO③ done"
+    },
+    {
+      "id": "MGMT-V3",
+      "actor": "human-vp",
+      "action": "双侧三绿齐后解 TR1 锁",
+      "command": "python3 -c \"import json; r=json.load(open('data/team-interview-registry.json')); print([(m['memberId'],m.get('roleInterviewOk'),m.get('skillInterviewOk')) for m in r['members'] if 'chenfang' in m.get('memberId','') or 'claude' in m.get('memberId','')])\"",
+      "evidence": "data/work-orders/WO-TR1-REVIEW.json",
+      "expect": "撰写+评审 P0/P1 全 roleInterviewOk且skillInterviewOk 后 status 可改 open"
+    },
+    {
+      "id": "MGMT-V4",
+      "actor": "vp-cerebellum",
+      "action": "巡检 GO 队列与父工单一致（不替代验收）",
+      "command": "python3 -c \"import json; q=[x['wo'] for x in json.load(open('data/vp-go-queue.json'))['queue']]; print(q[:7])\"",
+      "evidence": "data/vp-cerebellum.log",
+      "expect": "seq①–⑦ 与 childWorkOrders 无分叉；stall 不误报为 scheduler_fail"
+    },
+    {
+      "id": "MGMT-V5",
+      "actor": "human-vp",
+      "action": "团队健康活测（总裁令「健康检查」）",
+      "command": "python3 scripts/team-channel-health.py --json > data/health-snapshot-latest.json",
+      "evidence": "data/health-snapshot-latest.json",
+      "expect": "ok=true；bridge_router 单实例 len(pids)==1；ag_roster 核心 P0 无 P0 FAIL"
+    }
+  ],
+  "createdAt": "2026-06-13T12:00:00+08:00",
+  "updatedAt": "2026-06-27T06:40:58.319267+08:00"
+}

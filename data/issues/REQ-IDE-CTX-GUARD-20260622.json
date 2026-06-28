@@ -1,0 +1,44 @@
+{
+  "id": "REQ-IDE-CTX-GUARD-20260622",
+  "kind": "requirement",
+  "severity": "P1",
+  "title": "IDE 会话上下文守卫（CTX-GUARD）· OR/AR 分析设计",
+  "status": "open",
+  "component": "memory / IDE Composer / vp-cerebellum",
+  "parentWo": "WO-INFRA-CTX-GUARD-01",
+  "proposedOr": "OR-IDE-CTX-001",
+  "reporter": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "assignee": {
+    "memberId": "ag-chenfangsi",
+    "displayName": "陈方思"
+  },
+  "reviewer": {
+    "memberId": "ag-chenfangzhu",
+    "displayName": "陈方柱",
+    "role": "架构会签"
+  },
+  "createdAt": "2026-06-22T18:00:00+08:00",
+  "description": "VP IDE 长会话 Submit 挂死 + SUMMARY 失忆；memory_consolidate 仅归档不 shorten live 上下文；新开窗不可自动化。请思按 REQ 草案输出 OR-IDE-CTX-001 + SR IPO + AR-COMP-CTX-GUARD-001，明确 preCompact hook 与 CLI/IDE 双轨。",
+  "requirementDoc": "docs/03-ipd/REQ-IDE-CTX-GUARD_需求草案_V1.md",
+  "deliverables": [
+    "docs/03-ipd/VC-V1-需求分析和系统设计.md OR 增量",
+    "docs/05-arch/AR-COMP-CTX-GUARD-001.md",
+    "data/chenfangsi/outbox/req-ide-ctx-guard-20260622.json"
+  ],
+  "acceptance": [
+    "check_or_coverage 不回归 FAIL",
+    "AR 含 IDE vs CLI 对比与 preCompact fallback",
+    "outbox complianceReceipt PASS"
+  ],
+  "history": [
+    {
+      "ts": "2026-06-22T18:00:00+08:00",
+      "action": "opened",
+      "by": "human-vp",
+      "note": "总裁/V P 讨论：同窗 CTX-GUARD，不依赖人工新开窗"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "ISSUE-20260612-004",
+  "title": "M1·OpenClaw 自动访谈 CLI 超时（不挡 M0 总裁台）",
+  "severity": "P1",
+  "status": "fix_in_progress",
+  "component": "openclaw-interview-cli",
+  "createdAt": "2026-06-12T21:45:00+08:00",
+  "symptom": "vp_interview_openclaw_cli.py 对 qwen/main 单块 Q1-4 亦 120s timeout；A2A sessions_send 仍 forbidden",
+  "rootCause": "openclaw agent CLI 冷启动+gateway pairing/embedded fallback 耗时；未注册 agentId(chenfangxian/chenfangduan) 曾误路由",
+  "mitigation": [
+    "已废止：用 qwen/cursor-agent 代答未注册成员（2026-06-17 VP 裁定）",
+    "ag_readiness_lib + president_console fail-closed",
+    "WO-DEV-AG-REGISTER-01 注册 chenfangxian/chenfangduan",
+    "interview_gate 拒绝 cursor_cli_persona 伪造 deliverable"
+  ],
+  "nextSteps": [
+    "WO-DEV-AG-REGISTER-01 PO spawn 约 60min",
+    "WO-DEV-INTERVIEW-CLI-001 VP IDE 约 90min"
+  ],
+  "refs": [
+    "data/interview-openclaw-route.json",
+    "scripts/openclaw_interview_cli_lib.py",
+    "data/work-orders/WO-DEV-INTERVIEW-CLI-001.json",
+    "data/work-orders/WO-DEV-AG-REGISTER-01.json"
+  ],
+  "assigned_to": "human-vp",
+  "fixWo": "WO-DEV-INTERVIEW-CLI-001",
+  "registerWo": "WO-DEV-AG-REGISTER-01",
+  "assignedNote": "OpenClaw 平台 scripts 由 VP IDE 修改；注册归 PO；禁止派 cursor-agent 槽位 AG",
+  "dispatch": {
+    "recalledAt": "2026-06-17T18:30:00+08:00",
+    "recallReason": "从 ag-chenfangsi 撤回错派；真源 vp-scheduling-queue criticalPath",
+    "taskId": "issue-fix-issue-20260612-004"
+  },
+  "history": [
+    {
+      "ts": "2026-06-17T14:52:22.208230+08:00",
+      "action": "dispatch",
+      "by": "issue_flow",
+      "note": "曾错派 ag-chenfangsi"
+    },
+    {
+      "ts": "2026-06-17T18:30:00+08:00",
+      "action": "recall_redispatch",
+      "by": "human-vp",
+      "assignee": "human-vp",
+      "woRef": "WO-DEV-INTERVIEW-CLI-001"
+    }
+  ]
+}

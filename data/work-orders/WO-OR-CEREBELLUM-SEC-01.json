@@ -1,0 +1,124 @@
+{
+  "id": "WO-OR-CEREBELLUM-SEC-01",
+  "kind": "or_proposal",
+  "title": "小脑升级秘书层 · 本地 Ollama 自我监控与徒弟演进",
+  "status": "in_progress",
+  "projectId": "vcompany-v1",
+  "templateRef": "docs/templates/工单_管理.md",
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "coOwner": {
+    "memberId": "ag-chenfangsi",
+    "displayName": "陈方思"
+  },
+  "goal": "VP/思小脑秘书层 Ollama 0 成本审规划一致性；阶段2/3 须总裁再批",
+  "plan": {
+    "costBudgetCny": 0,
+    "note": "phase1 VP 秘书 done；思侧与 phase2/3 按里程碑",
+    "milestones": [
+      {
+        "id": "CS-P1-VP",
+        "title": "VP 秘书 tick 集成",
+        "owner": "human-vp",
+        "dueAt": "2026-06-12",
+        "status": "done"
+      },
+      {
+        "id": "CS-P1-SI",
+        "title": "思秘书 prompt + ag-cerebellum-boot",
+        "owner": "ag-chenfangjin",
+        "status": "scheduled",
+        "gate": "经调度器派开发，思禁止私自改代码",
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "CS-P2",
+        "title": "巡检助手（scheduling-input 语义）",
+        "owner": "human-vp",
+        "status": "scheduled",
+        "dependsOn": [
+          "CS-P1-SI"
+        ],
+        "gate": "秘书 findings 满 2 周",
+        "effortSpawnMinutes": 30
+      },
+      {
+        "id": "CS-P3",
+        "title": "徒弟试跑低裁决任务",
+        "owner": "human-vp",
+        "status": "scheduled",
+        "gate": "总裁裁定+6周数据",
+        "effortSpawnMinutes": 30
+      }
+    ],
+    "effortSpawnMinutes": 60
+  },
+  "orId": "OR-EVOL-001",
+  "designRef": "docs/03-ipd/VC-V1-需求分析和系统设计.md · FT-EVOL-CEREBELLUM-001 / AR-COMP-VP-CONSOLE-001",
+  "presidentDirective": {
+    "at": "2026-06-12",
+    "points": [
+      "访谈改进不能打嘴炮，须小脑待办落地",
+      "小脑升级为秘书，本地 Ollama 辅助执行监控改进",
+      "评估秘书培养为徒弟，为自动演进积累"
+    ],
+    "goAt": "2026-06-12",
+    "goNote": "总裁授权 VP 用自己的小脑升级秘书；思已刷新系统设计"
+  },
+  "tracks": [
+    {
+      "owner": "human-vp",
+      "phase": 1,
+      "name": "VP 秘书",
+      "status": "done",
+      "dueAt": "2026-06-12",
+      "scope": "每 poll 周期 Ollama 异步审 vp-go-queue + 规划一致性，写入 .secretary-todos.json",
+      "artifacts": [
+        "scripts/vp_secretary_lib.py",
+        "scripts/ollama_secretary_lib.py",
+        "data/human-vp/ollama-secretary-prompt-v1.md",
+        "data/human-vp/.secretary-todos.json",
+        "docs/04-ops/VP小脑与秘书机制参考_V1.md"
+      ],
+      "integrated": "scripts/vp-cerebellum.py secretary tick"
+    },
+    {
+      "owner": "ag-chenfangsi",
+      "phase": 1,
+      "name": "思秘书",
+      "status": "scheduled",
+      "scope": "outbox 写完后 Ollama 异步对照 CHECKLIST → .cerebellum-todos.json",
+      "gate": "经调度器派开发，思禁止私自改代码",
+      "interface": "SR-IF-15 · scripts/ag-cerebellum-boot.py",
+      "effortSpawnMinutes": 30
+    }
+  ],
+  "phases": [
+    {
+      "phase": 1,
+      "name": "秘书",
+      "dueAt": "2026-06-28",
+      "scope": "Ollama 异步只读审核写待办",
+      "model": "ollama-local/qwen2.5:7b",
+      "cost": "0 metered"
+    },
+    {
+      "phase": 2,
+      "name": "巡检助手",
+      "dueAt": "2026-07-15",
+      "scope": "scheduling-input 风险语义分析，补四层机检盲区"
+    },
+    {
+      "phase": 3,
+      "name": "徒弟",
+      "dueAt": "2026-08-01",
+      "scope": "例行 bridge_health 等低裁决任务试跑；禁止代签批",
+      "gate": "数据积累≥6周 + 总裁裁定"
+    }
+  ],
+  "debateRef": "data/vp-debate-queue.jsonl · or-syseng-ollama-cerebellum-20260612",
+  "debateResolution": "总裁 GO 2026-06-12：VP 秘书先行；思侧按 SR-IF-15 经调度器实现",
+  "updatedAt": "2026-06-17T18:00:00+08:00"
+}

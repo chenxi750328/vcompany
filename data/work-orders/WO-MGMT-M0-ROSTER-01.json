@@ -1,0 +1,662 @@
+{
+  "id": "WO-MGMT-M0-ROSTER-01",
+  "kind": "mgmt",
+  "title": "管理·全员 M0 可用编制",
+  "status": "done",
+  "projectId": "vcompany-v1",
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "dependsOn": [],
+  "goal": "全公司在岗 25 AG 达到 M0（发令→最小交付→人判）；与 TR1 考岗刻度分离",
+  "deliverables": [
+    "data/m0-roster-checklist.json — 全员清单+m0Ok",
+    "team-interview-registry.json — m0Ok 字段与真源引用",
+    "docs/04-ops/M1-关键AG编制草案.md — M1 并行"
+  ],
+  "workflow": {
+    "note": "全员25 AG M0；M0.1 VP判(alpha/gamma/delta)；M0.0总裁判(beta)；首节点 gateway 由 VP 恢复",
+    "dag": [
+      {
+        "id": "infra_gateway_recover",
+        "action": "VP 恢复 openclaw-gateway（health-steward --remediate；证据写 data/vp-brainstem.log）",
+        "hint": "python3 scripts/health-steward.py --remediate; python3 scripts/vp-brainstem.sh",
+        "verify": {
+          "command": "python3 -c \"import json; s=json.load(open('data/.vp-stem-state')); assert s.get('gateway')=='active'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenxiaoqi",
+        "memberId": "ag-chenxiaoqi",
+        "wave": "M0-alpha",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈小七：CCB/站会纪要 1 条",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenxiaoqi --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：CCB/站会纪要 1 条，落盘 data/chenxiaoqi/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenxiaoqi-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "infra_gateway_recover"
+        ],
+        "verify": {
+          "command": "test -f data/chenxiaoqi/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenxiaoqi/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenxiaoqi",
+        "memberId": "ag-chenxiaoqi",
+        "wave": "M0-alpha",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈小七：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenxiaoqi --evidence data/chenxiaoqi/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenxiaoqi"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenxiaoqi');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenzhengluo",
+        "memberId": "ag-chenzhengluo",
+        "wave": "M0-alpha",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正落：PL 里程碑 1 行",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenzhengluo --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：PL 里程碑 1 行，落盘 data/chenzhengluo/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenzhengluo-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenxiaoqi"
+        ],
+        "verify": {
+          "command": "test -f data/chenzhengluo/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenzhengluo/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenzhengluo",
+        "memberId": "ag-chenzhengluo",
+        "wave": "M0-alpha",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正落：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenzhengluo --evidence data/chenzhengluo/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenzhengluo"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenzhengluo');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenzhengxia",
+        "memberId": "ag-chenzhengxia",
+        "wave": "M0-alpha",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正霞：Tiger 风险 1 条",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenzhengxia --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：Tiger 风险 1 条，落盘 data/chenzhengxia/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenzhengxia-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenzhengluo"
+        ],
+        "verify": {
+          "command": "test -f data/chenzhengxia/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenzhengxia/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenzhengxia",
+        "memberId": "ag-chenzhengxia",
+        "wave": "M0-alpha",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正霞：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenzhengxia --evidence data/chenzhengxia/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenzhengxia"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenzhengxia');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "president_m0_chenfangxian",
+        "memberId": "ag-chenfangxian",
+        "wave": "M0-beta",
+        "judge": "human-president",
+        "action": "总裁 M0.0 口试·陈方弦：架构同行评审 1 条 FAIL 理由",
+        "hint": "读 data/m0-roster-checklist.json ag-chenfangxian；总裁口试完成后 python3 scripts/m0-roster-mark-ok.py ag-chenfangxian --note 'M0.0总裁判'",
+        "dependsOn": [
+          "judge_chenzhengxia"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenfangxian');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "president_m0_chenfangduan",
+        "memberId": "ag-chenfangduan",
+        "wave": "M0-beta",
+        "judge": "human-president",
+        "action": "总裁 M0.0 口试·陈方端：OR 可验证需求 1 条",
+        "hint": "读 data/m0-roster-checklist.json ag-chenfangduan；总裁口试完成后 python3 scripts/m0-roster-mark-ok.py ag-chenfangduan --note 'M0.0总裁判'",
+        "dependsOn": [
+          "president_m0_chenfangxian"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenfangduan');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "president_m0_claude_agent",
+        "memberId": "ag-claude-agent",
+        "wave": "M0-beta",
+        "judge": "human-president",
+        "action": "总裁 M0.0 口试·陈正孤：集成评审边界 1 句 PASS/FAIL",
+        "hint": "读 data/m0-roster-checklist.json ag-claude-agent；总裁口试完成后 python3 scripts/m0-roster-mark-ok.py ag-claude-agent --note 'M0.0总裁判'",
+        "dependsOn": [
+          "president_m0_chenfangduan"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-claude-agent');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenfangjin",
+        "memberId": "ag-chenfangjin",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈方锦：跨项评审意见 1 条",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenfangjin --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：跨项评审意见 1 条，落盘 data/chenfangjin/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenfangjin-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "president_m0_claude_agent"
+        ],
+        "verify": {
+          "command": "test -f data/chenfangjin/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenfangjin/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenfangjin",
+        "memberId": "ag-chenfangjin",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈方锦：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenfangjin --evidence data/chenfangjin/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenfangjin"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenfangjin');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenfangse",
+        "memberId": "ag-chenfangse",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈方瑟：QA 检查项 1 条",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenfangse --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：QA 检查项 1 条，落盘 data/chenfangse/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenfangse-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenfangjin"
+        ],
+        "verify": {
+          "command": "test -f data/chenfangse/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenfangse/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenfangse",
+        "memberId": "ag-chenfangse",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈方瑟：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenfangse --evidence data/chenfangse/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenfangse"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenfangse');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_cursor_agent",
+        "memberId": "ag-cursor-agent",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正飞：仓库内 1 个文件补丁",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-cursor-agent --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：仓库内 1 个文件补丁，落盘 data/cursor-agent/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-cursor_agent-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenfangse"
+        ],
+        "verify": {
+          "command": "test -f data/cursor-agent/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/cursor-agent/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_cursor_agent",
+        "memberId": "ag-cursor-agent",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正飞：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-cursor-agent --evidence data/cursor-agent/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_cursor_agent"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-cursor-agent');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_llama_agent",
+        "memberId": "ag-llama-agent",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正齐：测试用例 1 条",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-llama-agent --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：测试用例 1 条，落盘 data/llama-agent/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-llama_agent-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_cursor_agent"
+        ],
+        "verify": {
+          "command": "test -f data/llama-agent/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/llama-agent/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_llama_agent",
+        "memberId": "ag-llama-agent",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正齐：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-llama-agent --evidence data/llama-agent/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_llama_agent"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-llama-agent');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenzhengshui",
+        "memberId": "ag-chenzhengshui",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正水：看板字段建议 1 条",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenzhengshui --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：看板字段建议 1 条，落盘 data/chenzhengshui/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenzhengshui-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_llama_agent"
+        ],
+        "verify": {
+          "command": "test -f data/chenzhengshui/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenzhengshui/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenzhengshui",
+        "memberId": "ag-chenzhengshui",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正水：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenzhengshui --evidence data/chenzhengshui/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenzhengshui"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenzhengshui');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenzhengyu",
+        "memberId": "ag-chenzhengyu",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正与：Tiger 数据探针 1 条",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenzhengyu --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：Tiger 数据探针 1 条，落盘 data/chenzhengyu/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenzhengyu-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenzhengshui"
+        ],
+        "verify": {
+          "command": "test -f data/chenzhengyu/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenzhengyu/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenzhengyu",
+        "memberId": "ag-chenzhengyu",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正与：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenzhengyu --evidence data/chenzhengyu/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenzhengyu"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenzhengyu');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenzhengyi",
+        "memberId": "ag-chenzhengyi",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正一：指标 1 个数字+说明",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenzhengyi --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：指标 1 个数字+说明，落盘 data/chenzhengyi/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenzhengyi-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenzhengyu"
+        ],
+        "verify": {
+          "command": "test -f data/chenzhengyi/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenzhengyi/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenzhengyi",
+        "memberId": "ag-chenzhengyi",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正一：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenzhengyi --evidence data/chenzhengyi/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenzhengyi"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenzhengyi');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenzhengqiu",
+        "memberId": "ag-chenzhengqiu",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正秋：Shell infra 探针 1 条",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenzhengqiu --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：Shell infra 探针 1 条，落盘 data/chenzhengqiu/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenzhengqiu-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenzhengyi"
+        ],
+        "verify": {
+          "command": "test -f data/chenzhengqiu/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenzhengqiu/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenzhengqiu",
+        "memberId": "ag-chenzhengqiu",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正秋：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenzhengqiu --evidence data/chenzhengqiu/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenzhengqiu"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenzhengqiu');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenzhengqiu_flash",
+        "memberId": "ag-chenzhengqiu-flash",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正秋-FLASH：同上极速 1 命令",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenzhengqiu-flash --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：同上极速 1 命令，落盘 data/chenzhengqiu-flash/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenzhengqiu_flash-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenzhengqiu"
+        ],
+        "verify": {
+          "command": "test -f data/chenzhengqiu-flash/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenzhengqiu-flash/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenzhengqiu_flash",
+        "memberId": "ag-chenzhengqiu-flash",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正秋-FLASH：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenzhengqiu-flash --evidence data/chenzhengqiu-flash/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenzhengqiu_flash"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenzhengqiu-flash');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenxiaoliu",
+        "memberId": "ag-chenxiaoliu",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈小六：环境维护检查 1 条",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenxiaoliu --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：环境维护检查 1 条，落盘 data/chenxiaoliu/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenxiaoliu-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenzhengqiu_flash"
+        ],
+        "verify": {
+          "command": "test -f data/chenxiaoliu/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenxiaoliu/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenxiaoliu",
+        "memberId": "ag-chenxiaoliu",
+        "wave": "M0-gamma",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈小六：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenxiaoliu --evidence data/chenxiaoliu/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenxiaoliu"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenxiaoliu');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_gemini",
+        "memberId": "ag-gemini",
+        "wave": "M0-delta",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈方无：市场洞察 3 条",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-gemini --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：市场洞察 3 条，落盘 data/chenfangwu/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-gemini-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenxiaoliu"
+        ],
+        "verify": {
+          "command": "test -f data/chenfangwu/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenfangwu/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_gemini",
+        "memberId": "ag-gemini",
+        "wave": "M0-delta",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈方无：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-gemini --evidence data/chenfangwu/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_gemini"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-gemini');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenzhengchang",
+        "memberId": "ag-chenzhengchang",
+        "wave": "M0-delta",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正长：文档段落 1 段",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenzhengchang --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：文档段落 1 段，落盘 data/chenzhengchang/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenzhengchang-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_gemini"
+        ],
+        "verify": {
+          "command": "test -f data/chenzhengchang/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenzhengchang/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenzhengchang",
+        "memberId": "ag-chenzhengchang",
+        "wave": "M0-delta",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正长：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenzhengchang --evidence data/chenzhengchang/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenzhengchang"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenzhengchang');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_chenzhengtian",
+        "memberId": "ag-chenzhengtian",
+        "wave": "M0-delta",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正天：巡检脚本摘要 1 条",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-chenzhengtian --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：巡检脚本摘要 1 条，落盘 data/chenzhengtian/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-chenzhengtian-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenzhengchang"
+        ],
+        "verify": {
+          "command": "test -f data/chenzhengtian/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/chenzhengtian/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_chenzhengtian",
+        "memberId": "ag-chenzhengtian",
+        "wave": "M0-delta",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正天：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-chenzhengtian --evidence data/chenzhengtian/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_chenzhengtian"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-chenzhengtian');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "probe_qwen",
+        "memberId": "ag-qwen",
+        "wave": "M0-delta",
+        "judge": "human-vp",
+        "action": "VP 派发 M0.1 探针·陈正色：推广文案 1 句",
+        "hint": "gateway 非 active 先跑节点 infra_gateway_recover；python3 scripts/ag_dispatch.py --member ag-qwen --prompt \"M0探针 WO-MGMT-M0-ROSTER-01：推广文案 1 句，落盘 data/qwen/outbox/m0-probe.json，含 complianceReceipt.gateResult=PASS\" --task-id m0-probe-qwen-$(date +%Y%m%d) && python3 scripts/ag_dispatch.py --tick",
+        "dependsOn": [
+          "judge_chenzhengtian"
+        ],
+        "verify": {
+          "command": "test -f data/qwen/outbox/m0-probe.json && python3 -c \"import json;d=json.load(open('data/qwen/outbox/m0-probe.json'));assert d.get('complianceReceipt',{}).get('gateResult')=='PASS'\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "judge_qwen",
+        "memberId": "ag-qwen",
+        "wave": "M0-delta",
+        "judge": "human-vp",
+        "action": "VP M0.1 判·陈正色：审 outbox 登记 m0Ok",
+        "hint": "python3 scripts/m0-roster-mark-ok.py ag-qwen --evidence data/qwen/outbox/m0-probe.json",
+        "dependsOn": [
+          "probe_qwen"
+        ],
+        "verify": {
+          "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));m=next(x for x in d['members'] if x['memberId']=='ag-qwen');assert m.get('m0Ok') is True\"",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "gate_m0_alpha_v2",
+        "action": "验收 M0R-V2",
+        "dependsOn": [
+          "judge_qwen"
+        ],
+        "verify": {
+          "command": "python3 scripts/m0-roster-summary.py --wave M0-alpha --gate",
+          "expect": "exit 0"
+        }
+      },
+      {
+        "id": "gate_m0_all_v3",
+        "action": "验收 M0R-V3",
+        "dependsOn": [
+          "gate_m0_alpha_v2"
+        ],
+        "verify": {
+          "command": "python3 scripts/m0-roster-summary.py --gate",
+          "expect": "exit 0"
+        }
+      }
+    ]
+  },
+  "plan": {
+    "effortSpawnMinutes": 0,
+    "note": "VP 人驱铺员，不等总裁口试结论"
+  },
+  "links": {
+    "m0Roster": "data/m0-roster-checklist.json",
+    "m1Roster": "docs/04-ops/M1-关键AG编制草案.md",
+    "parentCampaign": "WO-MGMT-BASELINE-GATE-01"
+  },
+  "presidentBrief": {
+    "oneLiner": "全员 25 AG M0（M0.0总裁判/M0.1 VP判），与 TR1 口试轨并行",
+    "yourAction": [
+      "M0.0：总裁台给任意 AG 发令看结果（业务能力）",
+      "M0-beta 六人（弦/端/孤等）口试过关后记 m0Ok"
+    ],
+    "autoRunning": [
+      {
+        "who": "陈小五-VP",
+        "what": "按波次铺 M0 探针+登记 m0Ok",
+        "woId": "WO-MGMT-M0-ROSTER-01"
+      }
+    ],
+    "blocked": null
+  },
+  "verification": [
+    {
+      "id": "M0R-V1",
+      "actor": "human-vp",
+      "action": "清单 25 人齐全",
+      "command": "python3 -c \"import json;d=json.load(open('data/m0-roster-checklist.json'));assert d['summary']['total']==25\"",
+      "evidence": "data/m0-roster-checklist.json",
+      "expect": "exit 0"
+    },
+    {
+      "id": "M0R-V2",
+      "actor": "human-vp",
+      "action": "M0-alpha 管理部 m0Ok 率",
+      "command": "python3 scripts/m0-roster-summary.py --wave M0-alpha",
+      "evidence": "data/m0-roster-checklist.json",
+      "expect": "m0Ok≥4/6 或登记 pending 原因"
+    },
+    {
+      "id": "M0R-V3",
+      "actor": "human-vp",
+      "action": "全员 m0Ok 过半（公司基本战斗力）",
+      "command": "python3 scripts/m0-roster-summary.py",
+      "evidence": "data/m0-roster-checklist.json",
+      "expect": "m0Ok≥13/25"
+    }
+  ],
+  "createdAt": "2026-06-18T17:00:00+08:00",
+  "updatedAt": "2026-06-27T19:03:32.036114+08:00",
+  "progressNote": "M0 tick 2026-06-27T19:03 · wave=M0-delta · m0Ok=25/25 · V2=PASS · actions=0 · next=WO-MGMT-M0-ROSTER-01 已完成：全员 25/25 m0Ok"
+}

@@ -1,0 +1,182 @@
+{
+  "id": "ISSUE-20260611-003",
+  "title": "【vp-cerebellum】stall wake 冷却逻辑漏洞，5min 内连刷通知",
+  "severity": "P2",
+  "priority": "normal",
+  "status": "closed",
+  "issueType": "design_defect",
+  "component": "scripts/vp-cerebellum.py, data/vp-cerebellum-config.json",
+  "discoveryPhase": "production",
+  "discoveredBy": "vp-陈小五",
+  "discoveredAt": "2026-06-11T07:16:00+08:00",
+  "owner": "vp-陈小五",
+  "planFixAt": "2026-06-11T08:00:00+08:00",
+  "actualFixAt": "2026-06-11T07:20:00+08:00",
+  "woRef": null,
+  "description": {
+    "phenomenon": "07:11 消费一条 vp_routine_stall wake 后，5 分钟内（07:16）收到同一 stall 状态下的第二条 wake 通知，形成通知洪水（同一天内触发 8 次哨兵）。",
+    "reproduceSteps": [
+      "1. 系统处于持续 stall 状态（active_wo > 0，无工单变更）",
+      "2. 小脑写出 vp_routine_stall wake",
+      "3. VP 消费该 wake（vp-wake-consume.py）",
+      "4. 等待 5min（一个 poll_interval_sec）",
+      "5. 观察：小脑再次写出 vp_routine_stall wake（stall 条件依然满足）"
+    ],
+    "expectedBehavior": "消费一条 stall wake 后，至少等待 min_brain_wake_sec（1800s）或 2×stall_hours（3600s）才允许写下一条 stall wake。",
+    "actualBehavior": "stall wake 冷却绕过逻辑：若 reason==vp_routine_stall 且已有 wake 被消费（existing==None），直接跳过冷却检查，以 poll_interval_sec（300s）速率持续发出 wake。",
+    "evidence": {
+      "codeRef": "scripts/vp-cerebellum.py: if reason != 'vp_routine_stall': return; if existing and not consumed: if existing.reason == 'vp_routine_stall': return",
+      "logRef": "data/vp-cerebellum.log: 07:11:12 和 07:16:29 各一条 escalate:vp_routine_stall，时间差 5min",
+      "issue": "existing==None（wake 已消费归档）时，两个 if 条件都不满足，冷却完全失效"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "stall 状态持续期间（通常为长时间无工单变更，如夜间）",
+    "functional": "降级——功能未失效，但产生通知噪音，降低 VP 注意力质量",
+    "data": "无数据损坏，但每次 wake 均写 .vp-brain-wake.done.jsonl 归档，产生冗余记录",
+    "duration": "每次 stall 状态约 5min 一条，一夜可触发 10+ 次无效唤醒",
+    "selfHealing": false,
+    "affectedAgents": [
+      "vp-陈小五（被无效唤醒）"
+    ]
+  },
+  "rootCauseAnalysis": {
+    "fiveWhy": [
+      {
+        "why": "为什么 5min 内连续收到 stall wake？",
+        "answer": "小脑每 poll 周期检测到 stall，每次都写出新 wake"
+      },
+      {
+        "why": "为什么每次都能写出新 wake？",
+        "answer": "冷却检查：上条 wake 已消费后 existing==None，两个 guard 条件均不触发，冷却失效"
+      },
+      {
+        "why": "为什么冷却逻辑对 existing==None 无效？",
+        "answer": "冷却绕过逻辑的原意是『stall 优先于 anomaly，即使 since_wake < cooldown 也要发 stall』；但实现时只考虑了「existing 未消费时不重发」，没有考虑「消费后如何防止立即重发」"
+      },
+      {
+        "why": "为什么设计时没考虑消费后重发的场景？",
+        "answer": "原设计假设 stall 发出后 VP 会立即处理并解除 stall；没有建立「stall 持续、wake 被消费但 stall 状态未变」这个场景的思维模型"
+      },
+      {
+        "why": "根本原因：为什么测试没有覆盖此场景？",
+        "answer": "wake 频率逻辑从未有测试，cerebellum 的测试停留在功能验证（有 stall 时写 wake），没有频率/节奏层面的测试"
+      }
+    ],
+    "rootCauseCategory": [
+      "Method（场景覆盖不完整）",
+      "Machine（wake 频率无测试）"
+    ],
+    "rootCauseStatement": "stall wake 冷却逻辑只防止「未消费时重发」，没有防止「消费后立即重发」，根因是设计时未建立「stall 持续但 wake 已处理」场景的思维模型，且无频率测试。"
+  },
+  "fix": {
+    "description": "1. stall wake 增加独立冷却：max(min_brain_wake_sec, 2×stall_hours_sec)，消费后也受此约束限制。2. 消费 stall wake 时同步清空 stallSince，重置 30min 计时，避免下一次 poll 立刻重触发。",
+    "changes": [
+      {
+        "file": "scripts/vp-cerebellum.py",
+        "desc": "将 stall 冷却逻辑改为：if reason=='vp_routine_stall' and since_wake < stall_cooldown_sec: return；stall_cooldown_sec = max(wake_cooldown, stall_hours*3600*2)"
+      },
+      {
+        "file": "scripts/vp_routine_lib.py (via vp-wake-consume 消费时调用)",
+        "desc": "消费 stall wake 时，清空 .vp-routine-state.json 中的 stallSince 和 progressSnapshot，重置停滞计时"
+      }
+    ],
+    "verification": "消费一条 stall wake 后，等待 10min，验证期间无新 stall wake 写出（.vp-brain-wake 不存在）"
+  },
+  "traceabilityReport": {
+    "lateralSpread": [
+      {
+        "scope": "debate_tick wake 的冷却逻辑",
+        "method": "代码审查 maybe_debate_wake()",
+        "conclusion": "debate_tick 有独立的 min_interval_sec 和 skip_if_unconsumed_wake 控制，不受此问题影响"
+      },
+      {
+        "scope": "wo_scheduler_anomaly wake 的冷却逻辑",
+        "method": "代码审查",
+        "conclusion": "anomaly wake 受 min_brain_wake_sec 保护，消费后冷却生效；不受 stall 绕过影响"
+      },
+      {
+        "scope": "pm-cerebellum 或其他小脑的类似逻辑",
+        "method": "代码审查 pm-loop-bridge.py",
+        "conclusion": "pm-loop-bridge 无 wake 冷却逻辑，不受影响"
+      }
+    ],
+    "historicalSimilar": "无记录（首次发现 stall 逻辑）",
+    "newlyExposed": [
+      "cerebellum 的 wake 产生节奏（频率、去重、冷却）从未有系统测试",
+      "夜间无人值守期间 stall 合理存在，但 30min 阈值过小会产生过多噪音——可考虑按时间段动态调整 stall_hours"
+    ]
+  },
+  "improvements": [
+    {
+      "id": "IM-001",
+      "description": "补充 cerebellum wake 频率测试：模拟 stall 持续 60min 场景，验证期间 wake 发出次数 ≤ 60/stall_cooldown_min（当前应 ≤1 次）",
+      "type": "test_supplement",
+      "owner": "ag-chenfangsi",
+      "planAt": "2026-06-15",
+      "verification": "tests/test_cerebellum_wake_rate.py PASS"
+    },
+    {
+      "id": "IM-002",
+      "description": "在 vp-cerebellum-config.json 中增加 night_stall_hours 字段（默认 2.0），22:00-08:00 区间使用夜间阈值，减少无人值守期间噪音",
+      "type": "feature_improvement",
+      "owner": "vp-陈小五",
+      "planAt": "2026-06-20",
+      "verification": "22:00 后触发 stall，验证使用 night_stall_hours 阈值"
+    },
+    {
+      "id": "IM-003",
+      "description": "wake 产生时写入 reason + stallSince + expectedNextWakeAfter 字段，让 VP 接到 wake 时即知下次最早唤醒时间，减少不确定感",
+      "type": "ux_improvement",
+      "owner": "vp-陈小五",
+      "planAt": "2026-06-15",
+      "verification": ".vp-brain-wake 包含 expectedNextWakeAfter 字段"
+    }
+  ],
+  "closureCriteria": {
+    "codeFixed": true,
+    "commitRef": "scripts/vp-cerebellum.py (2026-06-11 07:20)",
+    "verificationPassed": true,
+    "verificationNote": "07:18 重启后 tick ok (no escalate)，10min 内无新 wake",
+    "improvementsTracked": true,
+    "lateralSweepDone": true,
+    "approvalRequired": false
+  },
+  "history": [
+    {
+      "ts": "2026-06-11T07:16:00+08:00",
+      "by": "vp-陈小五",
+      "status": "open",
+      "note": "发现 07:11 消费后 07:16 再次 wake"
+    },
+    {
+      "ts": "2026-06-11T07:17:00+08:00",
+      "by": "vp-陈小五",
+      "status": "triaged",
+      "note": "定位冷却绕过逻辑漏洞"
+    },
+    {
+      "ts": "2026-06-11T07:20:00+08:00",
+      "by": "vp-陈小五",
+      "status": "fix_done",
+      "note": "stall 独立冷却 3600s，stallSince 消费后重置"
+    },
+    {
+      "ts": "2026-06-11T07:22:00+08:00",
+      "by": "vp-陈小五",
+      "status": "verified",
+      "note": "cerebellum 重启后 tick ok，10min 无新 wake"
+    },
+    {
+      "ts": "2026-06-11T09:15:31.456200+08:00",
+      "action": "close",
+      "by": "issue_flow",
+      "note": "same_day"
+    }
+  ],
+  "createdAt": "2026-06-11T09:00:00+08:00",
+  "updatedAt": "2026-06-11T09:00:00+08:00",
+  "closedAt": "2026-06-11T09:15:31.456167+08:00",
+  "closedBy": "issue_flow",
+  "close_note": "same_day"
+}

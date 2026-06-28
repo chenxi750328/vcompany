@@ -1,0 +1,53 @@
+{
+  "ts": "2026-06-27",
+  "meetingReady": true,
+  "items": [
+    {
+      "role": "chenfangsi",
+      "memberId": "ag-chenfangsi",
+      "label": "陈方思",
+      "loopOk": true,
+      "loopRunning": true,
+      "heartbeatOk": true,
+      "staleSec": 53.4,
+      "wakeUnconsumed": false
+    },
+    {
+      "role": "chenfangzhu",
+      "memberId": "ag-chenfangzhu",
+      "label": "陈方柱",
+      "loopOk": true,
+      "loopRunning": true,
+      "heartbeatOk": true,
+      "staleSec": 55.1,
+      "wakeUnconsumed": false
+    },
+    {
+      "check": "meeting_candidate",
+      "memberId": "ag-chenfangsi",
+      "ready": true
+    },
+    {
+      "check": "meeting_candidate",
+      "memberId": "ag-chenfangzhu",
+      "ready": true
+    },
+    {
+      "check": "bridge_backlog",
+      "channel": "chenfangsi",
+      "backlog": 0
+    },
+    {
+      "check": "bridge_backlog",
+      "channel": "chenfangzhu",
+      "backlog": 0
+    }
+  ],
+  "bridgeRouterPids": [
+    "2294387",
+    "2329243",
+    "2342792",
+    "2342804"
+  ],
+  "bridgeRouterDup": true
+}

@@ -1,0 +1,47 @@
+{
+  "id": "ISSUE-20260614-001",
+  "kind": "issue_ticket",
+  "status": "closed",
+  "severity": "P1",
+  "title": "【infra】cx-vp-chenfangsi WSL Remote Sonnet 区域限制 — H8 Machine noProxy 缺 api2.cursor.sh",
+  "component": "cx-vp-chenfangsi.code-workspace, .cursor-server/data/Machine/settings.json, cursor-dfx H8",
+  "discoveredAt": "2026-06-14T15:11:00+08:00",
+  "assignee": "ag-chenfangsi",
+  "evidence": {
+    "symptom": "IDE 会话报模型区域限制，Agent 无法正常执行；WSL remote reconnect 37 次",
+    "dfx_before": "VERDICT FAIL — H8_wsl_machine_noProxy: proxy set but NO api2 in noProxy",
+    "dfx_after": "VERDICT WARN — H8 PASS; H7 chromium bypass 仍 WARN（Win 侧，非 WSL Remote 主路径）",
+    "report": "tools/cursor-dfx/reports/dfx-fullchain-20260614T144800-20260614-151111.txt",
+    "rootCause": "WSL Machine settings 配了 ECS 代理但 http.noProxy 未含 api2.cursor.sh/*.cursor.sh，Remote indexer/agent 走代理错误出口触发 region 门控"
+  },
+  "fix": {
+    "appliedAt": "2026-06-14T15:15:00+08:00",
+    "actions": [
+      "sudo patch /home/cx/.cursor-server/data/Machine/settings.json — http.noProxy + NO_PROXY 加 api2.cursor.sh, *.cursor.sh",
+      "patch cx-vp-chenfangsi.code-workspace — 同步 http.noProxy + terminal NO_PROXY",
+      "patch cx-vp-chenfangzhu.code-workspace — 同步 http.noProxy（预防）"
+    ],
+    "userActionRequired": "在 cx-vp-chenfangsi 窗口执行 Developer: Reload Window，使 Machine 配置生效后再选 Sonnet 验证"
+  },
+  "preventive": {
+    "proposal": "bridge-ide-start / ensure_bridge_stack 开 workspace 前自动跑 dfx-go chain；H8 FAIL 则阻断并写 wake reason=infra_region_block",
+    "woRef": "WO-INFRA-BRIDGE-02 T7（待补）"
+  },
+  "history": [
+    {
+      "ts": "2026-06-14T15:15:00+08:00",
+      "action": "fix_done",
+      "by": "ag-chenfangsi",
+      "note": "H8 PASS 复测通过；待用户 Reload Window 确认 Sonnet 可用"
+    },
+    {
+      "ts": "2026-06-17T14:52:22.189743+08:00",
+      "action": "close",
+      "by": "ag-main",
+      "note": "bundle BUNDLE-MAIN-001 调度闭环"
+    }
+  ],
+  "closedAt": "2026-06-17T14:52:22.189715+08:00",
+  "closedBy": "ag-main:scheduler",
+  "close_note": "H8 PASS 已复测；PROMPT 步骤0 已落地；待用户 Reload Window 为运行时确认"
+}

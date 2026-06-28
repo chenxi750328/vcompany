@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "ts": "2026-06-27T11:38:23.210195+08:00",
+  "gate": "ag-meeting-arch-test-gate",
+  "exitCode": 0,
+  "reportDir": "data/reports/meeting-arch-test",
+  "junit": "data/reports/meeting-arch-test/junit.xml",
+  "coverageXml": "data/reports/meeting-arch-test/coverage.xml",
+  "coverageHtml": "data/reports/meeting-arch-test/coverage-html/index.html",
+  "tests": 37,
+  "failures": 0,
+  "errors": 0,
+  "lineCoveragePct": 73.0
+}

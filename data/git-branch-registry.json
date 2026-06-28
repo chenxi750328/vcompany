@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "git-branch-registry-v1",
+  "updatedAt": "2026-06-28T14:00:00+08:00",
+  "baseBranch": "origin/main",
+  "namingConvention": {
+    "feature": "feature/<topic> — 代码/运行时功能",
+    "docs": "docs/<topic> — IPD 交付件与纯文档",
+    "chore": "chore/<topic> — gitignore、registry、工具链",
+    "archive": "archive/<label> — tag 或只读备份枝，neverMergeWholeBranch"
+  },
+  "branches": {
+    "docs/tr1-deliverables": {
+      "purpose": "TR1 IPD 交付件（REQ + ARCH）与 tr1-or-list",
+      "workOrders": [
+        "WO-REQ-TR1-ANALYSIS",
+        "WO-DESIGN-TR1-ARCH",
+        "WO-MGMT-TR1-SUBMIT"
+      ],
+      "pathScope": [
+        "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+        "docs/03-ipd/VC-V1-架构设计*.md",
+        "data/tr1-or-list.json"
+      ],
+      "status": "active",
+      "replaces": [
+        "feature/vc-salvage-no-vcloop",
+        "docs/tr1-data-sync"
+      ],
+      "canonicalHistoryBranch": "fix/rename-loop-to-vcloop",
+      "canonicalCommit": "383b3ed",
+      "prUrl": "https://github.com/chenxi750328ai/vcompany/pull/10"
+    },
+    "feature/president-console-core": {
+      "purpose": "总裁台投递链 + single-chat gate",
+      "workOrders": ["WO-MGMT-TR1-QUAD-SYNC"],
+      "pathScope": [
+        "scripts/president_*.py",
+        "scripts/president-*.py",
+        "scripts/vp-dashboard-serve.py",
+        "dashboard/president-console.html",
+        "dashboard/president-console.css"
+      ],
+      "status": "active",
+      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/5"
+    },
+    "feature/quad-sync-e2e-gates": {
+      "purpose": "四方会 E2E gate + 代发/@定向",
+      "workOrders": ["WO-MGMT-TR1-QUAD-SYNC"],
+      "pathScope": [
+        "scripts/quad_*.py",
+        "scripts/quad-*.py",
+        "tests/unit/test_quad_*.py",
+        "tests/integration/test_meeting_arch_chain.py"
+      ],
+      "status": "active",
+      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/6"
+      "replaces": ["feature/vc-salvage-no-vcloop"]
+    },
+    "feature/dashboard-pages": {
+      "purpose": "看板页（work-orders / team-admin / issues）",
+      "workOrders": [],
+      "pathScope": ["dashboard/work-orders*.html", "dashboard/team-admin.html", "dashboard/issues.html"],
+      "status": "active",
+      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/7"
+    },
+    "feature/ag-memory-wo-executor": {
+      "purpose": "AG 记忆 + wo-agent executor + cursor_agent_log",
+      "workOrders": ["WO-TEST-AGENT-RUNNER-01"],
+      "pathScope": [
+        "scripts/ag-memory-ops.py",
+        "scripts/wo-agent-executor-*.py",
+        "scripts/cursor_agent_log.py"
+      ],
+      "status": "active",
+      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/8"
+    },
+    "chore/gitignore-runtime-exclusions": {
+      "purpose": "PR0 .gitignore 运行时排除",
+      "workOrders": [],
+      "pathScope": [".gitignore", "data/reports/.gitkeep"],
+      "status": "active",
+      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/3"
+    },
+    "archive/pre-salvage-rename-loop-20260627": {
+      "purpose": "历史备份：fix/rename-loop-to-vcloop 整枝（含 vcloop + TR1 混堆 50 commits）",
+      "status": "archived",
+      "neverMergeWholeBranch": true,
+      "ref": "fix/rename-loop-to-vcloop"
+    },
+    "deprecated/feature-vc-salvage-no-vcloop": {
+      "purpose": "6/27 临时集成枝（已拆分为 PR 栈，禁止继续使用）",
+      "status": "deprecated",
+      "neverMergeWholeBranch": true,
+      "replacedBy": [
+        "docs/tr1-deliverables",
+        "feature/president-console-core",
+        "feature/quad-sync-e2e-gates",
+        "feature/dashboard-pages",
+        "feature/ag-memory-wo-executor"
+      ]
+    }
+  }
+}
