@@ -26,6 +26,12 @@ data/*.json
 !data/team-role-catalog.json
 !data/vp-feishu-config.json
 !data/micro-flow-catalog.json
+!data/feature-branches.json
+!data/cursor-plan-wo-registry.json
+!data/git-branch-registry.json
+!data/vp-bridge-config.json
+!data/agent-runtime-profiles.json
+!data/ag-cost-config.json
 data/spec-runs/*.json
 !data/.gitkeep
 !data/README.md
