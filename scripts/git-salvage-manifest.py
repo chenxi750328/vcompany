@@ -8,7 +8,15 @@ import sys
 from pathlib import Path
 
 VC = Path("/home/cx/vcompany")
-SOURCE_BRANCH = "fix/rename-loop-to-vcloop"
+ARCHIVE_TAG = "archive/pre-salvage-rename-loop-20260627"
+SOURCE_BRANCH = "fix/rename-loop-to-vcloop"  # tagged as ARCHIVE_TAG; never merge whole branch
+
+# TR1 deliverables must be cherry-picked explicitly (not only git diff working tree)
+MANDATORY_PATHS = frozenset({
+    "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+    "docs/03-ipd/VC-V1-架构设计.md",
+    "data/tr1-or-list.json",
+})
 
 EXCLUDE_RE = re.compile(
     r"(^data/ag-ide-loop-registry\.json$|"
@@ -50,11 +58,14 @@ def _paths_from_status() -> set[str]:
 
 
 def _paths_from_branch_diff() -> set[str]:
-    try:
-        lines = _run("git", "diff", "--name-only", f"origin/main..{SOURCE_BRANCH}").splitlines()
-    except subprocess.CalledProcessError:
-        return set()
-    return {ln.strip() for ln in lines if ln.strip()}
+    out: set[str] = set(MANDATORY_PATHS)
+    for ref in (ARCHIVE_TAG, SOURCE_BRANCH):
+        try:
+            lines = _run("git", "diff", "--name-only", f"origin/main..{ref}").splitlines()
+        except subprocess.CalledProcessError:
+            continue
+        out |= {ln.strip() for ln in lines if ln.strip()}
+    return out
 
 
 def is_excluded(rel: str) -> bool:
