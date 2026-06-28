@@ -4,238 +4,207 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>总裁台 · vcompany</title>
-  <style>
-    :root {
-      --bg: #0a0e14;
-      --card: #121820;
-      --border: #2a3544;
-      --text: #e8eef4;
-      --muted: #8b9cb3;
-      --gold: #e8b84a;
-      --go: #3dd68c;
-      --active: #5b9cf5;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: "Segoe UI", "Noto Sans SC", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 16px 20px 32px;
-      line-height: 1.45;
-    }
-    header {
-      border: 2px solid var(--gold);
-      border-radius: 14px;
-      padding: 16px 20px;
-      margin-bottom: 16px;
-      background: linear-gradient(135deg, #1a2230 0%, #0f141c 100%);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    header h1 { margin: 0; font-size: 1.35rem; color: var(--gold); }
-    .nav a { color: var(--active); margin-right: 14px; font-size: 0.9rem; text-decoration: none; }
-    .nav a:hover { text-decoration: underline; }
-    .status { font-size: 0.8rem; color: var(--muted); }
-    .status.ok .dot { background: var(--go); }
-    .status.err .dot { background: var(--danger); }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 6px; }
-    .alert {
-      display: none;
-      background: #3a2a10;
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      font-size: 0.85rem;
-    }
-    .alert.show { display: block; }
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 380px;
-      gap: 16px;
-    }
-    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-    .card h2 {
-      margin: 0 0 10px;
-      font-size: 0.95rem;
-      color: var(--gold);
-    }
-    .field label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-    select, textarea, input[type="text"] {
-      width: 100%;
-      background: #0f141c;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font: inherit;
-    }
-    textarea { min-height: 72px; resize: vertical; }
-    .chat {
-      max-height: 420px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      background: #0c1018;
-      margin: 10px 0;
-    }
-    .msg { margin-bottom: 10px; padding: 8px 10px; border-radius: 8px; font-size: 0.9rem; }
-    .msg.president { background: #1e2a3a; border-left: 3px solid var(--gold); }
-    .msg.vp { background: #152218; border-left: 3px solid var(--go); }
-    .msg.system { background: #1a1a22; color: var(--muted); font-size: 0.82rem; }
-    .msg-meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-    .chk { font-size: 0.85rem; color: var(--muted); }
-    button {
-      border: 1px solid var(--border);
-      background: #1a2230;
-      color: var(--text);
-      border-radius: 8px;
-      padding: 8px 14px;
-      cursor: pointer;
-      font: inherit;
-    }
-    button.primary { background: var(--gold); color: #1a1200; border-color: var(--gold); font-weight: 600; }
-    button:hover { filter: brightness(1.08); }
-    .hint { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
-    .section-title {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--gold);
-      margin: 14px 0 8px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid var(--border);
-    }
-    .todo {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      background: #0f141c;
-    }
-    .todo.primary { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(232,184,74,0.15); }
-    .todo-title { font-weight: 600; margin-bottom: 6px; }
-    .todo-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
-    .todo-meta strong { color: var(--text); font-weight: 500; }
-    .badge {
-      display: inline-block;
-      font-size: 0.7rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #2a3544;
-      margin-right: 6px;
-    }
-    .badge.P0 { background: #4a2810; color: var(--gold); }
-    .doc-links { margin-top: 8px; }
-    .doc-links a {
-      display: inline-block;
-      font-size: 0.78rem;
-      color: var(--active);
-      margin-right: 10px;
-      margin-bottom: 4px;
-    }
-    .item-actions { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
-    .reply-box { display: none; margin-top: 8px; }
-    .reply-box.open { display: block; }
-    .empty { color: var(--muted); font-size: 0.85rem; padding: 8px 0; }
-    .tabs { display: flex; gap: 4px; margin-bottom: 10px; }
-    .tab {
-      flex: 1;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .tab.active { border-color: var(--gold); color: var(--gold); }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-  </style>
+  <link rel="stylesheet" href="president-console.css?v=9" />
 </head>
-<body>
-  <header>
-    <div>
+<body class="app">
+  <header class="topbar">
+    <div class="topbar-brand">
       <h1>总裁台</h1>
-      <div class="nav">
-        <a href="president-burndown.html">里程碑燃尽</a>
-        <a href="tr1-materials.html">TR1 材料</a>
-        <a href="team-admin.html">团队编制</a>
-        <a href="/dashboard/md-viewer.html?src=%2Fdocs%2F04-ops%2F%E6%97%A5%E8%AE%A1%E5%88%92%2F2026-05-27.md&from=tr1">今日日计划</a>
-      </div>
+      <nav class="topbar-nav">
+        <a href="president-burndown.html">燃尽</a>
+        <a href="/dashboard/reviews.html">评审</a>
+        <a href="/dashboard/issues.html">问题</a>
+        <a href="/dashboard/work-orders-overview.html">工单</a>
+        <a href="/dashboard/tr1-materials.html">TR1</a>
+        <a href="/dashboard/team-admin.html">编制</a>
+      </nav>
     </div>
     <div class="status" id="apiStatus"><span class="dot"></span><span>连接中…</span></div>
   </header>
 
-  <div id="serviceBanner" class="alert">
+  <div id="vpHealthBanner" class="alert" style="background:#450a0a;color:#fecaca;">
+    <strong>VP 异常</strong> <span id="vpHealthText">检测中…</span>
+  </div>
+  <div id="serviceBanner" class="alert" style="background:#422006;color:#fcd34d;">
     看板 API 过旧，请 <code>systemctl --user restart vp-dashboard</code> 后强制刷新。
   </div>
 
-  <div class="layout">
-    <div class="card">
-      <h2>对话</h2>
-      <div class="field">
-        <label for="targetAgent">对话对象（VP 默认 · Cursor 非 IDE 即时）</label>
-        <select id="targetAgent"></select>
+  <div class="app-shell">
+    <section class="chat-panel">
+      <div class="chat-toolbar">
+        <div class="mode-tabs">
+          <button type="button" class="tab mode-tab active" data-mode="single">单聊</button>
+          <button type="button" class="tab mode-tab" data-mode="quad">多方会</button>
+        </div>
+        <div id="singlePanel">
+          <div class="chat-controls">
+            <div class="field">
+              <label for="targetAgent">对话对象</label>
+              <select id="targetAgent"></select>
+            </div>
+            <div class="field">
+              <label for="targetBackend">后端</label>
+              <select id="targetBackend"></select>
+            </div>
+            <div class="field">
+              <label for="targetModel">模型</label>
+              <select id="targetModel"></select>
+            </div>
+          </div>
+          <p class="route-hint" id="routeHint">—</p>
+        </div>
+        <div id="quadPanel" style="display:none">
+          <p class="hint">勾选<strong>在席</strong> AG；输入 <code>@陈方思</code> 或 <code>【致：柱】</code> 指定<strong>需回答</strong>的人；未 @ 则全员需答。</p>
+          <div id="meetingAttendees" class="meeting-attendees"></div>
+          <p class="hint quad-send-preview" id="quadSendPreview" style="display:none;margin-top:6px"></p>
+          <div id="mentionPicker" class="mention-picker" style="display:none"></div>
+        </div>
       </div>
-      <p class="hint" id="routeHint">—</p>
-      <div id="chat" class="chat"><div class="msg system">加载中…</div></div>
-      <div class="field">
-        <textarea id="input" placeholder="输入消息… Ctrl+Enter 发送"></textarea>
-      </div>
-      <div class="toolbar">
-        <label class="chk"><input type="checkbox" id="asOrder" /> 作为总裁令</label>
-        <button type="button" class="primary" id="sendBtn">发送</button>
-        <button type="button" id="refreshBtn">刷新</button>
-      </div>
-      <p class="hint">总裁令前缀 <code>【总裁令·PO-…】</code> · 非 IDE = <code>cursor agent</code> 长会话（同 cursor-agent，非 V1 透传）</p>
-    </div>
 
-    <div class="card">
-      <div class="tabs">
-        <button type="button" class="tab active" data-tab="todos">待办</button>
-        <button type="button" class="tab" data-tab="orders">总裁令</button>
+      <div class="chat-main">
+        <div id="dispatchProgress" class="dispatch-progress" aria-live="polite">
+          <div class="dp-head">
+            <span class="dp-title"><span id="dpPhaseLabel">处理中</span><span class="dp-dots"></span></span>
+            <span class="dp-elapsed" id="dpElapsed">0s</span>
+          </div>
+          <div class="dp-detail" id="dpDetail">—</div>
+          <div class="dp-timing" id="dpTiming" style="display:none"></div>
+          <div class="dp-prompt-link" id="dpPromptLink" style="display:none"></div>
+          <div class="dp-track"><div class="dp-bar indeterminate" id="dpBar"></div></div>
+        </div>
+        <div class="chat-wrap">
+          <div id="chat" class="chat">
+            <div class="msg-row system-row"><div class="msg-bubble"><div class="msg-body">加载中…</div></div></div>
+          </div>
+          <button type="button" id="scrollBottomBtn" class="chat-scroll-btn" title="回到底部">↓ 最新</button>
+        </div>
       </div>
-      <div id="panel-todos" class="tab-panel active">
-        <div id="todos"><div class="empty">加载中…</div></div>
+
+      <div class="composer-dock">
+        <div class="composer-inner">
+          <div class="composer-box">
+            <textarea id="input" rows="1" placeholder="发消息给陈小五或 AG… Ctrl+Enter 发送"></textarea>
+            <button type="button" class="composer-send" id="sendBtn" title="发送">发送</button>
+          </div>
+          <div class="composer-actions">
+            <label class="chk"><input type="checkbox" id="asOrder" /> 总裁令</label>
+            <select id="cmdPicker" class="cmd-picker" title="常用命令（/ 风格）">
+              <option value="">/ 命令…</option>
+            </select>
+            <button type="button" id="refreshBtn">刷新</button>
+            <span class="composer-foot">自动刷新 8s · IDE 命令见下拉「Cursor IDE」组 · <a href="/dashboard/md-viewer.html?src=%2Fagentfuture%2Fdocs%2F%E6%81%A2%E5%A4%8D%E8%AE%B0%E5%BF%86_%E9%99%88%E5%B0%8F%E4%BA%94.md&from=console" target="_blank" rel="noopener">记忆说明</a></span>
+          </div>
+        </div>
       </div>
-      <div id="panel-orders" class="tab-panel">
-        <div id="orders"><div class="empty">加载中…</div></div>
+    </section>
+
+    <aside class="sidebar-panel">
+      <div class="sidebar-head">
+        <div class="sidebar-tabs">
+          <button type="button" class="tab active" data-tab="todos">待办</button>
+          <button type="button" class="tab" data-tab="orders">总裁令</button>
+        </div>
       </div>
-    </div>
+      <div class="sidebar-body">
+        <div id="panel-todos" class="tab-panel active">
+          <div id="todos"><div class="empty">加载中…</div></div>
+        </div>
+        <div id="panel-orders" class="tab-panel">
+          <div id="orders"><div class="empty">加载中…</div></div>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <script>
     const FALLBACK_URL = '/dashboard/president-agents-fallback.json';
     const chatEl = document.getElementById('chat');
+    const scrollBottomBtn = document.getElementById('scrollBottomBtn');
+    const SCROLL_STICK_PX = 96;
+    const MSG_COLLAPSE_CHARS = 2200;
+
+    function isNearChatBottom(el) {
+      if (!el) return true;
+      return el.scrollHeight - el.scrollTop - el.clientHeight < SCROLL_STICK_PX;
+    }
+
+    function updateScrollBottomBtn() {
+      if (!scrollBottomBtn) return;
+      scrollBottomBtn.classList.toggle('show', !isNearChatBottom(chatEl));
+    }
+
+    function scrollChatToBottom(force) {
+      if (!chatEl) return;
+      if (force || isNearChatBottom(chatEl)) {
+        chatEl.scrollTop = chatEl.scrollHeight;
+      }
+      updateScrollBottomBtn();
+    }
+
+    function preserveChatScroll(mutator) {
+      const stick = isNearChatBottom(chatEl);
+      const distFromBottom = chatEl.scrollHeight - chatEl.scrollTop;
+      mutator();
+      if (stick) {
+        chatEl.scrollTop = chatEl.scrollHeight;
+      } else if (distFromBottom > 0) {
+        chatEl.scrollTop = Math.max(0, chatEl.scrollHeight - distFromBottom);
+      }
+      updateScrollBottomBtn();
+    }
+
+    if (chatEl) {
+      chatEl.addEventListener('scroll', updateScrollBottomBtn, { passive: true });
+    }
+    if (scrollBottomBtn) {
+      scrollBottomBtn.addEventListener('click', () => scrollChatToBottom(true));
+    }
+
+    if (chatEl) {
+      chatEl.addEventListener('click', e => {
+        const btn = e.target.closest('.msg-expand-btn');
+        if (!btn) return;
+        const body = btn.closest('.msg-row')?.querySelector('.msg-body');
+        if (!body) return;
+        body.classList.remove('is-collapsed');
+        btn.remove();
+      });
+    }
+    const dispatchProgressEl = document.getElementById('dispatchProgress');
+    const dpPhaseLabelEl = document.getElementById('dpPhaseLabel');
+    const dpDetailEl = document.getElementById('dpDetail');
+    const dpTimingEl = document.getElementById('dpTiming');
+    const dpPromptLinkEl = document.getElementById('dpPromptLink');
+    const dpElapsedEl = document.getElementById('dpElapsed');
+    const dpBarEl = document.getElementById('dpBar');
+    let dispatchPollTimer = null;
+    let lastPromptViewUrl = '';
+    let lastPendingSnapshot = null;
     const inputEl = document.getElementById('input');
     const asOrderEl = document.getElementById('asOrder');
     const sendBtn = document.getElementById('sendBtn');
     const targetAgentEl = document.getElementById('targetAgent');
+    const targetBackendEl = document.getElementById('targetBackend');
+    const targetModelEl = document.getElementById('targetModel');
+    const cmdPickerEl = document.getElementById('cmdPicker');
+    let presidentCommands = [];
     const routeHintEl = document.getElementById('routeHint');
     const bannerEl = document.getElementById('serviceBanner');
+    const vpHealthBannerEl = document.getElementById('vpHealthBanner');
+    const vpHealthTextEl = document.getElementById('vpHealthText');
     const apiStatusEl = document.getElementById('apiStatus');
 
     let agents = [];
     let apiV2 = false;
 
-    document.querySelectorAll('.tab').forEach(tab => {
+    // 仅右侧「待办/总裁令」；勿用 .tab（会误绑单聊/四方会 mode-tab）
+    document.querySelectorAll('.tab[data-tab]').forEach(tab => {
       tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab[data-tab]').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
         tab.classList.add('active');
-        document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+        const panel = document.getElementById('panel-' + tab.dataset.tab);
+        if (panel) panel.classList.add('active');
       });
     });
 
@@ -243,16 +212,589 @@
       return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     }
 
-    function roleLabel(r) {
-      return { president: '总裁', vp: '陈小五-VP', system: '系统' }[r] || r;
+    function promptViewHref(viewUrl) {
+      if (!viewUrl) return '#';
+      return viewUrl + (viewUrl.indexOf('?') >= 0 ? '&' : '?') + 'format=text';
+    }
+
+    function renderDispatchTimings(timings) {
+      if (!dpTimingEl) return;
+      const rows = Array.isArray(timings) ? timings : [];
+      if (!rows.length) {
+        dpTimingEl.innerHTML = '';
+        dpTimingEl.style.display = 'none';
+        return;
+      }
+      dpTimingEl.innerHTML = rows.map(t =>
+        '<span>' + escapeHtml((t.label || '') + ' ' + (t.sec != null ? t.sec + 's' : '')) + '</span>'
+      ).join('');
+      dpTimingEl.style.display = '';
+    }
+
+    function showDispatchProgress(phaseLabel, detail, elapsedSec, progressPct, indeterminate, promptViewUrl, timings, complete) {
+      if (!dispatchProgressEl) return;
+      dispatchProgressEl.classList.add('show');
+      dispatchProgressEl.classList.toggle('complete', !!complete);
+      if (dpPhaseLabelEl) dpPhaseLabelEl.textContent = phaseLabel || '处理中';
+      if (dpDetailEl) dpDetailEl.textContent = detail || '';
+      renderDispatchTimings(timings);
+      if (dpPromptLinkEl) {
+        if (promptViewUrl) {
+          const href = promptViewHref(promptViewUrl);
+          dpPromptLinkEl.innerHTML = '<a class="prompt-link" href="' + escapeHtml(href) +
+            '" target="_blank" rel="noopener">查看本次投递给 AG 的完整 prompt</a>';
+          dpPromptLinkEl.style.display = '';
+        } else {
+          dpPromptLinkEl.innerHTML = '';
+          dpPromptLinkEl.style.display = 'none';
+        }
+      }
+      if (dpElapsedEl) dpElapsedEl.textContent = (elapsedSec != null ? elapsedSec + 's' : '');
+      if (dpBarEl) {
+        dpBarEl.classList.toggle('indeterminate', !!indeterminate);
+        if (!indeterminate && progressPct != null) {
+          dpBarEl.style.width = Math.max(8, Math.min(95, progressPct)) + '%';
+        } else {
+          dpBarEl.style.width = '';
+        }
+      }
+    }
+
+    function hideDispatchProgress() {
+      if (!dispatchProgressEl) return;
+      dispatchProgressEl.classList.remove('show', 'complete');
+      if (dpTimingEl) {
+        dpTimingEl.innerHTML = '';
+        dpTimingEl.style.display = 'none';
+      }
+      if (dpPromptLinkEl) {
+        dpPromptLinkEl.innerHTML = '';
+        dpPromptLinkEl.style.display = 'none';
+      }
+      if (dpBarEl) {
+        dpBarEl.classList.remove('indeterminate');
+        dpBarEl.style.width = '0%';
+      }
+    }
+
+    function stopDispatchPolling() {
+      if (dispatchPollTimer) {
+        clearInterval(dispatchPollTimer);
+        dispatchPollTimer = null;
+      }
+    }
+
+    function showDispatchComplete(snapshot) {
+      if (!snapshot) return hideDispatchProgress();
+      const total = snapshot.totalSec != null ? snapshot.totalSec : snapshot.elapsedSec;
+      const label = snapshot.label || snapshot.memberId || 'AG';
+      const detail = snapshot.ok === false
+        ? (label + ' · 回复未完整捕获')
+        : (label + ' · 回复已入聊天区 · 合计 ' + total + 's');
+      showDispatchProgress(
+        '已完成',
+        detail,
+        total,
+        100,
+        false,
+        snapshot.promptViewUrl || lastPromptViewUrl,
+        snapshot.timings,
+        true
+      );
+    }
+
+    function lastCompletedFresh(last, maxAgeSec) {
+      if (!last || !last.ts) return false;
+      const t = Date.parse(last.ts);
+      if (Number.isNaN(t)) return false;
+      return (Date.now() - t) / 1000 < (maxAgeSec || 90);
+    }
+
+    let dispatchCompleteShown = false;
+
+    let dispatchPollTick = 0;
+
+    function startDispatchPolling(promptViewUrl, opts) {
+      stopDispatchPolling();
+      dispatchPollTick = 0;
+      lastPendingSnapshot = null;
+      if (promptViewUrl) lastPromptViewUrl = promptViewUrl;
+      const label = (opts && opts.label) ? opts.label : 'AG';
+      hideDispatchProgress();
+      showDispatchProgress('正在投递', '连接 OpenClaw Gateway · ' + label + '…', 0, 12, true, lastPromptViewUrl);
+      const tick = async () => {
+        try {
+          dispatchPollTick += 1;
+          const harvestQ = dispatchPollTick % 4 === 0 ? '' : '?harvest=0';
+          const st = await fetchJson('/api/president/dispatch-status' + harvestQ);
+          const rows = st.pending || [];
+          if (!rows.length) {
+            stopDispatchPolling();
+            const snap = lastPendingSnapshot || st.lastCompleted || null;
+            if (snap) {
+              dispatchCompleteShown = true;
+              showDispatchComplete(snap);
+            } else hideDispatchProgress();
+            await refresh();
+            return;
+          }
+          const p = rows[0];
+          lastPendingSnapshot = p;
+          const indet = p.phase === 'gateway_queued' || p.progressPct < 15;
+          showDispatchProgress(
+            p.phaseLabel || 'AG 正在思考',
+            p.detail || '',
+            p.elapsedSec,
+            p.progressPct,
+            indet,
+            p.promptViewUrl || lastPromptViewUrl
+          );
+        } catch (_) { /* keep polling */ }
+      };
+      tick();
+      dispatchPollTimer = setInterval(tick, 2000);
+    }
+
+    function startQuadDispatchPolling(roundNum) {
+      stopDispatchPolling();
+      dispatchPollTick = 0;
+      const started = Date.now();
+      showDispatchProgress('四方会派发中', '第 ' + roundNum + ' 轮 · 思/柱 IDE 处理…', 0, 10, true);
+      const tick = async () => {
+        try {
+          dispatchPollTick += 1;
+          const q = await fetchJson('/api/president/quad-room?candidates=0');
+          renderQuadMessages(q.messages || []);
+          const elapsed = Math.floor((Date.now() - started) / 1000);
+          const activeRound = q.dispatchRound || roundNum;
+          const pending = q.pendingReplies || [];
+          const stillWaiting = q.dispatchInFlight || q.awaitingReplies;
+          if (!stillWaiting) {
+            stopDispatchPolling();
+            hideDispatchProgress();
+            return;
+          }
+          const detail = pending.length
+            ? '等待 ' + pending.map(p => p.label || p.memberId).join('、') + ' IDE 回帖…'
+            : '第 ' + activeRound + ' 轮 · moderator 派发 turn…';
+          showDispatchProgress(
+            '四方会派发中',
+            detail,
+            elapsed,
+            Math.min(88, 12 + dispatchPollTick * 5),
+            pending.length === 0 && q.dispatchInFlight
+          );
+          if (elapsed > 600) {
+            stopDispatchPolling();
+            hideDispatchProgress();
+            chatEl.appendChild(renderSystemLine('派发超时（10 分钟）— 请点刷新查看 thread'));
+            scrollChatToBottom(true);
+          }
+        } catch (_) { /* keep polling */ }
+      };
+      tick();
+      dispatchPollTimer = setInterval(tick, 2500);
+    }
+
+    function roleLabel(r, ev) {
+      if (ev && ev.authorLabel) return ev.authorLabel;
+      const t = (ev && ev.text) || '';
+      if (t.startsWith('【') && t.indexOf('】') > 1) return t.slice(1, t.indexOf('】'));
+      return {
+        president: '总裁',
+        vp: '陈小五-VP',
+        assistant: 'AG',
+        syseng: '陈方思',
+        'syseng-peer': '陈方端',
+        arch: '陈方弦',
+        qa: '陈正孤',
+        system: '系统',
+      }[r] || r;
+    }
+
+    function formatMessageBody(text) {
+      let s = String(text || '').trim();
+      if (!s) return '';
+      s = escapeHtml(s);
+      s = s.replace(/```([\s\S]*?)```/g, (_, code) => '<pre><code>' + code.trim() + '</code></pre>');
+      s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      const blocks = s.split(/\n{2,}/).map(block => {
+        block = block.trim();
+        if (!block) return '';
+        if (block.startsWith('<pre>')) return block;
+        if (/^[-*•]\s/m.test(block)) {
+          const items = block.split(/\n/).filter(Boolean).map(line =>
+            '<li>' + line.replace(/^[-*•]\s+/, '') + '</li>'
+          ).join('');
+          return '<ul>' + items + '</ul>';
+        }
+        if (/^\d+[.)]\s/m.test(block)) {
+          const items = block.split(/\n/).filter(Boolean).map(line =>
+            '<li>' + line.replace(/^\d+[.)]\s+/, '') + '</li>'
+          ).join('');
+          return '<ol>' + items + '</ol>';
+        }
+        return '<p>' + block.replace(/\n/g, '<br>') + '</p>';
+      }).filter(Boolean);
+      return blocks.join('');
+    }
+
+    function avatarInitial(who, role) {
+      if (role === 'president') return '总';
+      const w = String(who || '').replace(/^【|】$/g, '');
+      if (/陈小五|VP/i.test(w)) return '五';
+      if (/陈方思/.test(w)) return '思';
+      if (/陈方柱|陈方弦/.test(w)) return w.includes('弦') ? '弦' : '柱';
+      if (/陈方端/.test(w)) return '端';
+      if (/陈正孤|QA/i.test(w)) return '孤';
+      if (/总裁/.test(w)) return '总';
+      return (w.replace(/[^一-龥A-Za-z]/g, '').slice(0, 1) || '·').toUpperCase();
+    }
+
+    function cleanDisplayText(ev) {
+      let text = ev.text || '';
+      if (ev.role === 'president' && text.startsWith('→ ')) {
+        text = text.replace(/^→\s*[^：:\n]+[：:]\s*/, '');
+      }
+      if (text.startsWith('【') && text.indexOf('】') > 1) {
+        const head = text.slice(1, text.indexOf('】'));
+        if (/VP|陈小五|陈方|陈正|总裁→/.test(head)) {
+          text = text.slice(text.indexOf('】') + 1).trim();
+        }
+      }
+      return text;
+    }
+
+    function avatarClass(role) {
+      if (role === 'vp') return 'vp';
+      if (role === 'arch') return 'arch';
+      if (role === 'syseng' || role === 'syseng-peer' || role === 'assistant') return 'syseng';
+      if (role === 'qa') return 'qa';
+      return 'default';
+    }
+
+    function inferProxyBroadcast(ev) {
+      if (ev.proxySent && ev.proxyLabel) {
+        return { proxySent: true, proxyLabel: ev.proxyLabel };
+      }
+      if (ev.sentBy && ev.sentBy !== 'president-console') {
+        return { proxySent: true, proxyLabel: ev.proxyLabel || 'Agent 代发' };
+      }
+      if (ev.kind !== 'broadcast' || ev.sentBy) return null;
+      const text = ev.text || '';
+      if (/探针|测试·自动|响应探针|进度条探针|集成探针|【测试】|【探针】/.test(text)) {
+        return { proxySent: true, proxyLabel: '疑似 Agent 代发（历史）' };
+      }
+      return null;
+    }
+
+    function quadBroadcastMetaHtml(ev) {
+      let html = '';
+      const proxy = inferProxyBroadcast(ev);
+      if (proxy && proxy.proxyLabel) {
+        html += '<span class="proxy-tag">' + escapeHtml(proxy.proxyLabel) + '</span>';
+      }
+      const labels = ev.respondentLabels || [];
+      if (ev.kind === 'broadcast' && labels.length) {
+        html += '<span class="respond-chip">需回答：' + escapeHtml(labels.join('、')) + '</span>';
+      }
+      return html;
+    }
+
+    const QUAD_MENTION_ALIASES = {
+      '陈方思': 'ag-chenfangsi', '思': 'ag-chenfangsi', 'chenfangsi': 'ag-chenfangsi',
+      '陈方柱': 'ag-chenfangzhu', '柱': 'ag-chenfangzhu', 'chenfangzhu': 'ag-chenfangzhu',
+      '陈方弦': 'ag-chenfangxian', '弦': 'ag-chenfangxian',
+      '陈方端': 'ag-chenfangduan', '端': 'ag-chenfangduan',
+    };
+
+    function resolveMentionToken(token) {
+      const key = String(token || '').trim().toLowerCase();
+      if (!key) return null;
+      if (key.startsWith('ag-')) return key;
+      for (const [alias, mid] of Object.entries(QUAD_MENTION_ALIASES)) {
+        if (alias.toLowerCase() === key) return mid;
+      }
+      for (const c of meetingCandidates) {
+        if ((c.label || '').toLowerCase() === key) return c.memberId;
+        if ((c.memberId || '').toLowerCase() === key) return c.memberId;
+      }
+      return null;
+    }
+
+    function parseQuadRespondentsPreview(text) {
+      const seated = getSelectedMeetingAttendees();
+      const found = [];
+      const seen = new Set();
+      const mentionRe = /@([^\s@，。；;！!？?、]+)/g;
+      let m;
+      while ((m = mentionRe.exec(text || '')) !== null) {
+        const mid = resolveMentionToken(m[1]);
+        if (mid && seated.includes(mid) && !seen.has(mid)) {
+          seen.add(mid);
+          found.push(mid);
+        }
+      }
+      const zhizhiRe = /【致[:：]\s*([^】]+)】/g;
+      while ((m = zhizhiRe.exec(text || '')) !== null) {
+        for (const part of m[1].split(/[、,，/\s]+/)) {
+          const mid = resolveMentionToken(part);
+          if (mid && seated.includes(mid) && !seen.has(mid)) {
+            seen.add(mid);
+            found.push(mid);
+          }
+        }
+      }
+      const targets = found.length ? found : seated;
+      const labels = targets.map(id => {
+        const c = meetingCandidates.find(x => x.memberId === id);
+        return c ? c.label : id;
+      });
+      return { targets, labels, hasMention: found.length > 0 };
+    }
+
+    function updateQuadSendPreview() {
+      const el = document.getElementById('quadSendPreview');
+      if (!el || chatMode !== 'quad') return;
+      const text = inputEl.value.trim();
+      if (!text) {
+        el.style.display = 'none';
+        return;
+      }
+      const { labels, hasMention } = parseQuadRespondentsPreview(text);
+      if (!labels.length) {
+        el.style.display = 'none';
+        return;
+      }
+      el.style.display = '';
+      el.textContent = hasMention
+        ? ('将派发给（需回答）：' + labels.join('、'))
+        : ('将派发给（在席全员需回答）：' + labels.join('、'));
+    }
+
+    function hideMentionPicker() {
+      const mp = document.getElementById('mentionPicker');
+      if (mp) mp.style.display = 'none';
+    }
+
+    function showMentionPicker(filter) {
+      const mp = document.getElementById('mentionPicker');
+      if (!mp) return;
+      const q = (filter || '').toLowerCase();
+      const ready = meetingCandidates.filter(c => c.ready);
+      const items = ready.filter(c => !q || (c.label || '').includes(q) || (c.memberId || '').includes(q));
+      if (!items.length) {
+        hideMentionPicker();
+        return;
+      }
+      mp.innerHTML = items.map(c =>
+        '<button type="button" data-label="' + escapeHtml(c.label) + '">' + escapeHtml(c.label) + '</button>'
+      ).join('');
+      mp.style.display = '';
+      mp.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          const label = btn.dataset.label;
+          const val = inputEl.value;
+          const at = val.lastIndexOf('@');
+          inputEl.value = (at >= 0 ? val.slice(0, at) : val) + '@' + label + ' ';
+          hideMentionPicker();
+          updateQuadSendPreview();
+          inputEl.focus();
+        };
+      });
+    }
+
+    function renderMsgBubble(ev) {
+      const role = ev.role || 'system';
+      const who = roleLabel(role, ev);
+      const isPresident = role === 'president';
+      const isSystem = role === 'system' || ev.kind === 'dispatch_status' || ev.kind === 'dispatch_queued';
+      const row = document.createElement('div');
+      row.className = 'msg-row ' + (isSystem ? 'system-row' : (isPresident ? 'outgoing' : 'incoming'));
+      row.dataset.role = role;
+
+      const ts = escapeHtml((ev.ts || '').slice(11, 19));
+      const statusCls = ev.status === 'err' ? 'status-err' : (ev.status === 'ok' ? 'status-ok' : '');
+      const metaExtra = ev.meta ? `<span class="${statusCls}">${escapeHtml(ev.meta)}</span>` : '';
+      const taskId = ev.taskId || (ev.dispatch && ev.dispatch.taskId) || '';
+      const promptViewUrl = (ev.dispatch && ev.dispatch.promptViewUrl) ||
+        (taskId && String(taskId).startsWith('president-chat-')
+          ? '/api/president/dispatch-prompt?issueId=' + encodeURIComponent(taskId)
+          : '');
+      const traceViewUrl = taskId && String(taskId).startsWith('president-chat-')
+        ? '/api/president/dispatch-trace?issueId=' + encodeURIComponent(taskId)
+        : '';
+      const promptLink = promptViewUrl && !isSystem
+        ? '<div class="msg-prompt-link"><a class="prompt-link" href="' +
+          escapeHtml(promptViewHref(promptViewUrl)) +
+          '" target="_blank" rel="noopener">投递 prompt</a>' +
+          (traceViewUrl ? ' · <a class="prompt-link" href="' +
+          escapeHtml(promptViewHref(traceViewUrl)) +
+          '" target="_blank" rel="noopener">trace</a>' : '') +
+          '</div>'
+        : '';
+
+      const broadcastMeta = (ev.kind === 'broadcast' || isPresident) ? quadBroadcastMetaHtml(ev) : '';
+      let html = '';
+      if (!isSystem) {
+        html += '<div class="msg-avatar ' + (isPresident ? '' : avatarClass(role)) + '">' +
+          escapeHtml(avatarInitial(who, role)) + '</div>';
+      }
+      html += '<div class="msg-bubble">';
+      if (!isSystem) {
+        html += '<div class="msg-meta"><span class="who">' + escapeHtml(who) +
+          '</span><span class="ts">' + ts + '</span>' + broadcastMeta + metaExtra + '</div>';
+      }
+      html += '<div class="msg-body' + ((ev.text || '').length > MSG_COLLAPSE_CHARS ? ' is-collapsed' : '') + '">' +
+        formatMessageBody(cleanDisplayText(ev)) + '</div>' + promptLink + '</div>';
+      row.innerHTML = html;
+
+      if ((ev.text || '').length > MSG_COLLAPSE_CHARS) {
+        const expand = document.createElement('button');
+        expand.type = 'button';
+        expand.className = 'msg-expand-btn';
+        expand.textContent = '展开全文（' + Math.round((ev.text || '').length / 1000) + 'k 字）';
+        row.querySelector('.msg-bubble')?.appendChild(expand);
+      }
+      return row;
+    }
+
+    function renderSystemLine(text) {
+      const row = document.createElement('div');
+      row.className = 'msg-row system-row';
+      row.innerHTML = '<div class="msg-bubble"><div class="msg-body">' + escapeHtml(text) + '</div></div>';
+      return row;
+    }
+
+    let meetingCandidates = [];
+    const MEETING_ATTENDEES_KEY = 'presidentMeetingAttendees';
+
+    function loadSavedMeetingAttendees() {
+      try {
+        const raw = localStorage.getItem(MEETING_ATTENDEES_KEY);
+        if (!raw) return null;
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : null;
+      } catch (_) { return null; }
+    }
+
+    function saveMeetingAttendees(ids) {
+      localStorage.setItem(MEETING_ATTENDEES_KEY, JSON.stringify(ids));
+    }
+
+    function renderMeetingAttendees(candidates) {
+      meetingCandidates = candidates || [];
+      const box = document.getElementById('meetingAttendees');
+      if (!box) return;
+      if (!meetingCandidates.length) {
+        box.innerHTML = '<span class="hint">暂无可入席 AG</span>';
+        return;
+      }
+      const saved = loadSavedMeetingAttendees();
+      box.innerHTML = meetingCandidates.map(c => {
+        const ready = !!c.ready;
+        const checked = saved
+          ? saved.includes(c.memberId)
+          : !!c.defaultSelected;
+        const badge = ready
+          ? '<span class="ag-badge ok">健康</span>'
+          : '<span class="ag-badge bad" title="' + escapeHtml(c.reason || '未就绪') + '">未就绪</span>';
+        return '<label class="' + (ready ? '' : 'off') + '">' +
+          '<input type="checkbox" data-member-id="' + escapeHtml(c.memberId) + '"' +
+          (ready && checked ? ' checked' : '') +
+          (ready ? '' : ' disabled') + ' />' +
+          escapeHtml(c.label || c.memberId) + ' ' + badge + '</label>';
+      }).join('');
+      box.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          saveMeetingAttendees(getSelectedMeetingAttendees());
+        });
+      });
+    }
+
+    function getSelectedMeetingAttendees() {
+      const box = document.getElementById('meetingAttendees');
+      if (!box) return [];
+      return [...box.querySelectorAll('input[type=checkbox]:checked')].map(el => el.dataset.memberId).filter(Boolean);
+    }
+
+    const MEETING_CANDIDATES_CACHE_KEY = 'presidentMeetingCandidatesCache';
+
+    async function loadMeetingCandidates(force) {
+      if (!force && meetingCandidates.length) return;
+      if (!force) {
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(MEETING_CANDIDATES_CACHE_KEY) || 'null');
+          if (cached && cached.ts && (Date.now() - cached.ts) < 120000 && cached.candidates) {
+            renderMeetingAttendees(cached.candidates);
+            return;
+          }
+        } catch (_) { /* ignore */ }
+      }
+      const q = await fetchJson('/api/president/meeting-candidates');
+      renderMeetingAttendees(q.candidates || []);
+      try {
+        sessionStorage.setItem(MEETING_CANDIDATES_CACHE_KEY, JSON.stringify({
+          ts: Date.now(),
+          candidates: q.candidates || [],
+        }));
+      } catch (_) { /* ignore */ }
+    }
+
+    let chatMode = localStorage.getItem('presidentChatMode') || 'single';
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        chatMode = tab.dataset.mode;
+        localStorage.setItem('presidentChatMode', chatMode);
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === chatMode));
+        document.getElementById('singlePanel').style.display = chatMode === 'single' ? '' : 'none';
+        document.getElementById('quadPanel').style.display = chatMode === 'quad' ? '' : 'none';
+        inputEl.placeholder = chatMode === 'quad'
+          ? '多方会发言… Ctrl+Enter 发送'
+          : '输入消息… Ctrl+Enter 发送';
+        if (chatMode === 'quad') loadMeetingCandidates(true).catch(() => {});
+        refresh();
+      });
+    });
+    if (chatMode === 'quad') {
+      document.querySelector('.mode-tab[data-mode="quad"]')?.click();
+    } else {
+      inputEl.placeholder = '输入消息… Ctrl+Enter 发送';
+    }
+
+    let refreshBusy = false;
+    async function refreshSafe() {
+      if (refreshBusy) return;
+      refreshBusy = true;
+      try { await refresh(); } finally { refreshBusy = false; }
     }
 
     async function fetchJson(url) {
-      const res = await fetch(url);
+      let res;
+      try {
+        res = await fetch(url);
+      } catch (e) {
+        throw new Error('网络不可达 · 请确认 vp-dashboard 已启动 (127.0.0.1:18766)');
+      }
       const ct = res.headers.get('content-type') || '';
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      if (!ct.includes('application/json')) throw new Error('非 JSON');
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' · ' + url);
+      if (!ct.includes('application/json')) throw new Error('非 JSON · ' + url);
       return res.json();
+    }
+
+    function showBootError(err) {
+      const msg = (err && err.message) ? err.message : String(err || '未知错误');
+      setApiStatus(false, '加载失败');
+      if (chatEl) {
+        chatEl.innerHTML = '';
+        chatEl.appendChild(renderSystemLine(
+          '加载失败：' + msg + ' · 执行 systemctl --user restart vp-dashboard 后 Ctrl+Shift+R 强刷'
+        ));
+      }
+      const todosEl = document.getElementById('todos');
+      if (todosEl) todosEl.innerHTML = '<div class="empty">' + escapeHtml(msg) + '</div>';
     }
 
     function setApiStatus(ok, text) {
@@ -261,6 +803,7 @@
     }
 
     function fillAgentSelect() {
+      if (!targetAgentEl) return;
       targetAgentEl.innerHTML = '';
       if (!agents.length) {
         targetAgentEl.innerHTML = '<option>（无 AG — 请重启服务）</option>';
@@ -270,12 +813,86 @@
       for (const a of agents) {
         const opt = document.createElement('option');
         opt.value = a.memberId;
-        opt.textContent = (a.label || a.memberId) + (a.subtitle ? ' · ' + a.subtitle : '');
+        opt.textContent = a.label || a.memberId;
+        if (a.subtitle) opt.title = a.subtitle;
         targetAgentEl.appendChild(opt);
       }
       if (agents.some(a => a.memberId === saved)) targetAgentEl.value = saved;
       else if (agents.some(a => a.memberId === 'human-vp-cursor')) targetAgentEl.value = 'human-vp-cursor';
+      fillDispatchSelects();
       updateRouteHint();
+    }
+
+    function modelsForBackend(opts, backendId) {
+      const bid = backendId || opts.defaults?.backendId || 'openclaw_gateway';
+      return (opts.models || []).filter(m => {
+        const allowed = m.backends;
+        if (!allowed || !allowed.length) return true;
+        return allowed.includes(bid);
+      });
+    }
+
+    function fillModelSelect(opts, backendId, savedModel) {
+      if (!targetModelEl) return;
+      targetModelEl.innerHTML = '';
+      const models = modelsForBackend(opts, backendId);
+      if (!models.length) {
+        targetModelEl.innerHTML = '<option value="">（当前后端无额外模型）</option>';
+        return;
+      }
+      for (const m of models) {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = (m.label || m.id) + (m.isDefault ? ' · 默认' : '');
+        if (m.backends && m.backends.length === 1 && m.backends[0] === 'ide_wake') {
+          opt.title = '仅 Cursor IDE 后端可选';
+        }
+        targetModelEl.appendChild(opt);
+      }
+      if (models.some(m => m.id === savedModel)) targetModelEl.value = savedModel;
+      else if (models.some(m => m.isDefault)) targetModelEl.value = models.find(m => m.isDefault).id;
+      else targetModelEl.value = models[0].id;
+    }
+
+    function fillDispatchSelects() {
+      if (!targetBackendEl || !targetModelEl) return;
+      targetBackendEl.innerHTML = '';
+      const a = currentAgent();
+      if (!a || !a.dispatchOptions) {
+        targetBackendEl.innerHTML = '<option value="">（默认）</option>';
+        targetModelEl.innerHTML = '<option value="">（默认）</option>';
+        return;
+      }
+      const opts = a.dispatchOptions;
+      const vpIds = ['human-vp-cursor', 'human-vp', 'human-vp-dual', 'human-vp-ide'];
+      let savedBackend = localStorage.getItem('presidentDispatchBackend-' + a.memberId)
+        || opts.defaults?.backendId || '';
+      if (vpIds.includes(a.memberId) && savedBackend === 'openclaw_gateway') {
+        savedBackend = 'cursor_proxy';
+        localStorage.setItem('presidentDispatchBackend-' + a.memberId, 'cursor_proxy');
+      }
+      if (['human-vp-cursor', 'human-vp', 'human-vp-dual'].includes(a.memberId) && savedBackend === 'ide_wake') {
+        savedBackend = 'cursor_proxy';
+        localStorage.setItem('presidentDispatchBackend-' + a.memberId, 'cursor_proxy');
+      }
+      const savedModel = localStorage.getItem('presidentDispatchModel-' + a.memberId)
+        || opts.defaults?.modelId || '';
+      const backendList = (opts.backends || []).filter(b => {
+        if (b.id === 'ide_wake' && ['human-vp-cursor', 'human-vp', 'human-vp-dual'].includes(a.memberId)) {
+          return false;
+        }
+        return true;
+      });
+      for (const b of backendList) {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = b.label || b.id;
+        if (b.id === 'ide_wake') opt.title = 'Sonnet/Opus 等订阅模型只能在 Cursor IDE 选';
+        targetBackendEl.appendChild(opt);
+      }
+      if (backendList.some(b => b.id === savedBackend)) targetBackendEl.value = savedBackend;
+      else if (opts.defaults?.backendId) targetBackendEl.value = opts.defaults.backendId;
+      fillModelSelect(opts, targetBackendEl.value, savedModel);
     }
 
     function currentAgent() {
@@ -285,24 +902,141 @@
     function updateRouteHint() {
       const a = currentAgent();
       if (!a) { routeHintEl.textContent = '请重启 vp-dashboard'; return; }
-      if (a.kind === 'cursor_wake') routeHintEl.textContent = a.label + ' · IDE hook（深工，非即时）';
-      else if (a.kind === 'cursor_openclaw') routeHintEl.textContent = a.label + ' · Cursor Agent CLI 长会话（非 V1）';
-      else if (a.kind === 'cursor_dual') routeHintEl.textContent = a.label + ' · 即时 + IDE write_wake';
-      else routeHintEl.textContent = (a.label || '') + ' · ' + (a.openclawAgentId || '');
+      let base = '';
+      if (a.kind === 'cursor_wake') base = a.label + ' · Cursor IDE wake（Sonnet/Opus 等仅 IDE）';
+      else if (a.kind === 'cursor_openclaw') base = a.label + ' · 默认 Gateway；IDE 后端仅因订阅模型限制';
+      else if (a.kind === 'cursor_dual') base = a.label + ' · Gateway 或 IDE（模型下拉随后端过滤）';
+      else if (a.kind === 'bridge_inbox') base = a.label + ' · 文件桥 inbox（异步，约 10s～2min 出 outbox）';
+      else if (a.kind === 'openclaw_agent') base = (a.label || '') + ' · OpenClaw Gateway 热路径（异步）';
+      else base = a.label || a.memberId || '';
+      const bOpt = targetBackendEl && targetBackendEl.selectedOptions && targetBackendEl.selectedOptions[0];
+      const mOpt = targetModelEl && targetModelEl.selectedOptions && targetModelEl.selectedOptions[0];
+      const bTxt = bOpt ? bOpt.textContent : '';
+      const mTxt = mOpt ? mOpt.textContent : '';
+      routeHintEl.textContent = base
+        + (bTxt ? ' · 后端: ' + bTxt : '')
+        + (mTxt ? ' · 模型: ' + mTxt : '');
+    }
+
+    async function loadVpHealth() {
+      if (!vpHealthBannerEl) return;
+      let h = null;
+      try {
+        h = await fetchJson('/api/president/vp-health');
+      } catch (_) {
+        try {
+          h = await fetchJson('/data/president-vp-health.json');
+        } catch (e2) {
+          vpHealthTextEl.textContent = '无法读取 VP 健康（请 systemctl --user restart vp-dashboard 后刷新）';
+          vpHealthBannerEl.classList.add('show');
+          return;
+        }
+      }
+      if (h.ok) {
+        vpHealthBannerEl.classList.remove('show');
+        return;
+      }
+      vpHealthTextEl.textContent = (h.summary || 'VP 运转异常') +
+        (h.m0Progress ? ' · M0 ' + h.m0Progress : '') +
+        (h.woProgressStaleHours != null && h.woProgressStaleHours > 0 && !h.ok
+          ? ' · 工单未变 ' + h.woProgressStaleHours + 'h'
+          : '') +
+        (h.healthNotes && h.healthNotes.length && h.ok
+          ? ' · ' + h.healthNotes[0]
+          : '');
+      vpHealthBannerEl.classList.add('show');
+    }
+
+    function fillCommandPicker() {
+      if (!cmdPickerEl) return;
+      cmdPickerEl.innerHTML = '<option value="">/ 命令…</option>';
+      const chat = presidentCommands.filter(c => c.surface === 'president_chat');
+      const ide = presidentCommands.filter(c => c.surface === 'ide');
+      if (chat.length) {
+        const og = document.createElement('optgroup');
+        og.label = '总裁台发令';
+        for (const c of chat) {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.name;
+          opt.title = c.description || '';
+          og.appendChild(opt);
+        }
+        cmdPickerEl.appendChild(og);
+      }
+      if (ide.length) {
+        const og = document.createElement('optgroup');
+        og.label = 'Cursor IDE（/ 命令）';
+        for (const c of ide) {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.slash || c.name;
+          opt.title = (c.description || '') + (c.docPath ? ' · ' + c.docPath : '');
+          og.appendChild(opt);
+        }
+        cmdPickerEl.appendChild(og);
+      }
+    }
+
+    async function loadCommands() {
+      try {
+        const data = await fetchJson('/api/president/commands');
+        presidentCommands = data.commands || [];
+      } catch (_) {
+        presidentCommands = [];
+      }
+      fillCommandPicker();
+    }
+
+    function applyPresidentCommand(cmdId) {
+      const cmd = presidentCommands.find(c => c.id === cmdId);
+      if (!cmd) return;
+      if (cmd.surface === 'ide') {
+        alert(
+          '此命令在 Cursor IDE 执行，总裁台无法代跑：\n\n' +
+          (cmd.slash || cmd.name) + '\n' +
+          (cmd.description ? '\n' + cmd.description : '') +
+          (cmd.docPath ? '\n\n文档：vcompany/' + cmd.docPath : '')
+        );
+        return;
+      }
+      if (chatMode !== 'single') {
+        alert('发令宏请在「单聊」模式使用');
+        return;
+      }
+      const req = cmd.requiresMember;
+      if (req && req.length && !req.includes(targetAgentEl.value)) {
+        const vpIds = ['human-vp-cursor', 'human-vp', 'human-vp-dual'];
+        const pick = vpIds.find(id => [...targetAgentEl.options].some(o => o.value === id));
+        if (pick) {
+          targetAgentEl.value = pick;
+          targetAgentEl.dispatchEvent(new Event('change'));
+        }
+      }
+      inputEl.value = cmd.prompt || '';
+      inputEl.focus();
+    }
+
+    if (cmdPickerEl) {
+      cmdPickerEl.addEventListener('change', () => {
+        const id = cmdPickerEl.value;
+        cmdPickerEl.value = '';
+        if (id) applyPresidentCommand(id);
+      });
     }
 
     async function loadAgents() {
       try {
         const health = await fetchJson('/api/health');
         apiV2 = health.apiVersion >= 2;
-        bannerEl.classList.toggle('show', !apiV2);
+        if (bannerEl) bannerEl.classList.toggle('show', !apiV2);
         const data = await fetchJson('/api/president/agents');
         agents = data.agents || [];
         setApiStatus(true, 'API v' + (health.apiVersion || 1));
       } catch (e) {
         apiV2 = false;
-        bannerEl.classList.add('show');
-        setApiStatus(false, '需重启服务');
+        if (bannerEl) bannerEl.classList.add('show');
+        setApiStatus(false, 'API 离线');
         try {
           const fb = await fetchJson(FALLBACK_URL);
           agents = fb.agents || [];
@@ -310,36 +1044,100 @@
           agents = [{ memberId: 'human-vp-cursor', label: '陈小五-VP', kind: 'cursor_openclaw', subtitle: '离线' }];
         }
       }
-      fillAgentSelect();
+      try {
+        fillAgentSelect();
+      } catch (e2) {
+        throw new Error('填充对话对象失败：' + e2.message);
+      }
     }
 
-    targetAgentEl.addEventListener('change', () => {
+    targetAgentEl && targetAgentEl.addEventListener('change', () => {
       localStorage.setItem('presidentTargetMemberId', targetAgentEl.value);
+      fillDispatchSelects();
       updateRouteHint();
     });
+    if (targetBackendEl) {
+      targetBackendEl.addEventListener('change', () => {
+        localStorage.setItem('presidentDispatchBackend-' + targetAgentEl.value, targetBackendEl.value);
+        const a = currentAgent();
+        const savedModel = localStorage.getItem('presidentDispatchModel-' + targetAgentEl.value) || '';
+        if (a && a.dispatchOptions) fillModelSelect(a.dispatchOptions, targetBackendEl.value, savedModel);
+        updateRouteHint();
+      });
+    }
+    if (targetModelEl) {
+      targetModelEl.addEventListener('change', () => {
+        localStorage.setItem('presidentDispatchModel-' + targetAgentEl.value, targetModelEl.value);
+        updateRouteHint();
+      });
+    }
 
     function statusBadge(st, pri) {
       return `<span class="badge ${escapeHtml(pri || '')}">${escapeHtml(st || '')}</span>`;
     }
 
+    function gateBadge(t) {
+      const ok = t.gateOk !== false;
+      const cls = ok ? 'green' : 'red';
+      const label = t.gateLabel || (ok ? '可做' : '暂不可做');
+      return `<span class="gate-badge ${cls}">${escapeHtml(label)}</span>`;
+    }
+
+    function renderProgressBrief(brief) {
+      if (!brief) return '';
+      const cls = brief.headline === '有进展' ? 'ok' : (brief.headline === '等您一步' ? 'wait' : 'warn');
+      const lines = (brief.lines || []).map(l => escapeHtml(l)).join('<br>');
+      return `<div class="progress-brief ${cls}">
+        <strong>${escapeHtml(brief.headline || '进展')}</strong> · ${escapeHtml(brief.verdict || '')}<br>
+        <span style="color:var(--text-tertiary)">${lines}</span>
+      </div>`;
+    }
+
+    function renderQuadMessages(messages) {
+      preserveChatScroll(() => {
+        chatEl.innerHTML = '';
+        if (!messages.length) {
+          chatEl.appendChild(renderSystemLine('四方会暂无消息 — 直接输入发言'));
+          return;
+        }
+        const metaKinds = new Set(['dispatch', 'fallback', 'system', 'secretary']);
+        for (const ev of messages) {
+          const kind = ev.kind || '';
+          if (metaKinds.has(kind) || (ev.role === 'vp' && kind !== 'vp_note')) {
+            chatEl.appendChild(renderSystemLine(ev.text || ''));
+            continue;
+          }
+          const route = ev.route || '';
+          if (kind === 'outbox_reply' && route && !route.startsWith('cursor-ide')) {
+            chatEl.appendChild(renderSystemLine(
+              (ev.authorLabel || 'AG') + ' · 非 IDE 通道（' + route + '），不展示兜底正文'
+            ));
+            continue;
+          }
+          chatEl.appendChild(renderMsgBubble({ ...ev, role: ev.role || 'system', text: ev.text || '' }));
+        }
+      });
+    }
+
     function renderMessages(events) {
-      chatEl.innerHTML = '';
-      if (!events.length) {
-        chatEl.innerHTML = '<div class="msg system">暂无消息</div>';
-        return;
-      }
-      for (const ev of events) {
-        if (ev.type === 'order' && !ev.text) continue;
-        let text = ev.text || (ev.title ? '【令】' + ev.title : '');
-        if (!text) continue;
-        // 旧版 dispatch 写入的历史提示（已移除 Ollama 兜底逻辑）
-        if (ev.kind === 'dispatch_notice' && text.indexOf('Ollama 兜底') >= 0) continue;
-        const div = document.createElement('div');
-        div.className = 'msg ' + (ev.role || 'system');
-        div.innerHTML = '<div class="msg-meta">' + roleLabel(ev.role) + ' · ' + escapeHtml((ev.ts || '').slice(0, 19)) + '</div>' + escapeHtml(text);
-        chatEl.appendChild(div);
-      }
-      chatEl.scrollTop = chatEl.scrollHeight;
+      preserveChatScroll(() => {
+        chatEl.innerHTML = '';
+        const filtered = [];
+        for (const ev of events) {
+          if (ev.type === 'order' && !ev.text) continue;
+          let text = ev.text || (ev.title ? '【令】' + ev.title : '');
+          if (!text) continue;
+          if (ev.kind === 'dispatch_notice' && text.indexOf('Ollama 兜底') >= 0) continue;
+          filtered.push(ev);
+        }
+        if (!filtered.length) {
+          chatEl.appendChild(renderSystemLine('暂无消息 — 选对话对象后发送'));
+          return;
+        }
+        for (const ev of filtered) {
+          chatEl.appendChild(renderMsgBubble(ev));
+        }
+      });
     }
 
     function renderOrders(orders) {
@@ -360,9 +1158,56 @@
       const path = p.startsWith('/') ? p : '/' + p;
       if (path.startsWith('/dashboard/') && path.endsWith('.html')) return path;
       if (path.endsWith('.md')) {
-        return '/dashboard/md-viewer.html?src=' + encodeURIComponent(path) + '&from=console';
+        let u = '/dashboard/md-viewer.html?src=' + encodeURIComponent(path) + '&from=console';
+        if (dl.reviewId) u += '&review=' + encodeURIComponent(dl.reviewId);
+        return u;
       }
       return path;
+    }
+
+    function interviewBundleHtml(t) {
+      const p = t.interviewProgress;
+      if (!p || !p.members) return '';
+      const items = p.members.map(m => {
+        const cls = m.m0Ok ? 'done' : '';
+        const mark = m.m0Ok ? '✓' : '○';
+        const action = m.m0Ok
+          ? '<span class="m0-done-tag">已 M0.0 判过</span>'
+          : '<button type="button" class="m0-mark-btn" data-member-id="' +
+            escapeHtml(m.memberId) + '" data-display-name="' + escapeHtml(m.displayName) +
+            '">M0.0 判过</button>';
+        return '<li class="' + cls + '"><span>' + mark + ' ' + escapeHtml(m.displayName) +
+          ' · ' + escapeHtml(m.m0Probe || '') + '</span>' + action + '</li>';
+      }).join('');
+      return '<div class="interview-bundle"><strong>同场次三口试 · ' +
+        escapeHtml(String(p.done)) + '/' + escapeHtml(String(p.total)) +
+        '</strong><p class="hint" style="margin:4px 0 6px">口试满意后逐人点「M0.0 判过」；三人齐再点下方「三口试完成」。</p><ul>' +
+        items + '</ul></div>';
+    }
+
+    function attachInterviewM0Actions(container) {
+      container.querySelectorAll('.m0-mark-btn').forEach(btn => {
+        btn.onclick = async () => {
+          if (!apiV2) { alert('请先重启看板服务'); return; }
+          const mid = btn.dataset.memberId;
+          const name = btn.dataset.displayName || mid;
+          if (!confirm('确认 M0.0 判过：' + name + '？')) return;
+          btn.disabled = true;
+          try {
+            const res = await fetch('/api/president/m0-mark-ok', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ memberId: mid, note: 'M0.0总裁判' }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || res.status);
+            await refresh();
+          } catch (e) {
+            alert('判过失败: ' + e.message);
+            btn.disabled = false;
+          }
+        };
+      });
     }
 
     function todoBlock(t, isPrimary) {
@@ -373,9 +1218,10 @@
       const vps = (t.assigneeVPs || []).join('、') || '陈小五-VP';
       const del = (t.delegateVPs || []).join('、') || '—';
       return `
-        <div class="todo ${isPrimary ? 'primary' : ''}">
+        <div class="todo ${isPrimary ? 'primary' : ''} ${t.gateColor === 'red' ? 'gate-red' : 'gate-green'}">
           <div class="todo-title">${escapeHtml(t.title || '')}</div>
           <div class="todo-meta">
+            ${gateBadge(t)}
             ${statusBadge(t.status, t.priority)}
             <strong>部门</strong> ${escapeHtml(t.department || '—')} ·
             <strong>项目</strong> ${escapeHtml(t.project || '—')}<br>
@@ -383,7 +1229,9 @@
             <strong>责任 VP</strong> ${escapeHtml(vps)} ·
             <strong>可代办</strong> ${escapeHtml(del)}
           </div>
-          ${t.summary ? '<p class="hint">' + escapeHtml(t.summary) + '</p>' : ''}
+          ${(t.gateBlockers && t.gateBlockers.length) ? '<p class="hint" style="color:#fca5a5">未满足：' + escapeHtml(t.gateBlockers.join('；')) + '</p>' : ''}
+          ${t.interviewBundle ? interviewBundleHtml(t) : ''}
+          ${t.note ? '<p class="hint">' + escapeHtml(t.note) + '</p>' : ''}
           ${links ? '<div class="doc-links">' + links + '</div>' : ''}
           <div class="item-actions" data-todo-id="${escapeHtml(t.todoId)}"></div>
         </div>`;
@@ -401,20 +1249,35 @@
           actions.append(hint);
           return;
         }
-        const approveBtn = document.createElement('button');
-        approveBtn.textContent = t.kind === 'order' ? '完成' : '批准';
-        approveBtn.onclick = () => todoAction(tid, 'approve', '');
         const replyBtn = document.createElement('button');
         replyBtn.textContent = '批示';
         const box = document.createElement('div');
         box.className = 'reply-box';
-        box.innerHTML = '<input type="text" placeholder="批示…" style="margin-bottom:6px" /><button class="primary">提交</button>';
+        box.innerHTML = '<input type="text" placeholder="批注（可选）…" style="margin-bottom:6px" /><button class="primary">仅提交批示</button>';
+        const mkBtn = (label, act, primary) => {
+          const b = document.createElement('button');
+          if (primary) b.className = 'primary';
+          b.textContent = label;
+          b.onclick = () => {
+            const txt = box.querySelector('input')?.value.trim() || '';
+            todoAction(tid, act, txt);
+          };
+          return b;
+        };
+        if ((t.actions || []).includes('approve')) {
+          const approveLabel = t.interviewBundle ? '三口试完成（WO-INTERVIEW-03）' : '批准生效';
+          actions.append(mkBtn(approveLabel, 'approve', true));
+          if ((t.actions || []).includes('conditional')) actions.append(mkBtn('附条件', 'conditional', false));
+          if ((t.actions || []).includes('reject')) actions.append(mkBtn('驳回', 'reject', false));
+        } else if ((t.actions || []).includes('approve_done')) {
+          actions.append(mkBtn(t.kind === 'order' ? '完成' : '批准', 'approve_done', false));
+        }
         replyBtn.onclick = () => box.classList.toggle('open');
         box.querySelector('button').onclick = () => {
           const txt = box.querySelector('input').value.trim();
-          if (txt) todoAction(tid, 'reply', txt);
+          todoAction(tid, 'reply', txt || '已阅');
         };
-        actions.append(approveBtn, replyBtn, box);
+        actions.append(replyBtn, box);
       });
     }
 
@@ -428,7 +1291,7 @@
         el.innerHTML = '<div class="empty">暂无待办</div>';
         return;
       }
-      let html = '';
+      let html = renderProgressBrief(payload.progressBrief);
       if (primary.length) {
         html += '<div class="section-title">今日主待办</div>';
         html += primary.map(t => todoBlock(t, true)).join('');
@@ -451,6 +1314,7 @@
       el.innerHTML = html;
       const flat = [...primary, ...secondary, ...orders];
       attachTodoActions(el, flat);
+      attachInterviewM0Actions(el);
     }
 
     async function todoAction(todoId, action, text) {
@@ -459,7 +1323,9 @@
         const url = action === 'reply'
           ? `/api/president/todos/${encodeURIComponent(todoId)}/reply`
           : `/api/president/todos/${encodeURIComponent(todoId)}/approve`;
-        const body = action === 'reply' ? { text } : { note: text || '总裁看板批准' };
+        const body = action === 'reply'
+          ? { text }
+          : { note: text || '总裁看板批准', action: action === 'approve' ? 'approve' : action };
         const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || res.status);
@@ -470,37 +1336,143 @@
     }
 
     async function refresh() {
+      if (chatMode === 'quad') {
+        try {
+          const q = await fetchJson('/api/president/quad-room?candidates=0');
+          renderQuadMessages(q.messages || []);
+          if (q.dispatchInFlight || q.awaitingReplies) {
+            if (!dispatchPollTimer) startQuadDispatchPolling(q.dispatchRound || 0);
+          }
+        } catch (e) {
+          if (chatEl) {
+            chatEl.innerHTML = '';
+            chatEl.appendChild(renderSystemLine('多方会加载失败：' + e.message));
+          }
+        }
+        return;
+      }
+      let m = { events: [] };
+      let o = { orders: [] };
+      let st = { pending: [] };
+      let loadErr = '';
       try {
-        const [m, o] = await Promise.all([
-          fetchJson('/api/president/messages'),
-          fetchJson('/api/president/orders'),
-        ]);
-        renderMessages(m.events || []);
+        m = await fetchJson('/api/president/messages');
+      } catch (e) {
+        loadErr = e.message || String(e);
+      }
+      try {
+        o = await fetchJson('/api/president/orders');
+      } catch (e) {
+        if (!loadErr) loadErr = e.message || String(e);
+      }
+      try {
+        st = await fetchJson('/api/president/dispatch-status?harvest=0');
+      } catch (_) { /* optional */ }
+      try {
+        if (loadErr) {
+          if (chatEl) {
+            chatEl.innerHTML = '';
+            chatEl.appendChild(renderSystemLine('消息加载失败：' + loadErr));
+          }
+        } else {
+          renderMessages(m.events || []);
+        }
         renderOrders(o.orders || []);
-        if (apiV2) {
-          const t = await fetchJson('/api/president/todos');
-          renderTodos(t);
+        if ((st.pending || []).length && !dispatchPollTimer) {
+          const p = st.pending[0];
+          showDispatchProgress(p.phaseLabel, p.detail, p.elapsedSec, p.progressPct, p.progressPct < 20, p.promptViewUrl);
+          startDispatchPolling(p.promptViewUrl, { label: p.label || p.memberId || 'AG' });
+        } else if (!dispatchPollTimer && !dispatchCompleteShown && st.lastCompleted && lastCompletedFresh(st.lastCompleted, 90)) {
+          dispatchCompleteShown = true;
+          showDispatchComplete(st.lastCompleted);
+        } else if (!dispatchPollTimer) {
+          hideDispatchProgress();
         }
       } catch (e) {
-        document.getElementById('todos').innerHTML = '<div class="empty">' + escapeHtml(e.message) + '</div>';
+        if (chatEl) {
+          chatEl.innerHTML = '';
+          chatEl.appendChild(renderSystemLine('渲染失败：' + (e.message || e)));
+        }
+      }
+      if (apiV2) {
+        try {
+          const t = await fetchJson('/api/president/todos');
+          renderTodos(t);
+        } catch (e) {
+          const el = document.getElementById('todos');
+          if (el) el.innerHTML = '<div class="empty">' + escapeHtml(e.message) + '</div>';
+        }
       }
     }
 
     async function send() {
       const text = inputEl.value.trim();
-      if (!text || !targetAgentEl.value) return;
+      if (!text) return;
       sendBtn.disabled = true;
+      let data = {};
       try {
-        const res = await fetch('/api/president/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, asOrder: asOrderEl.checked, targetMemberId: targetAgentEl.value }),
-        });
-        const data = res.headers.get('content-type')?.includes('json') ? await res.json() : {};
-        if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+        if (chatMode === 'quad') {
+          const attendees = getSelectedMeetingAttendees();
+          if (!attendees.length) { alert('请至少勾选一个已健康的 AG'); return; }
+          showDispatchProgress('四方会发送中', '受理并派发 turn…', 0, 12, true);
+          const res = await fetch('/api/president/quad-room', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, attendees, sentBy: 'president-console' }),
+          });
+          data = res.headers.get('content-type')?.includes('json') ? await res.json() : {};
+          if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+        } else {
+          if (!targetAgentEl.value) { alert('请先选择对话对象'); return; }
+          const agentLabel = (targetAgentEl.selectedOptions && targetAgentEl.selectedOptions[0])
+            ? targetAgentEl.selectedOptions[0].textContent.trim()
+            : 'AG';
+          showDispatchProgress('正在投递', agentLabel + ' · Cursor Proxy…', 0, 10, true);
+          const res = await fetch('/api/president/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              text,
+              asOrder: asOrderEl.checked,
+              targetMemberId: targetAgentEl.value,
+              dispatchBackend: targetBackendEl && targetBackendEl.value ? targetBackendEl.value : undefined,
+              dispatchModel: targetModelEl && targetModelEl.value ? targetModelEl.value : undefined,
+            }),
+          });
+          data = res.headers.get('content-type')?.includes('json') ? await res.json() : {};
+          if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+          if (data.ok === false) throw new Error(data.userMessage || data.error || '派发失败');
+          if (data.orderId) asOrderEl.checked = false;
+        }
         inputEl.value = '';
-        if (data.orderId) asOrderEl.checked = false;
-        await refresh();
+        if (chatMode === 'single' && data.ok !== false) {
+          const syncDone = data.mode === 'president_cursor_proxy' && data.status === 'completed';
+          if (syncDone) {
+            hideDispatchProgress();
+            await refresh();
+          } else {
+            const agentLabel = (targetAgentEl.selectedOptions && targetAgentEl.selectedOptions[0])
+              ? targetAgentEl.selectedOptions[0].textContent.trim()
+              : 'AG';
+            startDispatchPolling(data.promptViewUrl, { label: agentLabel });
+          }
+        } else {
+          await refresh();
+          if (chatMode === 'quad' && (data.status === 'dispatching' || data.awaitingReplies)) {
+            startQuadDispatchPolling(data.round || data.dispatchRound || 0);
+          }
+        }
+        if (chatMode === 'single' && data.promptViewUrl) {
+          const hint = renderSystemLine('');
+          hint.querySelector('.msg-body').innerHTML =
+            '<a class="prompt-link" href="' + escapeHtml(promptViewHref(data.promptViewUrl)) +
+            '" target="_blank" rel="noopener">查看本次投递 prompt</a>';
+          chatEl.appendChild(hint);
+          scrollChatToBottom(true);
+        } else if (chatMode === 'single' && data.userMessage && data.ok !== false && !dispatchPollTimer) {
+          chatEl.appendChild(renderSystemLine(data.userMessage));
+          scrollChatToBottom(true);
+        }
       } catch (e) {
         alert('发送失败: ' + e.message);
       } finally {
@@ -508,12 +1480,51 @@
       }
     }
 
-    sendBtn.addEventListener('click', send);
-    document.getElementById('refreshBtn').addEventListener('click', () => loadAgents().then(refresh));
-    inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); });
+    async function bootConsole() {
+      hideDispatchProgress();
+      try {
+        await refresh();
+        loadVpHealth().catch(() => {});
+        loadCommands().catch(() => {});
+        loadAgents().catch(showBootError);
+        const st = await fetchJson('/api/president/dispatch-status?harvest=0').catch(() => ({ pending: [] }));
+        if ((st.pending || []).length && !dispatchPollTimer) {
+          const p = st.pending[0] || {};
+          startDispatchPolling(p.promptViewUrl, { label: p.label || p.memberId || 'AG' });
+        }
+      } catch (e) {
+        showBootError(e);
+      }
+    }
 
-    loadAgents().then(refresh);
-    setInterval(refresh, 30000);
+    sendBtn.addEventListener('click', send);
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      loadVpHealth();
+      if (chatMode === 'quad') {
+        loadMeetingCandidates(true).then(refresh).catch(showBootError);
+      } else {
+        loadAgents().then(refresh).catch(showBootError);
+      }
+    });
+    inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); });
+    inputEl.addEventListener('input', () => {
+      if (chatMode !== 'quad') {
+        hideMentionPicker();
+        return;
+      }
+      updateQuadSendPreview();
+      const val = inputEl.value;
+      const at = val.lastIndexOf('@');
+      if (at >= 0 && !/\s/.test(val.slice(at + 1))) {
+        showMentionPicker(val.slice(at + 1));
+      } else {
+        hideMentionPicker();
+      }
+    });
+    inputEl.addEventListener('blur', () => { setTimeout(hideMentionPicker, 150); });
+
+    bootConsole();
+    setInterval(() => { refreshSafe().catch(() => {}); }, 15000);
   </script>
 </body>
 </html>

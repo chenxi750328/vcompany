@@ -1,0 +1,122 @@
+{
+  "_comment": "总裁看板 · VP 主通道=总裁台（human-vp-cursor / OpenClaw vp-agent）；IDE loop 已降级",
+  "vpPrimaryChannel": "president-console",
+  "orderPrefix": "【总裁令·",
+  "defaultMemberId": "human-vp-cursor",
+  "vp_dispatch_order": ["cursor_proxy", "openclaw_local", "cursor_cli"],
+  "_vp_dispatch_note": "cursor_proxy=18793；CLI 仅探针失败时跳过（skip_if_probe_fails）",
+  "vp_dispatch_async": true,
+  "cursor_proxy": {
+    "base_url": "http://127.0.0.1:18793/v1",
+    "timeout_sec": 90,
+    "model": "composer-2.5-fast"
+  },
+  "cursor_cli": {
+    "agent_bin": "/home/cx/.local/bin/agent",
+    "workspace": "/home/cx/vcompany",
+    "timeout_sec": 60,
+    "model": "composer-2.5-fast",
+    "probe_timeout_sec": 12,
+    "skip_if_probe_fails": true,
+    "auth_json": "/home/cx/.config/cursor/auth.json"
+  },
+  "openclaw": {
+    "openclaw_bin": "/usr/bin/openclaw",
+    "node_bin": "/root/.nvm/versions/node/v22.22.2/bin",
+    "openclaw_config": "/root/.openclaw/openclaw.json",
+    "openclaw_state": "/root/.openclaw",
+    "timeout_sec": 120,
+    "gateway_invoke_timeout_sec": 20,
+    "openclaw_local_timeout_sec": 120,
+    "president_async_openclaw": true,
+    "vp_cursor_model": "cursor-local/composer-2.5-fast"
+  },
+  "routes": {
+    "human-vp-cursor": {
+      "kind": "cursor_openclaw",
+      "openclawAgentId": "vp-agent",
+      "label": "陈小五-VP",
+      "subtitle": "总裁台主通道 · OpenClaw vp-agent · 小脑 autowake"
+    },
+    "human-vp-ide": {
+      "kind": "cursor_wake",
+      "label": "陈小五-VP",
+      "subtitle": "Cursor IDE · write_wake + hook"
+    },
+    "human-vp-dual": {
+      "kind": "cursor_dual",
+      "openclawAgentId": "vp-agent",
+      "label": "陈小五-VP",
+      "subtitle": "Cursor IDE · Sonnet/Opus 等仅 IDE 可选"
+    },
+    "human-vp": {
+      "kind": "cursor_openclaw",
+      "openclawAgentId": "vp-agent",
+      "label": "陈小五-VP",
+      "subtitle": "同 human-vp-cursor"
+    },
+    "ag-main": {
+      "kind": "openclaw_agent",
+      "openclawAgentId": "main",
+      "label": "陈小二",
+      "subtitle": "PO · OpenClaw main"
+    },
+    "ag-cursor-agent": {
+      "kind": "openclaw_agent",
+      "openclawAgentId": "cursor-agent",
+      "label": "陈正飞",
+      "subtitle": "开发 · cursor-agent"
+    },
+    "ag-claude-agent": {
+      "kind": "openclaw_agent",
+      "openclawAgentId": "cursor-agent",
+      "label": "陈正孤",
+      "subtitle": "评审 · Cursor CLI composer-2-fast"
+    },
+    "ag-llama-agent": {
+      "kind": "openclaw_agent",
+      "openclawAgentId": "llama-agent",
+      "label": "陈正齐",
+      "subtitle": "测试 · llama-agent"
+    },
+    "ag-chenxiaoqi": {
+      "kind": "openclaw_agent",
+      "openclawAgentId": "chenxiaoqi",
+      "label": "陈小七",
+      "subtitle": "CCB · chenxiaoqi"
+    },
+    "ag-chenfangzhu": {
+      "kind": "bridge_inbox",
+      "bridgeRoot": "data/chenfangzhu",
+      "label": "陈方柱",
+      "subtitle": "Cursor IDE 文件桥 · deep/routine",
+      "defaultTaskType": "deep_review"
+    },
+    "ag-chenfangxian": {
+      "kind": "openclaw_agent",
+      "openclawAgentId": "chenfangxian",
+      "label": "陈方弦",
+      "subtitle": "架构评审 · OpenClaw（总裁台可访谈）"
+    },
+    "ag-chenfangduan": {
+      "kind": "openclaw_agent",
+      "openclawAgentId": "chenfangduan",
+      "label": "陈方端",
+      "subtitle": "需求评审 · OpenClaw（总裁台可访谈）"
+    },
+    "ag-gemini": {
+      "kind": "bridge_inbox",
+      "bridgeRoot": "data/chenfangwu",
+      "label": "陈方无",
+      "subtitle": "Gemini IDE 文件桥 · /process-inbox",
+      "defaultTaskType": "market_insight"
+    },
+    "ag-chenfangsi": {
+      "kind": "bridge_inbox",
+      "bridgeRoot": "data/chenfangsi",
+      "label": "陈方思",
+      "subtitle": "Cursor IDE 文件桥 · 巡检/infra",
+      "defaultTaskType": "syseng_inspection"
+    }
+  }
+}
