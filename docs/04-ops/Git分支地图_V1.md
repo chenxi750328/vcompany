@@ -38,7 +38,19 @@ flowchart TB
 
 ---
 
-## 合入纪律
+## 集成层 · 总裁试用
+
+| 分支 | 用途 | Worktree | 状态 |
+|------|------|----------|------|
+| `integration/m0-runtime` | M0 五栈集成 · M0-DEP/INT 验收 · 总裁试用 | `~/.cursor/worktrees/vcompany-m0-runtime` | **active** |
+| `docs/m0-stack-registry` | M0 工单/registry/交付件注册（文档 PR） | — | 本地已 commit |
+
+**集成 merge 序**（依赖序）：#3 → #4 → #5 → #6 → #7 → #8（见 WO `integrationMergeOrder`）  
+**合 main 序**：#5 → #3 → #6 → #7 → #8 → #4（见 WO `mergeSequence`）
+
+GitHub OPEN PR 当前为栈式 base 链（`main←#3←#4←#5←#6←#7←#8`）；试用走 `integration/m0-runtime`，禁止在 chore 枝 `git checkout --` 拼文件。
+
+---
 
 1. 顺序：**#5 → #3 → #6 → #7 → #8 → #4**（见 WO-MGMT-M0-STACK-01 mergeSequence）
 2. 评审：对照各 WO `pathScope` + [`PR评审清单_M0栈_V1.md`](PR评审清单_M0栈_V1.md)
@@ -56,4 +68,4 @@ flowchart TB
 
 ---
 
-*2026-06-28 · v6 IPD 工单驱动 · registry 从 WO 派生*
+*2026-06-29 · integration/m0-runtime 集成层登记*
