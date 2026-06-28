@@ -1,0 +1,19 @@
+{
+  "woId": "WO-MGMT-M0-STACK-01",
+  "status": "in_progress",
+  "updatedAt": "2026-06-29T01:22:00+08:00",
+  "lastAction": "integration/m0-runtime ready; PR #5 merged; #3/#4/#6/#7/#8 await president Approve + merge-pr.sh",
+  "integrationBranch": "integration/m0-runtime",
+  "integrationWorktree": "/home/cx/.cursor/worktrees/vcompany-m0-runtime",
+  "mergeEvidence": {
+    "pr5": "dee71ac9315e35075ae4d82b43bc1707c6d6a691"
+  },
+  "verification": {
+    "M0-GATE-01": "PASS",
+    "M0-DEL-01": "PASS",
+    "M0-QA-01": "PASS",
+    "M0-DEP-01": "PASS integration worktree systemd :18766",
+    "M0-INT-01": "PARTIAL single-chat PASS; quad live blocked AG dirs"
+  },
+  "nextVpAction": "总裁 Approve PR #3→#6→#7→#8→#4 后 scripts/merge-pr.sh；勿 Agent 代 merge"
+}
