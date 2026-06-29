@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 _SCRIPTS = Path(__file__).resolve().parent
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 WAKE = VC / ".vp-brain-wake"
 
 

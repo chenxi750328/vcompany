@@ -15,7 +15,7 @@ if str(_SCRIPTS) not in sys.path:
 
 from vp_brain_prompts import debate_task_only, format_wake_message  # noqa: E402
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 CONFIG = VC / "data" / "vp-cerebellum-config.json"
 STEM = VC / "data" / ".vp-stem-state"
 WAKE = VC / ".vp-brain-wake"

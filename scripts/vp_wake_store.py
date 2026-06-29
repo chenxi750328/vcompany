@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 WAKE = VC / ".vp-brain-wake"
 STEM = VC / "data" / ".vp-stem-state"
 PLAN = VC / "DAILY-PLAN-TODAY.md"

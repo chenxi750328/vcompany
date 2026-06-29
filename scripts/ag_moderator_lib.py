@@ -11,7 +11,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 MEETINGS = VC / "data" / "meetings"
 QUAD_MEETING_ID = "quad-sync-room"
 WO_ID = "WO-MGMT-TR1-QUAD-SYNC"

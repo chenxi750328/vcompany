@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 from president_console_lib import LOG, _append, _now_iso, list_orders, post_message, update_order
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 MANIFEST = VC / "data" / "president-todos-manifest.json"
 NEURO_MANIFEST = VC / "data" / "neuromorphic-todos-manifest.json"
 DUAL_Q = VC / "data" / "dual-ag-discussion-queue.jsonl"

@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 ARCHIVE_TAG = "archive/pre-salvage-rename-loop-20260627"
 SOURCE_BRANCH = "fix/rename-loop-to-vcloop"  # tagged as ARCHIVE_TAG; never merge whole branch
 

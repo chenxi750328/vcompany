@@ -16,7 +16,7 @@ for _p in (_SCRIPTS, _VC_SCRIPTS):
 
 from vp_brain_prompts import format_wake_message  # noqa: E402
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 WAKE = VC / ".vp-brain-wake"
 STEM = VC / "data" / ".vp-stem-state"
 LOG = VC / "data/vp-cursor-hook.log"

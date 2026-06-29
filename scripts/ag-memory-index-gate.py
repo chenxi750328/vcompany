@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 
 
 def main() -> int:

@@ -9,7 +9,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 WO_DIR = VC / "data" / "work-orders"
 
 import sys

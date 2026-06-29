@@ -19,7 +19,7 @@ from typing import Any
 
 import yaml
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 REGISTRY = VC / "data" / "cursor-plan-wo-registry.json"
 ACTIVE_WO = VC / "data" / "cursor-active-work-order.json"
 LOG_SCRIPT = VC / "scripts" / "cursor_agent_log.py"

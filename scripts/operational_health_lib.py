@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""运营健康摘要 · 供 president_todos_lib.build_president_progress_brief 使用。"""
+"""运营健康摘要 · 供 president_todos_lib / vp-dashboard vp-health API 使用。"""
 from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-VC = Path(__file__).resolve().parents[1]
+from vcompany_paths import VC
 
 
 def _load_json(path: Path) -> dict:
@@ -55,3 +55,32 @@ def check_vp_brain_health() -> dict:
         "cerebellumRunning": None,
     }
     return {"ok": True, "detail": detail, "checkedAt": datetime.now(timezone.utc).isoformat()}
+
+
+def write_president_vp_health_snapshot(raw: dict | None = None) -> dict:
+    """写入 data/president-vp-health.json · 供 /api/president/vp-health 与总裁台红条。"""
+    raw = raw or check_vp_brain_health()
+    d = raw.get("detail") or {}
+    activity = _collect_recent_team_activity(within_hours=24.0)
+    ok = bool(raw.get("ok", True))
+    snap = {
+        "schemaVersion": "president-vp-health-v1",
+        "updatedAt": datetime.now(timezone.utc).isoformat(),
+        "ok": ok,
+        "severity": "OK" if ok else "WARN",
+        "summary": "VP 值班正常" if ok else "VP 运转异常",
+        "stallHours": float(d.get("woProgressStaleHours") or 0),
+        "woProgressStaleHours": float(d.get("woProgressStaleHours") or 0),
+        "teamActivityRecent": bool(activity.get("recent")),
+        "healthNotes": [],
+        "m0Progress": d.get("m0Progress") or "—",
+        "m0Target": d.get("m0Target") or "25/25 AG",
+        "m0ProgressNote": d.get("m0ProgressNote") or "",
+        "goQueueNext": d.get("goQueueNext") or "—",
+        "cerebellumRunning": d.get("cerebellumRunning"),
+        "alerts": [],
+    }
+    path = VC / "data" / "president-vp-health.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(snap, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return snap

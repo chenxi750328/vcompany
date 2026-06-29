@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 ROSTER = VC / "dashboard" / "tb-001-roster.json"
 BENCH = VC / "data" / "tb-001-benchmark.json"
 

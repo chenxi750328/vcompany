@@ -14,7 +14,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 SCHEDULER_CONFIG = VC / "data" / "scheduler-config.json"
 TEAM_MEMBERS = VC / "data" / "team-members.json"
 OPENCLAW_CONFIG = Path("/home/cx/.openclaw/openclaw.json")

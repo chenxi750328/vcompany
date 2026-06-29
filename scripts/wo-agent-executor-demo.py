@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 TEST_DIR = VC / "data" / ".wo-test-agent-runner"
 
 

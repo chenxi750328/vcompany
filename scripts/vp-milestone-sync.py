@@ -7,7 +7,7 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 OUT = VC / "data" / "ipd-milestones.json"
 DEBATE = VC / "data" / "vp-debate-queue.jsonl"
 

@@ -17,7 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 STATUS = VC / "data" / "cursor-agent-run-status.json"
 CONTROL = VC / "data" / "cerebellum-control.json"
 DAG_PROPOSAL = VC / "data" / "dag-change-proposal.json"

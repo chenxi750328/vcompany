@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 ADAPTER = VC / "scripts" / "l5_runtime_adapter.py"
 WHITELIST = frozenset({"invoke", "capabilities", "outbox", "health"})
 

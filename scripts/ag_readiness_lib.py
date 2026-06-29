@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 TEAM_MEMBERS = VC / "data" / "team-members.json"
 ISSUE_BLOCK = VC / "data/issues/ISSUE-20260612-004.json"
 
