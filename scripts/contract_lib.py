@@ -14,7 +14,7 @@ try:
 except ImportError:
     yaml = None  # type: ignore
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 CONTRACTS_DIR = VC / "data" / "contracts" / "active"
 GATE_SCRIPT = VC / "scripts" / "contract_gate.py"
 ARCH_ANCHOR_DEFAULT = "docs/03-ipd/TR1-领域架构与运行时_V1.md"

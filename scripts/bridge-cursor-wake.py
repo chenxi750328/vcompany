@@ -24,7 +24,7 @@ from bridge_wake_store import (  # noqa: E402
     write_wake,
 )
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 FOCUS = VC / "data" / ".bridge-ide-focus.json"
 CONFIG = VC / "data" / "vp-bridge-config.json"
 LOG = VC / "data" / "bridge-cursor-hook.log"

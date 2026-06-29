@@ -17,7 +17,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 FLOWS_DIR = VC / "data" / "flows"
 RUNS_DIR = VC / "data" / "flow-runs"
 TOOLS = VC / "tools" / "chenfangzhu"

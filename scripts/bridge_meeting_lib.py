@@ -16,7 +16,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 CA = Path(os.path.expanduser("~/.local/bin/cursor-agent"))
 PROFILES = VC / "data" / "agent-runtime-profiles.json"
 

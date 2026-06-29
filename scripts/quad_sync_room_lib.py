@@ -9,7 +9,7 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 ROOM_LOG = VC / "data" / ".quad-sync-room.jsonl"
 TEAM = VC / "data" / "team-members.json"
 WO_ID = "WO-MGMT-TR1-QUAD-SYNC"

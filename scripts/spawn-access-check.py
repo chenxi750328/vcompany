@@ -10,7 +10,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 CATALOG = VC / "data" / "ag-access-catalog.json"
 ROSTER = VC / "dashboard" / "tb-001-roster.json"
 GATEWAY = "http://127.0.0.1:18789"

@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 REVIEWS_DIR = VC / "data" / "reviews"
 TEAM_MEMBERS = VC / "data" / "team-members.json"
 CONTRACTS_DIR = VC / "data" / "contracts" / "active"

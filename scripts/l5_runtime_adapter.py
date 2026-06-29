@@ -11,7 +11,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 _SCRIPTS = VC / "scripts"
 _TOOLS = VC / "tools" / "chenfangzhu"
 for _p in (_SCRIPTS, _TOOLS):

@@ -9,7 +9,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 QUEUE = VC / "data" / "vp-debate-queue.jsonl"
 
 

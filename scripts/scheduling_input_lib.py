@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 OUT_PATH = VC / "data" / "scheduling-input.json"
 TEAM_HEALTH = VC / "data" / "team-channel-health.json"
 TEAM_MEMBERS = VC / "data" / "team-members.json"

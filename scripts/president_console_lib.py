@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 CFG = VC / "data" / "president-channel-config.json"
 EVENTS_LOG = VC / "data" / ".president-events.jsonl"
 ORDERS_LOG = VC / "data" / ".president-orders.jsonl"

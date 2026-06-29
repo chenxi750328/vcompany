@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 CANONICAL = VC / "data" / "ag-bridge-config.json"
 LEGACY = VC / "data" / "vp-bridge-config.json"
 

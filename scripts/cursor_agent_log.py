@@ -7,7 +7,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 LOG = VC / "data" / "cursor-agent-execution-log.jsonl"
 ACTIVE = VC / "data" / "cursor-active-work-order.json"
 

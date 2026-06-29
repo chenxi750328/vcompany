@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 AF = Path("/home/cx/agentfuture")
 REGISTRY_PATH = VC / "data/ag-memory-consolidate-registry.json"
 IDENTITY_PATH = Path("/home/cx/.cursor/current_identity.txt")

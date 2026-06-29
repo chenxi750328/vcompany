@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 ROSTER = VC / "dashboard" / "tb-001-roster.json"
 BENCH = VC / "data" / "tb-001-benchmark.json"
 

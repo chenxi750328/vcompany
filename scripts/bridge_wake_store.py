@@ -7,7 +7,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 BRIDGE_CHANNELS = ("chenfangsi", "chenfangzhu")
 LOOP_SENTINEL_LOG = VC / "data" / ".bridge-loop-sentinel.jsonl"
 
