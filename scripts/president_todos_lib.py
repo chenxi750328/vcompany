@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 from urllib.parse import quote
 
@@ -62,36 +61,6 @@ def _doc_url(rel: str) -> str:
     return path
 
 
-INTERVIEW_BUNDLE_TODO_ID = "president-interview-reviewers-20260617"
-INTERVIEW_BUNDLE_MEMBERS = (
-    ("ag-chenfangxian", "陈方弦", "架构同行评审 1 条 FAIL 理由"),
-    ("ag-chenfangduan", "陈方端", "OR 可验证需求 1 条"),
-    ("ag-claude-agent", "陈正孤", "集成评审边界 1 句 PASS/FAIL"),
-)
-
-
-def _interview_bundle_progress() -> dict:
-    roster = _load_json(VC / "data" / "m0-roster-checklist.json")
-    by_id = {m.get("memberId"): m for m in roster.get("members") or [] if m.get("memberId")}
-    rows: list[dict] = []
-    done = 0
-    for mid, name, probe in INTERVIEW_BUNDLE_MEMBERS:
-        row = by_id.get(mid) or {}
-        ok = row.get("m0Ok") is True
-        if ok:
-            done += 1
-        rows.append(
-            {
-                "memberId": mid,
-                "displayName": name,
-                "m0Ok": ok,
-                "m0Probe": probe,
-                "note": row.get("note") or "",
-            }
-        )
-    return {"members": rows, "done": done, "total": len(INTERVIEW_BUNDLE_MEMBERS), "woRef": "WO-INTERVIEW-03"}
-
-
 def _enrich_manifest_item(item: dict) -> dict:
     links = []
     for dl in item.get("docLinks") or []:
@@ -103,134 +72,16 @@ def _enrich_manifest_item(item: dict) -> dict:
                 "url": _doc_url(p),
             }
         )
-    enriched = {
+    return {
         **item,
         "kind": item.get("kind") or ("primary" if item.get("tier") == "primary" else "manifest"),
         "docLinks": links,
         "actions": item.get("actions") or ["reply"],
     }
-    gate = evaluate_todo_gate(enriched)
-    enriched.update(gate)
-    if enriched.get("todoId") == INTERVIEW_BUNDLE_TODO_ID:
-        enriched["interviewBundle"] = True
-        enriched["interviewProgress"] = _interview_bundle_progress()
-    return enriched
-
-
-def evaluate_todo_gate(item: dict) -> dict:
-    """待办红/绿：前置条件是否满足（≠工单停滞）。"""
-    tid = item.get("todoId") or ""
-    st = (item.get("status") or "").lower()
-    blockers: list[str] = []
-
-    if tid == INTERVIEW_BUNDLE_TODO_ID:
-        from ag_readiness_lib import check_openclaw_member_ready  # noqa: WPS433
-
-        prog = _interview_bundle_progress()
-        done, total = prog["done"], prog["total"]
-        for mid, name, _probe in INTERVIEW_BUNDLE_MEMBERS:
-            r = check_openclaw_member_ready(mid)
-            if not r.get("ok"):
-                blockers.append(f"{name} 通道：{r.get('reason') or '未就绪'}")
-        if done >= total:
-            label = f"三口试已完成 ({done}/{total})"
-        elif done:
-            label = f"口试进行中 ({done}/{total})"
-        else:
-            label = "可开总裁台三口试（一条待办）" if not blockers else "通道未齐"
-    elif tid == "tr1-submit-approval-20260611":
-        m0 = _load_json(VC / "data" / "m0-roster-checklist.json")
-        ok_n = (m0.get("summary") or {}).get("m0Ok") or 0
-        if st in ("pending_capability_baseline", "blocked", "suspended"):
-            if ok_n < 6:
-                blockers.append(f"M0 仅 {ok_n}/25，评审方口试未完成")
-            label = "能力基线未齐" if blockers else "可审 TR1 包"
-        else:
-            label = "可处理"
-    elif tid == "quad-sync-arch-syseng-20260615":
-        label = "可约四方会"
-    elif tid == "dashboard-quick-links-20260611":
-        label = "随时可开"
-    elif item.get("kind") == "order":
-        ost = item.get("status") or ""
-        if ost in ("pending", "queued"):
-            blockers.append("总裁令尚未派发或待执行")
-            label = "待推进"
-        else:
-            label = "已派发"
-    elif st in ("suspended", "blocked", "pending_capability_baseline"):
-        blockers.append(item.get("note") or "状态挂起")
-        label = "暂不可做"
-    else:
-        label = "可做"
-
-    gate_ok = not blockers
-    return {
-        "gateOk": gate_ok,
-        "gateLabel": label,
-        "gateColor": "green" if gate_ok else "red",
-        "gateBlockers": blockers,
-    }
-
-
-def build_president_progress_brief() -> dict:
-    """总裁一眼：到底有没有进展（≠工单表指纹）。"""
-    if str(VC / "scripts") not in __import__("sys").path:
-        __import__("sys").path.insert(0, str(VC / "scripts"))
-    from operational_health_lib import (  # noqa: WPS433
-        _collect_recent_team_activity,
-        check_vp_brain_health,
-    )
-
-    activity = _collect_recent_team_activity(within_hours=24.0)
-    h = check_vp_brain_health()
-    d = h.get("detail") or {}
-    signals = activity.get("signals") or []
-    wo_h = float(d.get("woProgressStaleHours") or 0)
-    m0 = d.get("m0Progress") or "—"
-    m0_target = d.get("m0Target") or "25/25 AG"
-    m0_note = d.get("m0ProgressNote") or ""
-    go = d.get("goQueueNext") or "—"
-    has_team_output = bool(activity.get("recent"))
-
-    if has_team_output:
-        headline = "有进展"
-        verdict = f"近24h 有活动（{', '.join(signals[:3])}）"
-    elif d.get("goQueueOwner") == "human-president":
-        headline = "等您一步"
-        verdict = f"团队并行轨安静；GO {go} 等总裁口试"
-    else:
-        headline = "需关注"
-        verdict = "近24h 未见机读产出"
-
-    return {
-        "headline": headline,
-        "verdict": verdict,
-        "hasTeamOutput": has_team_output,
-        "cerebellumRunning": d.get("cerebellumRunning"),
-        "m0Progress": m0,
-        "m0Target": m0_target,
-        "m0ProgressNote": m0_note,
-        "woProgressStaleHours": round(wo_h, 1),
-        "goQueueNext": go,
-        "lines": [
-            verdict,
-            f"M0 {m0}（目标 {m0_target}）" + (f" · {m0_note}" if m0_note else ""),
-            f"VP 小脑：{'在线' if d.get('cerebellumRunning') else '离线'}",
-        ],
-    }
 
 
 def _is_done_status(status: str) -> bool:
-    return (status or "") in (
-        "已完成",
-        "done",
-        "closed",
-        "cancelled",
-        "ceo_approved",
-        "总裁已阅",
-        "总裁附条件",
-    )
+    return (status or "") in ("已完成", "done", "closed", "cancelled", "ceo_approved")
 
 
 def _load_manifest_todos() -> list[dict]:
@@ -255,9 +106,6 @@ def _load_neuro_todos() -> list[dict]:
     for item in raw.get("agent_driven") or []:
         if not item.get("todoId") or _is_done_status(item.get("status", "")):
             continue
-        # 仅 presidentApprove 的项进总裁台；其余陈正共自驱只在类脑看板/每日计划跟踪
-        if not item.get("presidentApprove"):
-            continue
         links = []
         for dl in item.get("docLinks") or []:
             p = dl.get("path", "")
@@ -272,14 +120,12 @@ def _load_neuro_todos() -> list[dict]:
             {
                 **item,
                 "tier": "secondary",
-                "kind": "neuro_president" if item.get("presidentApprove") else "neuro_agent",
-                "section": "类脑 · 待总裁批示" if item.get("presidentApprove") else "类脑 · 陈正共自驱",
+                "kind": "neuro_agent",
+                "section": "类脑 · 陈正共自驱",
                 "docLinks": links,
-                "actions": item.get("actions")
-                or (["approve", "reply"] if item.get("presidentApprove") else ["open_docs"]),
+                "actions": item.get("actions") or ["open_docs"],
             }
         )
-        out[-1].update(evaluate_todo_gate(out[-1]))
     return out
 
 
@@ -304,6 +150,36 @@ def list_todos(*, include_done: bool = False) -> dict:
             primary.append(t)
         else:
             secondary.append(t)
+
+    queue_path = VC / "data" / "agent-executor-president-queue.json"
+    if queue_path.is_file():
+        q = _load_json(queue_path)
+        for item in q.get("items") or []:
+            if item.get("status") != "open":
+                continue
+            key = item.get("id") or ""
+            todo_id = f"executor:{key}"
+            if todo_id in seen_ids:
+                continue
+            seen_ids.add(todo_id)
+            primary.append(
+                _enrich_manifest_item(
+                    {
+                        "todoId": todo_id,
+                        "tier": "primary",
+                        "kind": "executor_queue",
+                        "section": "今日主待办",
+                        "title": item.get("reason") or key,
+                        "department": "M0 工单执行",
+                        "project": item.get("woId") or "—",
+                        "status": "待总裁",
+                        "priority": "P0",
+                        "assigneeVPs": ["陈小五-VP"],
+                        "docLinks": [{"label": "总裁台", "path": item.get("dashboard") or "/dashboard/president-console.html"}],
+                        "updated": item.get("updatedAt"),
+                    }
+                )
+            )
 
     for t in _load_neuro_todos():
         tid = t.get("todoId", "")
@@ -349,7 +225,6 @@ def list_todos(*, include_done: bool = False) -> dict:
                 "actions": ["reply", "approve", "assign_po"],
             }
         )
-        secondary[-1].update(evaluate_todo_gate(secondary[-1]))
         seen_ids.add(rid)
 
     for o in list_orders():
@@ -378,7 +253,6 @@ def list_todos(*, include_done: bool = False) -> dict:
                     "actions": ["reply", "approve_done", "reject"],
                 }
             )
-            orders[-1].update(evaluate_todo_gate(orders[-1]))
 
     for ev in _load_jsonl(LOG):
         if ev.get("type") != "todo":
@@ -414,32 +288,9 @@ def list_todos(*, include_done: bool = False) -> dict:
             "secondary": secondary,
             "orders": orders,
         },
-        "progressBrief": build_president_progress_brief(),
         "manifestUpdated": (_load_json(MANIFEST).get("updated") if MANIFEST.is_file() else None),
         "neuroManifestUpdated": (_load_json(NEURO_MANIFEST).get("updated") if NEURO_MANIFEST.is_file() else None),
     }
-
-
-def _update_manifest_todo(todo_id: str, *, new_status: str, note: str) -> bool:
-    """更新 president-todos-manifest 中匹配的 todoId。"""
-    if not MANIFEST.is_file():
-        return False
-    data = _load_json(MANIFEST)
-    if not isinstance(data, dict):
-        return False
-    changed = False
-    for section in ("primary", "secondary"):
-        for item in data.get(section) or []:
-            if item.get("todoId") != todo_id:
-                continue
-            item["status"] = new_status
-            item["presidentNote"] = note
-            item["presidentAt"] = _now_iso()
-            changed = True
-    if changed:
-        data["updated"] = _now_iso()
-        MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return changed
 
 
 def approve_todo(todo_id: str, *, note: str = "", action: str = "approve") -> dict:
@@ -479,131 +330,13 @@ def approve_todo(todo_id: str, *, note: str = "", action: str = "approve") -> di
         )
         return {"ok": True, "todoId": todo_id, "status": "acknowledged"}
 
-    if todo_id == "neuro-ipd-qa-president-approve-20260608" or todo_id.startswith("neuro-ipd-qa-president-"):
-        from neuro_president_approve_lib import apply_president_decision
-
-        act = action if action in ("approve", "conditional", "reject") else "approve"
-        if action in ("approve", "approve_done") and not note:
-            act = "approve"
-        elif action == "conditional":
-            act = "conditional"
-        elif action == "reject":
-            act = "reject"
-        return apply_president_decision(action=act, note=note)
-
-    if todo_id == INTERVIEW_BUNDLE_TODO_ID:
-        prog = _interview_bundle_progress()
-        note = note or "评审方三口试场次结束"
-        if action in ("approve", "approve_done"):
-            if prog["done"] < prog["total"]:
-                note = f"{note}（m0Ok {prog['done']}/{prog['total']}，余者由 VP 补登记）"
-        bundle_result: dict | None = None
-        if action in ("approve", "approve_done") and prog["done"] >= prog["total"]:
-            from interview_bundle_complete import complete_interview_bundle  # noqa: WPS433
-
-            bundle_result = complete_interview_bundle(note=note, by="human-president")
-            if not bundle_result.get("ok"):
-                raise ValueError(bundle_result.get("error") or "interview_bundle_complete failed")
-        if _update_manifest_todo(
-            todo_id,
-            new_status="done" if bundle_result and bundle_result.get("ok") else (
-                "总裁已阅" if action in ("approve", "approve_done") else "总裁附条件"
-            ),
-            note=note,
-        ):
-            post_message(
-                f"【总裁批·WO-INTERVIEW-03·三口试】{note} · 进度 {prog['done']}/{prog['total']}"
-                + (" · 已触发闭环" if bundle_result and bundle_result.get("ok") else ""),
-                role="president",
-                kind="todo_approve",
-            )
-            out = {
-                "ok": True,
-                "todoId": todo_id,
-                "status": "done" if bundle_result and bundle_result.get("ok") else "ceo_acknowledged",
-                "note": note,
-                "interviewProgress": prog,
-            }
-            if bundle_result:
-                out["bundleComplete"] = bundle_result
-            return out
-
-    # manifest 主/次待办（含 dual-ag-* 会签稿）
-    if _update_manifest_todo(
-        todo_id,
-        new_status="总裁已阅" if action in ("approve", "approve_done") else "总裁附条件",
-        note=note or "总裁看板批准",
-    ):
-        post_message(
-            f"【总裁批·{todo_id}】{note or '已阅批准'}",
-            role="president",
-            kind="todo_approve",
-        )
-        return {"ok": True, "todoId": todo_id, "status": "ceo_acknowledged", "note": note}
-
-    if todo_id.startswith("ceo-github-"):
-        post_message(f"【总裁批·{todo_id}】{note or '已阅'}", role="president", kind="todo_approve")
-        return {"ok": True, "todoId": todo_id, "status": "acknowledged"}
-
     raise ValueError(f"unknown todo: {todo_id}")
 
 
-def president_mark_m0_ok(member_id: str, *, note: str = "") -> dict:
-    """总裁 M0.0 判过：登记 m0-roster-checklist（三口试 bundle 成员）。"""
-    import subprocess
-
-    allowed = {mid for mid, _name, _probe in INTERVIEW_BUNDLE_MEMBERS}
-    mid = (member_id or "").strip()
-    if mid not in allowed:
-        raise ValueError(f"仅三口试成员可在此判过: {', '.join(sorted(allowed))}")
-
-    roster = _load_json(VC / "data" / "m0-roster-checklist.json")
-    by_id = {m.get("memberId"): m for m in roster.get("members") or [] if m.get("memberId")}
-    row = by_id.get(mid) or {}
-    if row.get("m0Ok") is True:
-        name = next((n for m, n, _p in INTERVIEW_BUNDLE_MEMBERS if m == mid), mid)
-        return {
-            "ok": True,
-            "memberId": mid,
-            "displayName": name,
-            "alreadyOk": True,
-            "interviewProgress": _interview_bundle_progress(),
-        }
-
-    note = (note or "M0.0总裁判").strip()
-    script = VC / "scripts" / "m0-roster-mark-ok.py"
-    proc = subprocess.run(
-        [sys.executable, str(script), mid, "--note", note],
-        cwd=str(VC),
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode != 0:
-        err = (proc.stderr or proc.stdout or "").strip() or f"exit {proc.returncode}"
-        raise ValueError(err)
-
-    name = next((n for m, n, _p in INTERVIEW_BUNDLE_MEMBERS if m == mid), mid)
-    prog = _interview_bundle_progress()
-    post_message(
-        f"【总裁 M0.0 判过·{name}】{note} · 三口试 {prog['done']}/{prog['total']}",
-        role="president",
-        kind="m0_mark_ok",
-    )
-    try:
-        payload = json.loads((proc.stdout or "").strip() or "{}")
-    except json.JSONDecodeError:
-        payload = {"ok": True, "memberId": mid}
-    return {
-        "ok": True,
-        "memberId": mid,
-        "displayName": name,
-        "m0Ok": payload.get("m0Ok"),
-        "interviewProgress": prog,
-    }
-
-
 def reply_todo(todo_id: str, text: str) -> dict:
-    text = (text or "").strip() or "已阅"
+    text = text.strip()
+    if not text:
+        raise ValueError("empty reply")
     if todo_id.startswith("order:"):
         oid = todo_id.split(":", 1)[1]
         post_message(f"【总裁·{oid}】{text}", role="president", kind="order_reply")
