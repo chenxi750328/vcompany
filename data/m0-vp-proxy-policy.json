@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "m0-vp-proxy-policy-v1",
+  "updatedAt": "2026-06-30T11:30:00+08:00",
+  "approvedBy": "human-vp",
+  "archRef": "docs/05-arch/M0-调度方案组件设计_V1.md §11",
+  "reviewRef": "REV-document-M0-调度方案组件设计",
+  "r1Ruling": {
+    "T1_agLabor": "scheme_A",
+    "T2_componentProxy": "scheme_E",
+    "T3_escalate": "scheme_C",
+    "dispatchFallback": "scheme_D",
+    "scheme_B": "deprecated"
+  },
+  "wakeReasons": ["president", "stall", "verify_fail", "m0_component_proxy", "m0_ag_proxy"],
+  "forbidden": ["routine_needs_wake_to_vp_ide", "scheme_B_default"],
+  "components": [
+    {
+      "id": "AR-COMP-SCHEDULER-001",
+      "proxyAllowed": true,
+      "trigger": "m0_component_proxy",
+      "auditFields": ["by=human-vp-proxy", "proxyComponent", "cursor_agent_log"],
+      "note": "M0 wo-dag tick / auto_vp_m0 未自动化前 VP 可代"
+    },
+    {
+      "id": "wo-dag-authoring",
+      "proxyAllowed": true,
+      "trigger": "m0_component_proxy",
+      "auditFields": ["by=human-vp-proxy", "proxyComponent"],
+      "note": "DAG/executionState 修订"
+    },
+    {
+      "id": "ag_dispatch",
+      "proxyAllowed": false,
+      "trigger": null,
+      "note": "T1 须走 dispatcher；失败才 D/C"
+    }
+  ],
+  "agProxy": {
+    "allowedWhen": ["dispatch_preflight_fail", "member_unreachable", "m0_planned_vp_substitute"],
+    "requiredFields": ["proxyForMemberId", "by=human-vp-proxy", "evidencePath"]
+  },
+  "manifestRequired": true,
+  "manifestPath": "data/<memberId>/session-context-manifest.json",
+  "manifestGateWo": "WO-DEV-M0-GOV-CONSOLE-01",
+  "manifestGateScript": "scripts/ag-context-manifest-gate.py"
+}
