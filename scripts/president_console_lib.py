@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 CFG = VC / "data" / "president-channel-config.json"
 EVENTS_LOG = VC / "data" / ".president-events.jsonl"
 ORDERS_LOG = VC / "data" / ".president-orders.jsonl"
@@ -1187,7 +1187,7 @@ def _chat_role_for_member(member_id: str, route: dict) -> str:
         return "arch"
     if member_id == "ag-chenfangduan":
         return "syseng-peer"
-    if member_id == "ag-claude-agent":
+    if member_id == "ag-chenzhenggu":
         return "qa"
     org = (route or {}).get("orgRole") or ""
     if org == "arch":
@@ -1206,7 +1206,7 @@ def _author_label_for_member(member_id: str, route: dict) -> str:
     labels = {
         "ag-chenfangxian": "陈方弦",
         "ag-chenfangduan": "陈方端",
-        "ag-claude-agent": "陈正孤",
+        "ag-chenzhenggu": "陈正孤",
         "ag-chenfangsi": "陈方思",
         "human-vp-cursor": "陈小五-VP",
     }
@@ -1385,125 +1385,109 @@ def _dispatch_openclaw(
     backend_id: str = "",
     model_id: str = "",
 ) -> dict:
-    """总裁台 → OpenClaw 成员：Gateway / CLI / proxy；投递前修复坏 session。"""
+    """总裁台 → AG：经 dispatcher.dispatch（先 inbox，再 runtime）。"""
     _SCRIPTS = VC / "scripts"
     if str(_SCRIPTS) not in sys.path:
         sys.path.insert(0, str(_SCRIPTS))
-    from ag_readiness_lib import check_openclaw_member_ready, president_dispatch_hint  # noqa: WPS433
+    from ag_dispatch import dispatch_task  # noqa: WPS433
+    from ag_readiness_lib import president_dispatch_hint  # noqa: WPS433
     from openclaw_session_lib import check_agent_main_session, reset_agent_main_session  # noqa: WPS433
-    from president_dispatch_options_lib import dispatch_options_for_member  # noqa: WPS433
-    from scheduler_lib import deliver_president_openclaw, normalize_openclaw_runtime_cfg, session_key_for_agent  # noqa: WPS433
-    from task_packet_lib import enrich_president_prompt  # noqa: WPS433
+    from scheduler_lib import normalize_openclaw_runtime_cfg, session_key_for_agent  # noqa: WPS433
 
-    ready = check_openclaw_member_ready(member_id, prompt=text)
-    if not ready.get("ok"):
-        hint = president_dispatch_hint(ready)
+    agent_id = str(route.get("openclawAgentId") or "")
+    if agent_id:
+        sess = check_agent_main_session(agent_id)
+        if not sess.get("ok"):
+            reset_agent_main_session(agent_id, reason=str(sess.get("reason") or "broken_session"))
+
+    task_id = f"president-chat-{order_id}"
+    result = dispatch_task(
+        member_id,
+        prompt=text,
+        task_id=task_id,
+        source="president-console",
+        task_type="routine",
+        spawn_runtime=True,
+        backend_id=backend_id,
+        model_id=model_id,
+    )
+    if not result.get("ok"):
+        ready = result.get("readiness") or {}
+        hint = president_dispatch_hint(ready) if ready else (result.get("error") or "派发失败")
         return {
             "ok": False,
             "route": "openclaw_blocked",
-            "error": ready.get("reason"),
-            "readiness": ready,
+            "error": result.get("error"),
+            "readiness": ready or None,
             "note": hint,
+            "inboxPath": result.get("inboxPath"),
         }
 
+    spawn = result.get("dispatch") or {}
+    prompt_path = VC / "data" / ".president-dispatch-prompts" / f"{task_id}.txt"
     cfg_full = json.loads(CFG.read_text(encoding="utf-8")) if CFG.is_file() else {}
     cfg_oc = normalize_openclaw_runtime_cfg(cfg_full.get("openclaw") or {})
     cfg_oc["cursor_proxy"] = cfg_full.get("cursor_proxy") or {}
-    agent_id = str(route.get("openclawAgentId") or ready.get("openclawAgentId") or "")
-    opts = dispatch_options_for_member(member_id, route)
-    backend = (backend_id or opts.get("defaults", {}).get("backendId") or "openclaw_gateway").strip()
-    model = (model_id or opts.get("defaults", {}).get("modelId") or "").strip()
-
-    sess = check_agent_main_session(agent_id)
-    if not sess.get("ok"):
-        reset_agent_main_session(agent_id, reason=str(sess.get("reason") or "broken_session"))
-
-    task_id = f"president-chat-{order_id}"
-    enriched = enrich_president_prompt(text, member_id=member_id)
+    backend = spawn.get("backend") or backend_id or "cursor_proxy"
+    model = spawn.get("model") or model_id or ""
     session_key = session_key_for_agent(agent_id)
-    prompt_path = save_president_dispatch_prompt(
-        task_id,
-        member_id=member_id,
-        agent_id=agent_id,
-        user_text=text,
-        enriched_prompt=enriched,
-        session_key=session_key,
-        backend=backend,
-        model=model,
-    )
 
-    result = deliver_president_openclaw(
-        agent_id=agent_id,
-        member_id=member_id,
-        prompt=enriched,
-        openclaw_cfg=cfg_oc,
-        issue_id=task_id,
-        async_mode=True,
-        backend=backend,
-        model=model,
-    )
-    if not result.get("ok"):
-        result["note"] = result.get("error") or result.get("note") or "派发失败"
-        return result
-
-    if result.get("mode") == "president_cursor_proxy":
-        reply = str(result.get("responseText") or "").strip()
+    if spawn.get("mode") == "president_cursor_proxy":
+        reply = str(spawn.get("responseText") or "").strip()
         if reply and _claim_dispatch_reply(task_id):
             _post_openclaw_reply(route=route, member_id=member_id, text=reply)
-        result["memberId"] = member_id
-        result["taskId"] = task_id
-        result["promptPath"] = prompt_path
-        result["promptViewUrl"] = president_dispatch_prompt_url(task_id)
-        result["backend"] = backend
-        result["model"] = model
-        result["status"] = "completed"
-        return result
+        out = {**spawn, "memberId": member_id, "taskId": task_id, "inboxPath": result.get("inboxPath")}
+        out["promptPath"] = str(prompt_path.relative_to(VC)) if prompt_path.is_file() else spawn.get("promptPath")
+        out["promptViewUrl"] = president_dispatch_prompt_url(task_id)
+        out["backend"] = backend
+        out["model"] = model
+        out["status"] = "completed"
+        return out
 
     _register_president_cli_pending(
         issue_id=task_id,
         agent_id=agent_id,
         member_id=member_id,
-        pid=int(result.get("pid") or 0),
+        pid=int(spawn.get("pid") or 0),
         route=route,
-        stdout_path=str(result.get("stdoutPath") or ""),
-        prompt_path=prompt_path,
-        mode=str(result.get("mode") or result.get("surface") or ""),
-        session_key=str(result.get("sessionKey") or session_key),
-        run_id=str(result.get("runId") or ""),
-        prompt_chars=len(enriched),
+        stdout_path=str(spawn.get("stdoutPath") or ""),
+        prompt_path=str(prompt_path.relative_to(VC)) if prompt_path.is_file() else "",
+        mode=str(spawn.get("mode") or spawn.get("surface") or ""),
+        session_key=str(spawn.get("sessionKey") or session_key),
+        run_id=str(spawn.get("runId") or ""),
+        prompt_chars=len(text),
     )
 
-    if result.get("mode") == "president_gateway_send" and PENDING_CLI.is_file():
+    if spawn.get("mode") == "president_gateway_send" and PENDING_CLI.is_file():
         _stamp_pending_baseline_reply(
             task_id,
-            session_key=str(result.get("sessionKey") or session_key),
+            session_key=str(spawn.get("sessionKey") or session_key),
             cfg_oc=cfg_oc,
             agent_id=agent_id,
         )
-    elif result.get("mode") == "openclaw_agent_cli_async" and PENDING_CLI.is_file():
+    elif spawn.get("mode") == "openclaw_agent_cli_async" and PENDING_CLI.is_file():
         _stamp_pending_baseline_reply(
             task_id,
-            session_key=str(result.get("sessionKey") or session_key),
+            session_key=str(spawn.get("sessionKey") or session_key),
             cfg_oc=cfg_oc,
             agent_id=agent_id,
         )
 
-    reply = (result.get("delivery") or {}).get("responseText") or result.get("responseText") or ""
-    if reply.strip() and result.get("mode") != "openclaw_agent_cli_async":
+    reply = (spawn.get("delivery") or {}).get("responseText") or spawn.get("responseText") or ""
+    if reply.strip() and spawn.get("mode") != "openclaw_agent_cli_async":
         _post_openclaw_reply(route=route, member_id=member_id, text=reply)
 
-    result["memberId"] = member_id
-    result["taskId"] = task_id
-    result["promptPath"] = prompt_path
-    result["promptViewUrl"] = president_dispatch_prompt_url(task_id)
-    result["backend"] = backend
-    result["model"] = model
-    result["status"] = "submitted"
-    if result.get("mode") == "president_gateway_send":
-        result.setdefault("note", "已投递 OpenClaw Gateway（sessions_send），点刷新看回复")
+    out = {**spawn, "memberId": member_id, "taskId": task_id, "inboxPath": result.get("inboxPath")}
+    out["promptPath"] = str(prompt_path.relative_to(VC)) if prompt_path.is_file() else spawn.get("promptPath")
+    out["promptViewUrl"] = president_dispatch_prompt_url(task_id)
+    out["backend"] = backend
+    out["model"] = model
+    out["status"] = "submitted"
+    if spawn.get("mode") == "president_gateway_send":
+        out.setdefault("note", "已投递 OpenClaw Gateway（sessions_send），点刷新看回复")
     else:
-        result.setdefault("note", "已投递 OpenClaw（Gateway 热路径），点刷新看回复")
-    return result
+        out.setdefault("note", spawn.get("note") or "dispatcher：inbox 已落盘，runtime 已投递")
+    return out
 
 
 def _try_cursor_proxy(text: str, cfg: dict) -> dict:

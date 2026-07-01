@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 CFG = VC / "data/president-channel-config.json"
 TEAM = VC / "data/team-members.json"
 _SCRIPTS = VC / "scripts"

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 CFG = VC / "data/president-channel-config.json"
 TEAM = VC / "data/team-members.json"
 PROFILES = VC / "data/agent-runtime-profiles.json"
@@ -158,7 +158,7 @@ def dispatch_options_for_member(member_id: str, route: dict | None = None) -> di
     default_backend = "cursor_proxy"
     if member_id in VP_MEMBER_IDS:
         default_backend = "cursor_proxy"
-    elif member_id == "ag-claude-agent":
+    elif member_id == "ag-chenzhenggu":
         default_backend = "openclaw_cli"
 
     return {
@@ -178,8 +178,13 @@ def enrich_agent(agent: dict, routes: dict) -> dict:
     mid = agent.get("memberId") or ""
     route = routes.get(mid) or {}
     opts = dispatch_options_for_member(mid, route)
+    from ag_readiness_lib import check_openclaw_member_ready  # noqa: WPS433
+
+    ready = check_openclaw_member_ready(mid)
     return {
         **agent,
         "openclawAgentId": opts.get("openclawAgentId") or agent.get("openclawAgentId"),
         "dispatchOptions": opts,
+        "ready": bool(ready.get("ok")),
+        "readyReason": "" if ready.get("ok") else str(ready.get("reason") or ""),
     }
