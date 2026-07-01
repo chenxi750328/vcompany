@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>vcompany · 问题单</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6edf3; margin: 0; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; margin: 0 0 4px; }
+    .sub { color: #8b949e; font-size: 12px; margin-bottom: 14px; }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    .btn { background: #21262d; border: 1px solid #30363d; color: #e6edf3; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .btn:hover { border-color: #58a6ff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: #161b22; color: #f0a500; padding: 7px 8px; text-align: left; border-bottom: 2px solid #30363d; }
+    td { padding: 7px 8px; border-bottom: 1px solid #21262d; vertical-align: top; }
+    tr:hover { background: #1c2128; }
+    .p0 { color: #f85149; font-weight: 700; }
+    .p1 { color: #ffa657; font-weight: 600; }
+    .p2 { color: #f0a500; }
+    .p3 { color: #8b949e; }
+    .st { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 600; }
+    .st-dispatched { background: #1f4d2a; color: #56d364; }
+    .st-pending { background: #3d2d00; color: #f0a500; }
+    .st-fail { background: #4d1f1f; color: #f85149; }
+    .st-closed { background: #1c2128; color: #8b949e; }
+    .mono { font-family: ui-monospace, monospace; font-size: 11px; color: #8b949e; }
+    a { color: #58a6ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    #detail { margin-top: 16px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px; display: none; }
+    #detail pre { white-space: pre-wrap; font-size: 11px; color: #c9d1d9; }
+  </style>
+</head>
+<body>
+  <h1>问题工单看板</h1>
+  <div class="sub">
+    问题单 = 工单系统 <code>kind=issue</code> · 真源 <code>data/issues/</code> · 扫描 <code>issue_flow.py</code> ·
+    <a href="/dashboard/work-orders-requirements.html">工单系统</a> ·
+    <a href="/dashboard/index.html">PM 看板</a> ·
+    <a href="/dashboard/team-admin.html">团队管理</a>
+  </div>
+  <div class="toolbar">
+    <button class="btn" onclick="refresh()">刷新</button>
+    <button class="btn" onclick="runTick()">立即扫描 outbox</button>
+    <span id="meta" class="sub" style="margin:0"></span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>严重级</th>
+        <th>状态</th>
+        <th>标题</th>
+        <th>组件</th>
+        <th>责任方</th>
+        <th>发现</th>
+        <th>契约</th>
+      </tr>
+    </thead>
+    <tbody id="tb"></tbody>
+  </table>
+  <div id="detail"><h3 style="margin:0 0 8px;font-size:14px;color:#58a6ff" id="dtitle"></h3><pre id="dbody"></pre></div>
+
+<script>
+function sevCls(s) {
+  const u = (s||'P3').toUpperCase();
+  if (u === 'P0') return 'p0';
+  if (u === 'P1') return 'p1';
+  if (u === 'P2') return 'p2';
+  return 'p3';
+}
+function stCls(s) {
+  const x = (s||'').toLowerCase();
+  if (x.includes('closed')) return 'st-closed';
+  if (x.includes('fail')) return 'st-fail';
+  if (x.includes('dispatch') || x.includes('progress')) return 'st-dispatched';
+  return 'st-pending';
+}
+function e(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+let issues = [];
+const ISSUE_CONTRACT = { 'ISSUE-20260608-FLOWTEST': 'ag-dispatch-v1' };
+
+async function refresh() {
+  const r = await fetch('/api/issues');
+  const d = await r.json();
+  issues = d.issues || [];
+  document.getElementById('meta').textContent =
+    `共 ${issues.length} 条 · 上次扫描 ${d.state?.last_tick || '—'}`;
+  const tb = document.getElementById('tb');
+  tb.innerHTML = '';
+  issues.forEach((row, i) => {
+    const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    tr.onclick = () => showDetail(i);
+    tr.innerHTML = `
+      <td class="mono">${e(row.id)}</td>
+      <td class="${sevCls(row.severity)}">${e(row.severity||'P3')}</td>
+      <td><span class="st ${stCls(row.status)}">${e(row.status||'—')}</span></td>
+      <td>${e((row.title||'').slice(0,60))}</td>
+      <td class="mono">${e((row.component||'').split('/').slice(-2).join('/'))}</td>
+      <td>${e(row.assigned_to||'—')}</td>
+      <td>${e((row.persona||row.discoveredBy||'').slice(0,8))}</td>
+      <td>${ISSUE_CONTRACT[row.id]
+        ? `<a href="/dashboard/task-contracts.html" onclick="event.stopPropagation()" title="开发工单">${e(ISSUE_CONTRACT[row.id])}</a>`
+        : '—'}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function showDetail(i) {
+  const row = issues[i];
+  document.getElementById('detail').style.display = 'block';
+  document.getElementById('dtitle').textContent = row.id + ' · ' + (row.title||'');
+  document.getElementById('dbody').textContent = JSON.stringify(row, null, 2);
+}
+
+async function runTick() {
+  const r = await fetch('/api/issues/tick', { method: 'POST' });
+  const d = await r.json();
+  alert('扫描完成：' + JSON.stringify(d.summary || d));
+  refresh();
+}
+
+refresh().catch(err => {
+  document.getElementById('tb').innerHTML =
+    `<tr><td colspan="8" style="color:#f85149">加载失败：${err.message}</td></tr>`;
+});
+</script>
+</body>
+</html>
