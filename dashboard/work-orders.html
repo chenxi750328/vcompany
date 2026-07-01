@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>工单系统</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f1117; color: #e6edf3; padding: 16px 20px; }
+    h1 { font-size: 18px; color: #f0a500; }
+    .sub { color: #8b949e; font-size: 12px; }
+    a { color: #58a6ff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 12px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid #21262d; text-align: left; }
+    th { color: #f0a500; }
+    .sub { color: #8b949e; font-size: 11px; }
+    #detail { margin-top: 16px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px; }
+    pre { font-size: 11px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>工单系统</h1>
+  <div class="sub">
+    <a href="/dashboard/work-orders-overview.html">项目总览</a> ·
+    <a href="/dashboard/work-orders-requirements.html">需求视图</a> ·
+    <a href="/dashboard/work-orders-project.html">项目管理视图</a> ·
+    <a href="/dashboard/task-contracts.html">开发工单·契约</a> ·
+    <a href="/dashboard/md-viewer.html?src=/docs/05-arch/工单系统_V1.md">架构说明</a>
+  </div>
+  <table>
+    <thead><tr><th>灯</th><th>归因</th><th>类型</th><th>ID</th><th>标题</th><th>说明</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table>
+  <div id="detail" style="display:none"><pre id="db"></pre></div>
+<script src="/dashboard/work-orders-dim.js"></script>
+<script>
+const LIGHT = { red: '🔴', yellow: '🟡', green: '🟢' };
+function e(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+let rows = [];
+async function load() {
+  const d = await fetch('/api/work-orders?project=vcompany-v1').then(r=>r.json());
+  rows = d.workOrders || [];
+  document.getElementById('tb').innerHTML = rows.map((w,i)=>`<tr style="cursor:pointer" onclick="show(${i})">
+    <td>${e(LIGHT[w.traffic])}</td>
+    <td>${typeof dimBadges==='function'?dimBadges(w.trafficCauses||(w.trafficCause?[w.trafficCause]:[])):''}</td>
+    <td>${e(w.kindLabel)}</td><td>${e(w.id)}</td><td>${e(w.title)}</td>
+    <td class="sub">${e((w.trafficCause&&w.trafficCause.detail)||w.status)}</td></tr>`).join('');
+  const q = new URLSearchParams(location.search).get('id');
+  if (q) { const i = rows.findIndex(w=>w.id===q); if (i>=0) show(i); }
+}
+function show(i) {
+  const w = rows[i];
+  if (w.kind === 'issue') { location.href = '/dashboard/issues.html'; return; }
+  if (w.kind === 'dev') { location.href = '/dashboard/task-contracts.html'; return; }
+  document.getElementById('detail').style.display='block';
+  document.getElementById('db').textContent = JSON.stringify(w, null, 2);
+}
+load();
+</script>
+</body>
+</html>
