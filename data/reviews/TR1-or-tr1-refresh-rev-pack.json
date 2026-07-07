@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "tr1-or-refresh-rev-pack-v1",
+  "packId": "TR1-or-tr1-refresh-rev",
+  "round": 2,
+  "status": "open",
+  "convenedAt": "2026-07-06T11:05:00+08:00",
+  "integrationVerdict": "PASS_WITH_CONDITIONS",
+  "integrationVerdictAt": "2026-07-06",
+  "trigger": "CCB-M0-DESIGN-REV-R3-01 · tr1 增 5 OR（OR-VP-ROUTINE-001 · OR-SCHEDULER-001 · OR-RUNTIME-001/002 · OR-MEETING-001）",
+  "governanceRule": "OR 增加 → 系统设计 + 架构设计须刷新并重新 REV（总裁 2026-07-06）",
+  "orMachineSource": "data/tr1-or-list.json",
+  "orCount": 17,
+  "documents": [
+    {
+      "layer": "L3",
+      "docId": "VC-V1-需求分析和系统设计",
+      "docPath": "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+      "author": "ag-chenfangsi",
+      "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+      "refreshScope": [
+        "文档信息 OR 计数对齐 tr1",
+        "§5A 七段式与 tr1 九项字段一致（含 OR-MEETING-001 FT 反推注记）",
+        "第二篇 FT/SR 与五栈 §9 正式 SR 一致",
+        "changelog 标注 CCB-M0-DESIGN-REV-R3-01"
+      ]
+    },
+    {
+      "layer": "L5",
+      "docId": "VC-V1-架构设计",
+      "docPath": "docs/03-ipd/VC-V1-架构设计.md",
+      "author": "ag-chenfangzhu",
+      "reviewId": "REV-document-VC-V1-架构设计",
+      "refreshScope": [
+        "文档信息 OR 计数对齐 tr1（禁 19/20/25 混用）",
+        "§9 OR→架构矩阵覆盖 tr1 全量 17 OR",
+        "§1/§2 OR 摘要与 tr1 新增 5 OR 一致",
+        "changelog 标注 CCB-M0-DESIGN-REV-R3-01"
+      ]
+    }
+  ],
+  "requiredReviewers": [
+    { "memberId": "ag-chenfangduan", "track": "req-peer", "doc": "L3" },
+    { "memberId": "ag-chenfangxian", "track": "arch-peer", "doc": "L5" },
+    { "memberId": "ag-chenzhenggu", "track": "qa-integration", "doc": "both" },
+    { "memberId": "ag-chenzhengfei", "track": "dev", "doc": "both", "focus": "实现可落地性 · registry/pathScope · 测试 V2 方言 SR 债务" }
+  ],
+  "blockedBy": null,
+  "blocks": [
+    "M0-design-r3-rev-pack.design-rev-r3-pass",
+    "CCB-M0-DESIGN-REV-R3-01.design-rev-r3-pass"
+  ],
+  "gate": "L3+L5 REV R2 PASS_WITH_CONDITIONS · 已解锁 M0-design-r3-rev 重审"
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "m0-design-batch-r1-v1",
+  "dispatchedAt": "2026-06-30T18:00:00+08:00",
+  "dispatchedBy": "human-vp",
+  "woRef": "WO-MGMT-M0-STACK-01",
+  "indexDoc": "docs/03-ipd/m0-design/README_M0设计包_V1.md",
+  "crossCutDoc": "docs/05-arch/M0-调度方案组件设计_V1.md",
+  "dashboardUrl": "http://127.0.0.1:18766/dashboard/reviews.html",
+  "reviews": [
+    {
+      "reviewId": "REV-document-M0-调度方案组件设计",
+      "title": "M0 调度方案 V1.4",
+      "path": "docs/05-arch/M0-调度方案组件设计_V1.md",
+      "focus": "派活横切 · #8 链 · policy",
+      "round": 3
+    },
+    {
+      "reviewId": "REV-document-M0-gov-console-design",
+      "title": "gov-console V1.2",
+      "path": "docs/03-ipd/m0-design/gov-console-开发设计_V1.md"
+    },
+    {
+      "reviewId": "REV-document-M0-meeting-quad-design",
+      "title": "meeting-quad V1.2",
+      "path": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md"
+    },
+    {
+      "reviewId": "REV-document-M0-dashboard-design",
+      "title": "dashboard V1.2",
+      "path": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md"
+    },
+    {
+      "reviewId": "REV-document-M0-wo-dag-design",
+      "title": "wo-dag V1.2",
+      "path": "docs/03-ipd/m0-design/wo-dag-开发设计_V1.md"
+    },
+    {
+      "reviewId": "REV-document-M0-trigger-plane-design",
+      "title": "trigger-plane V1.2",
+      "path": "docs/03-ipd/m0-design/trigger-plane-开发设计_V1.md"
+    }
+  ],
+  "requiredSubmitters": [
+    "ag-chenfangsi",
+    "ag-chenfangzhu",
+    "ag-chenzhenggu",
+    "ag-chenzhengqi",
+    "human-vp",
+    "human-ceo"
+  ],
+  "assignees": [
+    {
+      "memberId": "ag-chenzhenggu",
+      "role": "qa-integration",
+      "focus": "调度 R3 V1.4 过程可验收 · 五栈设计 QA 集成 · 无新 BLOCK 则看板提交"
+    },
+    {
+      "memberId": "ag-chenzhengqi",
+      "role": "te",
+      "focus": "五栈 *-测试用例_V1 与开发设计一致性 · P0 TC 可执行性 · 各栈 REV 点「本轮提交」"
+    }
+  ],
+  "submitInstructions": "各 REV 独立打开 → 读正文+测试用例 → 无 BLOCK 点「本轮提交」"
+}

@@ -1,0 +1,159 @@
+{
+  "reviewId": "REV-issue-ISSUE-REVIEW-CLOSURE-20260703-001",
+  "targetType": "issue",
+  "targetId": "ISSUE-REVIEW-CLOSURE-20260703-001",
+  "targetRef": "data/issues/ISSUE-REVIEW-CLOSURE-20260703-001.json",
+  "title": "问题评审 · R2 测试文档修订未答复集成评审意见（7 评审 165 条 open、43 BLOCK，0 条 resolution）",
+  "projectId": "vcompany-v1",
+  "status": "ready_to_close",
+  "ownerMemberId": "ag-chenzhengqi",
+  "woRef": null,
+  "reviewers": [],
+  "comments": [
+    {
+      "commentId": "C-20260706111404929",
+      "ts": "2026-07-06T11:14:04.929072+08:00",
+      "author": "ag-chenxiaoer",
+      "body": "R2 测试文档修订未答复集成评审意见（7 评审 165 条 open、43 BLOCK，0 条 resolution）\n",
+      "severity": "WARN",
+      "category": "defect",
+      "source": "issue",
+      "status": "open",
+      "resolution": null,
+      "authorKind": "system",
+      "sourceRef": "ISSUE-REVIEW-CLOSURE-20260703-001",
+      "authorLabel": "issue_flow·编排",
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "dedupeKey": "33fa95998d9d71a2",
+      "reviewRound": 1,
+      "docVersion": null,
+      "docContentHash": "e904ffe45877359e"
+    },
+    {
+      "commentId": "C-20260706154417278",
+      "ts": "2026-07-06T15:44:17.278860+08:00",
+      "author": "ag-chenzhengqi",
+      "body": "R2 测试文档修订未答复集成评审意见（7 评审 165 条 open、43 BLOCK，0 条 resolution）\n2026-07-03 17:23 五模块测试方案/用例 R2 修订落盘，内容实质回应了部分评审意见（+7 TC 负例、SR 行补锚、§9 映射修正），但 data/reviews/ 七个评审条目中无任何 comment 被标记 fixed/wontfix——唯一闭环是评审方自撤。违反文档评审批注约定：作者须逐条答复并附 resolution 指向修订位置，否则 open BLOCK 与文档现状脱节，门径无法判定哪些缺陷已实修。",
+      "severity": "WARN",
+      "category": "defect",
+      "source": "issue",
+      "status": "open",
+      "resolution": null,
+      "authorKind": "ag",
+      "sourceRef": "ISSUE-REVIEW-CLOSURE-20260703-001",
+      "authorLabel": "陈正齐",
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "dedupeKey": "dc2f19f8457c50d1",
+      "reviewRound": 1,
+      "docVersion": null,
+      "docContentHash": "e904ffe45877359e"
+    }
+  ],
+  "rounds": [],
+  "closure": {
+    "verdict": null,
+    "closedAt": null,
+    "closedBy": null,
+    "note": "撤回：issue 关单须提出人确认，非 QA/修改人"
+  },
+  "defectSummary": {
+    "totalComments": 2,
+    "open": 2,
+    "closed": 0,
+    "openBySeverity": {
+      "BLOCK": 0,
+      "WARN": 2,
+      "NOTE": 0,
+      "INFO": 0
+    },
+    "openByCategory": {
+      "defect": 2
+    },
+    "openDefects": 2,
+    "closureRate": 0.0,
+    "blockersOpen": 0
+  },
+  "qualityGoals": {
+    "overallScore": 70,
+    "defectScore": 75,
+    "closureScore": 85,
+    "gateScore": 100,
+    "signoffScore": 100,
+    "blockersOpen": 0,
+    "openWarnMax": 3
+  },
+  "qualityAssessment": {
+    "scores": {
+      "defect": 74.0,
+      "closure": 0,
+      "gate": 100.0,
+      "signoff": 80.0
+    },
+    "weights": {
+      "defect": 0.5,
+      "closure": 0.4,
+      "gate": 0.05,
+      "signoff": 0.05
+    },
+    "overallScore": 46.0,
+    "grade": "F",
+    "goals": {
+      "overallScore": 70,
+      "defectScore": 75,
+      "closureScore": 85,
+      "gateScore": 100,
+      "signoffScore": 100,
+      "blockersOpen": 0,
+      "openWarnMax": 3
+    },
+    "criteria": [
+      {
+        "id": "overallScore",
+        "label": "综合分",
+        "met": false,
+        "actual": 46.0,
+        "target": 70
+      },
+      {
+        "id": "blockers",
+        "label": "BLOCK 开放",
+        "met": true,
+        "actual": 0,
+        "target": 0
+      },
+      {
+        "id": "defectScore",
+        "label": "缺陷分",
+        "met": false,
+        "actual": 74.0,
+        "target": 75
+      },
+      {
+        "id": "closureScore",
+        "label": "闭环分",
+        "met": false,
+        "actual": 0,
+        "target": 85
+      }
+    ],
+    "baselineReady": false,
+    "baselineStatus": {},
+    "computedAt": "2026-07-07T09:37:26.836607+08:00"
+  },
+  "createdAt": "2026-07-06T11:14:04.928822+08:00",
+  "updatedAt": "2026-07-07T09:37:26.836572+08:00",
+  "sources": [],
+  "roundWorkflow": {
+    "roundNumber": 1,
+    "phase": "collecting",
+    "docBinding": {
+      "version": null,
+      "contentHash": "e904ffe45877359e",
+      "targetRef": "data/issues/ISSUE-REVIEW-CLOSURE-20260703-001.json"
+    },
+    "requiredSubmitters": [],
+    "submissions": {}
+  }
+}

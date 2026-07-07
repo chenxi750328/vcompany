@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "review-round-dispatch-v1",
+  "reviewId": "REV-document-M0-调度方案组件设计",
+  "roundNumber": 3,
+  "phase": "collecting",
+  "dispatchedAt": "2026-06-30T15:30:00+08:00",
+  "dispatchedBy": "human-vp",
+  "docBinding": {
+    "targetRef": "docs/05-arch/M0-调度方案组件设计_V1.md",
+    "version": "V1.4",
+    "contentHash": "f8925c0284a579b9"
+  },
+  "policyRef": "data/m0-vp-proxy-policy.json",
+  "indexDoc": "docs/03-ipd/m0-design/README_M0设计包_V1.md",
+  "dashboardUrl": "http://127.0.0.1:18766/dashboard/reviews.html",
+  "authorRevisionNote": "R2 总裁 BLOCK §1.1 已修：scope 脚注+五栈 README 索引；§9 phantom gate 移 §7 DEBT；横切表述改为「运行时工单推进与派活」。",
+  "requiredSubmitters": [
+    "ag-chenfangsi",
+    "ag-chenfangzhu",
+    "ag-chenzhenggu",
+    "human-vp",
+    "human-ceo"
+  ],
+  "r3Checklist": [
+    "§1.1 SR/AR 表 + scope 脚注是否回应 R2 总裁 BLOCK",
+    "§1 横切表述是否与 README_M0设计包 五栈边界一致",
+    "§9 gate 清单是否已移除 phantom gate（移 DEBT）",
+    "§7 实现债是否与五栈各 V1.2 开发设计交叉引用一致",
+    "§10–§11 与 policy 仍一致",
+    "§13 R2 意见是否全部 fixed 或转 DEBT"
+  ],
+  "explicitNonGoals": [
+    "R3 不要求 ag_dispatch.py 已实现",
+    "R3 不要求 #8 gate_m0_test_exec_01 PASS"
+  ],
+  "submitInstructions": {
+    "dashboard": "看板 → 本 REV → 无新 BLOCK →「本轮提交」",
+    "newIssues": "新问题先加意见再提交"
+  },
+  "assignees": [
+    {
+      "memberId": "ag-chenfangsi",
+      "role": "syseng",
+      "focus": "§1.1 scope · §9 gate · 五栈索引"
+    },
+    {
+      "memberId": "ag-chenfangzhu",
+      "role": "arch",
+      "focus": "§2–§3 主链 · 横切 vs 五栈边界"
+    },
+    {
+      "memberId": "ag-chenzhenggu",
+      "role": "qa-integration",
+      "focus": "V1.4 能否关设计轮 · #8 输入基线"
+    },
+    {
+      "memberId": "human-ceo",
+      "role": "president",
+      "focus": "§1.1 BLOCK 是否解除"
+    },
+    {
+      "memberId": "human-vp",
+      "role": "author-owner",
+      "focus": "登记 R3 提交"
+    }
+  ]
+}

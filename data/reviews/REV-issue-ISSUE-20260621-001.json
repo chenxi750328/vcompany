@@ -1,0 +1,138 @@
+{
+  "reviewId": "REV-issue-ISSUE-20260621-001",
+  "targetType": "issue",
+  "targetId": "ISSUE-20260621-001",
+  "targetRef": "data/issues/ISSUE-20260621-001.json",
+  "title": "问题评审 · 【流程缺陷】TR1系统设计竟分存在合理化偏差——缺乏评估矩阵格式约束和ADR机制",
+  "projectId": "vcompany-v1",
+  "status": "open",
+  "ownerMemberId": null,
+  "woRef": null,
+  "reviewers": [],
+  "comments": [
+    {
+      "commentId": "C-20260630145350737",
+      "ts": "2026-06-30T14:53:50.737176+08:00",
+      "author": "ag-chenxiaoer",
+      "body": "【流程缺陷】TR1系统设计竟分存在合理化偏差——缺乏评估矩阵格式约束和ADR机制\n",
+      "severity": "WARN",
+      "category": "defect",
+      "source": "issue",
+      "status": "open",
+      "resolution": null,
+      "authorKind": "system",
+      "sourceRef": "ISSUE-20260621-001",
+      "authorLabel": "issue_flow·编排",
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "dedupeKey": "53ae9d06899c5589",
+      "reviewRound": 1,
+      "docVersion": "V1",
+      "docContentHash": "d245634514aba270"
+    }
+  ],
+  "rounds": [],
+  "closure": {
+    "verdict": null,
+    "closedAt": null,
+    "closedBy": null
+  },
+  "defectSummary": {
+    "totalComments": 1,
+    "open": 1,
+    "closed": 0,
+    "openBySeverity": {
+      "BLOCK": 0,
+      "WARN": 1,
+      "NOTE": 0,
+      "INFO": 0
+    },
+    "openByCategory": {
+      "defect": 1
+    },
+    "openDefects": 1,
+    "closureRate": 0.0,
+    "blockersOpen": 0
+  },
+  "qualityGoals": {
+    "overallScore": 70,
+    "defectScore": 75,
+    "closureScore": 85,
+    "gateScore": 100,
+    "signoffScore": 100,
+    "blockersOpen": 0,
+    "openWarnMax": 3
+  },
+  "qualityAssessment": {
+    "scores": {
+      "defect": 87.0,
+      "closure": 0,
+      "gate": 100.0,
+      "signoff": 60.0
+    },
+    "weights": {
+      "defect": 0.5,
+      "closure": 0.4,
+      "gate": 0.05,
+      "signoff": 0.05
+    },
+    "overallScore": 51.5,
+    "grade": "F",
+    "goals": {
+      "overallScore": 70,
+      "defectScore": 75,
+      "closureScore": 85,
+      "gateScore": 100,
+      "signoffScore": 100,
+      "blockersOpen": 0,
+      "openWarnMax": 3
+    },
+    "criteria": [
+      {
+        "id": "overallScore",
+        "label": "综合分",
+        "met": false,
+        "actual": 51.5,
+        "target": 70
+      },
+      {
+        "id": "blockers",
+        "label": "BLOCK 开放",
+        "met": true,
+        "actual": 0,
+        "target": 0
+      },
+      {
+        "id": "defectScore",
+        "label": "缺陷分",
+        "met": true,
+        "actual": 87.0,
+        "target": 75
+      },
+      {
+        "id": "closureScore",
+        "label": "闭环分",
+        "met": false,
+        "actual": 0,
+        "target": 85
+      }
+    ],
+    "baselineReady": false,
+    "baselineStatus": {},
+    "computedAt": "2026-07-07T08:58:39.755916+08:00"
+  },
+  "createdAt": "2026-06-30T14:53:50.736504+08:00",
+  "updatedAt": "2026-07-07T08:58:39.755865+08:00",
+  "sources": [],
+  "roundWorkflow": {
+    "roundNumber": 1,
+    "phase": "collecting",
+    "docBinding": {
+      "version": "V1",
+      "contentHash": "d245634514aba270",
+      "targetRef": "data/issues/ISSUE-20260621-001.json"
+    },
+    "requiredSubmitters": [],
+    "submissions": {}
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "ISSUE-20260630-L1-REGISTRY-DRIFT",
+  "kind": "issue_ticket",
+  "status": "fix_done",
+  "severity": "P1",
+  "title": "【L1 真源漂移】陈方柱 AGENTS.md 缺失但 registry 标 complete",
+  "component": "data/ag-identity-registry.json · data/chenfangzhu/",
+  "discoveredAt": "2026-06-30T10:30:00+08:00",
+  "reporter": {
+    "memberId": "ag-chenfangzhu",
+    "displayName": "陈方柱"
+  },
+  "assignee": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP"
+  },
+  "rootCause": "ag-identity-registry 标 data/chenfangzhu/AGENTS.md complete，磁盘无该文件；AGENTS-BON-2.md 亦缺失（git-salvage-remainder 有记录）",
+  "evidence": {
+    "expectedPath": "data/chenfangzhu/AGENTS.md",
+    "bonDraftPath": "data/chenfangzhu/AGENTS-BON-2.md",
+    "existsOnDisk": false,
+    "peerExists": "data/chenfangsi/AGENTS.md 存在",
+    "impact": "陈方柱 IDE/桥接冷启动无 L1；访谈/retro 引用的 L1 路径无效；§12 manifest 无法绑定"
+  },
+  "fix": {
+    "immediate": "registry l1Status→missing（已改）",
+    "restore": "从 salvage/备份恢复 AGENTS-BON-2.md 并收敛为 AGENTS.md，或按 L1_AGENTS编制规范_V1 重写",
+    "gate": "ag-identity-registry-gate：identityFile 路径必须 isfile"
+  },
+  "history": [
+    {
+      "ts": "2026-06-30T10:30:00+08:00",
+      "action": "opened",
+      "by": "human-vp",
+      "note": "陈方柱反馈 AGENTS.md 不存在；现场 ls 确认"
+    },
+    {
+      "ts": "2026-06-30T18:00:00+08:00",
+      "action": "resolved",
+      "by": "human-vp",
+      "note": "自 2026-06-11 BON 会话 transcript 恢复 data/chenfangzhu/AGENTS.md + AGENTS-BON-1/2/3.md；根因：从未进 git，M0 worktree bootstrap 覆盖为 stub"
+    },
+    {
+      "ts": "2026-07-06T23:06:48.613832+08:00",
+      "action": "reporter_confirmed",
+      "by": "ag-chenfangzhu",
+      "note": "AGENTS.md 已恢复，提出人确认关单"
+    },
+    {
+      "ts": "2026-07-07T08:58:27.891487+08:00",
+      "action": "rollback_proxy_reporter_confirm",
+      "by": "human-vp",
+      "note": "移除无 evidence 的 reporterConfirm 字段；VP 历史 resolved 仍有效"
+    },
+    {
+      "ts": "2026-07-07T09:37:26.837790+08:00",
+      "action": "rollback_proxy_close",
+      "by": "human-vp",
+      "status": "open",
+      "note": "编排/无 evidence 关单回滚；须提出人 outbox + reporter-confirm"
+    },
+    {
+      "ts": "2026-07-07T09:38:46.748404+08:00",
+      "action": "status_fix_done_await_reporter",
+      "by": "human-vp",
+      "note": "回滚后：修复已由 VP 完成，仅缺提出人确认"
+    }
+  ],
+  "reporterConfirm": {
+    "required": true,
+    "by": "ag-chenfangzhu",
+    "status": "pending",
+    "note": "VP resolved 2026-06-30；须提出人 outbox 证据后 reporter-confirm"
+  }
+}

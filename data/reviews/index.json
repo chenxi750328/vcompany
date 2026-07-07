@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "reviews-index-v1",
+  "updatedAt": "2026-06-30T16:00:00+08:00",
+  "reviews": [
+    {
+      "id": "REV-document-M0-调度方案组件设计",
+      "title": "M0 调度方案 · 组件设计 V1.4",
+      "targetType": "document",
+      "docPath": "docs/05-arch/M0-调度方案组件设计_V1.md",
+      "woId": "WO-MGMT-M0-STACK-01",
+      "phase": "collecting",
+      "status": "open",
+      "reviewRound": 3
+    },
+    {
+      "id": "REV-document-M0-gov-console-design",
+      "title": "M0 gov-console · 开发设计 V1.2",
+      "docPath": "docs/03-ipd/m0-design/gov-console-开发设计_V1.md",
+      "phase": "collecting",
+      "status": "in_progress",
+      "reviewRound": 1
+    },
+    {
+      "id": "REV-document-M0-meeting-quad-design",
+      "title": "M0 meeting-quad · 开发设计 V1.2",
+      "docPath": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+      "phase": "collecting",
+      "status": "in_progress",
+      "reviewRound": 1
+    },
+    {
+      "id": "REV-document-M0-dashboard-design",
+      "title": "M0 dashboard · 开发设计 V1.2",
+      "docPath": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+      "phase": "collecting",
+      "status": "in_progress",
+      "reviewRound": 1
+    },
+    {
+      "id": "REV-document-M0-wo-dag-design",
+      "title": "M0 wo-dag · 开发设计 V1.2",
+      "docPath": "docs/03-ipd/m0-design/wo-dag-开发设计_V1.md",
+      "phase": "collecting",
+      "status": "in_progress",
+      "reviewRound": 1
+    },
+    {
+      "id": "REV-document-M0-trigger-plane-design",
+      "title": "M0 trigger-plane · 开发设计 V1.2",
+      "docPath": "docs/03-ipd/m0-design/trigger-plane-开发设计_V1.md",
+      "phase": "collecting",
+      "status": "in_progress",
+      "reviewRound": 1
+    }
+  ]
+}

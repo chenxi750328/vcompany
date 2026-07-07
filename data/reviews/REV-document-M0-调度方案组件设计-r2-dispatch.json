@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "review-round-dispatch-v1",
+  "reviewId": "REV-document-M0-调度方案组件设计",
+  "roundNumber": 2,
+  "phase": "collecting",
+  "dispatchedAt": "2026-06-30T11:10:00+08:00",
+  "dispatchedBy": "human-vp",
+  "docBinding": {
+    "targetRef": "docs/05-arch/M0-调度方案组件设计_V1.md",
+    "version": "V1.3",
+    "contentHash": "fb577ecb79153aa5"
+  },
+  "policyRef": "data/m0-vp-proxy-policy.json",
+  "dashboardUrl": "http://127.0.0.1:18766/dashboard/reviews.html",
+  "docViewerUrl": "http://127.0.0.1:18766/dashboard/md-viewer.html?src=%2Fdocs%2F05-arch%2FM0-%E8%B0%83%E5%BA%A6%E6%96%B9%E6%A1%88%E7%BB%84%E4%BB%B6%E8%AE%BE%E8%AE%A1_V1.md",
+  "authorRevisionNote": "R1 共 11 条意见已全部 fixed；正文升 V1.3；R1 裁定 A+E+C(+D) 已落盘 policy。",
+  "requiredSubmitters": [
+    "ag-chenfangsi",
+    "ag-chenfangzhu",
+    "ag-chenzhenggu",
+    "human-vp",
+    "human-ceo"
+  ],
+  "r2Checklist": [
+    "§1.1 SR/AR 映射是否覆盖 OR-SCHEDULER-001 / OR-RUNTIME-002 / #8 测试链",
+    "§3 mermaid 流程是否与 §2.1 主链一致（T1 dispatcher / T3 escalate / T2 proxy）",
+    "§4–§6 目标态 vs §7 当前态是否清晰分离（实现债未包装成 PASS）",
+    "§10–§11 裁定与 data/m0-vp-proxy-policy.json 是否一致",
+    "§9 gate 清单是否均可本枝执行（不含 phantom gate）",
+    "§13 对 R1 回复是否逐条可核对；若有遗漏开 R2 新意见"
+  ],
+  "explicitNonGoals": [
+    "R2 不要求 ag_dispatch.py 已实现（属后续 DEV WO）",
+    "R2 不要求 #8 gate_m0_test_exec_01 PASS（须 dispatch 成功后才有报告）",
+    "R2 不要求 ag-context-manifest-gate 已实现（WO-DEV-M0-GOV-CONSOLE-01）"
+  ],
+  "submitInstructions": {
+    "dashboard": "打开看板 → 选中本 REV → 无新 BLOCK 则点「本轮提交（我这边无补充）」",
+    "newIssues": "有新问题：添加评审意见（BLOCK/WARN）→ 再点本轮提交",
+    "closeRound": "内容评审 + 总裁均提交后 → 关闸；若仍有 BLOCK → 再转作者 awaiting_author"
+  },
+  "assignees": [
+    {
+      "memberId": "ag-chenfangsi",
+      "role": "syseng",
+      "focus": "§4–§9 目标/当前态、gate 可执行性、#8 派活链描述完整性"
+    },
+    {
+      "memberId": "ag-chenfangzhu",
+      "role": "arch",
+      "focus": "§2–§3 主链与接口图、§10 裁定、§7 DEBT 标注是否准确"
+    },
+    {
+      "memberId": "ag-chenzhenggu",
+      "role": "qa-integration",
+      "focus": "过程可验收性：R2 能否作为 #8 实现 WO 的输入基线"
+    },
+    {
+      "memberId": "human-ceo",
+      "role": "president",
+      "focus": "§1.1/§3 可读性、§11 policy、§12 manifest 方向"
+    },
+    {
+      "memberId": "human-vp",
+      "role": "author-owner",
+      "focus": "登记 R2 提交；不自我 PASS 实现项"
+    }
+  ]
+}

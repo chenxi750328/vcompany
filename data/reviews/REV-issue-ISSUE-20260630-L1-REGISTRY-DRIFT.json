@@ -1,0 +1,139 @@
+{
+  "reviewId": "REV-issue-ISSUE-20260630-L1-REGISTRY-DRIFT",
+  "targetType": "issue",
+  "targetId": "ISSUE-20260630-L1-REGISTRY-DRIFT",
+  "targetRef": "data/issues/ISSUE-20260630-L1-REGISTRY-DRIFT.json",
+  "title": "问题评审 · 【L1 真源漂移】陈方柱 AGENTS.md 缺失但 registry 标 complete",
+  "projectId": "vcompany-v1",
+  "status": "ready_to_close",
+  "ownerMemberId": "human-vp",
+  "woRef": null,
+  "reviewers": [],
+  "comments": [
+    {
+      "commentId": "C-20260630145350737",
+      "ts": "2026-06-30T14:53:50.737936+08:00",
+      "author": "ag-chenxiaoer",
+      "body": "【L1 真源漂移】陈方柱 AGENTS.md 缺失但 registry 标 complete\n",
+      "severity": "BLOCK",
+      "category": "defect",
+      "source": "issue",
+      "status": "open",
+      "resolution": null,
+      "authorKind": "system",
+      "sourceRef": "ISSUE-20260630-L1-REGISTRY-DRIFT",
+      "authorLabel": "issue_flow·编排",
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "dedupeKey": "1a41d99f2b5eb5d6",
+      "reviewRound": 1,
+      "docVersion": null,
+      "docContentHash": "9f24739e45b12052"
+    }
+  ],
+  "rounds": [],
+  "closure": {
+    "verdict": null,
+    "closedAt": null,
+    "closedBy": null,
+    "note": "撤回：issue 关单须提出人确认，非 QA/修改人"
+  },
+  "defectSummary": {
+    "totalComments": 1,
+    "open": 1,
+    "closed": 0,
+    "openBySeverity": {
+      "BLOCK": 1,
+      "WARN": 0,
+      "NOTE": 0,
+      "INFO": 0
+    },
+    "openByCategory": {
+      "defect": 1
+    },
+    "openDefects": 1,
+    "closureRate": 0.0,
+    "blockersOpen": 1
+  },
+  "qualityGoals": {
+    "overallScore": 70,
+    "defectScore": 75,
+    "closureScore": 85,
+    "gateScore": 100,
+    "signoffScore": 100,
+    "blockersOpen": 0,
+    "openWarnMax": 3
+  },
+  "qualityAssessment": {
+    "scores": {
+      "defect": 70.0,
+      "closure": 0,
+      "gate": 100.0,
+      "signoff": 80.0
+    },
+    "weights": {
+      "defect": 0.5,
+      "closure": 0.4,
+      "gate": 0.05,
+      "signoff": 0.05
+    },
+    "overallScore": 44.0,
+    "grade": "F",
+    "goals": {
+      "overallScore": 70,
+      "defectScore": 75,
+      "closureScore": 85,
+      "gateScore": 100,
+      "signoffScore": 100,
+      "blockersOpen": 0,
+      "openWarnMax": 3
+    },
+    "criteria": [
+      {
+        "id": "overallScore",
+        "label": "综合分",
+        "met": false,
+        "actual": 44.0,
+        "target": 70
+      },
+      {
+        "id": "blockers",
+        "label": "BLOCK 开放",
+        "met": false,
+        "actual": 1,
+        "target": 0
+      },
+      {
+        "id": "defectScore",
+        "label": "缺陷分",
+        "met": false,
+        "actual": 70.0,
+        "target": 75
+      },
+      {
+        "id": "closureScore",
+        "label": "闭环分",
+        "met": false,
+        "actual": 0,
+        "target": 85
+      }
+    ],
+    "baselineReady": false,
+    "baselineStatus": {},
+    "computedAt": "2026-07-07T09:38:46.755203+08:00"
+  },
+  "createdAt": "2026-06-30T14:53:50.737728+08:00",
+  "updatedAt": "2026-07-07T09:38:46.755156+08:00",
+  "sources": [],
+  "roundWorkflow": {
+    "roundNumber": 1,
+    "phase": "collecting",
+    "docBinding": {
+      "version": null,
+      "contentHash": "9f24739e45b12052",
+      "targetRef": "data/issues/ISSUE-20260630-L1-REGISTRY-DRIFT.json"
+    },
+    "requiredSubmitters": [],
+    "submissions": {}
+  }
+}

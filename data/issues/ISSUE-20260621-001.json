@@ -1,7 +1,7 @@
 {
   "id": "ISSUE-20260621-001",
   "kind": "issue_ticket",
-  "status": "open",
+  "status": "fix_done",
   "severity": "P2",
   "title": "【流程缺陷】TR1系统设计竟分存在合理化偏差——缺乏评估矩阵格式约束和ADR机制",
   "component": "docs/03-ipd/VC-V1-需求分析和系统设计.md §4.1, 流程",
@@ -14,7 +14,13 @@
     "docIssue": "TR1-编排竞争分析与方案对比_V1.md在§4.1中被引用但不存在"
   },
   "fix": {
-    "immediate": "在§4.1B写入客观评估矩阵（已完成V1.18），写入ADR格式的M1决策挂钩（已完成）",
+    "immediate": "§4.1B 客观评估矩阵 + ADR-ORCH-001/002 M1 决策挂钩（VC-V1 V1.19）；占位符 TR1 文档已存在",
+    "appliedAt": "2026-07-06T23:05:00+08:00",
+    "evidencePaths": [
+      "docs/03-ipd/VC-V1-需求分析和系统设计.md §4.1B",
+      "docs/03-ipd/TR1-编排竞争分析与方案对比_V1.md",
+      "data/chenfangsi/outbox/ISSUE-20260621-001-syseng-chenfangsi.json"
+    ],
     "process": [
       "增加竞分格式规范：必须有评估维度×备选方案矩阵，禁止只写结论",
       "关键架构决策采用ADR格式，含评估维度/各方案得分/决策代价/重评触发条件",
@@ -24,7 +30,13 @@
   },
   "processImprovement": {
     "proposedOR": "OR-PROC-REVIEW-001（待VP决策是否立OR）：系统工程师竞分流程规范——评估矩阵必填+ADR格式+架构师独立评审",
-    "affectedDeliverableTemplate": "docs/templates/交付件_需求分析和系统设计说明书.md §4.1 竟分节格式约束"
+    "affectedDeliverableTemplate": "docs/templates/交付件_需求分析和特性设计说明书.md §4.1 竟分节格式约束"
+  },
+  "reporterConfirm": {
+    "required": true,
+    "by": "human-ceo",
+    "status": "pending",
+    "note": "assignee fix.immediate 已落盘；不关单，待提出人确认"
   },
   "history": [
     {
@@ -32,6 +44,12 @@
       "action": "opened",
       "by": "ag-chenfangsi",
       "note": "总裁三轮纠正后发现的流程问题，根因是设计者自评竞分的系统性偏差"
+    },
+    {
+      "ts": "2026-07-06T23:05:00+08:00",
+      "action": "fix_done",
+      "by": "ag-chenfangsi",
+      "note": "§4.1B 评估矩阵 + ADR-ORCH-001/002 落盘 V1.19；TR1 占位符文档已存在；待 human-ceo reporter_confirm，禁止 assignee 关单"
     }
   ]
 }

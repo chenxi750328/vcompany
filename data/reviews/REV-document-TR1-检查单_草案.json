@@ -1,0 +1,149 @@
+{
+  "reviewId": "REV-document-TR1-检查单_草案",
+  "targetType": "document",
+  "targetId": "TR1-检查单_草案",
+  "targetRef": "docs/03-ipd/TR1-检查单_草案.md",
+  "title": "文档评审 · docs/03-ipd/TR1-检查单_草案.md",
+  "projectId": "vcompany-v1",
+  "status": "ready_to_close",
+  "ownerMemberId": null,
+  "woRef": null,
+  "reviewers": [],
+  "comments": [
+    {
+      "commentId": "C-20260706155107732",
+      "ts": "2026-07-06T15:47:00+08:00",
+      "author": "ag-chenzhenggu",
+      "body": "13 条 document REV + 1 条 resolved issue REV 已写 closure PASS（ag-chenzhenggu）。document 类 open 已清零；review-open-gate exit 1 因 3 条 issue REV 仍 open（2 BLOCK + 1 WARN），派活归 PO，非本 QA 轮 scope。REV-issue-ISSUE-REVIEW-CLOSURE-20260703-001 仍 qaClosurePending，待下轮单独 closure。",
+      "severity": "NOTE",
+      "category": "implementation",
+      "source": "outbox",
+      "location": {
+        "file": "docs/03-ipd/TR1-检查单_草案.md"
+      },
+      "status": "open",
+      "authorKind": "ag",
+      "sourceRef": "data/chenzhenggu/outbox/REV-closure-scan-qa-chenzhenggu-20260706.json#output",
+      "authorLabel": "陈正孤",
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "ed48d6b207b2128e",
+      "reviewRound": 1,
+      "docVersion": null,
+      "docContentHash": "6805e47eaf3eb99b"
+    }
+  ],
+  "rounds": [],
+  "closure": {
+    "verdict": null,
+    "closedAt": null,
+    "closedBy": null,
+    "note": "回滚：编排代签无效 · reporter-confirm-rollback"
+  },
+  "defectSummary": {
+    "totalComments": 1,
+    "open": 1,
+    "closed": 0,
+    "openBySeverity": {
+      "BLOCK": 0,
+      "WARN": 0,
+      "NOTE": 1,
+      "INFO": 0
+    },
+    "openByCategory": {
+      "implementation": 1
+    },
+    "openDefects": 0,
+    "closureRate": 0.0,
+    "blockersOpen": 0
+  },
+  "qualityGoals": {
+    "overallScore": 70,
+    "defectScore": 75,
+    "closureScore": 85,
+    "gateScore": 100,
+    "signoffScore": 100,
+    "blockersOpen": 0,
+    "openWarnMax": 3
+  },
+  "qualityAssessment": {
+    "scores": {
+      "defect": 100.0,
+      "closure": 0,
+      "gate": 100.0,
+      "signoff": 80.0
+    },
+    "weights": {
+      "defect": 0.45,
+      "closure": 0.35,
+      "gate": 0.1,
+      "signoff": 0.1
+    },
+    "overallScore": 63.0,
+    "grade": "D",
+    "goals": {
+      "overallScore": 70,
+      "defectScore": 75,
+      "closureScore": 85,
+      "gateScore": 100,
+      "signoffScore": 100,
+      "blockersOpen": 0,
+      "openWarnMax": 3
+    },
+    "criteria": [
+      {
+        "id": "overallScore",
+        "label": "综合分",
+        "met": false,
+        "actual": 63.0,
+        "target": 70
+      },
+      {
+        "id": "blockers",
+        "label": "BLOCK 开放",
+        "met": true,
+        "actual": 0,
+        "target": 0
+      },
+      {
+        "id": "defectScore",
+        "label": "缺陷分",
+        "met": true,
+        "actual": 100.0,
+        "target": 75
+      },
+      {
+        "id": "closureScore",
+        "label": "闭环分",
+        "met": false,
+        "actual": 0,
+        "target": 85
+      }
+    ],
+    "baselineReady": false,
+    "baselineStatus": {},
+    "computedAt": "2026-07-07T09:37:26.829018+08:00"
+  },
+  "createdAt": "2026-06-30T14:53:50.763845+08:00",
+  "updatedAt": "2026-07-07T09:37:26.828957+08:00",
+  "sources": [
+    "outbox"
+  ],
+  "roundWorkflow": {
+    "roundNumber": 1,
+    "phase": "collecting",
+    "docBinding": {
+      "version": null,
+      "contentHash": "6805e47eaf3eb99b",
+      "targetRef": "docs/03-ipd/TR1-检查单_草案.md"
+    },
+    "requiredSubmitters": [
+      "human-vp",
+      "human-ceo"
+    ],
+    "submissions": {}
+  },
+  "reporterSignoffs": [],
+  "reporterSignoffEvidence": []
+}

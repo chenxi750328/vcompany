@@ -1,0 +1,893 @@
+{
+  "reviewId": "REV-document-M0-调度方案组件设计",
+  "targetType": "document",
+  "targetId": "M0-调度方案组件设计_V1",
+  "targetRef": "docs/05-arch/M0-调度方案组件设计_V1.md",
+  "title": "M0 调度方案 · 组件设计 V1.6",
+  "projectId": "vcompany-v1",
+  "status": "ready_to_close",
+  "ownerMemberId": "human-vp",
+  "woRef": "WO-MGMT-M0-STACK-01",
+  "authorWoRef": "WO-DESIGN-M0-SCHED-REV-R2",
+  "reviewers": [
+    {
+      "memberId": "ag-chenfangsi",
+      "displayName": "陈方思",
+      "role": "syseng",
+      "track": "syseng"
+    },
+    {
+      "memberId": "ag-chenfangzhu",
+      "displayName": "陈方柱",
+      "role": "arch",
+      "track": "arch"
+    },
+    {
+      "memberId": "ag-chenzhenggu",
+      "displayName": "陈正孤",
+      "role": "qa-integration",
+      "track": "qa-integration"
+    },
+    {
+      "track": "te",
+      "memberId": "ag-chenzhengqi",
+      "displayName": "陈正齐",
+      "role": "测试·#8 可验证性",
+      "reviewerKind": "content"
+    }
+  ],
+  "comments": [
+    {
+      "commentId": "C-M0SCHED-001",
+      "ts": "2026-06-30T09:45:00+08:00",
+      "author": "human-vp",
+      "authorLabel": "陈小五-VP",
+      "authorKind": "human",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "section": "§4.2 / §5"
+      },
+      "body": "M0 草稿将「所有 needs_wake」经 vp-console→trigger-plane→wake VP，与架构主链 wo-dag→dispatcher→runtime-adapter 冲突。OpenClaw headless（ag-chenzhengqi/DeepSeek）测试节点不应默认 wake VP IDE。请裁定：vp_session+memberId 是否必须 wo-dag 直调 ag_dispatch。",
+      "status": "fixed",
+      "source": "legacy-import",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.852274+08:00",
+      "resolvedBy": "human-vp",
+      "resolution": "提出人确认 · 调度方案"
+    },
+    {
+      "commentId": "C-M0SCHED-002",
+      "ts": "2026-06-30T09:45:00+08:00",
+      "author": "human-vp",
+      "authorLabel": "陈小五-VP",
+      "authorKind": "human",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "section": "§5 / 实现"
+      },
+      "body": "§5 仅定义 probe_*→ag_dispatch；未定义 gate_m0_test_* 的 vp_session+memberId。实现侧 cursor_agent_run_lib 只写 needs_wake，ag_dispatch.py 缺失，#8 挂死。请补全节点类型→dispatch 规则并写验收 gate。",
+      "status": "fixed",
+      "source": "legacy-import",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.852311+08:00",
+      "resolvedBy": "human-vp",
+      "resolution": "提出人确认 · 调度方案"
+    },
+    {
+      "commentId": "C-M0SCHED-003",
+      "ts": "2026-06-30T10:00:00+08:00",
+      "author": "human-ceo",
+      "authorLabel": "总裁",
+      "authorKind": "human",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "section": "§11"
+      },
+      "body": "M0 AG 不全允许 VP 代工：须在方案 C（异常管理面 escalate）与方案 D（dispatcher 路由 vp-proxy）中择一，并写 m0-vp-proxy-policy.json；禁止无审计手操（#7 样本）。",
+      "status": "fixed",
+      "source": "legacy-import",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.898979+08:00",
+      "resolvedBy": "human-ceo",
+      "resolution": "提出人确认 · 调度方案"
+    },
+    {
+      "commentId": "C-M0SCHED-004",
+      "ts": "2026-06-30T10:00:00+08:00",
+      "author": "human-ceo",
+      "authorLabel": "总裁",
+      "authorKind": "human",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "section": "§12"
+      },
+      "body": "AG 访谈/自我改进须绑定 session-context-manifest.json（编制L1-L4+运行时引用路径）；口试答路径而非背稿。请评审是否开 WO 实现 ag-context-manifest-gate。",
+      "status": "fixed",
+      "source": "legacy-import",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.899009+08:00",
+      "resolvedBy": "human-ceo",
+      "resolution": "提出人确认 · 调度方案"
+    },
+    {
+      "commentId": "C-M0SCHED-005",
+      "ts": "2026-06-30T09:40:00+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "section": "§4–§7 / 集成 REV R1"
+      },
+      "body": "V1.2 已承认 §2.1 主链并废弃方案 B 叙事，但 §4.1/§6/§7 仍保留 AR-COMP-SCHEDULER-001+needs_wake 快照链，与 §2.1/§5 方案 A 自相矛盾。§6.2 仍写 vp-console 为「唯一 wake 写入点」，未限定为 T3/president/显式 proxy。实现：scripts/ag_dispatch.py 缺失；cursor_agent_run_lib.py L753 对 vp_session 默认 needs_wake=true（仍走 B）。§9 引用的 m0-scheduler-boundary-gate.py 本枝不存在。集成 REV R1：不可关单。",
+      "status": "fixed",
+      "source": "legacy-import",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.941846+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "全部提出人 signoff · 复关"
+    },
+    {
+      "commentId": "C-M0SCHED-006",
+      "ts": "2026-06-30T09:40:00+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "section": "§11"
+      },
+      "body": "§11 仍「评审须裁定」未给出单一组合裁定。系统工程建议（待架构/总裁确认）：T1→方案 A（wo-dag→ag_dispatch）；T2→方案 E+m0-vp-proxy-policy.json；T3→方案 C；方案 B 删除；方案 D 作 dispatch 预检失败时的 vp-proxy 路由。总裁 C-003 要求的 policy 文件须列为交付物路径，不能仅表格描述。",
+      "status": "fixed",
+      "source": "legacy-import",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.941887+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "全部提出人 signoff · 复关"
+    },
+    {
+      "commentId": "C-M0SCHED-007",
+      "ts": "2026-06-30T09:40:00+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "section": "§12"
+      },
+      "body": "§12 manifest 机制方向正确，与调度策略 §4 同源。不阻塞本稿关单，但须：① 明确 ag-context-manifest-gate 归属 WO（建议 WO-DEV-M0-GOV-CONSOLE 或独立 CHORE）；② §12 不得替代 §11 派活链裁定；③ dispatch/wake 未带 manifest 前 #8 仍不可验收。",
+      "status": "fixed",
+      "source": "legacy-import",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.941892+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "全部提出人 signoff · 复关"
+    },
+    {
+      "commentId": "C-M0SCHED-008",
+      "ts": "2026-06-30T14:00:00+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方柱",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "section": "§11 / 架构裁定"
+      },
+      "body": "架构裁定（R1）：T1→A（+D fallback）；T2→E+m0-vp-proxy-policy.json；T3→C；B 废弃。§11「评审须裁定」须改已裁定表述并落盘 policy 路径。同意陈方思 C-005/006：§4–§7 与目标态未统一，§6.2 wake 表述须收窄至 T3/proxy。",
+      "status": "fixed",
+      "source": "legacy-import",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.723741+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "提出人确认 · 调度方案"
+    },
+    {
+      "commentId": "C-20260630103758383",
+      "ts": "2026-06-30T10:37:58.383602+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "file": "/docs/05-arch/M0-调度方案组件设计_V1.md"
+      },
+      "body": "这文档写的太差了，没有设计模版的么，模块间的接口流程图，每个SR/AR需求描述，对应高各模块的实现流程，乱糟糟的。你说的几个备选方案也没看到。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.899013+08:00",
+      "resolvedBy": "human-ceo",
+      "resolution": "提出人确认 · 调度方案",
+      "dedupeKey": "f3f50e0e44648fe5",
+      "reviewRound": 1,
+      "docVersion": "V1",
+      "docContentHash": "2d8ce014e6574a9f"
+    },
+    {
+      "commentId": "C-20260630104805191",
+      "ts": null,
+      "author": "ag-unknown",
+      "body": "{\"severity\": \"BLOCK\", \"section\": \"§7 / 实现\", \"text\": \"vp-cerebellum.py 无 wo-scheduler-tick/scheduler-last-tick 引用，与 §4.2/§7 声明不一致；关 REV 前须对齐或文档降级为「目标态」\"}",
+      "severity": "BLOCK",
+      "category": "defect",
+      "source": "outbox",
+      "location": {
+        "file": "docs/05-arch/M0-调度方案组件设计_V1.md",
+        "layer": "ARCH"
+      },
+      "status": "fixed",
+      "authorKind": "ag",
+      "sourceRef": "data/chenfangzhu/outbox/REV-document-M0-调度方案组件设计-arch-chenfangzhu-r1.json#issue:0",
+      "authorLabel": "AG",
+      "resolvedAt": "2026-06-30T11:02:20.042320+08:00",
+      "resolvedBy": "human-vp",
+      "resolution": "V1.3 §7 DEBT：vp-cerebellum 与 scheduler 引用不一致，标目标/当前分离。",
+      "dedupeKey": "38e981e2527674fd",
+      "reviewRound": 1,
+      "docVersion": "V1.2",
+      "docContentHash": "4b263f5923375156"
+    },
+    {
+      "commentId": "C-20260630104805192",
+      "ts": null,
+      "author": "ag-unknown",
+      "body": "{\"severity\": \"WARN\", \"section\": \"§6.2\", \"text\": \"「vp-console→trigger-plane 唯一 wake 写入点」表述易误读为 routine 也经此；建议改为「管理面 escalate / M0-proxy（带 reason）唯一 wake 写入点」\"}",
+      "severity": "WARN",
+      "category": "defect",
+      "source": "outbox",
+      "location": {
+        "file": "docs/05-arch/M0-调度方案组件设计_V1.md",
+        "layer": "ARCH"
+      },
+      "status": "fixed",
+      "authorKind": "ag",
+      "sourceRef": "data/chenfangzhu/outbox/REV-document-M0-调度方案组件设计-arch-chenfangzhu-r1.json#issue:1",
+      "authorLabel": "AG",
+      "resolvedAt": "2026-06-30T11:02:20.042901+08:00",
+      "resolvedBy": "human-vp",
+      "resolution": "V1.3 §6.2 已改为「管理面 escalate / M0-proxy（带 reason）」表述。",
+      "dedupeKey": "9ca7b5879e849d48",
+      "reviewRound": 1,
+      "docVersion": "V1.2",
+      "docContentHash": "4b263f5923375156"
+    },
+    {
+      "commentId": "C-M0SCHED-009",
+      "ts": "2026-06-30T11:35:00+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "general",
+      "location": {
+        "section": "§9"
+      },
+      "body": "§9 仍引用 scripts/wake_replay_test.py --strict，本枝不存在；与 R1「只列本枝 gate」自相违。删行或改「DEBT · 合 trigger-plane 枝后启用」。不阻塞 V1.3 设计稿 PASS。",
+      "status": "fixed",
+      "reviewRound": 2,
+      "docVersion": "V1.3",
+      "docContentHash": "fb577ecb79153aa5",
+      "resolvedAt": "2026-07-07T08:02:50.941895+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "全部提出人 signoff · 复关"
+    },
+    {
+      "commentId": "C-20260630110736333",
+      "ts": "2026-06-30T11:07:36.333700+08:00",
+      "author": "human-ceo",
+      "authorLabel": "陈菩提",
+      "authorKind": "human",
+      "severity": "BLOCK",
+      "category": "general",
+      "location": {
+        "file": "/docs/05-arch/M0-调度方案组件设计_V1.md",
+        "section": "1.1 SR / AR 需求追溯（编制模版必填）"
+      },
+      "body": "1.1 SR / AR 需求追溯（编制模版必填） 这是你编的么，还是真实的OR/FT/SR/AR,M0涉及的就这几条么？",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.899017+08:00",
+      "resolvedBy": "human-ceo",
+      "resolution": "提出人确认 · 调度方案",
+      "dedupeKey": "2c3d801dc9c73ecf",
+      "reviewRound": 2,
+      "docVersion": "V1.3",
+      "docContentHash": "fb577ecb79153aa5"
+    },
+    {
+      "commentId": "C-20260630140532618",
+      "ts": null,
+      "author": "ag-unknown",
+      "body": "{\"severity\": \"WARN\", \"section\": \"§1.1\", \"text\": \"缺 scope 脚注：本表仅覆盖调度派活横切 OR/SR/FT，非 M0 五栈全量；五模块 OR 见 docs/03-ipd/m0-design/*-测试用例_V1.md。建议作者回应总裁 BLOCK 时补注\"}",
+      "severity": "WARN",
+      "category": "defect",
+      "source": "outbox",
+      "location": {
+        "file": "docs/05-arch/M0-调度方案组件设计_V1.md",
+        "layer": "QA-INTEGRATION"
+      },
+      "status": "fixed",
+      "authorKind": "ag",
+      "sourceRef": "data/ag-chenzhenggu/outbox/REV-document-M0-调度方案组件设计-qa-claude-r2.json#issue:0",
+      "authorLabel": "AG",
+      "resolvedAt": "2026-06-30T14:50:37.634031+08:00",
+      "resolvedBy": "human-vp",
+      "resolution": "V1.4 §1.1 范围脚注 + §1.1.1 五栈 OR 索引已落盘",
+      "dedupeKey": "f71318a17fd21789",
+      "reviewRound": 3,
+      "docVersion": "V1.4",
+      "docContentHash": "f8925c0284a579b9"
+    },
+    {
+      "commentId": "C-20260630140532618",
+      "ts": null,
+      "author": "ag-unknown",
+      "body": "{\"severity\": \"WARN\", \"section\": \"§9\", \"text\": \"仍引用本枝不存在的 scripts/m0-probe-verify-gate.py 与 scripts/wake_replay_test.py；建议删行或改「DEBT · 合入后启用」，与 R1 删 phantom gate 纪律一致\"}",
+      "severity": "WARN",
+      "category": "defect",
+      "source": "outbox",
+      "location": {
+        "file": "docs/05-arch/M0-调度方案组件设计_V1.md",
+        "layer": "QA-INTEGRATION"
+      },
+      "status": "fixed",
+      "authorKind": "ag",
+      "sourceRef": "data/ag-chenzhenggu/outbox/REV-document-M0-调度方案组件设计-qa-claude-r2.json#issue:1",
+      "authorLabel": "AG",
+      "resolvedAt": "2026-06-30T14:50:37.634031+08:00",
+      "resolvedBy": "human-vp",
+      "resolution": "V1.4 §9.1 跨枝 DEBT 表；主清单不含 phantom gate",
+      "dedupeKey": "902bcaad959e1b91",
+      "reviewRound": 3,
+      "docVersion": "V1.4",
+      "docContentHash": "f8925c0284a579b9"
+    },
+    {
+      "commentId": "C-20260630140532619",
+      "ts": null,
+      "author": "ag-unknown",
+      "body": "{\"severity\": \"WARN\", \"section\": \"§9\", \"text\": \"仍引用 scripts/m0-probe-verify-gate.py，本枝不存在；建议删或标「待实现」以免与 R1 删 phantom gate 原则冲突\"}",
+      "severity": "WARN",
+      "category": "defect",
+      "source": "outbox",
+      "location": {
+        "file": "docs/05-arch/M0-调度方案组件设计_V1.md",
+        "layer": "ARCH"
+      },
+      "status": "fixed",
+      "authorKind": "ag",
+      "sourceRef": "data/chenfangzhu/outbox/REV-document-M0-调度方案组件设计-arch-chenfangzhu-r2.json#issue:0",
+      "authorLabel": "AG",
+      "resolvedAt": "2026-06-30T14:50:37.634031+08:00",
+      "resolvedBy": "human-vp",
+      "resolution": "V1.4 §9.1 跨枝 DEBT 表；主清单不含 phantom gate",
+      "dedupeKey": "47262abf54d85ddb",
+      "reviewRound": 3,
+      "docVersion": "V1.4",
+      "docContentHash": "f8925c0284a579b9"
+    },
+    {
+      "commentId": "C-20260630140532619",
+      "ts": null,
+      "author": "ag-chenzhenggu",
+      "body": "缺 scope 脚注：本表仅覆盖调度派活横切 OR/SR/FT，非 M0 五栈全量；五模块 OR 见 docs/03-ipd/m0-design/*-测试用例_V1.md。建议作者回应总裁 BLOCK 时补注，免读者误判「M0 仅这几条」",
+      "severity": "WARN",
+      "category": "defect",
+      "source": "outbox",
+      "location": {
+        "file": "docs/05-arch/M0-调度方案组件设计_V1.md",
+        "layer": "QA-INTEGRATION"
+      },
+      "status": "open",
+      "authorKind": "ag",
+      "sourceRef": "data/chenzhenggu/outbox/REV-document-M0-调度方案组件设计-qa-claude-r2.json#issue:0",
+      "authorLabel": "陈正孤",
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "6c2fc4f7c7d8fabd",
+      "reviewRound": 3,
+      "docVersion": "V1.4",
+      "docContentHash": "f8925c0284a579b9"
+    },
+    {
+      "commentId": "C-20260630140532619",
+      "ts": null,
+      "author": "ag-chenzhenggu",
+      "body": "仍引用本枝不存在的 scripts/m0-probe-verify-gate.py 与 scripts/wake_replay_test.py；建议删行或改「DEBT · 合入后启用」，与 R1 删 phantom gate 纪律一致",
+      "severity": "WARN",
+      "category": "defect",
+      "source": "outbox",
+      "location": {
+        "file": "docs/05-arch/M0-调度方案组件设计_V1.md",
+        "layer": "QA-INTEGRATION"
+      },
+      "status": "open",
+      "authorKind": "ag",
+      "sourceRef": "data/chenzhenggu/outbox/REV-document-M0-调度方案组件设计-qa-claude-r2.json#issue:1",
+      "authorLabel": "陈正孤",
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "8f5527632b0a9302",
+      "reviewRound": 3,
+      "docVersion": "V1.4",
+      "docContentHash": "f8925c0284a579b9"
+    },
+    {
+      "commentId": "C-20260630150201949",
+      "ts": "2026-06-30T15:02:01.949679+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "integration",
+      "location": {
+        "section": "§1.1.1 五栈索引"
+      },
+      "body": "【包级集成 REV R3】六稿联合：横切真源 V1.4 与五栈 V1.2 边界一致。包级 CONDITIONAL_PASS；实现债 ag_dispatch 不阻设计关单。机读：data/reviews/M0-design-pack-integration-verdict.json",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.941899+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "bd9cd97abdd0d6ef",
+      "reviewRound": 3,
+      "docVersion": "V1.4",
+      "docContentHash": "f8925c0284a579b9"
+    },
+    {
+      "commentId": "C-20260630151450855",
+      "ts": "2026-06-30T15:14:50.855198+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "arch_template_gap",
+      "location": {
+        "section": "§6 dispatcher.dispatch",
+        "file": "docs/05-arch/M0-调度方案组件设计_V1.md"
+      },
+      "body": "横切 V1.5 方向可批，但 **dispatcher 仍无请求/响应/错误语义表**（模版 §5.1）。#8 链在 wo-dag 有 mermaid，本稿 §6 未给出 dispatch_task JSON schema。不能以「五栈另写」为由跳过横切门面契约。**CONDITIONAL_PASS**，非 GREEN。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.723771+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "提出人确认 · 调度方案",
+      "dedupeKey": "0548e15ca40a4fd9",
+      "reviewRound": 3,
+      "docVersion": "V1.5",
+      "docContentHash": "4e38cb85859606b1"
+    },
+    {
+      "commentId": "C-20260630151526512",
+      "ts": "2026-06-30T15:15:26.512733+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "integration",
+      "location": {
+        "section": "包级重审 R4"
+      },
+      "body": "组件设计（非 dev 模版）：V1.5 横切真源合格；§1.1.1 五栈索引、§7 实现债、policy 机读齐备。implementationVerdict=DEFERRED（ag_dispatch）。文档 PASS。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.941902+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "0e39624aacea3532",
+      "reviewRound": 3,
+      "docVersion": "V1.5",
+      "docContentHash": "4e38cb85859606b1"
+    },
+    {
+      "commentId": "C-20260630151954964",
+      "ts": "2026-06-30T15:19:54.964009+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "arch_author_patch",
+      "location": {
+        "section": "§F dispatcher 横切 §6.5",
+        "supplement": "data/chenfangzhu/outbox/REV-M0-design-arch-supplement-r1.md"
+      },
+      "body": "【架构补稿·横切】见 `data/chenfangzhu/outbox/REV-M0-design-arch-supplement-r1.md` §F。建议在 §6 新增 §6.5 dispatcher.dispatch 门面（与 wo-dag §5.1.1 同构，五栈只引用不重复）。\n\n横切 CONDITIONAL_PASS 条件：§6.5 落盘 + 五栈引用指针。当前 V1.5 方向 OK，缺门面契约表。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.723776+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "提出人确认 · 调度方案",
+      "dedupeKey": "9c7c191e517af405",
+      "reviewRound": 3,
+      "docVersion": "V1.5",
+      "docContentHash": "4e38cb85859606b1"
+    },
+    {
+      "commentId": "C-20260630152206244",
+      "ts": "2026-06-30T15:22:06.244660+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "integration",
+      "location": {
+        "section": "包级重审 R4"
+      },
+      "body": "组件设计（非 dev 模版）：V1.5 横切真源合格；§1.1.1 五栈索引、§7 实现债、policy 机读齐备。implementationVerdict=DEFERRED（ag_dispatch）。文档 PASS。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.941905+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "edf9197b8b237905",
+      "reviewRound": 3,
+      "docVersion": "V1.5",
+      "docContentHash": "4e38cb85859606b1"
+    },
+    {
+      "commentId": "C-20260630154434970",
+      "ts": "2026-06-30T15:44:34.970532+08:00",
+      "author": "ag-chenzhengqi",
+      "authorLabel": "陈正齐",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "implementation",
+      "location": {},
+      "body": "【TE R4 · 陈正齐】testVerdict PASS。§1.1.1 五栈测试索引与 wo-dag/trigger 用例 V1.1 对齐；T1 dispatch（TC-WD-03）与 T3 wake 白名单（TC-TR-03）边界清晰。#8 m0-test-exec-gate 预期 FAIL（ag_dispatch 债）不阻设计基线。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": "data/ag-chenzhengqi/outbox/REV-M0-design-batch-te-llama-r4.json",
+      "resolvedAt": "2026-07-07T08:02:50.811662+08:00",
+      "resolvedBy": "ag-chenzhengqi",
+      "resolution": "提出人确认 · 调度方案",
+      "dedupeKey": "09881fa720bf2de8",
+      "reviewRound": 3,
+      "docVersion": "V1.6",
+      "docContentHash": "2f1787cb010053e4"
+    },
+    {
+      "commentId": "C-20260706124628012",
+      "ts": "2026-07-06T12:46:28.012856+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "integration",
+      "location": {
+        "section": "包级重审 R4"
+      },
+      "body": "组件设计（非 dev 模版）：V1.5 横切真源合格；§1.1.1 五栈索引、§7 实现债、policy 机读齐备。implementationVerdict=DEFERRED（ag_dispatch）。文档 PASS。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.941908+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "32951c1fdc044371",
+      "reviewRound": 3,
+      "docVersion": "V1.6",
+      "docContentHash": "229a4b91f3cb33a2"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "submittedAt": "2026-06-30T10:57:34.571376+08:00",
+      "submittedBy": "human-ceo",
+      "submissions": {
+        "ag-chenfangsi": {
+          "memberId": "ag-chenfangsi",
+          "role": "syseng",
+          "reviewRound": 1,
+          "verdict": "FAIL",
+          "submittedAt": "2026-06-30T09:40:00+08:00",
+          "contentHash": "d8db45b4608f4a31d413b2a6aa2c4727daa47c21d7878abe701d9a258e04df30",
+          "summary": "V1.2 方向正确（§0/§2.1/§11 承认主链冲突），但正文 §4–§7 与 §5/§11 目标态未统一；实现与 §9 验收均未就绪。R1 不可 PASS。",
+          "mustFixBeforeRound2": [
+            "删除或重写 §4.1/§6/§7：wo-dag 推进与 dispatcher/ag_dispatch 挂钩，needs_wake 仅 T3/president/audit proxy",
+            "§11 落盘裁定：A+E+C(+D fallback) + data/m0-vp-proxy-policy.json schema",
+            "§5 补 gate_m0_test_* 与 #8 派活链 + 机读 gate（dispatch 成功 / 禁止默认 wake）",
+            "统一快照文件名；§9 只列本枝存在的 gate",
+            "AR-COMP-SCHEDULER-001 映射到 wo-dag 或开 ISSUE 改 §5.2 元素表"
+          ]
+        },
+        "ag-chenfangzhu": {
+          "memberId": "ag-chenfangzhu",
+          "role": "arch",
+          "reviewRound": 1,
+          "archVerdict": "YELLOW",
+          "documentVerdict": "CONDITIONAL_PASS",
+          "submittedAt": "2026-06-30T14:00:00+08:00",
+          "contentHash": "d8db45b4608f4a31d413b2a6aa2c4727daa47c21d7878abe701d9a258e04df30",
+          "summary": "V1.2 架构方向可批：主链 wo-dag→dispatcher→runtime；vp-console 仅 escalate/deliver_scheduler_async；方案 B 废弃。文档 CONDITIONAL_PASS；实现与 §4–§7 正文仍矛盾，R1 不可关单。",
+          "outbox": "data/chenfangzhu/outbox/REV-document-M0-调度方案组件设计-arch-chenfangzhu-r1.json",
+          "rulings": {
+            "T1": "方案 A：vp_session+memberId 必须 dispatcher.dispatch，禁止 routine needs_wake",
+            "T2": "方案 E + m0-vp-proxy-policy.json",
+            "T3": "方案 C escalate",
+            "fallback": "方案 D dispatch 失败时 vp-proxy",
+            "scheme_B": "废弃"
+          }
+        },
+        "ag-chenzhenggu": {
+          "at": "2026-06-30T10:57:34.566109+08:00",
+          "note": "集成 REV R1：过程可验收性待作者改稿后复评",
+          "memberLabel": "陈正孤"
+        },
+        "human-vp": {
+          "at": "2026-06-30T10:57:34.568065+08:00",
+          "note": "VP 登记：R1 意见收齐，转作者修订",
+          "memberLabel": "陈小五"
+        },
+        "human-ceo": {
+          "at": "2026-06-30T10:57:34.570331+08:00",
+          "note": "总裁 R1 已阅，请作者按 BLOCK 改版",
+          "memberLabel": "陈菩提"
+        }
+      },
+      "note": "总裁 R1 已阅，请作者按 BLOCK 改版",
+      "openCount": 11,
+      "docBinding": {
+        "version": "V1.2",
+        "contentHash": "4b263f5923375156",
+        "targetRef": "docs/05-arch/M0-调度方案组件设计_V1.md"
+      },
+      "taskId": "review-round-REV-document-M0-调度方案组件设计-r1",
+      "dispatch": {
+        "ok": true,
+        "route": "inbox-fallback",
+        "taskId": "review-round-REV-document-M0-调度方案组件设计-r1",
+        "path": "data/human-vp/inbox/review-round-REV-document-M0-调度方案组件设计-r1.json",
+        "primaryError": "No module named 'ag_dispatch'"
+      }
+    },
+    {
+      "round": 2,
+      "submittedAt": "2026-06-30T11:53:52.126146+08:00",
+      "submittedBy": "human-vp",
+      "submissions": {
+        "ag-chenfangsi": {
+          "memberId": "ag-chenfangsi",
+          "role": "syseng",
+          "reviewRound": 2,
+          "verdict": "PASS",
+          "documentVerdict": "PASS",
+          "implementationVerdict": "DEFERRED",
+          "submittedAt": "2026-06-30T11:35:00+08:00",
+          "contentHash": "fb577ecb79153aa56f15c9e7e1605760ba29e2507941ee492b22b244da7bd6f6",
+          "summary": "V1.3 满足 R1 全部 mustFix：目标/当前分离、§10 裁定落盘 policy、SR/AR+mermaid、§5 #8 链。设计稿可作 M0 调度目标态真源。实现债（ag_dispatch、needs_wake）已在 §7 诚实标注，不阻塞文档关单。",
+          "residualWarn": [
+            "§9 仍列 wake_replay_test.py 本枝不存在，须删或标 DEBT/pending",
+            "m0-test-exec-gate --gate 仍 FAIL（缺 dispatch/报告），与 §7 一致，#8 栈节点不可关"
+          ],
+          "r1MustFixChecklist": {
+            "targetCurrentSplit": true,
+            "policyJson": true,
+            "gateM0TestChain": true,
+            "snapshotUnified": true,
+            "schedulerMapsWoDag": true,
+            "removeNonexistentGates": "partial_wake_replay_remains"
+          }
+        },
+        "ag-chenfangzhu": {
+          "memberId": "ag-chenfangzhu",
+          "role": "arch",
+          "reviewRound": 2,
+          "archVerdict": "GREEN",
+          "documentVerdict": "PASS",
+          "submittedAt": "2026-06-30T15:00:00+08:00",
+          "contentHash": "fb577ecb79153aa5",
+          "summary": "V1.3 目标/当前态分离清晰，主链与 R1 裁定、policy 一致；§9 phantom gate（m0-probe-verify）一处 WARN，不阻文档 PASS。",
+          "outbox": "data/chenfangzhu/outbox/REV-document-M0-调度方案组件设计-arch-chenfangzhu-r2.json",
+          "residualWarn": [
+            "§9 m0-probe-verify-gate.py 本枝不存在"
+          ]
+        },
+        "human-ceo": {
+          "at": "2026-06-30T11:10:16.461752+08:00",
+          "note": "我这边无补充",
+          "memberLabel": "陈菩提"
+        },
+        "ag-chenzhenggu": {
+          "at": "2026-06-30T11:53:44.860559+08:00",
+          "note": "V1.3 可作 #8 实现 WO 过程可验收输入基线：§5/#8 链+§7 实现债+policy 机读齐备；§9 两处 phantom gate 与 §1.1 缺 scope 脚注为 WARN，不阻设计基线冻结。",
+          "memberLabel": "陈正孤",
+          "memberId": "ag-chenzhenggu",
+          "role": "qa-integration",
+          "reviewRound": 2,
+          "integrationVerdict": "PASS",
+          "documentVerdict": "PASS",
+          "submittedAt": "2026-06-30T17:30:00+08:00",
+          "contentHash": "fb577ecb79153aa5",
+          "summary": "V1.3 可作 #8 实现 WO 过程可验收输入基线：§5/#8 链+§7 实现债+policy 机读齐备；§9 两处 phantom gate 与 §1.1 缺 scope 脚注为 WARN，不阻设计基线冻结。",
+          "outbox": "data/ag-chenzhenggu/outbox/REV-document-M0-调度方案组件设计-qa-claude-r2.json"
+        },
+        "human-vp": {
+          "at": "2026-06-30T11:53:52.125593+08:00",
+          "note": "VP 登记：陈正孤 QA R2 outbox 已落盘",
+          "memberLabel": "陈小五"
+        }
+      },
+      "note": "VP 登记：陈正孤 QA R2 outbox 已落盘",
+      "openCount": 2,
+      "docBinding": {
+        "version": "V1.3",
+        "contentHash": "fb577ecb79153aa5",
+        "targetRef": "docs/05-arch/M0-调度方案组件设计_V1.md"
+      },
+      "taskId": "review-round-REV-document-M0-调度方案组件设计-r2",
+      "dispatch": {
+        "ok": true,
+        "route": "inbox-fallback",
+        "taskId": "review-round-REV-document-M0-调度方案组件设计-r2",
+        "path": "data/human-vp/inbox/review-round-REV-document-M0-调度方案组件设计-r2.json",
+        "primaryError": "No module named 'ag_dispatch'"
+      }
+    }
+  ],
+  "roundWorkflow": {
+    "roundNumber": 3,
+    "phase": "collecting",
+    "docBinding": {
+      "version": "V1.6",
+      "contentHash": "229a4b91f3cb33a2",
+      "targetRef": "docs/05-arch/M0-调度方案组件设计_V1.md"
+    },
+    "requiredSubmitters": [
+      "ag-chenfangsi",
+      "ag-chenfangzhu",
+      "ag-chenzhenggu",
+      "ag-chenzhengqi",
+      "human-vp",
+      "human-ceo"
+    ],
+    "submissions": {
+      "human-vp": {
+        "at": "2026-06-30T14:29:14.060726+08:00",
+        "note": "VP 登记：M0 设计包 V1.2/V1.4 已补齐并同步看板；待总裁/专家本轮提交。",
+        "memberLabel": "陈小五"
+      },
+      "ag-chenfangzhu": {
+        "at": "2026-06-30T15:14:50.860864+08:00",
+        "note": "【撤回此前 GREEN/PASS】真评审：对照交付件_开发设计说明书。横切 CONDITIONAL_PASS/YELLOW；dispatcher §6 缺接口表。此前 PASS 作废。 已附可粘贴补稿：data/chenfangzhu/outbox/REV-M0-design-arch-supplement-r1.md",
+        "memberLabel": "陈方筑",
+        "documentVerdict": "CONDITIONAL_PASS",
+        "archVerdict": "YELLOW",
+        "outbox": "data/chenfangzhu/outbox/REV-M0-design-real-review-arch-chenfangzhu.json",
+        "realReview": true,
+        "retractsPriorPass": true,
+        "authorPatchRef": "data/chenfangzhu/outbox/REV-M0-design-arch-supplement-r1.md"
+      },
+      "ag-chenfangsi": {
+        "at": "2026-07-06T12:46:28.013866+08:00",
+        "note": "系统工程重审：PASS · 组件设计（非 dev 模版）：V1.5 横切真源合格；§1.1.1 五栈索引、§7 实现债、policy 机读齐备。implementationVerdict=DEFERRED（ag_dispatch）。文档 PASS。",
+        "memberLabel": "陈方思"
+      },
+      "ag-chenzhengqi": {
+        "at": "2026-06-30T15:44:34.971636+08:00",
+        "note": "测试 R4：横切调度稿与五栈用例可验证性 PASS；B-PACK-01 已闭合。",
+        "memberLabel": "陈正齐"
+      },
+      "ag-chenzhenggu": {
+        "at": "2026-06-30T17:30:18.625232+08:00",
+        "note": "QA 集成 R4 redo：integrationVerdict PASS — V1.7 §6.5 与五栈 V1.5/V1.6 边界一致，BLOCK 清零；outbox REV-M0-design-batch-qa-chenzhenggu-r4-redo.json",
+        "memberLabel": "陈正孤"
+      }
+    },
+    "reopenedBy": "human-vp",
+    "reopenNote": "R4 作者修订 V1.5/V1.6：并入陈方柱架构补稿 §A–F；G-CHK §5.1/§9/§10 已填",
+    "reopenedAt": "2026-06-30T15:33:26.947259+08:00"
+  },
+  "closure": {
+    "verdict": null,
+    "closedAt": null,
+    "closedBy": null,
+    "note": "回滚：编排代签无效 · reporter-confirm-rollback"
+  },
+  "processAudit": {
+    "required": true,
+    "auditor": "ag-chenfangse",
+    "displayName": "陈方瑟"
+  },
+  "createdAt": "2026-06-30T09:45:00+08:00",
+  "updatedAt": "2026-07-07T09:37:26.827433+08:00",
+  "sources": [
+    "legacy-normalize",
+    "outbox"
+  ],
+  "legacySchema": "review-v1",
+  "defectSummary": {
+    "totalComments": 25,
+    "open": 2,
+    "closed": 23,
+    "openBySeverity": {
+      "BLOCK": 0,
+      "WARN": 2,
+      "NOTE": 0,
+      "INFO": 0
+    },
+    "openByCategory": {
+      "defect": 2
+    },
+    "openDefects": 2,
+    "closureRate": 0.92,
+    "blockersOpen": 0
+  },
+  "qualityAssessment": {
+    "scores": {
+      "defect": 74.0,
+      "closure": 92.0,
+      "gate": 100.0,
+      "signoff": 80.0
+    },
+    "weights": {
+      "defect": 0.45,
+      "closure": 0.35,
+      "gate": 0.1,
+      "signoff": 0.1
+    },
+    "overallScore": 83.5,
+    "grade": "B",
+    "goals": {
+      "overallScore": 70,
+      "defectScore": 75,
+      "closureScore": 85,
+      "gateScore": 100,
+      "signoffScore": 100,
+      "blockersOpen": 0,
+      "openWarnMax": 3
+    },
+    "criteria": [
+      {
+        "id": "overallScore",
+        "label": "综合分",
+        "met": true,
+        "actual": 83.5,
+        "target": 70
+      },
+      {
+        "id": "blockers",
+        "label": "BLOCK 开放",
+        "met": true,
+        "actual": 0,
+        "target": 0
+      },
+      {
+        "id": "defectScore",
+        "label": "缺陷分",
+        "met": false,
+        "actual": 74.0,
+        "target": 75
+      },
+      {
+        "id": "closureScore",
+        "label": "闭环分",
+        "met": true,
+        "actual": 92.0,
+        "target": 85
+      }
+    ],
+    "baselineReady": false,
+    "baselineStatus": {},
+    "computedAt": "2026-07-07T09:37:26.827595+08:00"
+  },
+  "reporterSignoffs": [],
+  "reporterSignoffEvidence": []
+}

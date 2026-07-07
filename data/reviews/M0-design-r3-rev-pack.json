@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "m0-design-rev-pack-v1",
+  "packId": "M0-design-r3-rev",
+  "round": 3,
+  "status": "closed",
+  "integrationVerdict": "PASS",
+  "integrationVerdictAt": "2026-07-06T14:30:00+08:00",
+  "integrationVerdictBy": "ag-chenzhenggu",
+  "integrationVerdictRef": "data/chenzhenggu/outbox/REV-M0-design-r3-qa-final-chenzhenggu.json",
+  "openBlockCount": 0,
+  "convenedAt": "2026-07-06T10:25:00+08:00",
+  "blockedBy": null,
+  "prerequisitePacks": [
+    "data/reviews/TR1-or-tr1-refresh-rev-pack.json"
+  ],
+  "prerequisiteNote": "TR1-or-tr1-refresh-rev integrationVerdict PASS_WITH_CONDITIONS · 2026-07-06",
+  "note": "设计 REV R3 闭环：五栈 V1.7 + 测试 V2 正式 SR 同步 · document REV open=0 · QA integrationVerdict PASS（2026-07-06 最终验收）",
+  "modules": [
+    {
+      "moduleId": "gov-console",
+      "designDoc": "docs/03-ipd/m0-design/gov-console-开发设计_V1.md",
+      "docVersion": "V1.7",
+      "reviewId": "REV-document-M0-gov-console-design"
+    },
+    {
+      "moduleId": "dashboard",
+      "designDoc": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+      "docVersion": "V1.7",
+      "reviewId": "REV-document-M0-dashboard-design"
+    },
+    {
+      "moduleId": "meeting-quad",
+      "designDoc": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+      "docVersion": "V1.7",
+      "reviewId": "REV-document-M0-meeting-quad-design"
+    },
+    {
+      "moduleId": "wo-dag",
+      "designDoc": "docs/03-ipd/m0-design/wo-dag-开发设计_V1.md",
+      "docVersion": "V1.7",
+      "reviewId": "REV-document-M0-wo-dag-design"
+    },
+    {
+      "moduleId": "trigger-plane",
+      "designDoc": "docs/03-ipd/m0-design/trigger-plane-开发设计_V1.md",
+      "docVersion": "V1.7",
+      "reviewId": "REV-document-M0-trigger-plane-design"
+    }
+  ],
+  "requiredReviewers": [
+    { "memberId": "ag-chenfangzhu", "track": "arch" },
+    { "memberId": "ag-chenfangsi", "track": "syseng" },
+    { "memberId": "ag-chenzhengqi", "track": "te" },
+    { "memberId": "ag-chenzhenggu", "track": "qa-integration" },
+    { "memberId": "ag-chenzhengfei", "track": "dev", "focus": "五栈 §9→pathScope · 方言 SR 是否可开发" }
+  ],
+  "gate": "四方 R3 提交 + QA integrationVerdict；test-v2 为 CCB chore 不阻设计关单"
+}

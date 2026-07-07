@@ -1,0 +1,471 @@
+{
+  "schemaVersion": "po-reporter-reconfirm-v1",
+  "ts": "2026-07-07T09:38:46.794970+08:00",
+  "source": "review-governance-full-rollback",
+  "issuer": "human-vp",
+  "title": "提出人重新确认 · 作弊关单回滚后派活",
+  "tasks": [
+    {
+      "seq": 1,
+      "memberId": "ag-chenfangzhu",
+      "action": "reporter_reconfirm",
+      "reviewComments": [],
+      "reviewCommentCount": 0,
+      "issues": [
+        {
+          "issueId": "ISSUE-20260630-L1-REGISTRY-DRIFT",
+          "title": "【L1 真源漂移】陈方柱 AGENTS.md 缺失但 registry 标 complete"
+        }
+      ],
+      "prompt": "提出人重新确认 · ag-chenfangzhu\n评审意见 0 条、问题单 1 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+    },
+    {
+      "seq": 2,
+      "memberId": "ag-chenkelao",
+      "action": "reporter_reconfirm",
+      "reviewComments": [
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260707092226810",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-test",
+          "commentId": "C-20260707092226812",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703161240757",
+          "severity": "WARN",
+          "status": "reopened"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260707090514509",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260707092226816",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260707093621055",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260707090514517",
+          "severity": "BLOCK",
+          "status": "open"
+        }
+      ],
+      "reviewCommentCount": 7,
+      "issues": [
+        {
+          "issueId": "ISSUE-REVIEW-CLOSURE-20260703-001",
+          "title": "R2 测试文档修订未答复集成评审意见（7 评审 165 条 open、43 BLOCK，0 条 resolution）"
+        }
+      ],
+      "prompt": "提出人重新确认 · ag-chenkelao\n评审意见 7 条、问题单 1 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+    },
+    {
+      "seq": 3,
+      "memberId": "ag-chenxiaoer",
+      "action": "reporter_reconfirm",
+      "reviewComments": [
+        {
+          "reviewId": "REV-issue-ISSUE-20260621-001",
+          "commentId": "C-20260630145350737",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-issue-ISSUE-20260630-L1-REGISTRY-DRIFT",
+          "commentId": "C-20260630145350737",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-issue-ISSUE-20260630-M0-SCHED-ARCH-GAP",
+          "commentId": "C-20260630145350738",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-issue-ISSUE-REVIEW-CLOSURE-20260703-001",
+          "commentId": "C-20260706111404929",
+          "severity": "WARN",
+          "status": "open"
+        }
+      ],
+      "reviewCommentCount": 4,
+      "issues": [],
+      "prompt": "提出人重新确认 · ag-chenxiaoer\n评审意见 4 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+    },
+    {
+      "seq": 4,
+      "memberId": "ag-chenzhenggu",
+      "action": "reporter_reconfirm",
+      "reviewComments": [
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101356946",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101356947",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101410016",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101410017",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101410018",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101410019",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101410020",
+          "severity": "INFO",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101556494",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101556495",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101556496",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101556497",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101556499",
+          "severity": "INFO",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101650361",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101650362",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101650364",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101650365",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101650367",
+          "severity": "INFO",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101356943",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101410011",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101410012",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101410013",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101410014",
+          "severity": "INFO",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101556486",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101556487",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101556488",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101556489",
+          "severity": "INFO",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101650346",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101650349",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101650352",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101650354",
+          "severity": "INFO",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101356950",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101410022",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101410023",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101410024",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101410025",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101556502",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101556503",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101556504",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101556505",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101650374",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101650376",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101650377",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101650379",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101356956",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101410032",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101410033",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101410033",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101410034",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101556511",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101556512",
+          "severity": "BLOCK",
+          "status": "open"
+        }
+      ],
+      "reviewCommentCount": 97,
+      "issues": [],
+      "prompt": "提出人重新确认 · ag-chenzhenggu\n评审意见 97 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+    },
+    {
+      "seq": 5,
+      "memberId": "ag-chenzhengqi",
+      "action": "reporter_reconfirm",
+      "reviewComments": [
+        {
+          "reviewId": "REV-issue-ISSUE-REVIEW-CLOSURE-20260703-001",
+          "commentId": "C-20260706154417278",
+          "severity": "WARN",
+          "status": "open"
+        }
+      ],
+      "reviewCommentCount": 1,
+      "issues": [],
+      "prompt": "提出人重新确认 · ag-chenzhengqi\n评审意见 1 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+    },
+    {
+      "seq": 6,
+      "memberId": "human-ceo",
+      "action": "reporter_reconfirm",
+      "reviewComments": [],
+      "reviewCommentCount": 0,
+      "issues": [
+        {
+          "issueId": "ISSUE-20260621-001",
+          "title": "【流程缺陷】TR1系统设计竟分存在合理化偏差——缺乏评估矩阵格式约束和ADR机制"
+        }
+      ],
+      "prompt": "提出人重新确认 · human-ceo\n评审意见 0 条、问题单 1 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+    },
+    {
+      "seq": 7,
+      "memberId": "human-vp",
+      "action": "reporter_reconfirm",
+      "reviewComments": [
+        {
+          "reviewId": "REV-issue-ISSUE-20260612-004",
+          "commentId": "C-20260630145350739",
+          "severity": "BLOCK",
+          "status": "open"
+        }
+      ],
+      "reviewCommentCount": 1,
+      "issues": [],
+      "prompt": "提出人重新确认 · human-vp\n评审意见 1 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+    }
+  ],
+  "dispatchHint": "python3 scripts/ag_dispatch.py --member <id> --task-id PO-RECONFIRM-<id> --source po --prompt '...'"
+}

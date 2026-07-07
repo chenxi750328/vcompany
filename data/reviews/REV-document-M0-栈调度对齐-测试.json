@@ -1,0 +1,747 @@
+{
+  "reviewId": "REV-document-M0-栈调度对齐-测试",
+  "targetType": "document",
+  "targetId": "M0-栈调度对齐-测试用例_V1",
+  "targetRef": "docs/03-ipd/m0-design/M0-栈调度对齐-测试用例_V2.md",
+  "title": "M0 栈调度对齐 · 测试方案/用例 V2",
+  "projectId": "vcompany-v1",
+  "status": "ready_to_close",
+  "ownerMemberId": "ag-chenzhengqi",
+  "woRef": "WO-MGMT-M0-STACK-01",
+  "reviewers": [
+    {
+      "memberId": "ag-chenzhenggu",
+      "displayName": "陈正孤",
+      "role": "QA集成",
+      "track": "qa-integration",
+      "reviewerKind": "content"
+    },
+    {
+      "memberId": "ag-chenfangzhu",
+      "displayName": "陈方柱",
+      "role": "架构师",
+      "track": "arch",
+      "reviewerKind": "content"
+    },
+    {
+      "memberId": "ag-chenfangsi",
+      "displayName": "陈方思",
+      "role": "系统工程师",
+      "track": "syseng",
+      "reviewerKind": "content"
+    },
+    {
+      "memberId": "ag-chenfangse",
+      "displayName": "陈方瑟",
+      "role": "QA过程审计",
+      "track": "qa-process",
+      "reviewerKind": "process"
+    }
+  ],
+  "comments": [
+    {
+      "commentId": "C-20260703101356958",
+      "ts": "2026-07-03T10:13:56.958820+08:00",
+      "author": "ag-chenzhenggu",
+      "authorLabel": "陈正孤",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "integration",
+      "location": {
+        "section": "§9"
+      },
+      "body": "文档 trace 100%；pack 仍受 meeting/trigger live FAIL 阻塞 Wave1，不可标 Q-TST PASS。",
+      "status": "open",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "f88ac1a0a650eb94",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101356974",
+      "ts": "2026-07-03T10:13:56.974869+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "integration",
+      "location": {
+        "section": "§6 INT-DB-01"
+      },
+      "body": "FT/SR 切片 gate 与 INT-* 引用模块 TC-ID 无矛盾；INT-DB-01 修正已合入 §6。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616833+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "517e019efda5e1ff",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101356990",
+      "ts": "2026-07-03T10:13:56.990281+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "integration",
+      "location": {
+        "section": "§9"
+      },
+      "body": "§9 完备度矩阵与五模块 V2 一致；INT-DB-01 已修正为 work-orders HTTP 200。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.474229+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "提出人确认 · 栈对齐 V2",
+      "dedupeKey": "f26f7bf9a1ca29a6",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101410036",
+      "ts": "2026-07-03T10:14:10.037002+08:00",
+      "author": "ag-chenzhenggu",
+      "authorLabel": "陈正孤",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "trace",
+      "location": "M0-test-v2-pack-schedule.json exitCriteria · strict-acceptance.json",
+      "body": "pack exitCriteria 未满足：strict-acceptance 5/8；stack gate exit 1",
+      "status": "open",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "43c042678ab805e0",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101410038",
+      "ts": "2026-07-03T10:14:10.038074+08:00",
+      "author": "ag-chenzhenggu",
+      "authorLabel": "陈正孤",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "trace",
+      "location": "M0-栈调度对齐-测试用例_V2.md §6",
+      "body": "§4.2-deferred INT-MT-01/INT-TR-01 live 仍 FAIL",
+      "status": "open",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "781a4d5178d5433f",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101410039",
+      "ts": "2026-07-03T10:14:10.039040+08:00",
+      "author": "ag-chenzhenggu",
+      "authorLabel": "陈正孤",
+      "authorKind": "ag",
+      "severity": "INFO",
+      "category": "trace",
+      "location": "M0-栈调度对齐-测试用例_V2.md §9",
+      "body": "§9 五模块矩阵 46 TC 与 V2 文件一致；INT-DB-01 修正为 TC-DB-01 HTTP",
+      "status": "open",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "f5ee5a4eb04b8d9c",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101410059",
+      "ts": "2026-07-03T10:14:10.059886+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "integration",
+      "location": {
+        "section": "§6 INT-DB-01"
+      },
+      "body": "FT/SR 切片 gate 与 INT-* 引用模块 TC-ID 无矛盾；INT-DB-01 修正已合入 §6。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616878+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "240ccabf02c7cdf2",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101410078",
+      "ts": "2026-07-03T10:14:10.078911+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "integration",
+      "location": {
+        "section": "§9"
+      },
+      "body": "§9 完备度矩阵与五模块 V2 一致；INT-DB-01 已修正为 work-orders HTTP 200。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.474264+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "提出人确认 · 栈对齐 V2",
+      "dedupeKey": "a2dec93a2a76bd7a",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101556518",
+      "ts": "2026-07-03T10:15:56.518795+08:00",
+      "author": "ag-chenzhenggu",
+      "authorLabel": "陈正孤",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "trace",
+      "location": "M0-test-v2-pack-schedule.json exitCriteria · strict-acceptance.json",
+      "body": "pack exitCriteria 未满足：strict-acceptance 5/8；stack gate exit 1",
+      "status": "open",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "ace1d09176e78fbf",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101556520",
+      "ts": "2026-07-03T10:15:56.520059+08:00",
+      "author": "ag-chenzhenggu",
+      "authorLabel": "陈正孤",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "trace",
+      "location": "M0-栈调度对齐-测试用例_V2.md §6",
+      "body": "§4.2-deferred INT-MT-01/INT-TR-01 live 仍 FAIL",
+      "status": "open",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "8b7a9486a0714061",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101556521",
+      "ts": "2026-07-03T10:15:56.521403+08:00",
+      "author": "ag-chenzhenggu",
+      "authorLabel": "陈正孤",
+      "authorKind": "ag",
+      "severity": "INFO",
+      "category": "trace",
+      "location": "M0-栈调度对齐-测试用例_V2.md §9",
+      "body": "§9 五模块矩阵 46 TC 与 V2 文件一致；INT-DB-01 修正为 TC-DB-01 HTTP",
+      "status": "open",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "0016a29fd5207408",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101556563",
+      "ts": "2026-07-03T10:15:56.563925+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "int-consistency",
+      "location": {
+        "file": "docs/03-ipd/m0-design/M0-栈调度对齐-测试用例_V2.md",
+        "section": "§6 INT-GC-01~03"
+      },
+      "body": "§6 将 INT-GC-01~03 捆绑为 TC-GC-01~13 范围引用，未给出 V2 重编号后 INT→TC 对照表；与 gov-console/registry 漂移叠加构成 V8。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616884+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "18d5c605067914b0",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101556565",
+      "ts": "2026-07-03T10:15:56.565145+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "registry",
+      "location": {
+        "file": "data/ops/m0-branch-ft-sr-registry-v1.json"
+      },
+      "body": "44 testCaseIds 中 ft-exec-03·ft-dash-04 仍绑旧 TC-GC-02/03；栈对齐 §9 注记「仍须逐条映射」未闭环。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616888+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "d9edd4a544502d2c",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101556566",
+      "ts": "2026-07-03T10:15:56.566652+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "int-consistency",
+      "location": {
+        "section": "§6 INT-DB-01"
+      },
+      "body": "INT-DB-01→TC-DB-01 work-orders HTTP 200，纠正 V1 reviews 文件存在性冒充 HTTP（否决 V5 已消除）。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616891+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "faffb3b0181fe056",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101556567",
+      "ts": "2026-07-03T10:15:56.567996+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "trace",
+      "location": {
+        "section": "§9 完备度矩阵"
+      },
+      "body": "gov-console 列「6 EXEC+SR-IF」分母含 registry debt，与开发设计 §9 仅 3 行不一致；矩阵须脚注 debt 计入规则，避免双口径。",
+      "status": "deferred",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616895+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "bc4d23c8cd4ec8d0",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101556569",
+      "ts": "2026-07-03T10:15:56.569187+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "trace",
+      "location": {
+        "section": "§10 切片追溯"
+      },
+      "body": "OR→切片→INT 主链与 m0-branch-ft-sr-registry-v1 mergeToIntegrationOrder 一致，dispatcher 唯一引用点未在用例层重复定义。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616898+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "073c09385e507c8e",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101650405",
+      "ts": "2026-07-03T10:16:50.405446+08:00",
+      "author": "ag-chenzhenggu",
+      "authorLabel": "陈正孤",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "trace",
+      "location": "M0-test-v2-pack-schedule.json exitCriteria · strict-acceptance.json",
+      "body": "pack exitCriteria 未满足：strict-acceptance 5/8；stack gate exit 1",
+      "status": "open",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "d77799e59c61eb92",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101650407",
+      "ts": "2026-07-03T10:16:50.407563+08:00",
+      "author": "ag-chenzhenggu",
+      "authorLabel": "陈正孤",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "trace",
+      "location": "M0-栈调度对齐-测试用例_V2.md §6",
+      "body": "§4.2-deferred INT-MT-01/INT-TR-01 live 仍 FAIL",
+      "status": "open",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "3ac33c25873609eb",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101650409",
+      "ts": "2026-07-03T10:16:50.409190+08:00",
+      "author": "ag-chenzhenggu",
+      "authorLabel": "陈正孤",
+      "authorKind": "ag",
+      "severity": "INFO",
+      "category": "trace",
+      "location": "M0-栈调度对齐-测试用例_V2.md §9",
+      "body": "§9 五模块矩阵 46 TC 与 V2 文件一致；INT-DB-01 修正为 TC-DB-01 HTTP",
+      "status": "open",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": null,
+      "resolvedBy": null,
+      "resolution": null,
+      "dedupeKey": "a4dff430cea2715e",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101650472",
+      "ts": "2026-07-03T10:16:50.472473+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "int-consistency",
+      "location": {
+        "file": "docs/03-ipd/m0-design/M0-栈调度对齐-测试用例_V2.md",
+        "section": "§6 INT-GC-01~03"
+      },
+      "body": "§6 将 INT-GC-01~03 捆绑为 TC-GC-01~13 范围引用，未给出 V2 重编号后 INT→TC 对照表；与 gov-console/registry 漂移叠加构成 V8。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616901+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "2a4da759a338d89d",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101650474",
+      "ts": "2026-07-03T10:16:50.474811+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "registry",
+      "location": {
+        "file": "data/ops/m0-branch-ft-sr-registry-v1.json"
+      },
+      "body": "44 testCaseIds 中 ft-exec-03·ft-dash-04 仍绑旧 TC-GC-02/03；栈对齐 §9 注记「仍须逐条映射」未闭环。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616904+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "f8ef875561cde7e1",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101650476",
+      "ts": "2026-07-03T10:16:50.476629+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "int-consistency",
+      "location": {
+        "section": "§6 INT-DB-01"
+      },
+      "body": "INT-DB-01→TC-DB-01 work-orders HTTP 200，纠正 V1 reviews 文件存在性冒充 HTTP（否决 V5 已消除）。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616907+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "629dcbb87d2cff8b",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101650479",
+      "ts": "2026-07-03T10:16:50.479167+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "trace",
+      "location": {
+        "section": "§9 完备度矩阵"
+      },
+      "body": "gov-console 列「6 EXEC+SR-IF」分母含 registry debt，与开发设计 §9 仅 3 行不一致；矩阵须脚注 debt 计入规则，避免双口径。",
+      "status": "deferred",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616911+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "0d9c158ccbde7443",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    },
+    {
+      "commentId": "C-20260703101650481",
+      "ts": "2026-07-03T10:16:50.481669+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "trace",
+      "location": {
+        "section": "§10 切片追溯"
+      },
+      "body": "OR→切片→INT 主链与 m0-branch-ft-sr-registry-v1 mergeToIntegrationOrder 一致，dispatcher 唯一引用点未在用例层重复定义。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:50.616914+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "全部提出人 signoff · 复关",
+      "dedupeKey": "48c59a9f23e8fcd7",
+      "reviewRound": 3,
+      "docVersion": "V2",
+      "docContentHash": "9aa71f201f095002"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 4,
+      "qaOutbox": "data/chenzhenggu/outbox/REV-document-M0-栈调度对齐-测试-qa-r4.json",
+      "teOutbox": "data/chenzhengqi/outbox/M0-sched-align-te-r1.json",
+      "integrationVerdict": "PASS",
+      "note": "integration gate probe only; NOT step4 peer review (R1 role error corrected R2)"
+    },
+    {
+      "round": 5,
+      "qaOutbox": "data/chenzhenggu/outbox/REV-document-M0-栈调度对齐-测试-qa-r5.json",
+      "integrationVerdict": "PASS",
+      "step": 6
+    },
+    {
+      "round": 3,
+      "note": "M0 test V2 · 栈对齐 INT-DB-01 修正 + §9 完备度矩阵 · R1",
+      "phase": "collecting",
+      "docRef": "docs/03-ipd/m0-design/M0-栈调度对齐-测试用例_V2.md"
+    }
+  ],
+  "closure": {
+    "verdict": null,
+    "closedAt": null,
+    "closedBy": null,
+    "note": "回滚：编排代签无效 · reporter-confirm-rollback"
+  },
+  "defectSummary": {
+    "totalComments": 24,
+    "open": 10,
+    "closed": 14,
+    "openBySeverity": {
+      "BLOCK": 3,
+      "WARN": 4,
+      "NOTE": 0,
+      "INFO": 3
+    },
+    "openByCategory": {
+      "integration": 1,
+      "trace": 9
+    },
+    "openDefects": 7,
+    "closureRate": 0.583,
+    "blockersOpen": 3
+  },
+  "qualityGoals": {
+    "overallScore": 70,
+    "defectScore": 75,
+    "closureScore": 85,
+    "gateScore": 100,
+    "signoffScore": 100,
+    "blockersOpen": 0,
+    "openWarnMax": 3
+  },
+  "qualityAssessment": {
+    "scores": {
+      "defect": 0.0,
+      "closure": 58.3,
+      "gate": 100.0,
+      "signoff": 80.0
+    },
+    "weights": {
+      "defect": 0.45,
+      "closure": 0.35,
+      "gate": 0.1,
+      "signoff": 0.1
+    },
+    "overallScore": 38.4,
+    "grade": "F",
+    "goals": {
+      "overallScore": 70,
+      "defectScore": 75,
+      "closureScore": 85,
+      "gateScore": 100,
+      "signoffScore": 100,
+      "blockersOpen": 0,
+      "openWarnMax": 3
+    },
+    "criteria": [
+      {
+        "id": "overallScore",
+        "label": "综合分",
+        "met": false,
+        "actual": 38.4,
+        "target": 70
+      },
+      {
+        "id": "blockers",
+        "label": "BLOCK 开放",
+        "met": false,
+        "actual": 3,
+        "target": 0
+      },
+      {
+        "id": "defectScore",
+        "label": "缺陷分",
+        "met": false,
+        "actual": 0.0,
+        "target": 75
+      },
+      {
+        "id": "closureScore",
+        "label": "闭环分",
+        "met": false,
+        "actual": 58.3,
+        "target": 85
+      }
+    ],
+    "baselineReady": false,
+    "baselineStatus": {},
+    "computedAt": "2026-07-07T09:37:26.826318+08:00"
+  },
+  "createdAt": "2026-07-01T09:25:45.042059+08:00",
+  "updatedAt": "2026-07-07T09:37:26.826131+08:00",
+  "sources": [],
+  "roundWorkflow": {
+    "roundNumber": 3,
+    "phase": "collecting",
+    "docBinding": {
+      "version": "V2",
+      "contentHash": "9aa71f201f095002",
+      "targetRef": "docs/03-ipd/m0-design/M0-栈调度对齐-测试用例_V2.md"
+    },
+    "requiredSubmitters": [
+      "ag-chenzhenggu",
+      "ag-chenfangzhu",
+      "ag-chenfangsi",
+      "ag-chenfangse",
+      "human-vp",
+      "human-ceo"
+    ],
+    "submissions": {
+      "ag-chenzhenggu": {
+        "at": "2026-07-03T10:16:50.411040+08:00",
+        "note": "ag-chenzhenggu R1: stack-align verdict=PASS-with-BLOCK coverage=100% M/N=19/19",
+        "memberLabel": "陈正孤"
+      },
+      "ag-chenfangzhu": {
+        "at": "2026-07-03T10:16:50.483628+08:00",
+        "note": "ag-chenfangzhu R1: stack-align verdict=FAIL coverage=91.3% M/N=42/46",
+        "memberLabel": "陈方筑"
+      },
+      "ag-chenfangsi": {
+        "at": "2026-07-03T10:16:50.510377+08:00",
+        "note": "ag-chenfangsi R1: stack-align verdict=PASS coverage=None% M/N=None/None",
+        "memberLabel": "陈方思"
+      }
+    }
+  },
+  "processAudit": {
+    "auditor": "ag-chenfangse",
+    "verdict": "WARN",
+    "outbox": "data/chenfangse/outbox/M0-sched-align-process-audit-r1.json",
+    "auditedAt": "2026-07-01T10:23:32.671347+08:00"
+  },
+  "integrationVerdict": null,
+  "step4PeerReview": {
+    "round": 2,
+    "status": "done",
+    "verdict": "PASS_WITH_WARN",
+    "reviewers": {
+      "ag-chenfangsi": "WARN",
+      "ag-chenzhengfei": "WARN",
+      "ag-chenzhengqi-peer": "PASS_WITH_WARN"
+    }
+  },
+  "reporterSignoffs": [],
+  "reporterSignoffEvidence": []
+}

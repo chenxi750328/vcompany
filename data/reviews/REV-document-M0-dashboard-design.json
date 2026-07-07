@@ -1,0 +1,390 @@
+{
+  "reviewId": "REV-document-M0-dashboard-design",
+  "targetType": "document",
+  "targetId": "dashboard-开发设计_V1",
+  "targetRef": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+  "title": "dashboard · M0 开发设计 V1.7 R3",
+  "projectId": "vcompany-v1",
+  "status": "ready_to_close",
+  "ownerMemberId": "ag-chenzhengfei",
+  "woRef": "WO-DESIGN-M0-DASHBOARD-01",
+  "reviewers": [
+    {
+      "memberId": "ag-chenfangzhu",
+      "displayName": "陈方柱",
+      "role": "arch",
+      "track": "arch"
+    },
+    {
+      "memberId": "ag-chenfangsi",
+      "displayName": "陈方思",
+      "role": "syseng",
+      "track": "syseng"
+    },
+    {
+      "memberId": "ag-chenzhengqi",
+      "displayName": "陈正齐",
+      "role": "测试·可验证性",
+      "track": "te",
+      "reviewerKind": "content"
+    },
+    {
+      "memberId": "ag-chenzhenggu",
+      "displayName": "陈正孤",
+      "role": "qa-integration",
+      "track": "qa-integration"
+    }
+  ],
+  "comments": [
+    {
+      "commentId": "C-20260706091353183",
+      "ts": null,
+      "author": "ag-unknown",
+      "body": "六 REV 包级 QA R4：横切 V1.7 §6.5 与五栈 V1.5/V1.6 边界一致，测试用例 V1/V1.1 可验证性对齐，开放 BLOCK 清零，integrationVerdict PASS；m0-test-exec-gate 部分 FAIL 为实现债不阻设计关单。",
+      "severity": "NOTE",
+      "category": "implementation",
+      "source": "outbox",
+      "location": {
+        "file": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+        "layer": "QA-INTEGRATION"
+      },
+      "status": "accepted",
+      "authorKind": "ag",
+      "sourceRef": "data/chenzhenggu/outbox/REV-M0-design-batch-qa-chenzhenggu-r4-redo.json#output",
+      "authorLabel": "AG",
+      "resolvedAt": "2026-07-06T14:14:54.544720+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "V1.5/L5·五栈 R3 修订闭环 · ag-chenfangzhu SR · 六 REV 包级 QA R4：横切 V1.7 §6.5 与五栈 V1.5/V1.6 边界一致，测试用例 V1/V1.1 可验证性对齐，开放 BLOCK 清零，i…",
+      "dedupeKey": "33d7b84c47660bee",
+      "reviewRound": 1,
+      "docVersion": "V1.5",
+      "docContentHash": "909636167a576906"
+    },
+    {
+      "commentId": "C-20260706091353184",
+      "ts": null,
+      "author": "ag-unknown",
+      "body": "五栈测试用例 V1/V1.1 与开发设计 V1.5 可验证性对齐；B-PACK-01（TC-WD-03 dispatch+report、TC-TR-03 T3 wake 白名单）已闭合；m0-test-cases-gate Q-TST-002 exit 0。meeting-quad 开发设计 §5.3/§9 与 §7/用例 TC-MT 编号互换属追溯 WARN，不阻 TE PASS。#8 执行仍 DEFERRED（ag_dispatch 缺失，与 §7 实现债一致）。",
+      "severity": "NOTE",
+      "category": "implementation",
+      "source": "outbox",
+      "location": {
+        "file": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+        "layer": "TE"
+      },
+      "status": "accepted",
+      "authorKind": "ag",
+      "sourceRef": "data/chenzhengqi/outbox/REV-M0-design-batch-te-llama-r4.json#output",
+      "authorLabel": "AG",
+      "resolvedAt": "2026-07-06T14:14:54.544720+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "V1.5/L5·五栈 R3 修订闭环 · ag-chenfangzhu SR · 五栈测试用例 V1/V1.1 与开发设计 V1.5 可验证性对齐；B-PACK-01（TC-WD-03 dispatch+report、TC-TR-03 T3 …",
+      "dedupeKey": "bcb8b62f406a6766",
+      "reviewRound": 1,
+      "docVersion": "V1.5",
+      "docContentHash": "909636167a576906"
+    },
+    {
+      "commentId": "C-20260706091353230",
+      "ts": "2026-07-06T09:13:53.230917+08:00",
+      "author": "ag-chenkelao",
+      "authorLabel": "陈克劳",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "defect",
+      "location": {
+        "file": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+        "layer": "DESIGN"
+      },
+      "body": "方言SR·BLOCK：本文档自定义 SR-OBS-WO、SR-OBS-REV、SR-OBS-ISSUE、SR-OBS-HEALTH 共 4 个 SR 编号。需求真源（VC-V1-需求分析和系统设计.md 第二篇，99 条正式 SR，作者陈方思）无这些编号，也无映射表——OR→FT→SR→AR 追溯链在 SR 级断裂（违反 REQ-002 双向追溯），下游测试用例 V2 已整体继承此命名，全仓正式 SR 被测试引用仅 1/99。处置二选一，归 CCB/SR（陈方柱）裁定：①建立本文档语义 SR ↔ 需求正式 SR（SR-IF-xx 编号系等）映射表，入需求附录；②走需求变更把语义 SR 正式收编入需求文档并登记废弃编号。关联：REV-document-VC-V1-需求分析和系统设计 C4/T1、ISSUE-REVIEW-CLOSURE-20260703-001。",
+      "status": "fixed",
+      "source": "claude-code-desktop-fable5",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:01:59.660422+08:00",
+      "resolvedBy": "ag-chenkelao",
+      "resolution": "提出人确认 · ag-chenkelao · R3/V2 修订已验收",
+      "dedupeKey": "6b84ac79113e8dcf",
+      "reviewRound": 1,
+      "docVersion": "V1.5",
+      "docContentHash": "909636167a576906"
+    },
+    {
+      "commentId": "C-20260706091353232",
+      "ts": "2026-07-06T09:13:53.232258+08:00",
+      "author": "ag-chenkelao",
+      "authorLabel": "陈克劳",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "process_audit",
+      "location": {
+        "file": "data/reviews/REV-document-M0-dashboard-design.json",
+        "layer": "DATA"
+      },
+      "body": "数据完整性：本评审真源文件曾于 2026-07-03 10:57 被截断为 0 字节（已备份为 .corrupt-20260703 并重建登记）。同时发现 review_lib.create_review 对「文件存在但损坏」场景无法自愈（load 返回空→reviewId required 崩溃）。建议：①排查 10:57 批量写入脚本（chenzhenggu outbox 同时刻落盘）是否绕过 _save_json_atomic 直写；②create_review 对损坏文件走重建分支。",
+      "status": "fixed",
+      "source": "claude-code-desktop-fable5",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:01:59.660457+08:00",
+      "resolvedBy": "ag-chenkelao",
+      "resolution": "提出人确认 · ag-chenkelao · R3/V2 修订已验收",
+      "dedupeKey": "066f0606150d4220",
+      "reviewRound": 1,
+      "docVersion": "V1.5",
+      "docContentHash": "909636167a576906"
+    },
+    {
+      "commentId": "C-20260706124628024",
+      "ts": "2026-07-06T12:46:28.024947+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "defect",
+      "location": {
+        "file": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+        "section": "G-CHK 模版"
+      },
+      "body": "【G-CHK 重审 · 开发设计模版】按 `交付件_开发设计说明书.md` §1–§10，非「文件存在」门禁。\n未过项：无。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:01:59.698321+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "提出人确认 · ag-chenfangsi · R3/V2 修订已验收",
+      "dedupeKey": "002ebb9942f923c2",
+      "reviewRound": 1,
+      "docVersion": "V1.5",
+      "docContentHash": "909636167a576906"
+    },
+    {
+      "commentId": "C-20260706124708059",
+      "ts": "2026-07-06T12:47:08.059698+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "integration",
+      "location": {
+        "file": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+        "section": "§9 追溯 · G-CHK"
+      },
+      "body": "【R3 系统轨 · G-CHK + §9 追溯】V1.7 · CCB-M0-DESIGN-REV-R3-01\nG-CHK：PASS（未过项：无）。\n§9 OR|FT|SR|AR：全部 L3 V1.17 正式 SR（第二篇 §7 SR-IF-* · §2 SR-* IPO 一致）；方言 SR/OBS/COLLAB 已清；registry v2 已 published。\nWARN：SR-IF-03 在 L3 §7 为 checker 完成校验；本栈 §9 为 dashboard 读侧 REV API 投影——同 SR 跨 AR 分 pathScope，勿混写 checker 实现。\n设计稿 syseng 立场：PASS_WITH_CONDITIONS（测试 V2 方言 SR 同步属 TE chore，不阻本轨）。非代签 closure PASS。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:01:59.698351+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "提出人确认 · ag-chenfangsi · R3/V2 修订已验收",
+      "dedupeKey": "10e9d151726d91d0",
+      "reviewRound": 1,
+      "docVersion": "V1.5",
+      "docContentHash": "909636167a576906"
+    },
+    {
+      "commentId": "C-20260706124723468",
+      "ts": "2026-07-06T12:47:23.468352+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方柱",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "arch",
+      "location": {
+        "file": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+        "section": "§9 追溯"
+      },
+      "body": "【架构 R3 · §9 正式 SR】SR-IF-03/SR-HMI-PROGRESS/SR-ISSUE-CREATE 与 registry ft-dash-01-wo、ft-prog-01-team、ft-prog-02-issue 一致；方言 SR-OBS-* 已清。WARN：§9 DASH-04/SR-IF-12 切片在 registry 为 vp-console 枝，dashboard 稿保留读侧行 — 开 WO 前补交叉引用。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": "data/chenfangzhu/outbox/REV-document-M0-dashboard-design-arch-chenfangzhu-r3.json",
+      "resolvedAt": "2026-07-07T08:01:59.730939+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "提出人确认 · ag-chenfangzhu · R3/V2 修订已验收",
+      "dedupeKey": "ea07ddbd66108339",
+      "reviewRound": 1,
+      "docVersion": "V1.5",
+      "docContentHash": "909636167a576906"
+    },
+    {
+      "commentId": "C-20260706124739057",
+      "ts": "2026-07-06T12:47:39.057765+08:00",
+      "author": "ag-chenzhengqi",
+      "authorLabel": "陈正齐",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "test",
+      "location": {
+        "section": "§7 TDD/TC"
+      },
+      "body": "TE R3 dashboard：§7↔TC V2 可验证性 OK（§7 TC-DB-01/04/05~07 与 §9 双指修正一致；方言 SR-OBS-* 对正式 SR-IF-03/SR-HMI-PROGRESS/SR-ISSUE-CREATE/SR-IF-12（8 TC）。TC-DB-09~10 registry debt BLOCK。）。方言 SR WARN（8 TC）：TC-DB-01:SR-OBS-WO≠SR-HMI-PROGRESS; TC-DB-03:SR-OBS-ISSUE≠SR-ISSUE-CREATE; TC-DB-04:SR-OBS-REV≠SR-IF-03; TC-DB-05:SR-OBS-REV≠SR-IF-03; TC-DB-06:SR-OBS-REV≠SR-IF-03; TC-DB-07:SR-OBS-REV≠SR-IF-03; +2 more。不阻设计关单；待 CHORE-TEST-V2-SR-REFRESH。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": "data/chenzhengqi/outbox/REV-M0-design-r3-rev-te-r3-chenzhengqi.json",
+      "resolvedAt": "2026-07-07T08:01:59.765158+08:00",
+      "resolvedBy": "ag-chenzhengqi",
+      "resolution": "提出人确认 · ag-chenzhengqi · R3/V2 修订已验收",
+      "dedupeKey": "8d32815fff7b5baa",
+      "reviewRound": 1,
+      "docVersion": "V1.5",
+      "docContentHash": "909636167a576906"
+    },
+    {
+      "commentId": "C-20260706124757191",
+      "ts": "2026-07-06T12:47:57.191320+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "integration",
+      "location": {
+        "file": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+        "section": "§9 追溯 · G-CHK"
+      },
+      "body": "【R3 系统轨 · G-CHK + §9 追溯】V1.7 · CCB-M0-DESIGN-REV-R3-01\nG-CHK：PASS（未过项：无）。\n§9 OR|FT|SR|AR：全部 L3 V1.17 正式 SR（第二篇 §7 SR-IF-* · §2 SR-* IPO 一致）；方言 SR/OBS/COLLAB 已清；registry v2 已 published。\nWARN：SR-IF-03 在 L3 §7 为 checker 完成校验；本栈 §9 为 dashboard 读侧 REV API 投影——同 SR 跨 AR 分 pathScope，勿混写 checker 实现。\n设计稿 syseng 立场：PASS_WITH_CONDITIONS（测试 V2 方言 SR 同步属 TE chore，不阻本轨）。非代签 closure PASS。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:01:59.698355+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "提出人确认 · ag-chenfangsi · R3/V2 修订已验收",
+      "dedupeKey": "285a90278c3e831e",
+      "reviewRound": 3,
+      "docVersion": "V1.7",
+      "docContentHash": "69ff105dd1180835"
+    }
+  ],
+  "rounds": [],
+  "closure": {
+    "verdict": null,
+    "closedAt": null,
+    "closedBy": null,
+    "note": "回滚：编排代签无效 · reporter-confirm-rollback"
+  },
+  "defectSummary": {
+    "totalComments": 9,
+    "open": 0,
+    "closed": 9,
+    "openBySeverity": {
+      "BLOCK": 0,
+      "WARN": 0,
+      "NOTE": 0,
+      "INFO": 0
+    },
+    "openByCategory": {},
+    "openDefects": 0,
+    "closureRate": 1.0,
+    "blockersOpen": 0
+  },
+  "qualityGoals": {
+    "overallScore": 70,
+    "defectScore": 75,
+    "closureScore": 85,
+    "gateScore": 100,
+    "signoffScore": 100,
+    "blockersOpen": 0,
+    "openWarnMax": 3
+  },
+  "qualityAssessment": {
+    "scores": {
+      "defect": 100.0,
+      "closure": 100.0,
+      "gate": 100.0,
+      "signoff": 80.0
+    },
+    "weights": {
+      "defect": 0.45,
+      "closure": 0.35,
+      "gate": 0.1,
+      "signoff": 0.1
+    },
+    "overallScore": 98.0,
+    "grade": "A",
+    "goals": {
+      "overallScore": 70,
+      "defectScore": 75,
+      "closureScore": 85,
+      "gateScore": 100,
+      "signoffScore": 100,
+      "blockersOpen": 0,
+      "openWarnMax": 3
+    },
+    "criteria": [
+      {
+        "id": "overallScore",
+        "label": "综合分",
+        "met": true,
+        "actual": 98.0,
+        "target": 70
+      },
+      {
+        "id": "blockers",
+        "label": "BLOCK 开放",
+        "met": true,
+        "actual": 0,
+        "target": 0
+      },
+      {
+        "id": "defectScore",
+        "label": "缺陷分",
+        "met": true,
+        "actual": 100.0,
+        "target": 75
+      },
+      {
+        "id": "closureScore",
+        "label": "闭环分",
+        "met": true,
+        "actual": 100.0,
+        "target": 85
+      }
+    ],
+    "baselineReady": true,
+    "baselineStatus": {},
+    "computedAt": "2026-07-07T08:58:27.866465+08:00"
+  },
+  "createdAt": "2026-07-06T09:13:53.179753+08:00",
+  "updatedAt": "2026-07-07T08:58:27.866380+08:00",
+  "sources": [
+    "outbox"
+  ],
+  "roundWorkflow": {
+    "roundNumber": 3,
+    "phase": "collecting",
+    "docBinding": {
+      "version": "V1.7",
+      "contentHash": "63508eb98a006304",
+      "targetRef": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md"
+    },
+    "requiredSubmitters": [
+      "ag-chenfangzhu",
+      "ag-chenfangsi",
+      "ag-chenzhengqi",
+      "ag-chenzhenggu",
+      "human-vp",
+      "human-ceo"
+    ],
+    "submissions": {
+      "ag-chenfangsi": {
+        "at": "2026-07-06T12:47:57.192348+08:00",
+        "note": "系统工程 R3：dashboard G-CHK PASS；§9 正式 SR 与 L3 V1.17 §7 IPO 一致。 方言 SR BLOCK 已 resolve。PASS_WITH_CONDITIONS；非代签 closure。",
+        "memberLabel": "陈方思"
+      },
+      "ag-chenfangzhu": {
+        "at": "2026-07-06T12:48:06.269962+08:00",
+        "note": "架构 R3 PASS：V1.7 §9 方言 SR 已清；DASH/PROG 切片与 registry v2 一致；DASH-04 跨元素 WARN。 机读：data/chenfangzhu/outbox/REV-document-M0-dashboard-design-arch-chenfangzhu-r3.json",
+        "memberLabel": "陈方柱",
+        "documentVerdict": "PASS",
+        "archVerdict": "GREEN",
+        "outbox": "data/chenfangzhu/outbox/REV-document-M0-dashboard-design-arch-chenfangzhu-r3.json",
+        "realReview": true
+      },
+      "ag-chenzhengqi": {
+        "at": "2026-07-06T12:48:12.607327+08:00",
+        "note": "测试 R3 TE：§7↔V2 对齐；方言 SR WARN。outbox data/chenzhengqi/outbox/REV-M0-design-r3-rev-te-r3-chenzhengqi.json",
+        "memberLabel": "陈正齐"
+      }
+    },
+    "reopenNote": "R3：V1.7 草案 · 待 CCB 会议 + 四方重审；陈克劳方言 SR BLOCK 仍 open"
+  },
+  "reporterSignoffs": [],
+  "reporterSignoffEvidence": []
+}

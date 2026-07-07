@@ -1,0 +1,29 @@
+{
+  "id": "ISSUE-20260630-M0-SCHED-ARCH-GAP",
+  "kind": "issue_ticket",
+  "status": "open",
+  "severity": "P1",
+  "title": "【M0 调度】组件设计与架构主链冲突 · 待 CCB/集成 REV 裁定",
+  "component": "docs/05-arch/M0-调度方案组件设计_V1.md · scripts/cursor_agent_run_lib.py",
+  "discoveredAt": "2026-06-30T10:00:00+08:00",
+  "reporter": { "memberId": "human-vp", "displayName": "陈小五-VP" },
+  "assignee": { "memberId": "ag-chenfangzhu", "displayName": "陈方柱" },
+  "relatedDocs": [
+    "docs/03-ipd/VC-V1-架构设计.md §5.1.2",
+    "docs/05-arch/调度策略与分派治理_V1.md §4",
+    "docs/05-arch/M0-调度方案组件设计_V1.md §11"
+  ],
+  "relatedWo": ["WO-MGMT-M0-STACK-01"],
+  "reviewId": "REV-document-M0-调度方案组件设计",
+  "rootCause": "M0 草稿将 needs_wake 默认接 vp-console→wake VP，与 wo-dag→dispatcher→runtime 主链冲突；vp_session+memberId 未实现 ag_dispatch；#8 挂死",
+  "proposedResolution": "集成 REV 择 §11 方案 A+C 或 A+D；架构不能满足则 CCB 修订 OR/架构后再实现",
+  "ccbRequired": true,
+  "history": [
+    {
+      "ts": "2026-06-30T10:00:00+08:00",
+      "action": "opened",
+      "by": "human-vp",
+      "note": "总裁要求严格按架构做组件设计；ISSUE 挂 REV 一并裁定"
+    }
+  ]
+}

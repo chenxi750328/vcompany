@@ -1,0 +1,121 @@
+{
+  "reviewId": "REV-document-M0-调度实现-测试",
+  "targetType": "document",
+  "targetId": "M0-调度实现-测试用例_V1",
+  "targetRef": "docs/03-ipd/m0-design/M0-调度实现-测试用例_V1.md",
+  "title": "M0 调度实现 · 集成/系统测试用例 V1",
+  "projectId": "vcompany-v1",
+  "status": "ready_to_close",
+  "ownerMemberId": null,
+  "woRef": "WO-MGMT-M0-STACK-01",
+  "reviewers": [],
+  "comments": [],
+  "rounds": [],
+  "closure": {
+    "verdict": null,
+    "closedAt": null,
+    "closedBy": null,
+    "note": "回滚：编排代签无效 · reporter-confirm-rollback"
+  },
+  "defectSummary": {
+    "totalComments": 0,
+    "open": 0,
+    "closed": 0,
+    "openBySeverity": {
+      "BLOCK": 0,
+      "WARN": 0,
+      "NOTE": 0,
+      "INFO": 0
+    },
+    "openByCategory": {},
+    "openDefects": 0,
+    "closureRate": 1.0,
+    "blockersOpen": 0
+  },
+  "qualityGoals": {
+    "overallScore": 70,
+    "defectScore": 75,
+    "closureScore": 85,
+    "gateScore": 100,
+    "signoffScore": 100,
+    "blockersOpen": 0,
+    "openWarnMax": 3
+  },
+  "qualityAssessment": {
+    "scores": {
+      "defect": 100.0,
+      "closure": 100.0,
+      "gate": 100.0,
+      "signoff": 80.0
+    },
+    "weights": {
+      "defect": 0.45,
+      "closure": 0.35,
+      "gate": 0.1,
+      "signoff": 0.1
+    },
+    "overallScore": 98.0,
+    "grade": "A",
+    "goals": {
+      "overallScore": 70,
+      "defectScore": 75,
+      "closureScore": 85,
+      "gateScore": 100,
+      "signoffScore": 100,
+      "blockersOpen": 0,
+      "openWarnMax": 3
+    },
+    "criteria": [
+      {
+        "id": "overallScore",
+        "label": "综合分",
+        "met": true,
+        "actual": 98.0,
+        "target": 70
+      },
+      {
+        "id": "blockers",
+        "label": "BLOCK 开放",
+        "met": true,
+        "actual": 0,
+        "target": 0
+      },
+      {
+        "id": "defectScore",
+        "label": "缺陷分",
+        "met": true,
+        "actual": 100.0,
+        "target": 75
+      },
+      {
+        "id": "closureScore",
+        "label": "闭环分",
+        "met": true,
+        "actual": 100.0,
+        "target": 85
+      }
+    ],
+    "baselineReady": true,
+    "baselineStatus": {},
+    "computedAt": "2026-07-07T08:58:27.878464+08:00"
+  },
+  "createdAt": "2026-07-01T09:11:45.737288+08:00",
+  "updatedAt": "2026-07-07T08:58:27.878433+08:00",
+  "sources": [],
+  "roundWorkflow": {
+    "roundNumber": 1,
+    "phase": "collecting",
+    "docBinding": {
+      "version": "V1.7",
+      "contentHash": "789f2339e291a4d1",
+      "targetRef": "docs/03-ipd/m0-design/M0-调度实现-测试用例_V1.md"
+    },
+    "requiredSubmitters": [
+      "human-vp",
+      "human-ceo"
+    ],
+    "submissions": {}
+  },
+  "reporterSignoffs": [],
+  "reporterSignoffEvidence": []
+}

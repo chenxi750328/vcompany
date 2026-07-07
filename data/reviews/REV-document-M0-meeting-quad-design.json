@@ -1,0 +1,432 @@
+{
+  "reviewId": "REV-document-M0-meeting-quad-design",
+  "targetType": "document",
+  "targetId": "meeting-quad-开发设计_V1",
+  "targetRef": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+  "title": "M0 meeting-quad · 开发设计 V1.7 R3",
+  "projectId": "vcompany-v1",
+  "status": "ready_to_close",
+  "ownerMemberId": "ag-chenfangzhu",
+  "woRef": "WO-DESIGN-M0-MEETING-01",
+  "reviewers": [
+    {
+      "memberId": "ag-chenfangzhu",
+      "displayName": "陈方柱",
+      "role": "arch",
+      "track": "arch"
+    },
+    {
+      "track": "te",
+      "memberId": "ag-chenzhengqi",
+      "displayName": "陈正齐",
+      "role": "测试·可验证性",
+      "reviewerKind": "content"
+    },
+    {
+      "memberId": "ag-chenfangsi",
+      "displayName": "陈方思",
+      "role": "syseng",
+      "track": "syseng"
+    },
+    {
+      "memberId": "ag-chenzhenggu",
+      "displayName": "陈正孤",
+      "role": "qa-integration",
+      "track": "qa-integration"
+    }
+  ],
+  "comments": [
+    {
+      "commentId": "C-20260630150201961",
+      "ts": "2026-06-30T15:02:01.961619+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "integration",
+      "location": {
+        "section": "§2 CHECKLIST"
+      },
+      "body": "包级 PASS；dev-v1 §2 CHECKLIST 仅 DEV-MOD-01，建议补 DEV-API-01/DEV-FAIL-01 或 tailor+理由（不阻设计基线）。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:01:59.974847+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "提出人确认 · ag-chenfangsi · R3/V2 修订已验收",
+      "dedupeKey": "83359aba7273a4d4",
+      "reviewRound": 1,
+      "docVersion": "V1.2",
+      "docContentHash": "efbbfa01ad9f9394"
+    },
+    {
+      "commentId": "C-20260630150209903",
+      "ts": "2026-06-30T15:02:09.903567+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "arch",
+      "location": {
+        "file": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md"
+      },
+      "body": "meeting-quad：独立栈，不替代 wo-dag dispatch。GREEN/PASS。",
+      "status": "closed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:00.018148+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "提出人确认 · ag-chenfangzhu · R3/V2 修订已验收",
+      "dedupeKey": "5df6fff072dc3ef6",
+      "reviewRound": 1,
+      "docVersion": "V1.2",
+      "docContentHash": "efbbfa01ad9f9394"
+    },
+    {
+      "commentId": "C-20260630151450858",
+      "ts": "2026-06-30T15:14:50.858087+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "arch_template_gap",
+      "location": {
+        "section": "§5 回合契约",
+        "file": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md"
+      },
+      "body": "有步骤表但 **turn-quad inbox JSON 无字段级 schema**（模版 §5.2）。**无 mermaid** 序列图。§9 追溯缺失。OR-COLLAB-* 未逐条映射章节。**FAIL**。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:00.018174+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "提出人确认 · ag-chenfangzhu · R3/V2 修订已验收",
+      "dedupeKey": "1d4d6ef2fcb34993",
+      "reviewRound": 1,
+      "docVersion": "V1.3",
+      "docContentHash": "a7ac7cead19f6a60"
+    },
+    {
+      "commentId": "C-20260630151526525",
+      "ts": "2026-06-30T15:15:26.525215+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "defect",
+      "location": {
+        "file": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+        "section": "G-CHK 模版"
+      },
+      "body": "【G-CHK 重审 · 开发设计模版】按 `交付件_开发设计说明书.md` §1–§10，非「文件存在」门禁。\n未过项：G-CHK-03, G-CHK-05, G-CHK-10, G-CHK-13。\n- G-CHK-03：§2 评审确认非「待签」\n- G-CHK-05：§9 OR|FT|SR|AR 追溯表\n- G-CHK-10：§10 评审结论表\n- G-CHK-13：§5.2 数据结构字段表\n- §2 评审确认仍有 2 处「待签」（G-CHK-03）\n- 须补 §9 追溯矩阵（OR|FT|SR|AR|章节），与 `*-测试用例_V1.md` TC-* 对齐\n- 须补 §10 评审结论表（架构/测试/集成 verdict+日期）",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:01:59.974880+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "提出人确认 · ag-chenfangsi · R3/V2 修订已验收",
+      "dedupeKey": "197935dd66b7d703",
+      "reviewRound": 1,
+      "docVersion": "V1.3",
+      "docContentHash": "a7ac7cead19f6a60"
+    },
+    {
+      "commentId": "C-20260630151954960",
+      "ts": "2026-06-30T15:19:54.960828+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方筑",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "arch_author_patch",
+      "location": {
+        "section": "§C 作者可粘贴补稿",
+        "supplement": "data/chenfangzhu/outbox/REV-M0-design-arch-supplement-r1.md"
+      },
+      "body": "【架构补稿·meeting-quad】见 `data/chenfangzhu/outbox/REV-M0-design-arch-supplement-r1.md` §C。\n\nturn-quad inbox 字段：taskId, kind=turn, meetingId, round, memberId, speakerRef, woId, moderator, prompt, cwd, createdAt。\noutbox 必填：id, status=done, output, finishedAt, route。\n\n§6 mermaid：moderator→inbox→AG→outbox→quad-sync-room-gate；FAIL 不 advance 工单。\n\n§9：OR-COLLAB-001+FT-MEETING-001→§5 turn / §7 gate。\n\n合入 schema + mermaid + §9 后 FAIL 可关。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:02:00.018178+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "提出人确认 · ag-chenfangzhu · R3/V2 修订已验收",
+      "dedupeKey": "a012faf83325d454",
+      "reviewRound": 1,
+      "docVersion": "V1.3",
+      "docContentHash": "a7ac7cead19f6a60"
+    },
+    {
+      "commentId": "C-20260630152206259",
+      "ts": "2026-06-30T15:22:06.259829+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "defect",
+      "location": {
+        "file": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+        "section": "G-CHK 模版"
+      },
+      "body": "【G-CHK 重审 · 开发设计模版】按 `交付件_开发设计说明书.md` §1–§10，非「文件存在」门禁。\n未过项：无。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:01:59.974884+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "提出人确认 · ag-chenfangsi · R3/V2 修订已验收",
+      "dedupeKey": "6190a309e722a43f",
+      "reviewRound": 1,
+      "docVersion": "V1.3",
+      "docContentHash": "a7ac7cead19f6a60"
+    },
+    {
+      "commentId": "C-20260630154434977",
+      "ts": "2026-06-30T15:44:34.977105+08:00",
+      "author": "ag-chenzhengqi",
+      "authorLabel": "陈正齐",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "implementation",
+      "location": {},
+      "body": "【TE R4】TC-MT-01（quad-sync-room-gate）与 TC-MT-02（@路由）步骤可执行，与 §7 TDD 及用例正文一致。WARN：§5.3/§9 将 TC-MT-01/02 与 §7/用例编号对调，建议作者统一追溯表（不阻 TE PASS）。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": "data/ag-chenzhengqi/outbox/REV-M0-design-batch-te-llama-r4.json",
+      "resolvedAt": "2026-07-07T08:02:00.058686+08:00",
+      "resolvedBy": "ag-chenzhengqi",
+      "resolution": "提出人确认 · ag-chenzhengqi · R3/V2 修订已验收",
+      "dedupeKey": "2057083b91514e17",
+      "reviewRound": 1,
+      "docVersion": "V1.5",
+      "docContentHash": "ba7189d4a14331db"
+    },
+    {
+      "commentId": "C-20260706091016307",
+      "ts": "2026-07-06T09:10:16.307596+08:00",
+      "author": "ag-chenkelao",
+      "authorLabel": "陈克劳",
+      "authorKind": "ag",
+      "severity": "BLOCK",
+      "category": "defect",
+      "location": {
+        "file": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+        "layer": "DESIGN"
+      },
+      "body": "方言SR·BLOCK：本文档自定义 SR-MEET-GATE、SR-MEET-TURN 共 2 个 SR 编号。需求真源（VC-V1-需求分析和系统设计.md 第二篇，99 条正式 SR，作者陈方思）无这些编号，也无映射表——OR→FT→SR→AR 追溯链在 SR 级断裂（违反 REQ-002 双向追溯），下游测试用例 V2 已整体继承此命名，全仓正式 SR 被测试引用仅 1/99。处置二选一，归 CCB/SR（陈方柱）裁定：①建立本文档语义 SR ↔ 需求正式 SR（SR-IF-xx 编号系等）映射表，入需求附录；②走需求变更把语义 SR 正式收编入需求文档并登记废弃编号。关联：REV-document-VC-V1-需求分析和系统设计 C4/T1、ISSUE-REVIEW-CLOSURE-20260703-001。",
+      "status": "fixed",
+      "source": "claude-code-desktop-fable5",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:01:59.928132+08:00",
+      "resolvedBy": "ag-chenkelao",
+      "resolution": "提出人确认 · ag-chenkelao · R3/V2 修订已验收",
+      "dedupeKey": "9089f29a73726fe2",
+      "reviewRound": 1,
+      "docVersion": "V1.6",
+      "docContentHash": "57357d41749967a7"
+    },
+    {
+      "commentId": "C-20260706124757195",
+      "ts": "2026-07-06T12:47:57.195289+08:00",
+      "author": "ag-chenfangsi",
+      "authorLabel": "陈方思",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "integration",
+      "location": {
+        "file": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+        "section": "§9 追溯 · G-CHK"
+      },
+      "body": "【R3 系统轨 · G-CHK + §9 追溯】V1.7 · CCB-M0-DESIGN-REV-R3-01\nG-CHK：PASS（未过项：无）。\n§9 OR|FT|SR|AR：全部 L3 V1.17 正式 SR（第二篇 §7 SR-IF-* · §2 SR-* IPO 一致）；方言 SR/OBS/COLLAB 已清；registry v2 已 published。\n设计稿 syseng 立场：PASS_WITH_CONDITIONS（测试 V2 方言 SR 同步属 TE chore，不阻本轨）。非代签 closure PASS。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": null,
+      "resolvedAt": "2026-07-07T08:01:59.974887+08:00",
+      "resolvedBy": "ag-chenfangsi",
+      "resolution": "提出人确认 · ag-chenfangsi · R3/V2 修订已验收",
+      "dedupeKey": "27c13479841066bc",
+      "reviewRound": 3,
+      "docVersion": "V1.7",
+      "docContentHash": "c7b7ecd086cf2145"
+    },
+    {
+      "commentId": "C-20260706124806272",
+      "ts": "2026-07-06T12:48:06.272967+08:00",
+      "author": "ag-chenfangzhu",
+      "authorLabel": "陈方柱",
+      "authorKind": "ag",
+      "severity": "NOTE",
+      "category": "arch",
+      "location": {
+        "file": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+        "section": "§9 追溯"
+      },
+      "body": "【架构 R3 · §9 正式 SR】SR-MEET-GATE/TURN 方言已直换 SR-MEETING-OPEN/TURN；registry sr-meet-gate/sr-meet-turn ftSr 与 §9 四行矩阵机械对齐；L5 §9#17 OR-MEETING-001 覆盖。",
+      "status": "accepted",
+      "source": "dashboard",
+      "sourceRef": "data/chenfangzhu/outbox/REV-document-M0-meeting-quad-design-arch-chenfangzhu-r3.json",
+      "resolvedAt": "2026-07-07T08:02:00.018181+08:00",
+      "resolvedBy": "ag-chenfangzhu",
+      "resolution": "提出人确认 · ag-chenfangzhu · R3/V2 修订已验收",
+      "dedupeKey": "aaa1d875370c9ede",
+      "reviewRound": 3,
+      "docVersion": "V1.7",
+      "docContentHash": "635947dda783ec3e"
+    },
+    {
+      "commentId": "C-20260706124806549",
+      "ts": "2026-07-06T12:48:06.549591+08:00",
+      "author": "ag-chenzhengqi",
+      "authorLabel": "陈正齐",
+      "authorKind": "ag",
+      "severity": "WARN",
+      "category": "test",
+      "location": {
+        "section": "§7 TDD/TC"
+      },
+      "body": "TE R3 meeting-quad：§7↔TC V2 可验证性 OK（§7 TC-MT-01=quad-sync-room-gate、TC-MT-02=@路由；方言 SR-MEET-GATE/TURN 对正式 SR-MEETING-OPEN/TURN（6 TC）。TC-MT-07 forbidden 不测 dispatch 边界正确。）。方言 SR WARN（6 TC）：TC-MT-01:SR-MEET-GATE≠SR-MEETING-OPEN; TC-MT-02:SR-MEET-TURN≠SR-MEETING-TURN; TC-MT-03:SR-MEET-GATE≠SR-MEETING-OPEN; TC-MT-04:SR-MEET-GATE≠SR-MEETING-OPEN; TC-MT-05:SR-MEET-GATE≠SR-MEETING-OPEN; TC-MT-06:SR-MEET-TURN≠SR-MEETING-TURN。不阻设计关单；待 CHORE-TEST-V2-SR-REFRESH。",
+      "status": "fixed",
+      "source": "dashboard",
+      "sourceRef": "data/chenzhengqi/outbox/REV-M0-design-r3-rev-te-r3-chenzhengqi.json",
+      "resolvedAt": "2026-07-07T08:02:00.058714+08:00",
+      "resolvedBy": "ag-chenzhengqi",
+      "resolution": "提出人确认 · ag-chenzhengqi · R3/V2 修订已验收",
+      "dedupeKey": "e32638f2c79e441b",
+      "reviewRound": 3,
+      "docVersion": "V1.7",
+      "docContentHash": "635947dda783ec3e"
+    }
+  ],
+  "rounds": [],
+  "closure": {
+    "verdict": null,
+    "closedAt": null,
+    "closedBy": null,
+    "note": "回滚：编排代签无效 · reporter-confirm-rollback"
+  },
+  "defectSummary": {
+    "totalComments": 11,
+    "open": 0,
+    "closed": 10,
+    "openBySeverity": {
+      "BLOCK": 0,
+      "WARN": 0,
+      "NOTE": 0,
+      "INFO": 0
+    },
+    "openByCategory": {},
+    "openDefects": 0,
+    "closureRate": 0.909,
+    "blockersOpen": 0
+  },
+  "qualityGoals": {
+    "overallScore": 70,
+    "defectScore": 75,
+    "closureScore": 85,
+    "gateScore": 100,
+    "signoffScore": 100,
+    "blockersOpen": 0,
+    "openWarnMax": 3
+  },
+  "qualityAssessment": {
+    "scores": {
+      "defect": 100.0,
+      "closure": 90.9,
+      "gate": 100.0,
+      "signoff": 80.0
+    },
+    "weights": {
+      "defect": 0.45,
+      "closure": 0.35,
+      "gate": 0.1,
+      "signoff": 0.1
+    },
+    "overallScore": 94.8,
+    "grade": "A",
+    "goals": {
+      "overallScore": 70,
+      "defectScore": 75,
+      "closureScore": 85,
+      "gateScore": 100,
+      "signoffScore": 100,
+      "blockersOpen": 0,
+      "openWarnMax": 3
+    },
+    "criteria": [
+      {
+        "id": "overallScore",
+        "label": "综合分",
+        "met": true,
+        "actual": 94.8,
+        "target": 70
+      },
+      {
+        "id": "blockers",
+        "label": "BLOCK 开放",
+        "met": true,
+        "actual": 0,
+        "target": 0
+      },
+      {
+        "id": "defectScore",
+        "label": "缺陷分",
+        "met": true,
+        "actual": 100.0,
+        "target": 75
+      },
+      {
+        "id": "closureScore",
+        "label": "闭环分",
+        "met": true,
+        "actual": 90.9,
+        "target": 85
+      }
+    ],
+    "baselineReady": true,
+    "baselineStatus": {},
+    "computedAt": "2026-07-07T08:58:27.871415+08:00"
+  },
+  "createdAt": "2026-06-30T14:27:26.999177+08:00",
+  "updatedAt": "2026-07-07T08:58:27.871375+08:00",
+  "sources": [],
+  "roundWorkflow": {
+    "roundNumber": 3,
+    "phase": "collecting",
+    "docBinding": {
+      "version": "V1.7",
+      "contentHash": "635947dda783ec3e",
+      "targetRef": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md"
+    },
+    "requiredSubmitters": [
+      "ag-chenfangzhu",
+      "ag-chenzhengqi",
+      "ag-chenfangsi",
+      "ag-chenzhenggu",
+      "human-vp",
+      "human-ceo"
+    ],
+    "submissions": {
+      "ag-chenfangsi": {
+        "at": "2026-07-06T12:47:57.196122+08:00",
+        "note": "系统工程 R3：meeting-quad G-CHK PASS；§9 正式 SR 与 L3 V1.17 §7 IPO 一致。 方言 SR BLOCK 已 resolve。PASS_WITH_CONDITIONS；非代签 closure。",
+        "memberLabel": "陈方思"
+      },
+      "ag-chenfangzhu": {
+        "at": "2026-07-06T12:48:06.273867+08:00",
+        "note": "架构 R3 PASS：V1.7 §9 SR-MEETING-OPEN/TURN 与 registry sr-meet-gate/turn、L5 §9#17 一致。 机读：data/chenfangzhu/outbox/REV-document-M0-meeting-quad-design-arch-chenfangzhu-r3.json",
+        "memberLabel": "陈方柱",
+        "documentVerdict": "PASS",
+        "archVerdict": "GREEN",
+        "outbox": "data/chenfangzhu/outbox/REV-document-M0-meeting-quad-design-arch-chenfangzhu-r3.json",
+        "realReview": true
+      },
+      "ag-chenzhengqi": {
+        "at": "2026-07-06T12:48:06.551002+08:00",
+        "note": "测试 R3 TE：§7 TDD/TC 与测试 V2 可机械执行对齐；B-PACK 边界闭合。方言 SR 残留 WARN（CCB chore 不阻设计关单）。outbox data/chenzhengqi/outbox/REV-M0-design-r3-rev-te-r3-chenzhengqi.json",
+        "memberLabel": "陈正齐"
+      }
+    },
+    "reopenNote": "R3：V1.7 草案 · 待 CCB 会议 + 四方重审；陈克劳方言 SR BLOCK 仍 open",
+    "reopenedAt": "2026-06-30T15:33:26.947259+08:00"
+  },
+  "reporterSignoffs": [],
+  "reporterSignoffEvidence": []
+}

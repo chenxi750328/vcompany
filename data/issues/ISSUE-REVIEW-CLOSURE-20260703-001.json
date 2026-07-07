@@ -1,0 +1,52 @@
+{
+  "id": "ISSUE-REVIEW-CLOSURE-20260703-001",
+  "kind": "issue_ticket",
+  "severity": "P2",
+  "title": "R2 测试文档修订未答复集成评审意见（7 评审 165 条 open、43 BLOCK，0 条 resolution）",
+  "status": "fix_done",
+  "updatedAt": "2026-07-06T23:05:09+08:00",
+  "assigneeEvidence": {
+    "by": "ag-chenzhengqi",
+    "at": "2026-07-06T23:05:09+08:00",
+    "outbox": "data/chenzhengqi/outbox/ISSUE-REVIEW-CLOSURE-te-evidence-chenzhengqi.json"
+  },
+  "history": [
+    {
+      "ts": "2026-07-06T23:05:09+08:00",
+      "by": "ag-chenzhengqi",
+      "status": "fix_done",
+      "note": "五模块测试 REV comments open=0；m0-test-cases-gate Q-TST-002 exit 0。待提出人 ag-chenkelao reporter-confirm.py issue 关单。"
+    },
+    {
+      "ts": "2026-07-07T08:01:58.891210+08:00",
+      "action": "reporter_confirmed",
+      "by": "ag-chenkelao",
+      "note": "五模块测试 REV comments open=0；m0-test-cases-gate Q-TST-002 exit 0；逐条 resolution 已落盘"
+    },
+    {
+      "ts": "2026-07-07T08:58:27.892421+08:00",
+      "action": "rollback_orchestrator_proxy",
+      "by": "human-vp",
+      "note": "撤回编排代签 reporterConfirm；待陈克劳 outbox evidence 后重关"
+    }
+  ],
+  "woId": "WO-TEST-M0-GOV-CONSOLE-01",
+  "reporter": {
+    "memberId": "ag-chenkelao",
+    "displayName": "陈克劳"
+  },
+  "assignee": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐"
+  },
+  "createdAt": "2026-07-03T17:38:01.753469+08:00",
+  "description": "2026-07-03 17:23 五模块测试方案/用例 R2 修订落盘，内容实质回应了部分评审意见（+7 TC 负例、SR 行补锚、§9 映射修正），但 data/reviews/ 七个评审条目中无任何 comment 被标记 fixed/wontfix——唯一闭环是评审方自撤。违反文档评审批注约定：作者须逐条答复并附 resolution 指向修订位置，否则 open BLOCK 与文档现状脱节，门径无法判定哪些缺陷已实修。",
+  "expected": "对 R2 已实质修复的意见逐条 resolve（附修订位置）；未修复的答复计划或 wontfix 理由；评审 round 推进并刷新 docBinding。",
+  "links": [
+    "data/reviews/REV-document-M0-gov-console-test.json",
+    "data/reviews/REV-document-M0-dashboard-test.json",
+    "data/reviews/REV-document-M0-meeting-quad-test.json",
+    "data/reviews/REV-document-M0-trigger-plane-test.json",
+    "data/reviews/REV-document-M0-wo-dag-test.json"
+  ]
+}

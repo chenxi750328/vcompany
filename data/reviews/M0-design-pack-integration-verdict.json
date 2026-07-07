@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "m0-design-pack-integration-v2",
+  "reviewKind": "integration_review_pack",
+  "reviewedAt": "2026-06-30T17:20:00+08:00",
+  "reviewer": {
+    "memberId": "human-vp",
+    "role": "author",
+    "displayName": "陈小五-VP"
+  },
+  "method": "G-CHK + TE R4 开放意见作者闭环",
+  "packVerdict": "PASS",
+  "summary": "六栈 G-CHK BLOCK 已清零；TE R4 开放意见已处理（meeting §5.3/§9 对齐；调度 V1.7 ag_dispatch 落盘）。待陈正孤 QA + 总裁签批。",
+  "documents": [
+    {
+      "reviewId": "REV-document-M0-调度方案组件设计",
+      "path": "docs/05-arch/M0-调度方案组件设计_V1.md",
+      "docVersion": "V1.7",
+      "documentVerdict": "PASS",
+      "integrationVerdict": "PASS",
+      "implementationVerdict": "CONDITIONAL",
+      "contentHash": null
+    },
+    {
+      "reviewId": "REV-document-M0-gov-console-design",
+      "path": "docs/03-ipd/m0-design/gov-console-开发设计_V1.md",
+      "docVersion": "V1.5",
+      "documentVerdict": "PASS"
+    },
+    {
+      "reviewId": "REV-document-M0-wo-dag-design",
+      "path": "docs/03-ipd/m0-design/wo-dag-开发设计_V1.md",
+      "docVersion": "V1.5",
+      "documentVerdict": "PASS"
+    },
+    {
+      "reviewId": "REV-document-M0-trigger-plane-design",
+      "path": "docs/03-ipd/m0-design/trigger-plane-开发设计_V1.md",
+      "docVersion": "V1.5",
+      "documentVerdict": "PASS"
+    },
+    {
+      "reviewId": "REV-document-M0-dashboard-design",
+      "path": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+      "docVersion": "V1.5",
+      "documentVerdict": "PASS"
+    },
+    {
+      "reviewId": "REV-document-M0-meeting-quad-design",
+      "path": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+      "docVersion": "V1.6",
+      "documentVerdict": "PASS"
+    }
+  ],
+  "resolved": [
+    "B-PACK-01 TC-WD-03/TC-TR-03",
+    "TE WARN meeting-quad TC-MT 编号 §5.3/§9 与 §7 对齐 V1.6",
+    "调度 V1.7 ag_dispatch 落盘 + president 经 dispatcher"
+  ],
+  "blockers": []
+}

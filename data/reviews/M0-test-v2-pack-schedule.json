@@ -1,0 +1,359 @@
+{
+  "schemaVersion": "m0-test-v2-pack-schedule-v1",
+  "projectId": "vcompany-v1",
+  "woPack": "WO-MGMT-M0-STACK-01",
+  "author": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐"
+  },
+  "recipe": [
+    "R-deliverable-submit-review",
+    "R-rev-round"
+  ],
+  "skillRefs": [
+    "vc-test-plan-author",
+    "vc-test-case-author",
+    "vc-test-deliverable-review"
+  ],
+  "phase": "collecting",
+  "round": 1,
+  "kickoffAt": "2026-07-03T10:12:00+08:00",
+  "executionRef": "data/reports/ipd/m0-test-v2-r1/exec-summary.json",
+  "reviewOutputsDir": "data/reports/ipd/m0-test-v2-r1",
+  "packVerdictR1": {
+    "ag-chenzhenggu": "BLOCK",
+    "ag-chenfangzhu": "FAIL",
+    "ag-chenfangsi": "PASS-with-WARN",
+    "synthesis": "文档 trace 未全模块 100%；live strict 5/8；R1 不可 closure",
+    "r2Priority": ["registry V2 TC 对齐", "dashboard sync/forbidden TC", "SC-DISP-02 TC", "wake/health 环境"]
+  },
+  "reviewers": {
+    "content": [
+      {
+        "memberId": "ag-chenzhenggu",
+        "displayName": "陈正孤",
+        "role": "QA集成",
+        "track": "qa-integration",
+        "reviewerKind": "content"
+      },
+      {
+        "memberId": "ag-chenfangzhu",
+        "displayName": "陈方柱",
+        "role": "架构师",
+        "track": "arch",
+        "reviewerKind": "content"
+      },
+      {
+        "memberId": "ag-chenfangsi",
+        "displayName": "陈方思",
+        "role": "系统工程师",
+        "track": "syseng",
+        "reviewerKind": "content"
+      }
+    ],
+    "processAudit": {
+      "memberId": "ag-chenfangse",
+      "displayName": "陈方瑟",
+      "role": "QA过程审计",
+      "track": "qa-process",
+      "reviewerKind": "process"
+    },
+    "requiredHuman": [
+      "human-vp",
+      "human-ceo"
+    ]
+  },
+  "reviewItems": [
+    {
+      "moduleId": "gov-console",
+      "woId": "WO-TEST-M0-GOV-CONSOLE-01",
+      "reviewId": "REV-document-M0-gov-console-test",
+      "plan": "docs/03-ipd/m0-design/gov-console-测试方案_V2.md",
+      "cases": "docs/03-ipd/m0-design/gov-console-测试用例_V2.md",
+      "design": "docs/03-ipd/m0-design/gov-console-开发设计_V1.md",
+      "title": "M0 gov-console · 测试方案/用例 V2",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#section2",
+      "reviewSkill": "vc-test-deliverable-review"
+    },
+    {
+      "moduleId": "dashboard",
+      "woId": "WO-TEST-M0-DASHBOARD-01",
+      "reviewId": "REV-document-M0-dashboard-test",
+      "plan": "docs/03-ipd/m0-design/dashboard-测试方案_V2.md",
+      "cases": "docs/03-ipd/m0-design/dashboard-测试用例_V2.md",
+      "design": "docs/03-ipd/m0-design/dashboard-开发设计_V1.md",
+      "title": "M0 dashboard · 测试方案/用例 V2",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#section2",
+      "reviewSkill": "vc-test-deliverable-review"
+    },
+    {
+      "moduleId": "meeting-quad",
+      "woId": "WO-TEST-M0-MEETING-01",
+      "reviewId": "REV-document-M0-meeting-quad-test",
+      "plan": "docs/03-ipd/m0-design/meeting-quad-测试方案_V2.md",
+      "cases": "docs/03-ipd/m0-design/meeting-quad-测试用例_V2.md",
+      "design": "docs/03-ipd/m0-design/meeting-quad-开发设计_V1.md",
+      "title": "M0 meeting-quad · 测试方案/用例 V2",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#section2",
+      "reviewSkill": "vc-test-deliverable-review"
+    },
+    {
+      "moduleId": "wo-dag",
+      "woId": "WO-TEST-M0-WO-DAG-01",
+      "reviewId": "REV-document-M0-wo-dag-test",
+      "plan": "docs/03-ipd/m0-design/wo-dag-测试方案_V2.md",
+      "cases": "docs/03-ipd/m0-design/wo-dag-测试用例_V2.md",
+      "design": "docs/03-ipd/m0-design/wo-dag-开发设计_V1.md",
+      "title": "M0 wo-dag · 测试方案/用例 V2",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#section2",
+      "reviewSkill": "vc-test-deliverable-review"
+    },
+    {
+      "moduleId": "trigger-plane",
+      "woId": "WO-TEST-M0-TRIGGER-01",
+      "reviewId": "REV-document-M0-trigger-plane-test",
+      "plan": "docs/03-ipd/m0-design/trigger-plane-测试方案_V2.md",
+      "cases": "docs/03-ipd/m0-design/trigger-plane-测试用例_V2.md",
+      "design": "docs/03-ipd/m0-design/trigger-plane-开发设计_V1.md",
+      "title": "M0 trigger-plane · 测试方案/用例 V2",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#section2",
+      "reviewSkill": "vc-test-deliverable-review"
+    },
+    {
+      "moduleId": "stack-align",
+      "woId": "WO-MGMT-M0-STACK-01",
+      "reviewId": "REV-document-M0-栈调度对齐-测试",
+      "plan": "docs/03-ipd/m0-design/M0-栈调度对齐-测试方案_V2.md",
+      "cases": "docs/03-ipd/m0-design/M0-栈调度对齐-测试用例_V2.md",
+      "design": "docs/05-arch/M0-调度方案组件设计_V1.md",
+      "title": "M0 栈调度对齐 · 测试方案/用例 V2",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#section2",
+      "reviewSkill": "vc-test-deliverable-review"
+    }
+  ],
+  "registered": [
+    {
+      "reviewId": "REV-document-M0-gov-console-test",
+      "status": "collecting",
+      "round": 1
+    },
+    {
+      "reviewId": "REV-document-M0-dashboard-test",
+      "status": "collecting",
+      "round": 1
+    },
+    {
+      "reviewId": "REV-document-M0-meeting-quad-test",
+      "status": "collecting",
+      "round": 1
+    },
+    {
+      "reviewId": "REV-document-M0-wo-dag-test",
+      "status": "collecting",
+      "round": 1
+    },
+    {
+      "reviewId": "REV-document-M0-trigger-plane-test",
+      "status": "collecting",
+      "round": 1
+    },
+    {
+      "reviewId": "REV-document-M0-栈调度对齐-测试",
+      "targetType": "document",
+      "targetId": "M0-栈调度对齐-测试用例_V1",
+      "targetRef": "docs/03-ipd/m0-design/M0-栈调度对齐-测试用例_V2.md",
+      "title": "M0 栈调度对齐 · 测试方案/用例 V2",
+      "projectId": "vcompany-v1",
+      "status": "open",
+      "ownerMemberId": "ag-chenzhengqi",
+      "woRef": "WO-MGMT-M0-STACK-01",
+      "reviewers": [
+        {
+          "memberId": "ag-chenzhenggu",
+          "displayName": "陈正孤",
+          "role": "QA集成",
+          "track": "qa-integration",
+          "reviewerKind": "content"
+        },
+        {
+          "memberId": "ag-chenfangzhu",
+          "displayName": "陈方柱",
+          "role": "架构师",
+          "track": "arch",
+          "reviewerKind": "content"
+        },
+        {
+          "memberId": "ag-chenfangsi",
+          "displayName": "陈方思",
+          "role": "系统工程师",
+          "track": "syseng",
+          "reviewerKind": "content"
+        },
+        {
+          "memberId": "ag-chenfangse",
+          "displayName": "陈方瑟",
+          "role": "QA过程审计",
+          "track": "qa-process",
+          "reviewerKind": "process"
+        }
+      ],
+      "comments": [],
+      "rounds": [
+        {
+          "round": 4,
+          "qaOutbox": "data/chenzhenggu/outbox/REV-document-M0-栈调度对齐-测试-qa-r4.json",
+          "teOutbox": "data/chenzhengqi/outbox/M0-sched-align-te-r1.json",
+          "integrationVerdict": "PASS",
+          "note": "integration gate probe only; NOT step4 peer review (R1 role error corrected R2)"
+        },
+        {
+          "round": 5,
+          "qaOutbox": "data/chenzhenggu/outbox/REV-document-M0-栈调度对齐-测试-qa-r5.json",
+          "integrationVerdict": "PASS",
+          "step": 6
+        },
+        {
+          "round": 3,
+          "note": "M0 test V2 · 栈对齐 INT-DB-01 修正 + §9 完备度矩阵 · R1",
+          "phase": "collecting",
+          "docRef": "docs/03-ipd/m0-design/M0-栈调度对齐-测试用例_V2.md"
+        }
+      ],
+      "closure": {
+        "verdict": null,
+        "closedAt": null,
+        "closedBy": null
+      },
+      "defectSummary": {
+        "totalComments": 0,
+        "open": 0,
+        "closed": 0,
+        "openBySeverity": {
+          "BLOCK": 0,
+          "WARN": 0,
+          "NOTE": 0,
+          "INFO": 0
+        },
+        "openByCategory": {},
+        "openDefects": 0,
+        "closureRate": 1.0,
+        "blockersOpen": 0
+      },
+      "qualityGoals": {
+        "overallScore": 70,
+        "defectScore": 75,
+        "closureScore": 85,
+        "gateScore": 100,
+        "signoffScore": 100,
+        "blockersOpen": 0,
+        "openWarnMax": 3
+      },
+      "qualityAssessment": {
+        "scores": {
+          "defect": 100.0,
+          "closure": 100.0,
+          "gate": 100.0,
+          "signoff": 60.0
+        },
+        "weights": {
+          "defect": 0.45,
+          "closure": 0.35,
+          "gate": 0.1,
+          "signoff": 0.1
+        },
+        "overallScore": 96.0,
+        "grade": "A",
+        "goals": {
+          "overallScore": 70,
+          "defectScore": 75,
+          "closureScore": 85,
+          "gateScore": 100,
+          "signoffScore": 100,
+          "blockersOpen": 0,
+          "openWarnMax": 3
+        },
+        "criteria": [
+          {
+            "id": "overallScore",
+            "label": "综合分",
+            "met": true,
+            "actual": 96.0,
+            "target": 70
+          },
+          {
+            "id": "blockers",
+            "label": "BLOCK 开放",
+            "met": true,
+            "actual": 0,
+            "target": 0
+          },
+          {
+            "id": "defectScore",
+            "label": "缺陷分",
+            "met": true,
+            "actual": 100.0,
+            "target": 75
+          },
+          {
+            "id": "closureScore",
+            "label": "闭环分",
+            "met": true,
+            "actual": 100.0,
+            "target": 85
+          }
+        ],
+        "baselineReady": true,
+        "baselineStatus": {},
+        "computedAt": "2026-07-02T14:43:10.926565+08:00"
+      },
+      "createdAt": "2026-07-01T09:25:45.042059+08:00",
+      "updatedAt": "2026-07-02T14:43:10.926532+08:00",
+      "sources": [],
+      "roundWorkflow": {
+        "roundNumber": 3,
+        "phase": "collecting",
+        "docBinding": {
+          "version": "V2",
+          "contentHash": "9aa71f201f095002",
+          "targetRef": "docs/03-ipd/m0-design/M0-栈调度对齐-测试用例_V2.md"
+        },
+        "requiredSubmitters": [
+          "ag-chenzhenggu",
+          "ag-chenfangzhu",
+          "ag-chenfangsi",
+          "ag-chenfangse",
+          "human-vp",
+          "human-ceo"
+        ],
+        "submissions": {}
+      },
+      "processAudit": {
+        "auditor": "ag-chenfangse",
+        "verdict": "WARN",
+        "outbox": "data/chenfangse/outbox/M0-sched-align-process-audit-r1.json",
+        "auditedAt": "2026-07-01T10:23:32.671347+08:00"
+      },
+      "integrationVerdict": null,
+      "step4PeerReview": {
+        "round": 2,
+        "status": "done",
+        "verdict": "PASS_WITH_WARN",
+        "reviewers": {
+          "ag-chenfangsi": "WARN",
+          "ag-chenzhengfei": "WARN",
+          "ag-chenzhengqi-peer": "PASS_WITH_WARN"
+        }
+      }
+    }
+  ],
+  "dispatch": {
+    "parallel": true,
+    "promptTemplate": "VC-IPD · R-rev-round · {reviewId}\n角色: {role}\n真源: 用例 {cases} · 方案 {plan} · 设计 {design}\nSkill: vc-test-deliverable-review\n产出: verdict + 完备度 M/N + BLOCK/WARN 清单\n禁止: 无证据签 PASS；开发设计 PASS 不能替代 trace 100%",
+    "outputsDir": "data/reports/ipd/m0-test-v2-r1"
+  },
+  "exitCriteria": {
+    "perModule": "陈正孤 integrationVerdict + 过程审计陈方瑟 PASS/WARN",
+    "pack": "六 REV 全员提交 → awaiting_author → 陈正齐改稿 → R2",
+    "wave1": "strict-acceptance 全绿且 V2 trace 矩阵 100%"
+  }
+}
