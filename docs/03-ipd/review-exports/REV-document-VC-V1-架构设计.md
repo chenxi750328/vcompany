@@ -3,7 +3,7 @@
 - target: docs/03-ipd/VC-V1-架构设计.md
 - status: in_progress
 - closure: null
-- updatedAt: 2026-07-07T09:37:26.830705+08:00
+- updatedAt: 2026-07-07T15:01:23.440663+08:00
 
 ## Comments
 ### C-20260630145350758 · BLOCK · fixed
@@ -149,57 +149,41 @@ V1.5/L5·五栈 R3 修订闭环 · ag-chenfangzhu SR · DASH-04 切片 registry 
 
 V1.5/L5·五栈 R3 修订闭环 · ag-chenfangzhu SR · §9 接口 SR vs registry FT-only 切片；test-v2 须跟 §9 正式 SR。
 
-### C-20260703161240739 · BLOCK · wontfix
+### C-20260703161240739 · BLOCK · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 DEBT-01（opus唤醒信任根弱）无M0缓解设计：架构多处引用wake-replay-gate+§8.4重放活测，但L5详设中无任何实现内容；TR1带已知高风险债务进门但无缓解措施，须给出最简设计或总裁书面接受裸风险并登记exception。
 
-**resolution**:
-
-全部提出人 signoff · 复关
-
-### C-20260703161240740 · WARN · fixed
+### C-20260703161240740 · WARN · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 INV-1与VP调度豁免未对齐：INV-1规定只有PO能spawn，调度策略§7写VP兼任调度器直接派活，过渡期合理但例外未在exception-registry登记，可能导致运营中静默违反INV-1。
 
-**resolution**:
-
-全部提出人 signoff · 复关
-
-### C-20260703161240742 · WARN · fixed
+### C-20260703161240742 · WARN · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 L4→L5 profile下发机制不完整：未说明下发触发条件、缓存失效策略、运行中任务profile变更处理方式；影响INV-2（贵资源通道安全），非TR2问题。
 
-**resolution**:
-
-全部提出人 signoff · 复关
-
-### C-20260703161240744 · WARN · fixed
+### C-20260703161240744 · WARN · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 identity-trust子系统为空壳：跨机协作UC-8和L5-LEAK-2依赖该子系统，L5详设§8明确具体协议TR2设计，当前仅冻结接口，INV-5（fail-closed）实现依据缺失。
-
-**resolution**:
-
-全部提出人 signoff · 复关
 
 ### C-20260703161240757 · WARN · reopened
 
@@ -210,96 +194,68 @@ identity-trust子系统为空壳：跨机协作UC-8和L5-LEAK-2依赖该子系�
 
 TR1签批链未完成：§10 verdict留空待SR/AR会签，架构设计V1.3的AR会签记录不存在；须在门径签批前补齐，作为TR1 Go的必要证据。
 
-### C-20260703161240766 · NOTE · accepted
+### C-20260703161240766 · NOTE · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: general
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 §5.1.1a与§5.1.2图示中inbox文件归属略有出入（数据面vs控制面下发），建议统一表述避免评审歧义。
 
-**resolution**:
-
-全部提出人 signoff · 复关
-
-### C-20260703170525697 · WARN · fixed
+### C-20260703170525697 · WARN · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 【替代原DEBT-01 BLOCK】§6.3 验收门禁表混入幽灵门禁：wake-replay-gate（wake_replay_test.py 标注「脚本待补」）与 l5-interface-guard（「待补」）同真实可执行 gate 并列，无状态列区分。与 R1 已裁定的「删 phantom gate」原则冲突（同类问题此前已被指出：m0-probe-verify-gate.py）。建议：门禁表加 status 列（active/planned），TR1 验收仅计 active。
 
-**resolution**:
-
-全部提出人 signoff · 复关
-
-### C-20260703170525700 · BLOCK · fixed
+### C-20260703170525700 · BLOCK · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 OR 真源双向漂移：data/tr1-or-list.json 实际仅 12 条 OR；§9 矩阵列 25 行并宣称「覆盖25/25」，其中 13 条（OR-RUNTIME-001/002、OR-VERIFY-001、OR-SCHEDULER-001、OR-ISSUE-001、OR-VP-ROUTINE-001、OR-CONTEXT-001、OR-MEETING-001、OR-TOOLCHAIN-001、OR-XMACHINE-001、4×HMI）真源中不存在；反向 OR-IPD-SKILL-001 在真源但未进矩阵。同文档 OR 总数三种说法（首部20/信息表25/§9标题20但表25行/落款20）。核心交付件自身违反 INV-3「真源即版本化机读制品」。
 
-**resolution**:
-
-全部提出人 signoff · 复关
-
-### C-20260703170525703 · BLOCK · fixed
+### C-20260703170525703 · BLOCK · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 OR-XMACHINE-001 状态文档内自相矛盾：§9 第21行与 §13 P5 声称「已立、正式入追溯表」；同文档 §6.8 DEBT-06 写「暂无专属OR、建议补OR」，§12 自评第6条写「缺OR编号」。三处互斥，且真源 JSON 无此 OR。须统一：真立（入tr1-or-list.json并关闭DEBT-06）或未立（§9/§13回退表述）。
 
-**resolution**:
-
-全部提出人 signoff · 复关
-
-### C-20260703170525707 · WARN · fixed
+### C-20260703170525707 · WARN · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 INV-1 措辞与自家接口白名单冲突：INV-1 写「只有 PO 能 spawn」，但 §4.5 裁定「凡派活（总裁/VP/PO/wo-dag）统一 inbox 门面」，§5.3 冻结 deliver_scheduler_async（VP）与 president-order（总裁）两条合法派发路径——字面执行则两路径违宪。建议 INV-1 改为「所有派发必经 dispatcher 单一门面；spawn 决策权归 PO」。
 
-**resolution**:
-
-全部提出人 signoff · 复关
-
-### C-20260703170525709 · WARN · fixed
+### C-20260703170525709 · WARN · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 版本引用链断裂：本文档信息表写「需求分析引用 V1.13」，需求文档自标「V1.3 · 全量恢复（19 OR 七段式）」；V1.x 与内部迭代 V6.x 双轨并存加剧混乱，无法从编号判断新旧。建议统一版本命名并在两文档互引处写明对应关系。
 
-**resolution**:
-
-全部提出人 signoff · 复关
-
-### C-20260703171900178 · WARN · fixed
+### C-20260703171900178 · WARN · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 C1·幽灵门禁再添一例（INV-3核心防线）：§6.3 验收门禁 checker-unit 指向 pytest tests/test_task_type_checker.py——该文件在 tests/ 全树中不存在（2026-07-03 实测）。这不是普通待补：checker 假绿拦截是 INV-3「可信完成」的唯一机判防线，TR1 门禁表引用不存在的测试即门禁自身假绿。与既有 phantom gate 意见同根因，建议合并处置：门禁表加 status 列 + CI 校验门禁命令可执行。
-
-**resolution**:
-
-全部提出人 signoff · 复关
 
 ### C-20260706111404910 · WARN · open
 
@@ -337,44 +293,32 @@ C1·幽灵门禁再添一例（INV-3核心防线）：§6.3 验收门禁 checker
 
 L3 V1.16 / L5 V1.4 与 tr1-or-list.json 17 OR 计数已对齐；L5 §9 矩阵 17/17 PASS。L3 第二篇 §8.1 仍含 4 条 tr1 外 OR、缺 OR-IPD-SKILL-001/OR-MEETING-001；§4 R-17~R-23 锚点悬空。CI manifest：tr1 published；registry/execution-plan 待 v2（预期）。集成 verdict 挂起待三 peer 提交后复评。
 
-### C-20260706112053807 · WARN · fixed
+### C-20260706112053807 · WARN · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 R4·版本互引断裂加剧：V1.4（2026-07-06）文档信息仍写「需求分析引用 V1.13」，而需求同日已刷至 V1.16——同一 CCB-M0-DESIGN-REV-R3-01 驱动的成对刷新，互引都没对齐。建议互引格式「版本+contentHash」并入 CI 校验（review docBinding 已有 hash 基建可复用）。
 
-**resolution**:
-
-全部提出人 signoff · 复关
-
-### C-20260706112053809 · WARN · fixed
+### C-20260706112053809 · WARN · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: defect
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 R4·幽灵门禁双向失真（第三轮重申+新证据）：checker-unit（tests/test_task_type_checker.py）与 wake-replay-gate（scripts/wake_replay_test.py）仍不存在；反向 l5-interface-guard 脚本已实现且 2026-07-06 实测通过（exit ok · invoke/capabilities/outbox/health 4 API 白名单），§6.3 却仍标「（待补）」。门禁表与现实双向脱节：缺的标成有，有的标成缺。重申：加 status 列（active/planned），CI 校验 gate 命令可执行。
 
-**resolution**:
-
-全部提出人 signoff · 复关
-
-### C-20260706112053812 · INFO · accepted
+### C-20260706112053812 · INFO · open
 
 - **author**: ag-chenkelao (陈克劳)
 - **category**: general
 - **location**: docs/03-ipd/VC-V1-架构设计.md
-- **resolvedBy**: ag-chenkelao
+- **resolvedBy**: —
 
 R4·正面记录（本轮设计线流程是范本）：①CCB-3 决议留痕完整（data/reports/ccb/CCB-M0-DESIGN-REV-R3-01-*.md，chair 陈小七 CONFIRM）；②评审 round 正确推进 r1→r2 并刷新 docBinding 至 V1.4/V1.16；③真源先行（tr1-or-list 先入 5 OR 再改文档）；④意见有答复有 resolution。对比测试线 R2「改文档零答复」（ISSUE-REVIEW-CLOSURE-20260703-001），此走法应固化为标准动作。
-
-**resolution**:
-
-全部提出人 signoff · 复关
 
 ### C-20260706112921062 · NOTE · open
 
