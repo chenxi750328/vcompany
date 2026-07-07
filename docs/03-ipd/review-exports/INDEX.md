@@ -20,6 +20,7 @@
 | `REV-document-TR1-检查单_草案` | [REV-document-TR1-检查单_草案.md](REV-document-TR1-检查单_草案.md) | 1 |
 | `REV-document-VC-V1-架构设计` | [REV-document-VC-V1-架构设计.md](REV-document-VC-V1-架构设计.md) | 36 |
 | `REV-document-VC-V1-需求分析和系统设计` | [REV-document-VC-V1-需求分析和系统设计.md](REV-document-VC-V1-需求分析和系统设计.md) | 33 |
+| `REV-issue-ISSUE-20260608-001` | [REV-issue-ISSUE-20260608-001.md](REV-issue-ISSUE-20260608-001.md) | 0 |
 | `REV-issue-ISSUE-20260612-004` | [REV-issue-ISSUE-20260612-004.md](REV-issue-ISSUE-20260612-004.md) | 1 |
 | `REV-issue-ISSUE-20260621-001` | [REV-issue-ISSUE-20260621-001.md](REV-issue-ISSUE-20260621-001.md) | 1 |
 | `REV-issue-ISSUE-20260630-L1-REGISTRY-DRIFT` | [REV-issue-ISSUE-20260630-L1-REGISTRY-DRIFT.md](REV-issue-ISSUE-20260630-L1-REGISTRY-DRIFT.md) | 1 |

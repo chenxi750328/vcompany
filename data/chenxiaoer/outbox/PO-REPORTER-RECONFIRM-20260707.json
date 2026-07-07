@@ -1,32 +1,809 @@
 {
   "schemaVersion": "po-reporter-reconfirm-v1",
-  "ts": "2026-07-07T09:38:46.794970+08:00",
+  "ts": "2026-07-07T15:02:51.088824+08:00",
   "source": "review-governance-full-rollback",
   "issuer": "human-vp",
   "title": "提出人重新确认 · 作弊关单回滚后派活",
   "tasks": [
     {
       "seq": 1,
+      "memberId": "ag-chenfangduan",
+      "action": "reporter_reconfirm",
+      "reviewComments": [
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260706111356170",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260706111356170",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260706111356170",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260706111356170",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260706111356170",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260706111356170",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260706111356170",
+          "severity": "INFO",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260706111356170",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260706111356170",
+          "severity": "INFO",
+          "status": "open"
+        }
+      ],
+      "reviewCommentCount": 9,
+      "issues": [],
+      "prompt": "提出人重新确认 · ag-chenfangduan\n评审意见 9 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+    },
+    {
+      "seq": 2,
+      "memberId": "ag-chenfangsi",
+      "action": "reporter_reconfirm",
+      "reviewComments": [
+        {
+          "reviewId": "REV-document-M0-dashboard-design",
+          "commentId": "C-20260706124628024",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-design",
+          "commentId": "C-20260706124708059",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-design",
+          "commentId": "C-20260706124757191",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101356980",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101410067",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260630150201953",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260630151526515",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260630152206247",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260706124628015",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260706124708056",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260706124757186",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101356977",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101410063",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-design",
+          "commentId": "C-20260630150201961",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-design",
+          "commentId": "C-20260630151526525",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-design",
+          "commentId": "C-20260630152206259",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-design",
+          "commentId": "C-20260706124757195",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101356982",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101410070",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-PACK-02",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260630150201957",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260630151526520",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260630152206254",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260706124628021",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260706124757203",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101356987",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101410075",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-design",
+          "commentId": "C-PACK-01",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-design",
+          "commentId": "C-20260630150201955",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-design",
+          "commentId": "C-20260630151526518",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-design",
+          "commentId": "C-20260630152206251",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-design",
+          "commentId": "C-20260706124628018",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-design",
+          "commentId": "C-20260706124757198",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-test",
+          "commentId": "C-20260703101356985",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-test",
+          "commentId": "C-20260703101410073",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-栈调度对齐-测试",
+          "commentId": "C-20260703101356990",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-栈调度对齐-测试",
+          "commentId": "C-20260703101410078",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-M0SCHED-005",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-M0SCHED-006",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-M0SCHED-007",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-M0SCHED-009",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-20260630150201949",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-20260630151526512",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-20260630152206244",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-20260706124628012",
+          "severity": "NOTE",
+          "status": "open"
+        }
+      ],
+      "reviewCommentCount": 45,
+      "issues": [],
+      "prompt": "提出人重新确认 · ag-chenfangsi\n评审意见 45 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+    },
+    {
+      "seq": 3,
       "memberId": "ag-chenfangzhu",
       "action": "reporter_reconfirm",
-      "reviewComments": [],
-      "reviewCommentCount": 0,
+      "reviewComments": [
+        {
+          "reviewId": "REV-document-M0-dashboard-design",
+          "commentId": "C-20260706124723468",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101356964",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101410047",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101556535",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101556536",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101556537",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101556538",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101556539",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101650433",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101650434",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101650436",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101650437",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703101650439",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260630150209898",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260630151450856",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260630151954959",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260706124723464",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101356961",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101410043",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101556525",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101556526",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101556528",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101556529",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101556531",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101556532",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101650415",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101650417",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101650419",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101650422",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101650424",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703101650426",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-design",
+          "commentId": "C-20260630150209903",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-design",
+          "commentId": "C-20260630151450858",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-design",
+          "commentId": "C-20260630151954960",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-design",
+          "commentId": "C-20260706124806272",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101356966",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101410050",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101556543",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101556544",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101556546",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101650444",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101650446",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703101650447",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260630150209901",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260630151450860",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260630151954962",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260706124806281",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101356971",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101410056",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703101556556",
+          "severity": "BLOCK",
+          "status": "open"
+        }
+      ],
+      "reviewCommentCount": 84,
       "issues": [
         {
           "issueId": "ISSUE-20260630-L1-REGISTRY-DRIFT",
           "title": "【L1 真源漂移】陈方柱 AGENTS.md 缺失但 registry 标 complete"
         }
       ],
-      "prompt": "提出人重新确认 · ag-chenfangzhu\n评审意见 0 条、问题单 1 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+      "prompt": "提出人重新确认 · ag-chenfangzhu\n评审意见 84 条、问题单 1 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
     },
     {
-      "seq": 2,
+      "seq": 4,
       "memberId": "ag-chenkelao",
       "action": "reporter_reconfirm",
       "reviewComments": [
         {
+          "reviewId": "REV-document-M0-dashboard-design",
+          "commentId": "C-20260706091353230",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-design",
+          "commentId": "C-20260706091353232",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703171226409",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703171900183",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703173801754",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-dashboard-test",
+          "commentId": "C-20260703173801758",
+          "severity": "INFO",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260706091016304",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703171226413",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703171226415",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703171226416",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-test",
+          "commentId": "C-20260703173801756",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
           "reviewId": "REV-document-M0-gov-console-test",
           "commentId": "C-20260707092226810",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-design",
+          "commentId": "C-20260706091016307",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703171226411",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-test",
+          "commentId": "C-20260703171226412",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260706091016308",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703171226417",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703171226418",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-test",
+          "commentId": "C-20260703173801757",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-design",
+          "commentId": "C-20260706091016305",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-test",
+          "commentId": "C-20260703171226419",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-test",
+          "commentId": "C-20260703171226420",
+          "severity": "INFO",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-test",
+          "commentId": "C-20260703171900182",
           "severity": "WARN",
           "status": "open"
         },
@@ -38,9 +815,93 @@
         },
         {
           "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703161240739",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703161240740",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703161240742",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703161240744",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
           "commentId": "C-20260703161240757",
           "severity": "WARN",
           "status": "reopened"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703161240766",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703170525697",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703170525700",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703170525703",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703170525707",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703170525709",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260703171900178",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260706112053807",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260706112053809",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-架构设计",
+          "commentId": "C-20260706112053812",
+          "severity": "INFO",
+          "status": "open"
         },
         {
           "reviewId": "REV-document-VC-V1-架构设计",
@@ -62,22 +923,64 @@
         },
         {
           "reviewId": "REV-document-VC-V1-需求分析和系统设计",
-          "commentId": "C-20260707090514517",
+          "commentId": "C-20260703161240730",
           "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260703161240736",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260703161240748",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260703161240753",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260703161240762",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260703170525728",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260703170525740",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-VC-V1-需求分析和系统设计",
+          "commentId": "C-20260703171226426",
+          "severity": "WARN",
           "status": "open"
         }
       ],
-      "reviewCommentCount": 7,
+      "reviewCommentCount": 55,
       "issues": [
         {
           "issueId": "ISSUE-REVIEW-CLOSURE-20260703-001",
           "title": "R2 测试文档修订未答复集成评审意见（7 评审 165 条 open、43 BLOCK，0 条 resolution）"
         }
       ],
-      "prompt": "提出人重新确认 · ag-chenkelao\n评审意见 7 条、问题单 1 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+      "prompt": "提出人重新确认 · ag-chenkelao\n评审意见 55 条、问题单 1 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
     },
     {
-      "seq": 3,
+      "seq": 5,
       "memberId": "ag-chenxiaoer",
       "action": "reporter_reconfirm",
       "reviewComments": [
@@ -111,7 +1014,7 @@
       "prompt": "提出人重新确认 · ag-chenxiaoer\n评审意见 4 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
     },
     {
-      "seq": 4,
+      "seq": 6,
       "memberId": "ag-chenzhenggu",
       "action": "reporter_reconfirm",
       "reviewComments": [
@@ -421,10 +1324,70 @@
       "prompt": "提出人重新确认 · ag-chenzhenggu\n评审意见 97 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
     },
     {
-      "seq": 5,
+      "seq": 7,
       "memberId": "ag-chenzhengqi",
       "action": "reporter_reconfirm",
       "reviewComments": [
+        {
+          "reviewId": "REV-document-M0-dashboard-design",
+          "commentId": "C-20260706124739057",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260630154434974",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-gov-console-design",
+          "commentId": "C-20260706124739045",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-design",
+          "commentId": "C-20260630154434977",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-meeting-quad-design",
+          "commentId": "C-20260706124806549",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260630154434986",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-trigger-plane-design",
+          "commentId": "C-20260706124806562",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-design",
+          "commentId": "C-20260630154434983",
+          "severity": "NOTE",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-wo-dag-design",
+          "commentId": "C-20260706124806560",
+          "severity": "WARN",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-20260630154434970",
+          "severity": "NOTE",
+          "status": "open"
+        },
         {
           "reviewId": "REV-issue-ISSUE-REVIEW-CLOSURE-20260703-001",
           "commentId": "C-20260706154417278",
@@ -432,29 +1395,66 @@
           "status": "open"
         }
       ],
-      "reviewCommentCount": 1,
+      "reviewCommentCount": 11,
       "issues": [],
-      "prompt": "提出人重新确认 · ag-chenzhengqi\n评审意见 1 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+      "prompt": "提出人重新确认 · ag-chenzhengqi\n评审意见 11 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
     },
     {
-      "seq": 6,
+      "seq": 8,
       "memberId": "human-ceo",
       "action": "reporter_reconfirm",
-      "reviewComments": [],
-      "reviewCommentCount": 0,
+      "reviewComments": [
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-M0SCHED-003",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-M0SCHED-004",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-20260630103758383",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-20260630110736333",
+          "severity": "BLOCK",
+          "status": "open"
+        }
+      ],
+      "reviewCommentCount": 4,
       "issues": [
         {
           "issueId": "ISSUE-20260621-001",
           "title": "【流程缺陷】TR1系统设计竟分存在合理化偏差——缺乏评估矩阵格式约束和ADR机制"
         }
       ],
-      "prompt": "提出人重新确认 · human-ceo\n评审意见 0 条、问题单 1 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+      "prompt": "提出人重新确认 · human-ceo\n评审意见 4 条、问题单 1 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
     },
     {
-      "seq": 7,
+      "seq": 9,
       "memberId": "human-vp",
       "action": "reporter_reconfirm",
       "reviewComments": [
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-M0SCHED-001",
+          "severity": "BLOCK",
+          "status": "open"
+        },
+        {
+          "reviewId": "REV-document-M0-调度方案组件设计",
+          "commentId": "C-M0SCHED-002",
+          "severity": "BLOCK",
+          "status": "open"
+        },
         {
           "reviewId": "REV-issue-ISSUE-20260612-004",
           "commentId": "C-20260630145350739",
@@ -462,9 +1462,9 @@
           "status": "open"
         }
       ],
-      "reviewCommentCount": 1,
+      "reviewCommentCount": 3,
       "issues": [],
-      "prompt": "提出人重新确认 · human-vp\n评审意见 1 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
+      "prompt": "提出人重新确认 · human-vp\n评审意见 3 条、问题单 0 条待确认。\n步骤：1) 阅读 assignee 证据 2) 写 data/<you>/outbox/reporter-confirm-*.json 3) 提出人 runtime 执行 reporter-confirm.py --evidence …\n禁止：编排 Agent 代签。"
     }
   ],
   "dispatchHint": "python3 scripts/ag_dispatch.py --member <id> --task-id PO-RECONFIRM-<id> --source po --prompt '...'"

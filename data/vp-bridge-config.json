@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "updatedAt": "2026-06-08T10:00:00+08:00",
+  "description": "L5 file-bridge + trigger-plane 通道配置（遗留别名，真源 data/ag-bridge-config.json）",
+  "canonicalRef": "data/ag-bridge-config.json",
+  "poll_sec": 10,
+  "channels": {
+    "chenfangzhu": {
+      "label": "陈方柱 · Cursor IDE 桥",
+      "persona": "陈方弦",
+      "bridgeRoot": "data/chenfangzhu",
+      "ideType": "cursor-ide",
+      "wakeSentinel": "AGENT_LOOP_WAKE_chenfangzhu",
+      "meetingIdePrimaryModel": "opus",
+      "meetingChain": ["ide-primary", "ide-auto", "cli-auto"],
+      "deepEnabled": true,
+      "deepFallbackNote": "仅 quotaExceeded 时降级 headless DS Pro",
+      "deepFallbackModel": "deepseek-chat",
+      "deepFallbackExec": "ds_api",
+      "routineModel": "grok-4.3",
+      "routineExec": "headless_cursor_agent"
+    },
+    "chenfangwu": {
+      "label": "陈方无 · Gemini IDE 订阅聊天（pywinauto UI 自动化）",
+      "persona": "陈方无",
+      "bridgeRoot": "data/chenfangwu",
+      "wakeSentinel": "AGENT_LOOP_WAKE_chenfangwu",
+      "execScript": "tools/chenfangzhu/chenfangwu-ui-exec.py",
+      "execTimeout": 300,
+      "note": "Gemini IDE $199/年 · pywinauto 操作 VS Code 聊天面板（非 Agent/API）；需 Windows 本机 VS Code 打开 chenfangwu-gemini workspace 且 Gemini 已登录"
+    },
+    "chenfangsi": {
+      "label": "陈方思 · Cursor IDE 桥（系统工程师）",
+      "persona": "陈方思",
+      "bridgeRoot": "data/chenfangsi",
+      "ideType": "cursor-ide",
+      "wakeSentinel": "AGENT_LOOP_WAKE_chenfangsi",
+      "meetingIdePrimaryModel": "claude-4.6-sonnet-medium-thinking",
+      "meetingChain": ["ide-primary", "ide-auto", "cli-auto"],
+      "deepEnabled": true,
+      "routineModel": "grok-4.3",
+      "routineExec": "headless_cursor_agent",
+      "workspaceFile": "/home/cx/vcompany/cx-vp-chenfangsi.code-workspace",
+      "note": "巡检/infra：routine=headless；auto/heartbeat=IDE wake+ping接口。勿走灵芽 metered。"
+    }
+  }
+}

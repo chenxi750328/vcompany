@@ -31,13 +31,109 @@ from vcompany_paths import VC  # noqa: E402
 
 ISSUES_DIR = VC / "data" / "issues"
 NOTIFY_OUT = VC / "data/chenxiaoer/outbox/PO-REPORTER-RECONFIRM-20260707.json"
+RECONFIRM_ISSUES = frozenset(
+    {
+        "ISSUE-REVIEW-CLOSURE-20260703-001",
+        "ISSUE-20260621-001",
+        "ISSUE-20260630-L1-REGISTRY-DRIFT",
+    }
+)
 
 NON_REPORTER = frozenset({"ag-chenzhenggu", "issue_flow", "cursor-agent-session", "ag-chenxiaoer"})
 PRIVILEGED = frozenset({"human-vp", "human-ceo"})
 
+# 编排 batch signoff 窗口（cursor-agent-session · 2026-07-07）— 勿信 resolvedBy
+ORCH_WIN_START = "2026-07-07T08:01:58"
+ORCH_WIN_END = "2026-07-07T08:02:41"
+ORCH_RES_MARKERS = (
+    "全部提出人 signoff",
+    "R3/V2 修订已验收",
+    "提出人确认 ·",
+    "signoff · 复关",
+)
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).astimezone().isoformat()
+
+
+def _in_orchestrator_window(resolved_at: str | None) -> bool:
+    ra = resolved_at or ""
+    return bool(ra >= ORCH_WIN_START and ra < ORCH_WIN_END)
+
+
+def _orchestrator_forged_resolution(resolution: str | None) -> bool:
+    res = resolution or ""
+    return any(m in res for m in ORCH_RES_MARKERS)
+
+
+def _member_has_reporter_outbox(member_id: str) -> bool:
+    slug = member_id.replace("ag-", "") if member_id.startswith("ag-") else member_id
+    outbox = VC / "data" / slug / "outbox"
+    if not outbox.is_dir():
+        return False
+    return any(outbox.glob("reporter-confirm*.json"))
+
+
+def rollback_orchestrator_batch(*, apply: bool) -> dict:
+    """二次回退：编排窗口内 resolvedAt + 无 outbox evidence（不信 resolvedBy）。"""
+    stats = {"reopened": 0, "reviews": 0, "byAuthor": {}}
+    details: list[dict] = []
+    for fp in list_review_files():
+        r = _load_json(fp)
+        if not r:
+            continue
+        rid = r.get("reviewId") or fp.stem
+        changed = False
+        for c in r.get("comments") or []:
+            if c.get("status") in _COMMENT_OPEN:
+                continue
+            ra = c.get("resolvedAt")
+            author = (c.get("author") or "").strip()
+            res = c.get("resolution") or ""
+            in_win = _in_orchestrator_window(ra)
+            forged = in_win or (
+                _orchestrator_forged_resolution(res)
+                and author
+                and not _member_has_reporter_outbox(author)
+            )
+            if not forged:
+                continue
+            if in_win and author and _member_has_reporter_outbox(author):
+                # 窗口内但有 reporter-confirm outbox — 保留（当前仓库应为 0）
+                continue
+            stats["reopened"] += 1
+            stats["byAuthor"][author] = stats["byAuthor"].get(author, 0) + 1
+            details.append(
+                {
+                    "reviewId": rid,
+                    "commentId": c.get("commentId"),
+                    "author": author,
+                    "resolvedAt": ra,
+                    "wasStatus": c.get("status"),
+                }
+            )
+            if apply:
+                c["status"] = "open"
+                c["resolvedAt"] = None
+                c["resolvedBy"] = None
+                c["resolution"] = None
+            changed = True
+        if changed:
+            stats["reviews"] += 1
+            if apply:
+                r["reporterSignoffs"] = []
+                r["reporterSignoffEvidence"] = []
+                r["closure"] = {
+                    "verdict": None,
+                    "closedAt": None,
+                    "closedBy": None,
+                    "note": "回滚：编排 batch 冒签（窗口+无 outbox evidence）",
+                }
+                _recompute_summary(r)
+                _maybe_close_review(r)
+                save_review(r)
+    return {"stats": stats, "details": details[:20], "detailCount": stats["reopened"]}
 
 
 def _comment_cheated(c: dict) -> bool:
@@ -233,12 +329,7 @@ def write_po_notify(rev_rep: dict | None = None, iss_rep: dict | None = None) ->
         reporter = _issue_reporter_member_id(issue)
         if isinstance(issue.get("reporter"), dict):
             reporter = issue["reporter"].get("memberId") or reporter
-        need_issue = (
-            iid in ("ISSUE-REVIEW-CLOSURE-20260703-001", "ISSUE-20260621-001")
-            and issue.get("status") == "fix_done"
-        ) or (
-            isinstance(rc, dict) and rc.get("required") and rc.get("status") == "pending"
-        )
+        need_issue = iid in RECONFIRM_ISSUES and issue.get("status") in ("fix_done", "open")
         if need_issue and reporter:
             iss_rep.setdefault(str(reporter), []).append({"issueId": iid, "title": issue.get("title")})
     members = sorted(set(rev_rep.keys()) | set(iss_rep.keys()))
@@ -287,22 +378,32 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--apply", action="store_true")
     p.add_argument("--notify-only", action="store_true", help="仅刷新 PO 派活单")
+    p.add_argument(
+        "--orchestrator-batch",
+        action="store_true",
+        help="二次回退：08:01:58–08:02:41 编排冒签窗口（不信 resolvedBy）",
+    )
     args = p.parse_args()
     rev = {"stats": {}, "reporters": {}}
     iss = {"stats": {}, "issueReporters": {}}
+    orch = None
+    notify_path = None
     if args.notify_only:
         notify_path = write_po_notify()
-    elif args.apply:
-        rev = rollback_reviews(apply=True)
-        iss = rollback_issues(apply=True)
-        notify_path = write_po_notify()
+    elif args.orchestrator_batch or args.apply:
+        orch = rollback_orchestrator_batch(apply=args.apply or args.orchestrator_batch)
+        rev = rollback_reviews(apply=args.apply)
+        iss = rollback_issues(apply=args.apply)
+        if args.apply or args.orchestrator_batch:
+            notify_path = write_po_notify()
     else:
         rev = rollback_reviews(apply=False)
         iss = rollback_issues(apply=False)
-        notify_path = None
+        orch = rollback_orchestrator_batch(apply=False)
     out = {
         "ok": True,
-        "apply": args.apply,
+        "apply": args.apply or args.orchestrator_batch,
+        "orchestratorBatch": orch,
         "reviews": rev,
         "issues": iss,
         "notifyOutbox": notify_path,
