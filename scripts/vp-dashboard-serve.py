@@ -9,14 +9,18 @@ import sys
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
-VC = Path("/home/cx/vcompany")
-DEFAULT_PORT = 18766
-
-_SCRIPTS = VC / "scripts"
+_SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
+
+from vcompany_paths import bootstrap_deploy_env, data_root, load_deploy_profile, vcompany_root  # noqa: E402
+
+_BOOT = bootstrap_deploy_env()
+VC = vcompany_root()
+DATA = data_root()
+DEFAULT_PORT = 18766
 
 from president_channel_dispatch import list_routable_agents  # noqa: E402
 from president_console_lib import (  # noqa: E402
@@ -25,6 +29,21 @@ from president_console_lib import (  # noqa: E402
     president_submit,
 )
 from president_todos_lib import approve_todo, list_todos, reply_todo  # noqa: E402
+from review_lib import (  # noqa: E402
+    add_comment,
+    baseline_deliver,
+    close_review,
+    compute_ag_contribution_stats,
+    list_reviews,
+    load_review,
+    quality_assessment,
+    refresh_review_doc_binding,
+    register_document_review,
+    reopen_review_round,
+    resolve_comment,
+    submit_review_round,
+    sync_all_reviews,
+)
 from vcompany_team_lib import (  # noqa: E402
     add_member,
     find_member,
@@ -86,6 +105,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                         "president/todos",
                         "president/chat",
                         "qa/routines",
+                        "reviews",
                     ],
                 },
             )
@@ -115,17 +135,166 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             )
             return
         if path == "/api/qa/routines":
-            status_path = VC / "data" / "qa-routine-status.json"
+            status_path = DATA / "qa-routine-status.json"
             if status_path.is_file():
                 payload = json.loads(status_path.read_text(encoding="utf-8"))
                 self._json_response(200, payload)
             else:
                 self._json_response(404, {"error": "run qa-routine-sync.py first"})
             return
+        if path == "/api/reviews":
+            qs = parse_qs(urlparse(self.path).query)
+            rows = list_reviews(
+                project_id=(qs.get("project") or [None])[0],
+                target_type=(qs.get("type") or [None])[0],
+                status=(qs.get("status") or [None])[0],
+            )
+            self._json_response(200, {"reviews": rows})
+            return
+        if path.startswith("/api/reviews/") and path.count("/") == 3:
+            rid = unquote(path.split("/")[3])
+            if rid == "ag-contributions":
+                self._json_response(200, compute_ag_contribution_stats())
+                return
+            try:
+                self._json_response(200, refresh_review_doc_binding(rid))
+            except ValueError as e:
+                self._json_response(404, {"error": str(e)})
+            return
+        if path.startswith("/api/reviews/") and path.endswith("/quality") and path.count("/") == 4:
+            rid = unquote(path.split("/")[3])
+            try:
+                self._json_response(200, quality_assessment(rid))
+            except ValueError as e:
+                self._json_response(404, {"error": str(e)})
+            return
         super().do_GET()
+
+    def _handle_review_post(self, path: str, body: dict) -> None:
+        parts = [p for p in path.split("/") if p]
+        # /api/reviews/{id}/...
+        if len(parts) < 3 or parts[0] != "api" or parts[1] != "reviews":
+            self.send_error(404)
+            return
+        rid = unquote(parts[2])
+        action = parts[3] if len(parts) > 3 else ""
+        try:
+            if action == "comments" and len(parts) == 4:
+                loc = body.get("location") or {}
+                review = add_comment(
+                    rid,
+                    author=(body.get("author") or "human-vp").strip(),
+                    body=(body.get("body") or "").strip(),
+                    severity=(body.get("severity") or "NOTE"),
+                    category=(body.get("category") or "general"),
+                    author_kind=(body.get("authorKind") or "human"),
+                    location=loc if isinstance(loc, dict) else {},
+                    source="dashboard",
+                )
+                self._json_response(200, {"ok": True, "review": review})
+                return
+            if action == "comments" and len(parts) == 6 and parts[5] == "resolve":
+                cid = unquote(parts[4])
+                review = resolve_comment(
+                    rid,
+                    cid,
+                    status=(body.get("status") or "fixed"),
+                    resolved_by=(body.get("by") or "human-vp").strip(),
+                    resolution=(body.get("resolution") or "").strip(),
+                )
+                self._json_response(200, {"ok": True, "review": review})
+                return
+            if action == "submit-round":
+                review = submit_review_round(
+                    rid,
+                    by=(body.get("by") or "human-vp").strip(),
+                    note=(body.get("note") or "").strip(),
+                )
+                pending = review.get("pendingSubmitters") or []
+                self._json_response(
+                    200,
+                    {
+                        "ok": True,
+                        "gateClosed": review.get("gateClosed", False),
+                        "pendingSubmitters": pending,
+                        "pendingLabels": review.get("pendingLabels") or [],
+                        "review": review,
+                    },
+                )
+                return
+            if action == "reopen-round":
+                review = reopen_review_round(
+                    rid,
+                    by=(body.get("by") or "human-vp").strip(),
+                    note=(body.get("note") or "").strip(),
+                )
+                self._json_response(200, {"ok": True, "review": review})
+                return
+            if action == "close":
+                review = close_review(
+                    rid,
+                    verdict=(body.get("verdict") or "PASS"),
+                    by=(body.get("by") or "human-vp").strip(),
+                    note=(body.get("note") or "").strip(),
+                )
+                self._json_response(200, {"ok": True, "review": review})
+                return
+            if action == "baseline":
+                review = baseline_deliver(
+                    rid,
+                    by=(body.get("by") or "human-vp").strip(),
+                    note=(body.get("note") or "").strip(),
+                )
+                self._json_response(200, {"ok": True, "review": review})
+                return
+        except ValueError as e:
+            self._json_response(400, {"error": str(e)})
+            return
+        self.send_error(404)
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
+        if path.startswith("/api/reviews/") and path.count("/") >= 4:
+            try:
+                body = self._read_json_body()
+            except json.JSONDecodeError:
+                self._json_response(400, {"error": "invalid json"})
+                return
+            self._handle_review_post(path, body)
+            return
+        if path == "/api/reviews/register":
+            try:
+                body = self._read_json_body()
+                doc_path = (body.get("docPath") or body.get("path") or "").strip()
+                if not doc_path:
+                    self._json_response(400, {"error": "docPath required"})
+                    return
+                review = register_document_review(
+                    doc_path,
+                    wo_id=body.get("woId"),
+                    title=body.get("title"),
+                    review_id=body.get("reviewId"),
+                    deliverable_id=body.get("deliverableId"),
+                )
+                bind = (review.get("roundWorkflow") or {}).get("docBinding") or {}
+                self._json_response(
+                    200,
+                    {
+                        "ok": True,
+                        "reviewId": review["reviewId"],
+                        "title": review.get("title"),
+                        "docVersion": bind.get("version"),
+                        "contentHash": bind.get("contentHash"),
+                    },
+                )
+            except ValueError as e:
+                self._json_response(400, {"error": str(e)})
+            except json.JSONDecodeError:
+                self._json_response(400, {"error": "invalid json"})
+            return
+        if path == "/api/reviews/sync":
+            self._json_response(200, sync_all_reviews())
+            return
         if path == "/api/qa/routines/refresh":
             sync = VC / "scripts" / "qa-routine-sync.py"
             if not sync.is_file():
@@ -138,7 +307,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 text=True,
                 timeout=300,
             )
-            status_path = VC / "data" / "qa-routine-status.json"
+            status_path = DATA / "qa-routine-status.json"
             if status_path.is_file():
                 payload = json.loads(status_path.read_text(encoding="utf-8"))
                 payload["refreshExitCode"] = r.returncode
@@ -252,8 +421,15 @@ def main() -> None:
     p.add_argument("--port", type=int, default=DEFAULT_PORT)
     p.add_argument("--bind", default="127.0.0.1")
     args = p.parse_args()
+    profile = load_deploy_profile()
+    dash_bind = ((profile.get("services") or {}).get("dashboard") or {}).get("bind")
+    if dash_bind and ":" in str(dash_bind) and args.bind == "127.0.0.1" and args.port == DEFAULT_PORT:
+        host, _, port_str = str(dash_bind).rpartition(":")
+        if host and port_str.isdigit():
+            args.bind, args.port = host, int(port_str)
     handler = partial(DashboardHandler, directory=str(VC))
     httpd = ThreadingHTTPServer((args.bind, args.port), handler)
+    print(f"dataRoot   {_BOOT.get('dataRoot')} (profile={_BOOT.get('profileId') or 'default'})")
     print(f"dashboard  http://{args.bind}:{args.port}/dashboard/president-burndown.html")
     print(f"qa routines http://{args.bind}:{args.port}/dashboard/qa-routines.html")
     print(f"console    http://{args.bind}:{args.port}/dashboard/president-console.html")
