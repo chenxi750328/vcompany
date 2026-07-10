@@ -1,0 +1,120 @@
+{
+  "id": "WO-DEV-PRESIDENT-JOURNAL-01",
+  "kind": "dev",
+  "title": "修复·M0 journal/outbox 双真源（ISSUE-20260709-PRESIDENT-JOURNAL-SPLIT）",
+  "status": "awaiting_acceptance",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "ISSUE-20260709-PRESIDENT-JOURNAL-SPLIT"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞"
+  },
+  "issueRef": "data/issues/ISSUE-20260709-PRESIDENT-JOURNAL-SPLIT.json",
+  "unblocks": [
+    "WO-MGMT-M0-STACK-01#gate_m0_try_int",
+    "WO-MGMT-M0-STACK-01#gate_m0_del_01"
+  ],
+  "goal": "统一 deploy profile 的 dataRoot：18766 dashboard 与 gate 脚本经 data_root() 读写同一用户数据目录；gate_m0_try_int 组合 verify 可 PASS。",
+  "templateRef": "docs/templates/PROMPT_WO-DEV-开发.md",
+  "deliverables": [
+    "scripts/vcompany_paths.py — data_root/load_deploy_profile",
+    "scripts/president_console_lib.py — journal/events 接 data_root",
+    "scripts/president-single-chat-gate.py — journal 接 data_root",
+    "scripts/vp-dashboard-serve.py — 启动时加载 VCOMPANY_PROFILE",
+    "data/deploy/profile.*.example.json"
+  ],
+  "links": {
+    "sourceRef": "data/issues/ISSUE-20260709-PRESIDENT-JOURNAL-SPLIT.json",
+    "parentMgmt": "data/work-orders/WO-MGMT-M0-STACK-01.json#gate_m0_try_int",
+    "auditVerdict": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260709-1745.json"
+  },
+  "verification": [
+    {
+      "id": "PJR-V1",
+      "processRef": "④ 开发",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/issues/ISSUE-20260709-PRESIDENT-JOURNAL-SPLIT.json#acceptance[0]",
+      "action": "journal 经 data_root() 与 president_console_lib.LOG 一致",
+      "command": "python3 -c \"import sys; sys.path.insert(0,'scripts'); from vcompany_paths import data_root; from president_console_lib import LOG; import sys; sys.exit(0 if LOG.resolve()==(data_root()/'.president-journal.jsonl').resolve() else 1)\"",
+      "evidence": "scripts/president_console_lib.py",
+      "expect": "exit 0；LOG.resolve() == (data_root()/.president-journal.jsonl).resolve()"
+    },
+    {
+      "id": "PJR-V2",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/issues/ISSUE-20260709-PRESIDENT-JOURNAL-SPLIT.json#acceptance[1]",
+      "action": "总裁单聊 live gate（HTTP 路径，与 M0 WO hint 一致）",
+      "command": "python3 scripts/president-single-chat-gate.py --gate --http",
+      "evidence": "scripts/president-single-chat-gate.py",
+      "expect": "exit 0；journal_readable=true；journalNewLines>=1",
+      "verifyTimeoutSec": 120
+    },
+    {
+      "id": "PJR-V3",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/issues/ISSUE-20260709-PRESIDENT-JOURNAL-SPLIT.json#acceptance[2]",
+      "action": "四方会 gate（与 gate 共用 data_root/env）",
+      "command": "python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangsi",
+      "evidence": "scripts/quad-sync-room-gate.py",
+      "expect": "exit 0；主仓 outbox relative_to 无 Path 异常",
+      "verifyTimeoutSec": 180
+    },
+    {
+      "id": "PJR-V4",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/work-orders/WO-MGMT-M0-STACK-01.json#M0-TRY-INT",
+      "action": "gate_m0_try_int 组合 verify 复现 PASS",
+      "command": "python3 scripts/president-single-chat-gate.py --gate --http && python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangsi",
+      "evidence": "data/work-orders/WO-MGMT-M0-STACK-01.json",
+      "expect": "exit 0；与 M0-TRY-INT 命令等价可绿",
+      "verifyTimeoutSec": 300
+    },
+    {
+      "id": "PJR-V5",
+      "processRef": "⑤ 验证",
+      "action": "关 ISSUE-20260709-PRESIDENT-JOURNAL-SPLIT",
+      "command": null,
+      "evidence": "data/issues/ISSUE-20260709-PRESIDENT-JOURNAL-SPLIT.json",
+      "expect": "status=closed",
+      "execKind": "human",
+      "actor": "human-vp"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-journal-root-unify",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/president-single-chat-gate.py",
+      "scripts/president_console_lib.py",
+      "scripts/vp-dashboard-serve.py",
+      "scripts/vcompany_paths.py",
+      "scripts/quad-sync-room-gate.py",
+      "data/deploy/",
+      "data/president-channel-config.json"
+    ],
+    "arElements": [
+      "gov-console",
+      "meeting-quad",
+      "file-bridge"
+    ],
+    "ftCoverage": [
+      "EXEC-01",
+      "EXEC-05",
+      "DASH-04"
+    ],
+    "runtimeBranch": "integration/m0-runtime",
+    "commitPolicy": "commit 首行 [WO-DEV-PRESIDENT-JOURNAL-01]",
+    "relatedVerifyIds": [
+      "M0-TRY-INT",
+      "GC-TST-04"
+    ]
+  },
+  "createdAt": "2026-07-10T10:15:00+08:00",
+  "updatedAt": "2026-07-10T11:51:00+08:00"
+}

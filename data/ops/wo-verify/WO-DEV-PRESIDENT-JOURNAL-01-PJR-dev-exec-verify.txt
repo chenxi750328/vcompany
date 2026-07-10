@@ -1,0 +1,125 @@
+=== checker re-verify 2026-07-10T11:48:34+08:00 ===
+executorOutbox: data/chenzhengfei/outbox/WO-DEV-PRESIDENT-JOURNAL-01.json
+env: VCOMPANY_ROOT=unset VCOMPANY_DATA_ROOT=/home/cx/vcompany/data
+cwd: /home/cx/vcompany
+
+=== PJR-V1: journal 经 data_root() 与 president_console_lib.LOG 一致 ===
+command: python3 -c "import sys; sys.path.insert(0,'scripts'); from vcompany_paths import data_root; from president_console_lib import LOG; import sys; sys.exit(0 if LOG.resolve()==(data_root()/'.president-journal.jsonl').resolve() else 1)"
+exit=0
+
+=== PJR-V2: 总裁单聊 live gate（HTTP 路径） ===
+command: python3 scripts/president-single-chat-gate.py --gate --http
+{
+  "gate": "president-single-chat-gate",
+  "checks": [
+    {
+      "id": "dashboard",
+      "ok": true,
+      "note": "status=200"
+    },
+    {
+      "id": "cursor_proxy",
+      "ok": true,
+      "note": "status=200"
+    },
+    {
+      "id": "dispatch_ok",
+      "ok": true
+    },
+    {
+      "id": "mode_proxy",
+      "ok": true
+    },
+    {
+      "id": "status_completed",
+      "ok": true
+    },
+    {
+      "id": "no_duplicate_replied",
+      "ok": true,
+      "count": 1
+    },
+    {
+      "id": "journal_readable",
+      "ok": true
+    }
+  ],
+  "dispatch": {
+    "ok": true,
+    "mode": "president_cursor_proxy",
+    "status": "completed",
+    "taskId": "president-chat-order-20260710-114834"
+  },
+  "journalNewLines": 3,
+  "readableReplies": 1,
+  "ok": true,
+  "failures": [],
+  "probe": "【E2E探针·20260710-114834】回复一行：president-single-chat-gate-OK",
+  "evidence": "data/.president-journal.jsonl"
+}
+exit=0
+
+=== PJR-V3: 四方会 gate ===
+command: python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangsi
+{"ok": true, "gate": "quad-sync-room-gate", "mode": "e2e", "memberId": "ag-chenfangsi", "probeId": "quad-gate-turn-invoke-chenfangsi", "checks": 9, "ideRouteRequired": true, "loopHealth": {"role": "chenfangsi", "memberId": "ag-chenfangsi", "displayName": "陈方思", "ok": true, "severity": "P2", "loopRunning": true, "heartbeatOk": false, "staleSec": 933324.7, "intervalSec": 1800, "wakeUnconsumed": false, "rearmNeeded": false, "armMode": null, "watcherPid": null, "lastHealth": {"ts": "2026-06-29T16:33:36.854103+08:00", "role": "chenfangsi", "kind": "bridge_tick", "watcherPid": null, "wake": "present", "wakeUnconsumed": true}, "notifyPattern": "^AGENT_LOOP_WAKE_chenfangsi"}, "wakeConsumed": false, "probeChain": "cursor-ide-gate-auto", "probeRoute": "cursor-ide-gate-auto", "probeOutboxRoute": "cursor-ide-gate-auto", "usedFallback": false, "outboxRef": "data/chenfangsi/outbox/quad-gate-turn-invoke-chenfangsi.json", "bridgeConfig": "data/ag-bridge-config.json"}
+exit=0
+
+=== PJR-V4: gate_m0_try_int 组合 verify ===
+command: python3 scripts/president-single-chat-gate.py --gate --http && python3 scripts/quad-sync-room-gate.py --gate --member ag-chenfangsi
+{
+  "gate": "president-single-chat-gate",
+  "checks": [
+    {
+      "id": "dashboard",
+      "ok": true,
+      "note": "status=200"
+    },
+    {
+      "id": "cursor_proxy",
+      "ok": true,
+      "note": "status=200"
+    },
+    {
+      "id": "dispatch_ok",
+      "ok": true
+    },
+    {
+      "id": "mode_proxy",
+      "ok": true
+    },
+    {
+      "id": "status_completed",
+      "ok": true
+    },
+    {
+      "id": "no_duplicate_replied",
+      "ok": true,
+      "count": 1
+    },
+    {
+      "id": "journal_readable",
+      "ok": true
+    }
+  ],
+  "dispatch": {
+    "ok": true,
+    "mode": "president_cursor_proxy",
+    "status": "completed",
+    "taskId": "president-chat-order-20260710-115001"
+  },
+  "journalNewLines": 3,
+  "readableReplies": 1,
+  "ok": true,
+  "failures": [],
+  "probe": "【E2E探针·20260710-115001】回复一行：president-single-chat-gate-OK",
+  "evidence": "data/.president-journal.jsonl"
+}
+{"ok": true, "gate": "quad-sync-room-gate", "mode": "e2e", "memberId": "ag-chenfangsi", "probeId": "quad-gate-turn-invoke-chenfangsi", "checks": 9, "ideRouteRequired": true, "loopHealth": {"role": "chenfangsi", "memberId": "ag-chenfangsi", "displayName": "陈方思", "ok": true, "severity": "P2", "loopRunning": true, "heartbeatOk": false, "staleSec": 933409.1, "intervalSec": 1800, "wakeUnconsumed": false, "rearmNeeded": false, "armMode": null, "watcherPid": null, "lastHealth": {"ts": "2026-06-29T16:33:36.854103+08:00", "role": "chenfangsi", "kind": "bridge_tick", "watcherPid": null, "wake": "present", "wakeUnconsumed": true}, "notifyPattern": "^AGENT_LOOP_WAKE_chenfangsi"}, "wakeConsumed": false, "probeChain": "cursor-ide-gate-auto", "probeRoute": "cursor-ide-gate-auto", "probeOutboxRoute": "cursor-ide-gate-auto", "usedFallback": false, "outboxRef": "data/chenfangsi/outbox/quad-gate-turn-invoke-chenfangsi.json", "bridgeConfig": "data/ag-bridge-config.json"}
+exit=0
+
+=== SUMMARY ===
+PJR-V1 exit=0
+PJR-V2 exit=0
+PJR-V3 exit=0
+PJR-V4 exit=0
+OVERALL=PASS
