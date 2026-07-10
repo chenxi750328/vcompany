@@ -284,10 +284,14 @@ def _run_cli_auto(task_file: Path, root: Path, task: dict) -> dict:
             os.replace(task_file, done_dir / task_file.name)
         except OSError:
             pass
+    try:
+        outbox_rel = str(out_path.relative_to(VC))
+    except ValueError:
+        outbox_rel = str(out_path)
     return {
         "ok": status == "done",
         "route": res["route"],
-        "outbox": str(out_path.relative_to(VC)),
+        "outbox": outbox_rel,
         "outputHead": output[:200],
     }
 

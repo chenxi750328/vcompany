@@ -113,7 +113,11 @@ def invoke(
 
         root = data_root(member_id)
         if root:
-            outbox_ref = str((root / "outbox" / f"{task_id}.json").relative_to(VC))
+            ob_path = root / "outbox" / f"{task_id}.json"
+            try:
+                outbox_ref = str(ob_path.relative_to(VC))
+            except ValueError:
+                outbox_ref = str(ob_path)
 
     return {
         "ok": bool(exec_result.get("ok")),
