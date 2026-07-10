@@ -1,0 +1,74 @@
+{
+  "id": "WO-TEST-NEURO-GWT-MVP-01",
+  "kind": "test",
+  "title": "测试·Phase6 GWT-MVP 验证",
+  "status": "open",
+  "projectId": "neuromorphic-computing",
+  "dependsOn": [
+    "WO-DEV-NEURO-GWT-MVP-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐"
+  },
+  "goal": "GWT-MVP 测试层：方案/用例/执行与 GWT-2 门禁一致；test-v1 Q-TST-003 机械执行探针 + TST-LIVE-01 反作弊。",
+  "deliverables": [
+    "neuromorphic-computing/docs/GWT_MVP_测试方案_V0.md",
+    "neuromorphic-computing/docs/GWT_MVP_测试用例_V0.md",
+    "neuromorphic-computing/tests/test_gwt_*.py — 执行层用例",
+    "data/reports/neuro-gwt-mvp-test-report.json"
+  ],
+  "links": {
+    "sourceRef": "neuromorphic-computing/docs/GWT_愿景与阶段依赖_V1.md#4.4",
+    "devWo": "WO-DEV-NEURO-GWT-MVP-01",
+    "parentWo": "WO-MGMT-NEURO-GWT-01"
+  },
+  "verification": [
+    {
+      "id": "GWT-TST-01",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-003",
+      "action": "GWT pytest 机械执行（neuro 仓适配 Q-TST-003）",
+      "command": "cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_gwt_workspace.py tests/test_gwt_modules.py -q --tb=short",
+      "evidence": "neuromorphic-computing/tests/test_gwt_workspace.py",
+      "expect": "exit 0；ok=true",
+      "notes": "m0-test-exec-gate 不适用 neuro 仓；以 pytest 作 exec 探针"
+    },
+    {
+      "id": "GWT-TST-02",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "neuromorphic-computing/docs/GWT_愿景与阶段依赖_V1.md#4.4",
+      "action": "GWT-2 端到端 exam 复跑",
+      "command": "cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage 2 --gate --workspace-doc docs/GWT_工作区协议_V0.md",
+      "evidence": "neuromorphic-computing/scripts/gwt_mvp_exam.py",
+      "expect": "exit 0"
+    },
+    {
+      "id": "GWT-TST-03",
+      "processRef": "⑤ 验证",
+      "qualityGoalId": "TST-LIVE-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-LIVE-01",
+      "action": "本 WO verification 反作弊 lint",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-NEURO-GWT-MVP-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-TEST-NEURO-GWT-MVP-01-lint.txt",
+      "expect": "exit 0"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/neuro-gwt-mvp",
+    "mergePolicy": "pr-only",
+    "repo": "neuromorphic-computing",
+    "pathScope": [
+      "docs/GWT_MVP_测试方案_V0.md",
+      "docs/GWT_MVP_测试用例_V0.md",
+      "tests/test_gwt_*.py",
+      "data/reports/neuro-gwt-mvp-test-report.json"
+    ],
+    "commitPolicy": "commit 首行 [WO-TEST-NEURO-GWT-MVP-01]"
+  },
+  "createdAt": "2026-07-10T17:20:00+08:00",
+  "updatedAt": "2026-07-10T17:20:00+08:00"
+}

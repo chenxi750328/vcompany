@@ -1,0 +1,88 @@
+{
+  "id": "WO-MGMT-NEURO-GWT-01",
+  "kind": "mgmt",
+  "title": "管理·类脑 GWT Phase5-7 轨道编排",
+  "status": "open",
+  "projectId": "neuromorphic-computing",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhenggong",
+    "displayName": "陈正共"
+  },
+  "goal": "GWT Phase5-7 轨道编排：子单覆盖 GWT-0 协议、Phase6 仿真 MVP、陈东汇合点；里程碑与分工结论可机读对齐；Phase4.1 G0 为软前置（未签字不启动仿真派发）。",
+  "deliverables": [
+    "neuromorphic-computing/docs/GWT_愿景与阶段依赖_V1.md — 愿景真源（已存在，本 WO 维护引用）",
+    "neuromorphic-computing/docs/GWT_工作区协议_V0.md — GWT-0 协议草案",
+    "data/neuromorphic-milestones.json — gwt_vision / gates 段更新与子 WO 对齐",
+    "分工结论引用：phase4_distributed_inference_V1.md §3.1 + milestones.phase41_status"
+  ],
+  "childWorkOrders": [
+    "WO-DESIGN-NEURO-GWT-PROTO-01",
+    "WO-DEV-NEURO-GWT-MVP-01",
+    "WO-TEST-NEURO-GWT-MVP-01"
+  ],
+  "links": {
+    "sourceRef": "neuromorphic-computing/docs/GWT_愿景与阶段依赖_V1.md",
+    "workspaceProto": "neuromorphic-computing/docs/GWT_工作区协议_V0.md",
+    "milestones": "data/neuromorphic-milestones.json",
+    "chenDongRef": "neuromorphic-computing/docs/陈东_自学习AG设计_V1.md",
+    "phase41Report": "neuromorphic-computing/docs/Phase4.1_链路bench与分工报告_V1.md"
+  },
+  "preflight": {
+    "softDependsOn": "phase4.1 G0 总裁签字（milestones.phase41_status.g0_president_signoff=PENDING）",
+    "note": "本 mgmt 单可 open 做编排；仿真 DEV 派发须 G0 签字或总裁 hotfix 授权"
+  },
+  "verification": [
+    {
+      "id": "GWT-MGMT-01",
+      "processRef": "① 里程碑",
+      "qualityGoalId": "PL-MS-01",
+      "checklistRef": "data/role-standards/checklists/pl-v1.json#PL-MS-01",
+      "action": "neuromorphic-milestones gwt_vision 与 gates 含 gwt-mvp",
+      "command": "python3 -c \"import json; d=json.load(open('data/neuromorphic-milestones.json')); g=d.get('gwt_vision',{}); ids=[x.get('id') for x in d.get('gates',[])]; assert g.get('docRef') and 'gwt-mvp' in ids and 'gwt0' in ids, (g, ids)\"",
+      "evidence": "data/neuromorphic-milestones.json",
+      "expect": "exit 0；gwt_vision.docRef 非空；gates 含 gwt0/gwt-mvp"
+    },
+    {
+      "id": "GWT-MGMT-02",
+      "processRef": "② 子单注册",
+      "qualityGoalId": "PL-ROSTER-01",
+      "checklistRef": "data/role-standards/checklists/pl-v1.json#PL-ROSTER-01",
+      "action": "子 WO JSON 存在且 verification lint 绿",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-GWT-MVP-01.json --wo data/work-orders/WO-TEST-NEURO-GWT-MVP-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-NEURO-GWT-MVP-01-lint.txt",
+      "expect": "exit 0；子单 lint ok=true"
+    },
+    {
+      "id": "GWT-MGMT-03",
+      "processRef": "③ 愿景追溯",
+      "action": "愿景 doc 声明 Phase6 仿真与 gwt_mvp_exam 门禁",
+      "command": "rg -n 'Phase6.*GWT-MVP|gwt_mvp_exam\\.py' /home/cx/neuromorphic-computing/docs/GWT_愿景与阶段依赖_V1.md",
+      "evidence": "neuromorphic-computing/docs/GWT_愿景与阶段依赖_V1.md",
+      "expect": "exit 0；≥1 匹配"
+    },
+    {
+      "id": "GWT-MGMT-04",
+      "processRef": "④ 反作弊",
+      "action": "本 WO verification lint",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-NEURO-GWT-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-MGMT-NEURO-GWT-01-lint.txt",
+      "expect": "exit 0"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/work-orders/WO-MGMT-NEURO-GWT-01.json",
+      "data/work-orders/WO-DEV-NEURO-GWT-MVP-01.json",
+      "data/work-orders/WO-TEST-NEURO-GWT-MVP-01.json",
+      "data/neuromorphic-milestones.json",
+      "data/ops/wo-lint/WO-*-NEURO-GWT-*-lint.txt"
+    ],
+    "commitPolicy": "commit 首行 [WO-MGMT-NEURO-GWT-01]"
+  },
+  "createdAt": "2026-07-10T17:20:00+08:00",
+  "updatedAt": "2026-07-10T17:20:00+08:00",
+  "progressNote": "建单 2026-07-10 · Phase4.1 G0 待总裁 · WO-DESIGN-NEURO-GWT-PROTO-01 待后续建单"
+}

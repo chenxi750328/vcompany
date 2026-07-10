@@ -1,0 +1,95 @@
+{
+  "id": "WO-DEV-NEURO-GWT-MVP-01",
+  "kind": "dev",
+  "title": "开发·Phase6 GWT-MVP 4090 仿真",
+  "status": "open",
+  "projectId": "neuromorphic-computing",
+  "dependsOn": [
+    "WO-MGMT-NEURO-GWT-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhenggong",
+    "displayName": "陈正共"
+  },
+  "goal": "Phase6 GWT-MVP 4090 仿真：workspace 竞争写/广播读、global tick、M1-M4 模块 stub、gwt_mvp_exam.py 门禁 GWT-1/GWT-2；实现须为 WO 交付而非仅 docs 规划。",
+  "deliverables": [
+    "neuromorphic-computing/scripts/gwt_workspace.py — workspace 总线实现",
+    "neuromorphic-computing/scripts/gwt_mvp_exam.py — GWT-1/GWT-2 门禁脚本",
+    "neuromorphic-computing/scripts/gwt/modules/ — M1-M4 stub 模块",
+    "neuromorphic-computing/tests/test_gwt_workspace.py",
+    "neuromorphic-computing/tests/test_gwt_modules.py",
+    "data/chenzhenggong/outbox/WO-DEV-NEURO-GWT-MVP-01.json"
+  ],
+  "links": {
+    "sourceRef": "neuromorphic-computing/docs/GWT_愿景与阶段依赖_V1.md#4.4",
+    "workspaceProto": "neuromorphic-computing/docs/GWT_工作区协议_V0.md",
+    "parentWo": "WO-MGMT-NEURO-GWT-01",
+    "ccbInterim": "data/ccb/topics/CCB-DEV-GWT-GATE-01.json"
+  },
+  "preflight": {
+    "blockedUntil": "Phase4 关单（milestones.phase41_status.g0_president_signoff）或总裁 hotfix",
+    "protocolDep": "GWT-0 工作区协议 doc 评审（可与实现并行，GWT-2 须 --workspace-doc）",
+    "note": "status=open 供编排；checker 派发前须确认 G0 或 hotfix"
+  },
+  "verification": [
+    {
+      "id": "GWT-DEV-01",
+      "processRef": "④ 开发",
+      "qualityGoalId": "GWT-1",
+      "checklistRef": "neuromorphic-computing/docs/GWT_愿景与阶段依赖_V1.md#4.4",
+      "ccbRef": "data/ccb/topics/CCB-DEV-GWT-GATE-01.json",
+      "action": "GWT-1：M1→workspace→M4 单向 1 tick",
+      "command": "cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage 1 --gate",
+      "evidence": "neuromorphic-computing/scripts/gwt_mvp_exam.py",
+      "expect": "exit 0"
+    },
+    {
+      "id": "GWT-DEV-02",
+      "processRef": "④ 开发",
+      "qualityGoalId": "GWT-2",
+      "checklistRef": "neuromorphic-computing/docs/GWT_愿景与阶段依赖_V1.md#4.4",
+      "ccbRef": "data/ccb/topics/CCB-DEV-GWT-GATE-01.json",
+      "action": "GWT-2：四模块竞争写·广播读·T≥8 global tick",
+      "command": "cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage 2 --gate --workspace-doc docs/GWT_工作区协议_V0.md",
+      "evidence": "neuromorphic-computing/scripts/gwt_mvp_exam.py",
+      "expect": "exit 0"
+    },
+    {
+      "id": "GWT-DEV-03",
+      "processRef": "④ 开发",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "类脑 pathScope neuro-ci 基线",
+      "command": "cd /home/cx/neuromorphic-computing && python3 scripts/qa-neuro-baseline-run.py --tier ci",
+      "evidence": "neuromorphic-computing/scripts/qa-neuro-baseline-run.py",
+      "expect": "exit 0；N-CI-SYNTAX/SMOKE 绿"
+    },
+    {
+      "id": "GWT-DEV-04",
+      "processRef": "④ 开发",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "workspace + modules 单测",
+      "command": "cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_gwt_workspace.py tests/test_gwt_modules.py -q",
+      "evidence": "neuromorphic-computing/tests/test_gwt_workspace.py",
+      "expect": "exit 0"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/neuro-gwt-mvp",
+    "mergePolicy": "pr-only",
+    "repo": "neuromorphic-computing",
+    "pathScope": [
+      "scripts/gwt_workspace.py",
+      "scripts/gwt_mvp_exam.py",
+      "scripts/gwt/",
+      "tests/test_gwt_workspace.py",
+      "tests/test_gwt_modules.py",
+      "docs/GWT_工作区协议_V0.md"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-NEURO-GWT-MVP-01]"
+  },
+  "createdAt": "2026-07-10T17:20:00+08:00",
+  "updatedAt": "2026-07-10T17:20:00+08:00"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "CCB-DEV-GWT-GATE-01",
+  "title": "dev-v1 缺 GWT/类脑 verificationRule · 暂锚 GWT_愿景 §4.4 门禁",
+  "status": "open",
+  "createdAt": "2026-07-10T17:20:00+08:00",
+  "raisedBy": "vc-wo-orchestrator",
+  "owner": {
+    "memberId": "ag-chenxiaoqi",
+    "displayName": "陈小七"
+  },
+  "context": {
+    "checklistRef": "data/role-standards/checklists/dev-v1.json",
+    "gap": "DEV-TDD-01 / DEV-GATE-01 等 mandatory 项无 verificationRule 字段",
+    "interimAnchor": "neuromorphic-computing/docs/GWT_愿景与阶段依赖_V1.md §4.4 GWT-1/GWT-2 门禁表",
+    "affectedWos": [
+      "WO-DEV-NEURO-GWT-MVP-01"
+    ]
+  },
+  "proposal": {
+    "qualityGoalId": "DEV-GWT-GATE-01",
+    "commandTemplate": "cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage <stage> --gate",
+    "expect": {"exitCode": 0},
+    "notes": "正式并入 dev-v1 或 neuro 专用 checklist 后，WO verification 改回 checklistRef 参数化"
+  },
+  "verdict": "PENDING"
+}
