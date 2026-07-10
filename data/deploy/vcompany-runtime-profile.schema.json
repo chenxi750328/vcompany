@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vcompany-runtime-profile-v1",
+  "title": "vcompany runtime deploy profile",
+  "type": "object",
+  "required": ["schemaVersion", "profileId", "dataRoot"],
+  "properties": {
+    "schemaVersion": {
+      "const": "vcompany-runtime-profile-v1"
+    },
+    "profileId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "softwareBranch": {
+      "type": "string",
+      "description": "预期 Git 分支（dev/integration/main），仅文档/探针用"
+    },
+    "codeRoot": {
+      "type": ["string", "null"],
+      "description": "代码 checkout；null 表示使用 VCOMPANY_ROOT 默认"
+    },
+    "dataRoot": {
+      "type": "string",
+      "minLength": 1,
+      "description": "用户数据根目录（绝对路径推荐）"
+    },
+    "services": {
+      "type": "object",
+      "properties": {
+        "dashboard": {
+          "type": "object",
+          "properties": {
+            "bind": { "type": "string" },
+            "baseUrl": { "type": "string" }
+          }
+        },
+        "cursorProxy": {
+          "type": "object",
+          "properties": {
+            "baseUrl": { "type": "string" }
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}
