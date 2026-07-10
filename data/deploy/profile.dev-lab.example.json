@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "vcompany-runtime-profile-v1",
+  "profileId": "dev-lab-worktree",
+  "softwareBranch": "integration/m0-runtime",
+  "codeRoot": "${VCOMPANY_ROOT}",
+  "dataRoot": "/home/cx/vcompany/data",
+  "services": {
+    "dashboard": {
+      "bind": "127.0.0.1:18766",
+      "baseUrl": "http://127.0.0.1:18766"
+    },
+    "cursorProxy": {
+      "baseUrl": "http://127.0.0.1:18793/v1"
+    }
+  },
+  "notes": "本机 integration 试验：代码=当前 checkout(worktree/integration)，用户数据=统一 dataRoot。启动：export VCOMPANY_ROOT=<worktree> VCOMPANY_PROFILE=<本文件绝对路径>；systemd 同。禁止再手工 export VCOMPANY_DATA_ROOT 覆盖。"
+}

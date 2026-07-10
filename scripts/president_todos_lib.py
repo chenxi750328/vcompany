@@ -9,11 +9,14 @@ from urllib.parse import quote
 
 from president_console_lib import LOG, _append, _now_iso, list_orders, post_message, update_order
 
-from vcompany_paths import VC
-MANIFEST = VC / "data" / "president-todos-manifest.json"
-NEURO_MANIFEST = VC / "data" / "neuromorphic-todos-manifest.json"
-DUAL_Q = VC / "data" / "dual-ag-discussion-queue.jsonl"
-DUAL_REG = VC / "data" / "dual-ag-discussion-registry.jsonl"
+from vcompany_paths import VC, bootstrap_deploy_env, data_root
+
+bootstrap_deploy_env()
+
+MANIFEST = data_root() / "president-todos-manifest.json"
+NEURO_MANIFEST = data_root() / "neuromorphic-todos-manifest.json"
+DUAL_Q = data_root() / "dual-ag-discussion-queue.jsonl"
+DUAL_REG = data_root() / "dual-ag-discussion-registry.jsonl"
 DOC_BASE = "/dashboard/"
 
 

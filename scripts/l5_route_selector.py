@@ -5,8 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from vcompany_paths import VC
-CAPABILITIES = VC / "data" / "runtime-capabilities.json"
+from vcompany_paths import data_root
+
+
+def capabilities_path() -> Path:
+    return data_root() / "runtime-capabilities.json"
 
 
 def _load_json(path: Path) -> dict:
@@ -18,12 +21,8 @@ def _load_json(path: Path) -> dict:
         return {}
 
 
-def capabilities_path() -> Path:
-    return CAPABILITIES
-
-
 def load_capabilities() -> dict:
-    return _load_json(CAPABILITIES)
+    return _load_json(capabilities_path())
 
 
 def task_requires(task: dict) -> dict:

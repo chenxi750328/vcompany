@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "vcompany-runtime-profile-v1",
+  "profileId": "integration-local",
+  "softwareBranch": "integration/m0-runtime",
+  "codeRoot": null,
+  "dataRoot": "/var/lib/vcompany/integration",
+  "services": {
+    "dashboard": {
+      "bind": "0.0.0.0:18766",
+      "baseUrl": "http://127.0.0.1:18766"
+    },
+    "cursorProxy": {
+      "baseUrl": "http://127.0.0.1:18793/v1"
+    }
+  },
+  "notes": "集成测试：代码 checkout integration 枝，用户数据与代码分离。启动前：export VCOMPANY_PROFILE=本文件绝对路径；dashboard: VCOMPANY_DATA_ROOT=$dataRoot python3 scripts/vp-dashboard-serve.py --bind 0.0.0.0 --port 18766"
+}

@@ -17,15 +17,19 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from vcompany_paths import VC
-_SCRIPTS = VC / "scripts"
+VC_ROOT = Path(__file__).resolve().parents[1]
+_SCRIPTS = VC_ROOT / "scripts"
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
+from vcompany_paths import VC, bootstrap_deploy_env, data_root  # noqa: E402
+
+bootstrap_deploy_env()
+JOURNAL = data_root() / ".president-journal.jsonl"
+REPLIED = data_root() / ".president-dispatch-replied.jsonl"
+
 DASHBOARD = "http://127.0.0.1:18766"
 PROXY_MODELS = "http://127.0.0.1:18793/v1/models"
-JOURNAL = VC / "data" / ".president-journal.jsonl"
-REPLIED = VC / "data" / ".president-dispatch-replied.jsonl"
 
 _RAW_JSON_MARKERS = ('"runId"', '"injectedWorkspaceFiles"', '"status":"accepted"')
 
@@ -176,7 +180,10 @@ def run_gate(*, use_http: bool = False) -> dict:
     report["ok"] = not failures
     report["failures"] = failures
     report["probe"] = probe
-    report["evidence"] = str(JOURNAL.relative_to(VC))
+    try:
+        report["evidence"] = str(JOURNAL.relative_to(VC))
+    except ValueError:
+        report["evidence"] = str(JOURNAL)
     return report
 
 

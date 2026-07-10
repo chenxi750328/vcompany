@@ -11,14 +11,16 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-import os
-
 _SCRIPTS = Path(__file__).resolve().parent
-VC = _SCRIPTS.parent
-os.environ.setdefault("VCOMPANY_ROOT", str(VC))
-DEFAULT_PORT = 18766
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
+
+from vcompany_paths import bootstrap_deploy_env, data_root, load_deploy_profile, vcompany_root  # noqa: E402
+
+_BOOT = bootstrap_deploy_env()
+VC = vcompany_root()
+DATA = data_root()
+DEFAULT_PORT = 18766
 
 from president_console_commands_lib import list_president_commands  # noqa: E402
 from president_channel_dispatch import list_routable_agents  # noqa: E402
@@ -87,6 +89,7 @@ from review_lib import (  # noqa: E402
     sync_issue_review,
     reopen_review_round,
     refresh_review_doc_binding,
+    register_document_review,
     submit_review_round,
 )
 from vcompany_team_lib import (  # noqa: E402
@@ -129,7 +132,7 @@ def _handle_heartbeat_ping(body: dict) -> dict:
     if not ch:
         return {"ok": False, "error": f"unknown channel for {member_id}"}
 
-    root = VC / "data" / ch
+    root = DATA / ch
     outbox_path = root / "outbox" / f"{task_id}.json"
     proc_path = root / "processing" / f"{task_id}.json"
 
@@ -162,7 +165,7 @@ def _handle_heartbeat_ping(body: dict) -> dict:
             pass
 
     # 更新心跳状态
-    state_path = VC / "data" / "ag-heartbeat-state.json"
+    state_path = DATA / "ag-heartbeat-state.json"
     try:
         state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.is_file() else {}
         by_member = state.get("byMember") or {}
@@ -261,6 +264,36 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
     def _handle_reviews_post(self, path: str) -> bool:
         """集成评审 API 的 POST 路由（须在 do_POST 中调用）。"""
+        if path == "/api/reviews/register":
+            try:
+                body = self._read_json_body()
+                doc_path = (body.get("docPath") or body.get("path") or "").strip()
+                if not doc_path:
+                    self._json_response(400, {"error": "docPath required"})
+                    return True
+                review = register_document_review(
+                    doc_path,
+                    wo_id=body.get("woId"),
+                    title=body.get("title"),
+                    review_id=body.get("reviewId"),
+                    deliverable_id=body.get("deliverableId"),
+                )
+                bind = (review.get("roundWorkflow") or {}).get("docBinding") or {}
+                self._json_response(
+                    200,
+                    {
+                        "ok": True,
+                        "reviewId": review["reviewId"],
+                        "title": review.get("title"),
+                        "docVersion": bind.get("version"),
+                        "contentHash": bind.get("contentHash"),
+                    },
+                )
+            except ValueError as e:
+                self._json_response(400, {"error": str(e)})
+            except json.JSONDecodeError:
+                self._json_response(400, {"error": "invalid json"})
+            return True
         if path == "/api/reviews/sync":
             self._json_response(200, sync_all_reviews())
             return True
@@ -479,7 +512,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                     "reviews",
                 ],
             }
-            ch_path = VC / "data" / "team-channel-health.json"
+            ch_path = DATA / "team-channel-health.json"
             if ch_path.is_file():
                 try:
                     payload["channelHealth"] = json.loads(ch_path.read_text(encoding="utf-8"))
@@ -574,7 +607,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self._json_response(200, payload)
             return
         if path == "/api/president/vp-health":
-            snap_path = VC / "data" / "president-vp-health.json"
+            snap_path = DATA / "president-vp-health.json"
             if not snap_path.is_file():
                 try:
                     from operational_health_lib import (  # noqa: E402
@@ -793,7 +826,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 return
         if path.startswith("/api/workflows/"):
             wf_id = unquote(path.split("/")[3] or "")
-            wf_path = VC / "data" / "workflows" / f"{wf_id}.json"
+            wf_path = DATA / "workflows" / f"{wf_id}.json"
             if wf_path.is_file():
                 self._json_response(200, json.loads(wf_path.read_text(encoding="utf-8")))
             else:
@@ -809,7 +842,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self._json_response(200, {"flows": list_flows(), "runs": runs})
             return
         if path == "/api/qa/routines":
-            status_path = VC / "data" / "qa-routine-status.json"
+            status_path = DATA / "qa-routine-status.json"
             if status_path.is_file():
                 payload = json.loads(status_path.read_text(encoding="utf-8"))
                 self._json_response(200, payload)
@@ -847,7 +880,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 text=True,
                 timeout=300,
             )
-            status_path = VC / "data" / "qa-routine-status.json"
+            status_path = DATA / "qa-routine-status.json"
             if status_path.is_file():
                 payload = json.loads(status_path.read_text(encoding="utf-8"))
                 payload["refreshExitCode"] = r.returncode
@@ -1124,8 +1157,20 @@ def main() -> None:
     p.add_argument("--port", type=int, default=DEFAULT_PORT)
     p.add_argument("--bind", default="127.0.0.1")
     args = p.parse_args()
+    profile = load_deploy_profile()
+    dash_bind = ((profile.get("services") or {}).get("dashboard") or {}).get("bind")
+    if dash_bind and ":" in dash_bind:
+        bind_host, bind_port = dash_bind.rsplit(":", 1)
+        if not p.parse_known_args()[0].bind or args.bind == "127.0.0.1":
+            args.bind = bind_host
+        if args.port == DEFAULT_PORT:
+            try:
+                args.port = int(bind_port)
+            except ValueError:
+                pass
     handler = partial(DashboardHandler, directory=str(VC))
     httpd = ThreadingHTTPServer((args.bind, args.port), handler)
+    print(f"dataRoot   {_BOOT.get('dataRoot')} (profile={_BOOT.get('profileId') or 'default'})")
     print(f"dashboard  http://{args.bind}:{args.port}/dashboard/president-burndown.html")
     print(f"qa routines http://{args.bind}:{args.port}/dashboard/qa-routines.html")
     print(f"console    http://{args.bind}:{args.port}/dashboard/president-console.html")

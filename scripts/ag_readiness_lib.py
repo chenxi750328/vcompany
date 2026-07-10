@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from vcompany_paths import VC
-TEAM_MEMBERS = VC / "data" / "team-members.json"
-ISSUE_BLOCK = VC / "data/issues/ISSUE-20260612-004.json"
+from vcompany_paths import VC, data_root as deploy_data_root
+
+TEAM_MEMBERS = deploy_data_root() / "team-members.json"
+ISSUE_BLOCK = deploy_data_root() / "issues/ISSUE-20260612-004.json"
 
 INTERVIEW_MARKERS = ("十一问", "AG访谈", "interview-20")
 MEMBER_ALIASES = {
@@ -48,7 +49,8 @@ def data_root(member_id: str) -> Path | None:
         "ag-main": "ag-main",
     }
     slug = legacy.get(mid) or mid.removeprefix("ag-")
-    by_slug = VC / "data" / slug
+    base = deploy_data_root()
+    by_slug = base / slug
     if (by_slug / "AGENTS.md").is_file():
         return by_slug
     row = member_row(mid)
@@ -56,7 +58,7 @@ def data_root(member_id: str) -> Path | None:
         return by_slug if by_slug.is_dir() else None
     aid = str(row.get("openclawAgentId") or "").strip()
     if aid:
-        by_aid = VC / "data" / aid.replace("-ide", "")
+        by_aid = base / aid.replace("-ide", "")
         if (by_aid / "AGENTS.md").is_file():
             return by_aid
         return by_aid if by_aid.is_dir() else by_slug
@@ -93,6 +95,7 @@ def check_openclaw_member_ready(member_id: str, *, prompt: str = "", refresh_reg
     missing: list[str] = []
     is_vp_console = resolved == "human-vp"
     registered: set[str] = set()
+    m0_trial = (VC / "data/.m0-runtime-bootstrapped").is_file()
     # IDE 桥 AG（陈方思/柱等）不走 OpenClaw，检查文件桥目录即可
     if _is_ide_bridge_ag(row):
         bridge_root = VC / "data" / intended.replace("-ide", "")
@@ -103,7 +106,13 @@ def check_openclaw_member_ready(member_id: str, *, prompt: str = "", refresh_reg
         if not intended:
             missing.append("team-members.openclawAgentId")
         elif intended not in registered:
-            missing.append(f"openclaw_not_registered:{intended}")
+            if m0_trial and root and (root / "outbox").is_dir():
+                if is_vp_console or (root / "AGENTS.md").is_file():
+                    pass  # M0 试用：目录齐即可派发（OpenClaw 注册仍 best-effort）
+                else:
+                    missing.append(f"openclaw_not_registered:{intended}")
+            else:
+                missing.append(f"openclaw_not_registered:{intended}")
 
     if root:
         if not is_vp_console and not (root / "AGENTS.md").is_file():

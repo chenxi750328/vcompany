@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "vcompany-runtime-profile-v1",
+  "profileId": "dev-repo-data",
+  "softwareBranch": "main",
+  "codeRoot": null,
+  "dataRoot": "${VCOMPANY_ROOT}/data",
+  "services": {
+    "dashboard": {
+      "bind": "0.0.0.0:18766",
+      "baseUrl": "http://127.0.0.1:18766"
+    },
+    "cursorProxy": {
+      "baseUrl": "http://127.0.0.1:18793/v1"
+    }
+  },
+  "notes": "开发默认：data 在代码 checkout 下。安装时可将 dataRoot 改为 /var/lib/vcompany/dev。dashboard: export VCOMPANY_PROFILE=本文件绝对路径 && python3 scripts/vp-dashboard-serve.py"
+}
