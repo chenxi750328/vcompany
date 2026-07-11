@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "neuro-gwt-test-report-v0",
+  "moduleId": "gwt-mvp",
+  "woId": "WO-TEST-NEURO-GWT-MVP-01",
+  "devWoId": "WO-DEV-NEURO-GWT-MVP-01",
+  "status": "executed",
+  "qualityGoalIds": ["Q-TST-003", "TST-LIVE-01"],
+  "verifyIds": ["GWT-TST-01", "GWT-TST-02", "GWT-TST-03"],
+  "author": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐"
+  },
+  "executedAt": "2026-07-11T10:42:16+08:00",
+  "checkerEvidence": "data/ops/wo-verify/WO-TEST-NEURO-GWT-MVP-01-verify.txt",
+  "planRef": "neuromorphic-computing/docs/GWT_MVP_测试方案_V0.md",
+  "casesRef": "neuromorphic-computing/docs/GWT_MVP_测试用例_V0.md",
+  "devBaseline": {
+    "repo": "neuromorphic-computing",
+    "branch": "feature/neuro-gwt-mvp",
+    "commit": "d91c30c"
+  },
+  "overallVerdict": "PASS",
+  "summary": "vc-wo-checker GWT-TST-01~03 全绿 · pytest 6 passed · GWT stage2 exam PASS · wo-verify-command-lint ok",
+  "cases": [
+    {
+      "id": "TC-GWT-01",
+      "ftRef": "GWT-2",
+      "arRef": "gwt_workspace.merge",
+      "result": "PASS",
+      "verifyId": "GWT-TST-01",
+      "command": "cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_gwt_workspace.py::test_merge_respects_k_active -q --tb=short"
+    },
+    {
+      "id": "TC-GWT-02",
+      "ftRef": "GWT-2",
+      "arRef": "gwt_workspace.snapshot",
+      "result": "PASS",
+      "verifyId": "GWT-TST-01",
+      "command": "cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_gwt_workspace.py::test_snapshot_is_copy tests/test_gwt_workspace.py::test_broadcast_read_only -q --tb=short"
+    },
+    {
+      "id": "TC-GWT-03",
+      "ftRef": "GWT-1",
+      "arRef": "m1_perception",
+      "result": "PASS",
+      "verifyId": "GWT-TST-01",
+      "command": "cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_gwt_modules.py::test_m1_produces_candidate -q --tb=short"
+    },
+    {
+      "id": "TC-GWT-04",
+      "ftRef": "GWT-1",
+      "arRef": "gwt_mvp_exam.run_stage1",
+      "result": "PASS",
+      "verifyId": "GWT-TST-01",
+      "command": "cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_gwt_modules.py::test_stage1_pipeline -q --tb=short"
+    },
+    {
+      "id": "TC-GWT-05",
+      "ftRef": "GWT-2",
+      "arRef": "run_global_tick",
+      "result": "PASS",
+      "verifyId": "GWT-TST-01",
+      "command": "cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_gwt_modules.py::test_global_tick_multi_module -q --tb=short"
+    },
+    {
+      "id": "TC-GWT-06",
+      "ftRef": "Q-TST-003",
+      "arRef": "test_gwt_*.py",
+      "result": "PASS",
+      "verifyId": "GWT-TST-01",
+      "command": "cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_gwt_workspace.py tests/test_gwt_modules.py -q --tb=short",
+      "note": "6 passed in 0.05s"
+    },
+    {
+      "id": "TC-GWT-07",
+      "ftRef": "GWT-2",
+      "arRef": "gwt_mvp_exam.run_stage2",
+      "result": "PASS",
+      "verifyId": "GWT-TST-02",
+      "command": "cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage 2 --gate --workspace-doc docs/GWT_工作区协议_V0.md",
+      "note": "GWT stage 2: PASS; workspace_tick: 8; modules_written: M1-M4"
+    },
+    {
+      "id": "TC-GWT-08",
+      "ftRef": "TST-LIVE-01",
+      "arRef": "wo-verify-command-lint",
+      "result": "PASS",
+      "verifyId": "GWT-TST-03",
+      "command": "cd /home/cx/vcompany && python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-NEURO-GWT-MVP-01.json --gate"
+    }
+  ],
+  "execGate": {
+    "GWT-TST-01": { "ok": true, "exitCode": 0 },
+    "GWT-TST-02": { "ok": true, "exitCode": 0 },
+    "GWT-TST-03": { "ok": true, "exitCode": 0 }
+  }
+}

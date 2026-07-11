@@ -1,0 +1,38 @@
+=== WO-TEST-NEURO-GWT-MVP-01 node verification ===
+executorOutbox: /home/cx/vcompany/data/chenzhengqi/outbox/WO-TEST-NEURO-GWT-MVP-01-exec.json
+ts: 2026-07-11T10:42:16+08:00
+
+=== GWT-TST-01 ===
+command: cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_gwt_workspace.py tests/test_gwt_modules.py -q --tb=short
+......                                                                   [100%]
+6 passed in 0.05s
+exit=0
+
+=== GWT-TST-02 ===
+command: cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage 2 --gate --workspace-doc docs/GWT_工作区协议_V0.md
+GWT stage 2: PASS
+  ticks: 8
+  workspace_tick: 8
+  active_slots: 32
+  modules_written: ['M1', 'M2', 'M3', 'M4']
+  total_writes: 32
+  emit_class: 4
+  emit_confidence: 0.10653290152549744
+  workspace_doc: docs/GWT_工作区协议_V0.md
+exit=0
+
+=== GWT-TST-03 ===
+command: cd /home/cx/vcompany && python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-NEURO-GWT-MVP-01.json --gate
+{
+  "ok": true,
+  "issues": {
+    "WO-TEST-NEURO-GWT-MVP-01.json": []
+  }
+}
+exit=0
+
+=== SUMMARY ===
+GWT-TST-01 exit=0
+GWT-TST-02 exit=0
+GWT-TST-03 exit=0
+OVERALL: PASS

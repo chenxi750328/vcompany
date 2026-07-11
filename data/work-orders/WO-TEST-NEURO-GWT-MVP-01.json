@@ -2,7 +2,7 @@
   "id": "WO-TEST-NEURO-GWT-MVP-01",
   "kind": "test",
   "title": "测试·Phase6 GWT-MVP 验证",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "projectId": "neuromorphic-computing",
   "dependsOn": [
     "WO-DEV-NEURO-GWT-MVP-01"
@@ -70,5 +70,17 @@
     "commitPolicy": "commit 首行 [WO-TEST-NEURO-GWT-MVP-01]"
   },
   "createdAt": "2026-07-10T17:20:00+08:00",
-  "updatedAt": "2026-07-10T17:20:00+08:00"
+  "updatedAt": "2026-07-11T10:42:16+08:00",
+  "progressNote": "vc-wo-checker GWT-TST-01~03 全绿 · pytest 6 passed · GWT stage2 PASS · neuro d91c30c · 待 VP acceptance",
+  "lastVerify": {
+    "at": "2026-07-11T10:42:16+08:00",
+    "checker": "vc-wo-checker",
+    "evidence": "data/ops/wo-verify/WO-TEST-NEURO-GWT-MVP-01-verify.txt",
+    "ok": true,
+    "results": {
+      "GWT-TST-01": 0,
+      "GWT-TST-02": 0,
+      "GWT-TST-03": 0
+    }
+  }
 }
