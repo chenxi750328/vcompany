@@ -1,0 +1,33 @@
+=== WO-DEV-NEURO-GWT-MVP-01 precheck ===
+mode: 预检·未派发·G0 pending
+timestamp: 2026-07-11T10:01:12+08:00
+note: probe only — scripts expected missing before DEV dispatch
+g0_president_signoff: PENDING (see milestones.phase41_status)
+executorOutbox: N/A (no SubAG dispatch per user request)
+
+--- verifyId: GWT-DEV-01 ---
+command: cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage 1 --gate
+python3: can't open file '/home/cx/neuromorphic-computing/scripts/gwt_mvp_exam.py': [Errno 2] No such file or directory
+exit=2
+
+--- verifyId: GWT-DEV-02 ---
+command: cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage 2 --gate --workspace-doc docs/GWT_工作区协议_V0.md
+python3: can't open file '/home/cx/neuromorphic-computing/scripts/gwt_mvp_exam.py': [Errno 2] No such file or directory
+exit=2
+
+--- verifyId: GWT-DEV-03 ---
+command: cd /home/cx/neuromorphic-computing && python3 scripts/qa-neuro-baseline-run.py --tier ci
+✓ N-CI-SYNTAX: 36 scripts ok
+✓ N-CI-SMOKE: OK
+✓ N-CI-SHELL: 13 scripts ok
+✓ N-CI-DOCS: PASS 8 required docs ok
+exit=0
+
+--- verifyId: GWT-DEV-04 ---
+command: cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_gwt_workspace.py tests/test_gwt_modules.py -q
+ERROR: file or directory not found: tests/test_gwt_workspace.py
+
+
+no tests ran in 0.00s
+exit=4
+

@@ -1,0 +1,39 @@
+=== WO-MGMT-NEURO-GWT-01 precheck ===
+mode: precheck (no dispatch, no close)
+timestamp: 2026-07-11T10:01:11+08:00
+executorOutbox: N/A (precheck only, no SubAG dispatch)
+
+--- verifyId: GWT-MGMT-01 ---
+command: python3 -c "import json; d=json.load(open('data/neuromorphic-milestones.json')); g=d.get('gwt_vision',{}); ids=[x.get('id') for x in d.get('gates',[])]; assert g.get('docRef') and 'gwt-mvp' in ids and 'gwt0' in ids, (g, ids)"
+exit=0
+
+--- verifyId: GWT-MGMT-02 ---
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-GWT-MVP-01.json --wo data/work-orders/WO-TEST-NEURO-GWT-MVP-01.json --gate
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-NEURO-GWT-MVP-01.json": [],
+    "WO-TEST-NEURO-GWT-MVP-01.json": []
+  }
+}
+exit=0
+
+--- verifyId: GWT-MGMT-03 ---
+command: rg -n 'Phase6.*GWT-MVP|gwt_mvp_exam\.py' /home/cx/neuromorphic-computing/docs/GWT_愿景与阶段依赖_V1.md
+103:   Phase6 · GWT-MVP（4090 仿真）
+146:### 4.4 Phase6 · GWT-MVP（仿真）
+150:| GWT-1 | M1 → workspace → M4（单向 1 tick） | GWT-0 + P5-3 | `scripts/gwt_mvp_exam.py --stage 1` exit 0 |
+158:python3 scripts/gwt_mvp_exam.py --stage 2 --workspace-doc docs/GWT_工作区协议_V0.md
+229:| **WO-DEV-NEURO-GWT-MVP-01** | **Phase6 4090 仿真**：`gwt_workspace.py` · `gwt_mvp_exam.py` · M1–M4 stub · pytest |
+exit=0
+
+--- verifyId: GWT-MGMT-04 ---
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-NEURO-GWT-01.json --gate
+{
+  "ok": true,
+  "issues": {
+    "WO-MGMT-NEURO-GWT-01.json": []
+  }
+}
+exit=0
+
