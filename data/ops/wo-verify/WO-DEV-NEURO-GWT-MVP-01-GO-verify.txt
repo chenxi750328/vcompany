@@ -1,0 +1,48 @@
+=== WO-DEV-NEURO-GWT-MVP-01 GO verification ===
+timestamp: 2026-07-11T10:23:31+08:00
+executorOutbox: /home/cx/vcompany/data/chenzhenggong/outbox/WO-DEV-NEURO-GWT-MVP-01-exec.json
+checker: vc-wo-checker
+authorization: 总裁 GO 2026-07-11（G0 hotfix）
+
+========== GWT-DEV-01 ==========
+command: cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage 1 --gate
+GWT stage 1: PASS
+  tick: 1
+  writes: 1
+  emit_class: 8
+  emit_confidence: 0.1089416965842247
+exit=0
+
+========== GWT-DEV-02 ==========
+command: cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage 2 --gate --workspace-doc docs/GWT_工作区协议_V0.md
+GWT stage 2: PASS
+  ticks: 8
+  workspace_tick: 8
+  active_slots: 32
+  modules_written: ['M1', 'M2', 'M3', 'M4']
+  total_writes: 32
+  emit_class: 4
+  emit_confidence: 0.10653290152549744
+  workspace_doc: docs/GWT_工作区协议_V0.md
+exit=0
+
+========== GWT-DEV-03 ==========
+command: cd /home/cx/neuromorphic-computing && python3 scripts/qa-neuro-baseline-run.py --tier ci
+✓ N-CI-SYNTAX: 38 scripts ok
+✓ N-CI-SMOKE: OK
+✓ N-CI-SHELL: 13 scripts ok
+✓ N-CI-DOCS: PASS 8 required docs ok
+exit=0
+
+========== GWT-DEV-04 ==========
+command: cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_gwt_workspace.py tests/test_gwt_modules.py -q
+......                                                                   [100%]
+6 passed in 0.06s
+exit=0
+
+========== SUMMARY ==========
+GWT-DEV-01 exit=0
+GWT-DEV-02 exit=0
+GWT-DEV-03 exit=0
+GWT-DEV-04 exit=0
+OVERALL=PASS

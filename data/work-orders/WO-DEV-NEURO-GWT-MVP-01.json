@@ -2,7 +2,7 @@
   "id": "WO-DEV-NEURO-GWT-MVP-01",
   "kind": "dev",
   "title": "开发·Phase6 GWT-MVP 4090 仿真",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "projectId": "neuromorphic-computing",
   "dependsOn": [
     "WO-MGMT-NEURO-GWT-01"
@@ -91,5 +91,18 @@
     "commitPolicy": "commit 首行 [WO-DEV-NEURO-GWT-MVP-01]"
   },
   "createdAt": "2026-07-10T17:20:00+08:00",
-  "updatedAt": "2026-07-10T17:20:00+08:00"
+  "updatedAt": "2026-07-11T10:23:31+08:00",
+  "progressNote": "GO 2026-07-11 hotfix · vc-wo-checker GWT-DEV-01~04 全绿 · data/ops/wo-verify/WO-DEV-NEURO-GWT-MVP-01-GO-verify.txt · 待 VP acceptance",
+  "lastVerify": {
+    "at": "2026-07-11T10:23:31+08:00",
+    "checker": "vc-wo-checker",
+    "evidence": "data/ops/wo-verify/WO-DEV-NEURO-GWT-MVP-01-GO-verify.txt",
+    "ok": true,
+    "results": {
+      "GWT-DEV-01": 0,
+      "GWT-DEV-02": 0,
+      "GWT-DEV-03": 0,
+      "GWT-DEV-04": 0
+    }
+  }
 }
