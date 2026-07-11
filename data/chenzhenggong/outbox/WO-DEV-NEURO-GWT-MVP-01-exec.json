@@ -1,0 +1,25 @@
+{
+  "woId": "WO-DEV-NEURO-GWT-MVP-01",
+  "executor": "ag-chenzhenggong",
+  "action": "dev-exec",
+  "authorization": "总裁 GO 2026-07-11（G0 hotfix 派发仿真）",
+  "branch": "feature/neuro-gwt-mvp",
+  "deliverables": [
+    "scripts/gwt_workspace.py",
+    "scripts/gwt_mvp_exam.py",
+    "scripts/gwt/modules/m1_perception.py",
+    "scripts/gwt/modules/m2_association.py",
+    "scripts/gwt/modules/m3_executive.py",
+    "scripts/gwt/modules/m4_output.py",
+    "tests/test_gwt_workspace.py",
+    "tests/test_gwt_modules.py"
+  ],
+  "preflight": {
+    "GWT-DEV-01": "cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage 1 --gate → exit 0",
+    "GWT-DEV-02": "cd /home/cx/neuromorphic-computing && python3 scripts/gwt_mvp_exam.py --stage 2 --gate --workspace-doc docs/GWT_工作区协议_V0.md → exit 0",
+    "GWT-DEV-04": "pytest tests/test_gwt_*.py → 6 passed"
+  },
+  "notes": "Phase6 GWT-MVP stub：竞争写/广播读/8 global tick；M1-M4 模块 stub，非生产推理。",
+  "commit": "d91c30c",
+  "commitBranch": "feature/neuro-gwt-mvp"
+}

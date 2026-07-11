@@ -92,7 +92,7 @@
   },
   "createdAt": "2026-07-10T17:20:00+08:00",
   "updatedAt": "2026-07-11T10:23:31+08:00",
-  "progressNote": "GO 2026-07-11 hotfix · vc-wo-checker GWT-DEV-01~04 全绿 · data/ops/wo-verify/WO-DEV-NEURO-GWT-MVP-01-GO-verify.txt · 待 VP acceptance",
+  "progressNote": "GO 2026-07-11 hotfix · vc-wo-checker GWT-DEV-01~04 全绿 · neuro commit d91c30c · PR pending · 待 VP acceptance",
   "lastVerify": {
     "at": "2026-07-11T10:23:31+08:00",
     "checker": "vc-wo-checker",
