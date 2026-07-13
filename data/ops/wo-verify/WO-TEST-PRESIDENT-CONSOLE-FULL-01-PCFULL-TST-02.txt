@@ -1,0 +1,9 @@
+=== WO-TEST-PRESIDENT-CONSOLE-FULL-01 PCFULL-TST-02 ===
+executorOutbox: data/chenzhengqi/outbox/WO-TEST-PRESIDENT-CONSOLE-FULL-01.json
+cwd: /home/cx/vcompany
+command: python3 -m pytest tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short
+startedAt: 2026-07-14T07:45:48+08:00
+...                                                                      [100%]
+3 passed in 0.01s
+exit=0
+finishedAt: 2026-07-14T07:45:49+08:00

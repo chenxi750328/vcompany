@@ -1,0 +1,8 @@
+=== WO-TEST-PRESIDENT-CONSOLE-FULL-01 PCFULL-TST-04 ===
+executorOutbox: data/chenzhengqi/outbox/WO-TEST-PRESIDENT-CONSOLE-FULL-01.json
+cwd: /home/cx/vcompany
+command: TC-GC-05~08 status automated machine-read
+startedAt: 2026-07-14T07:45:49+08:00
+bad []
+exit=0
+finishedAt: 2026-07-14T07:45:49+08:00

@@ -1,0 +1,13 @@
+=== WO-TEST-PRESIDENT-CONSOLE-FULL-01 exec-te-full rollup ===
+executorOutbox: data/chenzhengqi/outbox/WO-TEST-PRESIDENT-CONSOLE-FULL-01.json
+checkedAt: 2026-07-14T07:46:30+08:00
+verdict: PASS
+
+PCFULL-TST-01: exit=0 evidence=data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-01.txt
+PCFULL-TST-02: exit=0 evidence=data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-02.txt
+PCFULL-TST-03: exit=0 evidence=data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-03.txt
+PCFULL-TST-04: exit=0 evidence=data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-04.txt
+PCFULL-TST-05 (optional): exit=0 evidence=data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-05.txt
+PCFULL-TST-06: exit=0 evidence=data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-06.txt
+
+all_required_green: True

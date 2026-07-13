@@ -2,7 +2,6 @@ import { test, expect } from '@playwright/test';
 
 /* ============================================
    L1 · 待办面板 E2E —— TC-GC-02-D1/D2 · TC-GC-07
-   TODO(WO-DEV-PRESIDENT-CONSOLE-BOOT-01): bootConsole 时序修复后去掉 fixme
    真源: docs/03-ipd/m0-design/gov-console-测试用例_V3.md
    ============================================ */
 

@@ -1,0 +1,39 @@
+=== WO-TEST-PRESIDENT-CONSOLE-FULL-01 PCFULL-TST-06 ===
+executorOutbox: data/chenzhengqi/outbox/WO-TEST-PRESIDENT-CONSOLE-FULL-01.json
+cwd: /home/cx/vcompany
+command: python3 scripts/m0-test-exec-gate.py --gate
+startedAt: 2026-07-14T07:45:49+08:00
+{
+  "ok": true,
+  "service": "vp-dashboard",
+  "baseUrl": "http://127.0.0.1:18766",
+  "checks": [
+    {
+      "id": "api_health",
+      "ok": true
+    },
+    {
+      "id": "api_president_agents",
+      "ok": true,
+      "count": 28
+    },
+    {
+      "id": "api_president_todos",
+      "ok": true,
+      "primary": 4
+    },
+    {
+      "id": "president_console_html",
+      "ok": true
+    },
+    {
+      "id": "dashboard_root",
+      "ok": true
+    }
+  ],
+  "failures": [],
+  "sliceId": "ft-exec-03-president-ui",
+  "evidence": "scripts/m0-test-exec-gate.py"
+}
+exit=0
+finishedAt: 2026-07-14T07:45:49+08:00

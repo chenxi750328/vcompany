@@ -18,7 +18,7 @@
 | 测试对象 | FT-EXEC-02/03 · SR-EXEC-DASHBOARD · AR-president-console |
 | 版本 | V3（JS 分层增补；V2 非废弃，本版叠加 L0~L2 前端门禁） |
 | 作者 | 陈正齐（ag-chenzhengqi / TE） |
-| 关联工单 | WO-TEST-PRESIDENT-CONSOLE-JS-01 · WO-DEV-PRESIDENT-CONSOLE-JS-01 |
+| 关联工单 | WO-TEST-PRESIDENT-CONSOLE-FULL-01 · WO-DEV-PRESIDENT-CONSOLE-JS-01 · WO-DEV-PRESIDENT-CONSOLE-BOOT-01 |
 | 关联 OR | OR-VP-ROUTINE-001 · OR-HMI-001（总裁人机接口） |
 | 开发设计引用 | `dashboard/president-console.html` · `scripts/president_console_lib.py` · `scripts/president_todos_lib.py` |
 | 运行时绑定 | integration：`/home/cx/.cursor/worktrees/integration-m0-runtime` · 18766 `vp-dashboard.service` |
@@ -108,10 +108,10 @@
 
 | 层 | 类型 | 工具 / 命令 | 覆盖 | 对应用例 |
 |----|------|-------------|------|----------|
-| **L0-S** | 静态 | `pytest tests/unit/test_president_console_js.py`（顶层 const/let 去重 + 命名回归）+ **规划** `node --check` / acorn 抽 `<script>` | SyntaxError 类：重复声明、parse 失败 | **TC-GC-05** · INT-GC-03 |
-| **L0-D** | 动态探针 | Playwright `00-health.spec.ts` · `pageerror` 监听 · **九页** DASHBOARD_PAGES | 浏览器 parse/runtime；抓 integration 与 primary 差异 | **TC-GC-06** |
-| **L1** | 功能 E2E | Playwright `01-president-console.spec.ts` + **新增待办**用例 | EXEC-02 列表 · EXEC-03 批示 · boot **3s** 内渲染 | **TC-GC-07** |
-| **L2** | 回归 | Playwright `02-regression.spec.ts` | 已知 bug（重复声明、根路径、301、IPv4）不复发 | **TC-GC-08** |
+| **L0-S** | 静态 | `pytest tests/unit/test_president_console_js.py`（顶层 const/let 去重 + 命名回归）+ 可选 `president-console-js-lint.py --gate` | SyntaxError 类：重复声明、parse 失败 | **TC-GC-05** · INT-GC-03 · PCFULL-TST-01 |
+| **L0-D** | 动态探针 | Playwright `00-health.spec.ts` · `pageerror` 监听 · **九页** DASHBOARD_PAGES | 浏览器 parse/runtime；抓 integration 与 primary 差异 | **TC-GC-06** · PCFULL-TST-03 |
+| **L1** | 功能 E2E | Playwright `01-president-console.spec.ts` + `03-todos.spec.ts` | EXEC-02 列表 · EXEC-03 批示 · boot **≤3s** 内渲染 | **TC-GC-07** · PCFULL-TST-03 |
+| **L2** | 回归 | Playwright `02-regression.spec.ts` + unit 交叉 | 已知 bug（重复声明、根路径、301、IPv4）不复发 | **TC-GC-08** · PCFULL-TST-01/03 |
 
 ```text
   提交/CI                    部署后 smoke                 功能验收
@@ -143,19 +143,20 @@
 - 模拟 `apiVersion<2` → L1 待办用例应 FAIL（banner 显示或 alert，不得静默 PASS）
 - 故意 SyntaxError → L0-D pageerror **非空 = FAIL**
 
-### 4.2 live gate 与 E2E 命令（checker 真源）
+### 4.2 live gate 与 E2E 命令（checker 真源 · WO-TEST-PRESIDENT-CONSOLE-FULL-01）
 
-| 门禁 | 命令 | 失败语义 |
-|------|------|----------|
-| L0-S unit | `python3 -m pytest tests/unit/test_president_console_js.py -q --tb=short` | 重复声明或回归名失败 |
-| L0-S CI（规划） | `node --check <(sed -n '/<script>/,/<\/script>/p' dashboard/president-console.html)` | SyntaxError 类 |
-| L0-D 九页 | `cd tests/e2e && npx playwright test spec/00-health.spec.ts` | 任一 pageerror 非空 |
-| L1 总裁台 | `cd tests/e2e && npx playwright test spec/01-president-console.spec.ts` | 骨架/待办/批示失败 |
-| L2 回归 | `cd tests/e2e && npx playwright test spec/02-regression.spec.ts` | R1~R4 任一失败 |
-| E2E 全量 | `cd tests/e2e && npx playwright test` | 陈克劳 inbox：目标 23 pass / 0 fail |
-| INT-GC-03 | `python3 -m pytest tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short` | HTML JS 不可 parse |
-| exec 探针 | `python3 scripts/m0-test-exec-gate.py --gate` | `ok=false` |
-| 单聊 live | `VCOMPANY_PROFILE=/home/cx/vcompany/data/deploy/profile.integration-local.json python3 scripts/president-single-chat-gate.py --gate --http` | dashboard/proxy 不可用 |
+| 门禁 | verifyId | 命令 | 失败语义 |
+|------|----------|------|----------|
+| L0-S unit | PCFULL-TST-01 | `python3 -m pytest tests/unit/test_president_console_js.py -q --tb=short` | 重复声明或回归名失败 |
+| L0-S CI（可选） | PCFULL-TST-05 | `python3 scripts/president-console-js-lint.py --gate` | 内联 script SyntaxError |
+| INT-GC-03 | PCFULL-TST-02 | `python3 -m pytest tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short` | HTML JS 不可 parse / 重复 const |
+| L0-D 九页 | PCFULL-TST-03 | `cd tests/e2e && npx playwright test spec/00-health.spec.ts` | 任一 pageerror 非空 |
+| L1 总裁台 | PCFULL-TST-03 | `cd tests/e2e && npx playwright test spec/01-president-console.spec.ts spec/03-todos.spec.ts` | 骨架/待办 boot≤3s/批示失败 |
+| L2 回归 | PCFULL-TST-03 | `cd tests/e2e && npx playwright test spec/02-regression.spec.ts` | R1~R4 任一失败 |
+| E2E 全量 | PCFULL-TST-03 | `cd tests/e2e && npx playwright test` | 目标 31 pass / 0 fail（md-viewer 偶发 load 超时记红） |
+| 用例状态机读 | PCFULL-TST-04 | TC-GC-05~08 `| 状态 | automated` grep | 状态列未标 automated |
+| exec 探针 | PCFULL-TST-06 | `python3 scripts/m0-test-exec-gate.py --gate` | `ok=false` |
+| 单聊 live | — | `VCOMPANY_PROFILE=... python3 scripts/president-single-chat-gate.py --gate --http` | dashboard/proxy 不可用 |
 
 **环境前置**：`vp-dashboard.service` 监听 `127.0.0.1:18766`；Playwright `baseURL` 见 `tests/e2e/playwright.config.js`。
 
@@ -198,14 +199,16 @@
 | WO 验收 | checker 派发 | `PCJS-TST-01~04` 证据落 `data/ops/wo-verify/` |
 | 报告 | 执行完成 | test report JSON · **Agent 不得自判 PASS** |
 
-### 6.1 WO verification 映射（WO-TEST-PRESIDENT-CONSOLE-JS-01）
+### 6.1 WO verification 映射（WO-TEST-PRESIDENT-CONSOLE-FULL-01）
 
 | verifyId | 分层 | command | expect |
 |----------|------|---------|--------|
-| PCJS-TST-01 | L0-S / INT | `python3 -m pytest tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short` | exit 0 |
-| PCJS-TST-02 | L0-S | `python3 -m pytest tests/unit/test_president_console_js.py -q --tb=no` | exit 0 |
-| PCJS-TST-03 | 文档 | TC-GC-05 状态=automated（机读 grep） | exit 0 |
-| PCJS-TST-04 | live | `python3 scripts/m0-test-exec-gate.py --gate` | exit 0 · ok=true |
+| PCFULL-TST-01 | L0-S | `python3 -m pytest tests/unit/test_president_console_js.py -q --tb=short` | exit 0 |
+| PCFULL-TST-02 | INT-GC-03 | `python3 -m pytest tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short` | exit 0 |
+| PCFULL-TST-03 | L0-D+L1+L2 | `cd tests/e2e && npx playwright test` | exit 0 |
+| PCFULL-TST-04 | 文档 | TC-GC-05~08 状态=automated（机读 grep） | exit 0 |
+| PCFULL-TST-05 | L0-S CI（可选） | `python3 scripts/president-console-js-lint.py --gate` | exit 0 |
+| PCFULL-TST-06 | live exec | `python3 scripts/m0-test-exec-gate.py --gate` | exit 0 · ok=true |
 
 ### 6.2 红线（禁止 PASS 依据）
 

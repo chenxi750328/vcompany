@@ -1,0 +1,24 @@
+=== WO-TEST-PRESIDENT-CONSOLE-FULL-01 PCFULL-TST-05 ===
+executorOutbox: data/chenzhengqi/outbox/WO-TEST-PRESIDENT-CONSOLE-FULL-01.json
+cwd: /home/cx/vcompany
+command: python3 scripts/president-console-js-lint.py --gate
+optional: true
+startedAt: 2026-07-14T07:45:49+08:00
+{
+  "ok": true,
+  "checks": [
+    {
+      "id": "parse_primary",
+      "ok": true,
+      "path": "/home/cx/vcompany/dashboard/president-console.html"
+    },
+    {
+      "id": "parse_integration",
+      "ok": true,
+      "path": "/home/cx/.cursor/worktrees/integration-m0-runtime/dashboard/president-console.html"
+    }
+  ],
+  "failures": []
+}
+exit=0
+finishedAt: 2026-07-14T07:45:49+08:00
