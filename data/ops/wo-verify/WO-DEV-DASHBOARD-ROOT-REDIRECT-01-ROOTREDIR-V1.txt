@@ -1,0 +1,9 @@
+=== WO-DEV-DASHBOARD-ROOT-REDIRECT-01 ROOTREDIR-V1 ===
+executorOutbox: data/chenzhengfei/outbox/WO-DEV-DASHBOARD-ROOT-REDIRECT-01.json
+startedAt: 2026-07-14T07:39:25+08:00
+command:
+python3 -c "import re,sys; from pathlib import Path; t=Path('/home/cx/.cursor/worktrees/integration-m0-runtime/scripts/vp-dashboard-serve.py').read_text(encoding='utf-8'); ok=bool(re.search(r'if\\s+path\\s+in\\s*\\(\\s*[\\"\\']{2}\\s*,\\s*[\\"\\']/[\\"\\']\\s*\\)', t)) and bool(re.search(r'send_response\\(\\s*30[12]\\s*\\)', t)) and '/dashboard/' in t and 'send_header' in t; sys.exit(0 if ok else 1)"
+--- stdout/stderr ---
+ok= True
+exit=0
+finishedAt: 2026-07-14T07:39:25+08:00

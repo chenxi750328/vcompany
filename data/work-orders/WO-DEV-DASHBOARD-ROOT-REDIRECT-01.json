@@ -2,7 +2,7 @@
   "id": "WO-DEV-DASHBOARD-ROOT-REDIRECT-01",
   "kind": "dev",
   "title": "修复·vp-dashboard GET / 禁止目录列表（301→/dashboard/）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "projectId": "vcompany-v1",
   "dependsOn": [],
   "owner": {
@@ -99,7 +99,7 @@
     "blocks-PCFULL-TST-03"
   ],
   "createdAt": "2026-07-14T07:37:19+08:00",
-  "updatedAt": "2026-07-14T07:37:19+08:00",
+  "updatedAt": "2026-07-14T07:39:42+08:00",
   "notes": "checklist 真源 data/role-standards/checklists/dev-v1.json 盘缺失，沿用既有 DEV WO（WO-DEV-PRESIDENT-CONSOLE-BOOT-01）惯例：qualityGoalId=DEV-TDD-01 + checklistRef 占位路径；待 CCB/恢复 checklist。上游阻塞：vp-next-wo-plan-20260713-gov-console-verification Phase 2 FULL-01 PCFULL-TST-03。盘证 live 18766 仍 Directory listing；primary 已有 redirect、integration 无 — 执行重心为 sync+重启。",
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -111,5 +111,29 @@
     "deliveryClass": "standalone",
     "inferredFrom": "plan",
     "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json#phase-2"
-  }
+  },
+  "lastVerify": {
+    "at": "2026-07-14T07:39:42+08:00",
+    "ok": true,
+    "nodeId": "exec",
+    "results": [
+      {
+        "id": "ROOTREDIR-V1",
+        "exitCode": 0,
+        "evidence": "data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V1.txt"
+      },
+      {
+        "id": "ROOTREDIR-V2",
+        "exitCode": 0,
+        "evidence": "data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V2.txt"
+      },
+      {
+        "id": "ROOTREDIR-V3",
+        "exitCode": 0,
+        "evidence": "data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V3.txt"
+      }
+    ],
+    "executorOutbox": "data/chenzhengfei/outbox/WO-DEV-DASHBOARD-ROOT-REDIRECT-01.json"
+  },
+  "progressNote": "dispatch-check PASS: ROOTREDIR-V1/V2/V3 exit 0; executor outbox delivered; status→awaiting_acceptance (VP acceptance gate, not closed)"
 }

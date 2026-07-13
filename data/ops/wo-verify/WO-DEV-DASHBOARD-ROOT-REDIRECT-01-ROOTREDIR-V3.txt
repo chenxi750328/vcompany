@@ -1,0 +1,8 @@
+=== WO-DEV-DASHBOARD-ROOT-REDIRECT-01 ROOTREDIR-V3 ===
+executorOutbox: data/chenzhengfei/outbox/WO-DEV-DASHBOARD-ROOT-REDIRECT-01.json
+startedAt: 2026-07-14T07:39:29+08:00
+command: live HTTP probe (WO verification ROOTREDIR-V3)
+--- stdout/stderr ---
+{'status': 301, 'location': '/dashboard/', 'bad': False}
+exit=0
+finishedAt: 2026-07-14T07:39:29+08:00
