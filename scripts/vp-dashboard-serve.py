@@ -452,6 +452,11 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
+        if path in ("", "/"):
+            self.send_response(301)
+            self.send_header("Location", "/dashboard/")
+            self.end_headers()
+            return
         if self._maybe_redirect_dashboard_html(path):
             return
         resolved = self._resolve_static_path(path)
