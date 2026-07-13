@@ -1278,10 +1278,10 @@
     async function bootConsole() {
       hideDispatchProgress();
       try {
-        await refresh();
         loadVpHealth().catch(() => {});
         loadCommands().catch(() => {});
-        loadAgents().catch(showBootError);
+        await loadAgents().catch(showBootError);
+        await refresh();
         const st = await fetchJson('/api/president/dispatch-status?harvest=0').catch(() => ({ pending: [] }));
         if ((st.pending || []).length && !dispatchPollTimer) {
           const p = st.pending[0] || {};
