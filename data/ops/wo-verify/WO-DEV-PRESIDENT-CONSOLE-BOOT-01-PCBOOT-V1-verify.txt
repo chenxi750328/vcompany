@@ -1,8 +1,10 @@
-# executorOutbox: data/chenzhengfei/outbox/WO-DEV-PRESIDENT-CONSOLE-BOOT-01.json
-# verifyId: PCBOOT-V1
-# command: python3 -m pytest tests/unit/test_president_console_js.py -q --tb=short
-# runAt: 2026-07-13T17:11:25+08:00
+# WO-DEV-PRESIDENT-CONSOLE-BOOT-01 PCBOOT-V1
+# integration: /home/cx/.cursor/worktrees/integration-m0-runtime @ integration/m0-runtime
+# HEAD: 19ce3e6f72f5c2c6c7755281d7192c41d9143200 19ce3e6 [WO-DEV-PRESIDENT-CONSOLE-BOOT-01] await loadAgents before refresh in bootConsole
+# executorOutbox: (execution pre-delivered; skip re-dispatch)
+# verifyAt: 2026-07-14T00:36:14+08:00
 ---
+
 ......                                                                   [100%]
 6 passed in 0.03s
 exit=0

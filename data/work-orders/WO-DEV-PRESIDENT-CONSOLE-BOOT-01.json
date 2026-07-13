@@ -2,7 +2,7 @@
   "id": "WO-DEV-PRESIDENT-CONSOLE-BOOT-01",
   "kind": "dev",
   "title": "修复·总裁台 boot 时序（apiV2 就绪后首屏 renderTodos）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "projectId": "vcompany-v1",
   "dependsOn": [
     "ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP"
@@ -108,7 +108,7 @@
     "B-BOOT-TODOS-LATE"
   ],
   "createdAt": "2026-07-13T16:35:00+08:00",
-  "updatedAt": "2026-07-13T17:10:00+08:00",
+  "updatedAt": "2026-07-14T00:37:00+08:00",
   "notes": "盘证：Playwright 亲测 #todos 2~8s「加载中…」、~16s 才渲染。依赖 JS 语法修复 WO-DEV-PRESIDENT-CONSOLE-JS-01 可并行，但 FULL 测试 WO 须本单+JS 单均绿。",
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
