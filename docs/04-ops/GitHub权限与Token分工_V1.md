@@ -105,17 +105,34 @@ VCOMPANY_AG_GITHUB_PAT=github_pat_xxx
 
 ---
 
-## 5. GitHub 分支保护（总裁网页操作 · 必做才有硬权限）
+## 5. GitHub 分支保护（Ruleset · 总裁网页 / API）
 
-`Settings → Branches → Add rule` on `main`：
+本仓使用 **Repository Ruleset**（非 classic `Branches → Add rule`）。机读：
 
-- [x] Require a pull request before merging  
-- [x] Require approvals: **1**  
-- [x] Require status checks: `vcompany-ci / qa`  
-- [x] Do not allow bypassing the selected settings  
-- [x] Restrict who can push to matching branches → **仅总裁**（+ 可选 VP-bot）
+```bash
+gh api repos/chenxi750328ai/vcompany/rulesets
+gh api repos/chenxi750328ai/vcompany/rulesets/17060544
+```
 
-**无此步，Token 分层只能防君子（hook），防不了拿主号 PAT 的 merge。**
+> Classic API `repos/.../branches/main/protection` 返回 **404** 不代表未保护，应查 **Rulesets**。
+
+Ruleset **`main`**（id `17060544`）要求：
+
+- [x] Pull request：至少 **1 Approve**
+- [x] Required status check：**`qa`**（vcompany-ci）
+- [x] **Bypass list 为空**（2026-06-28 加固；禁止管理员默认可 bypass）
+
+网页：`Settings → Rules → Rulesets → main` → 确认 **Bypass list** 为空。
+
+**无 Ruleset 硬门禁 + 主号 PAT 在 `gh auth`，Agent 仍可能代 merge** — 见 [`治理_Git合并审计.md`](治理_Git合并审计.md) PR #10。
+
+**Merge 唯一脚本路径**（须 Approve + qa 绿）：
+
+```bash
+VCOMPANY_PUSH_ROLE=president bash scripts/merge-pr.sh <pr-number>
+```
+
+Agent **禁止**直接 `gh pr merge`（除非总裁在对话中明确授权 PR 号）。
 
 ---
 
