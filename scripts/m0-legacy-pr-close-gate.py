@@ -44,7 +44,7 @@ def run_gate(*, registry_path: Path) -> dict:
         if not pr:
             continue
         info = _gh_pr(pr)
-        if info and info.get("state") == "OPEN":
+        if info is not None:
             targets.append(opt)
 
     rows = []
