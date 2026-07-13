@@ -5,11 +5,25 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from vcompany_paths import VC
-CFG = VC / "data/president-channel-config.json"
-TEAM = VC / "data/team-members.json"
-PROFILES = VC / "data/agent-runtime-profiles.json"
-NORMS = VC / "data/projects/vcompany-v1/project-norms.json"
+from vcompany_paths import VC, data_root
+
+def _d(name: str) -> Path:
+    """用户数据真源 · 跟 profile.dataRoot / VCOMPANY_DATA_ROOT，禁止绑 worktree VC/data。"""
+    return data_root() / name
+
+
+def _cfg_file() -> Path:
+    return _d("president-channel-config.json")
+
+
+def _team_file() -> Path:
+    return _d("team-members.json")
+
+
+def _bridge_cfg_file() -> Path:
+    return _d("ag-bridge-config.json")
+
+
 OPENCLAW = Path("/root/.openclaw/openclaw.json")
 
 BACKENDS = (
@@ -99,15 +113,17 @@ def _openclaw_agent_models(agent_id: str, *, member_id: str = "") -> list[dict]:
 
 
 def _member_row(member_id: str) -> dict:
-    for m in _load_json(TEAM).get("members") or []:
+    for m in _load_json(_team_file()).get("members") or []:
         if m.get("memberId") == member_id:
             return m
     return {}
 
 
 def _profile_default_model(member_id: str) -> str:
-    profiles = _load_json(PROFILES).get("profiles") or {}
-    by_member = _load_json(PROFILES).get("byMember") or {}
+    profiles_path = _d("agent-runtime-profiles.json")
+    profiles_doc = _load_json(profiles_path)
+    profiles = profiles_doc.get("profiles") or {}
+    by_member = profiles_doc.get("byMember") or {}
     row = by_member.get(member_id) or {}
     pid = row.get("vcompanyPreferredProfile") or ""
     prof = profiles.get(pid) or {}
@@ -118,7 +134,7 @@ def _profile_default_model(member_id: str) -> str:
 
 
 def _norms_model(member_id: str, openclaw_agent_id: str) -> str:
-    rmap = _load_json(NORMS).get("roleModelMap") or {}
+    rmap = _load_json(_d("projects/vcompany-v1/project-norms.json")).get("roleModelMap") or {}
     direct = rmap.get(member_id) or {}
     if isinstance(direct, dict) and direct.get("model"):
         return str(direct.get("model") or "")
@@ -131,9 +147,52 @@ def _norms_model(member_id: str, openclaw_agent_id: str) -> str:
     return ""
 
 
+def _bridge_slug(member_id: str, route: dict) -> str:
+    root = str(route.get("bridgeRoot") or "").replace("\\", "/").strip("/")
+    if root.startswith("data/"):
+        return root.split("/", 1)[1]
+    return member_id.removeprefix("ag-")
+
+
+def _bridge_channel(member_id: str, route: dict) -> dict:
+    slug = _bridge_slug(member_id, route)
+    return (_load_json(_bridge_cfg_file()).get("channels") or {}).get(slug) or {}
+
+
+def _bridge_dispatch_options(member_id: str, route: dict) -> tuple[list[dict], list[dict], str, str]:
+    """IDE 桥 AG（思/柱/无）· 真源 data/ag-bridge-config.json。"""
+    ch = _bridge_channel(member_id, route)
+    label = str(ch.get("label") or route.get("label") or member_id)
+    ide_type = str(ch.get("ideType") or "")
+
+    if ide_type == "cursor-ide":
+        backends = [{"id": "ide_wake", "label": f"Cursor IDE · 文件桥 · {label}", "default": True}]
+        models = [dict(m) for m in IDE_ONLY_MODELS]
+        primary = str(ch.get("meetingIdePrimaryModel") or "").strip()
+        default_model = primary or models[0]["id"]
+        if primary and not any(m["id"] == primary for m in models):
+            models.insert(
+                0,
+                {
+                    "id": primary,
+                    "label": f"{primary}（桥 primary · 仅 IDE）",
+                    "backends": ["ide_wake"],
+                    "source": "bridge_primary",
+                },
+            )
+            default_model = primary
+        for m in models:
+            m["isDefault"] = m["id"] == default_model
+        return backends, models, "ide_wake", default_model
+
+    backends = [{"id": "gemini_ide", "label": f"Gemini IDE · 文件桥 · {label}", "default": True}]
+    models = [{"id": "gemini-workspace", "label": "Gemini IDE 工作区", "backends": ["gemini_ide"], "isDefault": True}]
+    return backends, models, "gemini_ide", "gemini-workspace"
+
+
 def dispatch_options_for_member(member_id: str, route: dict | None = None) -> dict:
     route = route or {}
-    cfg = _load_json(CFG)
+    cfg = _load_json(_cfg_file())
     route = route or (cfg.get("routes") or {}).get(member_id) or {}
     kind = route.get("kind") or "openclaw_agent"
     openclaw_agent_id = str(route.get("openclawAgentId") or _member_row(member_id).get("openclawAgentId") or "")
@@ -142,6 +201,23 @@ def dispatch_options_for_member(member_id: str, route: dict | None = None) -> di
         backends = [dict(b) for b in BACKENDS]
     elif kind == "openclaw_agent":
         backends = [dict(b) for b in BACKENDS if b["id"] != "ide_wake"]
+    elif kind == "bridge_inbox":
+        b_backends, b_models, default_backend, default_model = _bridge_dispatch_options(member_id, route)
+        backends = b_backends
+        models = b_models
+        return {
+            "memberId": member_id,
+            "openclawAgentId": openclaw_agent_id,
+            "routeKind": kind,
+            "backends": backends,
+            "models": models,
+            "defaults": {
+                "backendId": default_backend,
+                "modelId": default_model,
+            },
+            "bridgeSlug": _bridge_slug(member_id, route),
+            "workspaceFile": _bridge_channel(member_id, route).get("workspaceFile"),
+        }
     else:
         backends = [dict(b) for b in BACKENDS if b["id"] == "openclaw_gateway"]
 
@@ -158,7 +234,7 @@ def dispatch_options_for_member(member_id: str, route: dict | None = None) -> di
     default_backend = "cursor_proxy"
     if member_id in VP_MEMBER_IDS:
         default_backend = "cursor_proxy"
-    elif member_id == "ag-claude-agent":
+    elif member_id == "ag-chenzhenggu":
         default_backend = "openclaw_cli"
 
     return {
@@ -178,8 +254,13 @@ def enrich_agent(agent: dict, routes: dict) -> dict:
     mid = agent.get("memberId") or ""
     route = routes.get(mid) or {}
     opts = dispatch_options_for_member(mid, route)
+    from ag_readiness_lib import check_openclaw_member_ready  # noqa: WPS433
+
+    ready = check_openclaw_member_ready(mid)
     return {
         **agent,
         "openclawAgentId": opts.get("openclawAgentId") or agent.get("openclawAgentId"),
         "dispatchOptions": opts,
+        "ready": bool(ready.get("ok")),
+        "readyReason": "" if ready.get("ok") else str(ready.get("reason") or ""),
     }
