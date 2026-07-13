@@ -42,19 +42,47 @@ test.describe('L1 · 总裁台功能验收', () => {
   test('功能-待办面板:加载后有内容,非永远「加载中」', async ({ page }) => {
     await page.goto(`${BASE}/dashboard/president-console.html`, { waitUntil: 'load', timeout: 15000 });
 
-    // boot 后 5 秒内 #todos 应离开「加载中」状态
+    // TC-GC-07: boot 后 3 秒内 #todos 应离开「加载中」状态
     const loaded = await page.waitForFunction(() => {
       const el = document.getElementById('todos');
       if (!el) return false;
       const text = el.innerText || '';
       return !/加载中/.test(text) && text.trim().length > 0;
-    }, { timeout: 5000 });
+    }, { timeout: 3000 });
     expect(loaded).toBeTruthy();
 
     // 应有待办项(至少不是空壳)
-    const items = page.locator('#todos .todo-block, #todos .section-title, #todos li, #todos .todo-item');
+    const items = page.locator('#todos .todo-block, #todos .section-title, #todos li, #todos .todo-item, #todos .todo');
     const count = await items.count().catch(() => 0);
     expect(count).toBeGreaterThanOrEqual(1);
+  });
+
+  test('TC-GC-07: boot≤3s 待办渲染 + refresh 后仍非加载中', async ({ page }) => {
+    await page.goto(`${BASE}/dashboard/president-console.html`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+
+    await page.waitForFunction(
+      () => {
+        const el = document.getElementById('todos');
+        if (!el) return false;
+        return !/加载中/.test(el.innerText || '') && el.querySelector('.todo, .todo-block, .section-title') !== null;
+      },
+      undefined,
+      { timeout: 3000 },
+    );
+
+    const beforeRefresh = await page.locator('#todos').innerText();
+    expect(beforeRefresh).not.toMatch(/加载中/);
+
+    // 模拟用户刷新后仍应在 3s 内渲染（apiV2 已缓存于 session）
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(
+      () => {
+        const el = document.getElementById('todos');
+        return el && !/加载中/.test(el.innerText || '') && (el.innerText || '').trim().length > 0;
+      },
+      undefined,
+      { timeout: 3000 },
+    );
   });
 
   test('功能-待办面板:每个待办都有标题和入口链接', async ({ page }) => {
