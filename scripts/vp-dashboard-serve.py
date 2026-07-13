@@ -11,9 +11,15 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+DEFAULT_PORT = 18766
+
 _SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
+
+from vcompany_paths import VC, DATA, bootstrap_deploy_env, load_deploy_profile  # noqa: E402
+
+_BOOT = bootstrap_deploy_env()
 
 from president_console_commands_lib import list_president_commands  # noqa: E402
 from president_channel_dispatch import list_routable_agents  # noqa: E402
