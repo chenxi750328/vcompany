@@ -17,6 +17,11 @@ _SCRIPTS = Path(__file__).resolve().parent
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
+from vcompany_paths import bootstrap_deploy_env, load_deploy_profile, vcompany_root  # noqa: E402
+
+_BOOT = bootstrap_deploy_env()
+VC = vcompany_root()
+
 from president_console_commands_lib import list_president_commands  # noqa: E402
 from president_channel_dispatch import list_routable_agents  # noqa: E402
 from president_console_lib import (  # noqa: E402
