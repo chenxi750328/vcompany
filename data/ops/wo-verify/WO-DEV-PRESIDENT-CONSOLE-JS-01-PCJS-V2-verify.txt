@@ -1,7 +1,7 @@
 # executorOutbox: data/chenzhengfei/outbox/WO-DEV-PRESIDENT-CONSOLE-JS-01.json
 # verifyId: PCJS-V2
-# command: python3 -c "import re,sys; from pathlib import Path; t=Path('/home/cx/.cursor/worktrees/integration-m0-runtime/dashboard/president-console.html').read_text(encoding='utf-8'); n=len(re.findall(r'\bconst\s+dispatchProgressEl\b', t)); sys.exit(0 if n==1 else 1)"
-# runAt: 2026-07-13T17:26:39+08:00
+# command: python3 -c "import re,sys; from pathlib import Path; ..."
+# runAt: 2026-07-14T00:39:11+08:00
 ---
-const dispatchProgressEl count=1
+dispatchProgressEl const count=1
 exit=0
