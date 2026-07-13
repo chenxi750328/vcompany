@@ -1,0 +1,20 @@
+# executorOutbox: data/chenzhengfei/outbox/WO-DEV-PRESIDENT-CONSOLE-BOOT-01.json
+# verifyId: PCBOOT-V2
+# command: cd tests/e2e && npx playwright test spec/01-president-console.spec.ts -g "待办"
+# runAt: 2026-07-13T17:11:26+08:00
+---
+
+Running 2 tests using 2 workers
+
+
+(node:3234220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3234221) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/2] [chromium] › spec/01-president-console.spec.ts:31:7 › L1 · 总裁台功能 › 侧边栏 TAB:待办/总裁令/工作区
+[2/2] [chromium] › spec/01-president-console.spec.ts:39:7 › L1 · 总裁台功能 › 待办: boot 后 3s 内 #todos 离开加载中
+  2 passed (2.1s)
+exit=0

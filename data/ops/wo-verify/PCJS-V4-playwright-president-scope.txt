@@ -1,0 +1,150 @@
+
+Running 1 test using 1 worker
+
+
+(node:3249120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › spec/02-regression.spec.ts:11:7 › L2 · 已修故障回归 › R1-const重复声明:president-console 不报 SyntaxError
+  1 passed (3.4s)
+
+Running 11 tests using 10 workers
+
+
+(node:3249761) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3249734) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3249741) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3249742) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3249774) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3249749) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3249772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3249735) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3249759) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3249786) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/11] [chromium] › spec/01-president-console.spec.ts:31:7 › L1 · 总裁台功能 › 侧边栏 TAB:待办/总裁令/工作区
+[2/11] [chromium] › spec/02-regression.spec.ts:11:7 › L2 · 已修故障回归 › R1-const重复声明:president-console 不报 SyntaxError
+[3/11] [chromium] › spec/01-president-console.spec.ts:12:7 › L1 · 总裁台功能 › 页面骨架:标题/模式 TAB/输入框
+[4/11] [chromium] › spec/03-todos.spec.ts:37:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D2: gate-badge + 批示/批准可点（不提交 verdict）
+[5/11] [chromium] › spec/01-president-console.spec.ts:82:7 › L1 · 总裁台功能 › AG 派发下拉框存在(dispatch fills)
+[6/11] [chromium] › spec/01-president-console.spec.ts:62:7 › L1 · 总裁台功能 › 多方会 TAB 切换到会议面板
+[7/11] [chromium] › spec/01-president-console.spec.ts:39:7 › L1 · 总裁台功能 › 待办: boot 后 3s 内 #todos 离开加载中
+[8/11] [chromium] › spec/01-president-console.spec.ts:98:7 › L1 · 其他 Dashboard 页 › 总裁燃烧图 /president-burndown.html
+[9/11] [chromium] › spec/03-todos.spec.ts:13:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D1: 3s 内离开加载中且 primary≥1
+[10/11] [chromium] › spec/01-president-console.spec.ts:106:7 › L1 · 其他 Dashboard 页 › QA-Routines /qa-routines.html
+[11/11] [chromium] › spec/03-todos.spec.ts:71:8 › L1 · 待办面板（EXEC-02/03） › TC-GC-07: 待办签批列表 API 与 UI 一致
+  1 skipped
+  10 passed (5.5s)
+
+Running 1 test using 1 worker
+
+
+(node:3253038) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/president-console.html
+  1 passed (3.5s)
+---
+## Playwright batch 1: president-console + todos + R1
+
+Running 15 tests using 10 workers
+
+
+(node:3263204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263217) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263211) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263229) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263242) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263235) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263205) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/15] [chromium] › spec/01-president-console.spec.ts:23:7 › L1 · 总裁台功能验收 › 功能-单聊:输入文字后发送按钮可点击
+[2/15] [chromium] › spec/01-president-console.spec.ts:110:7 › L1 · 总裁台功能验收 › 功能-单聊→多方会切换:点击后方会面板出现候选人
+[3/15] [chromium] › spec/01-president-console.spec.ts:167:7 › L1 · 总裁台功能验收 › 功能-header 信息显示:服务状态 banner 可见
+[4/15] [chromium] › spec/01-president-console.spec.ts:186:9 › L1 · 其他副页加载 › 加载:QA 日常
+[5/15] [chromium] › spec/01-president-console.spec.ts:14:7 › L1 · 总裁台功能验收 › 骨架确认:标题+发送框+发送按钮都存在
+
+(node:3263247) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[6/15] [chromium] › spec/01-president-console.spec.ts:140:7 › L1 · 总裁台功能验收 › 功能-AG 下拉框:可选择执行 AG
+[7/15] [chromium] › spec/01-president-console.spec.ts:42:7 › L1 · 总裁台功能验收 › 功能-待办面板:加载后有内容,非永远「加载中」
+[8/15] [chromium] › spec/01-president-console.spec.ts:82:7 › L1 · 总裁台功能验收 › 功能-侧边栏切换:点击待办→显示待办面板、点击总裁令→显示总裁令
+[9/15] [chromium] › spec/01-president-console.spec.ts:60:7 › L1 · 总裁台功能验收 › 功能-待办面板:每个待办都有标题和入口链接
+[10/15] [chromium] › spec/01-president-console.spec.ts:186:9 › L1 · 其他副页加载 › 加载:燃烧图
+[11/15] [chromium] › spec/01-president-console.spec.ts:186:9 › L1 · 其他副页加载 › 加载:TR1 材料
+[12/15] [chromium] › spec/02-regression.spec.ts:11:7 › L2 · 已修故障回归 › R1-const重复声明:president-console 不报 SyntaxError
+[13/15] [chromium] › spec/03-todos.spec.ts:13:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D1: 3s 内离开加载中且 primary≥1
+[14/15] [chromium] › spec/03-todos.spec.ts:71:8 › L1 · 待办面板（EXEC-02/03） › TC-GC-07: 待办签批列表 API 与 UI 一致
+[15/15] [chromium] › spec/03-todos.spec.ts:37:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D2: gate-badge + 批示/批准可点（不提交 verdict）
+  1 skipped
+  14 passed (8.3s)
+batch1 exit=0
+
+## Playwright batch 2: 00-health president-console
+
+Running 1 test using 1 worker
+
+
+(node:3266703) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/president-console.html
+  1 passed (3.5s)
+batch2 exit=0
+exit=0

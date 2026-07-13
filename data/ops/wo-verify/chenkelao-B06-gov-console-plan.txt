@@ -1,0 +1,198 @@
+=== AUDIT chenkelao B06 gov-console plan 2026-07-13T16:54:07+08:00 ===
+
+--- T1: plan vs WO releasePlan field check ---
+OK: 12
+  + WO-DEV-PRESIDENT-CONSOLE-JS-01: targetBuild=V1R100C10B05 OK
+  + WO-DEV-PRESIDENT-CONSOLE-JS-01: deliveryClass=standalone OK
+  + WO-DEV-PRESIDENT-CONSOLE-JS-01: sliceId=ft-exec-03-president-ui OK
+  + WO-DEV-PRESIDENT-CONSOLE-JS-01: carry-over B05→B06 OK
+  + WO-DEV-PRESIDENT-CONSOLE-JS-01: deliveryClass=standalone OK
+  + WO-DEV-PRESIDENT-CONSOLE-JS-01: sliceId=ft-exec-03-president-ui OK
+  + WO-DEV-PRESIDENT-CONSOLE-BOOT-01: targetBuild=V1R100C10B06 OK
+  + WO-DEV-PRESIDENT-CONSOLE-BOOT-01: deliveryClass=standalone OK
+  + WO-DEV-PRESIDENT-CONSOLE-BOOT-01: sliceId=ft-exec-02-president-todos OK
+  + WO-TEST-PRESIDENT-CONSOLE-FULL-01: targetBuild=V1R100C10B06 OK
+  + WO-TEST-PRESIDENT-CONSOLE-FULL-01: deliveryClass=milestone-batch OK
+  + WO-TEST-PRESIDENT-CONSOLE-FULL-01: sliceId=ft-exec-03-president-ui OK
+ISSUES: 2
+  ! WO-DEV-PRESIDENT-DISPATCH-01: WO JSON missing (plan has deliveryClass=standalone, sliceId=ft-exec-03-president-ui)
+  ! WO-INFRA-CI-M0-VERIFY-01: WO JSON missing (plan has deliveryClass=infra-cross-cut, sliceId=None)
+
+--- T2: govConsoleFrontendVerification vs §4.2 commands ---
+MATCHES: 8
+  + L0-S: exact match
+  + L0-D: exact match
+  + L2: exact match
+  + CI/E2E: exact match
+  + e2eGate: exact match
+  + integrationGate: exact match
+  + execGate: exact match
+  + L1: scoped subcommands (plan splits TC-GC-02-D* + 待办); doc §4.2 lists full 01-president-console.spec.ts — intentional scope split, not byte-identical
+MISMATCHES: 0
+
+--- T3: sliceGate + e2eGate coverage ---
+sliceGate testCaseIds: ['INT-GC-03', 'TC-GC-05', 'TC-GC-05-S1', 'TC-GC-05-S2', 'TC-GC-05-D1']
+registry testCaseIds: ['INT-GC-03', 'TC-GC-05', 'TC-GC-05-S1', 'TC-GC-05-S2', 'TC-GC-05-D1']
+sliceGate == registry: True
+All plan testCaseIds: ['INT-GC-03', 'TC-GC-02-D1', 'TC-GC-02-D2', 'TC-GC-05', 'TC-GC-05-D1', 'TC-GC-05-S1', 'TC-GC-05-S2', 'TC-GC-06', 'TC-GC-07', 'TC-GC-08']
+e2e specs: ['00-health.spec.ts', '01-president-console.spec.ts', '02-regression.spec.ts', '03-todos.spec.ts']
+  TC-GC-05: in plan=True, specs=['test_president_console_js.py', 'test_m0_gov_int.py']
+  TC-GC-06: in plan=True, specs=['00-health.spec.ts']
+  TC-GC-07: in plan=True, specs=['01-president-console.spec.ts', '03-todos.spec.ts']
+  TC-GC-08: in plan=True, specs=['02-regression.spec.ts']
+
+--- T4: superseded executeOrder exclusion ---
+supersededWorkOrders: ['WO-TEST-PRESIDENT-CONSOLE-JS-01']
+excludedWoIds: ['WO-TEST-PRESIDENT-CONSOLE-JS-01']
+woIds in executeOrder: ['WO-DEV-PRESIDENT-CONSOLE-JS-01', 'WO-DEV-PRESIDENT-CONSOLE-BOOT-01', 'WO-TEST-PRESIDENT-CONSOLE-FULL-01', 'WO-INFRA-CI-M0-VERIFY-01']
+superseded in executeOrder: NONE (OK)
+superseded in excluded: True
+
+--- T5: blockers existence ---
+wo-verify-command-lint.py: MISSING
+WO-DEV-PRESIDENT-DISPATCH-01.json: MISSING
+WO-INFRA-CI-M0-VERIFY-01.json: MISSING
+
+--- pytest unit test_president_console_js ---
+......                                                                   [100%]
+6 passed in 0.02s
+pytest exit: 0
+
+--- playwright e2e full ---
+
+Running 26 tests using 10 workers
+
+
+(node:3218993) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3218992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3219013) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3219024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3219030) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3219006) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/26] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/md-viewer.html
+
+(node:3219000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3218999) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3219041) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3219012) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2/26] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/president-console.html
+[3/26] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/issues.html
+[4/26] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/reviews.html
+[5/26] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/qa-routines.html
+[6/26] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/president-burndown.html
+[7/26] [chromium] › spec/00-health.spec.ts:58:7 › L0 · API health 探针 › /api/health 返回 ok
+[8/26] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/team-admin.html
+[9/26] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/tr1-materials.html
+[10/26] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/work-orders-overview.html
+[11/26] [chromium] › spec/00-health.spec.ts:67:7 › L0 · API health 探针 › /api/president/agents 返回 AG 列表
+[12/26] [chromium] › spec/00-health.spec.ts:77:7 › L0 · API health 探针 › /api/president/todos 可达
+[13/26] [chromium] › spec/00-health.spec.ts:82:7 › L0 · API health 探针 › /api/president/orders 可达
+[14/26] [chromium] › spec/01-president-console.spec.ts:12:7 › L1 · 总裁台功能 › 页面骨架:标题/模式 TAB/输入框
+[15/26] [chromium] › spec/01-president-console.spec.ts:31:7 › L1 · 总裁台功能 › 侧边栏 TAB:待办/总裁令/工作区
+[16/26] [chromium] › spec/01-president-console.spec.ts:39:7 › L1 · 总裁台功能 › 多方会 TAB 切换到会议面板
+[17/26] [chromium] › spec/01-president-console.spec.ts:59:7 › L1 · 总裁台功能 › AG 派发下拉框存在(dispatch fills)
+[18/26] [chromium] › spec/01-president-console.spec.ts:75:7 › L1 · 其他 Dashboard 页 › 总裁燃烧图 /president-burndown.html
+[19/26] [chromium] › spec/01-president-console.spec.ts:83:7 › L1 · 其他 Dashboard 页 › QA-Routines /qa-routines.html
+[20/26] [chromium] › spec/02-regression.spec.ts:11:7 › L2 · 已修故障回归 › R1-const重复声明:president-console 不报 SyntaxError
+[21/26] [chromium] › spec/02-regression.spec.ts:24:7 › L2 · 已修故障回归 › R2-根路径不该吐目录列表
+[22/26] [chromium] › spec/02-regression.spec.ts:35:7 › L2 · 已修故障回归 › R3-18766 仅 IPv4:IPv6 应返回失败
+[23/26] [chromium] › spec/02-regression.spec.ts:43:7 › L2 · 已修故障回归 › R4-根路径 /president-console.html 应 301 跳转到 /dashboard/
+[24/26] [chromium] › spec/03-todos.spec.ts:13:8 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D1: 3s 内离开加载中且 primary≥1
+[25/26] [chromium] › spec/03-todos.spec.ts:37:8 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D2: gate-badge + 批示/批准可点（不提交 verdict）
+[26/26] [chromium] › spec/03-todos.spec.ts:71:8 › L1 · 待办面板（EXEC-02/03） › TC-GC-07: 待办签批列表 API 与 UI 一致
+  1) [chromium] › spec/02-regression.spec.ts:24:7 › L2 · 已修故障回归 › R2-根路径不该吐目录列表 ────────────────────
+
+    Error: expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Directory listing"
+    Received string:        "<!DOCTYPE HTML>
+    <html lang=\"en\">
+    <head>
+    <meta charset=\"utf-8\">
+    <title>Directory listing for /</title>
+    </head>
+    <body>
+    <h1>Directory listing for /</h1>
+    <hr>
+    <ul>
+    <li><a href=\".cursor/\">.cursor/</a></li>
+    <li><a href=\".env.delegated.local.example\">.env.delegated.local.example</a></li>
+    <li><a href=\".env.example\">.env.example</a></li>
+    <li><a href=\".git\">.git</a></li>
+    <li><a href=\".github/\">.github/</a></li>
+    <li><a href=\".gitignore\">.gitignore</a></li>
+    <li><a href=\".vp-brain-wake\">.vp-brain-wake</a></li>
+    <li><a href=\"AGENTS.md\">AGENTS.md</a></li>
+    <li><a href=\"CONTRIBUTING.md\">CONTRIBUTING.md</a></li>
+    <li><a href=\"DAILY-PLAN-TODAY.md\">DAILY-PLAN-TODAY.md</a></li>
+    <li><a href=\"dashboard/\">dashboard/</a></li>
+    <li><a href=\"data/\">data/</a></li>
+    <li><a href=\"docs/\">docs/</a></li>
+    <li><a href=\"pytest.ini\">pytest.ini</a></li>
+    <li><a href=\"README.md\">README.md</a></li>
+    <li><a href=\"scripts/\">scripts/</a></li>
+    <li><a href=\"tests/\">tests/</a></li>
+    <li><a href=\"tools/\">tools/</a></li>
+    </ul>
+    <hr>
+    </body>
+    </html>
+    "
+
+      28 |     const body = await resp?.text() || '';
+      29 |     // 不应包含"Directory listing"(SimpleHTTPRequestHandler 默认行为)
+    > 30 |     expect(body).not.toContain('Directory listing');
+         |                      ^
+      31 |     // 应该跳转到 /dashboard/ 或返回有意义的页面
+      32 |     expect(body).not.toContain('.env.delegated.local');
+      33 |   });
+        at /home/cx/vcompany/tests/e2e/spec/02-regression.spec.ts:30:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/02-regression-L2-·-已修故障回归-R2-根路径不该吐目录列表-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/02-regression-L2-·-已修故障回归-R2-根路径不该吐目录列表-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/02-regression-L2-·-已修故障回归-R2-根路径不该吐目录列表-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/02-regression-L2-·-已修故障回归-R2-根路径不该吐目录列表-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › spec/02-regression.spec.ts:24:7 › L2 · 已修故障回归 › R2-根路径不该吐目录列表 ─────────────────────
+  3 skipped
+  22 passed (8.9s)
+playwright exit: 1

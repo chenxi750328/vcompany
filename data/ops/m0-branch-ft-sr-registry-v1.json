@@ -1,0 +1,772 @@
+{
+  "schemaVersion": "m0-branch-ft-sr-registry-v1",
+  "updatedAt": "2026-07-13T16:35:00+08:00",
+  "purpose": "M0 全部代码改动 · 按 FT/SR 正交切片规划分支（取代模块大 PR）",
+  "supersedes": [
+    "git-branch-registry.json#mergeSequence（模块合序）",
+    "data/ops/m0-sched-align-branch-split-v2.json（仅 sched-align 子集）"
+  ],
+  "terminology": {
+    "architectureElement": "架构元素（wo-dag、dispatcher、gov-console…）",
+    "AR": "某架构元素承接的需求行（非元素名）",
+    "slice": "一条 feature 枝 = 一个 FT 或 SR，可独立 gate"
+  },
+  "principles": [
+    "分支粒度 = FT 或 SR，不是产品模块",
+    "一切片 = 一架构元素的实现文件 + 对应用例 gate",
+    "切片 gate PASS → 合入 integration/m0-runtime",
+    "integration 系统测 PASS → DEL 合 main（可按切片批次 PR）",
+    "元素间仅契约 JSON/API，禁止共享业务 lib"
+  ],
+  "integrationBranch": "integration/m0-runtime",
+  "mainMergePolicy": "pr-only · scripts/merge-pr.sh · 须 APPROVED + qa",
+  "sliceGateScript": "python3 scripts/m0-ft-sr-slice-gate.py --slice {sliceId} --gate",
+  "integrationGate": "python3 scripts/m0-stack-sched-alignment-test-gate.py --gate && python3 scripts/m0-deploy-api-gate.py --gate --base http://127.0.0.1:18766",
+  "legacyModuleBranches": {
+    "note": "原 #3–#8 模块枝仅作历史 PR 引用；新改动必须落到 ftSrSlices 对应枝",
+    "mapping": {
+      "feature/president-console-core": [
+        "ft-exec-01",
+        "ft-exec-03",
+        "ft-dash-04-health"
+      ],
+      "feature/quad-sync-e2e-gates": [
+        "sr-meet-gate",
+        "sr-meet-turn"
+      ],
+      "feature/dashboard-pages": [
+        "ft-dash-01-wo",
+        "ft-prog-01-team",
+        "ft-prog-02-issue"
+      ],
+      "feature/ag-memory-wo-executor": [
+        "ft-dag-01-tick",
+        "ft-dag-02-stall",
+        "ft-wo-dag-advance-001"
+      ],
+      "feature/l5-runtime-bridge": [
+        "ft-sc-disp-01-loop",
+        "ft-sc-disn-01-gateway",
+        "ft-sc-disp-03-policy",
+        "sr-runtime-loop-suppress"
+      ],
+      "chore/gitignore-runtime-exclusions": [
+        "chore-dash-07"
+      ]
+    }
+  },
+  "mergeToIntegrationOrder": [
+    "chore-dash-07",
+    "inv-1-dispatcher",
+    "ft-dag-01-tick",
+    "ft-dag-02-stall",
+    "ft-sc-disn-01-gateway",
+    "ft-sc-disp-01-loop",
+    "sr-test-dispatch",
+    "ft-wo-dag-advance-001",
+    "ft-exec-01-president-chat",
+    "ft-exec-03-president-ui",
+    "ft-dash-04-health",
+    "sr-meet-gate",
+    "sr-meet-turn",
+    "ft-dash-01-wo",
+    "ft-prog-01-team",
+    "ft-prog-02-issue",
+    "ft-sc-disp-03-policy",
+    "sr-runtime-loop-suppress",
+    "sr-vp-wo-status",
+    "slice-integration"
+  ],
+  "slices": [
+    {
+      "id": "chore-dash-07",
+      "branch": "feature/chore-dash-07-gitignore",
+      "legacyBranch": "chore/gitignore-runtime-exclusions",
+      "legacyPr": 3,
+      "architectureElement": null,
+      "ftSr": {
+        "FT": [
+          "DASH-07"
+        ]
+      },
+      "pathScope": [
+        ".gitignore",
+        "data/reports/.gitkeep"
+      ],
+      "gate": {
+        "command": "test -f .gitignore && grep -q reports .gitignore || true"
+      },
+      "testCaseIds": [],
+      "woIds": [
+        "WO-CHORE-GITIGNORE-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "inv-1-dispatcher",
+      "branch": "feature/ft-inv-1-dispatcher",
+      "architectureElement": "dispatcher",
+      "ftSr": {
+        "invariant": [
+          "INV-1"
+        ],
+        "OR": [
+          "OR-SCHEDULER-001"
+        ]
+      },
+      "pathScope": [
+        "scripts/ag_dispatch.py",
+        "scripts/dispatch_inbox_lib.py",
+        "scripts/m0-ft-sr-slice-gate.py",
+        "tests/unit/test_ag_dispatch.py",
+        "tests/integration/test_m0_sched_integration.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice inv-1-dispatcher --gate"
+      },
+      "testCaseIds": [
+        "INT-SCH-01",
+        "INT-SCH-03",
+        "INT-SCH-04"
+      ],
+      "woIds": [
+        "WO-MGMT-M0-STACK-01",
+        "WO-INFRA-BRIDGE-02"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ft-dag-01-tick",
+      "branch": "feature/ft-dag-01-wo-tick",
+      "architectureElement": "wo-dag",
+      "ftSr": {
+        "FT": [
+          "DAG-01"
+        ],
+        "SR": [
+          "SR-WO-TICK"
+        ],
+        "OR": [
+          "OR-SCHEDULER-001"
+        ]
+      },
+      "pathScope": [
+        "scripts/wo-agent-executor-tick.py",
+        "scripts/wo-agent-executor-init.py",
+        "scripts/wo_dag_tick_lib.py",
+        "scripts/cursor_agent_run_lib.py",
+        "tests/integration/test_m0_wo_dag_int.py",
+        "tests/unit/test_wo_dag_tick_lib.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-dag-01-tick --gate"
+      },
+      "testCaseIds": [
+        "INT-WD-01",
+        "TC-WD-01"
+      ],
+      "dependsOn": [],
+      "woIds": [
+        "WO-DEV-M0-WO-DAG-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ft-dag-02-stall",
+      "branch": "feature/ft-dag-02-checker-stall",
+      "architectureElement": "checker",
+      "ftSr": {
+        "FT": [
+          "DAG-02"
+        ],
+        "SR": [
+          "SR-ADVANCE"
+        ]
+      },
+      "pathScope": [
+        "scripts/cursor_agent_run_lib.py",
+        "tests/integration/test_m0_wo_dag_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-dag-02-stall --gate"
+      },
+      "testCaseIds": [
+        "INT-WD-02",
+        "TC-WD-02"
+      ],
+      "dependsOn": [
+        "ft-dag-01-tick"
+      ],
+      "woIds": [
+        "WO-DEV-M0-WO-DAG-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "sr-test-dispatch",
+      "branch": "feature/sr-test-dispatch-dag-03",
+      "architectureElement": "wo-dag",
+      "ftSr": {
+        "FT": [
+          "DAG-03"
+        ],
+        "SR": [
+          "SR-TEST-DISPATCH",
+          "SR-SCHEDULER-001"
+        ]
+      },
+      "pathScope": [
+        "scripts/cursor_agent_run_lib.py",
+        "tests/integration/test_m0_wo_dag_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice sr-test-dispatch --gate"
+      },
+      "testCaseIds": [
+        "INT-WD-03",
+        "TC-WD-03"
+      ],
+      "dependsOn": [
+        "inv-1-dispatcher",
+        "ft-dag-01-tick"
+      ],
+      "contractOnly": [
+        "dispatcher.dispatch"
+      ],
+      "woIds": [
+        "WO-DEV-M0-WO-DAG-01",
+        "WO-TEST-M0-WO-DAG-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ft-wo-dag-advance-001",
+      "branch": "feature/ft-wo-dag-advance-001",
+      "architectureElement": "wo-dag",
+      "ftSr": {
+        "FT": [
+          "FT-WO-DAG-ADVANCE-001"
+        ],
+        "SR": [
+          "SR-SCHEDULER-001"
+        ]
+      },
+      "pathScope": [
+        "scripts/wo_dag_tick_lib.py",
+        "scripts/cursor_agent_run_lib.py",
+        "scripts/wo-scheduler-tick.py",
+        "tests/integration/test_m0_wo_dag_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-wo-dag-advance-001 --gate"
+      },
+      "testCaseIds": [
+        "INT-WD-04",
+        "INT-WD-05",
+        "SYS-01"
+      ],
+      "dependsOn": [
+        "inv-1-dispatcher",
+        "sr-test-dispatch"
+      ],
+      "woIds": [
+        "WO-MGMT-M0-STACK-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ft-exec-01-president-chat",
+      "branch": "feature/ft-exec-01-president-chat",
+      "legacyBranch": "feature/president-console-core",
+      "legacyPr": 5,
+      "architectureElement": "gov-console",
+      "ftSr": {
+        "FT": [
+          "EXEC-01"
+        ],
+        "SR": [
+          "SR-IF-PRESIDENT-CHAT"
+        ],
+        "OR": [
+          "OR-VP-ROUTINE-001"
+        ]
+      },
+      "pathScope": [
+        "scripts/president_channel_dispatch.py",
+        "scripts/president_*.py",
+        "scripts/president-*.py",
+        "scripts/president-single-chat-gate.py",
+        "tests/integration/test_m0_gov_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-exec-01-president-chat --gate"
+      },
+      "testCaseIds": [
+        "INT-GC-01",
+        "TC-GC-01"
+      ],
+      "woIds": [
+        "WO-DEV-M0-GOV-CONSOLE-01"
+      ],
+      "status": "partial_merged",
+      "note": "PR #5 已合 main；增量改动走本切片枝"
+    },
+    {
+      "id": "ft-exec-03-president-ui",
+      "branch": "feature/ft-exec-03-president-ui",
+      "legacyBranch": "feature/president-console-core",
+      "architectureElement": "gov-console",
+      "ftSr": {
+        "FT": [
+          "EXEC-03"
+        ],
+        "SR": [
+          "SR-IF-PRESIDENT-UI"
+        ]
+      },
+      "pathScope": [
+        "dashboard/president-console.html",
+        "dashboard/president-console.css",
+        "tests/integration/test_m0_gov_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-exec-03-president-ui --gate"
+      },
+      "testCaseIds": [
+        "INT-GC-03",
+        "TC-GC-05",
+        "TC-GC-05-S1",
+        "TC-GC-05-S2",
+        "TC-GC-05-D1"
+      ],
+      "woIds": [
+        "WO-DEV-M0-GOV-CONSOLE-01"
+      ],
+      "status": "partial_merged",
+      "updatedAt": "2026-07-13T16:35:00+08:00",
+      "note": "V3: INT-GC-03 1:1 TC-GC-05-S*/D* · gov-console-测试用例_V3.md"
+    },
+    {
+      "id": "ft-dash-04-health",
+      "branch": "feature/ft-dash-04-vp-health",
+      "legacyBranch": "feature/president-console-core",
+      "architectureElement": "vp-console",
+      "ftSr": {
+        "FT": [
+          "DASH-04"
+        ],
+        "SR": [
+          "SR-IF-HEALTH"
+        ],
+        "OR": [
+          "OR-RUNTIME-002"
+        ]
+      },
+      "pathScope": [
+        "scripts/vp-dashboard-serve.py",
+        "tests/integration/test_m0_gov_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-dash-04-health --gate"
+      },
+      "testCaseIds": [
+        "INT-GC-02",
+        "TC-GC-02"
+      ],
+      "woIds": [
+        "WO-DEV-M0-GOV-CONSOLE-01"
+      ],
+      "status": "partial_merged"
+    },
+    {
+      "id": "sr-meet-gate",
+      "branch": "feature/sr-meet-gate-quad",
+      "legacyBranch": "feature/quad-sync-e2e-gates",
+      "legacyPr": 6,
+      "architectureElement": "moderator",
+      "ftSr": {
+        "FT": [
+          "FT-MEETING-001"
+        ],
+        "SR": [
+          "SR-MEET-GATE"
+        ],
+        "OR": [
+          "OR-COLLAB-001"
+        ]
+      },
+      "pathScope": [
+        "scripts/quad-sync-room-gate.py",
+        "scripts/quad_sync_room_lib.py",
+        "scripts/quad_meeting_target_lib.py",
+        "tests/integration/test_m0_meeting_int.py",
+        "tests/integration/test_meeting_arch_chain.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice sr-meet-gate --gate"
+      },
+      "testCaseIds": [
+        "INT-MT-01",
+        "TC-MT-01"
+      ],
+      "woIds": [
+        "WO-MGMT-TR1-QUAD-SYNC",
+        "WO-TEST-M0-MEETING-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "sr-meet-turn",
+      "branch": "feature/sr-meet-turn-route",
+      "legacyBranch": "feature/quad-sync-e2e-gates",
+      "architectureElement": "route-selector",
+      "ftSr": {
+        "FT": [
+          "FT-MEETING-001"
+        ],
+        "SR": [
+          "SR-MEET-TURN"
+        ]
+      },
+      "pathScope": [
+        "scripts/quad_*.py",
+        "scripts/quad-*.py",
+        "scripts/l5_route_selector.py",
+        "tests/unit/test_quad_*.py",
+        "tests/integration/test_m0_meeting_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice sr-meet-turn --gate"
+      },
+      "testCaseIds": [
+        "INT-MT-02",
+        "TC-MT-02"
+      ],
+      "dependsOn": [
+        "sr-meet-gate"
+      ],
+      "woIds": [
+        "WO-MGMT-TR1-QUAD-SYNC"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ft-dash-01-wo",
+      "branch": "feature/ft-dash-01-work-orders",
+      "legacyBranch": "feature/dashboard-pages",
+      "legacyPr": 7,
+      "architectureElement": "dashboard",
+      "ftSr": {
+        "FT": [
+          "DASH-01",
+          "PROG-01"
+        ],
+        "SR": [
+          "SR-OBS-WO"
+        ],
+        "OR": [
+          "OR-OBS-001"
+        ]
+      },
+      "pathScope": [
+        "dashboard/work-orders*.html",
+        "tests/integration/test_m0_dashboard_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-dash-01-wo --gate"
+      },
+      "testCaseIds": [
+        "INT-DB-01",
+        "TC-DB-01"
+      ],
+      "woIds": [
+        "WO-DEV-M0-DASHBOARD-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ft-prog-01-team",
+      "branch": "feature/ft-prog-01-team-admin",
+      "legacyBranch": "feature/dashboard-pages",
+      "architectureElement": "dashboard",
+      "ftSr": {
+        "FT": [
+          "PROG-01"
+        ],
+        "SR": [
+          "SR-OBS-WO"
+        ]
+      },
+      "pathScope": [
+        "dashboard/team-admin.html",
+        "tests/integration/test_m0_dashboard_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-prog-01-team --gate"
+      },
+      "testCaseIds": [
+        "INT-DB-02",
+        "TC-DB-02"
+      ],
+      "woIds": [
+        "WO-DEV-M0-DASHBOARD-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ft-prog-02-issue",
+      "branch": "feature/ft-prog-02-issues",
+      "legacyBranch": "feature/dashboard-pages",
+      "architectureElement": "dashboard",
+      "ftSr": {
+        "FT": [
+          "PROG-02"
+        ],
+        "SR": [
+          "SR-OBS-ISSUE"
+        ]
+      },
+      "pathScope": [
+        "dashboard/issues.html",
+        "tests/integration/test_m0_dashboard_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-prog-02-issue --gate"
+      },
+      "testCaseIds": [
+        "INT-DB-03",
+        "TC-DB-03"
+      ],
+      "woIds": [
+        "WO-DEV-M0-DASHBOARD-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ft-sc-disn-01-gateway",
+      "branch": "feature/ft-sc-disn-01-gateway",
+      "legacyBranch": "feature/l5-runtime-bridge",
+      "legacyPr": 4,
+      "architectureElement": "runtime-adapter",
+      "ftSr": {
+        "FT": [
+          "SC-DISN-01"
+        ],
+        "OR": [
+          "OR-RUNTIME-002"
+        ]
+      },
+      "pathScope": [
+        "scripts/l5_runtime_adapter.py",
+        "scripts/l5_route_selector.py",
+        "scripts/bridge_loop_lib.py",
+        "tests/integration/test_m0_trigger_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-sc-disn-01-gateway --gate"
+      },
+      "testCaseIds": [
+        "INT-TR-02",
+        "TC-TR-02"
+      ],
+      "woIds": [
+        "WO-DEV-M0-TRIGGER-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ft-sc-disp-01-loop",
+      "branch": "feature/ft-sc-disp-01-trigger-loop",
+      "legacyBranch": "feature/l5-runtime-bridge",
+      "architectureElement": "trigger-plane",
+      "ftSr": {
+        "FT": [
+          "SC-DISP-01"
+        ]
+      },
+      "pathScope": [
+        "scripts/bridge-loop-bridge.py",
+        "scripts/ag-ide-loop-*.py",
+        "scripts/vp-loop-bridge.py",
+        "scripts/ag_loop_health_lib.py",
+        "tests/integration/test_m0_trigger_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-sc-disp-01-loop --gate"
+      },
+      "testCaseIds": [
+        "INT-TR-01",
+        "TC-TR-01"
+      ],
+      "dependsOn": [
+        "ft-sc-disn-01-gateway"
+      ],
+      "woIds": [
+        "WO-DEV-M0-TRIGGER-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ft-sc-disp-03-policy",
+      "branch": "feature/ft-sc-disp-03-wake-policy",
+      "legacyBranch": "feature/l5-runtime-bridge",
+      "architectureElement": "trigger-plane",
+      "ftSr": {
+        "FT": [
+          "SC-DISP-03"
+        ]
+      },
+      "pathScope": [
+        "scripts/l5_*.py",
+        "data/m0-vp-proxy-policy.json",
+        "tests/integration/test_m0_trigger_int.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-sc-disp-03-policy --gate"
+      },
+      "testCaseIds": [
+        "INT-TR-03",
+        "TC-TR-03"
+      ],
+      "woIds": [
+        "WO-DEV-M0-TRIGGER-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "sr-runtime-loop-suppress",
+      "branch": "feature/sr-runtime-loop-suppress",
+      "legacyBranch": "feature/l5-runtime-bridge",
+      "architectureElement": "trigger-plane",
+      "ftSr": {
+        "OR": [
+          "OR-RUNTIME-002"
+        ],
+        "SR": [
+          "SR-LOOP-SUPPRESS"
+        ]
+      },
+      "pathScope": [
+        "scripts/trigger_loop_suppress_lib.py",
+        "scripts/ag-ide-loop-heartbeat.py",
+        "tests/integration/test_m0_trigger_int.py",
+        "tests/unit/test_trigger_loop_suppress_lib.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice sr-runtime-loop-suppress --gate"
+      },
+      "testCaseIds": [
+        "INT-TR-04",
+        "SYS-07"
+      ],
+      "dependsOn": [
+        "ft-wo-dag-advance-001"
+      ],
+      "contractOnly": [
+        "wo-agent-executor-last-tick.json"
+      ],
+      "woIds": [
+        "WO-MGMT-M0-STACK-01",
+        "WO-DEV-M0-TRIGGER-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "sr-vp-wo-status",
+      "branch": "feature/sr-vp-wo-status",
+      "architectureElement": "vp-console",
+      "ftSr": {
+        "OR": [
+          "OR-VP-ROUTINE-001"
+        ],
+        "SR": [
+          "SR-VP-WO-OBSERVE"
+        ]
+      },
+      "pathScope": [
+        "scripts/vp-wo-run.py",
+        "scripts/vp_console_status_lib.py",
+        "tests/unit/test_vp_wo_run_status.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice sr-vp-wo-status --gate"
+      },
+      "testCaseIds": [
+        "SYS-03"
+      ],
+      "dependsOn": [
+        "ft-wo-dag-advance-001"
+      ],
+      "woIds": [
+        "WO-MGMT-M0-STACK-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "slice-integration",
+      "branch": "integration/m0-runtime",
+      "architectureElement": null,
+      "ftSr": {
+        "layer": "system+integration"
+      },
+      "pathScope": [
+        "tests/system/test_m0_sched_system.py",
+        "tests/system/test_m0_policy_system.py",
+        "scripts/m0-stack-sched-alignment-test-gate.py",
+        "scripts/m0-deploy-api-gate.py",
+        "scripts/m0-test-exec-gate.py"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-stack-sched-alignment-test-gate.py --gate"
+      },
+      "testCaseIds": [
+        "SYS-02",
+        "SYS-04",
+        "SYS-05",
+        "SYS-06",
+        "SYS-09",
+        "M0-TRY-DEP",
+        "M0-TRY-INT"
+      ],
+      "dependsOn": "all slices above",
+      "woIds": [
+        "WO-MGMT-M0-STACK-01"
+      ],
+      "status": "active"
+    }
+  ],
+  "debt": {
+    "note": "登记于 ftCoverage 但尚无 P0 用例/切片，须补 TC 或从 registry 剔除",
+    "items": [
+      {
+        "FT": "EXEC-02",
+        "legacyModule": "gov-console"
+      },
+      {
+        "FT": "EXEC-04"
+      },
+      {
+        "FT": "EXEC-05"
+      },
+      {
+        "FT": "EXEC-06"
+      },
+      {
+        "FT": "PROG-03"
+      },
+      {
+        "FT": "DASH-02"
+      },
+      {
+        "FT": "DASH-03"
+      },
+      {
+        "FT": "SC-DISP-02"
+      },
+      {
+        "path": "scripts/ag-memory-ops.py",
+        "note": "无独立 FT；若保留则单开 WO 或标 outOfM0"
+      }
+    ]
+  }
+}

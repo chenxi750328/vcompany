@@ -1,0 +1,133 @@
+{
+  "id": "WO-TEST-PRESIDENT-CONSOLE-JS-01",
+  "kind": "test",
+  "title": "测试·总裁台 president-console JS 无重复 const（TC-GC-05 / INT-GC-03）",
+  "status": "superseded",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-DEV-PRESIDENT-CONSOLE-JS-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐"
+  },
+  "goal": "补 TC-GC-05 / INT-GC-03 机读判据：总裁台 HTML 内联 JS 无重复 const、可 parse；gov-console-测试用例_V2.md TC-GC-05 状态 untested→automated。",
+  "deliverables": [
+    "docs/03-ipd/m0-design/gov-console-测试用例_V2.md — TC-GC-05 状态 untested→automated",
+    "tests/integration/test_m0_gov_int.py — 强化 TestIntGc03 或新增 TestIntGc03b（调用 test_president_console_js 逻辑）"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json",
+      "data/work-orders/WO-DEV-PRESIDENT-CONSOLE-JS-01.json",
+      "docs/03-ipd/m0-design/gov-console-测试用例_V2.md#TC-GC-05"
+    ],
+    "parentIssue": "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json",
+    "devWo": "WO-DEV-PRESIDENT-CONSOLE-JS-01",
+    "testCases": "docs/03-ipd/m0-design/gov-console-测试用例_V2.md",
+    "sliceRef": "data/ops/m0-branch-ft-sr-registry-v1.json#ft-exec-03-president-ui"
+  },
+  "testObjectives": {
+    "moduleId": "gov-console",
+    "arElements": [
+      "president-console"
+    ],
+    "ftCoverage": [
+      "EXEC-03"
+    ],
+    "objectives": [
+      {
+        "id": "Q-TST-002",
+        "target": "TC-GC-05 追溯 EXEC-03 / SR-EXEC-DASHBOARD；INT-GC-03 1:1 映射"
+      },
+      {
+        "id": "Q-TST-003",
+        "target": "INT-GC-03 / TC-GC-05 机械执行：HTML 无重复 const、内联 script 可 parse"
+      }
+    ],
+    "exitCriteria": "PCJS-TST-01~04 全 PASS；TC-GC-05 状态=automated"
+  },
+  "verification": [
+    {
+      "id": "PCJS-TST-01",
+      "processRef": "⑤ 验证 · INT-GC-03",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-003",
+      "action": "INT-GC-03 integration pytest（总裁台 HTML JS 语法/重复 const）",
+      "command": "python3 -m pytest tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short",
+      "evidence": "data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-JS-01-PCJS-TST-01.txt",
+      "expect": "exit 0；TestIntGc03 断言 HTML 可 parse 且无重复 const"
+    },
+    {
+      "id": "PCJS-TST-02",
+      "processRef": "⑤ 验证 · unit 交叉",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/work-orders/WO-DEV-PRESIDENT-CONSOLE-JS-01.json#PCJS-V1",
+      "action": "复用 dev unit test（dispatchProgressEl const ≤1）",
+      "command": "python3 -m pytest tests/unit/test_president_console_js.py -q --tb=no",
+      "evidence": "data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-JS-01-PCJS-TST-02.txt",
+      "expect": "exit 0"
+    },
+    {
+      "id": "PCJS-TST-03",
+      "processRef": "⑤ 验证 · 用例文档",
+      "qualityGoalId": "Q-TST-002",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-TRACE-01",
+      "action": "TC-GC-05 状态已标 automated",
+      "command": "python3 -c \"import re,sys; t=open('docs/03-ipd/m0-design/gov-console-测试用例_V2.md',encoding='utf-8').read(); m=re.search(r'### TC-GC-05[\\s\\S]*?\\| 状态 \\| (\\w+)', t); sys.exit(0 if m and m.group(1)=='automated' else 1)\"",
+      "evidence": "docs/03-ipd/m0-design/gov-console-测试用例_V2.md#TC-GC-05",
+      "expect": "exit 0；TC-GC-05 状态=automated"
+    },
+    {
+      "id": "PCJS-TST-04",
+      "processRef": "⑤ 验证 · exec gate",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-003",
+      "action": "m0-test-exec-gate 机械执行层探针",
+      "command": "python3 scripts/m0-test-exec-gate.py --gate",
+      "evidence": "data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-JS-01-PCJS-TST-04.txt",
+      "expect": "exit 0；ok=true"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "docs/03-ipd/m0-design/gov-console-测试用例_V2.md",
+      "tests/integration/test_m0_gov_int.py",
+      "tests/unit/test_president_console_js.py"
+    ],
+    "ftCoverage": [
+      "EXEC-03"
+    ],
+    "sliceId": "ft-exec-03-president-ui",
+    "relatedVerifyIds": [
+      "PCJS-TST-01",
+      "PCJS-TST-02",
+      "PCJS-TST-03",
+      "PCJS-TST-04"
+    ],
+    "commitPolicy": "commit 首行 [WO-TEST-PRESIDENT-CONSOLE-JS-01]"
+  },
+  "tags": [
+    "issue-remediation",
+    "ft-exec-03-president-ui",
+    "TC-GC-05",
+    "INT-GC-03"
+  ],
+  "createdAt": "2026-07-13T15:35:00+08:00",
+  "updatedAt": "2026-07-13T15:35:00+08:00",
+  "notes": "已 superseded → WO-TEST-PRESIDENT-CONSOLE-FULL-01（2026-07-13 编排：scope 扩至静态+动态 JS / EXEC-02 待办 / Playwright 全量）。",
+  "supersededBy": "WO-TEST-PRESIDENT-CONSOLE-FULL-01",
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B05",
+    "deliveryClass": "standalone",
+    "inferredFrom": "override",
+    "sliceId": "ft-exec-03-president-ui"
+  }
+}

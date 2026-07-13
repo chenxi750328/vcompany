@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "wo-agent-execution-v1",
+  "woId": "WO-DEV-PRESIDENT-CONSOLE-JS-01",
+  "updatedAt": "2026-07-13T17:28:17+08:00",
+  "checkerRunAt": "2026-07-13T17:28:17+08:00",
+  "checkerAgent": "vc-wo-checker",
+  "phase": "verification_pass",
+  "lastVerify": {
+    "PCJS-V1": {
+      "ok": true,
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V1-verify.txt",
+      "checkedAt": "2026-07-13T17:28:17+08:00"
+    },
+    "PCJS-V2": {
+      "ok": true,
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V2-verify.txt",
+      "checkedAt": "2026-07-13T17:28:17+08:00"
+    },
+    "PCJS-V3": {
+      "ok": true,
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V3-verify.txt",
+      "checkedAt": "2026-07-13T17:28:17+08:00"
+    },
+    "PCJS-V4": {
+      "ok": true,
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V4-verify.txt",
+      "checkedAt": "2026-07-13T17:28:17+08:00",
+      "note": "automated substitute (总裁授权 Playwright+gate)",
+      "execKind": "human-delegated-automated"
+    }
+  },
+  "progressNote": "PCJS-V1~V4 全绿；V4 总裁授权自动化代人工"
+}

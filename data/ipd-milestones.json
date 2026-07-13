@@ -1,5 +1,5 @@
 {
-  "updated": "2026-05-29T15:40:28.511164+08:00",
+  "updated": "2026-07-13T22:44:35.368303+08:00",
   "project": "vcompany · 虚拟公司 v1",
   "window": {
     "start": "2026-05-26",
@@ -112,6 +112,11 @@
         "date": "2026-05-29",
         "remaining": 47,
         "note": "TR1 评审日；互搏 24/48 done"
+      },
+      {
+        "date": "2026-07-13",
+        "remaining": 47,
+        "note": "TR1 评审日；互搏 3/6 done"
       }
     ]
   },
@@ -162,12 +167,12 @@
     ]
   },
   "debate": {
-    "done": 24,
-    "pending": 24,
-    "total": 48
+    "done": 3,
+    "pending": 3,
+    "total": 6
   },
   "blockers": [
     "TR1 总裁 + VP 签字",
-    "互搏队列 24 项 pending（TR1 后收敛）"
+    "互搏队列 3 项 pending（TR1 后收敛）"
   ]
 }

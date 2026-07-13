@@ -1,0 +1,181 @@
+{
+  "id": "WO-TEST-PRESIDENT-CONSOLE-FULL-01",
+  "kind": "test",
+  "title": "测试·总裁台 president-console 全分层（静态+动态 JS / TC-GC-05~08 / EXEC-02~03）",
+  "status": "open",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-DEV-PRESIDENT-CONSOLE-BOOT-01",
+    "WO-DEV-PRESIDENT-CONSOLE-JS-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐"
+  },
+  "goal": "取代窄范围 WO-TEST-PRESIDENT-CONSOLE-JS-01：落地 gov-console V3 静态+动态 JS 测试分层；TC-GC-05/06/07/08（含 EXEC-02 待办 boot、EXEC-03 批示）状态 untested→automated；Playwright E2E 全绿；pytest 静态 gate；文档机读追溯。",
+  "deliverables": [
+    "docs/03-ipd/m0-design/gov-console-测试方案_V3.md — 增补静态+动态 JS 测试分层（§4.0~4.2 与 WO verification 对齐）",
+    "docs/03-ipd/m0-design/gov-console-测试用例_V3.md — TC-GC-05/06/07/08 + 静态 TC + E2E TC（EXEC-02/03）",
+    "tests/e2e/spec/01-president-console.spec.ts — 增补待办 boot≤3s / refresh 用例（TC-GC-07）",
+    "tests/e2e/spec/00-health.spec.ts · 02-regression.spec.ts — 与 V3 L0-D/L2 对齐",
+    "tests/unit/test_president_console_js.py — 静态 gate（已有，verification 引用）",
+    "tests/integration/test_m0_gov_int.py — INT-GC-03 / TC-GC-05",
+    "（可选）scripts/president-console-js-lint.py — node --check 或 acorn parse 内联 script --gate"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json",
+      "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+      "data/human-vp/inbox/chenkelao-PlaywrightE2E交付+第二JS语法错-20260713.json",
+      "data/work-orders/WO-DEV-PRESIDENT-CONSOLE-BOOT-01.json",
+      "data/work-orders/WO-DEV-PRESIDENT-CONSOLE-JS-01.json",
+      "data/work-orders/WO-TEST-PRESIDENT-CONSOLE-JS-01.json"
+    ],
+    "parentIssue": "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json",
+    "supersedes": "WO-TEST-PRESIDENT-CONSOLE-JS-01",
+    "devWo": [
+      "WO-DEV-PRESIDENT-CONSOLE-BOOT-01",
+      "WO-DEV-PRESIDENT-CONSOLE-JS-01"
+    ],
+    "testCases": "docs/03-ipd/m0-design/gov-console-测试用例_V3.md",
+    "sliceRef": "data/ops/m0-branch-ft-sr-registry-v1.json#ft-exec-03-president-ui"
+  },
+  "testObjectives": {
+    "moduleId": "gov-console",
+    "arElements": [
+      "president-console"
+    ],
+    "ftCoverage": [
+      "EXEC-02",
+      "EXEC-03"
+    ],
+    "objectives": [
+      {
+        "id": "Q-TST-002",
+        "target": "TC-GC-05~08 追溯 EXEC-02/03 / SR-EXEC-DASHBOARD；§9 全覆盖"
+      },
+      {
+        "id": "Q-TST-003",
+        "target": "L0-S pytest + L0-D/L1/L2 Playwright + m0-test-exec-gate 机械执行"
+      }
+    ],
+    "exitCriteria": "PCFULL-TST-01~06 全 PASS（PCFULL-TST-05 可选）；TC-GC-05~08 状态=automated"
+  },
+  "verification": [
+    {
+      "id": "PCFULL-TST-01",
+      "processRef": "⑤ 验证 · L0-S unit 静态",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-003",
+      "action": "pytest 静态：顶层 const/let 无重复 + 命名回归",
+      "command": "python3 -m pytest tests/unit/test_president_console_js.py -q --tb=short",
+      "evidence": "data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-01.txt",
+      "expect": "exit 0"
+    },
+    {
+      "id": "PCFULL-TST-02",
+      "processRef": "⑤ 验证 · INT-GC-03 / TC-GC-05",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "docs/03-ipd/m0-design/gov-console-测试方案_V3.md#TC-GC-05",
+      "action": "integration pytest：总裁台 HTML JS 语法/重复 const",
+      "command": "python3 -m pytest tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short",
+      "evidence": "data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-02.txt",
+      "expect": "exit 0；TestIntGc03 断言 HTML 可 parse 且无重复 const"
+    },
+    {
+      "id": "PCFULL-TST-03",
+      "processRef": "⑤ 验证 · L0-D/L1/L2 Playwright E2E",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "docs/03-ipd/m0-design/gov-console-测试方案_V3.md#4.2",
+      "action": "Playwright 全量（含待办 boot/refresh · pageerror · 回归）",
+      "command": "cd tests/e2e && npx playwright test",
+      "evidence": "data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-03.txt",
+      "expect": "exit 0；23 pass / 0 fail（或 scoped president-console 全绿）",
+      "verifyTimeoutSec": 300
+    },
+    {
+      "id": "PCFULL-TST-04",
+      "processRef": "⑤ 验证 · 用例文档 TC 状态",
+      "qualityGoalId": "Q-TST-002",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-TRACE-01",
+      "action": "TC-GC-05~08 状态已标 automated（V3 用例真源）",
+      "command": "python3 -c \"import re,sys; t=open('docs/03-ipd/m0-design/gov-console-测试用例_V3.md',encoding='utf-8').read(); ids=['TC-GC-05','TC-GC-06','TC-GC-07','TC-GC-08']; bad=[i for i in ids if not re.search(r'### '+re.escape(i)+r'[\\s\\S]*?\\| 状态 \\| automated', t)]; sys.exit(1 if bad else 0)\"",
+      "evidence": "docs/03-ipd/m0-design/gov-console-测试用例_V3.md",
+      "expect": "exit 0；TC-GC-05~08 状态=automated"
+    },
+    {
+      "id": "PCFULL-TST-05",
+      "processRef": "⑤ 验证 · L0-S CI parse（可选）",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "docs/03-ipd/m0-design/gov-console-测试方案_V3.md#GOV-JS-L0S-002",
+      "action": "内联 script node/acorn parse gate（若脚本已落地）",
+      "command": "python3 scripts/president-console-js-lint.py --gate",
+      "evidence": "data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-05.txt",
+      "expect": "exit 0；内联 script 无 SyntaxError",
+      "optional": true
+    },
+    {
+      "id": "PCFULL-TST-06",
+      "processRef": "⑤ 验证 · exec gate",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-003",
+      "action": "m0-test-exec-gate 机械执行层探针（若适用）",
+      "command": "python3 scripts/m0-test-exec-gate.py --gate",
+      "evidence": "data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-06.txt",
+      "expect": "exit 0；ok=true"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-full-test",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+      "docs/03-ipd/m0-design/gov-console-测试用例_V3.md",
+      "tests/e2e/spec/",
+      "tests/integration/test_m0_gov_int.py",
+      "tests/unit/test_president_console_js.py",
+      "scripts/president-console-js-lint.py"
+    ],
+    "ftCoverage": [
+      "EXEC-02",
+      "EXEC-03"
+    ],
+    "sliceId": "ft-exec-03-president-ui",
+    "relatedVerifyIds": [
+      "PCFULL-TST-01",
+      "PCFULL-TST-02",
+      "PCFULL-TST-03",
+      "PCFULL-TST-04",
+      "PCFULL-TST-05",
+      "PCFULL-TST-06"
+    ],
+    "commitPolicy": "commit 首行 [WO-TEST-PRESIDENT-CONSOLE-FULL-01]"
+  },
+  "tags": [
+    "issue-remediation",
+    "ft-exec-02-president-todos",
+    "ft-exec-03-president-ui",
+    "TC-GC-05",
+    "TC-GC-06",
+    "TC-GC-07",
+    "TC-GC-08",
+    "supersedes-WO-TEST-PRESIDENT-CONSOLE-JS-01"
+  ],
+  "createdAt": "2026-07-13T16:35:00+08:00",
+  "updatedAt": "2026-07-13T17:10:00+08:00",
+  "notes": "取代 WO-TEST-PRESIDENT-CONSOLE-JS-01（仅 TC-GC-05/INT-GC-03）；须 DEV boot+JS 双修复后 checker 派发。陈克劳 Playwright E2E 已交付 tests/e2e/，本 WO 补待办/EXEC-02 动态用例与 V3 文档。",
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "milestone-batch",
+    "inferredFrom": "plan",
+    "sliceId": "ft-exec-03-president-ui",
+    "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json#phase-2",
+    "govConsoleVerificationRef": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B06].govConsoleFrontendVerification"
+  }
+}

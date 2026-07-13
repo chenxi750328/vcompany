@@ -221,12 +221,17 @@
         document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === chatMode));
         document.getElementById('singlePanel').style.display = chatMode === 'single' ? '' : 'none';
         document.getElementById('quadPanel').style.display = chatMode === 'quad' ? '' : 'none';
-        inputEl.placeholder = chatMode === 'quad' ? '多方会发言… Ctrl+Enter 发送' : '输入消息… Ctrl+Enter 发送';
+        inputEl.placeholder = chatMode === 'quad'
+          ? '多方会发言… Ctrl+Enter 发送'
+          : '输入消息… Ctrl+Enter 发送';
         if (chatMode === 'quad') loadMeetingCandidates(true).catch(() => {});
+        refresh();
       });
     });
     if (chatMode === 'quad') {
       document.querySelector('.mode-tab[data-mode="quad"]')?.click();
+    } else {
+      inputEl.placeholder = '输入消息… Ctrl+Enter 发送';
     }
 
     function escapeHtml(s) {
@@ -511,9 +516,6 @@
       return row;
     }
 
-    let meetingCandidates = [];
-    const MEETING_ATTENDEES_KEY = 'presidentMeetingAttendees';
-
     function loadSavedMeetingAttendees() {
       try {
         const raw = localStorage.getItem(MEETING_ATTENDEES_KEY);
@@ -584,28 +586,6 @@
           candidates: q.candidates || [],
         }));
       } catch (_) { /* ignore */ }
-    }
-
-    let chatMode = localStorage.getItem('presidentChatMode') || 'single';
-
-    document.querySelectorAll('.mode-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        chatMode = tab.dataset.mode;
-        localStorage.setItem('presidentChatMode', chatMode);
-        document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === chatMode));
-        document.getElementById('singlePanel').style.display = chatMode === 'single' ? '' : 'none';
-        document.getElementById('quadPanel').style.display = chatMode === 'quad' ? '' : 'none';
-        inputEl.placeholder = chatMode === 'quad'
-          ? '多方会发言… Ctrl+Enter 发送'
-          : '输入消息… Ctrl+Enter 发送';
-        if (chatMode === 'quad') loadMeetingCandidates(true).catch(() => {});
-        refresh();
-      });
-    });
-    if (chatMode === 'quad') {
-      document.querySelector('.mode-tab[data-mode="quad"]')?.click();
-    } else {
-      inputEl.placeholder = '输入消息… Ctrl+Enter 发送';
     }
 
     let refreshBusy = false;
@@ -1303,10 +1283,10 @@
     async function bootConsole() {
       hideDispatchProgress();
       try {
-        await refresh();
+        await loadAgents();
         loadVpHealth().catch(() => {});
         loadCommands().catch(() => {});
-        loadAgents().catch(showBootError);
+        await refresh();
         const st = await fetchJson('/api/president/dispatch-status?harvest=0').catch(() => ({ pending: [] }));
         if ((st.pending || []).length && !dispatchPollTimer) {
           const p = st.pending[0] || {};

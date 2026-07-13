@@ -1,0 +1,125 @@
+{
+  "id": "WO-DEV-PRESIDENT-CONSOLE-BOOT-01",
+  "kind": "dev",
+  "title": "修复·总裁台 boot 时序（apiV2 就绪后首屏 renderTodos）",
+  "status": "open",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞"
+  },
+  "issueRef": "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json",
+  "goal": "修复 president-console.html boot 顺序：`bootConsole()` 须在 apiV2 就绪后再首屏 `refresh()`/`renderTodos`；禁止 `#todos` 长时间「加载中…」直至 15s setInterval。根因：`await refresh()` 先于 `loadAgents()` 完成，`refresh()` 内 `if(apiV2)` 才 fetch todos（B-BOOT-TODOS-LATE，盘证 gov-console-测试方案_V3 §3.1.1）。",
+  "deliverables": [
+    "dashboard/president-console.html — 调整 bootConsole：先 await loadAgents()（或等价保证 apiV2=true）再 refresh；loadAgents 完成应触发 todos 首屏渲染",
+    "tests/unit/test_president_console_boot.py —（可选）断言 boot 调用序或 apiV2 gating 契约",
+    "sync integration worktree + 重启 vp-dashboard.service（18766 生效）"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json",
+      "docs/03-ipd/m0-design/gov-console-测试方案_V3.md#B-BOOT-TODOS-LATE",
+      "data/human-vp/inbox/chenkelao-PlaywrightE2E交付+第二JS语法错-20260713.json",
+      "dashboard/president-console.html#L1283-L1319"
+    ],
+    "parentIssue": "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json",
+    "defectId": "B-BOOT-TODOS-LATE",
+    "testPlan": "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+    "testCaseRef": "docs/03-ipd/m0-design/gov-console-测试用例_V3.md#TC-GC-07",
+    "blocksTestWo": "WO-TEST-PRESIDENT-CONSOLE-FULL-01",
+    "sliceRef": "data/ops/m0-branch-ft-sr-registry-v1.json#ft-exec-02-president-todos"
+  },
+  "runtimeBinding": {
+    "primary": {
+      "checkoutDir": "/home/cx/vcompany",
+      "gitBranch": "feature/wo-neuro-gwt-orchestrate",
+      "dataRoot": "/home/cx/vcompany/data",
+      "profilePath": null,
+      "role": "primary",
+      "notes": "WO/registry 文档编辑默认 checkout"
+    },
+    "integrationRuntime": {
+      "checkoutDir": "/home/cx/.cursor/worktrees/integration-m0-runtime",
+      "gitBranch": "integration/m0-runtime",
+      "dataRoot": "/home/cx/vcompany/data",
+      "profilePath": "/home/cx/vcompany/data/deploy/profile.integration-local.json",
+      "role": "integration",
+      "notes": "18766 生效须 sync 代码至此 worktree 并重启 vp-dashboard.service"
+    },
+    "sliceId": "ft-exec-02-president-todos"
+  },
+  "verification": [
+    {
+      "id": "PCBOOT-V1",
+      "processRef": "④ 开发 · L0 pytest 回归",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "president-console 内联 JS 单测仍全绿（boot 修复不得破坏静态门禁）",
+      "command": "python3 -m pytest tests/unit/test_president_console_js.py -q --tb=short",
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-BOOT-01-PCBOOT-V1.txt",
+      "expect": "exit 0；顶层 const/let 无重复"
+    },
+    {
+      "id": "PCBOOT-V2",
+      "processRef": "⑤ 验证 · L1 待办 boot 时序（TC-GC-07 / EXEC-02）",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "docs/03-ipd/m0-design/gov-console-测试方案_V3.md#TC-GC-07",
+      "action": "Playwright：page.goto 后 ≤3s 内 #todos 非「加载中…」（TE 用例 TC-GC-07 落地后执行）",
+      "command": "cd tests/e2e && npx playwright test spec/01-president-console.spec.ts -g \"待办\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-BOOT-01-PCBOOT-V2.txt",
+      "expect": "exit 0；#todos 3s 内渲染；pageerror 为空",
+      "verifyTimeoutSec": 120
+    },
+    {
+      "id": "PCBOOT-V3",
+      "processRef": "⑤ 验证 · live gate 回归（可选）",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/work-orders/WO-DEV-PRESIDENT-CONSOLE-JS-01.json#PCJS-V3",
+      "action": "总裁单聊 live gate 回归（integration profile + HTTP）",
+      "command": "VCOMPANY_PROFILE=/home/cx/vcompany/data/deploy/profile.integration-local.json python3 scripts/president-single-chat-gate.py --gate --http",
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-BOOT-01-PCBOOT-V3.txt",
+      "expect": "exit 0；journal_readable=true；dispatch 下拉可用",
+      "verifyTimeoutSec": 210,
+      "optional": true
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-boot",
+    "runtimeBranch": "integration/m0-runtime",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "dashboard/president-console.html",
+      "tests/unit/test_president_console_boot.py"
+    ],
+    "ftCoverage": [
+      "EXEC-02"
+    ],
+    "sliceId": "ft-exec-02-president-todos",
+    "commitPolicy": "commit 首行 [WO-DEV-PRESIDENT-CONSOLE-BOOT-01]"
+  },
+  "tags": [
+    "issue-remediation",
+    "hotfix",
+    "ft-exec-02-president-todos",
+    "B-BOOT-TODOS-LATE"
+  ],
+  "createdAt": "2026-07-13T16:35:00+08:00",
+  "updatedAt": "2026-07-13T17:10:00+08:00",
+  "notes": "盘证：Playwright 亲测 #todos 2~8s「加载中…」、~16s 才渲染。依赖 JS 语法修复 WO-DEV-PRESIDENT-CONSOLE-JS-01 可并行，但 FULL 测试 WO 须本单+JS 单均绿。",
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "standalone",
+    "inferredFrom": "plan",
+    "sliceId": "ft-exec-02-president-todos",
+    "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json#phase-1"
+  }
+}

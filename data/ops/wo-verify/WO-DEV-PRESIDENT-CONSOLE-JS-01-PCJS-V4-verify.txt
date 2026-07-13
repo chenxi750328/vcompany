@@ -1,0 +1,83 @@
+# executorOutbox: data/chenzhengfei/outbox/WO-DEV-PRESIDENT-CONSOLE-JS-01.json
+# verifyId: PCJS-V4
+# execKind: human-delegated-automated
+# actor: human-vp (总裁授权 TE/VP 自测代人工)
+# presidentQuote: "你们自己测吧，不用的等我。" (2026-07-13)
+# command: cd tests/e2e && npx playwright test spec/01-president-console.spec.ts spec/03-todos.spec.ts spec/02-regression.spec.ts:11 && npx playwright test spec/00-health.spec.ts -g president-console
+# runAt: 2026-07-13T17:27:12+08:00
+---
+## Playwright batch 1: president-console + todos + R1
+
+Running 15 tests using 10 workers
+
+
+(node:3263204) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263217) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263211) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263229) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263242) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263235) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3263205) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/15] [chromium] › spec/01-president-console.spec.ts:23:7 › L1 · 总裁台功能验收 › 功能-单聊:输入文字后发送按钮可点击
+[2/15] [chromium] › spec/01-president-console.spec.ts:110:7 › L1 · 总裁台功能验收 › 功能-单聊→多方会切换:点击后方会面板出现候选人
+[3/15] [chromium] › spec/01-president-console.spec.ts:167:7 › L1 · 总裁台功能验收 › 功能-header 信息显示:服务状态 banner 可见
+[4/15] [chromium] › spec/01-president-console.spec.ts:186:9 › L1 · 其他副页加载 › 加载:QA 日常
+[5/15] [chromium] › spec/01-president-console.spec.ts:14:7 › L1 · 总裁台功能验收 › 骨架确认:标题+发送框+发送按钮都存在
+
+(node:3263247) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[6/15] [chromium] › spec/01-president-console.spec.ts:140:7 › L1 · 总裁台功能验收 › 功能-AG 下拉框:可选择执行 AG
+[7/15] [chromium] › spec/01-president-console.spec.ts:42:7 › L1 · 总裁台功能验收 › 功能-待办面板:加载后有内容,非永远「加载中」
+[8/15] [chromium] › spec/01-president-console.spec.ts:82:7 › L1 · 总裁台功能验收 › 功能-侧边栏切换:点击待办→显示待办面板、点击总裁令→显示总裁令
+[9/15] [chromium] › spec/01-president-console.spec.ts:60:7 › L1 · 总裁台功能验收 › 功能-待办面板:每个待办都有标题和入口链接
+[10/15] [chromium] › spec/01-president-console.spec.ts:186:9 › L1 · 其他副页加载 › 加载:燃烧图
+[11/15] [chromium] › spec/01-president-console.spec.ts:186:9 › L1 · 其他副页加载 › 加载:TR1 材料
+[12/15] [chromium] › spec/02-regression.spec.ts:11:7 › L2 · 已修故障回归 › R1-const重复声明:president-console 不报 SyntaxError
+[13/15] [chromium] › spec/03-todos.spec.ts:13:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D1: 3s 内离开加载中且 primary≥1
+[14/15] [chromium] › spec/03-todos.spec.ts:71:8 › L1 · 待办面板（EXEC-02/03） › TC-GC-07: 待办签批列表 API 与 UI 一致
+[15/15] [chromium] › spec/03-todos.spec.ts:37:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D2: gate-badge + 批示/批准可点（不提交 verdict）
+  1 skipped
+  14 passed (8.3s)
+batch1 exit=0
+
+## Playwright batch 2: 00-health president-console
+
+Running 1 test using 1 worker
+
+
+(node:3266703) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/president-console.html
+  1 passed (3.5s)
+batch2 exit=0
+exit=0

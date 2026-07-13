@@ -1,0 +1,54 @@
+# executorOutbox: data/chenzhengfei/outbox/WO-DEV-PRESIDENT-CONSOLE-JS-01.json
+# verifyId: PCJS-V3
+# command: VCOMPANY_PROFILE=/home/cx/vcompany/data/deploy/profile.integration-local.json python3 scripts/president-single-chat-gate.py --gate --http
+# runAt: 2026-07-13T17:26:42+08:00
+---
+{
+  "gate": "president-single-chat-gate",
+  "checks": [
+    {
+      "id": "dashboard",
+      "ok": true,
+      "note": "status=200"
+    },
+    {
+      "id": "cursor_proxy",
+      "ok": true,
+      "note": "status=200"
+    },
+    {
+      "id": "dispatch_ok",
+      "ok": true
+    },
+    {
+      "id": "mode_proxy",
+      "ok": true
+    },
+    {
+      "id": "status_completed",
+      "ok": true
+    },
+    {
+      "id": "no_duplicate_replied",
+      "ok": true,
+      "count": 1
+    },
+    {
+      "id": "journal_readable",
+      "ok": true
+    }
+  ],
+  "dispatch": {
+    "ok": true,
+    "mode": "president_cursor_proxy",
+    "status": "completed",
+    "taskId": "president-chat-order-20260713-172642"
+  },
+  "journalNewLines": 3,
+  "readableReplies": 1,
+  "ok": true,
+  "failures": [],
+  "probe": "【E2E探针·20260713-172642】回复一行：president-single-chat-gate-OK",
+  "evidence": "data/.president-journal.jsonl"
+}
+exit=0

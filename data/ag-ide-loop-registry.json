@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "ag-ide-loop-registry-v1",
+  "updatedAt": "2026-06-23T11:30:00+08:00",
+  "governanceDoc": "docs/04-ops/VP小脑与秘书机制参考_V1.md §4.8–§4.9",
+  "_note": "IDE 内置 /loop 轨：各 AG 角色共用 ag_loop_health_lib + 本 registry；VP 前缀文件为历史路径，新逻辑勿再复制",
+  "roles": {
+    "vp": {
+      "memberId": "human-vp",
+      "displayName": "陈小五-VP",
+      "armFile": "data/.vcloop-vp-arm.json",
+      "healthLog": "data/.vcloop-vp-loop-health.jsonl",
+      "wakeFile": ".vp-brain-wake",
+      "sentinelLog": "data/.vp-loop-sentinel.jsonl",
+      "sentinelPrefix": "AGENT_LOOP_WAKE_vp",
+      "notifyPattern": "^AGENT_LOOP_WAKE_vp",
+      "loopMode": "dynamic_builtin",
+      "defaultIntervalSec": 600,
+      "idleHealthSec": 3600,
+      "pgrepHints": [
+        "ag-ide-loop-dynamic.sh vp",
+        "Loop Dynamic",
+        "vp-loop-sentinel.jsonl",
+        "fallback="
+      ]
+    },
+    "chenfangsi": {
+      "memberId": "ag-chenfangsi",
+      "displayName": "陈方思",
+      "armFile": "data/.vcloop-chenfangsi-arm.json",
+      "healthLog": "data/.vcloop-chenfangsi-loop-health.jsonl",
+      "wakeFile": "data/chenfangsi/.bridge-wake.json",
+      "stateFile": "data/chenfangsi/.vcloop-loop-state.json",
+      "sentinelPrefix": "AGENT_LOOP_WAKE_chenfangsi",
+      "notifyPattern": "^AGENT_LOOP_WAKE_chenfangsi",
+      "loopMode": "bridge_vcloop_script",
+      "loopScript": "scripts/bridge-vcloop-loop.sh",
+      "defaultIntervalSec": 60,
+      "idleHealthSec": 3600,
+      "pgrepHints": [
+        "bridge-vcloop-loop.sh",
+        "chenfangsi"
+      ]
+    },
+    "chenfangzhu": {
+      "memberId": "ag-chenfangzhu",
+      "displayName": "陈方柱",
+      "armFile": "data/.vcloop-chenfangzhu-arm.json",
+      "healthLog": "data/.vcloop-chenfangzhu-loop-health.jsonl",
+      "wakeFile": "data/chenfangzhu/.bridge-wake.json",
+      "stateFile": "data/chenfangzhu/.vcloop-loop-state.json",
+      "sentinelPrefix": "AGENT_LOOP_WAKE_chenfangzhu",
+      "notifyPattern": "^AGENT_LOOP_WAKE_chenfangzhu",
+      "loopMode": "bridge_vcloop_script",
+      "loopScript": "scripts/bridge-vcloop-loop.sh",
+      "defaultIntervalSec": 1800,
+      "idleHealthSec": 3600,
+      "pgrepHints": [
+        "bridge-vcloop-loop.sh",
+        "chenfangzhu"
+      ]
+    },
+    "neuro": {
+      "memberId": "ag-chenzhenggong",
+      "displayName": "陈正共",
+      "armFile": "/home/cx/neuromorphic-computing/data/.vcloop-neuro-arm.json",
+      "healthLog": "/home/cx/neuromorphic-computing/data/.vcloop-neuro-loop-health.jsonl",
+      "wakeFile": "/home/cx/neuromorphic-computing/.neuro-brain-wake",
+      "sentinelPrefix": "AGENT_LOOP_TICK_NEURO",
+      "notifyPattern": "^AGENT_LOOP_TICK_NEURO",
+      "loopMode": "external",
+      "defaultIntervalSec": 300,
+      "idleHealthSec": 3600,
+      "pgrepHints": [
+        "neuro-loop",
+        "AGENT_LOOP_TICK_NEURO"
+      ]
+    }
+  }
+}

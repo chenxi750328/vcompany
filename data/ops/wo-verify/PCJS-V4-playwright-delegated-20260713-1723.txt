@@ -1,0 +1,111 @@
+
+Running 25 tests using 10 workers
+
+
+(node:3245358) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3245357) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3245365) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3245383) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3245371) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3245377) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3245397) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/25] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/reviews.html
+
+(node:3245362) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3245395) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3245389) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2/25] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/president-console.html
+[3/25] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/issues.html
+[4/25] [chromium] › spec/00-health.spec.ts:58:7 › L0 · API health 探针 › /api/health 返回 ok
+[5/25] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/team-admin.html
+[6/25] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/md-viewer.html
+[7/25] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/work-orders-overview.html
+[8/25] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/tr1-materials.html
+[9/25] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/president-burndown.html
+[10/25] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/qa-routines.html
+[11/25] [chromium] › spec/00-health.spec.ts:67:7 › L0 · API health 探针 › /api/president/agents 返回 AG 列表
+[12/25] [chromium] › spec/00-health.spec.ts:77:7 › L0 · API health 探针 › /api/president/todos 可达
+[13/25] [chromium] › spec/00-health.spec.ts:82:7 › L0 · API health 探针 › /api/president/orders 可达
+[14/25] [chromium] › spec/01-president-console.spec.ts:12:7 › L1 · 总裁台功能 › 页面骨架:标题/模式 TAB/输入框
+[15/25] [chromium] › spec/01-president-console.spec.ts:31:7 › L1 · 总裁台功能 › 侧边栏 TAB:待办/总裁令/工作区
+[16/25] [chromium] › spec/01-president-console.spec.ts:39:7 › L1 · 总裁台功能 › 待办: boot 后 3s 内 #todos 离开加载中
+[17/25] [chromium] › spec/01-president-console.spec.ts:62:7 › L1 · 总裁台功能 › 多方会 TAB 切换到会议面板
+[18/25] [chromium] › spec/01-president-console.spec.ts:82:7 › L1 · 总裁台功能 › AG 派发下拉框存在(dispatch fills)
+[19/25] [chromium] › spec/01-president-console.spec.ts:98:7 › L1 · 其他 Dashboard 页 › 总裁燃烧图 /president-burndown.html
+[20/25] [chromium] › spec/01-president-console.spec.ts:106:7 › L1 · 其他 Dashboard 页 › QA-Routines /qa-routines.html
+[21/25] [chromium] › spec/02-regression.spec.ts:11:7 › L2 · 已修故障回归 › R1-const重复声明:president-console 不报 SyntaxError
+  1) [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/qa-routines.html 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON",
+    + ]
+
+      41 |
+      42 |       // 必须:零 JS 语法/运行时错误(这里抓到 SyntaxError/TypeError)
+    > 43 |       expect(runtimeErrors).toEqual([]);
+         |                             ^
+      44 |       // 可选:资源缺失情况可记录但不 BLOCK(当前阶段允许 404 已知问题)
+      45 |       if (missingResources.length > 0) {
+      46 |         test.info().annotations.push({
+        at /home/cx/vcompany/tests/e2e/spec/00-health.spec.ts:43:29
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/00-health-L0-·-全页-JS-语法-控制-efe8c--dashboard-qa-routines-html-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/00-health-L0-·-全页-JS-语法-控制-efe8c--dashboard-qa-routines-html-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/00-health-L0-·-全页-JS-语法-控制-efe8c--dashboard-qa-routines-html-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/00-health-L0-·-全页-JS-语法-控制-efe8c--dashboard-qa-routines-html-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[22/25] [chromium] › spec/02-regression.spec.ts:43:7 › L2 · 已修故障回归 › R4-根路径 /president-console.html 应 301 跳转到 /dashboard/
+[23/25] [chromium] › spec/03-todos.spec.ts:13:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D1: 3s 内离开加载中且 primary≥1
+[24/25] [chromium] › spec/03-todos.spec.ts:37:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D2: gate-badge + 批示/批准可点（不提交 verdict）
+
+(node:3248757) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[25/25] [chromium] › spec/02-regression.spec.ts:35:7 › L2 · 已修故障回归 › R3-18766 仅 IPv4:IPv6 应返回失败
+  1 failed
+    [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/qa-routines.html 
+  24 passed (9.9s)

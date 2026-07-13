@@ -1,0 +1,134 @@
+{
+  "id": "WO-DEV-PRESIDENT-CONSOLE-JS-01",
+  "kind": "dev",
+  "title": "修复·总裁台 president-console.html 重复 const（ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP）",
+  "status": "awaiting_acceptance",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞"
+  },
+  "issueRef": "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json",
+  "goal": "修复 integration-m0-runtime（及 primary 若需）president-console.html 内联 JS 重复 const/let 声明（引入 commit 74f474cd）；补 unit test 断言 dispatchProgressEl 等标识符 const ≤1；sync 18766 并重启 vp-dashboard.service。WO-DEV-PRESIDENT-DISPATCH-01 禁止关单直至本 WO verification 全绿。",
+  "deliverables": [
+    "dashboard/president-console.html — 删除 L194-206 重复块，保留 dispatchCompleteShown/dispatchPollTick 一次声明",
+    "tests/unit/test_president_console_js.py — 抽内联 script，assert dispatchProgressEl const ≤1",
+    "（可选）scripts/president-single-chat-gate.py — fetch president-console.html + const 计数检查（pathScope 允许时）"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260713-EXEC-REMEDIATION-B11.json",
+      "data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json",
+      "74f474cd — [WO-DEV-PRESIDENT-DISPATCH-01] integration worktree president-console.html 重复 const"
+    ],
+    "parentIssue": "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json",
+    "auditVerdict": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260713-EXEC-REMEDIATION-B11.json",
+    "blocksDispatchClose": "WO-DEV-PRESIDENT-DISPATCH-01",
+    "sliceRef": "data/ops/m0-branch-ft-sr-registry-v1.json#ft-exec-03-president-ui"
+  },
+  "runtimeBinding": {
+    "primary": {
+      "checkoutDir": "/home/cx/vcompany",
+      "gitBranch": "feature/wo-neuro-gwt-orchestrate",
+      "dataRoot": "/home/cx/vcompany/data",
+      "profilePath": null,
+      "role": "primary",
+      "notes": "WO/registry 文档编辑默认 checkout"
+    },
+    "integrationRuntime": {
+      "checkoutDir": "/home/cx/.cursor/worktrees/integration-m0-runtime",
+      "gitBranch": "integration/m0-runtime",
+      "dataRoot": "/home/cx/vcompany/data",
+      "profilePath": "/home/cx/vcompany/data/deploy/profile.integration-local.json",
+      "role": "integration",
+      "notes": "18766 生效须 sync 代码至此 worktree 并重启 vp-dashboard.service"
+    },
+    "sliceId": "ft-exec-03-president-ui"
+  },
+  "verification": [
+    {
+      "id": "PCJS-V1",
+      "processRef": "④ 开发 · L0 pytest",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "president-console 内联 JS 单测（dispatchProgressEl const ≤1）",
+      "command": "python3 -m pytest tests/unit/test_president_console_js.py -q --tb=no",
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V1.txt",
+      "expect": "exit 0；pathScope 内单测全绿"
+    },
+    {
+      "id": "PCJS-V2",
+      "processRef": "④ 开发 · integration checkout 内容断言",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json#acceptance[0]",
+      "action": "integration worktree president-console.html dispatchProgressEl const 计数=1",
+      "command": "python3 -c \"import re,sys; from pathlib import Path; t=Path('/home/cx/.cursor/worktrees/integration-m0-runtime/dashboard/president-console.html').read_text(encoding='utf-8'); n=len(re.findall(r'\\bconst\\s+dispatchProgressEl\\b', t)); sys.exit(0 if n==1 else 1)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V2.txt",
+      "expect": "exit 0；const dispatchProgressEl 声明次数=1"
+    },
+    {
+      "id": "PCJS-V3",
+      "processRef": "⑤ 验证 · live gate 回归",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json#PDD-V3",
+      "action": "总裁单聊 live gate（integration profile + HTTP）",
+      "command": "VCOMPANY_PROFILE=/home/cx/vcompany/data/deploy/profile.integration-local.json python3 scripts/president-single-chat-gate.py --gate --http",
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V3.txt",
+      "expect": "exit 0；journal_readable=true；dispatch 下拉可用",
+      "verifyTimeoutSec": 210
+    },
+    {
+      "id": "PCJS-V4",
+      "processRef": "⑤ 验证 · 总裁亲验",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/issues/ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP.json#acceptance[1]",
+      "action": "总裁浏览器打开 president-console 无 SyntaxError",
+      "command": null,
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V4.txt",
+      "expect": "浏览器控制台无 SyntaxError；待办/单聊/派发进度可交互",
+      "execKind": "human",
+      "actor": "human-vp"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "runtimeBranch": "integration/m0-runtime",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "dashboard/president-console.html",
+      "tests/unit/test_president_console_js.py",
+      "scripts/president-single-chat-gate.py"
+    ],
+    "ftCoverage": [
+      "EXEC-03"
+    ],
+    "sliceId": "ft-exec-03-president-ui",
+    "commitPolicy": "commit 首行 [WO-DEV-PRESIDENT-CONSOLE-JS-01]"
+  },
+  "tags": [
+    "issue-remediation",
+    "hotfix",
+    "ft-exec-03-president-ui"
+  ],
+  "createdAt": "2026-07-13T15:35:00+08:00",
+  "updatedAt": "2026-07-13T17:28:00+08:00",
+  "notes": "ISSUE confirmed @ 2026-07-13；B-11 T5 DISPATCH 关单暂缓至本 WO 绿。18766 读 integration worktree。",
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B05",
+    "buildCode": "B05",
+    "deliveryClass": "standalone",
+    "inferredFrom": "plan",
+    "sliceId": "ft-exec-03-president-ui",
+    "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json#phase-1",
+    "carryOverBuild": "V1R100C10B06"
+  }
+}

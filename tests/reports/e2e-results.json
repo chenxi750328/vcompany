@@ -1,0 +1,1577 @@
+{
+  "config": {
+    "argv": [
+      "/usr/bin/node",
+      "/home/cx/vcompany/tests/e2e/node_modules/.bin/playwright",
+      "test"
+    ],
+    "configFile": "/home/cx/vcompany/tests/e2e/playwright.config.js",
+    "rootDir": "/home/cx/vcompany/tests/e2e/spec",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 10
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/cx/vcompany/tests/e2e/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 10
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/cx/vcompany/tests/e2e/spec",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "html",
+        {
+          "outputFolder": "../reports/e2e-report"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../reports/e2e-results.json"
+        }
+      ],
+      [
+        "line",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.61.1",
+    "workers": 10,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "00-health.spec.ts",
+      "file": "00-health.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "L0 · 全页 JS 语法 / 控制台零红",
+          "file": "00-health.spec.ts",
+          "line": 21,
+          "column": 6,
+          "specs": [
+            {
+              "title": "零 JS 运行时错: /dashboard/president-console.html",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "warn",
+                      "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2943,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.461Z",
+                      "annotations": [
+                        {
+                          "type": "warn",
+                          "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-全页-JS-语法-控制-cc95d-oard-president-console-html-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-49925241f5c03d7b4e4e",
+              "file": "00-health.spec.ts",
+              "line": 24,
+              "column": 9
+            },
+            {
+              "title": "零 JS 运行时错: /dashboard/president-burndown.html",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "warn",
+                      "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2844,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.443Z",
+                      "annotations": [
+                        {
+                          "type": "warn",
+                          "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-全页-JS-语法-控制-f0786-ard-president-burndown-html-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-5d8c3774895f77010be5",
+              "file": "00-health.spec.ts",
+              "line": 24,
+              "column": 9
+            },
+            {
+              "title": "零 JS 运行时错: /dashboard/qa-routines.html",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "failed",
+                      "duration": 2614,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"Unexpected token '<', \\\"<!DOCTYPE \\\"... is not valid JSON\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"Unexpected token '<', \\\"<!DOCTYPE \\\"... is not valid JSON\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at /home/cx/vcompany/tests/e2e/spec/00-health.spec.ts:43:29",
+                        "location": {
+                          "file": "/home/cx/vcompany/tests/e2e/spec/00-health.spec.ts",
+                          "column": 29,
+                          "line": 43
+                        },
+                        "snippet": "  41 |\n  42 |       // 必须:零 JS 语法/运行时错误(这里抓到 SyntaxError/TypeError)\n> 43 |       expect(runtimeErrors).toEqual([]);\n     |                             ^\n  44 |       // 可选:资源缺失情况可记录但不 BLOCK(当前阶段允许 404 已知问题)\n  45 |       if (missingResources.length > 0) {\n  46 |         test.info().annotations.push({"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/cx/vcompany/tests/e2e/spec/00-health.spec.ts",
+                            "column": 29,
+                            "line": 43
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"Unexpected token '<', \\\"<!DOCTYPE \\\"... is not valid JSON\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  41 |\n  42 |       // 必须:零 JS 语法/运行时错误(这里抓到 SyntaxError/TypeError)\n> 43 |       expect(runtimeErrors).toEqual([]);\n     |                             ^\n  44 |       // 可选:资源缺失情况可记录但不 BLOCK(当前阶段允许 404 已知问题)\n  45 |       if (missingResources.length > 0) {\n  46 |         test.info().annotations.push({\n    at /home/cx/vcompany/tests/e2e/spec/00-health.spec.ts:43:29"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.575Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-全页-JS-语法-控制-efe8c--dashboard-qa-routines-html-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-全页-JS-语法-控制-efe8c--dashboard-qa-routines-html-chromium/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-全页-JS-语法-控制-efe8c--dashboard-qa-routines-html-chromium/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/cx/vcompany/tests/e2e/spec/00-health.spec.ts",
+                        "column": 29,
+                        "line": 43
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-acb51602adb906bf1dd2",
+              "file": "00-health.spec.ts",
+              "line": 24,
+              "column": 9
+            },
+            {
+              "title": "零 JS 运行时错: /dashboard/reviews.html",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "warn",
+                      "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 2592,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.569Z",
+                      "annotations": [
+                        {
+                          "type": "warn",
+                          "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-全页-JS-语法-控制-ab47b-运行时错-dashboard-reviews-html-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-49ea68ac7f993ded59ad",
+              "file": "00-health.spec.ts",
+              "line": 24,
+              "column": 9
+            },
+            {
+              "title": "零 JS 运行时错: /dashboard/md-viewer.html",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "warn",
+                      "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 4507,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.488Z",
+                      "annotations": [
+                        {
+                          "type": "warn",
+                          "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-全页-JS-语法-控制-b7154-时错-dashboard-md-viewer-html-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-7a1660cc8a8a1a3968db",
+              "file": "00-health.spec.ts",
+              "line": 24,
+              "column": 9
+            },
+            {
+              "title": "零 JS 运行时错: /dashboard/tr1-materials.html",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "warn",
+                      "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 5,
+                      "status": "passed",
+                      "duration": 2624,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.453Z",
+                      "annotations": [
+                        {
+                          "type": "warn",
+                          "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-全页-JS-语法-控制-1ffba-ashboard-tr1-materials-html-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-6107e233ad037362ebe3",
+              "file": "00-health.spec.ts",
+              "line": 24,
+              "column": 9
+            },
+            {
+              "title": "零 JS 运行时错: /dashboard/issues.html",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "warn",
+                      "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 6,
+                      "status": "passed",
+                      "duration": 2646,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.441Z",
+                      "annotations": [
+                        {
+                          "type": "warn",
+                          "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found)"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-全页-JS-语法-控制-b5eb6--运行时错-dashboard-issues-html-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-7951f58a2e35c3cbc7aa",
+              "file": "00-health.spec.ts",
+              "line": 24,
+              "column": 9
+            },
+            {
+              "title": "零 JS 运行时错: /dashboard/team-admin.html",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "warn",
+                      "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found), Failed to load resource: the server responded with a status of 404 (Not Found), Failed to load resource: the server responded with a status of 404 (File not found), Failed to load resource: the server responded with a status of 404 (File not found), Failed to load resource: the server responded with a status of 404 (File not found)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 7,
+                      "status": "passed",
+                      "duration": 2455,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.433Z",
+                      "annotations": [
+                        {
+                          "type": "warn",
+                          "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (File not found), Failed to load resource: the server responded with a status of 404 (Not Found), Failed to load resource: the server responded with a status of 404 (File not found), Failed to load resource: the server responded with a status of 404 (File not found), Failed to load resource: the server responded with a status of 404 (File not found)"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-全页-JS-语法-控制-4cfb5-错-dashboard-team-admin-html-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-fe9c2ff474bf062e38b0",
+              "file": "00-health.spec.ts",
+              "line": 24,
+              "column": 9
+            },
+            {
+              "title": "零 JS 运行时错: /dashboard/work-orders-overview.html",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "warn",
+                      "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (Not Found), Failed to load resource: the server responded with a status of 404 (File not found)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 8,
+                      "status": "passed",
+                      "duration": 2614,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.448Z",
+                      "annotations": [
+                        {
+                          "type": "warn",
+                          "description": "缺失资源: Failed to load resource: the server responded with a status of 404 (Not Found), Failed to load resource: the server responded with a status of 404 (File not found)"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-全页-JS-语法-控制-112ee-d-work-orders-overview-html-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-c17cd7cfae28ec3dbc04",
+              "file": "00-health.spec.ts",
+              "line": 24,
+              "column": 9
+            }
+          ]
+        },
+        {
+          "title": "L0 · API health 探针",
+          "file": "00-health.spec.ts",
+          "line": 56,
+          "column": 6,
+          "specs": [
+            {
+              "title": "/api/health 返回 ok",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 9,
+                      "status": "passed",
+                      "duration": 47,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.447Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-API-health-探针-api-health-返回-ok-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-1128e81c2416e5aec926",
+              "file": "00-health.spec.ts",
+              "line": 58,
+              "column": 7
+            },
+            {
+              "title": "/api/president/agents 返回 AG 列表",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 9,
+                      "status": "passed",
+                      "duration": 25,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.581Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-API-health-探针-api-president-agents-返回-AG-列表-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-f0bb48889f883f06a6c5",
+              "file": "00-health.spec.ts",
+              "line": 67,
+              "column": 7
+            },
+            {
+              "title": "/api/president/todos 可达",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 9,
+                      "status": "passed",
+                      "duration": 13,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.626Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-API-health-探针-api-president-todos-可达-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-9c210cb85b7f0cbfedea",
+              "file": "00-health.spec.ts",
+              "line": 77,
+              "column": 7
+            },
+            {
+              "title": "/api/president/orders 可达",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 9,
+                      "status": "passed",
+                      "duration": 12,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.658Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/00-health-L0-·-API-health-探针-api-president-orders-可达-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "dd947566bc0d35587abc-6dd8751d10790566e710",
+              "file": "00-health.spec.ts",
+              "line": 82,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "01-president-console.spec.ts",
+      "file": "01-president-console.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "L1 · 总裁台功能验收",
+          "file": "01-president-console.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "骨架确认:标题+发送框+发送按钮都存在",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 9,
+                      "status": "passed",
+                      "duration": 2715,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:54.806Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/01-president-console-L1-·-总裁台功能验收-骨架确认-标题-发送框-发送按钮都存在-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2153bff1988dfc023488-c58f0a2e8ea2668dd3ae",
+              "file": "01-president-console.spec.ts",
+              "line": 14,
+              "column": 7
+            },
+            {
+              "title": "功能-单聊:输入文字后发送按钮可点击",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 6,
+                      "status": "passed",
+                      "duration": 2482,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:58.508Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/01-president-console-L1-·-总裁台功能验收-功能-单聊-输入文字后发送按钮可点击-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2153bff1988dfc023488-40a7fa639e1bcaecc212",
+              "file": "01-president-console.spec.ts",
+              "line": 23,
+              "column": 7
+            },
+            {
+              "title": "功能-待办面板:加载后有内容,非永远「加载中」",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 7,
+                      "status": "passed",
+                      "duration": 589,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:58.509Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/01-president-console-L1-·-总裁台功能验收-功能-待办面板-加载后有内容-非永远「加载中」-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2153bff1988dfc023488-cc231d7074a1d20b36a0",
+              "file": "01-president-console.spec.ts",
+              "line": 42,
+              "column": 7
+            },
+            {
+              "title": "功能-待办面板:每个待办都有标题和入口链接",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 8,
+                      "status": "passed",
+                      "duration": 659,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:58.519Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/01-president-console-L1-·-总裁台功能验收-功能-待办面板-每个待办都有标题和入口链接-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2153bff1988dfc023488-9f70f2fe3806a2918853",
+              "file": "01-president-console.spec.ts",
+              "line": 60,
+              "column": 7
+            },
+            {
+              "title": "功能-侧边栏切换:点击待办→显示待办面板、点击总裁令→显示总裁令",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 3122,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:58.658Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/01-president-console-L1-·--d58b4-栏切换-点击待办→显示待办面板、点击总裁令→显示总裁令-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2153bff1988dfc023488-222ca7f0207f31342ede",
+              "file": "01-president-console.spec.ts",
+              "line": 82,
+              "column": 7
+            },
+            {
+              "title": "功能-单聊→多方会切换:点击后方会面板出现候选人",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "warn",
+                      "description": "多方会placeholder: 多方会发言… Ctrl+Enter 发送"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "parallelIndex": 5,
+                      "status": "passed",
+                      "duration": 4522,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:58.682Z",
+                      "annotations": [
+                        {
+                          "type": "warn",
+                          "description": "多方会placeholder: 多方会发言… Ctrl+Enter 发送"
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/01-president-console-L1-·-总裁台功能验收-功能-单聊→多方会切换-点击后方会面板出现候选人-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2153bff1988dfc023488-bdcad7f2450c720d158d",
+              "file": "01-president-console.spec.ts",
+              "line": 110,
+              "column": 7
+            },
+            {
+              "title": "功能-AG 下拉框:可选择执行 AG",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 3776,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:59.437Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/01-president-console-L1-·-总裁台功能验收-功能-AG-下拉框-可选择执行-AG-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2153bff1988dfc023488-871dd9450a3033de4794",
+              "file": "01-president-console.spec.ts",
+              "line": 140,
+              "column": 7
+            },
+            {
+              "title": "功能-header 信息显示:服务状态 banner 可见",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 2457,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:58.928Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/01-president-console-L1-·--5136e--header-信息显示-服务状态-banner-可见-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2153bff1988dfc023488-c74f7d5f0713f301eaef",
+              "file": "01-president-console.spec.ts",
+              "line": 167,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "L1 · 其他副页加载",
+          "file": "01-president-console.spec.ts",
+          "line": 179,
+          "column": 6,
+          "specs": [
+            {
+              "title": "加载:燃烧图",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2548,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:59.136Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/01-president-console-L1-·-其他副页加载-加载-燃烧图-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2153bff1988dfc023488-305b6141a57572d5bc19",
+              "file": "01-president-console.spec.ts",
+              "line": 186,
+              "column": 9
+            },
+            {
+              "title": "加载:QA 日常",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 7,
+                      "status": "passed",
+                      "duration": 2332,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:59.183Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/01-president-console-L1-·-其他副页加载-加载-QA-日常-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2153bff1988dfc023488-852327231069384ac1bb",
+              "file": "01-president-console.spec.ts",
+              "line": 186,
+              "column": 9
+            },
+            {
+              "title": "加载:TR1 材料",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "parallelIndex": 9,
+                      "status": "passed",
+                      "duration": 2392,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:59.283Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/01-president-console-L1-·-其他副页加载-加载-TR1-材料-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2153bff1988dfc023488-5b25f7ee0311e03005e7",
+              "file": "01-president-console.spec.ts",
+              "line": 186,
+              "column": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "02-regression.spec.ts",
+      "file": "02-regression.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "L2 · 已修故障回归",
+          "file": "02-regression.spec.ts",
+          "line": 9,
+          "column": 6,
+          "specs": [
+            {
+              "title": "R1-const重复声明:president-console 不报 SyntaxError",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 8,
+                      "status": "passed",
+                      "duration": 2367,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:42:59.289Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/02-regression-L2-·-已修故障回归--9985a-dent-console-不报-SyntaxError-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a5079585e37fd7d10f0c-bf697d8c53520e069f34",
+              "file": "02-regression.spec.ts",
+              "line": 11,
+              "column": 7
+            },
+            {
+              "title": "R2-根路径不该吐目录列表",
+              "ok": false,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 4,
+                      "status": "failed",
+                      "duration": 323,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: not \u001b[32m\"Directory listing\"\u001b[39m\nReceived string:        \u001b[31m\"<!DOCTYPE HTML>\u001b[39m\n\u001b[31m<html lang=\\\"en\\\">\u001b[39m\n\u001b[31m<head>\u001b[39m\n\u001b[31m<meta charset=\\\"utf-8\\\">\u001b[39m\n\u001b[31m<title>\u001b[7mDirectory listing\u001b[27m for /</title>\u001b[39m\n\u001b[31m</head>\u001b[39m\n\u001b[31m<body>\u001b[39m\n\u001b[31m<h1>Directory listing for /</h1>\u001b[39m\n\u001b[31m<hr>\u001b[39m\n\u001b[31m<ul>\u001b[39m\n\u001b[31m<li><a href=\\\".cursor/\\\">.cursor/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".env.delegated.local.example\\\">.env.delegated.local.example</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".env.example\\\">.env.example</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".git\\\">.git</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".github/\\\">.github/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".gitignore\\\">.gitignore</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".vp-brain-wake\\\">.vp-brain-wake</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"AGENTS.md\\\">AGENTS.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"CONTRIBUTING.md\\\">CONTRIBUTING.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"DAILY-PLAN-TODAY.md\\\">DAILY-PLAN-TODAY.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"dashboard/\\\">dashboard/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"data/\\\">data/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"docs/\\\">docs/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"pytest.ini\\\">pytest.ini</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"README.md\\\">README.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"scripts/\\\">scripts/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"tests/\\\">tests/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"tools/\\\">tools/</a></li>\u001b[39m\n\u001b[31m</ul>\u001b[39m\n\u001b[31m<hr>\u001b[39m\n\u001b[31m</body>\u001b[39m\n\u001b[31m</html>\u001b[39m\n\u001b[31m\"\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: not \u001b[32m\"Directory listing\"\u001b[39m\nReceived string:        \u001b[31m\"<!DOCTYPE HTML>\u001b[39m\n\u001b[31m<html lang=\\\"en\\\">\u001b[39m\n\u001b[31m<head>\u001b[39m\n\u001b[31m<meta charset=\\\"utf-8\\\">\u001b[39m\n\u001b[31m<title>\u001b[7mDirectory listing\u001b[27m for /</title>\u001b[39m\n\u001b[31m</head>\u001b[39m\n\u001b[31m<body>\u001b[39m\n\u001b[31m<h1>Directory listing for /</h1>\u001b[39m\n\u001b[31m<hr>\u001b[39m\n\u001b[31m<ul>\u001b[39m\n\u001b[31m<li><a href=\\\".cursor/\\\">.cursor/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".env.delegated.local.example\\\">.env.delegated.local.example</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".env.example\\\">.env.example</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".git\\\">.git</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".github/\\\">.github/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".gitignore\\\">.gitignore</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".vp-brain-wake\\\">.vp-brain-wake</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"AGENTS.md\\\">AGENTS.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"CONTRIBUTING.md\\\">CONTRIBUTING.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"DAILY-PLAN-TODAY.md\\\">DAILY-PLAN-TODAY.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"dashboard/\\\">dashboard/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"data/\\\">data/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"docs/\\\">docs/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"pytest.ini\\\">pytest.ini</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"README.md\\\">README.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"scripts/\\\">scripts/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"tests/\\\">tests/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"tools/\\\">tools/</a></li>\u001b[39m\n\u001b[31m</ul>\u001b[39m\n\u001b[31m<hr>\u001b[39m\n\u001b[31m</body>\u001b[39m\n\u001b[31m</html>\u001b[39m\n\u001b[31m\"\u001b[39m\n    at /home/cx/vcompany/tests/e2e/spec/02-regression.spec.ts:30:22",
+                        "location": {
+                          "file": "/home/cx/vcompany/tests/e2e/spec/02-regression.spec.ts",
+                          "column": 22,
+                          "line": 30
+                        },
+                        "snippet": "  28 |     const body = await resp?.text() || '';\n  29 |     // 不应包含\"Directory listing\"(SimpleHTTPRequestHandler 默认行为)\n> 30 |     expect(body).not.toContain('Directory listing');\n     |                      ^\n  31 |     // 应该跳转到 /dashboard/ 或返回有意义的页面\n  32 |     expect(body).not.toContain('.env.delegated.local');\n  33 |   });"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/cx/vcompany/tests/e2e/spec/02-regression.spec.ts",
+                            "column": 22,
+                            "line": 30
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: not \u001b[32m\"Directory listing\"\u001b[39m\nReceived string:        \u001b[31m\"<!DOCTYPE HTML>\u001b[39m\n\u001b[31m<html lang=\\\"en\\\">\u001b[39m\n\u001b[31m<head>\u001b[39m\n\u001b[31m<meta charset=\\\"utf-8\\\">\u001b[39m\n\u001b[31m<title>\u001b[7mDirectory listing\u001b[27m for /</title>\u001b[39m\n\u001b[31m</head>\u001b[39m\n\u001b[31m<body>\u001b[39m\n\u001b[31m<h1>Directory listing for /</h1>\u001b[39m\n\u001b[31m<hr>\u001b[39m\n\u001b[31m<ul>\u001b[39m\n\u001b[31m<li><a href=\\\".cursor/\\\">.cursor/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".env.delegated.local.example\\\">.env.delegated.local.example</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".env.example\\\">.env.example</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".git\\\">.git</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".github/\\\">.github/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".gitignore\\\">.gitignore</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\".vp-brain-wake\\\">.vp-brain-wake</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"AGENTS.md\\\">AGENTS.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"CONTRIBUTING.md\\\">CONTRIBUTING.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"DAILY-PLAN-TODAY.md\\\">DAILY-PLAN-TODAY.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"dashboard/\\\">dashboard/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"data/\\\">data/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"docs/\\\">docs/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"pytest.ini\\\">pytest.ini</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"README.md\\\">README.md</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"scripts/\\\">scripts/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"tests/\\\">tests/</a></li>\u001b[39m\n\u001b[31m<li><a href=\\\"tools/\\\">tools/</a></li>\u001b[39m\n\u001b[31m</ul>\u001b[39m\n\u001b[31m<hr>\u001b[39m\n\u001b[31m</body>\u001b[39m\n\u001b[31m</html>\u001b[39m\n\u001b[31m\"\u001b[39m\n\n  28 |     const body = await resp?.text() || '';\n  29 |     // 不应包含\"Directory listing\"(SimpleHTTPRequestHandler 默认行为)\n> 30 |     expect(body).not.toContain('Directory listing');\n     |                      ^\n  31 |     // 应该跳转到 /dashboard/ 或返回有意义的页面\n  32 |     expect(body).not.toContain('.env.delegated.local');\n  33 |   });\n    at /home/cx/vcompany/tests/e2e/spec/02-regression.spec.ts:30:22"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:43:00.542Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/02-regression-L2-·-已修故障回归-R2-根路径不该吐目录列表-chromium/test-failed-1.png"
+                        },
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/02-regression-L2-·-已修故障回归-R2-根路径不该吐目录列表-chromium/error-context.md"
+                        },
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/02-regression-L2-·-已修故障回归-R2-根路径不该吐目录列表-chromium/trace.zip"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/cx/vcompany/tests/e2e/spec/02-regression.spec.ts",
+                        "column": 22,
+                        "line": 30
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "a5079585e37fd7d10f0c-a61f3fe78c3173cfbd38",
+              "file": "02-regression.spec.ts",
+              "line": 24,
+              "column": 7
+            },
+            {
+              "title": "R3-18766 仅 IPv4:IPv6 应返回失败",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 4,
+                      "status": "passed",
+                      "duration": 61,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:43:01.409Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/02-regression-L2-·-已修故障回归-R3-18766-仅-IPv4-IPv6-应返回失败-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a5079585e37fd7d10f0c-ddda1a424a4720241ea0",
+              "file": "02-regression.spec.ts",
+              "line": 35,
+              "column": 7
+            },
+            {
+              "title": "R4-根路径 /president-console.html 应 301 跳转到 /dashboard/",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 6,
+                      "status": "passed",
+                      "duration": 21,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:43:01.114Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/02-regression-L2-·-已修故障回归--1e247-e-html-应-301-跳转到-dashboard--chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a5079585e37fd7d10f0c-a9fc20ede4f39bce5a29",
+              "file": "02-regression.spec.ts",
+              "line": 43,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "03-todos.spec.ts",
+      "file": "03-todos.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "L1 · 待办面板（EXEC-02/03）",
+          "file": "03-todos.spec.ts",
+          "line": 11,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-GC-02-D1: 3s 内离开加载中且 primary≥1",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "parallelIndex": 6,
+                      "status": "passed",
+                      "duration": 412,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:43:01.155Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/03-todos-L1-·-待办面板（EXEC-02-7ba26--02-D1-3s-内离开加载中且-primary≥1-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b305ba81fa142b116d8-4bed81692122c9120812",
+              "file": "03-todos.spec.ts",
+              "line": 13,
+              "column": 7
+            },
+            {
+              "title": "TC-GC-02-D2: gate-badge + 批示/批准可点（不提交 verdict）",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3455,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:43:01.514Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "trace",
+                          "contentType": "application/zip",
+                          "path": "/home/cx/vcompany/tests/e2e/test-results/03-todos-L1-·-待办面板（EXEC-02-a8d46--badge-批示-批准可点（不提交-verdict）-chromium/trace.zip"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "9b305ba81fa142b116d8-27445a057f12a052a4ed",
+              "file": "03-todos.spec.ts",
+              "line": 37,
+              "column": 7
+            },
+            {
+              "title": "TC-GC-07: 待办签批列表 API 与 UI 一致",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [
+                    {
+                      "type": "fixme",
+                      "location": {
+                        "file": "/home/cx/vcompany/tests/e2e/spec/03-todos.spec.ts",
+                        "line": 71,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "parallelIndex": -1,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-07-13T13:43:01.541Z",
+                      "annotations": [
+                        {
+                          "type": "fixme",
+                          "location": {
+                            "file": "/home/cx/vcompany/tests/e2e/spec/03-todos.spec.ts",
+                            "line": 71,
+                            "column": 8
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "9b305ba81fa142b116d8-50407fb9a5318dd463b9",
+              "file": "03-todos.spec.ts",
+              "line": 71,
+              "column": 8
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-07-13T13:42:54.037Z",
+    "duration": 10363.733,
+    "expected": 28,
+    "skipped": 1,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

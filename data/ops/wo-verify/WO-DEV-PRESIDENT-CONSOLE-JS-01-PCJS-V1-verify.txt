@@ -1,0 +1,8 @@
+# executorOutbox: data/chenzhengfei/outbox/WO-DEV-PRESIDENT-CONSOLE-JS-01.json
+# verifyId: PCJS-V1
+# command: python3 -m pytest tests/unit/test_president_console_js.py -q --tb=no
+# runAt: 2026-07-13T17:26:30+08:00
+---
+......                                                                   [100%]
+6 passed in 0.03s
+exit=0
