@@ -162,6 +162,71 @@
     .tab.active { border-color: var(--gold); color: var(--gold); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+    .mode-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+    .mode-tab.active { border-color: var(--gold); color: var(--gold); }
+    .chat-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 720px) { .chat-controls { grid-template-columns: 1fr; } }
+    .meeting-attendees { margin: 8px 0; }
+    .meeting-attendees label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 10px 4px 0;
+      font-size: 0.85rem;
+    }
+    .meeting-attendees label.off { opacity: 0.55; }
+    .ag-badge { font-size: 0.65rem; padding: 1px 6px; border-radius: 999px; }
+    .ag-badge.ok { background: #153a28; color: var(--go); }
+    .ag-badge.bad { background: #3a2020; color: var(--danger); }
+    .dispatch-progress {
+      display: none;
+      margin: 10px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f141c;
+      font-size: 0.85rem;
+    }
+    .dispatch-progress.show { display: block; }
+    .dispatch-progress.complete { border-color: rgba(61, 214, 140, 0.35); }
+    .dispatch-progress.complete .dp-title { color: var(--go); }
+    .dispatch-progress.complete .dp-bar { background: var(--go); animation: none; }
+    .dispatch-progress .dp-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .dispatch-progress .dp-title { font-weight: 600; color: var(--gold); }
+    .dispatch-progress .dp-elapsed { color: var(--muted); font-size: 0.75rem; }
+    .dispatch-progress .dp-detail { color: var(--muted); font-size: 0.78rem; margin-bottom: 8px; }
+    .dispatch-progress .dp-timing { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: 0.72rem; }
+    .dispatch-progress .dp-timing span {
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .dp-track { height: 3px; border-radius: 2px; background: #1a2230; overflow: hidden; }
+    .dp-bar { height: 100%; width: 0; background: var(--active); transition: width 0.5s ease; }
+    .dp-bar.indeterminate { width: 30% !important; animation: dp-slide 1.2s ease-in-out infinite; }
+    @keyframes dp-slide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(400%); }
+    }
+    .dp-dots::after { content: ''; animation: dp-dots 1.2s steps(4, end) infinite; }
+    @keyframes dp-dots {
+      0%, 20% { content: ''; }
+      40% { content: '.'; }
+      60% { content: '..'; }
+      80%, 100% { content: '...'; }
+    }
+    .prompt-link { color: var(--active); font-size: 0.78rem; }
   </style>
 </head>
 <body>
@@ -185,11 +250,41 @@
   <div class="layout">
     <div class="card">
       <h2>对话</h2>
-      <div class="field">
-        <label for="targetAgent">对话对象（VP 默认 · Cursor 非 IDE 即时）</label>
-        <select id="targetAgent"></select>
+      <div class="mode-tabs">
+        <button type="button" class="tab mode-tab active" data-mode="single">单聊</button>
+        <button type="button" class="tab mode-tab" data-mode="quad">多方会</button>
       </div>
-      <p class="hint" id="routeHint">—</p>
+      <div id="singlePanel">
+        <div class="chat-controls">
+          <div class="field">
+            <label for="targetAgent">对话对象</label>
+            <select id="targetAgent"></select>
+          </div>
+          <div class="field">
+            <label for="targetBackend">后端</label>
+            <select id="targetBackend"></select>
+          </div>
+          <div class="field">
+            <label for="targetModel">模型</label>
+            <select id="targetModel"></select>
+          </div>
+        </div>
+        <p class="hint" id="routeHint">—</p>
+      </div>
+      <div id="quadPanel" style="display:none">
+        <p class="hint">勾选<strong>已健康</strong>的 AG 入席；发言经 VP 转派，IDE/文件桥回帖约 1～3 分钟。</p>
+        <div id="meetingAttendees" class="meeting-attendees"></div>
+      </div>
+      <div id="dispatchProgress" class="dispatch-progress" aria-live="polite">
+        <div class="dp-head">
+          <span class="dp-title"><span id="dpPhaseLabel">处理中</span><span class="dp-dots"></span></span>
+          <span class="dp-elapsed" id="dpElapsed">0s</span>
+        </div>
+        <div class="dp-detail" id="dpDetail">—</div>
+        <div class="dp-timing" id="dpTiming" style="display:none"></div>
+        <div class="dp-prompt-link" id="dpPromptLink" style="display:none"></div>
+        <div class="dp-track"><div class="dp-bar indeterminate" id="dpBar"></div></div>
+      </div>
       <div id="chat" class="chat"><div class="msg system">加载中…</div></div>
       <div class="field">
         <textarea id="input" placeholder="输入消息… Ctrl+Enter 发送"></textarea>
@@ -204,8 +299,8 @@
 
     <div class="card">
       <div class="tabs">
-        <button type="button" class="tab active" data-tab="todos">待办</button>
-        <button type="button" class="tab" data-tab="orders">总裁令</button>
+        <button type="button" class="tab sidebar-tab active" data-tab="todos">待办</button>
+        <button type="button" class="tab sidebar-tab" data-tab="orders">总裁令</button>
       </div>
       <div id="panel-todos" class="tab-panel active">
         <div id="todos"><div class="empty">加载中…</div></div>
@@ -223,24 +318,190 @@
     const asOrderEl = document.getElementById('asOrder');
     const sendBtn = document.getElementById('sendBtn');
     const targetAgentEl = document.getElementById('targetAgent');
+    const targetBackendEl = document.getElementById('targetBackend');
+    const targetModelEl = document.getElementById('targetModel');
     const routeHintEl = document.getElementById('routeHint');
     const bannerEl = document.getElementById('serviceBanner');
     const apiStatusEl = document.getElementById('apiStatus');
+    const dispatchProgressEl = document.getElementById('dispatchProgress');
+    const dpPhaseLabelEl = document.getElementById('dpPhaseLabel');
+    const dpDetailEl = document.getElementById('dpDetail');
+    const dpTimingEl = document.getElementById('dpTiming');
+    const dpPromptLinkEl = document.getElementById('dpPromptLink');
+    const dpElapsedEl = document.getElementById('dpElapsed');
+    const dpBarEl = document.getElementById('dpBar');
 
     let agents = [];
     let apiV2 = false;
+    let dispatchPollTimer = null;
+    let lastPromptViewUrl = '';
+    let lastPendingSnapshot = null;
+    let dispatchCompleteShown = false;
+    let dispatchPollTick = 0;
+    /** 待办批示草稿：30s 自动刷新会重绘 DOM，须保留未提交输入 */
+    const replyDrafts = Object.create(null);
+    let refreshPaused = false;
 
-    document.querySelectorAll('.tab').forEach(tab => {
+    function collectReplyDrafts() {
+      document.querySelectorAll('.item-actions').forEach(actions => {
+        const tid = actions.dataset.todoId;
+        const box = actions.querySelector('.reply-box');
+        const input = box?.querySelector('input');
+        if (!tid || !input) return;
+        if (input.value.trim() || box.classList.contains('open')) {
+          replyDrafts[tid] = {
+            text: input.value,
+            open: box.classList.contains('open') || !!input.value.trim(),
+          };
+        }
+      });
+    }
+
+    document.querySelectorAll('.sidebar-tab').forEach(tab => {
       tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
         tab.classList.add('active');
         document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
       });
     });
 
+    let chatMode = localStorage.getItem('presidentChatMode') || 'single';
+    let meetingCandidates = [];
+    const MEETING_ATTENDEES_KEY = 'presidentMeetingAttendees';
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        chatMode = tab.dataset.mode;
+        localStorage.setItem('presidentChatMode', chatMode);
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === chatMode));
+        document.getElementById('singlePanel').style.display = chatMode === 'single' ? '' : 'none';
+        document.getElementById('quadPanel').style.display = chatMode === 'quad' ? '' : 'none';
+        inputEl.placeholder = chatMode === 'quad' ? '多方会发言… Ctrl+Enter 发送' : '输入消息… Ctrl+Enter 发送';
+        if (chatMode === 'quad') loadMeetingCandidates(true).catch(() => {});
+      });
+    });
+    if (chatMode === 'quad') {
+      document.querySelector('.mode-tab[data-mode="quad"]')?.click();
+    }
+
     function escapeHtml(s) {
       return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function promptViewHref(viewUrl) {
+      if (!viewUrl) return '#';
+      return viewUrl + (viewUrl.indexOf('?') >= 0 ? '&' : '?') + 'format=text';
+    }
+
+    function renderDispatchTimings(timings) {
+      if (!dpTimingEl) return;
+      const rows = Array.isArray(timings) ? timings : [];
+      if (!rows.length) {
+        dpTimingEl.innerHTML = '';
+        dpTimingEl.style.display = 'none';
+        return;
+      }
+      dpTimingEl.innerHTML = rows.map(t =>
+        '<span>' + escapeHtml((t.label || '') + ' ' + (t.sec != null ? t.sec + 's' : '')) + '</span>'
+      ).join('');
+      dpTimingEl.style.display = '';
+    }
+
+    function showDispatchProgress(phaseLabel, detail, elapsedSec, progressPct, indeterminate, promptViewUrl, timings, complete) {
+      if (!dispatchProgressEl) return;
+      dispatchProgressEl.classList.add('show');
+      dispatchProgressEl.classList.toggle('complete', !!complete);
+      if (dpPhaseLabelEl) dpPhaseLabelEl.textContent = phaseLabel || '处理中';
+      if (dpDetailEl) dpDetailEl.textContent = detail || '';
+      renderDispatchTimings(timings);
+      if (dpPromptLinkEl) {
+        if (promptViewUrl) {
+          dpPromptLinkEl.innerHTML = '<a class="prompt-link" href="' + escapeHtml(promptViewHref(promptViewUrl)) +
+            '" target="_blank" rel="noopener">查看本次投递 prompt</a>';
+          dpPromptLinkEl.style.display = '';
+        } else {
+          dpPromptLinkEl.innerHTML = '';
+          dpPromptLinkEl.style.display = 'none';
+        }
+      }
+      if (dpElapsedEl) dpElapsedEl.textContent = (elapsedSec != null ? elapsedSec + 's' : '');
+      if (dpBarEl) {
+        dpBarEl.classList.toggle('indeterminate', !!indeterminate);
+        if (!indeterminate && progressPct != null) {
+          dpBarEl.style.width = Math.max(8, Math.min(95, progressPct)) + '%';
+        } else {
+          dpBarEl.style.width = '';
+        }
+      }
+    }
+
+    function hideDispatchProgress() {
+      if (!dispatchProgressEl) return;
+      dispatchProgressEl.classList.remove('show', 'complete');
+      if (dpTimingEl) { dpTimingEl.innerHTML = ''; dpTimingEl.style.display = 'none'; }
+      if (dpPromptLinkEl) { dpPromptLinkEl.innerHTML = ''; dpPromptLinkEl.style.display = 'none'; }
+      if (dpBarEl) { dpBarEl.classList.remove('indeterminate'); dpBarEl.style.width = '0%'; }
+    }
+
+    function stopDispatchPolling() {
+      if (dispatchPollTimer) { clearInterval(dispatchPollTimer); dispatchPollTimer = null; }
+    }
+
+    function showDispatchComplete(snapshot) {
+      if (!snapshot) return hideDispatchProgress();
+      const total = snapshot.totalSec != null ? snapshot.totalSec : snapshot.elapsedSec;
+      const label = snapshot.label || snapshot.memberId || 'AG';
+      const detail = snapshot.ok === false
+        ? (label + ' · 回复未完整捕获')
+        : (label + ' · 回复已入聊天区 · 合计 ' + total + 's');
+      showDispatchProgress('已完成', detail, total, 100, false, snapshot.promptViewUrl || lastPromptViewUrl, snapshot.timings, true);
+    }
+
+    function lastCompletedFresh(last, maxAgeSec) {
+      if (!last || !last.ts) return false;
+      const t = Date.parse(last.ts);
+      if (Number.isNaN(t)) return false;
+      return (Date.now() - t) / 1000 < (maxAgeSec || 90);
+    }
+
+    function startDispatchPolling(promptViewUrl, opts) {
+      stopDispatchPolling();
+      dispatchPollTick = 0;
+      dispatchCompleteShown = false;
+      lastPendingSnapshot = null;
+      if (promptViewUrl) lastPromptViewUrl = promptViewUrl;
+      const label = (opts && opts.label) ? opts.label : 'AG';
+      showDispatchProgress('正在投递', '连接派发通道 · ' + label + '…', 0, 12, true, lastPromptViewUrl);
+      const tick = async () => {
+        try {
+          dispatchPollTick += 1;
+          const harvestQ = dispatchPollTick % 4 === 0 ? '' : '?harvest=0';
+          const st = await fetchJson('/api/president/dispatch-status' + harvestQ);
+          const rows = st.pending || [];
+          if (!rows.length) {
+            stopDispatchPolling();
+            const snap = lastPendingSnapshot || st.lastCompleted || null;
+            if (snap) { dispatchCompleteShown = true; showDispatchComplete(snap); }
+            else hideDispatchProgress();
+            await refresh();
+            return;
+          }
+          const p = rows[0];
+          lastPendingSnapshot = p;
+          const indet = p.phase === 'gateway_queued' || (p.progressPct != null && p.progressPct < 15);
+          showDispatchProgress(
+            p.phaseLabel || 'AG 正在思考',
+            p.detail || '',
+            p.elapsedSec,
+            p.progressPct,
+            indet,
+            p.promptViewUrl || lastPromptViewUrl
+          );
+        } catch (_) { /* keep polling */ }
+      };
+      tick();
+      dispatchPollTimer = setInterval(tick, 2000);
     }
 
     function roleLabel(r) {
@@ -270,12 +531,134 @@
       for (const a of agents) {
         const opt = document.createElement('option');
         opt.value = a.memberId;
-        opt.textContent = (a.label || a.memberId) + (a.subtitle ? ' · ' + a.subtitle : '');
+        opt.textContent = a.label || a.memberId;
+        if (a.subtitle) opt.title = a.subtitle;
         targetAgentEl.appendChild(opt);
       }
       if (agents.some(a => a.memberId === saved)) targetAgentEl.value = saved;
       else if (agents.some(a => a.memberId === 'human-vp-cursor')) targetAgentEl.value = 'human-vp-cursor';
+      fillDispatchSelects();
       updateRouteHint();
+    }
+
+    function modelsForBackend(opts, backendId) {
+      const bid = backendId || opts.defaults?.backendId || 'openclaw_gateway';
+      return (opts.models || []).filter(m => {
+        const allowed = m.backends;
+        if (!allowed || !allowed.length) return true;
+        return allowed.includes(bid);
+      });
+    }
+
+    function fillModelSelect(opts, backendId, savedModel) {
+      if (!targetModelEl) return;
+      targetModelEl.innerHTML = '';
+      const models = modelsForBackend(opts, backendId);
+      if (!models.length) {
+        targetModelEl.innerHTML = '<option value="">（当前后端无额外模型）</option>';
+        return;
+      }
+      for (const m of models) {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = (m.label || m.id) + (m.isDefault ? ' · 默认' : '');
+        targetModelEl.appendChild(opt);
+      }
+      if (models.some(m => m.id === savedModel)) targetModelEl.value = savedModel;
+      else if (models.some(m => m.isDefault)) targetModelEl.value = models.find(m => m.isDefault).id;
+      else targetModelEl.value = models[0].id;
+    }
+
+    function fillDispatchSelects() {
+      if (!targetBackendEl || !targetModelEl) return;
+      targetBackendEl.innerHTML = '';
+      const a = currentAgent();
+      if (!a || !a.dispatchOptions) {
+        targetBackendEl.innerHTML = '<option value="">（默认）</option>';
+        targetModelEl.innerHTML = '<option value="">（默认）</option>';
+        return;
+      }
+      const opts = a.dispatchOptions;
+      const vpIds = ['human-vp-cursor', 'human-vp', 'human-vp-dual', 'human-vp-ide'];
+      let savedBackend = localStorage.getItem('presidentDispatchBackend-' + a.memberId)
+        || opts.defaults?.backendId || '';
+      if (vpIds.includes(a.memberId) && savedBackend === 'openclaw_gateway') {
+        savedBackend = 'cursor_proxy';
+        localStorage.setItem('presidentDispatchBackend-' + a.memberId, 'cursor_proxy');
+      }
+      if (['human-vp-cursor', 'human-vp', 'human-vp-dual'].includes(a.memberId) && savedBackend === 'ide_wake') {
+        savedBackend = 'cursor_proxy';
+        localStorage.setItem('presidentDispatchBackend-' + a.memberId, 'cursor_proxy');
+      }
+      const savedModel = localStorage.getItem('presidentDispatchModel-' + a.memberId)
+        || opts.defaults?.modelId || '';
+      const backendList = (opts.backends || []).filter(b => {
+        if (b.id === 'ide_wake' && ['human-vp-cursor', 'human-vp', 'human-vp-dual'].includes(a.memberId)) {
+          return false;
+        }
+        return true;
+      });
+      for (const b of backendList) {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = b.label || b.id;
+        if (b.id === 'ide_wake') opt.title = 'Sonnet/Opus 等订阅模型只能在 Cursor IDE 选';
+        targetBackendEl.appendChild(opt);
+      }
+      if (backendList.some(b => b.id === savedBackend)) targetBackendEl.value = savedBackend;
+      else if (opts.defaults?.backendId) targetBackendEl.value = opts.defaults.backendId;
+      fillModelSelect(opts, targetBackendEl.value, savedModel);
+    }
+
+    function loadSavedMeetingAttendees() {
+      try {
+        const raw = localStorage.getItem(MEETING_ATTENDEES_KEY);
+        if (!raw) return null;
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : null;
+      } catch (_) { return null; }
+    }
+
+    function saveMeetingAttendees(ids) {
+      localStorage.setItem(MEETING_ATTENDEES_KEY, JSON.stringify(ids));
+    }
+
+    function renderMeetingAttendees(candidates) {
+      meetingCandidates = candidates || [];
+      const box = document.getElementById('meetingAttendees');
+      if (!box) return;
+      if (!meetingCandidates.length) {
+        box.innerHTML = '<span class="hint">暂无可入席 AG（需 API president/meeting-candidates）</span>';
+        return;
+      }
+      const saved = loadSavedMeetingAttendees();
+      box.innerHTML = meetingCandidates.map(c => {
+        const ready = !!c.ready;
+        const checked = saved ? saved.includes(c.memberId) : !!c.defaultSelected;
+        const badge = ready
+          ? '<span class="ag-badge ok">健康</span>'
+          : '<span class="ag-badge bad" title="' + escapeHtml(c.reason || '未就绪') + '">未就绪</span>';
+        return '<label class="' + (ready ? '' : 'off') + '">' +
+          '<input type="checkbox" data-member-id="' + escapeHtml(c.memberId) + '"' +
+          (ready && checked ? ' checked' : '') +
+          (ready ? '' : ' disabled') + ' />' +
+          escapeHtml(c.label || c.memberId) + ' ' + badge + '</label>';
+      }).join('');
+      box.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        cb.addEventListener('change', () => saveMeetingAttendees(getSelectedMeetingAttendees()));
+      });
+    }
+
+    function getSelectedMeetingAttendees() {
+      const box = document.getElementById('meetingAttendees');
+      if (!box) return [];
+      return [...box.querySelectorAll('input[type=checkbox]:checked')].map(el => el.dataset.memberId).filter(Boolean);
+    }
+
+    async function loadMeetingCandidates(force) {
+      if (!force && meetingCandidates.length) return;
+      const q = await fetchJson('/api/president/meeting-candidates');
+      renderMeetingAttendees(q.candidates || []);
     }
 
     function currentAgent() {
@@ -285,10 +668,17 @@
     function updateRouteHint() {
       const a = currentAgent();
       if (!a) { routeHintEl.textContent = '请重启 vp-dashboard'; return; }
-      if (a.kind === 'cursor_wake') routeHintEl.textContent = a.label + ' · IDE hook（深工，非即时）';
-      else if (a.kind === 'cursor_openclaw') routeHintEl.textContent = a.label + ' · Cursor Agent CLI 长会话（非 V1）';
-      else if (a.kind === 'cursor_dual') routeHintEl.textContent = a.label + ' · 即时 + IDE write_wake';
-      else routeHintEl.textContent = (a.label || '') + ' · ' + (a.openclawAgentId || '');
+      let base = '';
+      if (a.kind === 'cursor_wake') base = a.label + ' · IDE wake（深工，非即时）';
+      else if (a.kind === 'cursor_openclaw') base = a.label + ' · Cursor Agent（可选后端）';
+      else if (a.kind === 'cursor_dual') base = a.label + ' · Gateway 或 IDE';
+      else if (a.kind === 'bridge_inbox') base = a.label + ' · 文件桥 inbox（IDE loop，约 10s～2min 出 outbox）';
+      else base = (a.label || '') + (a.subtitle ? ' · ' + a.subtitle : '');
+      const bOpt = targetBackendEl?.selectedOptions?.[0];
+      const mOpt = targetModelEl?.selectedOptions?.[0];
+      routeHintEl.textContent = base
+        + (bOpt?.textContent ? ' · 后端: ' + bOpt.textContent : '')
+        + (mOpt?.textContent ? ' · 模型: ' + mOpt.textContent : '');
     }
 
     async function loadAgents() {
@@ -315,8 +705,24 @@
 
     targetAgentEl.addEventListener('change', () => {
       localStorage.setItem('presidentTargetMemberId', targetAgentEl.value);
+      fillDispatchSelects();
       updateRouteHint();
     });
+    if (targetBackendEl) {
+      targetBackendEl.addEventListener('change', () => {
+        localStorage.setItem('presidentDispatchBackend-' + targetAgentEl.value, targetBackendEl.value);
+        const a = currentAgent();
+        const savedModel = localStorage.getItem('presidentDispatchModel-' + targetAgentEl.value) || '';
+        if (a?.dispatchOptions) fillModelSelect(a.dispatchOptions, targetBackendEl.value, savedModel);
+        updateRouteHint();
+      });
+    }
+    if (targetModelEl) {
+      targetModelEl.addEventListener('change', () => {
+        localStorage.setItem('presidentDispatchModel-' + targetAgentEl.value, targetModelEl.value);
+        updateRouteHint();
+      });
+    }
 
     function statusBadge(st, pri) {
       return `<span class="badge ${escapeHtml(pri || '')}">${escapeHtml(st || '')}</span>`;
@@ -384,6 +790,10 @@
             <strong>可代办</strong> ${escapeHtml(del)}
           </div>
           ${t.summary ? '<p class="hint">' + escapeHtml(t.summary) + '</p>' : ''}
+          ${(t.prLinks || []).length ? '<div class="doc-links"><strong style="font-size:0.75rem;color:var(--gold)">GitHub PR（须网页 Approve+Merge）</strong><br>' + (t.prLinks || []).map(p =>
+            `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">${escapeHtml(p.label || ('PR #' + p.pr))}</a>`
+          ).join(' ') + '</div>' : ''}
+          ${t.note ? '<pre class="hint" style="white-space:pre-wrap;font-size:0.72rem;max-height:220px;overflow:auto;margin:6px 0 0">' + escapeHtml(t.note) + '</pre>' : ''}
           ${links ? '<div class="doc-links">' + links + '</div>' : ''}
           <div class="item-actions" data-todo-id="${escapeHtml(t.todoId)}"></div>
         </div>`;
@@ -408,12 +818,38 @@
         replyBtn.textContent = '批示';
         const box = document.createElement('div');
         box.className = 'reply-box';
-        box.innerHTML = '<input type="text" placeholder="批示…" style="margin-bottom:6px" /><button class="primary">提交</button>';
-        replyBtn.onclick = () => box.classList.toggle('open');
-        box.querySelector('button').onclick = () => {
-          const txt = box.querySelector('input').value.trim();
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = '批示…';
+        input.style.marginBottom = '6px';
+        const submitBtn = document.createElement('button');
+        submitBtn.className = 'primary';
+        submitBtn.textContent = '提交';
+        box.append(input, submitBtn);
+        replyBtn.onclick = () => {
+          box.classList.toggle('open');
+          if (box.classList.contains('open')) input.focus();
+        };
+        submitBtn.onclick = () => {
+          const txt = input.value.trim();
           if (txt) todoAction(tid, 'reply', txt);
         };
+        input.addEventListener('input', () => {
+          replyDrafts[tid] = { text: input.value, open: true };
+          refreshPaused = true;
+        });
+        input.addEventListener('focus', () => { refreshPaused = true; });
+        input.addEventListener('blur', () => {
+          window.setTimeout(() => {
+            const active = document.activeElement;
+            refreshPaused = !!(active && (active.closest('.reply-box') || active === inputEl));
+          }, 150);
+        });
+        const draft = replyDrafts[tid];
+        if (draft) {
+          if (draft.text) input.value = draft.text;
+          if (draft.open) box.classList.add('open');
+        }
         actions.append(approveBtn, replyBtn, box);
       });
     }
@@ -463,6 +899,7 @@
         const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || res.status);
+        delete replyDrafts[todoId];
         await refresh();
       } catch (e) {
         alert('操作失败: ' + e.message);
@@ -470,6 +907,12 @@
     }
 
     async function refresh() {
+      collectReplyDrafts();
+      const todosEl = document.getElementById('todos');
+      let st = null;
+      try {
+        st = await fetchJson('/api/president/dispatch-status?harvest=0');
+      } catch (_) { /* optional */ }
       try {
         const [m, o] = await Promise.all([
           fetchJson('/api/president/messages'),
@@ -477,29 +920,77 @@
         ]);
         renderMessages(m.events || []);
         renderOrders(o.orders || []);
-        if (apiV2) {
-          const t = await fetchJson('/api/president/todos');
-          renderTodos(t);
+        if (st && (st.pending || []).length && !dispatchPollTimer) {
+          const p = st.pending[0];
+          showDispatchProgress(p.phaseLabel, p.detail, p.elapsedSec, p.progressPct, p.progressPct < 20, p.promptViewUrl);
+          startDispatchPolling(p.promptViewUrl, { label: p.label || p.memberId || 'AG' });
+        } else if (!dispatchPollTimer && !dispatchCompleteShown && st && st.lastCompleted && lastCompletedFresh(st.lastCompleted, 90)) {
+          dispatchCompleteShown = true;
+          showDispatchComplete(st.lastCompleted);
+        } else if (!dispatchPollTimer) {
+          hideDispatchProgress();
         }
       } catch (e) {
-        document.getElementById('todos').innerHTML = '<div class="empty">' + escapeHtml(e.message) + '</div>';
+        document.getElementById('chat').innerHTML =
+          '<div class="msg system">消息加载失败：' + escapeHtml(e.message) + '</div>';
+      }
+      try {
+        const t = await fetchJson('/api/president/todos');
+        renderTodos(t);
+      } catch (e) {
+        todosEl.innerHTML =
+          '<div class="empty">待办加载失败：' + escapeHtml(e.message) +
+          ' · 若持续失败请重启：python3 scripts/vp-dashboard-serve.py</div>';
       }
     }
 
     async function send() {
       const text = inputEl.value.trim();
-      if (!text || !targetAgentEl.value) return;
+      if (!text) return;
       sendBtn.disabled = true;
       try {
-        const res = await fetch('/api/president/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, asOrder: asOrderEl.checked, targetMemberId: targetAgentEl.value }),
-        });
-        const data = res.headers.get('content-type')?.includes('json') ? await res.json() : {};
-        if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+        if (chatMode === 'quad') {
+          const attendees = getSelectedMeetingAttendees();
+          if (!attendees.length) { alert('请至少勾选一个已健康的 AG'); return; }
+          const res = await fetch('/api/president/quad-room', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, attendees }),
+          });
+          const data = res.headers.get('content-type')?.includes('json') ? await res.json() : {};
+          if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+        } else {
+          if (!targetAgentEl.value) { alert('请先选择对话对象'); return; }
+          const res = await fetch('/api/president/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              text,
+              asOrder: asOrderEl.checked,
+              targetMemberId: targetAgentEl.value,
+              dispatchBackend: targetBackendEl?.value || undefined,
+              dispatchModel: targetModelEl?.value || undefined,
+            }),
+          });
+          const data = res.headers.get('content-type')?.includes('json') ? await res.json() : {};
+          if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+          if (data.ok === false) throw new Error(data.userMessage || data.error || '派发失败');
+          if (data.orderId) asOrderEl.checked = false;
+          inputEl.value = '';
+          const syncDone = data.mode === 'president_cursor_proxy' && data.status === 'completed';
+          if (syncDone) {
+            await refresh();
+          } else {
+            const agentLabel = targetAgentEl.selectedOptions?.[0]?.textContent?.trim() || 'AG';
+            if (data.promptViewUrl) startDispatchPolling(data.promptViewUrl, { label: agentLabel });
+            else await refresh();
+            if (data.userMessage && !dispatchPollTimer) {
+              chatEl.innerHTML += '<div class="msg system"><div class="msg-meta">系统</div>' + escapeHtml(data.userMessage) + '</div>';
+            }
+          }
+          return;
+        }
         inputEl.value = '';
-        if (data.orderId) asOrderEl.checked = false;
         await refresh();
       } catch (e) {
         alert('发送失败: ' + e.message);
@@ -511,9 +1002,25 @@
     sendBtn.addEventListener('click', send);
     document.getElementById('refreshBtn').addEventListener('click', () => loadAgents().then(refresh));
     inputEl.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); });
+    inputEl.addEventListener('focus', () => { refreshPaused = true; });
+    inputEl.addEventListener('blur', () => {
+      window.setTimeout(() => {
+        const active = document.activeElement;
+        refreshPaused = !!(active && (active.closest('.reply-box') || active === inputEl));
+      }, 150);
+    });
 
-    loadAgents().then(refresh);
-    setInterval(refresh, 30000);
+    loadAgents().then(async () => {
+      await refresh();
+      try {
+        const st = await fetchJson('/api/president/dispatch-status?harvest=0');
+        if ((st.pending || []).length && !dispatchPollTimer) {
+          const p = st.pending[0];
+          startDispatchPolling(p.promptViewUrl, { label: p.label || p.memberId || 'AG' });
+        }
+      } catch (_) { /* ignore */ }
+    });
+    setInterval(() => { if (!refreshPaused) refresh(); }, 30000);
   </script>
 </body>
 </html>
