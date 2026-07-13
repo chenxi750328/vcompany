@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "m0-legacy-pr-remediation-registry-v1",
+  "updatedAt": "2026-07-13",
+  "woId": "WO-GOV-LEGACY-PR-CLOSE-01",
+  "auditRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260713-BRANCH-RELEASE-STRATEGY.json#F2",
+  "branchReleaseRegistryRef": "data/ops/vc-v1-branch-release-registry-v1.json",
+  "integrationBranch": "integration/m0-runtime",
+  "integrationBranchFormal": "integration/vcompany-v1",
+  "integrationCheckoutDir": "/home/cx/.cursor/worktrees/integration-m0-runtime",
+  "legacyPrClosePolicy": "close-without-merge",
+  "legacyPrCloseTargets": [
+    {
+      "pr": 3,
+      "branch": "chore/gitignore-runtime-exclusions",
+      "note": "内容已在 integration · 纯废载具"
+    },
+    {
+      "pr": 4,
+      "branch": "feature/bridge-vcloop-runtime",
+      "legacyAlias": "feature/l5-runtime-bridge"
+    },
+    {
+      "pr": 6,
+      "branch": "feature/quad-sync-e2e-gates"
+    },
+    {
+      "pr": 7,
+      "branch": "feature/dashboard-pages"
+    },
+    {
+      "pr": 8,
+      "branch": "feature/ag-memory-wo-executor"
+    }
+  ],
+  "optionalPrCloseTargets": [
+    {
+      "pr": 13,
+      "branch": "feature/wo-neuro-gwt-orchestrate",
+      "closeWhen": "open"
+    }
+  ],
+  "legacyPrTargets": [
+    {
+      "pr": 3,
+      "branch": "chore/gitignore-runtime-exclusions",
+      "expectedMissingCommitsOnIntegration": 0
+    },
+    {
+      "pr": 6,
+      "branch": "feature/quad-sync-e2e-gates",
+      "expectedMissingCommitsOnIntegration": 0
+    },
+    {
+      "pr": 7,
+      "branch": "feature/dashboard-pages",
+      "expectedMissingCommitsOnIntegration": 0
+    },
+    {
+      "pr": 8,
+      "branch": "feature/ag-memory-wo-executor",
+      "expectedMissingCommitsOnIntegration": 0
+    },
+    {
+      "pr": 4,
+      "branch": "feature/bridge-vcloop-runtime",
+      "expectedMissingCommitsOnIntegration": 0
+    }
+  ],
+  "mainLeadIntegrationCommits": {
+    "expectedMissingOnIntegration": 0,
+    "mainRef": "origin/main",
+    "integrationRef": "integration/m0-runtime"
+  }
+}
