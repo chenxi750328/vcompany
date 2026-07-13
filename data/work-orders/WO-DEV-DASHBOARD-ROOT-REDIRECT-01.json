@@ -1,0 +1,115 @@
+{
+  "id": "WO-DEV-DASHBOARD-ROOT-REDIRECT-01",
+  "kind": "dev",
+  "title": "修复·vp-dashboard GET / 禁止目录列表（301→/dashboard/）",
+  "status": "open",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞"
+  },
+  "goal": "使 live `http://127.0.0.1:18766/` 不再返回 SimpleHTTP `Directory listing for /`（暴露 `.env.example` / `.env.delegated.local` 等）。`scripts/vp-dashboard-serve.py` 对 `GET /`（及 `\"\"`）须 **301/302** 到 `/dashboard/`（或等价有意义页面）；响应 body 不得含 `Directory listing` / `.env.delegated.local`。盘证：primary 已有根路径 301，integration worktree 缺失 → 18766 红项 R2；须 sync 至 integration checkout 并重启 `vp-dashboard.service`，解锁 FULL-01 `PCFULL-TST-03`。",
+  "deliverables": [
+    "scripts/vp-dashboard-serve.py — do_GET：path in (\"\", \"/\") → 301/302 Location=/dashboard/；不得落 Super().do_GET 目录列表（primary 已有则保持；integration 必须具备）",
+    "sync `runtimeBinding.integrationRuntime.checkoutDir` 内同文件 + 重启 vp-dashboard.service（18766 生效）",
+    "（可选）tests/unit 对根路径 redirect 的静态/小测 — 无既有单测时以 Playwright R2 + live 探针为验收主链"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json",
+      "docs/03-ipd/m0-design/gov-console-测试方案_V3.md#B-ROOT-DIR-LISTING",
+      "tests/e2e/spec/02-regression.spec.ts#R2",
+      "data/work-orders/WO-TEST-PRESIDENT-CONSOLE-FULL-01.json#PCFULL-TST-03"
+    ],
+    "defectId": "B-ROOT-DIR-LISTING",
+    "testPlan": "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+    "testCaseRef": "tests/e2e/spec/02-regression.spec.ts#R2-根路径不该吐目录列表",
+    "blocksTestWo": "WO-TEST-PRESIDENT-CONSOLE-FULL-01",
+    "blocksVerify": "WO-TEST-PRESIDENT-CONSOLE-FULL-01#PCFULL-TST-03",
+    "phase2Plan": "data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json#phase-2"
+  },
+  "runtimeBinding": {
+    "primary": {
+      "checkoutDir": "/home/cx/vcompany",
+      "gitBranch": "feature/wo-neuro-gwt-orchestrate",
+      "dataRoot": "/home/cx/vcompany/data",
+      "profilePath": null,
+      "role": "primary",
+      "notes": "WO/registry 文档编辑默认 checkout"
+    },
+    "integrationRuntime": {
+      "checkoutDir": "/home/cx/.cursor/worktrees/integration-m0-runtime",
+      "gitBranch": "integration/m0-runtime",
+      "dataRoot": "/home/cx/vcompany/data",
+      "profilePath": "/home/cx/vcompany/data/deploy/profile.integration-local.json",
+      "role": "integration",
+      "notes": "18766 生效须改本 worktree 的 scripts/vp-dashboard-serve.py 并重启 vp-dashboard.service"
+    }
+  },
+  "verification": [
+    {
+      "id": "ROOTREDIR-V1",
+      "processRef": "④ 开发 · L0 静态（integration serve 源码断言）",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "integration worktree vp-dashboard-serve.py 含 GET / → 301/302 Location=/dashboard/（盘证：checklist 缺失时沿用 BOOT-01/DEV-TDD-01 惯例）",
+      "command": "python3 -c \"import re,sys; from pathlib import Path; t=Path('/home/cx/.cursor/worktrees/integration-m0-runtime/scripts/vp-dashboard-serve.py').read_text(encoding='utf-8'); ok=bool(re.search(r'if\\s+path\\s+in\\s*\\(\\s*[\\\"\\']{2}\\s*,\\s*[\\\"\\']/[\\\"\\']\\s*\\)', t)) and bool(re.search(r'send_response\\(\\s*30[12]\\s*\\)', t)) and '/dashboard/' in t and 'send_header' in t; sys.exit(0 if ok else 1)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V1.txt",
+      "expect": "exit 0；integration serve.py 对 path in (\"\", \"/\") 发出 301/302 且 Location 指向 /dashboard/"
+    },
+    {
+      "id": "ROOTREDIR-V2",
+      "processRef": "⑤ 验证 · L2 Playwright R2（真跑）",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "docs/03-ipd/m0-design/gov-console-测试方案_V3.md#B-ROOT-DIR-LISTING",
+      "action": "Playwright：R2-根路径不该吐目录列表",
+      "command": "cd tests/e2e && npx playwright test spec/02-regression.spec.ts -g \"R2\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V2.txt",
+      "expect": "exit 0；body 无 Directory listing / .env.delegated.local",
+      "verifyTimeoutSec": 120
+    },
+    {
+      "id": "ROOTREDIR-V3",
+      "processRef": "⑤ 验证 · live curl/HTTP 探针",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "docs/03-ipd/m0-design/gov-console-测试方案_V3.md#TC-GC-08",
+      "action": "对 http://127.0.0.1:18766/ 断言非 Directory listing；允许 301/302→/dashboard/ 或落地页无敏感枚举",
+      "command": "python3 -c \"import sys,urllib.error,urllib.request; url='http://127.0.0.1:18766/';\nclass NR(urllib.request.HTTPRedirectHandler):\n  def redirect_request(self,*a,**k): return None\nopener=urllib.request.build_opener(NR)\ntry:\n  r=opener.open(url, timeout=8); code=r.status; body=r.read(4096).decode('utf-8','replace'); loc=r.headers.get('Location') or ''\nexcept urllib.error.HTTPError as e:\n  code=e.code; body=(e.read(4096) if e.fp else b'').decode('utf-8','replace'); loc=(e.headers.get('Location') if e.headers else '') or ''\nexcept Exception as ex:\n  print(ex); sys.exit(2)\nbad=('Directory listing' in body) or ('.env.delegated.local' in body)\nok=(code in (301,302) and '/dashboard' in loc) or (code==200 and not bad)\nprint({'status':code,'location':loc,'bad':bad}); sys.exit(0 if ok and not bad else 1)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V3.txt",
+      "expect": "exit 0；非 Directory listing；301/302 Location 含 /dashboard 或 200 无敏感目录枚举",
+      "verifyTimeoutSec": 30
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/dashboard-root-redirect",
+    "runtimeBranch": "integration/m0-runtime",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/vp-dashboard-serve.py"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-DASHBOARD-ROOT-REDIRECT-01]"
+  },
+  "tags": [
+    "issue-remediation",
+    "hotfix",
+    "B-ROOT-DIR-LISTING",
+    "playwright-r2",
+    "blocks-PCFULL-TST-03"
+  ],
+  "createdAt": "2026-07-14T07:37:19+08:00",
+  "updatedAt": "2026-07-14T07:37:19+08:00",
+  "notes": "checklist 真源 data/role-standards/checklists/dev-v1.json 盘缺失，沿用既有 DEV WO（WO-DEV-PRESIDENT-CONSOLE-BOOT-01）惯例：qualityGoalId=DEV-TDD-01 + checklistRef 占位路径；待 CCB/恢复 checklist。上游阻塞：vp-next-wo-plan-20260713-gov-console-verification Phase 2 FULL-01 PCFULL-TST-03。盘证 live 18766 仍 Directory listing；primary 已有 redirect、integration 无 — 执行重心为 sync+重启。",
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "standalone",
+    "inferredFrom": "plan",
+    "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json#phase-2"
+  }
+}
