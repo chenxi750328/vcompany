@@ -191,19 +191,8 @@
     const vpHealthBannerEl = document.getElementById('vpHealthBanner');
     const vpHealthTextEl = document.getElementById('vpHealthText');
     const apiStatusEl = document.getElementById('apiStatus');
-    const dispatchProgressEl = document.getElementById('dispatchProgress');
-    const dpPhaseLabelEl = document.getElementById('dpPhaseLabel');
-    const dpDetailEl = document.getElementById('dpDetail');
-    const dpTimingEl = document.getElementById('dpTiming');
-    const dpPromptLinkEl = document.getElementById('dpPromptLink');
-    const dpElapsedEl = document.getElementById('dpElapsed');
-    const dpBarEl = document.getElementById('dpBar');
-
     let agents = [];
     let apiV2 = false;
-    let dispatchPollTimer = null;
-    let lastPromptViewUrl = '';
-    let lastPendingSnapshot = null;
     let dispatchCompleteShown = false;
     let dispatchPollTick = 0;
     /** 待办批示草稿：30s 自动刷新会重绘 DOM，须保留未提交输入 */
@@ -341,10 +330,6 @@
       if (Number.isNaN(t)) return false;
       return (Date.now() - t) / 1000 < (maxAgeSec || 90);
     }
-
-    let dispatchCompleteShown = false;
-
-    let dispatchPollTick = 0;
 
     function startDispatchPolling(promptViewUrl, opts) {
       stopDispatchPolling();
