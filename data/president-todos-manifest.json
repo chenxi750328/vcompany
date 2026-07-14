@@ -1,6 +1,6 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-07-14T17:23:40+08:00",
+  "updated": "2026-07-14T17:25:57+08:00",
   "primary": [
     {
       "todoId": "ceo-c10-b06-manifest-signoff",
@@ -9,14 +9,14 @@
       "title": "签批 · 登记 C10 B06（version-manifest ← B04）",
       "department": "IPD / C10 版本列车",
       "project": "vcompany · V1R100C10B06",
-      "status": "待签批",
+      "status": "已完成",
       "priority": "P0",
       "dueAt": "2026-07-14",
       "assigneeVPs": [
         "陈小五-VP"
       ],
       "delegateVPs": [],
-      "note": "2026-07-14 重提：陈克劳 USER-ACCEPTANCE R2=PASS（C1+C2 放行）。请阅决策单 §6 + R2。批准后登记 B06；禁 Agent 代登。manifest 现仍 B04。",
+      "note": "2026-07-14 总裁批准并登记 version-manifest current.build=B06 / V1R100C10B06。依据：USER-ACCEPTANCE R2 + FULL-V6 + 决策单§6。≠C10 GA。",
       "docLinks": [
         {
           "label": "真身验收 R2（放行）",
@@ -77,7 +77,7 @@
         "approve"
       ],
       "presidentDecision": {
-        "verdict": "conditional_reject_until_blocker_cleared",
+        "verdict": "approved",
         "at": "2026-07-14T15:02:09+08:00",
         "blockersCited": [
           "BLOCKER-GIT-THREE-LAYER / AP-F3 OPEN(P0)",
@@ -96,9 +96,15 @@
         "resubmitAt": "2026-07-14T17:23:40+08:00",
         "clearanceAudit": "FULL-V5",
         "fullV5Invalidated": true,
-        "awaiting": "president_approve"
+        "awaiting": "president_approve",
+        "approvedAt": "2026-07-14T17:25:57+08:00",
+        "manifestBuild": "B06"
       },
-      "updatedAt": "2026-07-14T17:23:40+08:00"
+      "updatedAt": "2026-07-14T17:25:57+08:00",
+      "presidentNote": "总裁看板批准 · manifest→V1R100C10B06",
+      "presidentAt": "2026-07-14T17:25:09.361286+08:00",
+      "approver": "human-president",
+      "decidedAt": "2026-07-14T17:25:57+08:00"
     },
     {
       "todoId": "ceo-tr1-merge-pr10",

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "vp-loop-status-v1",
+  "loopPurpose": "C10 B06 集成测通→发布",
+  "iteration": 7,
+  "updatedAt": "2026-07-14T17:25:57+08:00",
+  "auditV4": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V4.json",
+  "verdict": "PASS_WITH_NOTE",
+  "order0": "总裁签批后登记 version-manifest B06（禁止 Agent 代登）",
+  "blockersOpen": [
+    "AP-F3 wo-git-*-gate 仍缺 — 可 defer 至登记后"
+  ],
+  "readyForPresidentSignoff": true,
+  "phase": "B06_REGISTERED",
+  "manifest": "V1R100C10B06",
+  "next": "按 vc-v1-c10-release-plan 看 B07+；并行债见 R2 nextActions.order1",
+  "b06": {
+    "status": "done",
+    "via": "president approve",
+    "r2": "USER-ACCEPTANCE-…-R2 PASS"
+  }
+}

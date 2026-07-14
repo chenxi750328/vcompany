@@ -126,3 +126,12 @@ FULL-01 证据别名已映射：`data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FU
 - **附条件 / 驳回**：写明理由；manifest 保持 B04。
 
 更新于 `2026-07-14T17:23:40+08:00`。
+
+---
+
+## 7. 总裁批准 · 已登记 B06（2026-07-14T17:25:57+08:00）
+
+**裁决**：批准重提包。  
+**结果**：`data/version-manifest.json` → `current.build=B06` · `versionString=V1R100C10B06`（看板批准钩写入，非 Agent 手改）。  
+**范围**：gov-console 验证链可演示构建；**≠ C10 GA**。
+

@@ -3,13 +3,13 @@
   "releaseTrain": "R100",
   "fullName": "V1R100",
   "projectId": "vcompany-v1",
-  "updated": "2026-05-29T09:00:00+08:00",
+  "updated": "2026-07-14T17:25:09.360531+08:00",
   "current": {
     "deliveryMilestone": "C10",
-    "build": "B04",
-    "versionString": "V1R100C10B04",
-    "phase": "tr1_review",
-    "note": "TR1 预审轮次中；未 GA"
+    "build": "B06",
+    "versionString": "V1R100C10B06",
+    "phase": "build_registered",
+    "note": "gov-console 验证链 · 总裁签批登记（todo ceo-c10-b06-manifest-signoff）；≠C10 GA"
   },
   "milestones": [
     {
@@ -35,6 +35,14 @@
     }
   ],
   "buildLog": [
+    {
+      "version": "V1R100C10B06",
+      "date": "2026-07-14",
+      "note": "总裁看板批准",
+      "signedBy": "human-president",
+      "decisionRef": "data/ops/president-signoff/CEO-DECISION-C10-B06-manifest-20260714.json",
+      "todoId": "ceo-c10-b06-manifest-signoff"
+    },
     {
       "version": "V1R100C10B04",
       "date": "2026-05-29",

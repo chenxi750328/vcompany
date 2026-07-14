@@ -8,7 +8,7 @@
   "versionManifestRef": "data/version-manifest.json",
   "ftSrRegistryRef": "data/ops/m0-branch-ft-sr-registry-v1.json",
   "sliceGateScript": "python3 scripts/m0-ft-sr-slice-gate.py --slice {sliceId} --gate",
-  "updatedAt": "2026-07-13T19:25:00+08:00",
+  "updatedAt": "2026-07-14T17:26:17+08:00",
   "auditRemediation": {
     "verdictRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260713-RELEASE-PLAN-GOV-CONSOLE-B06.json",
     "remediationRef": "data/human-vp/outbox/vp-audit-remediation-20260713-B06-gov-console.json",
@@ -92,7 +92,7 @@
       "id": "V1R100C10B06",
       "buildCode": "B06",
       "label": "总裁台 boot 时序 · gov-console 全分层验证 · E2E/CI 接入",
-      "status": "planned",
+      "status": "registered",
       "deliveryClass": "milestone-batch",
       "workOrders": [
         {
@@ -107,7 +107,9 @@
           "deliveryClass": "standalone",
           "sliceId": "ft-exec-02-president-todos",
           "woRef": "data/work-orders/WO-DEV-PRESIDENT-CONSOLE-BOOT-01.json",
-          "parallelWith": ["WO-DEV-PRESIDENT-CONSOLE-JS-01"]
+          "parallelWith": [
+            "WO-DEV-PRESIDENT-CONSOLE-JS-01"
+          ]
         },
         {
           "woId": "WO-TEST-PRESIDENT-CONSOLE-FULL-01",
@@ -136,31 +138,49 @@
           {
             "id": "L0-S",
             "label": "静态 pytest",
-            "testCaseIds": ["TC-GC-05", "INT-GC-03"],
+            "testCaseIds": [
+              "TC-GC-05",
+              "INT-GC-03"
+            ],
             "command": "python3 -m pytest tests/unit/test_president_console_js.py -q --tb=short",
-            "woVerifyIds": ["PCFULL-TST-01", "PCBOOT-V1", "PCJS-V1"]
+            "woVerifyIds": [
+              "PCFULL-TST-01",
+              "PCBOOT-V1",
+              "PCJS-V1"
+            ]
           },
           {
             "id": "L0-D",
             "label": "Playwright 九页 pageerror",
-            "testCaseIds": ["TC-GC-06"],
+            "testCaseIds": [
+              "TC-GC-06"
+            ],
             "command": "cd tests/e2e && npx playwright test spec/00-health.spec.ts",
             "expect": "九页 DASHBOARD_PAGES pageerror 为空"
           },
           {
             "id": "L1",
             "label": "待办 TC-GC-02-D* · TC-GC-07",
-            "testCaseIds": ["TC-GC-02-D1", "TC-GC-02-D2", "TC-GC-07"],
+            "testCaseIds": [
+              "TC-GC-02-D1",
+              "TC-GC-02-D2",
+              "TC-GC-07"
+            ],
             "commands": [
               "cd tests/e2e && npx playwright test spec/03-todos.spec.ts -g \"TC-GC-02-D\"",
               "cd tests/e2e && npx playwright test spec/01-president-console.spec.ts -g \"待办\""
             ],
-            "woVerifyIds": ["PCBOOT-V2", "PCFULL-TST-03"]
+            "woVerifyIds": [
+              "PCBOOT-V2",
+              "PCFULL-TST-03"
+            ]
           },
           {
             "id": "L2",
             "label": "回归",
-            "testCaseIds": ["TC-GC-08"],
+            "testCaseIds": [
+              "TC-GC-08"
+            ],
             "command": "cd tests/e2e && npx playwright test spec/02-regression.spec.ts",
             "expect": "B-FRONTEND-DOUBLE-DECLARE-01/02 不复发"
           },
@@ -243,7 +263,10 @@
         "B06-GOV-SLICE-03 + B06-GOV-E2E-FULL 双 gate 绿",
         "version-manifest current.build 可登记 B06（总裁签批后）"
       ],
-      "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json"
+      "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json",
+      "registeredAt": "2026-07-14T17:26:17+08:00",
+      "manifestRef": "data/version-manifest.json#current.build=B06",
+      "acceptanceRef": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714-R2.json"
     },
     {
       "id": "V1R100C10B07",
