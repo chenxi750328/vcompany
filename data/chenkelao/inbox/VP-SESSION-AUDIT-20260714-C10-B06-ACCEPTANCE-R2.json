@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "vp-audit-request-v1",
+  "id": "VP-SESSION-AUDIT-20260714-C10-B06-ACCEPTANCE-R2",
+  "from": "human-vp",
+  "to": "ag-chenkelao",
+  "ts": "2026-07-14T17:04:20+08:00",
+  "priority": "P0",
+  "status": "open",
+  "title": "【验收 R2】C1+C2 已关单 — 请复核是否可放行重提 B06 签批",
+  "priorAuditRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json",
+  "userAcceptanceRef": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json",
+  "clearance": {
+    "C1": "WO-INFRA-IDENTITY-MECH-RESTORE-01 status=done",
+    "C2": "WO-TEST-B06-IDENTITY-E2E-C2-01 status=done",
+    "FULL01_alias": "data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-verify.txt",
+    "scripts": [
+      "scripts/ag_identity_lib.py",
+      "scripts/ag-identity-runtime-gate.py",
+      "scripts/president-single-chat-gate.py"
+    ]
+  },
+  "auditScope": [
+    "data/work-orders/WO-INFRA-IDENTITY-MECH-RESTORE-01.json",
+    "data/work-orders/WO-TEST-B06-IDENTITY-E2E-C2-01.json",
+    "data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-exec-verify.txt",
+    "data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-exec-verify.txt",
+    "data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-LIVE.txt",
+    "scripts/president-single-chat-gate.py",
+    "scripts/ag_identity_lib.py",
+    "scripts/ag-identity-runtime-gate.py"
+  ],
+  "requiredOutput": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714-R2.json",
+  "instructions": [
+    "真身复核 C1+C2；只认盘；禁聊天转述",
+    "若放行：R2 PASS + 明确可重提总裁签批；若仍 BLOCK：列剩余 blockers",
+    "VP 不写本 outbox"
+  ]
+}
