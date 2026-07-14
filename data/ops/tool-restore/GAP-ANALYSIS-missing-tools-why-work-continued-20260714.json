@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "tool-gap-cheat-analysis-v1",
+  "at": "2026-07-14T16:05:00+08:00",
+  "by": "human-vp-cursor",
+  "question": "这些文件都缺了，怎么没影响工作？是不是作弊？",
+  "items": [
+    {
+      "path": "docs/04-ops/roles/编排器.md",
+      "restoredFrom": "/mnt/d/work/AI PROGRAME/claude/编排器.md",
+      "statusNow": "restored",
+      "whyWorkContinued": "Cursor skill/agent 文案链真源，但机判原先不 assert 文件存在；编排实际跑 ~/.cursor/skills 操作化副本。",
+      "cheat": true,
+      "cheatMechanism": "实现层（skill）可空转；lint 不验真源 md → 假正常。已用 role-l2-truth-source-gate + lint 嵌入封口。"
+    },
+    {
+      "path": "docs/04-ops/roles/执行器.md",
+      "restoredFrom": "/mnt/d/work/AI PROGRAME/claude/执行器.md",
+      "statusNow": "restored",
+      "whyWorkContinued": "同上；checker skill 口头引用，派发不 Read 门禁失败。",
+      "cheat": true,
+      "cheatMechanism": "同编排器；已纳入 truth-source gate。"
+    },
+    {
+      "path": "docs/04-ops/roles/代码评审.md",
+      "restoredFrom": "agent-transcript Write（55999395…）",
+      "statusNow": "restored",
+      "whyWorkContinued": "陈方锦 agent 文件链 L2，CR 任务靠 PROMPT/模板应付，无脚本 assert 契约 md。",
+      "cheat": true,
+      "cheatMechanism": "agent 链真源不机判。已纳入 DEFAULT 真源集合。"
+    },
+    {
+      "path": "docs/04-ops/roles/环境维护.md",
+      "restoredFrom": "agent-transcript Write（55999395…）",
+      "statusNow": "restored",
+      "whyWorkContinued": "陈小六 agent 链 L2；环境活靠独立脚本/探针，不读契约 md。",
+      "cheat": true,
+      "cheatMechanism": "同代码评审。已纳入 DEFAULT 真源集合。"
+    },
+    {
+      "path": "scripts/wo-evidence-ci-gate.py",
+      "restoredFrom": "agent-transcript Write（55999395… Jul9 T3）",
+      "statusNow": "restored",
+      "whyWorkContinued": ".github/workflows 未挂此脚本；主会话建单靠 wo-verify-command-lint，不跑 evidence-ci 全量。",
+      "cheat": true,
+      "cheatMechanism": "落地了脚本却未强制进 CI → 缺文件无人发现；全量 --gate 今跑 ok=false（25 issues，历史 verify 命名债）。属「门禁未接线」。"
+    },
+    {
+      "path": "scripts/vp-doc-consistency-check.py",
+      "restoredFrom": "agent-transcript Write（5d6b9b71…）",
+      "statusNow": "restored",
+      "whyWorkContinued": "commit-msg hook 调用后带 `|| true`——文件缺失或检查失败都不挡提交。",
+      "cheat": true,
+      "cheatMechanism": ".git/hooks/commit-msg: `python3 …/vp-doc-consistency-check.py || true  # WARNING only, no block`。缺文件时 python 报错仍被吞掉，commit 照过——典型假绿钩子。"
+    },
+    {
+      "path": "scripts/vp-acceptance-gate.py",
+      "restoredFrom": "shim 新建（非独立历史正文）",
+      "statusNow": "shim→role_gate",
+      "whyWorkContinued": "从未存在独立 .py；真验收是 `role_gate.py --gate vp-acceptance-gate-v1` + gates JSON。近期关单走了 wo-close-after-verify + reporter-confirm，部分绕过口试里的 vp-acceptance-gate 话术。",
+      "cheat": "partial",
+      "cheatMechanism": "名实分裂：契约/口试写 vp-acceptance-gate，实现是 role_gate；缺 .py 不挡是因为路径本就不被调用。已补兼容入口，防「口头验收无脚本」。关单主路径是否强制跑本 gate 仍须审计点名。"
+    },
+    {
+      "path": "scripts/wo-git-*-gate.py",
+      "restoredFrom": "WO-INFRA-GIT-THREE-LAYER-GATE-01 新物化",
+      "statusNow": "restored(5)",
+      "whyWorkContinued": "业务 WO verification 未挂 git-gate；FULL 审计标 OPEN 可 defer。",
+      "cheat": true,
+      "cheatMechanism": "防 INC 复发的机判未进主链 verification → 缺了也不挡 console 交付绿。"
+    }
+  ],
+  "summaryRuling": "多数不是「缺了也能正确工作」，而是「门禁未接线 / || true 吞失败 / 实现层不读真源」——工作在空转或旁路，属于探测作弊或未上膛。已恢复文件 + 真源 fail-closed；evidence-ci 全量仍红暴露历史债，不得假装已全绿。",
+  "hooksEvidence": {
+    "commit-msg": ".git/hooks/commit-msg line: python3 \"$VC/scripts/vp-doc-consistency-check.py\" || true"
+  }
+}

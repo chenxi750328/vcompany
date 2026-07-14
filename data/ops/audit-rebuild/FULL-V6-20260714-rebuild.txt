@@ -1,0 +1,44 @@
+=== FULL-V6 rebuild @ 2026-07-14T16:03:38+08:00 ===
+--- truth ---
+{
+  "ok": true,
+  "vcRoot": "/home/cx/vcompany",
+  "required": [
+    "docs/04-ops/roles/编排器.md",
+    "docs/04-ops/roles/执行器.md",
+    "docs/04-ops/roles/代码评审.md",
+    "docs/04-ops/roles/环境维护.md"
+  ],
+  "present": [
+    "docs/04-ops/roles/编排器.md",
+    "docs/04-ops/roles/执行器.md",
+    "docs/04-ops/roles/代码评审.md",
+    "docs/04-ops/roles/环境维护.md"
+  ],
+  "missing": [],
+  "ruling": "PASS: L2 真源在盘"
+}
+exit:0
+--- files ---
+OK docs/04-ops/roles/编排器.md 7081
+OK docs/04-ops/roles/执行器.md 6039
+OK docs/04-ops/roles/代码评审.md 1798
+OK docs/04-ops/roles/环境维护.md 1908
+OK scripts/wo-evidence-ci-gate.py 4409
+OK scripts/vp-doc-consistency-check.py 5411
+OK scripts/vp-acceptance-gate.py 1063
+OK scripts/role_gate.py 12631
+--- wo-git ---
+5
+--- evidence-ci (expect fail historical) ---
+exit:1
+ok False n_issues 25
+--- commit-msg hook ---
+6:DOC_CHK="$VC/scripts/vp-doc-consistency-check.py"
+7:if [[ ! -f "$DOC_CHK" ]]; then
+8:  echo "vcompany git hook FAIL: missing $DOC_CHK（真源脚本不得缺位；禁止 || true 吞掉缺文件）" >&2
+12:python3 "$DOC_CHK" || true
+--- gap ---
+GAP_OK
+--- manifest ---
+B04

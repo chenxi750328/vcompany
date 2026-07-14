@@ -13,15 +13,28 @@ REQUIRED_BY_SKILL: dict[str, list[str]] = {
     ],
 }
 
+# Cursor agent L2 职权链（与 ~/.cursor/agents/*.md 对齐）
+REQUIRED_BY_AGENT: dict[str, list[str]] = {
+    "chenfangjin": ["docs/04-ops/roles/代码评审.md"],
+    "chenxiaoliu": ["docs/04-ops/roles/环境维护.md"],
+}
+
+# 默认真源集合：skill + agent 并集（--skill 未指定时）
+REQUIRED_DEFAULT: list[str] = []
+for _paths in list(REQUIRED_BY_SKILL.values()) + list(REQUIRED_BY_AGENT.values()):
+    for _p in _paths:
+        if _p not in REQUIRED_DEFAULT:
+            REQUIRED_DEFAULT.append(_p)
+
 
 def required_paths(skills: list[str] | None = None) -> list[str]:
     wanted: list[str] = []
     if skills:
         for s in skills:
             wanted.extend(REQUIRED_BY_SKILL.get(s, []))
+            wanted.extend(REQUIRED_BY_AGENT.get(s, []))
     else:
-        for paths in REQUIRED_BY_SKILL.values():
-            wanted.extend(paths)
+        wanted.extend(REQUIRED_DEFAULT)
     ordered: list[str] = []
     seen: set[str] = set()
     for p in wanted:
@@ -50,7 +63,7 @@ def check(vc: Path, skills: list[str] | None = None) -> dict:
         "ruling": (
             "PASS: L2 真源在盘"
             if not missing
-            else "FAIL: skill 所链 L2 真源缺失——实现层不得空转；先恢复 docs/04-ops/roles 契约 md"
+            else "FAIL: skill/agent 所链 L2 真源缺失——实现层不得空转；先恢复 docs/04-ops/roles 契约 md"
         ),
     }
 

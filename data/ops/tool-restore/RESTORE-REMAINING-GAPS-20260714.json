@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "tool-restore-v1",
+  "at": "2026-07-14T16:06:00+08:00",
+  "by": "human-vp-cursor",
+  "restored": [
+    {
+      "dst": "scripts/wo-evidence-ci-gate.py",
+      "src": "agent-transcript:55999395 Write Jul9 T3",
+      "note": "CI 曾规划未接线；全量 --gate 现 ok=false（历史 verify 命名债）"
+    },
+    {
+      "dst": "scripts/vp-doc-consistency-check.py",
+      "src": "agent-transcript:5d6b9b71 Write",
+      "note": "commit-msg 曾 || true；已加固缺文件即 FAIL"
+    },
+    {
+      "dst": "scripts/vp-acceptance-gate.py",
+      "src": "shim→role_gate.py --gate vp-acceptance-gate-v1",
+      "note": "历史无独立正文；真源为 gates JSON"
+    },
+    {
+      "dst": "docs/04-ops/roles/代码评审.md",
+      "src": "agent-transcript:55999395 Write"
+    },
+    {
+      "dst": "docs/04-ops/roles/环境维护.md",
+      "src": "agent-transcript:55999395 Write"
+    }
+  ],
+  "gapAnalysisRef": "data/ops/tool-restore/GAP-ANALYSIS-missing-tools-why-work-continued-20260714.json",
+  "truthSourceExpanded": "代码评审.md + 环境维护.md 纳入 role_l2_truth_source DEFAULT"
+}
