@@ -1,0 +1,20 @@
+{
+  "woId": "WO-MGMT-B05-DISPATCH-CLOSEOUT-01",
+  "auditApRef": "AP-B05-DEBT",
+  "path": "materialize_and_defer",
+  "chosen": "path_a",
+  "fromDefer": "B06",
+  "deferTo": "B13",
+  "closed": false,
+  "action": "defer",
+  "ghostWoId": "WO-DEV-PRESIDENT-DISPATCH-01",
+  "ghostMaterialized": true,
+  "refs": [
+    "data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json",
+    "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B05]"
+  ],
+  "presidentTodoId": "ceo-c10-b05-dispatch-defer",
+  "presidentApproved": false,
+  "note": "VP 账面 closeout；总裁 todo 仍待确认，不假装已批准",
+  "updatedAt": "2026-07-14T18:22:30+08:00"
+}

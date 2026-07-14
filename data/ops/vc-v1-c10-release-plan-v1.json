@@ -8,7 +8,7 @@
   "versionManifestRef": "data/version-manifest.json",
   "ftSrRegistryRef": "data/ops/m0-branch-ft-sr-registry-v1.json",
   "sliceGateScript": "python3 scripts/m0-ft-sr-slice-gate.py --slice {sliceId} --gate",
-  "updatedAt": "2026-07-14T17:31:01+08:00",
+  "updatedAt": "2026-07-14T18:22:30+08:00",
   "auditRemediation": {
     "verdictRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260713-RELEASE-PLAN-GOV-CONSOLE-B06.json",
     "remediationRef": "data/human-vp/outbox/vp-audit-remediation-20260713-B06-gov-console.json",
@@ -37,21 +37,22 @@
       "id": "V1R100C10B05",
       "buildCode": "B05",
       "label": "总裁台 shadow 止血 · JS 重复声明修复（DISPATCH + CONSOLE-JS）",
-      "status": "in_progress",
+      "status": "deferred",
       "deliveryClass": "standalone",
       "workOrders": [
         {
           "woId": "WO-DEV-PRESIDENT-DISPATCH-01",
           "deliveryClass": "standalone",
           "sliceId": "ft-exec-03-president-ui",
-          "statusRef": "open_or_done",
-          "note": "B05 shadow 止血；盘无 WO JSON 时以 plan 占位引用；关单须 WO-DEV-PRESIDENT-CONSOLE-JS-01 全绿"
+          "statusRef": "deferred",
+          "woRef": "data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json",
+          "note": "deferTo B13；AP-B05-DEBT 路径 A 已物化幽灵单（materializedBy WO-MGMT-B05-DISPATCH-CLOSEOUT-01）；非假 open"
         },
         {
           "woId": "WO-DEV-PRESIDENT-CONSOLE-JS-01",
           "deliveryClass": "standalone",
           "sliceId": "ft-exec-03-president-ui",
-          "statusRef": "open",
+          "statusRef": "done",
           "woRef": "data/work-orders/WO-DEV-PRESIDENT-CONSOLE-JS-01.json"
         }
       ],
@@ -83,7 +84,7 @@
       ],
       "exitCriteria": [
         "WO-DEV-PRESIDENT-CONSOLE-JS-01 verification PCJS-V1~V3 全绿（PCJS-V4 人工签批除外）",
-        "WO-DEV-PRESIDENT-DISPATCH-01 可关单或显式 defer 至 B06（须 CCB/总裁留痕）",
+        "WO-DEV-PRESIDENT-DISPATCH-01 已物化并显式 defer 至 B13（须 CCB/总裁留痕；todo=ceo-c10-b05-dispatch-defer 待批）",
         "B05-GOV-SLICE-03 slice gate exit 0",
         "ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP 静态层（L0-S）已修复"
       ]
@@ -338,9 +339,12 @@
     },
     {
       "id": "BLOCKER-WO-DISPATCH-MISSING",
-      "severity": "P2",
-      "description": "WO-DEV-PRESIDENT-DISPATCH-01.json 盘缺失；B05 workOrders 仅 plan 占位",
-      "action": "checker 从 links 追溯或补建 WO"
+      "severity": "P3",
+      "description": "WO-DEV-PRESIDENT-DISPATCH-01.json 已由 WO-MGMT-B05-DISPATCH-CLOSEOUT-01 物化；status=deferred（deferTo B13）；原「盘缺失」已消除",
+      "action": "B13 再取回真实剩余工作；总裁 todo ceo-c10-b05-dispatch-defer 待批（勿假装已批准）",
+      "closedAt": "2026-07-14T18:22:30+08:00",
+      "closedBy": "human-vp",
+      "closeRef": "data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-debt-trail.json"
     },
     {
       "id": "BLOCKER-INFRA-CI-WO",

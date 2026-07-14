@@ -1,0 +1,20 @@
+{
+  "id": "ceo-c10-b05-dispatch-defer-pending",
+  "presidentTodoId": "ceo-c10-b05-dispatch-defer",
+  "schemaVersion": "president-decision-stub-v1",
+  "topic": "B05 DISPATCH-01 显式 defer 至 B13（AP-B05-DEBT）",
+  "relatedWoId": "WO-MGMT-B05-DISPATCH-CLOSEOUT-01",
+  "ghostWoId": "WO-DEV-PRESIDENT-DISPATCH-01",
+  "awaiting_president": true,
+  "approved": false,
+  "decision": null,
+  "summary": "VP 已走路径 A：物化 WO-DEV-PRESIDENT-DISPATCH-01 并 deferred→B13；release-plan B05 status=deferred。本 stub 仅声明 awaiting_president，不将 todo 标成已批准。",
+  "refs": [
+    "data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json",
+    "data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-debt-trail.json",
+    "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B05]"
+  ],
+  "createdAt": "2026-07-14T18:22:30+08:00",
+  "createdBy": "human-vp",
+  "roleAs": "执行器 · B05-DEBT"
+}

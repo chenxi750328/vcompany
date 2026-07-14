@@ -1,0 +1,76 @@
+{
+  "id": "WO-DEV-PRESIDENT-DISPATCH-01",
+  "kind": "dev",
+  "title": "总裁台 dispatch UI / 进度轮询（账面物化 · defer 至 B13）",
+  "status": "deferred",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "历史 DISPATCH 相关工作 owner；本单为 AP-B05-DEBT 账面物化 stub，非新开执行。"
+  },
+  "goal": "总裁台 dispatch 相关工作（president-console dispatch UI / 进度轮询等）。因 AP-B05-DEBT / B06 已 registered，本单显式 defer 至 B13；不以假 open 挂账。真实剩余工作跟 B13，非本 closeout 节点执行。",
+  "deliverables": [
+    "dashboard/president-console.html — dispatch UI / 进度轮询相关（历史 commit 74f474cd 及 WO-DEV-PRESIDENT-CONSOLE-JS-01 已落地的 JS 止血部分；本单仅账面占位）"
+  ],
+  "links": {
+    "materializedBy": "WO-MGMT-B05-DISPATCH-CLOSEOUT-01",
+    "deferTo": "B13",
+    "fromDefer": "B06",
+    "fromDeferNote": "原 B05 EC「defer 至 B06」已过期（B06 registered）",
+    "blocksRelation": {
+      "woId": "WO-DEV-PRESIDENT-CONSOLE-JS-01",
+      "status": "done",
+      "note": "CONSOLE-JS 已 done；不再以 blocksDispatchClose 阻挡本单关/ defer"
+    },
+    "sourceRef": [
+      "data/work-orders/WO-MGMT-B05-DISPATCH-CLOSEOUT-01.json",
+      "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B05]",
+      "74f474cd — [WO-DEV-PRESIDENT-DISPATCH-01] integration worktree president-console.html 重复 const"
+    ],
+    "auditApRef": "AP-B05-DEBT",
+    "presidentTodoId": "ceo-c10-b05-dispatch-defer"
+  },
+  "verification": [
+    {
+      "id": "PDD-STUB-01",
+      "processRef": "⑤ 验证 · 账面 stub（closeout 不要求 lint 绿）",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "stub存在性/可跑锚点（本单为账面物化，非完整 DEV verification）",
+      "command": "python3 -c \"print('OK PDD-STUB')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-PRESIDENT-DISPATCH-01-PDD-STUB-01.txt",
+      "expect": "exit 0；打印 OK PDD-STUB"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "dashboard/president-console.html",
+      "data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json"
+    ],
+    "relatedVerifyIds": [
+      "PDD-STUB-01"
+    ],
+    "commitPolicy": "本单 deferred；执行期 commit 首行 [WO-DEV-PRESIDENT-DISPATCH-01]"
+  },
+  "tags": [
+    "B05",
+    "B13",
+    "AP-B05-DEBT",
+    "deferred",
+    "materialized-stub",
+    "dispatch"
+  ],
+  "createdAt": "2026-07-14T18:22:30+08:00",
+  "updatedAt": "2026-07-14T18:22:30+08:00",
+  "notes": [
+    "账面物化，非新开执行；由 WO-MGMT-B05-DISPATCH-CLOSEOUT-01 路径 A 落盘以消除幽灵引用。",
+    "真实剩余工作跟 B13；总裁 todo ceo-c10-b05-dispatch-defer 仍待确认，不假装已批准。",
+    "fromDefer=B06 已过期；deferTo=B13。"
+  ]
+}
