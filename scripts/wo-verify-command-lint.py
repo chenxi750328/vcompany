@@ -88,6 +88,34 @@ def lint_wo(path: Path) -> list[str]:
         issues.extend(lint_release_plan(wo))
     except ImportError as e:
         issues.append(f"{wo.get('id') or '?'}: releasePlan lint unavailable: {e}")
+
+    # 工具完备性：checklistRef / command 引用的仓库内脚本须存在（避免 lint 绿但关单工具已丢）
+    for v in wo.get("verification") or []:
+        if not isinstance(v, dict):
+            continue
+        vid = v.get("id") or "?"
+        cref = (v.get("checklistRef") or "").strip()
+        if cref:
+            cref_path = cref.split("#", 1)[0].strip()
+            if cref_path.startswith("data/") or cref_path.startswith("docs/"):
+                if not (VC / cref_path).is_file():
+                    issues.append(
+                        f"{vid}: checklistRef missing on disk: {cref_path} "
+                        f"(tool completeness; restore before lint-pass)"
+                    )
+        cmd = (v.get("command") or "").strip()
+        if not cmd:
+            continue
+        for m in re.finditer(
+            r"(?:python3\s+|bash\s+|sh\s+)?([\w./-]+\.(?:py|sh))\b", cmd
+        ):
+            rel = m.group(1).lstrip("./")
+            if rel.startswith("scripts/") or rel.startswith("tests/"):
+                if not (VC / rel).is_file():
+                    issues.append(
+                        f"{vid}: command script missing on disk: {rel} "
+                        f"(tool completeness)"
+                    )
     return issues
 
 
