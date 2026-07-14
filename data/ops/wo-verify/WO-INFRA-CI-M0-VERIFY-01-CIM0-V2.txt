@@ -1,0 +1,13 @@
+=== WO-INFRA-CI-M0-VERIFY-01 node=exec checker verify ===
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-CI-M0-VERIFY-01.json
+checkedAt: 2026-07-14T09:00:39+08:00
+cwd: /home/cx/vcompany
+branch: feature/infra-ci-m0-verify
+HEAD: c05c680b27697d7aa850963307aff5766fbf817d
+
+======== CIM0-V2 ========
+command: python3 -m pytest tests/unit/test_president_console_js.py tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short
+.........                                                                [100%]
+9 passed in 0.03s
+exit=0
+

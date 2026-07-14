@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-CI-M0-VERIFY-01.json": []
+  }
+}
