@@ -2,7 +2,7 @@
   "id": "WO-TEST-B07-INTEGRATION-SLICE-01",
   "kind": "test",
   "title": "TEST·B07 slice-integration 系统测跑绿（NOTE-2 量化 · testCaseIds+gate）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -101,7 +101,7 @@
     "B07-INTEGRATION"
   ],
   "createdAt": "2026-07-14T18:20:00+08:00",
-  "updatedAt": "2026-07-14T18:32:03+08:00",
+  "updatedAt": "2026-07-14T18:32:39+08:00",
   "notes": [
     "dependsOn WO-INFRA-B07-INTEGRATION-ALIGN-01：checker 不得跳过 dependsOn。",
     "NOTE-2：禁止口头系统测 PASS；Q-TST-003 参数化为 slice-integration gate + 写死 testCaseIds。",
@@ -120,5 +120,9 @@
     "sliceId": "slice-integration",
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#nextActions[order=2]",
     "note": "C10 B07 EC1 · slice-integration 系统测量化验收"
-  }
+  },
+  "closedAt": "2026-07-14T18:32:39+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/ops/wo-verify/WO-TEST-B07-INTEGRATION-SLICE-01-exec-verify.txt",
+  "closeNote": "SLICE-V1/V2/LINT exit 0; reporter-confirm"
 }

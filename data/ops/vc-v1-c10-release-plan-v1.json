@@ -8,7 +8,7 @@
   "versionManifestRef": "data/version-manifest.json",
   "ftSrRegistryRef": "data/ops/m0-branch-ft-sr-registry-v1.json",
   "sliceGateScript": "python3 scripts/m0-ft-sr-slice-gate.py --slice {sliceId} --gate",
-  "updatedAt": "2026-07-14T18:22:30+08:00",
+  "updatedAt": "2026-07-14T18:33:16+08:00",
   "auditRemediation": {
     "verdictRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260713-RELEASE-PLAN-GOV-CONSOLE-B06.json",
     "remediationRef": "data/human-vp/outbox/vp-audit-remediation-20260713-B06-gov-console.json",
@@ -273,9 +273,13 @@
       "id": "V1R100C10B07",
       "buildCode": "B07",
       "label": "C10 集成枝合批 · dashboard 余切片",
-      "status": "planning",
+      "status": "gates_green_awaiting_signoff_audit",
       "deliveryClass": "milestone-batch",
-      "workOrders": [],
+      "workOrders": [
+        "WO-INFRA-B07-INTEGRATION-ALIGN-01",
+        "WO-TEST-B07-INTEGRATION-SLICE-01",
+        "WO-MGMT-B05-DISPATCH-CLOSEOUT-01"
+      ],
       "verificationGates": [
         {
           "id": "B07-INTEGRATION",
@@ -290,10 +294,17 @@
       "planRef": "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json",
       "auditInboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-PLAN.json",
       "liveProbe": {
-        "sliceIntegrationGate": "fail_script_missing",
-        "missingScript": "scripts/m0-stack-sched-alignment-test-gate.py",
-        "probedAt": "2026-07-14T17:31:01+08:00"
-      }
+        "sliceIntegrationGate": "pass",
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate",
+        "probedAt": "2026-07-14T18:33:16+08:00",
+        "note": "m0-stack-sched-alignment-test-gate.py on disk; INFRA+TEST WO done"
+      },
+      "execCloseRefs": {
+        "infra": "done · 71a7af6 + wo-close",
+        "test": "done · a8c75ef + wo-close",
+        "mgmtB05": "done · ba481de + wo-close (DISPATCH-01 deferred→B13)"
+      },
+      "s4AuditInboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-RELEASE.json"
     },
     {
       "id": "V1R100C10B13",

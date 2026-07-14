@@ -1,6 +1,6 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-07-14T17:31:01+08:00",
+  "updated": "2026-07-14T18:33:34+08:00",
   "primary": [
     {
       "todoId": "ceo-c10-b05-dispatch-defer",
@@ -10,22 +10,30 @@
       "title": "确认 · B05 DISPATCH-01 关单或正式 defer",
       "department": "IPD / C10",
       "project": "vcompany · V1R100C10B05",
-      "status": "视审计",
+      "status": "待确认·defer留痕",
       "dueAt": "2026-07-16",
       "assigneeVPs": [
         "陈小五-VP"
       ],
-      "note": "release-plan 仍标 B05 in_progress；DISPATCH-01 占位。若陈克劳 AP-B05-DEBT 要求总裁确认，再改为待签批；否则 VP/CCB 留痕即可。",
+      "note": "VP 已物化 WO-DEV-PRESIDENT-DISPATCH-01 并 defer→B13；B05 status=deferred；debt-trail 在盘。stub: data/ops/president-signoff/ceo-c10-b05-dispatch-defer-pending.json（presidentApproved=false）。请确认或批 defer。",
       "docLinks": [
         {
-          "label": "B07 计划 gaps.G3",
-          "path": "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json"
+          "label": "debt-trail",
+          "path": "data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-debt-trail.json"
+        },
+        {
+          "label": "pending stub",
+          "path": "data/ops/president-signoff/ceo-c10-b05-dispatch-defer-pending.json"
+        },
+        {
+          "label": "DISPATCH-01",
+          "path": "data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json"
         }
       ],
       "actions": [
         "open_docs"
       ],
-      "updatedAt": "2026-07-14T17:31:01+08:00"
+      "updatedAt": "2026-07-14T18:33:34+08:00"
     },
     {
       "todoId": "ceo-c10-b07-manifest-signoff",
@@ -35,12 +43,12 @@
       "title": "签批 · 登记 C10 B07（version-manifest ← B06）",
       "department": "IPD / C10 版本列车",
       "project": "vcompany · V1R100C10B07",
-      "status": "挂起·待审计执行",
+      "status": "挂起·待放行审计",
       "dueAt": "2026-07-15",
       "assigneeVPs": [
         "陈小五-VP"
       ],
-      "note": "B06 已登记。B07 计划已交陈克劳审计（inbox …-B07-PLAN）。审计 PASS 且 B07 门禁绿后改「待签批」再请批。禁 Agent 代登。",
+      "note": "计划审计已 PASS_WITH_NOTE；INFRA/TEST/B05-CLOSEOUT 三 WO done；slice-integration gate exit 0。已交陈克劳 S4 放行审计（inbox …-B07-RELEASE）。放行后再改「待签批」。禁 Agent 代登。",
       "docLinks": [
         {
           "label": "B07 执行计划",
@@ -57,15 +65,23 @@
         {
           "label": "当前 manifest",
           "path": "data/version-manifest.json"
+        },
+        {
+          "label": "放行审计包",
+          "path": "data/human-vp/outbox/vp-audit-package-20260714-c10-b07-release.json"
+        },
+        {
+          "label": "放行审计 inbox",
+          "path": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-RELEASE.json"
         }
       ],
       "actions": [
         "open_docs"
       ],
-      "updatedAt": "2026-07-14T17:31:01+08:00",
+      "updatedAt": "2026-07-14T18:33:34+08:00",
       "presidentDecision": {
         "resubmitReady": false,
-        "awaiting": "chenkelao_plan_audit_then_exec"
+        "awaiting": "chenkelao_release_audit"
       }
     },
     {
