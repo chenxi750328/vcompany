@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "tool-restore-v1",
+  "at": "2026-07-14T15:57:34+08:00",
+  "by": "human-vp-cursor",
+  "sourceDir": "/mnt/d/work/AI PROGRAME/claude",
+  "restored": [
+    {
+      "src": "编排器.md",
+      "dst": "docs/04-ops/roles/编排器.md",
+      "bytes": 7081,
+      "mtimeNote": "2026-07-09 陈克劳 draft"
+    },
+    {
+      "src": "执行器.md",
+      "dst": "docs/04-ops/roles/执行器.md",
+      "bytes": 6039,
+      "mtimeNote": "2026-07-09 陈克劳 draft"
+    },
+    {
+      "src": "口试卡_*.md",
+      "dst": "docs/04-ops/role-oral-exams/",
+      "note": "同目录配套"
+    }
+  ],
+  "alsoLanded": [
+    "scripts/role-l2-truth-source-gate.py",
+    "scripts/lib/role_l2_truth_source.py",
+    "wo-verify-command-lint embeds L2 truth-source check"
+  ],
+  "gates": {
+    "role-l2-truth-source-gate": 0,
+    "wo-verify-command-lint-sample": 0
+  },
+  "notInDBackup": [
+    "scripts/wo-evidence-ci-gate.py",
+    "scripts/vp-doc-consistency-check.py",
+    "scripts/vp-acceptance-gate.py",
+    "docs/04-ops/roles/代码评审.md",
+    "docs/04-ops/roles/环境维护.md"
+  ]
+}

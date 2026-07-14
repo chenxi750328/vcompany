@@ -2,6 +2,7 @@
 """WO verification command 反作弊 lint · 禁 ; true / 空 command / 纯存在性验收。
 
 G2（编排器.md）：test -f/-s、ls 路径、echo OK 等不得作为 verification 的唯一判据。
+前置：L2 真源 md（skill 所链）必须在盘——见 role-l2-truth-source-gate。
 """
 from __future__ import annotations
 
@@ -14,6 +15,11 @@ from pathlib import Path
 from vcompany_paths import VC
 
 from wo_release_plan_lib import lint_release_plan
+
+_LIB = Path(__file__).resolve().parent / "lib"
+if str(_LIB) not in sys.path:
+    sys.path.insert(0, str(_LIB))
+from role_l2_truth_source import truth_source_issues  # noqa: E402
 
 BANNED = (
     re.compile(r";\s*true\s*$"),
@@ -154,6 +160,10 @@ def main() -> int:
     if not paths:
         paths = [VC / "data/work-orders/WO-MGMT-M0-STACK-01.json"]
     all_issues: dict[str, list[str]] = {}
+    # 真源缺位：整次 lint 失败（与单 WO 无关）——skill 链到的契约 md 必须在盘
+    ts_issues = truth_source_issues(VC)
+    if ts_issues:
+        all_issues["__L2_TRUTH_SOURCE__"] = ts_issues
     for p in paths:
         if p.is_file():
             all_issues[p.name] = lint_wo(p)
