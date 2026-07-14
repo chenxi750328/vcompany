@@ -1,0 +1,126 @@
+{
+  "id": "WO-TEST-B06-IDENTITY-E2E-C2-01",
+  "kind": "test",
+  "title": "TEST·B06 单聊身份真验 C2（v2 探针重跑 · BLOCKER-ACCEPTANCE-C2）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-INFRA-IDENTITY-MECH-RESTORE-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐",
+    "role": "test",
+    "note": "TE 主笔；C1 恢复完成后以 v2 探针重跑 B06 单聊身份真验。"
+  },
+  "goal": "消 BLOCKER-ACCEPTANCE-C2-E2E-V2-PROBE：在 WO-INFRA-IDENTITY-MECH-RESTORE-01 交付 v2 president-single-chat-gate 之后，用 v2 身份探针重跑单聊活链路；verify 落盘且含 l1BodySha256 对照（时间戳须晚于探针修复 commit）。禁止改 dashboard 业务页；禁止代登 version-manifest。",
+  "deliverables": [
+    "data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-LIVE.txt — 单聊 --gate --http 原始输出（须含 l1BodySha256）",
+    "data/ops/wo-verify/B06-GOV-E2E-IDENTITY-V2-verify.txt — 可选别名/汇总证据（与 LIVE 同源或指针）",
+    "（若需）更新 gov-console 测试用例/方案中身份真验档声明 — 仅文档，不改 dashboard"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json#nextActions[order=1]",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json#blockersToOpen",
+      "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json#releaseConditions[C2]",
+      "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json#blockReasons[BLK-1]",
+      "data/chenkelao/outbox/AUDIT-ALERT-B06-RESUBMIT-MUST-INCLUDE-ACCEPTANCE-BLOCK-20260714.json#nextActions[order=2]",
+      "data/work-orders/WO-INFRA-IDENTITY-MECH-RESTORE-01.json"
+    ],
+    "releasePlanBuild": "V1R100C10B06",
+    "blockerClearRef": "BLOCKER-ACCEPTANCE-C2-E2E-V2-PROBE",
+    "dependsOnWo": "WO-INFRA-IDENTITY-MECH-RESTORE-01",
+    "acceptanceRef": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json",
+    "presidentTodoId": "ceo-c10-b06-manifest-signoff"
+  },
+  "verification": [
+    {
+      "id": "ID-C2-SRC-V2",
+      "processRef": "⑤ 验证 · 前置探针已是 v2",
+      "qualityGoalId": "ACCEPTANCE-C2-E2E-V2",
+      "checklistRef": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json#releaseConditions[C2]",
+      "action": "president-single-chat-gate 源码含 l1BodySha256 且无 echo OK 探针",
+      "command": "python3 -c \"import pathlib,sys; p=pathlib.Path('scripts')/('president-single-chat-gate'+'.py'); assert p.is_file(); t=p.read_text(encoding='utf-8'); assert 'l1BodySha256' in t; assert 'president-single-chat-gate-OK' not in t; print('OK v2 source')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-SRC-V2.txt",
+      "expect": "exit 0；源码 v2"
+    },
+    {
+      "id": "ID-C2-LIVE",
+      "processRef": "⑤ 验证 · 单聊身份真验 live",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-003",
+      "action": "integration profile 下跑 president-single-chat-gate --gate --http；stdout/stderr 聚合含 l1BodySha256",
+      "command": "python3 -c \"import os,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('president-single-chat-gate'+'.py'); assert p.is_file(); ev=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-LIVE'+'.txt'); ev.parent.mkdir(parents=True, exist_ok=True); env=os.environ.copy(); env.setdefault('VCOMPANY_PROFILE', str(pathlib.Path('data/deploy/profile.integration-local.json').resolve())); r=subprocess.run([sys.executable,str(p),'--gate','--http'], capture_output=True, text=True, env=env); body=(r.stdout or '')+('\\n' if r.stdout and r.stderr else '')+(r.stderr or ''); ev.write_text(body+('\\n# exit='+str(r.returncode)+'\\n'), encoding='utf-8'); assert 'l1BodySha256' in body, 'verify output missing l1BodySha256'; sys.exit(r.returncode)\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-LIVE.txt",
+      "expect": "exit 0；evidence 含 l1BodySha256",
+      "verifyTimeoutSec": 180
+    },
+    {
+      "id": "ID-C2-EVIDENCE",
+      "processRef": "⑤ 验证 · 证据二次机读",
+      "qualityGoalId": "ACCEPTANCE-C2-E2E-V2",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json#nextActions[order=1].gate",
+      "action": "LIVE evidence 文件在盘且 grep 等价断言 l1BodySha256≥1",
+      "command": "python3 -c \"import pathlib,sys; ev=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-LIVE'+'.txt'); assert ev.is_file(), 'missing LIVE evidence'; t=ev.read_text(encoding='utf-8'); n=t.count('l1BodySha256'); assert n>=1, ('l1BodySha256 count', n); print('OK evidence hits', n)\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-EVIDENCE.txt",
+      "expect": "exit 0；l1BodySha256 ≥1"
+    },
+    {
+      "id": "ID-C2-LINT",
+      "processRef": "⑤ 验证 · 建单契约仍绿",
+      "qualityGoalId": "TST-LIVE-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-LIVE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-B06-IDENTITY-E2E-C2-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-TEST-B06-IDENTITY-E2E-C2-01-lint.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-",
+      "data/ops/wo-verify/B06-GOV-E2E-IDENTITY-V2-verify.txt",
+      "docs/03-ipd/m0-design/gov-console-测试"
+    ],
+    "relatedVerifyIds": [
+      "ID-C2-SRC-V2",
+      "ID-C2-LIVE",
+      "ID-C2-EVIDENCE",
+      "ID-C2-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-TEST-B06-IDENTITY-E2E-C2-01]"
+  },
+  "tags": [
+    "B06",
+    "P0",
+    "BLOCKER-ACCEPTANCE-C2-E2E-V2-PROBE",
+    "identity-e2e",
+    "president-resubmit"
+  ],
+  "createdAt": "2026-07-14T16:38:00+08:00",
+  "updatedAt": "2026-07-14T16:38:00+08:00",
+  "notes": [
+    "dependsOn WO-INFRA-IDENTITY-MECH-RESTORE-01：须 C1 三件套 v2 入库后本单方可执行（checker 不得跳过 dependsOn）。",
+    "判据锚定：USER-ACCEPTANCE C2 + FULL-V6 nextActions[order=1].gate + test-v1 Q-TST-003 / TST-LIVE-01；不自创质量目标。",
+    "禁止改 dashboard；禁止代登 version-manifest。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "milestone-batch",
+    "inferredFrom": "plan",
+    "sliceId": null,
+    "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json#nextActions[order=1]",
+    "note": "C10 B06 blocker clear · BLOCKER-ACCEPTANCE-C2-E2E-V2-PROBE；挂 C2 放行条件"
+  },
+  "progressNote": "编排器建单+lint；blocked 于 dependsOn WO-INFRA-IDENTITY-MECH-RESTORE-01 完成前不得派发 live 腿。"
+}

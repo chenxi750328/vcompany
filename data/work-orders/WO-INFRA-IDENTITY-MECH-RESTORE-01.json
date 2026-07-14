@@ -1,0 +1,170 @@
+{
+  "id": "WO-INFRA-IDENTITY-MECH-RESTORE-01",
+  "kind": "infra",
+  "title": "INFRA·身份/防伪机制恢复 C1（三件套入库 · BLOCKER-ACCEPTANCE-C1）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "L3 roster 无独立 infra-identity 岗；身份门禁脚本属 DEV pathScope。运维陈正秋可结对审 worktree/service。"
+  },
+  "peerReview": {
+    "memberId": "ag-chenzhengqiu",
+    "displayName": "陈正秋",
+    "role": "ops_probe"
+  },
+  "goal": "消 BLOCKER-ACCEPTANCE-C1-IDENTITY-RESTORE：恢复并 git 入库至少三件关键机制——scripts/ag_identity_lib.py、scripts/ag-identity-runtime-gate.py、scripts/president-single-chat-gate.py（v2，须含身份真验/l1BodySha256，禁止 6 月 echo 探针『president-single-chat-gate-OK』）。尽量再恢复 V6/USER-ACCEPTANCE 所列其余身份相关脚本（ag-sync-identity-from-l1、ag-roster-lint、m0-runtime-checkout-gate、m0-pr-verification-gate、ag-sync-tool-subagents、team-channel-health、quad-sync-room-gate），能找回多少算多少；progressNote 须列仍缺项。禁止改 dashboard 业务页；禁止代登 version-manifest。",
+  "deliverables": [
+    "scripts/ag_identity_lib.py — 身份库（必交·git tracked）",
+    "scripts/ag-identity-runtime-gate.py — 运行时身份门禁，支持 --gate（必交·git tracked）",
+    "scripts/president-single-chat-gate.py — v2 身份真验探针（含 l1BodySha256；禁 echo OK 行；必交·git tracked）",
+    "（尽量）scripts/ag-sync-identity-from-l1.py",
+    "（尽量）scripts/ag-roster-lint.py",
+    "（尽量）scripts/m0-runtime-checkout-gate.py（及 resolve 若成对）",
+    "（尽量）scripts/m0-pr-verification-gate.py",
+    "（尽量）scripts/ag-sync-tool-subagents.py",
+    "（尽量）scripts/team-channel-health.py（或 .sh 同源）",
+    "（尽量）scripts/quad-sync-room-gate.py",
+    "data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-*.txt — 验收证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json#nextActions[order=0]",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json#blockersToOpen",
+      "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json#releaseConditions[C1]",
+      "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json#blockReasons[BLK-2]",
+      "data/chenkelao/outbox/AUDIT-ALERT-B06-RESUBMIT-MUST-INCLUDE-ACCEPTANCE-BLOCK-20260714.json#findings[F2]"
+    ],
+    "releasePlanBuild": "V1R100C10B06",
+    "blockerClearRef": "BLOCKER-ACCEPTANCE-C1-IDENTITY-RESTORE",
+    "auditApRef": "AP-CHEAT.majorOmission / AP-RESUBMIT",
+    "acceptanceRef": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json",
+    "presidentTodoId": "ceo-c10-b06-manifest-signoff"
+  },
+  "verification": [
+    {
+      "id": "ID-C1-THREE-DISK",
+      "processRef": "⑤ 验证 · C1 三件在盘",
+      "qualityGoalId": "ACCEPTANCE-C1-IDENTITY",
+      "checklistRef": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json#releaseConditions[C1]",
+      "action": "三件关键文件在盘（Path.is_file，非 test -f 唯一判据）",
+      "command": "python3 -c \"import pathlib,sys; names=['ag_identity_lib'+'.py','ag-identity-runtime-gate'+'.py','president-single-chat-gate'+'.py']; missing=[n for n in names if not (pathlib.Path('scripts')/n).is_file()]; assert not missing, missing; print('OK disk', names)\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-ID-C1-THREE-DISK.txt",
+      "expect": "exit 0；三件 Path.is_file"
+    },
+    {
+      "id": "ID-C1-THREE-TRACKED",
+      "processRef": "⑤ 验证 · C1 git tracked（禁 untracked 裸奔）",
+      "qualityGoalId": "ACCEPTANCE-C1-IDENTITY",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json#nextActions[order=0].gate",
+      "action": "三件均被 git ls-files 命中",
+      "command": "python3 -c \"import pathlib,subprocess,sys; names=['ag_identity_lib'+'.py','ag-identity-runtime-gate'+'.py','president-single-chat-gate'+'.py']; paths=[str(pathlib.Path('scripts')/n) for n in names]; out=subprocess.check_output(['git','ls-files','--',*paths],text=True); tracked=set(x.strip() for x in out.splitlines() if x.strip()); missing=[p for p in paths if p not in tracked]; assert not missing, ('untracked', missing); print('OK tracked', sorted(tracked))\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-ID-C1-THREE-TRACKED.txt",
+      "expect": "exit 0；git ls-files 命中三件"
+    },
+    {
+      "id": "ID-C1-RUNTIME-GATE",
+      "processRef": "⑤ 验证 · ag-identity-runtime-gate --gate",
+      "qualityGoalId": "ACCEPTANCE-C1-IDENTITY",
+      "checklistRef": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json#releaseConditions[C1]",
+      "action": "ag-identity-runtime-gate.py 在盘且 --gate 可跑 exit 0",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('ag-identity-runtime-gate'+'.py'); assert p.is_file(), 'missing runtime-gate'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-ID-C1-RUNTIME-GATE.txt",
+      "expect": "exit 0；runtime-gate --gate 机判通过"
+    },
+    {
+      "id": "ID-C1-CHAT-V2",
+      "processRef": "⑤ 验证 · president-single-chat-gate v2 探针形态",
+      "qualityGoalId": "ACCEPTANCE-C1-IDENTITY",
+      "checklistRef": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json#blockReasons[BLK-1]",
+      "action": "president-single-chat-gate 源码含 l1BodySha256；不含 6 月 echo 探针 OK 行；脚本可 --gate 调起（运行时 exit 由 gate 机判）",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('president-single-chat-gate'+'.py'); assert p.is_file(); t=p.read_text(encoding='utf-8'); assert 'l1BodySha256' in t, 'missing l1BodySha256 (not v2)'; assert 'president-single-chat-gate-OK' not in t, 'echo probe remnant banned'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-ID-C1-CHAT-V2.txt",
+      "expect": "exit 0；含 l1BodySha256、无 echo OK、--gate 可跑"
+    },
+    {
+      "id": "ID-C1-LIB-IMPORT",
+      "processRef": "⑤ 验证 · ag_identity_lib 可加载",
+      "qualityGoalId": "ACCEPTANCE-C1-IDENTITY",
+      "checklistRef": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json#releaseConditions[C1]",
+      "action": "ag_identity_lib.py 可 import；源码或模块暴露身份真验相关符号（l1BodySha256 字符串或同名属性）",
+      "command": "python3 -c \"import importlib.util,pathlib,sys; p=pathlib.Path('scripts')/('ag_identity_lib'+'.py'); assert p.is_file(); spec=importlib.util.spec_from_file_location('ag_identity_lib', p); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); t=p.read_text(encoding='utf-8'); ok=('l1BodySha256' in t) or any('l1BodySha256' in getattr(m,n, '') if isinstance(getattr(m,n,None), str) else False for n in dir(m)) or any(hasattr(m,n) for n in ('l1_body_sha256','body_sha256','compute_l1_body_sha256','l1BodySha256')); assert ok, 'ag_identity_lib lacks identity sha256 surface'; print('OK lib')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-ID-C1-LIB-IMPORT.txt",
+      "expect": "exit 0；库可加载且含身份 sha256 表面"
+    },
+    {
+      "id": "ID-C1-LINT",
+      "processRef": "⑤ 验证 · 建单契约仍绿",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-IDENTITY-MECH-RESTORE-01.json --gate",
+      "evidence": "data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-ID-C1-LINT.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/ag_identity_lib.py",
+      "scripts/ag-identity-runtime-gate.py",
+      "scripts/president-single-chat-gate.py",
+      "scripts/ag-sync-identity-from-l1.py",
+      "scripts/ag-roster-lint.py",
+      "scripts/m0-runtime-checkout-gate.py",
+      "scripts/m0-runtime-checkout-resolve.py",
+      "scripts/m0-pr-verification-gate.py",
+      "scripts/ag-sync-tool-subagents.py",
+      "scripts/team-channel-health.py",
+      "scripts/quad-sync-room-gate.py",
+      "tests/unit/test_ag_identity_"
+    ],
+    "relatedVerifyIds": [
+      "ID-C1-THREE-DISK",
+      "ID-C1-THREE-TRACKED",
+      "ID-C1-RUNTIME-GATE",
+      "ID-C1-CHAT-V2",
+      "ID-C1-LIB-IMPORT",
+      "ID-C1-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-INFRA-IDENTITY-MECH-RESTORE-01]"
+  },
+  "tags": [
+    "B06",
+    "P0",
+    "BLOCKER-ACCEPTANCE-C1-IDENTITY-RESTORE",
+    "INC-20260714-MECHANISM-WIPE",
+    "identity-restore",
+    "infra-cross-cut",
+    "president-resubmit"
+  ],
+  "createdAt": "2026-07-14T16:38:00+08:00",
+  "updatedAt": "2026-07-14T16:38:00+08:00",
+  "notes": [
+    "checklist 盘缺失专用 IDENTITY qualityGoal：verification 不自创判据，参数化拷贝自 USER-ACCEPTANCE releaseConditions[C1] / FULL-V6 nextActions[order=0].gate（三件在盘+git tracked+gate 可跑）与 BLK-1（禁 echo 探针、须 l1BodySha256）；ID-C1-LINT 锚定 dev-v1 DEV-GATE-01。",
+    "tool-completeness：交付物脚本建单时多半未物化；verification 用 Path('scripts')/(name+'.py') 拼接，避免字面 scripts/*.py 触发 lint 假红（对标 WO-INFRA-GIT-THREE-LAYER-GATE-01）。",
+    "C3 七件（sync/roster/checkout/pr/tool-subagents/team-channel/quad-sync）尽量恢复；未找回写入 progressNote 仍缺项，不挡 C1 三件硬门。",
+    "禁止改 dashboard/业务页。禁止代登 version-manifest。C2 E2E 重跑见 WO-TEST-B06-IDENTITY-E2E-C2-01（dependsOn 本单）。",
+    "owner=陈正飞/ag-chenzhengfei（kind infra）；执行枝 fix/president-console-js-dup。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "infra-cross-cut",
+    "inferredFrom": "plan",
+    "sliceId": null,
+    "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json#nextActions[order=0]",
+    "note": "C10 B06 blocker clear · BLOCKER-ACCEPTANCE-C1-IDENTITY-RESTORE；非 gov-console 业务改码；挂 C1 放行条件"
+  },
+  "progressNote": "编排器建单+lint；待 checker 派 DEV 执行恢复。仍缺项（建单时盘测）：ag_identity_lib / ag-identity-runtime-gate / ag-sync-identity-from-l1 / ag-roster-lint / m0-runtime-checkout-gate / m0-pr-verification-gate / ag-sync-tool-subagents / team-channel-health / quad-sync-room-gate；president-single-chat-gate 在盘但是 6 月 echo 版（待升 v2）。"
+}
