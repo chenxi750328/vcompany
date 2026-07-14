@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-B07-INTEGRATION-ALIGN-01.json": []
+  }
+}

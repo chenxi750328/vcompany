@@ -1,0 +1,126 @@
+{
+  "id": "WO-MGMT-B05-DISPATCH-CLOSEOUT-01",
+  "kind": "mgmt",
+  "title": "管理·B05 DISPATCH 幽灵单与 defer 过期收口（AP-B05-DEBT）",
+  "status": "open",
+  "priority": "P1",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "optionalParallel": true,
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP",
+    "role": "vp",
+    "note": "L3 roster human-vp；账面 closeout / 总裁-CCB defer 留痕由 VP 驱动。"
+  },
+  "goal": "清 AP-B05-DEBT 两处账面：① B05 EC 引用 WO-DEV-PRESIDENT-DISPATCH-01 盘上无 JSON（幽灵单）— closeout 前须先物化该 WO 再关/defer，或 CCB 修订 EC 删除引用，二选一留痕；② EC 原文「defer 至 B06」已过期（B06 registered）— 须改为 defer 至 B07/B13 或关单，并留痕。完成后机读证明：B05 不再假 in_progress 欠账，或总裁/CCB defer 留痕文件在盘。不入 B07 硬路径（optionalParallel）。禁止代登 version-manifest。",
+  "deliverables": [
+    "（路径 A）data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json — 物化幽灵单后关单或 defer",
+    "（路径 B）data/ccb/ 或 data/ops/president-signoff/ 下 CCB/总裁修订 EC 删除 DISPATCH-01 引用的留痕 JSON",
+    "data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-debt-trail.json — 可机读收口留痕（path/chosen/fromDefer/toDefer|closed/refs）",
+    "data/ops/vc-v1-c10-release-plan-v1.json — B05 status/exitCriteria 同步（非 in_progress 假欠，或 defer 目标已改 B07/B13）"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json#proposedWorkOrders[WO-MGMT-B05-DISPATCH-CLOSEOUT-01]",
+      "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json#gaps[G3]",
+      "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json#auditPoints.AP-B05-DEBT",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#answers.AP-B05-DEBT",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#s2Clearance",
+      "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B05]"
+    ],
+    "releasePlanBuild": "V1R100C10B05",
+    "auditApRef": "AP-B05-DEBT",
+    "optionalParallel": true,
+    "presidentTodoId": "ceo-c10-b05-dispatch-defer",
+    "inboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-PLAN.json"
+  },
+  "verification": [
+    {
+      "id": "B05-DEBT-V1",
+      "processRef": "⑤ 验证 · AP-B05-DEBT① 幽灵单处置",
+      "qualityGoalId": "AP-B05-DEBT",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#answers.AP-B05-DEBT",
+      "action": "路径 A：WO-DEV-PRESIDENT-DISPATCH-01.json 在盘；或路径 B：debt-trail/CCB/总裁留痕声明 removedEcRef=WO-DEV-PRESIDENT-DISPATCH-01 且 release-plan B05 exitCriteria 不再引用该 woId",
+      "command": "python3 -c \"import json,pathlib,sys; ghost=pathlib.Path('data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json'); trail=pathlib.Path('data/ops/wo-verify')/('WO-MGMT-B05-DISPATCH-CLOSEOUT-01-debt-trail'+'.json'); plan=json.loads(pathlib.Path('data/ops/vc-v1-c10-release-plan-v1.json').read_text(encoding='utf-8')); b05=next(b for b in plan.get('builds') or [] if b.get('id')=='V1R100C10B05' or b.get('buildCode')=='B05'); ecs=b05.get('exitCriteria') or []; ecs_txt='\\n'.join(ecs) if isinstance(ecs,list) else str(ecs); path_a=ghost.is_file(); t=json.loads(trail.read_text(encoding='utf-8')) if trail.is_file() else {}; path_b=bool(t.get('removedEcRef')=='WO-DEV-PRESIDENT-DISPATCH-01' or t.get('path')=='ccb_remove_ec_ref') and ('WO-DEV-PRESIDENT-DISPATCH-01' not in ecs_txt); assert path_a or path_b, ('ghost unresolved', {'disk':path_a,'trail':t,'ecs':ecs}); print('OK B05-DEBT-V1', {'path_a':path_a,'path_b':path_b})\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-B05-DEBT-V1.txt",
+      "expect": "exit 0；物化幽灵单或 EC 去引用+留痕"
+    },
+    {
+      "id": "B05-DEBT-V2",
+      "processRef": "⑤ 验证 · AP-B05-DEBT② defer 目标不过期",
+      "qualityGoalId": "AP-B05-DEBT",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#answers.AP-B05-DEBT",
+      "action": "B05 exitCriteria/debt-trail 不得仍写「defer 至 B06」；须关单，或 defer 至 B07/B13（留痕含 deferTo）",
+      "command": "python3 -c \"import json,pathlib,re,sys; plan=json.loads(pathlib.Path('data/ops/vc-v1-c10-release-plan-v1.json').read_text(encoding='utf-8')); b05=next(b for b in plan.get('builds') or [] if b.get('id')=='V1R100C10B05' or b.get('buildCode')=='B05'); ecs=b05.get('exitCriteria') or []; ecs_txt='\\n'.join(ecs) if isinstance(ecs,list) else str(ecs); trail=pathlib.Path('data/ops/wo-verify')/('WO-MGMT-B05-DISPATCH-CLOSEOUT-01-debt-trail'+'.json'); t=json.loads(trail.read_text(encoding='utf-8')) if trail.is_file() else {}; banned=bool(re.search(r'defer\\s*至\\s*B06|defer\\s+to\\s+B06', ecs_txt, re.I)); closed=bool(t.get('closed') is True or t.get('action') in ('close','closed') or b05.get('status') in ('done','closed','registered','deferred')); defer_ok=str(t.get('deferTo') or '') in ('B07','B13','V1R100C10B07','V1R100C10B13') or bool(re.search(r'defer\\s*至\\s*B0(7|13)|defer\\s+to\\s+B0(7|13)', ecs_txt, re.I)); assert not banned, ('stale defer-to-B06 still in EC', ecs); assert closed or defer_ok, ('need close or deferTo B07/B13', t, b05.get('status')); print('OK B05-DEBT-V2', {'closed':closed,'defer_ok':defer_ok,'status':b05.get('status')})\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-B05-DEBT-V2.txt",
+      "expect": "exit 0；无 defer-至-B06；已关或 defer B07/B13"
+    },
+    {
+      "id": "B05-DEBT-V3",
+      "processRef": "⑤ 验证 · B05 不再假 in_progress 或 defer 留痕在盘",
+      "qualityGoalId": "AP-B05-DEBT",
+      "checklistRef": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B05]",
+      "action": "B05.status 非 in_progress，或 debt-trail/总裁签批/CCB 留痕文件存在且声明 defer/close（可机读）",
+      "command": "python3 -c \"import json,pathlib,sys; plan=json.loads(pathlib.Path('data/ops/vc-v1-c10-release-plan-v1.json').read_text(encoding='utf-8')); b05=next(b for b in plan.get('builds') or [] if b.get('id')=='V1R100C10B05' or b.get('buildCode')=='B05'); st=b05.get('status'); trail=pathlib.Path('data/ops/wo-verify')/('WO-MGMT-B05-DISPATCH-CLOSEOUT-01-debt-trail'+'.json'); sign=list(pathlib.Path('data/ops/president-signoff').glob('*B05*'))+list(pathlib.Path('data/ops/president-signoff').glob('*b05*')) if pathlib.Path('data/ops/president-signoff').is_dir() else []; ccb=list(pathlib.Path('data/ccb').rglob('*B05*'))+list(pathlib.Path('data/ccb').rglob('*DISPATCH*')) if pathlib.Path('data/ccb').is_dir() else []; t_ok=trail.is_file() and bool(json.loads(trail.read_text(encoding='utf-8')).get('action') or json.loads(trail.read_text(encoding='utf-8')).get('deferTo') or json.loads(trail.read_text(encoding='utf-8')).get('closed') is True); status_ok=st not in (None,'in_progress','planning'); assert status_ok or t_ok or bool(sign or ccb), ('B05 still fake in_progress without trail', st, t_ok, len(sign), len(ccb)); print('OK B05-DEBT-V3', {'status':st,'trail':t_ok,'signoff':[str(p) for p in sign][:5],'ccb':[str(p) for p in ccb][:5]})\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-B05-DEBT-V3.txt",
+      "expect": "exit 0；status 已收敛或 defer/close 留痕在盘"
+    },
+    {
+      "id": "B05-DEBT-LINT",
+      "processRef": "⑤ 验证 · 建单契约仍绿",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate（mgmt/pl checklist 无 verificationRule；用 DEV-GATE-01 锚定反作弊 lint）",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-B05-DISPATCH-CLOSEOUT-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-lint.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json",
+      "data/ops/vc-v1-c10-release-plan-v1.json",
+      "data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-",
+      "data/ops/president-signoff/",
+      "data/ccb/"
+    ],
+    "relatedVerifyIds": [
+      "B05-DEBT-V1",
+      "B05-DEBT-V2",
+      "B05-DEBT-V3",
+      "B05-DEBT-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-MGMT-B05-DISPATCH-CLOSEOUT-01]"
+  },
+  "tags": [
+    "B05",
+    "B07",
+    "AP-B05-DEBT",
+    "optionalParallel",
+    "dispatch-closeout"
+  ],
+  "createdAt": "2026-07-14T18:20:00+08:00",
+  "updatedAt": "2026-07-14T18:20:00+08:00",
+  "notes": [
+    "pl-v1/po-v1/ccb-v1 无 verificationRule：业务判据参数化自陈克劳 AP-B05-DEBT 裁定 + release-plan B05；B05-DEBT-LINT 锚定 dev-v1 DEV-GATE-01。",
+    "optionalParallel=true：不挡 B07 INFRA→TEST 硬链。",
+    "路径 A 物化 WO-DEV-PRESIDENT-DISPATCH-01 时可另开 orchestrator 补完整 verification；本单只验收幽灵引用消除与 defer 目标修正。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B05",
+    "buildCode": "B05",
+    "deliveryClass": "standalone",
+    "inferredFrom": "plan",
+    "sliceId": null,
+    "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#answers.AP-B05-DEBT",
+    "note": "B05 账面债收口（并行于 B07）；非 B07 硬路径"
+  }
+}

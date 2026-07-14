@@ -1,0 +1,133 @@
+{
+  "id": "WO-INFRA-B07-INTEGRATION-ALIGN-01",
+  "kind": "infra",
+  "title": "INFRA·B07 slice-integration 门禁对齐（新写 gate 或改 registry · AP-GATE-SCRIPT）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "L3 roster 无独立 infra 岗；门禁脚本属 DEV pathScope。运维陈正秋可结对审 integration checkout/worktree。"
+  },
+  "peerReview": {
+    "memberId": "ag-chenzhengqiu",
+    "displayName": "陈正秋",
+    "role": "ops_probe"
+  },
+  "goal": "使 python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate 可真跑为 exit 0。处置（二选一须留痕）：在 INFRA 内**新写** scripts/m0-stack-sched-alignment-test-gate.py（该脚本 git 全历史 0 命中、从未入库，不是恢复），或改 data/ops/m0-branch-ft-sr-registry-v1.json 的 slice-integration.gate.command 为等价真跑命令。须满足 AP-GATE-SCRIPT 三条件：① verification 覆盖新写/改 registry 完成态；② 跑 slice-integration gate 并落 data/ops/wo-verify/；③ 若改 registry，须同步该 JSON 并有可机读留痕。执行须带 runtimeBinding（python3 scripts/m0-runtime-checkout-resolve.py --role integration --json）；在输出的 checkoutDir 改动并对齐 integration/vcompany-v1。禁止代登 version-manifest；禁止口头绿。",
+  "deliverables": [
+    "scripts/m0-stack-sched-alignment-test-gate.py — 新写 gate（路径 A；支持 --gate）或 progressNote 声明不走本路径",
+    "（路径 B）data/ops/m0-branch-ft-sr-registry-v1.json — slice-integration.gate.command 改写为等价真跑命令",
+    "data/ops/wo-verify/WO-INFRA-B07-INTEGRATION-ALIGN-01-registry-retarget.json — 路径 B 必交可机读留痕（from/to/woId/at）；路径 A 可省略",
+    "data/ops/wo-verify/WO-INFRA-B07-INTEGRATION-ALIGN-01-ALIGN-V2.txt — slice-integration gate 原始输出",
+    "执行回执须含 runtimeBinding（resolve --role integration --json：checkoutDir/gitBranch/dataRoot/profilePath）"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json#proposedWorkOrders[WO-INFRA-B07-INTEGRATION-ALIGN-01]",
+      "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json#gaps[G2]",
+      "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json#auditPoints.AP-GATE-SCRIPT",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#answers.AP-GATE-SCRIPT",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#s2Clearance",
+      "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B07].verificationGates[B07-INTEGRATION]",
+      "data/ops/m0-branch-ft-sr-registry-v1.json#slices[slice-integration]"
+    ],
+    "releasePlanBuild": "V1R100C10B07",
+    "auditApRef": "AP-GATE-SCRIPT",
+    "blockerClearRef": "BLOCKER-B07-GATE-SCRIPT",
+    "inboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-PLAN.json"
+  },
+  "verification": [
+    {
+      "id": "ALIGN-V1",
+      "processRef": "⑤ 验证 · AP-GATE-SCRIPT① 新写或改 registry 完成态",
+      "qualityGoalId": "AP-GATE-SCRIPT",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#answers.AP-GATE-SCRIPT",
+      "action": "路径 A：m0-stack-sched-alignment-test-gate.py 在盘且 git tracked；或路径 B：registry slice-integration.gate.command 不再指向该缺失脚本名，且 retarget 留痕文件可机读（from/to/woId）",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys; name='m0-stack-sched-alignment-test-gate'+'.py'; p=pathlib.Path('scripts')/name; reg=json.loads(pathlib.Path('data/ops/m0-branch-ft-sr-registry-v1.json').read_text(encoding='utf-8')); sl=next(s for s in reg.get('slices') or [] if s.get('id')=='slice-integration'); cmd=((sl.get('gate') or {}).get('command') or ''); trail=pathlib.Path('data/ops/wo-verify')/('WO-INFRA-B07-INTEGRATION-ALIGN-01-registry-retarget'+'.json'); tracked=(str(p) in {x.strip() for x in subprocess.check_output(['git','ls-files','--',str(p)],text=True).splitlines() if x.strip()}) if p.is_file() else False; path_a=bool(p.is_file() and tracked); path_b=bool((name not in cmd) and ('scripts/' in cmd or 'python3 -m' in cmd)); assert path_a or path_b, ('neither path', {'cmd':cmd,'disk':p.is_file(),'tracked':tracked}); t=(json.loads(trail.read_text(encoding='utf-8')) if trail.is_file() else None); assert (path_a) or (trail.is_file() and t and t.get('woId')=='WO-INFRA-B07-INTEGRATION-ALIGN-01' and t.get('from') and t.get('to') and name not in str(t.get('to'))), ('path B trail fail', t); print('OK ALIGN-V1', {'path_a':path_a,'path_b':path_b,'cmd':cmd})\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-B07-INTEGRATION-ALIGN-01-ALIGN-V1.txt",
+      "expect": "exit 0；路径 A 脚本入库，或路径 B registry 改写+留痕"
+    },
+    {
+      "id": "ALIGN-V2",
+      "processRef": "⑤ 验证 · AP-GATE-SCRIPT② slice-integration gate 真跑",
+      "qualityGoalId": "B07-INTEGRATION",
+      "checklistRef": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B07].verificationGates[B07-INTEGRATION]",
+      "action": "跑 m0-ft-sr-slice-gate --slice slice-integration --gate；原始输出落 wo-verify",
+      "command": "python3 -c \"import pathlib,subprocess,sys; ev=pathlib.Path('data/ops/wo-verify')/('WO-INFRA-B07-INTEGRATION-ALIGN-01-ALIGN-V2'+'.txt'); ev.parent.mkdir(parents=True, exist_ok=True); r=subprocess.run([sys.executable,'scripts/m0-ft-sr-slice-gate.py','--slice','slice-integration','--gate'], capture_output=True, text=True); body=(r.stdout or '')+('\\n' if r.stdout and r.stderr else '')+(r.stderr or ''); ev.write_text(body+('\\n# exit='+str(r.returncode)+'\\n'), encoding='utf-8'); sys.exit(r.returncode)\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-B07-INTEGRATION-ALIGN-01-ALIGN-V2.txt",
+      "expect": "exit 0；evidence 落盘",
+      "verifyTimeoutSec": 300
+    },
+    {
+      "id": "ALIGN-V3",
+      "processRef": "⑤ 验证 · AP-GATE-SCRIPT③ registry 同步留痕（路径 B 硬；路径 A 软通过）",
+      "qualityGoalId": "AP-GATE-SCRIPT",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#answers.AP-GATE-SCRIPT",
+      "action": "若选改 registry：m0-branch-ft-sr-registry-v1.json 已同步且 trail 声明 to 与当前 gate.command 一致；若选新写脚本：registry 仍可指向该脚本且脚本 tracked",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys; name='m0-stack-sched-alignment-test-gate'+'.py'; p=pathlib.Path('scripts')/name; reg_path=pathlib.Path('data/ops/m0-branch-ft-sr-registry-v1.json'); reg=json.loads(reg_path.read_text(encoding='utf-8')); sl=next(s for s in reg.get('slices') or [] if s.get('id')=='slice-integration'); cmd=((sl.get('gate') or {}).get('command') or ''); trail=pathlib.Path('data/ops/wo-verify')/('WO-INFRA-B07-INTEGRATION-ALIGN-01-registry-retarget'+'.json'); tracked=(str(p) in {x.strip() for x in subprocess.check_output(['git','ls-files','--',str(p)],text=True).splitlines() if x.strip()}) if p.is_file() else False; ok_a=(name in cmd) and p.is_file() and tracked; ok_b=(name not in cmd) and trail.is_file(); assert ok_a or ok_b, ('ALIGN-V3 fail', {'cmd':cmd,'tracked':tracked,'trail':trail.is_file()}); t=(json.loads(trail.read_text(encoding='utf-8')) if ok_b else {}); assert (not ok_b) or (str(t.get('to')).strip()==cmd.strip() or cmd.strip() in str(t.get('to'))), {'cmd':cmd,'trail_to':t.get('to')}; print('OK ALIGN-V3', {'ok_a':ok_a,'ok_b':ok_b,'cmd':cmd})\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-B07-INTEGRATION-ALIGN-01-ALIGN-V3.txt",
+      "expect": "exit 0；路径 A/B 机读一致"
+    },
+    {
+      "id": "ALIGN-LINT",
+      "processRef": "⑤ 验证 · 建单契约仍绿",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-B07-INTEGRATION-ALIGN-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-INFRA-B07-INTEGRATION-ALIGN-01-lint.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/m0-stack-sched-alignment-test-gate.py",
+      "data/ops/m0-branch-ft-sr-registry-v1.json",
+      "data/ops/wo-verify/WO-INFRA-B07-INTEGRATION-ALIGN-01-",
+      "tests/system/"
+    ],
+    "relatedVerifyIds": [
+      "ALIGN-V1",
+      "ALIGN-V2",
+      "ALIGN-V3",
+      "ALIGN-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-INFRA-B07-INTEGRATION-ALIGN-01]"
+  },
+  "tags": [
+    "B07",
+    "P0",
+    "AP-GATE-SCRIPT",
+    "BLOCKER-B07-GATE-SCRIPT",
+    "slice-integration",
+    "infra-cross-cut"
+  ],
+  "createdAt": "2026-07-14T18:20:00+08:00",
+  "updatedAt": "2026-07-14T18:20:00+08:00",
+  "notes": [
+    "checklist 盘无 infra-v1；AP-GATE-SCRIPT / B07-INTEGRATION 机读判据参数化自陈克劳真身审计 + release-plan verificationGates；ALIGN-LINT 锚定 dev-v1 DEV-GATE-01。",
+    "脚本从未入库（git log 0 命中）——禁止写「恢复」；须新写或改 registry。",
+    "tool-completeness：待交付脚本用 Path('scripts')/(name+'.py') 拼接，避免建单 lint 假红；m0-ft-sr-slice-gate.py 已在盘可直调。",
+    "runtimeBinding 写 goal/deliverables；resolve 脚本若缺须先于执行物化或按 M0 checkout 真源文档对齐 checkoutDir。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B07",
+    "buildCode": "B07",
+    "deliveryClass": "infra-cross-cut",
+    "inferredFrom": "plan",
+    "sliceId": "slice-integration",
+    "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#nextActions[order=0]",
+    "note": "C10 B07 P0 · BLOCKER-B07-GATE-SCRIPT；新写 gate 或改 registry 二选一留痕"
+  }
+}

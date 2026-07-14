@@ -1,0 +1,123 @@
+{
+  "id": "WO-TEST-B07-INTEGRATION-SLICE-01",
+  "kind": "test",
+  "title": "TEST·B07 slice-integration 系统测跑绿（NOTE-2 量化 · testCaseIds+gate）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-INFRA-B07-INTEGRATION-ALIGN-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐",
+    "role": "test",
+    "note": "TE 主笔；依赖 INFRA 把门禁修好后跑绿 B07 integration 切片。"
+  },
+  "goal": "跑绿 B07-INTEGRATION（slice-integration）并落 wo-verify。禁止口头「系统测 PASS」（NOTE-2）：verification 写死 testCaseIds=[SYS-02,SYS-04,SYS-05,SYS-06,SYS-09,M0-TRY-DEP,M0-TRY-INT]（真源 data/ops/m0-branch-ft-sr-registry-v1.json#slices[slice-integration].testCaseIds）+ 命令 python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate。交付物含 verify 证据路径。禁止改 dashboard 业务页；禁止代登 version-manifest。",
+  "deliverables": [
+    "data/ops/wo-verify/WO-TEST-B07-INTEGRATION-SLICE-01-SLICE-V1.txt — slice-integration gate 原始输出",
+    "data/ops/wo-verify/B07-INTEGRATION-verify.txt — 汇总/别名证据（与 SLICE-V1 同源或指针）",
+    "data/ops/wo-verify/WO-TEST-B07-INTEGRATION-SLICE-01-SLICE-V2.txt — testCaseIds 机读核对输出"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json#proposedWorkOrders[WO-TEST-B07-INTEGRATION-SLICE-01]",
+      "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json#auditPoints.AP-B07-SCOPE",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#answers.AP-B07-SCOPE",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#s2Clearance",
+      "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B07].verificationGates[B07-INTEGRATION]",
+      "data/ops/m0-branch-ft-sr-registry-v1.json#slices[slice-integration]",
+      "data/work-orders/WO-INFRA-B07-INTEGRATION-ALIGN-01.json"
+    ],
+    "releasePlanBuild": "V1R100C10B07",
+    "dependsOnWo": "WO-INFRA-B07-INTEGRATION-ALIGN-01",
+    "auditNoteRef": "NOTE-2",
+    "testCaseIds": [
+      "SYS-02",
+      "SYS-04",
+      "SYS-05",
+      "SYS-06",
+      "SYS-09",
+      "M0-TRY-DEP",
+      "M0-TRY-INT"
+    ],
+    "inboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-PLAN.json"
+  },
+  "verification": [
+    {
+      "id": "SLICE-V1",
+      "processRef": "⑤ 验证 · B07-INTEGRATION / Q-TST-003 live gate",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-003",
+      "action": "参数化实例：跑 python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate；stdout/stderr 落 wo-verify（非口头系统测 PASS）",
+      "command": "python3 -c \"import pathlib,subprocess,sys; ev=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-INTEGRATION-SLICE-01-SLICE-V1'+'.txt'); alias=pathlib.Path('data/ops/wo-verify')/('B07-INTEGRATION-verify'+'.txt'); ev.parent.mkdir(parents=True, exist_ok=True); r=subprocess.run([sys.executable,'scripts/m0-ft-sr-slice-gate.py','--slice','slice-integration','--gate'], capture_output=True, text=True); body=(r.stdout or '')+('\\n' if r.stdout and r.stderr else '')+(r.stderr or ''); text=body+('\\n# exit='+str(r.returncode)+'\\n'); ev.write_text(text, encoding='utf-8'); alias.write_text(text, encoding='utf-8'); sys.exit(r.returncode)\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-B07-INTEGRATION-SLICE-01-SLICE-V1.txt",
+      "expect": "exit 0；evidence 与 B07-INTEGRATION-verify.txt 落盘",
+      "verifyTimeoutSec": 300
+    },
+    {
+      "id": "SLICE-V2",
+      "processRef": "⑤ 验证 · NOTE-2 量化 testCaseIds",
+      "qualityGoalId": "B07-INTEGRATION",
+      "checklistRef": "data/ops/m0-branch-ft-sr-registry-v1.json#slices[slice-integration].testCaseIds",
+      "action": "机读断言 registry slice-integration.testCaseIds 恰好覆盖本 WO 写死集合 SYS-02/04/05/06/09 + M0-TRY-DEP/M0-TRY-INT；并确认 SLICE-V1 evidence 在盘且 exit 记录为 0",
+      "command": "python3 -c \"import json,pathlib,sys; want={'SYS-02','SYS-04','SYS-05','SYS-06','SYS-09','M0-TRY-DEP','M0-TRY-INT'}; reg=json.loads(pathlib.Path('data/ops/m0-branch-ft-sr-registry-v1.json').read_text(encoding='utf-8')); sl=next(s for s in reg.get('slices') or [] if s.get('id')=='slice-integration'); got=set(sl.get('testCaseIds') or []); assert got==want, ('testCaseIds mismatch', sorted(got), sorted(want)); ev=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-INTEGRATION-SLICE-01-SLICE-V1'+'.txt'); assert ev.is_file(), 'missing SLICE-V1 evidence'; t=ev.read_text(encoding='utf-8'); assert '# exit=0' in t or t.strip().endswith('exit=0'), ('evidence not green', t[-200:]); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-INTEGRATION-SLICE-01-SLICE-V2'+'.txt'); out.write_text(json.dumps({'testCaseIds':sorted(got),'evidence':str(ev),'ok':True}, ensure_ascii=False, indent=2)+'\\n', encoding='utf-8'); print('OK SLICE-V2', sorted(got))\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-B07-INTEGRATION-SLICE-01-SLICE-V2.txt",
+      "expect": "exit 0；testCaseIds 集合一致且 V1 evidence exit=0"
+    },
+    {
+      "id": "SLICE-LINT",
+      "processRef": "⑤ 验证 · 建单契约仍绿",
+      "qualityGoalId": "TST-LIVE-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-LIVE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-B07-INTEGRATION-SLICE-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-TEST-B07-INTEGRATION-SLICE-01-lint.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/ops/wo-verify/WO-TEST-B07-INTEGRATION-SLICE-01-",
+      "data/ops/wo-verify/B07-INTEGRATION-verify.txt",
+      "docs/03-ipd/m0-design/"
+    ],
+    "relatedVerifyIds": [
+      "SLICE-V1",
+      "SLICE-V2",
+      "SLICE-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-TEST-B07-INTEGRATION-SLICE-01]"
+  },
+  "tags": [
+    "B07",
+    "P0",
+    "NOTE-2",
+    "slice-integration",
+    "B07-INTEGRATION"
+  ],
+  "createdAt": "2026-07-14T18:20:00+08:00",
+  "updatedAt": "2026-07-14T18:20:00+08:00",
+  "notes": [
+    "dependsOn WO-INFRA-B07-INTEGRATION-ALIGN-01：checker 不得跳过 dependsOn。",
+    "NOTE-2：禁止口头系统测 PASS；Q-TST-003 参数化为 slice-integration gate + 写死 testCaseIds。",
+    "判据锚定：test-v1 Q-TST-003 / TST-LIVE-01 + registry testCaseIds + release-plan B07-INTEGRATION。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B07",
+    "buildCode": "B07",
+    "deliveryClass": "milestone-batch",
+    "inferredFrom": "plan",
+    "sliceId": "slice-integration",
+    "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#nextActions[order=2]",
+    "note": "C10 B07 EC1 · slice-integration 系统测量化验收"
+  }
+}
