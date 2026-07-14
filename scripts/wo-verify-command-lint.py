@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""WO verification command 反作弊 lint · 禁 ; true / 空 command / 纯存在性验收。
+
+G2（编排器.md）：test -f/-s、ls 路径、echo OK 等不得作为 verification 的唯一判据。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+from vcompany_paths import VC
+
+from wo_release_plan_lib import lint_release_plan
+
+BANNED = (
+    re.compile(r";\s*true\s*$"),
+    re.compile(r"^\s*true\s*$"),
+    re.compile(r"^\s*echo\s+OK\s*$", re.I),
+)
+
+# 整条 command 仅为存在性检查（可带简单 &&/|| 链，但每个原子都是存在性）
+EXISTENCE_ATOM = re.compile(
+    r"^\s*(?:test\s+-[fs]\s+\S+|ls\s+\S+|\[+\s+-?[fs]\s+\S+\s*\]+)\s*$"
+)
+
+
+def _split_chain(cmd: str) -> list[str]:
+    # 粗分 && / || / ;
+    parts = re.split(r"\s*(?:&&|\|\||;)\s*", cmd.strip())
+    return [p for p in parts if p]
+
+
+def _is_existence_only(cmd: str) -> bool:
+    atoms = _split_chain(cmd)
+    if not atoms:
+        return False
+    return all(EXISTENCE_ATOM.match(a) is not None for a in atoms)
+
+
+def lint_wo(path: Path) -> list[str]:
+    wo = json.loads(path.read_text(encoding="utf-8"))
+    issues: list[str] = []
+    for v in wo.get("verification") or []:
+        vid = v.get("id") or "?"
+        cmd = (v.get("command") or "").strip()
+        if cmd is None or cmd == "":
+            # 人工/总裁验收：须显式 execKind，禁止静默空 command
+            kind = (v.get("execKind") or "").strip().lower()
+            actor = (v.get("actor") or "").strip().lower()
+            human_ok = kind in ("president", "human", "vp") or actor.startswith(
+                ("human-president", "human-vp", "human-")
+            )
+            if not human_ok:
+                issues.append(
+                    f"{vid}: empty command (set execKind=president|human 或填机判 command)"
+                )
+            continue
+        for pat in BANNED:
+            if pat.search(cmd):
+                issues.append(f"{vid}: banned pattern in command")
+        if _is_existence_only(cmd):
+            issues.append(
+                f"{vid}: existence-only command banned "
+                f"(test -f/-s / ls 不得作唯一验收；须 gate/pytest/内容断言)"
+            )
+    wf = wo.get("workflow")
+    dag: list = []
+    if isinstance(wf, dict):
+        dag = wf.get("dag") or []
+    elif isinstance(wf, list):
+        dag = wf
+    for n in dag:
+        if not isinstance(n, dict):
+            continue
+        verify = n.get("verify") or {}
+        cmd = (verify.get("command") if isinstance(verify, dict) else "") or ""
+        cmd = str(cmd).strip()
+        nid = n.get("id") or "?"
+        for pat in BANNED:
+            if cmd and pat.search(cmd):
+                issues.append(f"dag.{nid}: banned verify command")
+        if cmd and _is_existence_only(cmd):
+            issues.append(f"dag.{nid}: existence-only verify banned")
+    try:
+        issues.extend(lint_release_plan(wo))
+    except ImportError as e:
+        issues.append(f"{wo.get('id') or '?'}: releasePlan lint unavailable: {e}")
+
+    # 工具完备性：checklistRef / command 引用的仓库内脚本须存在（避免 lint 绿但关单工具已丢）
+    for v in wo.get("verification") or []:
+        if not isinstance(v, dict):
+            continue
+        vid = v.get("id") or "?"
+        cref = (v.get("checklistRef") or "").strip()
+        if cref:
+            cref_path = cref.split("#", 1)[0].strip()
+            # 仅当指向「标准 checklist / gate」时做完备性检查；
+            # 历史 WO 常把 ISSUE/其它路径误写入 checklistRef，勿一律当工具缺失
+            if (
+                cref_path.startswith("data/role-standards/")
+                or "/checklists/" in cref_path
+                or cref_path.startswith("data/role-standards/gates/")
+            ):
+                if not (VC / cref_path).is_file():
+                    issues.append(
+                        f"{vid}: checklistRef missing on disk: {cref_path} "
+                        f"(tool completeness; restore before lint-pass)"
+                    )
+        cmd = (v.get("command") or "").strip()
+        if not cmd:
+            continue
+        for m in re.finditer(
+            r"(?:python3\s+|bash\s+|sh\s+)?([\w./-]+\.(?:py|sh))\b", cmd
+        ):
+            rel = m.group(1).lstrip("./")
+            if rel.startswith("scripts/") or rel.startswith("tests/"):
+                if not (VC / rel).is_file():
+                    issues.append(
+                        f"{vid}: command script missing on disk: {rel} "
+                        f"(tool completeness)"
+                    )
+    return issues
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--wo", action="append", default=[])
+    ap.add_argument("--gate", action="store_true")
+    ap.add_argument("--all-active", action="store_true")
+    ap.add_argument("--all", action="store_true", help="lint 全部 WO-*.json")
+    args = ap.parse_args()
+    paths: list[Path] = []
+    if args.all:
+        paths = sorted((VC / "data/work-orders").glob("WO-*.json"))
+    elif args.all_active:
+        for fp in sorted((VC / "data/work-orders").glob("WO-*.json")):
+            wo = json.loads(fp.read_text(encoding="utf-8"))
+            if wo.get("status") not in ("done", "closed", "cancelled"):
+                paths.append(fp)
+    for wid in args.wo:
+        w = wid.strip()
+        p = Path(w)
+        if p.suffix == ".json" and p.is_file():
+            paths.append(p)
+        else:
+            name = w if w.endswith(".json") else f"{w}.json"
+            if name.startswith("WO-"):
+                paths.append(VC / "data/work-orders" / name)
+            else:
+                paths.append(VC / "data/work-orders" / f"WO-{name}")
+    if not paths:
+        paths = [VC / "data/work-orders/WO-MGMT-M0-STACK-01.json"]
+    all_issues: dict[str, list[str]] = {}
+    for p in paths:
+        if p.is_file():
+            all_issues[p.name] = lint_wo(p)
+        else:
+            all_issues[str(p)] = [f"missing file: {p}"]
+    ok = not any(all_issues.values())
+    print(json.dumps({"ok": ok, "issues": all_issues}, ensure_ascii=False, indent=2))
+    if args.gate and not ok:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
