@@ -1,0 +1,11 @@
+# verificationId=SLICE-LINT
+# executorOutbox=data/chenzhengqi/outbox/WO-TEST-B07-INTEGRATION-SLICE-01-dispatch-20260714.json
+# at=2026-07-14T18:31:50+08:00
+# command=python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-B07-INTEGRATION-SLICE-01.json --gate
+{
+  "ok": true,
+  "issues": {
+    "WO-TEST-B07-INTEGRATION-SLICE-01.json": []
+  }
+}
+exit=0

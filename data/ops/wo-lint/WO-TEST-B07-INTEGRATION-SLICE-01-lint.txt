@@ -4,3 +4,4 @@
     "WO-TEST-B07-INTEGRATION-SLICE-01.json": []
   }
 }
+exit=0

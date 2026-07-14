@@ -1,0 +1,14 @@
+{
+  "testCaseIds": [
+    "M0-TRY-DEP",
+    "M0-TRY-INT",
+    "SYS-02",
+    "SYS-04",
+    "SYS-05",
+    "SYS-06",
+    "SYS-09"
+  ],
+  "evidence": "data/ops/wo-verify/WO-TEST-B07-INTEGRATION-SLICE-01-SLICE-V1.txt",
+  "ok": true
+}
+exit=0

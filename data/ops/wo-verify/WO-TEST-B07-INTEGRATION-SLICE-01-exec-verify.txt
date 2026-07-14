@@ -1,0 +1,24 @@
+# checker dispatch-check independent verify
+# woId=WO-TEST-B07-INTEGRATION-SLICE-01 nodeId=exec
+# at=2026-07-14T18:31:50+08:00
+# executorOutbox=data/chenzhengqi/outbox/WO-TEST-B07-INTEGRATION-SLICE-01-dispatch-20260714.json
+
+===== SLICE-V1 exit=0 =====
+
+exit=0
+
+===== SLICE-V2 exit=0 =====
+OK SLICE-V2 ['M0-TRY-DEP', 'M0-TRY-INT', 'SYS-02', 'SYS-04', 'SYS-05', 'SYS-06', 'SYS-09']
+
+exit=0
+
+===== SLICE-LINT exit=0 =====
+{
+  "ok": true,
+  "issues": {
+    "WO-TEST-B07-INTEGRATION-SLICE-01.json": []
+  }
+}
+
+exit=0
+exit=0

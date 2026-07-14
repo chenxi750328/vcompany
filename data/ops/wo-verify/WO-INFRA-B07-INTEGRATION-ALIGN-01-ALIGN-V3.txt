@@ -1,0 +1,11 @@
+# checker: vc-wo-checker
+# woId: WO-INFRA-B07-INTEGRATION-ALIGN-01
+# nodeId: exec
+# executorOutbox: data/chenzhengfei/outbox/WO-INFRA-B07-INTEGRATION-ALIGN-01.json
+# branch: fix/president-console-js-dup
+# at: 2026-07-14T18:25:36+08:00
+
+# verifyId: ALIGN-V3
+OK ALIGN-V3 {'ok_a': True, 'ok_b': False, 'cmd': 'python3 scripts/m0-stack-sched-alignment-test-gate.py --gate'}
+# exit=0
+exit=0

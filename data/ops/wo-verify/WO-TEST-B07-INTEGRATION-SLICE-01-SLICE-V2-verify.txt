@@ -1,0 +1,6 @@
+# verificationId=SLICE-V2
+# executorOutbox=data/chenzhengqi/outbox/WO-TEST-B07-INTEGRATION-SLICE-01-dispatch-20260714.json
+# at=2026-07-14T18:31:50+08:00
+# command=python3 -c "import json,pathlib,sys; want={'SYS-02','SYS-04','SYS-05','SYS-06','SYS-09','M0-TRY-DEP','M0-TRY-INT'}; reg=json.loads(pathlib.Path('data/ops/m0-branch-ft-sr-registry-v1.json').read_text(e...
+OK SLICE-V2 ['M0-TRY-DEP', 'M0-TRY-INT', 'SYS-02', 'SYS-04', 'SYS-05', 'SYS-06', 'SYS-09']
+exit=0

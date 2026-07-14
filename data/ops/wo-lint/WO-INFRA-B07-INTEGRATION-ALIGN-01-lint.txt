@@ -4,3 +4,4 @@
     "WO-INFRA-B07-INTEGRATION-ALIGN-01.json": []
   }
 }
+exit=0

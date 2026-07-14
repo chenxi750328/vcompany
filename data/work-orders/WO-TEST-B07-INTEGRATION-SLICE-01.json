@@ -2,7 +2,7 @@
   "id": "WO-TEST-B07-INTEGRATION-SLICE-01",
   "kind": "test",
   "title": "TEST·B07 slice-integration 系统测跑绿（NOTE-2 量化 · testCaseIds+gate）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -101,11 +101,12 @@
     "B07-INTEGRATION"
   ],
   "createdAt": "2026-07-14T18:20:00+08:00",
-  "updatedAt": "2026-07-14T18:20:00+08:00",
+  "updatedAt": "2026-07-14T18:32:03+08:00",
   "notes": [
     "dependsOn WO-INFRA-B07-INTEGRATION-ALIGN-01：checker 不得跳过 dependsOn。",
     "NOTE-2：禁止口头系统测 PASS；Q-TST-003 参数化为 slice-integration gate + 写死 testCaseIds。",
-    "判据锚定：test-v1 Q-TST-003 / TST-LIVE-01 + registry testCaseIds + release-plan B07-INTEGRATION。"
+    "判据锚定：test-v1 Q-TST-003 / TST-LIVE-01 + registry testCaseIds + release-plan B07-INTEGRATION。",
+    "dispatch-check 2026-07-14T18:32:03+08:00: exec node PASS — SLICE-V1/V2/LINT exit0; executorOutbox=data/chenzhengqi/outbox/WO-TEST-B07-INTEGRATION-SLICE-01-dispatch-20260714.json; verify=data/ops/wo-verify/WO-TEST-B07-INTEGRATION-SLICE-01-*-verify.txt; 禁止 checker 关单，待 VP vp-acceptance-gate。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
