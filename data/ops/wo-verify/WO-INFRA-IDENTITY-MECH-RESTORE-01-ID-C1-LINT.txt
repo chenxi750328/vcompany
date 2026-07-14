@@ -1,0 +1,11 @@
+=== verifyId=ID-C1-LINT ===
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-IDENTITY-MECH-RESTORE-01.json --gate
+--- stdout/stderr ---
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-IDENTITY-MECH-RESTORE-01.json": []
+  }
+}
+---
+exit=0

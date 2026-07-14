@@ -1,0 +1,6 @@
+=== verifyId=ID-C1-THREE-DISK ===
+command: python3 -c "import pathlib,sys; names=['ag_identity_lib'+'.py','ag-identity-runtime-gate'+'.py','president-single-chat-gate'+'.py']; missing=[n for n in names if not (pathlib.Path('scripts')/n).is_file()]; assert not missing, missing; print('OK disk', names)"
+--- stdout/stderr ---
+OK disk ['ag_identity_lib.py', 'ag-identity-runtime-gate.py', 'president-single-chat-gate.py']
+---
+exit=0

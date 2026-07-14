@@ -145,7 +145,7 @@
     "president-resubmit"
   ],
   "createdAt": "2026-07-14T16:38:00+08:00",
-  "updatedAt": "2026-07-14T16:38:00+08:00",
+  "updatedAt": "2026-07-14T16:50:59+08:00",
   "notes": [
     "checklist 盘缺失专用 IDENTITY qualityGoal：verification 不自创判据，参数化拷贝自 USER-ACCEPTANCE releaseConditions[C1] / FULL-V6 nextActions[order=0].gate（三件在盘+git tracked+gate 可跑）与 BLK-1（禁 echo 探针、须 l1BodySha256）；ID-C1-LINT 锚定 dev-v1 DEV-GATE-01。",
     "tool-completeness：交付物脚本建单时多半未物化；verification 用 Path('scripts')/(name+'.py') 拼接，避免字面 scripts/*.py 触发 lint 假红（对标 WO-INFRA-GIT-THREE-LAYER-GATE-01）。",
@@ -166,5 +166,5 @@
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json#nextActions[order=0]",
     "note": "C10 B06 blocker clear · BLOCKER-ACCEPTANCE-C1-IDENTITY-RESTORE；非 gov-console 业务改码；挂 C1 放行条件"
   },
-  "progressNote": "编排器建单+lint；待 checker 派 DEV 执行恢复。仍缺项（建单时盘测）：ag_identity_lib / ag-identity-runtime-gate / ag-sync-identity-from-l1 / ag-roster-lint / m0-runtime-checkout-gate / m0-pr-verification-gate / ag-sync-tool-subagents / team-channel-health / quad-sync-room-gate；president-single-chat-gate 在盘但是 6 月 echo 版（待升 v2）。"
+  "progressNote": "checker 首轮验真 FAIL（2026-07-14）：outbox=data/chenzhengfei/outbox/WO-INFRA-IDENTITY-MECH-RESTORE-01.json；commit=536cd278718010a8e46d101f21257f7b395db2ba；ID-C1-THREE-DISK=0 ID-C1-THREE-TRACKED=0 ID-C1-LIB-IMPORT=0 ID-C1-LINT=0；ID-C1-RUNTIME-GATE=1（FileNotFoundError scripts/scheduler_lib.py，门禁未 fail-soft）；ID-C1-CHAT-V2=1（源码已含 l1BodySha256 且无 echo OK，但 --gate 走 president_submit→缺 openclaw_session_lib）；证据 data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-*.txt；已派 rework。仍缺/阻塞：scheduler_lib、ag_dispatch、roster、.code-workspace、.cursor/agents sync、openclaw_session_lib；ag-sync-identity-from-l1.py SyntaxError。"
 }

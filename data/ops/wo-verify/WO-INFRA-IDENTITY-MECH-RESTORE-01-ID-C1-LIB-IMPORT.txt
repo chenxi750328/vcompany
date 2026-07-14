@@ -1,0 +1,6 @@
+=== verifyId=ID-C1-LIB-IMPORT ===
+command: python3 -c "import importlib.util,pathlib,sys; p=pathlib.Path('scripts')/('ag_identity_lib'+'.py'); assert p.is_file(); spec=importlib.util.spec_from_file_location('ag_identity_lib', p); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); t=p.read_text(encoding='utf-8'); ok=('l1BodySha256' in t) or any('l1BodySha256' in getattr(m,n, '') if isinstance(getattr(m,n,None), str) else False for n in dir(m)) or any(hasattr(m,n) for n in ('l1_body_sha256','body_sha256','compute_l1_body_sha256','l1BodySha256')); assert ok, 'ag_identity_lib lacks identity sha256 surface'; print('OK lib')"
+--- stdout/stderr ---
+OK lib
+---
+exit=0

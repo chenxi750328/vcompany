@@ -1,0 +1,25 @@
+=== verifyId=ID-C1-CHAT-V2 ===
+command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('president-single-chat-gate'+'.py'); assert p.is_file(); t=p.read_text(encoding='utf-8'); assert 'l1BodySha256' in t, 'missing l1BodySha256 (not v2)'; assert 'president-single-chat-gate-OK' not in t, 'echo probe remnant banned'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)"
+--- stdout/stderr ---
+Traceback (most recent call last):
+  File "/home/cx/vcompany/scripts/president-single-chat-gate.py", line 217, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/cx/vcompany/scripts/president-single-chat-gate.py", line 209, in main
+    report = run_gate(use_http=args.http)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cx/vcompany/scripts/president-single-chat-gate.py", line 137, in run_gate
+    out = president_submit(
+          ^^^^^^^^^^^^^^^^^
+  File "/home/cx/vcompany/scripts/president_console_lib.py", line 1692, in president_submit
+    dispatch_result = _dispatch_vp_reliable(
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cx/vcompany/scripts/president_console_lib.py", line 1578, in _dispatch_vp_reliable
+    result = _dispatch_openclaw(
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/cx/vcompany/scripts/president_console_lib.py", line 1393, in _dispatch_openclaw
+    from openclaw_session_lib import check_agent_main_session, reset_agent_main_session  # noqa: WPS433
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'openclaw_session_lib'
+---
+exit=1

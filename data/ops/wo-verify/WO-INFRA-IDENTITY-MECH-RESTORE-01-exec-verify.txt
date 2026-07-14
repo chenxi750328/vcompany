@@ -1,0 +1,113 @@
+=== WO verify: WO-INFRA-IDENTITY-MECH-RESTORE-01 node=exec ===
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-IDENTITY-MECH-RESTORE-01.json
+checker: vc-wo-checker
+startedAt: 2026-07-14T16:50:02+08:00
+cwd: /home/cx/vcompany
+gitHEAD: 536cd278718010a8e46d101f21257f7b395db2ba
+
+=== verifyId=ID-C1-THREE-DISK ===
+command: python3 -c "import pathlib,sys; names=['ag_identity_lib'+'.py','ag-identity-runtime-gate'+'.py','president-single-chat-gate'+'.py']; missing=[n for n in names if not (pathlib.Path('scripts')/n).is_file()]; assert not missing, missing; print('OK disk', names)"
+--- stdout/stderr ---
+OK disk ['ag_identity_lib.py', 'ag-identity-runtime-gate.py', 'president-single-chat-gate.py']
+---
+exit=0
+RECORD ID-C1-THREE-DISK exit=
+=== verifyId=ID-C1-THREE-TRACKED ===
+command: python3 -c "import pathlib,subprocess,sys; names=['ag_identity_lib'+'.py','ag-identity-runtime-gate'+'.py','president-single-chat-gate'+'.py']; paths=[str(pathlib.Path('scripts')/n) for n in names]; out=subprocess.check_output(['git','ls-files','--',*paths],text=True); tracked=set(x.strip() for x in out.splitlines() if x.strip()); missing=[p for p in paths if p not in tracked]; assert not missing, ('untracked', missing); print('OK tracked', sorted(tracked))"
+--- stdout/stderr ---
+OK tracked ['scripts/ag-identity-runtime-gate.py', 'scripts/ag_identity_lib.py', 'scripts/president-single-chat-gate.py']
+---
+exit=0
+RECORD ID-C1-THREE-TRACKED exit=
+=== verifyId=ID-C1-RUNTIME-GATE ===
+command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('ag-identity-runtime-gate'+'.py'); assert p.is_file(), 'missing runtime-gate'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)"
+--- stdout/stderr ---
+---
+exit=1
+RECORD ID-C1-RUNTIME-GATE exit=
+=== verifyId=ID-C1-CHAT-V2 ===
+command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('president-single-chat-gate'+'.py'); assert p.is_file(); t=p.read_text(encoding='utf-8'); assert 'l1BodySha256' in t, 'missing l1BodySha256 (not v2)'; assert 'president-single-chat-gate-OK' not in t, 'echo probe remnant banned'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)"
+--- stdout/stderr ---
+---
+exit=1
+RECORD ID-C1-CHAT-V2 exit=
+=== verifyId=ID-C1-LIB-IMPORT ===
+command: python3 -c "import importlib.util,pathlib,sys; p=pathlib.Path('scripts')/('ag_identity_lib'+'.py'); assert p.is_file(); spec=importlib.util.spec_from_file_location('ag_identity_lib', p); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); t=p.read_text(encoding='utf-8'); ok=('l1BodySha256' in t) or any('l1BodySha256' in getattr(m,n, '') if isinstance(getattr(m,n,None), str) else False for n in dir(m)) or any(hasattr(m,n) for n in ('l1_body_sha256','body_sha256','compute_l1_body_sha256','l1BodySha256')); assert ok, 'ag_identity_lib lacks identity sha256 surface'; print('OK lib')"
+--- stdout/stderr ---
+OK lib
+---
+exit=0
+RECORD ID-C1-LIB-IMPORT exit=
+=== verifyId=ID-C1-LINT ===
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-IDENTITY-MECH-RESTORE-01.json --gate
+--- stdout/stderr ---
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-IDENTITY-MECH-RESTORE-01.json": []
+  }
+}
+---
+exit=0
+RECORD ID-C1-LINT exit=
+
+=== summary ===
+ID-C1-THREE-DISK: exit=0
+ID-C1-THREE-TRACKED: exit=0
+ID-C1-RUNTIME-GATE: exit=1
+ID-C1-CHAT-V2: exit=1
+ID-C1-LIB-IMPORT: exit=0
+ID-C1-LINT: exit=0
+finishedAt: 2026-07-14T16:50:03+08:00
+
+=== FAIL evidence refreshed (stderr captured) 2026-07-14T16:50:42+08:00 ===
+--- ID-C1-RUNTIME-GATE ---
+=== verifyId=ID-C1-RUNTIME-GATE ===
+command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('ag-identity-runtime-gate'+'.py'); assert p.is_file(), 'missing runtime-gate'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)"
+--- stdout/stderr ---
+Traceback (most recent call last):
+  File "/home/cx/vcompany/scripts/ag-identity-runtime-gate.py", line 127, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/cx/vcompany/scripts/ag-identity-runtime-gate.py", line 119, in main
+    report = run_gate()
+             ^^^^^^^^^^
+  File "/home/cx/vcompany/scripts/ag-identity-runtime-gate.py", line 53, in run_gate
+    sched = (VC / "scripts/scheduler_lib.py").read_text(encoding="utf-8")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/cx/vcompany/scripts/scheduler_lib.py'
+---
+exit=1
+--- ID-C1-CHAT-V2 ---
+=== verifyId=ID-C1-CHAT-V2 ===
+command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('president-single-chat-gate'+'.py'); assert p.is_file(); t=p.read_text(encoding='utf-8'); assert 'l1BodySha256' in t, 'missing l1BodySha256 (not v2)'; assert 'president-single-chat-gate-OK' not in t, 'echo probe remnant banned'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)"
+--- stdout/stderr ---
+Traceback (most recent call last):
+  File "/home/cx/vcompany/scripts/president-single-chat-gate.py", line 217, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/cx/vcompany/scripts/president-single-chat-gate.py", line 209, in main
+    report = run_gate(use_http=args.http)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cx/vcompany/scripts/president-single-chat-gate.py", line 137, in run_gate
+    out = president_submit(
+          ^^^^^^^^^^^^^^^^^
+  File "/home/cx/vcompany/scripts/president_console_lib.py", line 1692, in president_submit
+    dispatch_result = _dispatch_vp_reliable(
+                      ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cx/vcompany/scripts/president_console_lib.py", line 1578, in _dispatch_vp_reliable
+    result = _dispatch_openclaw(
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/cx/vcompany/scripts/president_console_lib.py", line 1393, in _dispatch_openclaw
+    from openclaw_session_lib import check_agent_main_session, reset_agent_main_session  # noqa: WPS433
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'openclaw_session_lib'
+---
+exit=1
+ALL_GREEN=false; status remains open; rework required

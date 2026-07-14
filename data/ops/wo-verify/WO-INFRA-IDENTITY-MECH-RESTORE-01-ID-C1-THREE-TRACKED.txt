@@ -1,0 +1,6 @@
+=== verifyId=ID-C1-THREE-TRACKED ===
+command: python3 -c "import pathlib,subprocess,sys; names=['ag_identity_lib'+'.py','ag-identity-runtime-gate'+'.py','president-single-chat-gate'+'.py']; paths=[str(pathlib.Path('scripts')/n) for n in names]; out=subprocess.check_output(['git','ls-files','--',*paths],text=True); tracked=set(x.strip() for x in out.splitlines() if x.strip()); missing=[p for p in paths if p not in tracked]; assert not missing, ('untracked', missing); print('OK tracked', sorted(tracked))"
+--- stdout/stderr ---
+OK tracked ['scripts/ag-identity-runtime-gate.py', 'scripts/ag_identity_lib.py', 'scripts/president-single-chat-gate.py']
+---
+exit=0
