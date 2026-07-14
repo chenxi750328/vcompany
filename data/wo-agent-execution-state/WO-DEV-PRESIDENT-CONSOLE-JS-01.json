@@ -1,10 +1,10 @@
 {
   "schemaVersion": "wo-agent-execution-v1",
   "woId": "WO-DEV-PRESIDENT-CONSOLE-JS-01",
-  "updatedAt": "2026-07-14T00:39:50+08:00",
+  "updatedAt": "2026-07-14T09:22:50+08:00",
   "checkerRunAt": "2026-07-14T00:39:50+08:00",
   "checkerAgent": "vc-wo-checker",
-  "phase": "verification_pass",
+  "phase": "done",
   "lastVerify": {
     "PCJS-V1": {
       "ok": true,
@@ -33,5 +33,8 @@
       "execKind": "human-delegated-automated"
     }
   },
-  "progressNote": "PCJS-V1~V4 checker fresh verification 2026-07-14T00:39；全绿 awaiting_acceptance"
+  "progressNote": "PCJS-V1~V4 checker fresh verification 2026-07-14T00:39；全绿 awaiting_acceptance",
+  "closedAt": "2026-07-14T09:22:50+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/human-vp/outbox/reporter-confirm-batch-b06-gov-console-20260714.json"
 }

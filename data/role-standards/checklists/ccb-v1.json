@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "role-checklist-ccb-v1",
+  "orgRole": "ccb_chair",
+  "title": "CCB · 变更控制 CHECKLIST",
+  "dispositionEnum": ["follow", "tailor", "waive"],
+  "items": [
+    {"id": "CCB-SCOPE-001", "category": "method", "label": "变更范围与基线对比", "source": "IEEE 828 精简", "mandatory": true},
+    {"id": "CCB-IMPACT-001", "category": "method", "label": "影响分析（OR/FT/SR/AR）", "source": "IPD 追溯", "mandatory": true},
+    {"id": "CCB-ROLL-001", "category": "quality", "label": "回滚/降级策略", "source": "变更管理", "mandatory": true},
+    {"id": "CCB-DEBATE-001", "category": "method", "label": "支持/反对/结论 + PASS/FAIL", "source": "PROMPT_TASK-CCB", "mandatory": true},
+    {"id": "CCB-SPEC-001", "category": "method", "label": "契约变更链 OpenSpec", "source": "OpenSpec propose/apply", "mandatory": true}
+  ]
+}

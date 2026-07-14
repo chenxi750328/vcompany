@@ -1,0 +1,210 @@
+{
+  "schemaVersion": "role-gate-v1",
+  "gateId": "syseng-delivery-gate-v1",
+  "orgRole": "syseng",
+  "label": "系统工程师交付门禁",
+  "appliesTo": "TR1 需求分析+系统设计交付件（陈方思撰写任务）",
+  "catalogRef": "data/role-standards/catalog-v1.json",
+  "checklistRef": "data/role-standards/checklists/syseng-v1.json",
+  "vars": {
+    "deliverable": "交付件路径，默认 docs/03-ipd/VC-需求分析_TR1_V1.md",
+    "outbox": "AG 回执路径，如 data/chenfangsi/outbox/<taskId>.json"
+  },
+  "checks": [
+    {
+      "id": "L2-ROLE-EXISTS",
+      "type": "file_exists",
+      "path": "docs/04-ops/roles/系统工程师.md",
+      "desc": "L2 岗位契约存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "补 docs/04-ops/roles/系统工程师.md"
+    },
+    {
+      "id": "L2-DECLARES-GATE",
+      "type": "grep",
+      "path": "docs/04-ops/roles/系统工程师.md",
+      "pattern": "syseng-delivery-gate-v1",
+      "min": 1,
+      "desc": "L2 门禁节声明本 gate",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "在 roles/系统工程师.md「门禁」节写 gate=syseng-delivery-gate-v1"
+    },
+    {
+      "id": "L1-AGENTS-EXISTS",
+      "type": "file_exists",
+      "path": "data/chenfangsi/AGENTS.md",
+      "desc": "L1 身份文件存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "补 data/chenfangsi/AGENTS.md"
+    },
+    {
+      "id": "L1-SIZE-LE-500",
+      "type": "size_max",
+      "path": "data/chenfangsi/AGENTS.md",
+      "max": 2200,
+      "desc": "L1 身份文件精简（≤500 字量级）",
+      "mandatory": false,
+      "ownerLayerOnFail": "L1",
+      "fix": "把岗位职权/项目细节移出 L1，回 L2/L3"
+    },
+    {
+      "id": "L1-DECLARES-RECEIPT",
+      "type": "grep",
+      "path": "data/chenfangsi/AGENTS.md",
+      "pattern": "complianceReceipt",
+      "min": 1,
+      "desc": "L1 要求 outbox 带回执",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "在 AGENTS.md 写 outbox 必含 complianceReceipt"
+    },
+    {
+      "id": "L4-PROMPT-EXISTS",
+      "type": "file_exists",
+      "path": "docs/templates/PROMPT_WO-REQ-TR1-系统工程师.md",
+      "desc": "L4 任务 PROMPT 存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "补 PROMPT_WO-REQ-TR1-系统工程师.md"
+    },
+    {
+      "id": "L4-REFS-GATE",
+      "type": "grep",
+      "path": "docs/templates/PROMPT_WO-REQ-TR1-系统工程师.md",
+      "pattern": "syseng-delivery-gate-v1",
+      "min": 1,
+      "desc": "L4 DoD 引用本 gate",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "在 PROMPT 的 DoD 节写 gate=syseng-delivery-gate-v1"
+    },
+    {
+      "id": "CHECKLIST-EXISTS",
+      "type": "file_exists",
+      "path": "data/role-standards/checklists/syseng-v1.json",
+      "desc": "需求业界 CHECKLIST 存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "补 checklists/syseng-v1.json 并在 catalog 登记"
+    },
+    {
+      "id": "CHECKLIST-DESIGN-EXISTS",
+      "type": "file_exists",
+      "path": "data/role-standards/checklists/syseng-design-v1.json",
+      "desc": "系统设计业界 CHECKLIST 存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "补 checklists/syseng-design-v1.json"
+    },
+    {
+      "id": "DELIV-EXISTS",
+      "type": "file_exists",
+      "path": "{{deliverable}}",
+      "desc": "需求+系统设计交付件已落盘",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "PROMPT 输出节未要求落盘路径，或 AG 未产出 → 修 L4 / 返工 AG"
+    },
+    {
+      "id": "DELIV-ALT-PLANS",
+      "type": "grep",
+      "path": "{{deliverable}}",
+      "pattern": "备选|方案 ?[ABC]|方案分析",
+      "min": 1,
+      "desc": "第二篇 §1 含备选方案 A/B/C",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "PROMPT §1 方案分析要求缺失 → 修 L4"
+    },
+    {
+      "id": "DELIV-AR-TRACE",
+      "type": "grep",
+      "path": "{{deliverable}}",
+      "pattern": "AR 列表|追溯矩阵|OR.{0,4}AR",
+      "min": 1,
+      "desc": "含 AR 列表 + OR→AR 追溯",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "PROMPT §8 追溯要求缺失 → 修 L4"
+    },
+    {
+      "id": "DELIV-CHECKLIST-FILLED",
+      "type": "grep",
+      "path": "{{deliverable}}",
+      "pattern": "follow|tailor|waive",
+      "min": 3,
+      "desc": "§3.3 业界 CHECKLIST 已填",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "L2 未把 CHECKLIST 列为交付必填 → 修 roles/系统工程师.md"
+    },
+    {
+      "id": "DELIV-NO-4PLUS1",
+      "type": "grep_absent",
+      "path": "{{deliverable}}",
+      "pattern": "4\\+1 视图模型|Kruchten",
+      "desc": "系统设计不得套用架构师 4+1 章节",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "L2 边界「不写 4+1」未生效 → 强化 roles/系统工程师.md 边界节"
+    },
+    {
+      "id": "OUTBOX-STATUS-DONE",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "status",
+      "equals": "done",
+      "desc": "回执 status=done",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "AGENTS.md 未规定 outbox 字段 → 修 L1 输出格式"
+    },
+    {
+      "id": "OUTBOX-VERDICT-NULL",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "verdict",
+      "is_null": true,
+      "desc": "撰写任务 verdict=null（撰写≠签批）",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "L2 红线「撰写∥签批分离」未生效 → 强化 roles/系统工程师.md §红线"
+    },
+    {
+      "id": "OUTBOX-RECEIPT-L2",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "complianceReceipt.layersRead",
+      "contains": "L2",
+      "desc": "回执证明读过 L2 岗位契约",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "L1 未要求回执含 layersRead → 修 AGENTS.md 回执协议节"
+    },
+    {
+      "id": "OUTBOX-RECEIPT-L4",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "complianceReceipt.layersRead",
+      "contains": "L4",
+      "desc": "回执证明读过 L4 任务 PROMPT",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "L1 未要求回执含 layersRead → 修 AGENTS.md 回执协议节"
+    },
+    {
+      "id": "OUTBOX-RECEIPT-GATE",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "complianceReceipt.gateId",
+      "equals": "syseng-delivery-gate-v1",
+      "desc": "回执声明已自跑本 gate",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "L4 验收自检未要求自跑 gate → 修 PROMPT DoD"
+    }
+  ]
+}

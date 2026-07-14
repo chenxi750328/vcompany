@@ -2,7 +2,7 @@
   "id": "WO-INFRA-CI-M0-VERIFY-01",
   "kind": "infra",
   "title": "INFRA·CI 接线 pytest president-console + Playwright e2e（B06-GOV-CI）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "projectId": "vcompany-v1",
   "dependsOn": [
     "WO-TEST-PRESIDENT-CONSOLE-FULL-01"
@@ -95,7 +95,7 @@
     "playwright"
   ],
   "createdAt": "2026-07-14T08:55:00+08:00",
-  "updatedAt": "2026-07-14T09:01:38+08:00",
+  "updatedAt": "2026-07-14T09:22:50+08:00",
   "notes": [
     "checklist 盘缺失：data/role-standards/checklists/ 不存在；verification 不自创，参数化拷贝自 C10 B06 verificationGates / govConsoleFrontendVerification（B06-GOV-CI / L0S / E2E-FULL）。",
     "既有 .github/workflows/ci.yml 仅含 qa-baseline + shellcheck，尚无 pytest/playwright — 本 WO 目标是对接补全。",
@@ -138,5 +138,9 @@
     ],
     "executorOutbox": "data/chenzhengfei/outbox/WO-INFRA-CI-M0-VERIFY-01.json",
     "nodeVerify": "data/ops/wo-verify/WO-INFRA-CI-M0-VERIFY-01-exec-verify.txt"
-  }
+  },
+  "closedAt": "2026-07-14T09:22:50+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/human-vp/outbox/reporter-confirm-batch-b06-gov-console-20260714.json",
+  "closeNote": "B06 主链：verification 全绿 + 提出人确认"
 }

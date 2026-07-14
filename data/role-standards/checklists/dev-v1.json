@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "role-checklist-v1",
+  "roleId": "dev",
+  "title": "开发 · 业界规范 CHECKLIST",
+  "status": "f8d-verification-rules",
+  "updated": "2026-07-11T22:35:00+08:00",
+  "note": "F8D · 补 verificationRule 供编排器 G3 锚定（陈克劳 F8 审计 NOTE）",
+  "deliverableTemplates": [
+    "docs/templates/交付件_开发设计说明书.md",
+    "docs/templates/交付件_开发完成记录.md"
+  ],
+  "sections": {
+    "section2": {
+      "title": "开发完成记录 §2",
+      "items": [
+        {
+          "id": "DEV-TDD-01",
+          "title": "TDD：测试先于实现或同 PR",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 -m pytest <testPaths> -q --tb=no",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-DEV-TDD-01.txt",
+            "notes": "WO pathScope 内测试须绿；无测试须 ISSUE 或 outOfScope+CCB"
+          }
+        },
+        {
+          "id": "DEV-PR-01",
+          "title": "PR 含 pathScope 内变更",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "git diff --name-only origin/main...HEAD",
+            "expect": {"exitCode": 0, "notes": "人工核对 diff ⊆ pathScope；超 scope FAIL"},
+            "evidencePath": "data/ops/wo-verify/<woId>-DEV-PR-01.txt"
+          }
+        },
+        {
+          "id": "DEV-GATE-01",
+          "title": "WO verification exit 0 才宣称完成",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/<woId>.json --gate",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-lint/<woId>-lint.txt",
+            "notes": "建单+收工均须 lint；checker 逐条跑 verification"
+          }
+        },
+        {
+          "id": "DEV-LIVE-FAIL",
+          "title": "live gate FAIL 不得 skip/mock 代 PASS",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/<woId>.json --gate",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-DEV-LIVE-FAIL.txt",
+            "notes": "禁 ; true / echo OK / skip 掩蔽"
+          }
+        },
+        {
+          "id": "DEV-OUTBOX-01",
+          "title": "outbox 含 paths + verify[] 与 gate 一致",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import json,sys; o=json.load(open('<outboxPath>')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-DEV-OUTBOX-01.txt"
+          }
+        },
+        {
+          "id": "DEV-INV-NO-BREAK",
+          "title": "实现不破坏 INV-1~5（或 outOfScope+CCB）",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "rg -n 'executionState|status.*done' data/work-orders/<woId>.json && test $(jq -r '.status' data/work-orders/<woId>.json) != done || test -f data/ops/wo-verify/<woId>-*-verify.txt",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-DEV-INV-03.txt",
+            "notes": "禁手改 WO done 无 verify 证据（INV-3）"
+          }
+        },
+        {
+          "id": "DEV-CR-01",
+          "title": "CR 意见含层级与代码引用",
+          "mandatory": false
+        }
+      ]
+    }
+  }
+}

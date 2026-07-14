@@ -2,7 +2,7 @@
   "id": "WO-DEV-PRESIDENT-CONSOLE-JS-01",
   "kind": "dev",
   "title": "修复·总裁台 president-console.html 重复 const（ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "projectId": "vcompany-v1",
   "dependsOn": [
     "ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP"
@@ -116,7 +116,7 @@
     "ft-exec-03-president-ui"
   ],
   "createdAt": "2026-07-13T15:35:00+08:00",
-  "updatedAt": "2026-07-13T17:28:00+08:00",
+  "updatedAt": "2026-07-14T09:22:50+08:00",
   "notes": "ISSUE confirmed @ 2026-07-13；B-11 T5 DISPATCH 关单暂缓至本 WO 绿。18766 读 integration worktree。",
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -130,5 +130,9 @@
     "sliceId": "ft-exec-03-president-ui",
     "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json#phase-1",
     "carryOverBuild": "V1R100C10B06"
-  }
+  },
+  "closedAt": "2026-07-14T09:22:50+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/human-vp/outbox/reporter-confirm-batch-b06-gov-console-20260714.json",
+  "closeNote": "B06 主链：verification 全绿 + 提出人确认"
 }

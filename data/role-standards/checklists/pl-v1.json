@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "role-checklist-pl-v1",
+  "orgRole": "pl",
+  "title": "PL · 项目管理 CHECKLIST",
+  "dispositionEnum": ["follow", "tailor", "waive"],
+  "items": [
+    {"id": "PL-MS-001", "category": "method", "label": "里程碑与 ipd-milestones 对齐", "source": "IPD · 燃尽图", "mandatory": true},
+    {"id": "PL-RISK-001", "category": "method", "label": "风险登记（概率/影响/对策）", "source": "PMBOK 精简", "mandatory": true},
+    {"id": "PL-DEP-001", "category": "method", "label": "依赖工单跟踪", "source": "scheduling-input", "mandatory": true},
+    {"id": "PL-MEM-001", "category": "method", "label": "项目记忆维护", "source": "project memory.json", "mandatory": true},
+    {"id": "PL-ESC-001", "category": "quality", "label": "升级路径明确（VP/总裁）", "source": "组织章程", "mandatory": true}
+  ]
+}

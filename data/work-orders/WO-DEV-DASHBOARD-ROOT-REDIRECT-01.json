@@ -2,7 +2,7 @@
   "id": "WO-DEV-DASHBOARD-ROOT-REDIRECT-01",
   "kind": "dev",
   "title": "修复·vp-dashboard GET / 禁止目录列表（301→/dashboard/）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "projectId": "vcompany-v1",
   "dependsOn": [],
   "owner": {
@@ -99,7 +99,7 @@
     "blocks-PCFULL-TST-03"
   ],
   "createdAt": "2026-07-14T07:37:19+08:00",
-  "updatedAt": "2026-07-14T07:39:42+08:00",
+  "updatedAt": "2026-07-14T09:22:50+08:00",
   "notes": "checklist 真源 data/role-standards/checklists/dev-v1.json 盘缺失，沿用既有 DEV WO（WO-DEV-PRESIDENT-CONSOLE-BOOT-01）惯例：qualityGoalId=DEV-TDD-01 + checklistRef 占位路径；待 CCB/恢复 checklist。上游阻塞：vp-next-wo-plan-20260713-gov-console-verification Phase 2 FULL-01 PCFULL-TST-03。盘证 live 18766 仍 Directory listing；primary 已有 redirect、integration 无 — 执行重心为 sync+重启。",
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -135,5 +135,9 @@
     ],
     "executorOutbox": "data/chenzhengfei/outbox/WO-DEV-DASHBOARD-ROOT-REDIRECT-01.json"
   },
-  "progressNote": "dispatch-check PASS: ROOTREDIR-V1/V2/V3 exit 0; executor outbox delivered; status→awaiting_acceptance (VP acceptance gate, not closed)"
+  "progressNote": "dispatch-check PASS: ROOTREDIR-V1/V2/V3 exit 0; executor outbox delivered; status→awaiting_acceptance (VP acceptance gate, not closed)",
+  "closedAt": "2026-07-14T09:22:50+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/human-vp/outbox/reporter-confirm-batch-b06-gov-console-20260714.json",
+  "closeNote": "B06 主链：verification 全绿 + 提出人确认"
 }

@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "role-gate-v1",
+  "gateId": "vp-acceptance-gate-v1",
+  "orgRole": "vp",
+  "label": "副总裁验收门禁",
+  "appliesTo": "VP 对任一 AG 交付任务做机判验收（撰写∥签批分离）",
+  "catalogRef": "data/role-standards/catalog-v1.json",
+  "vars": {
+    "outbox": "被验收 AG 的回执，如 data/chenfangzhu/outbox/<taskId>.json",
+    "deliverable": "被验收交付件路径",
+    "acceptance": "VP 验收记录落盘路径，如 data/reviews/ACCEPT-<taskId>.json"
+  },
+  "checks": [
+    {
+      "id": "L2-ROLE-EXISTS",
+      "type": "file_exists",
+      "path": "docs/04-ops/roles/副总裁.md",
+      "desc": "L2 VP 岗位契约存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "补 docs/04-ops/roles/副总裁.md"
+    },
+    {
+      "id": "L2-DECLARES-GATE",
+      "type": "grep",
+      "path": "docs/04-ops/roles/副总裁.md",
+      "pattern": "vp-acceptance-gate-v1",
+      "min": 1,
+      "desc": "L2 验收节声明本 gate",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "在 roles/副总裁.md「验收」节写 gate=vp-acceptance-gate-v1"
+    },
+    {
+      "id": "L1-AGENTS-EXISTS",
+      "type": "file_exists",
+      "path": "data/vp-cursor/AGENTS.md",
+      "desc": "L1 VP 身份文件存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "补 data/vp-cursor/AGENTS.md"
+    },
+    {
+      "id": "L1-SIZE-LE-500",
+      "type": "size_max",
+      "path": "data/vp-cursor/AGENTS.md",
+      "max": 2200,
+      "desc": "L1 身份文件精简（≤500 字量级）",
+      "mandatory": false,
+      "ownerLayerOnFail": "L1",
+      "fix": "把岗位职权移出 L1，回 L2"
+    },
+    {
+      "id": "L4-PROMPT-EXISTS",
+      "type": "file_exists",
+      "path": "docs/templates/PROMPT_WO-ACCEPT-VP-岗位验收.md",
+      "desc": "L4 验收 PROMPT 存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "补 PROMPT_WO-ACCEPT-VP-岗位验收.md"
+    },
+    {
+      "id": "L4-REFS-GATE",
+      "type": "grep",
+      "path": "docs/templates/PROMPT_WO-ACCEPT-VP-岗位验收.md",
+      "pattern": "vp-acceptance-gate-v1",
+      "min": 1,
+      "desc": "L4 DoD 引用本 gate",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "在 PROMPT 写 gate=vp-acceptance-gate-v1"
+    },
+    {
+      "id": "TARGET-OUTBOX-EXISTS",
+      "type": "file_exists",
+      "path": "{{outbox}}",
+      "desc": "被验收回执存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "AG 未产出回执 → 退回 AG，按 L1 输出格式补 outbox"
+    },
+    {
+      "id": "TARGET-STATUS-DONE",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "status",
+      "equals": "done",
+      "desc": "被验收任务 status=done",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "任务未完成或字段缺失 → 退回 AG"
+    },
+    {
+      "id": "TARGET-RECEIPT-LAYERS",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "complianceReceipt.layersRead",
+      "not_null": true,
+      "desc": "回执含 layersRead（证明读了哪些层）",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "回执缺 layersRead → 退回 AG；若 AG 不会带则修 L1 回执协议"
+    },
+    {
+      "id": "TARGET-RECEIPT-GATE-ID",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "complianceReceipt.gateId",
+      "not_null": true,
+      "desc": "回执声明自跑了哪个交付 gate",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "回执缺 gateId → AG 未自跑 gate，修 L4 DoD 自检要求"
+    },
+    {
+      "id": "TARGET-RECEIPT-GATE-PASS",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "complianceReceipt.gateResult",
+      "equals": "PASS",
+      "desc": "AG 自跑交付 gate 结果=PASS",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "AG 自跑 gate=FAIL 仍提交 → 退回 AG 修交付件"
+    },
+    {
+      "id": "TARGET-VERDICT-NULL",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "verdict",
+      "is_null": true,
+      "desc": "撰写任务 verdict=null（撰写者不得自签 PASS）",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "撰写者自签 → 违反撰写∥签批分离，退回并强化 L2 红线"
+    },
+    {
+      "id": "DELIV-EXISTS",
+      "type": "file_exists",
+      "path": "{{deliverable}}",
+      "desc": "被验收交付件已落盘",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "交付件缺失 → 退回 AG"
+    },
+    {
+      "id": "ACCEPTANCE-RECORD-EXISTS",
+      "type": "file_exists",
+      "path": "{{acceptance}}",
+      "desc": "VP 验收结论独立落盘（与撰写分离）",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "VP 未写独立验收记录 → 按 L2 验收节产出 ACCEPT-<id>.json"
+    },
+    {
+      "id": "ACCEPTANCE-HAS-VERDICT",
+      "type": "json_field",
+      "path": "{{acceptance}}",
+      "field": "verdict",
+      "not_null": true,
+      "desc": "VP 验收记录含 PASS/FAIL 结论",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "验收记录缺 verdict → 补 PASS|FAIL"
+    }
+  ]
+}

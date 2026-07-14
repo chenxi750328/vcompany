@@ -2,7 +2,7 @@
   "id": "WO-TEST-PRESIDENT-CONSOLE-FULL-01",
   "kind": "test",
   "title": "测试·总裁台 president-console 全分层（静态+动态 JS / TC-GC-05~08 / EXEC-02~03）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "projectId": "vcompany-v1",
   "dependsOn": [
     "WO-DEV-PRESIDENT-CONSOLE-BOOT-01",
@@ -163,7 +163,7 @@
     "supersedes-WO-TEST-PRESIDENT-CONSOLE-JS-01"
   ],
   "createdAt": "2026-07-13T16:35:00+08:00",
-  "updatedAt": "2026-07-14T07:46:30+08:00",
+  "updatedAt": "2026-07-14T09:22:50+08:00",
   "notes": "取代 WO-TEST-PRESIDENT-CONSOLE-JS-01（仅 TC-GC-05/INT-GC-03）；须 DEV boot+JS 双修复后 checker 派发。陈克劳 Playwright E2E 已交付 tests/e2e/，本 WO 补待办/EXEC-02 动态用例与 V3 文档。",
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -218,5 +218,9 @@
         "evidence": "data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-PCFULL-TST-06.txt"
       }
     ]
-  }
+  },
+  "closedAt": "2026-07-14T09:22:50+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/human-vp/outbox/reporter-confirm-batch-b06-gov-console-20260714.json",
+  "closeNote": "B06 主链：verification 全绿 + 提出人确认"
 }

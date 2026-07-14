@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "role-gate-v1",
+  "gateId": "arch-delivery-gate-v1",
+  "orgRole": "arch",
+  "label": "架构师交付门禁",
+  "appliesTo": "TR1 架构设计交付件（陈方柱撰写任务）",
+  "catalogRef": "data/role-standards/catalog-v1.json",
+  "checklistRef": "data/role-standards/checklists/arch-v1.json",
+  "vars": {
+    "deliverable": "交付件路径，默认 docs/03-ipd/VC-架构设计_TR1_V1.md",
+    "outbox": "AG 回执路径，如 data/chenfangzhu/outbox/<taskId>.json"
+  },
+  "checks": [
+    {
+      "id": "L2-ROLE-EXISTS",
+      "type": "file_exists",
+      "path": "docs/04-ops/roles/架构师.md",
+      "desc": "L2 岗位契约存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "补 docs/04-ops/roles/架构师.md"
+    },
+    {
+      "id": "L2-DECLARES-GATE",
+      "type": "grep",
+      "path": "docs/04-ops/roles/架构师.md",
+      "pattern": "arch-delivery-gate-v1",
+      "min": 1,
+      "desc": "L2 门禁节声明本 gate",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "在 roles/架构师.md「门禁」节写 gate=arch-delivery-gate-v1"
+    },
+    {
+      "id": "L1-AGENTS-EXISTS",
+      "type": "file_exists",
+      "path": "data/chenfangzhu/AGENTS.md",
+      "desc": "L1 身份文件存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "补 data/chenfangzhu/AGENTS.md"
+    },
+    {
+      "id": "L1-SIZE-LE-500",
+      "type": "size_max",
+      "path": "data/chenfangzhu/AGENTS.md",
+      "max": 2200,
+      "desc": "L1 身份文件精简（≤500 字量级）",
+      "mandatory": false,
+      "ownerLayerOnFail": "L1",
+      "fix": "把岗位职权/项目细节移出 L1，回 L2/L3"
+    },
+    {
+      "id": "L1-DECLARES-RECEIPT",
+      "type": "grep",
+      "path": "data/chenfangzhu/AGENTS.md",
+      "pattern": "complianceReceipt",
+      "min": 1,
+      "desc": "L1 要求 outbox 带回执",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "在 AGENTS.md 写 outbox 必含 complianceReceipt"
+    },
+    {
+      "id": "L4-PROMPT-EXISTS",
+      "type": "file_exists",
+      "path": "docs/templates/PROMPT_WO-DESIGN-TR1-架构师.md",
+      "desc": "L4 任务 PROMPT 存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "补 PROMPT_WO-DESIGN-TR1-架构师.md"
+    },
+    {
+      "id": "L4-REFS-GATE",
+      "type": "grep",
+      "path": "docs/templates/PROMPT_WO-DESIGN-TR1-架构师.md",
+      "pattern": "arch-delivery-gate-v1",
+      "min": 1,
+      "desc": "L4 DoD 引用本 gate",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "在 PROMPT 的 DoD 节写 gate=arch-delivery-gate-v1"
+    },
+    {
+      "id": "CHECKLIST-EXISTS",
+      "type": "file_exists",
+      "path": "data/role-standards/checklists/arch-v1.json",
+      "desc": "业界 CHECKLIST 存在",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "补 checklists/arch-v1.json 并在 catalog 登记"
+    },
+    {
+      "id": "DELIV-EXISTS",
+      "type": "file_exists",
+      "path": "{{deliverable}}",
+      "desc": "架构交付件已落盘",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "PROMPT 输出节未要求落盘路径，或 AG 未产出 → 修 L4 输出节 / 返工 AG"
+    },
+    {
+      "id": "DELIV-4PLUS1",
+      "type": "grep",
+      "path": "{{deliverable}}",
+      "pattern": "逻辑视图|开发视图|部署视图|运行视图|4\\+1",
+      "min": 3,
+      "desc": "交付件含 4+1 视图实质内容",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "PROMPT 写作要求未约束 §4–§8 五视图 → 修 L4 写作要求"
+    },
+    {
+      "id": "DELIV-OR-TRACE",
+      "type": "grep",
+      "path": "{{deliverable}}",
+      "pattern": "追溯|OR.{0,6}架构",
+      "min": 1,
+      "desc": "交付件含 OR→架构追溯",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "PROMPT §9 追溯要求缺失 → 修 L4"
+    },
+    {
+      "id": "DELIV-CHECKLIST-FILLED",
+      "type": "grep",
+      "path": "{{deliverable}}",
+      "pattern": "follow|tailor|waive",
+      "min": 3,
+      "desc": "交付件 §3.4 业界 CHECKLIST 已填",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "L2 未把 CHECKLIST 列为交付必填 → 修 roles/架构师.md 门禁节"
+    },
+    {
+      "id": "DELIV-NO-SR-VIEW",
+      "type": "grep_absent",
+      "path": "{{deliverable}}",
+      "pattern": "陈方柱 SR 视角",
+      "desc": "不得降级为「SR 视角补丁」",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "L2 红线「禁 SR 视角降级」未生效 → 强化 roles/架构师.md §红线"
+    },
+    {
+      "id": "OUTBOX-STATUS-DONE",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "status",
+      "equals": "done",
+      "desc": "回执 status=done",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "AGENTS.md 未规定 outbox 字段 → 修 L1 输出格式"
+    },
+    {
+      "id": "OUTBOX-VERDICT-NULL",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "verdict",
+      "is_null": true,
+      "desc": "撰写任务 verdict=null（撰写≠签批）",
+      "mandatory": true,
+      "ownerLayerOnFail": "L2",
+      "fix": "L2 红线「撰写∥签批分离」未生效 → 强化 roles/架构师.md §红线"
+    },
+    {
+      "id": "OUTBOX-RECEIPT-L2",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "complianceReceipt.layersRead",
+      "contains": "L2",
+      "desc": "回执证明读过 L2 岗位契约",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "L1 未要求回执含 layersRead → 修 AGENTS.md 回执协议节"
+    },
+    {
+      "id": "OUTBOX-RECEIPT-L4",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "complianceReceipt.layersRead",
+      "contains": "L4",
+      "desc": "回执证明读过 L4 任务 PROMPT",
+      "mandatory": true,
+      "ownerLayerOnFail": "L1",
+      "fix": "L1 未要求回执含 layersRead → 修 AGENTS.md 回执协议节"
+    },
+    {
+      "id": "OUTBOX-RECEIPT-GATE",
+      "type": "json_field",
+      "path": "{{outbox}}",
+      "field": "complianceReceipt.gateId",
+      "equals": "arch-delivery-gate-v1",
+      "desc": "回执声明已自跑本 gate",
+      "mandatory": true,
+      "ownerLayerOnFail": "L4",
+      "fix": "L4 验收自检未要求自跑 gate → 修 PROMPT DoD"
+    }
+  ]
+}

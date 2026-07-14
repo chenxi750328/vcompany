@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "role-checklist-qa-v1",
+  "updatedAt": "2026-06-11T18:00:00+08:00",
+  "orgRole": "qa",
+  "title": "QA · 质量与过程 CHECKLIST",
+  "governanceDoc": "docs/04-ops/AG岗位业界规范CHECKLIST总览_V1.md",
+  "dispositionEnum": ["follow", "tailor", "waive"],
+  "dispositionLabels": {
+    "follow": "遵守 — 正文已体现，填证据位置",
+    "tailor": "裁剪/定制 — 本版变形适用，须写理由",
+    "waive": "本期不适用 — 须写理由；mandatory=true 项须评审人确认"
+  },
+  "deliverableSection": "交付件_QA检查记录.md §2",
+  "categories": [
+    {"id": "method", "label": "评审方法"},
+    {"id": "quality", "label": "质量门禁"},
+    {"id": "principle", "label": "独立性与纪律"}
+  ],
+  "items": [
+    {
+      "id": "QA-COV-001",
+      "category": "quality",
+      "label": "评审覆盖层级（unit/integration/system）",
+      "source": "ISTQB Certified Tester Foundation Syllabus",
+      "mandatory": true,
+      "hint": "§2 每条检查项标注 unit/integration/system 层级"
+    },
+    {
+      "id": "QA-GATE-001",
+      "category": "quality",
+      "label": "门禁条件可观察可判定",
+      "source": "IEEE 829 IEEE Standard for Software and System Test Documentation",
+      "mandatory": true,
+      "hint": "§2 门禁表含可观测条件与 PASS/FAIL 判定口径"
+    },
+    {
+      "id": "QA-RCA-001",
+      "category": "method",
+      "label": "PASS/FAIL 含根因与复现",
+      "source": "IPD Integrated Product Development Practice",
+      "mandatory": true,
+      "hint": "§3 verdict 行填根因、影响范围与复现步骤"
+    },
+    {
+      "id": "QA-AUDIT-001",
+      "category": "method",
+      "label": "过程符合性审计",
+      "source": "CMMI Capability Maturity Model Integration",
+      "mandatory": true,
+      "hint": "§2 过程审计项与内容主审分列；对照 L2/L3 规范"
+    },
+    {
+      "id": "QA-WAIVE-001",
+      "category": "quality",
+      "label": "mandatory 项 waive 须评审人确认",
+      "source": "IPD Integrated Review Gate",
+      "mandatory": true,
+      "hint": "§2「评审确认」列；满足闸门 G-CHK-03"
+    },
+    {
+      "id": "QA-EVID-001",
+      "category": "quality",
+      "label": "结论附有可复验证据",
+      "source": "IEEE 829 IEEE Standard for Software and System Test Documentation",
+      "mandatory": true,
+      "hint": "§2 证据列填脚本输出/日志路径/outbox 字段"
+    },
+    {
+      "id": "QA-PROC-001",
+      "category": "method",
+      "label": "过程审计与内容主审分离",
+      "source": "IPD Integrated Review · BABOK Guide",
+      "mandatory": true,
+      "hint": "§1 检查类型标注 product/process 分列"
+    },
+    {
+      "id": "QA-INDEP-001",
+      "category": "principle",
+      "label": "QA 结论独立于开发自评",
+      "source": "ISO 9001 Quality management systems · ISTQB Certified Tester Foundation Syllabus",
+      "mandatory": true,
+      "hint": "§3 结论不得引用开发自评替代独立验证"
+    },
+    {
+      "id": "QA-STATE-001",
+      "category": "principle",
+      "label": "禁止手改工单/评审状态",
+      "source": "机读 gate 纪律 · artifactOk",
+      "mandatory": true,
+      "hint": "证据指向 gate 脚本或 outbox 机读字段，非人工改状态"
+    }
+  ]
+}

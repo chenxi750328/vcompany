@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "role-checklist-po-v1",
+  "orgRole": "pm_po",
+  "title": "PO/调度 · 编排 CHECKLIST",
+  "dispositionEnum": ["follow", "tailor", "waive"],
+  "items": [
+    {"id": "PO-SPAWN-001", "category": "principle", "label": "唯一 spawn 入口（Hub）", "source": "OR-GOV-001", "mandatory": true},
+    {"id": "PO-PROMPT-001", "category": "principle", "label": "只许 promptRef + spawnHeader", "source": "ag-task-prompts-v1", "mandatory": true},
+    {"id": "PO-DISP-001", "category": "method", "label": "经 ag_dispatch，不绕过门禁", "source": "issue_flow", "mandatory": true},
+    {"id": "PO-PLAN-001", "category": "method", "label": "writing-plans 结构（目标/步骤/验收）", "source": "Superpowers", "mandatory": true},
+    {"id": "PO-DAG-001", "category": "method", "label": "工单依赖与 DAG 一致", "source": "IPD workflow", "mandatory": true},
+    {"id": "PO-SCHED-001", "category": "quality", "label": "scheduling-input 新鲜度", "source": "scheduling-input.json", "mandatory": true},
+    {"id": "PO-COST-001", "category": "quality", "label": "spawn 含成本/通道约束", "source": "OR-DFX · cap", "mandatory": true}
+  ]
+}

@@ -1,10 +1,10 @@
 {
   "schemaVersion": "wo-agent-execution-v1",
   "woId": "WO-DEV-PRESIDENT-CONSOLE-BOOT-01",
-  "updatedAt": "2026-07-14T00:37:00+08:00",
+  "updatedAt": "2026-07-14T09:22:50+08:00",
   "checkerRunAt": "2026-07-14T00:37:00+08:00",
   "checkerAgent": "vc-wo-checker",
-  "phase": "verification_pass",
+  "phase": "done",
   "lastVerify": {
     "PCBOOT-V1": {
       "ok": true,
@@ -27,5 +27,8 @@
       "note": "optional; skipped by checker"
     }
   },
-  "progressNote": "PCBOOT-V1+V2 checker 2026-07-14 全绿；V3 optional skip；WO awaiting_acceptance"
+  "progressNote": "PCBOOT-V1+V2 checker 2026-07-14 全绿；V3 optional skip；WO awaiting_acceptance",
+  "closedAt": "2026-07-14T09:22:50+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/human-vp/outbox/reporter-confirm-batch-b06-gov-console-20260714.json"
 }

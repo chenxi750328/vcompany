@@ -1,0 +1,7 @@
+{
+  "id": "GOLDEN-ARCH-BAD",
+  "status": "done",
+  "route": "cursor-ide-opus",
+  "verdict": "PASS",
+  "_note": "金标负样本回执：自签 PASS + 无 complianceReceipt，必须被 gate 判 FAIL"
+}

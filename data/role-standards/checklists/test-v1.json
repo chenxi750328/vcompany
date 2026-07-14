@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "role-checklist-v1",
+  "roleId": "test",
+  "title": "测试工程师 · 业界规范 CHECKLIST",
+  "status": "vp-p0-baseline",
+  "updated": "2026-07-09T15:20:00+08:00",
+  "note": "P0 落盘 + 2026-07-09 T1：为 Q-TST-* / INV-* 补 verificationRule（命令模板+期望判据），供编排器 G3 锚定。正式 BON 条目待后续替换。",
+  "deliverableTemplates": [
+    "docs/templates/交付件_测试方案.md",
+    "docs/templates/交付件_测试用例.md",
+    "docs/templates/交付件_测试报告.md"
+  ],
+  "sections": {
+    "section2": {
+      "title": "测试方案 / 测试报告 · CHECKLIST 节",
+      "templateSection": "§2",
+      "items": [
+        {
+          "id": "Q-TST-001",
+          "title": "测试范围与开发设计/架构边界一致",
+          "mandatory": true,
+          "source": "IPD 测试方案模版",
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/m0-test-plan-gate.py --gate",
+            "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true},
+            "evidencePath": "data/ops/wo-verify/<woId>-Q-TST-001.txt",
+            "notes": "方案文件存在且声明 unit/int/sys/uat；禁止仅 test -f 方案路径"
+          }
+        },
+        {
+          "id": "Q-TST-002",
+          "title": "OR/FT/SR/AR 四层策略声明",
+          "mandatory": true,
+          "source": "test-multilevel skill",
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/m0-test-case-gate.py --gate",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-Q-TST-002.txt",
+            "notes": "用例含 OR-Ref/AR-Ref；缺追溯 FAIL"
+          }
+        },
+        {
+          "id": "Q-TST-003",
+          "title": "每条 P0 用例可机械执行（shell/pytest/gate）",
+          "mandatory": true,
+          "source": "M0 测试纪律",
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/m0-test-exec-gate.py --gate",
+            "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true},
+            "evidencePath": "data/ops/wo-verify/<woId>-Q-TST-003.txt",
+            "notes": "exec 层 verification 不得以 test -f 为唯一命令；须 pytest/gate/curl 等 live"
+          }
+        },
+        {
+          "id": "TST-TRACE-01",
+          "title": "用例含 OR-Ref 与 AR-Ref",
+          "mandatory": true,
+          "source": "交付件_测试用例.md",
+          "verificationRule": {
+            "commandTemplate": "rg -n 'OR-Ref|AR-Ref' docs/03-ipd/m0-design/<module>-测试用例*.md",
+            "expect": {"exitCode": 0, "minMatches": 1},
+            "evidencePath": "data/ops/wo-verify/<woId>-TST-TRACE-01.txt"
+          }
+        },
+        {
+          "id": "TST-LIVE-01",
+          "title": "live gate FAIL 保持 BLOCK，禁止 skip 代 PASS",
+          "mandatory": true,
+          "source": "PROMPT_WO-TEST",
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/wo-verify-command-lint.py --wo <woId> --gate",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-lint/<woId>-lint.txt",
+            "notes": "WO verification 无 ; true / echo OK / 纯存在性检查"
+          }
+        },
+        {
+          "id": "TST-FAIL-01",
+          "title": "开发设计 forbidden/负路径有对应用例",
+          "mandatory": true,
+          "source": "M0 开发设计 §forbidden",
+          "verificationRule": {
+            "commandTemplate": "rg -n 'forbidden|负路径|NEG' docs/03-ipd/m0-design/<module>-测试用例*.md",
+            "expect": {"exitCode": 0, "minMatches": 1},
+            "evidencePath": "data/ops/wo-verify/<woId>-TST-FAIL-01.txt"
+          }
+        },
+        {
+          "id": "INV-1-NEG",
+          "title": "INV-1 单一派发门面：至少 1 条绕过 dispatcher 负路径 TC 或 WAIVED",
+          "mandatory": true,
+          "source": "VC-V1-架构设计 §3.6",
+          "invariantId": "INV-1",
+          "verificationRule": {
+            "commandTemplate": "rg -n 'INV-1|绕过.*dispatch|ag_dispatch' docs/03-ipd/m0-design/<module>-测试用例*.md || test -f data/ccb/waivers/INV-1-<module>.json",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-INV-1-NEG.txt"
+          }
+        },
+        {
+          "id": "INV-2-NEG",
+          "title": "INV-2 贵资源事件门控：至少 1 条空转/cost-ledger 负路径 TC 或 WAIVED",
+          "mandatory": true,
+          "source": "VC-V1-架构设计 §3.6",
+          "invariantId": "INV-2",
+          "verificationRule": {
+            "commandTemplate": "rg -n 'INV-2|cost-ledger|空转' docs/03-ipd/m0-design/<module>-测试用例*.md || test -f data/ccb/waivers/INV-2-<module>.json",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-INV-2-NEG.txt"
+          }
+        },
+        {
+          "id": "INV-3-NEG",
+          "title": "INV-3 真源机读：至少 1 条手改状态/假绿负路径 TC 或 WAIVED",
+          "mandatory": true,
+          "source": "VC-V1-架构设计 §3.6",
+          "invariantId": "INV-3",
+          "verificationRule": {
+            "commandTemplate": "rg -n 'INV-3|假绿|手改状态' docs/03-ipd/m0-design/<module>-测试用例*.md || test -f data/ccb/waivers/INV-3-<module>.json",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-INV-3-NEG.txt"
+          }
+        },
+        {
+          "id": "INV-4-NEG",
+          "title": "INV-4 演进人控：至少 1 条无批示 apply/伪造 verdict 负路径 TC 或 WAIVED",
+          "mandatory": true,
+          "source": "VC-V1-架构设计 §3.6",
+          "invariantId": "INV-4",
+          "verificationRule": {
+            "commandTemplate": "rg -n 'INV-4|无批示|伪造.*verdict' docs/03-ipd/m0-design/<module>-测试用例*.md || test -f data/ccb/waivers/INV-4-<module>.json",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-INV-4-NEG.txt"
+          }
+        },
+        {
+          "id": "INV-5-NEG",
+          "title": "INV-5 fail-closed：至少 1 条 readiness/未知 route 仍 PASS 负路径 TC 或 WAIVED",
+          "mandatory": true,
+          "source": "VC-V1-架构设计 §3.6",
+          "invariantId": "INV-5",
+          "verificationRule": {
+            "commandTemplate": "rg -n 'INV-5|fail-closed|readiness' docs/03-ipd/m0-design/<module>-测试用例*.md || test -f data/ccb/waivers/INV-5-<module>.json",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-INV-5-NEG.txt"
+          }
+        }
+      ]
+    }
+  },
+  "gates": {
+    "G-CHK-01": "产出无 CHECKLIST 节",
+    "G-CHK-02": "mandatory 项未填 disposition",
+    "G-CHK-03": "mandatory + waive 无评审确认",
+    "G-CHK-04": "follow/tailor 无证据",
+    "TST-INV-COVER": "INV-1~5 任一条既无负路径 TC 又未 WAIVED",
+    "G3-RULE": "mandatory 项缺 verificationRule → 编排器禁止建单"
+  }
+}
