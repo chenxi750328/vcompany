@@ -23,3 +23,13 @@ jobs:
           else
             echo "no shell scripts yet, skip"
           fi
+      - name: Gov-console pytest (president-console · INT-GC-03)
+        run: python3 -m pytest tests/unit/test_president_console_js.py tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short
+      - name: Playwright e2e deps
+        run: |
+          cd tests/e2e
+          npm ci
+      - name: Playwright e2e (gov-console full suite)
+        env:
+          CI: true
+        run: cd tests/e2e && npx playwright test
