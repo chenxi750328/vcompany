@@ -7,5 +7,6 @@ command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFR
     "WO-INFRA-IDENTITY-MECH-RESTORE-01.json": []
   }
 }
+
 ---
 exit=0

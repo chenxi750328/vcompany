@@ -1,22 +1,117 @@
 === verifyId=ID-C1-RUNTIME-GATE ===
 command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('ag-identity-runtime-gate'+'.py'); assert p.is_file(), 'missing runtime-gate'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)"
 --- stdout/stderr ---
-Traceback (most recent call last):
-  File "/home/cx/vcompany/scripts/ag-identity-runtime-gate.py", line 127, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/home/cx/vcompany/scripts/ag-identity-runtime-gate.py", line 119, in main
-    report = run_gate()
-             ^^^^^^^^^^
-  File "/home/cx/vcompany/scripts/ag-identity-runtime-gate.py", line 53, in run_gate
-    sched = (VC / "scripts/scheduler_lib.py").read_text(encoding="utf-8")
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
-    with self.open(mode='r', encoding=encoding, errors=errors) as f:
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/cx/vcompany/scripts/scheduler_lib.py'
+{
+  "gate": "ag-identity-runtime-gate",
+  "mode": "identity-contract",
+  "ok": true,
+  "failCount": 0,
+  "passCount": 14,
+  "gateRequired": [
+    "LIB-IMPORT",
+    "PROBE-NO-ECHO",
+    "PROBE-VALIDATOR",
+    "QUAD-IDENTITY-PROBE",
+    "SINGLE-CHAT-IDENTITY-PROBE",
+    "THREE-ON-DISK"
+  ],
+  "checks": [
+    {
+      "id": "THREE-ON-DISK",
+      "ok": true,
+      "tier": "gate",
+      "note": "ok"
+    },
+    {
+      "id": "LIB-IMPORT",
+      "ok": true,
+      "tier": "gate",
+      "note": "ag_identity_lib import ok"
+    },
+    {
+      "id": "QUAD-IDENTITY-PROBE",
+      "ok": true,
+      "tier": "gate",
+      "note": ""
+    },
+    {
+      "id": "SINGLE-CHAT-IDENTITY-PROBE",
+      "ok": true,
+      "tier": "gate",
+      "note": ""
+    },
+    {
+      "id": "PROBE-NO-ECHO",
+      "ok": true,
+      "tier": "gate",
+      "note": "prompt must not leak expected field values"
+    },
+    {
+      "id": "PROBE-VALIDATOR",
+      "ok": true,
+      "tier": "gate",
+      "note": ""
+    },
+    {
+      "id": "SYNC-ALL",
+      "ok": true,
+      "tier": "wiring",
+      "note": "{\"ok\": true, \"synced\": 0, \"failed\": 0, \"skipped\": 0, \"marker\": \"GENERATED-FROM-L1\", \"results\": []}"
+    },
+    {
+      "id": "L1-LINT",
+      "ok": false,
+      "tier": "wiring",
+      "note": "exit=1"
+    },
+    {
+      "id": "BRIDGE-L1-EMBED",
+      "ok": true,
+      "tier": "wiring",
+      "note": "bridge-cursor-wake.py"
+    },
+    {
+      "id": "PROXY-SYSTEM-L1",
+      "ok": false,
+      "tier": "wiring",
+      "note": "missing scheduler_lib.py"
+    },
+    {
+      "id": "DISPATCH-L1-INJECT",
+      "ok": false,
+      "tier": "wiring",
+      "note": "missing ag_dispatch.py"
+    },
+    {
+      "id": "SUBAGENT-SI-SYNC",
+      "ok": false,
+      "tier": "wiring",
+      "note": ".cursor/agents/chenfangsi.md"
+    },
+    {
+      "id": "WS-SI-EXISTS",
+      "ok": false,
+      "tier": "wiring",
+      "note": "vcompany-chenfangsi.code-workspace"
+    },
+    {
+      "id": "WS-ZHU-EXISTS",
+      "ok": false,
+      "tier": "wiring",
+      "note": "vcompany-chenfangzhu.code-workspace"
+    }
+  ],
+  "failures": [],
+  "warnings": [
+    "L1-LINT: exit=1",
+    "PROXY-SYSTEM-L1: missing scheduler_lib.py",
+    "DISPATCH-L1-INJECT: missing ag_dispatch.py",
+    "SUBAGENT-SI-SYNC: .cursor/agents/chenfangsi.md",
+    "WS-SI-EXISTS: vcompany-chenfangsi.code-workspace",
+    "WS-ZHU-EXISTS: vcompany-chenfangzhu.code-workspace"
+  ],
+  "wiringFailCount": 6
+}
+
 ---
-exit=1
+exit=0

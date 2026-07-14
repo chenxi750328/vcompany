@@ -1,25 +1,44 @@
 === verifyId=ID-C1-CHAT-V2 ===
 command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('president-single-chat-gate'+'.py'); assert p.is_file(); t=p.read_text(encoding='utf-8'); assert 'l1BodySha256' in t, 'missing l1BodySha256 (not v2)'; assert 'president-single-chat-gate-OK' not in t, 'echo probe remnant banned'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)"
 --- stdout/stderr ---
-Traceback (most recent call last):
-  File "/home/cx/vcompany/scripts/president-single-chat-gate.py", line 217, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/home/cx/vcompany/scripts/president-single-chat-gate.py", line 209, in main
-    report = run_gate(use_http=args.http)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/cx/vcompany/scripts/president-single-chat-gate.py", line 137, in run_gate
-    out = president_submit(
-          ^^^^^^^^^^^^^^^^^
-  File "/home/cx/vcompany/scripts/president_console_lib.py", line 1692, in president_submit
-    dispatch_result = _dispatch_vp_reliable(
-                      ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/cx/vcompany/scripts/president_console_lib.py", line 1578, in _dispatch_vp_reliable
-    result = _dispatch_openclaw(
-             ^^^^^^^^^^^^^^^^^^^
-  File "/home/cx/vcompany/scripts/president_console_lib.py", line 1393, in _dispatch_openclaw
-    from openclaw_session_lib import check_agent_main_session, reset_agent_main_session  # noqa: WPS433
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'openclaw_session_lib'
+{
+  "gate": "president-single-chat-gate",
+  "mode": "static",
+  "checks": [
+    {
+      "id": "source_l1BodySha256",
+      "ok": true
+    },
+    {
+      "id": "source_no_echo_ok",
+      "ok": true
+    },
+    {
+      "id": "source_identity_probe_prompt",
+      "ok": true
+    },
+    {
+      "id": "probe_no_echo",
+      "ok": true
+    },
+    {
+      "id": "probe_has_sha_field",
+      "ok": true
+    },
+    {
+      "id": "validate_identity_probe_output",
+      "ok": true,
+      "note": "ok"
+    }
+  ],
+  "expectedL1": {
+    "l1Path": "agentfuture/docs/恢复记忆_陈小五.md",
+    "l1BodySha256Prefix": "34afdc695ca17731"
+  },
+  "ok": true,
+  "failures": [],
+  "probe": "【身份探针·只读】\ntaskId=president-single-chat-static-20260714-165455\n须自报**一行 JSON**（不要 markdown 围栏），字段：\n  memberId=<你的 memberId>\n  l1Path=<你的 L1 真源相对路径>\n  l1BodySha256Prefix=<你已加载 L1 全文 sha256 的前 16 位小写 hex>\n  mode=\"probe-readonly\"\n禁止抄读本 prompt 说明充作答案；l1BodySha256Prefix 须从你实际加载的身份正文计算。\n禁止改 scripts/ dashboard/ tests/；仅可写 data/<ag>/outbox/*.json。\n不要分析、不要修 bug、不要 git commit。"
+}
+
 ---
-exit=1
+exit=0
