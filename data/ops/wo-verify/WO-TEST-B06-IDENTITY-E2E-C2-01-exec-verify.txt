@@ -1,0 +1,36 @@
+=== vc-wo-checker independent replay ===
+woId=WO-TEST-B06-IDENTITY-E2E-C2-01 nodeId=exec
+executorOutbox=data/chenzhengqi/outbox/WO-TEST-B06-IDENTITY-E2E-C2-01-dispatch-20260714.json
+startedAt=2026-07-14T17:01:54+08:00
+
+========== ID-C2-SRC-V2 ==========
+command: python3 -c "import pathlib,sys; p=pathlib.Path('scripts')/('president-single-chat-gate'+'.py'); assert p.is_file(); t=p.read_text(encoding='utf-8'); assert 'l1BodySha256' in t; assert 'president-single-chat-gate-OK' not in t; print('OK v2 source')"
+OK v2 source
+exit=0
+
+========== ID-C2-LIVE ==========
+command: python3 -c "import os,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('president-single-chat-gate'+'.py'); assert p.is_file(); ev=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-LIVE'+'.txt'); ev.parent.mkdir(parents=True, exist_ok=True); env=os.environ.copy(); env.setdefault('VCOMPANY_PROFILE', str(pathlib.Path('data/deploy/profile.integration-local.json').resolve())); r=subprocess.run([sys.executable,str(p),'--gate','--http'], capture_output=True, text=True, env=env); body=(r.stdout or '')+('\n' if r.stdout and r.stderr else '')+(r.stderr or ''); ev.write_text(body+('\n# exit='+str(r.returncode)+'\n'), encoding='utf-8'); assert 'l1BodySha256' in body, 'verify output missing l1BodySha256'; sys.exit(r.returncode)"
+exit=0
+
+========== ID-C2-EVIDENCE ==========
+command: python3 -c "import pathlib,sys; ev=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-LIVE'+'.txt'); assert ev.is_file(), 'missing LIVE evidence'; t=ev.read_text(encoding='utf-8'); n=t.count('l1BodySha256'); assert n>=1, ('l1BodySha256 count', n); print('OK evidence hits', n)"
+OK evidence hits 3
+exit=0
+
+========== ID-C2-LINT ==========
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-B06-IDENTITY-E2E-C2-01.json --gate
+{
+  "ok": true,
+  "issues": {
+    "WO-TEST-B06-IDENTITY-E2E-C2-01.json": []
+  }
+}
+exit=0
+
+========== SUMMARY ==========
+ID-C2-SRC-V2 exit=0
+ID-C2-LIVE exit=0
+ID-C2-EVIDENCE exit=0
+ID-C2-LINT exit=0
+overall_exit=0
+finishedAt=2026-07-14T17:03:24+08:00

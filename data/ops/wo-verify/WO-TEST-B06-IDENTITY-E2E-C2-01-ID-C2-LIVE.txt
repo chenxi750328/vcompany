@@ -1,0 +1,60 @@
+{
+  "gate": "president-single-chat-gate",
+  "mode": "live",
+  "checks": [
+    {
+      "id": "dashboard",
+      "ok": true,
+      "note": "status=200"
+    },
+    {
+      "id": "cursor_proxy",
+      "ok": true,
+      "note": "status=200"
+    },
+    {
+      "id": "dispatch_ok",
+      "ok": true
+    },
+    {
+      "id": "mode_proxy",
+      "ok": true
+    },
+    {
+      "id": "status_completed",
+      "ok": true
+    },
+    {
+      "id": "no_duplicate_replied",
+      "ok": true,
+      "count": 1
+    },
+    {
+      "id": "journal_readable",
+      "ok": true
+    },
+    {
+      "id": "identity_probe",
+      "ok": true,
+      "note": "ok"
+    }
+  ],
+  "expectedL1": {
+    "l1Path": "agentfuture/docs/恢复记忆_陈小五.md",
+    "l1BodySha256Prefix": "34afdc695ca17731"
+  },
+  "dispatch": {
+    "ok": true,
+    "mode": "president_cursor_proxy",
+    "status": "completed",
+    "taskId": "president-chat-order-20260714-170154"
+  },
+  "journalNewLines": 3,
+  "readableReplies": 1,
+  "ok": true,
+  "failures": [],
+  "probe": "【身份探针·只读】\ntaskId=president-single-chat-20260714-170154\n须自报**一行 JSON**（不要 markdown 围栏），字段：\n  memberId=<你的 memberId>\n  l1Path=<你的 L1 真源相对路径>\n  l1BodySha256Prefix=<你已加载 L1 全文 sha256 的前 16 位小写 hex>\n  mode=\"probe-readonly\"\n禁止抄读本 prompt 说明充作答案；l1BodySha256Prefix 须从你实际加载的身份正文计算。\n禁止改 scripts/ dashboard/ tests/；仅可写 data/<ag>/outbox/*.json。\n不要分析、不要修 bug、不要 git commit。",
+  "evidence": "data/.president-journal.jsonl"
+}
+
+# exit=0

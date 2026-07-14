@@ -1,0 +1,10 @@
+# alias evidence for ACCEPTANCE-C2-E2E-V2 (same run as ID-C2-LIVE)
+source: data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-LIVE.txt
+woId: WO-TEST-B06-IDENTITY-E2E-C2-01
+verifyId: ID-C2-LIVE
+executedAt: 2026-07-14T16:58+08:00
+executor: ag-chenzhengqi
+branch: fix/president-console-js-dup
+exit: 0
+l1BodySha256Hits: 3
+expectedL1.l1BodySha256Prefix: 34afdc695ca17731
