@@ -2,7 +2,7 @@
   "id": "WO-INFRA-IDENTITY-MECH-RESTORE-01",
   "kind": "infra",
   "title": "INFRA·身份/防伪机制恢复 C1（三件套入库 · BLOCKER-ACCEPTANCE-C1）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -145,7 +145,7 @@
     "president-resubmit"
   ],
   "createdAt": "2026-07-14T16:38:00+08:00",
-  "updatedAt": "2026-07-14T16:55:10+08:00",
+  "updatedAt": "2026-07-14T16:55:52+08:00",
   "notes": [
     "checklist 盘缺失专用 IDENTITY qualityGoal：verification 不自创判据，参数化拷贝自 USER-ACCEPTANCE releaseConditions[C1] / FULL-V6 nextActions[order=0].gate（三件在盘+git tracked+gate 可跑）与 BLK-1（禁 echo 探针、须 l1BodySha256）；ID-C1-LINT 锚定 dev-v1 DEV-GATE-01。",
     "tool-completeness：交付物脚本建单时多半未物化；verification 用 Path('scripts')/(name+'.py') 拼接，避免字面 scripts/*.py 触发 lint 假红（对标 WO-INFRA-GIT-THREE-LAYER-GATE-01）。",
@@ -166,5 +166,9 @@
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json#nextActions[order=0]",
     "note": "C10 B06 blocker clear · BLOCKER-ACCEPTANCE-C1-IDENTITY-RESTORE；非 gov-console 业务改码；挂 C1 放行条件"
   },
-  "progressNote": "checker 复验全绿（2026-07-14 ROUND2）：outbox=data/chenzhengfei/outbox/WO-INFRA-IDENTITY-MECH-RESTORE-01.json；执行 commit=da7469e8362b27d31397afe0051acdc6ad33ce8c；verify 全绿 ID-C1-THREE-DISK/THREE-TRACKED/RUNTIME-GATE/CHAT-V2/LIB-IMPORT/LINT exit=0；证据 data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-exec-verify.txt；status→awaiting_acceptance（待 VP vp-acceptance-gate；checker 不代关单）。接线 warn 仍记于 runtime-gate（scheduler_lib/ag_dispatch/roster/workspace 等）；live E2E→C2。"
+  "progressNote": "checker 复验全绿（2026-07-14 ROUND2）：outbox=data/chenzhengfei/outbox/WO-INFRA-IDENTITY-MECH-RESTORE-01.json；执行 commit=da7469e8362b27d31397afe0051acdc6ad33ce8c；verify 全绿 ID-C1-THREE-DISK/THREE-TRACKED/RUNTIME-GATE/CHAT-V2/LIB-IMPORT/LINT exit=0；证据 data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-exec-verify.txt；status→awaiting_acceptance（待 VP vp-acceptance-gate；checker 不代关单）。接线 warn 仍记于 runtime-gate（scheduler_lib/ag_dispatch/roster/workspace 等）；live E2E→C2。",
+  "closedAt": "2026-07-14T16:55:52+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/human-vp/outbox/reporter-confirm-WO-INFRA-IDENTITY-MECH-RESTORE-01.json",
+  "closeNote": "C1 identity restore verify绿+提出人确认"
 }

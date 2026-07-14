@@ -1,6 +1,6 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-07-14T16:12:10+08:00",
+  "updated": "2026-07-14T16:40:36+08:00",
   "primary": [
     {
       "todoId": "ceo-c10-b06-manifest-signoff",
@@ -16,8 +16,24 @@
         "陈小五-VP"
       ],
       "delegateVPs": [],
-      "note": "2026-07-14 VP 自纠：FULL-V5 系 VP 假扮陈克劳写 outbox，**作废**。缺件已恢复并有 gap-analysis，但审计须陈克劳真身写 outbox。inbox 待审：FULL-V6。manifest 仍 B04。",
+      "note": "2026-07-14 陈克劳 FULL-V6：签批 BLOCK 维持。已关：Git三层+L2真源。未消：C1 身份机制 / C2 单聊身份真验 / FULL-01 命名映射(VP已补别名)。已建 WO-INFRA-IDENTITY-MECH-RESTORE-01 + WO-TEST-B06-IDENTITY-E2E-C2-01。禁止按 V5 签批。manifest 仍 B04。审计: data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json",
       "docLinks": [
+        {
+          "label": "C2 WO",
+          "path": "data/work-orders/WO-TEST-B06-IDENTITY-E2E-C2-01.json"
+        },
+        {
+          "label": "C1 WO",
+          "path": "data/work-orders/WO-INFRA-IDENTITY-MECH-RESTORE-01.json"
+        },
+        {
+          "label": "真身 USER-ACCEPTANCE",
+          "path": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json"
+        },
+        {
+          "label": "陈克劳 FULL-V6",
+          "path": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json"
+        },
         {
           "label": "陈克劳审计 FULL-V5",
           "path": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V5.json"
@@ -65,13 +81,14 @@
         ],
         "auditRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V4.json",
         "clearanceProgress": {
-          "at": "2026-07-14T15:20:43+08:00",
-          "gitGateWo": "WO-INFRA-GIT-THREE-LAYER-GATE-01",
-          "gitGateStatus": "done",
-          "scriptsCountPrimary": 5,
-          "mergeTip": "72dfc88",
-          "orchMd": "MISSING",
-          "next": "FULL-V5 re-audit then resubmit todo"
+          "at": "2026-07-14T16:40:36+08:00",
+          "FULL-V6": "PASS_WITH_NOTE / 签批 BLOCK",
+          "GIT-THREE-LAYER": "closed",
+          "L2-md": "closed",
+          "C1-identity": "open → WO-INFRA-IDENTITY-MECH-RESTORE-01",
+          "C2-e2e-identity": "open → WO-TEST-B06-IDENTITY-E2E-C2-01",
+          "FULL-01-verify-alias": "mapped",
+          "version-manifest": "B04"
         },
         "priorVerdict": "conditional_reject_until_blocker_cleared",
         "resubmitReady": false,
@@ -79,7 +96,7 @@
         "clearanceAudit": "FULL-V5",
         "fullV5Invalidated": true
       },
-      "updatedAt": "2026-07-14T16:12:10+08:00"
+      "updatedAt": "2026-07-14T16:40:36+08:00"
     },
     {
       "todoId": "ceo-tr1-merge-pr10",

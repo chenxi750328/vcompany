@@ -79,3 +79,17 @@
 | `version-manifest` | **仍 B04**（未代登） |
 
 重提签批前置：陈克劳 FULL-V5 确认 AP-F3 关闭（及编排器.md 或 CCB 债留痕）。
+
+
+---
+
+## 依据补登 · 真身验收 + FULL-V6（2026-07-14）
+
+| # | 依据 | 结论 |
+|---|------|------|
+| 8 | 真身 USER-ACCEPTANCE | 功能 PASS / **签批 BLOCK**（C1/C2）· `data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json` |
+| 9 | 陈克劳 FULL-V6 | PASS_WITH_NOTE；**签批 BLOCK 维持** · `…FULL-V6.json` |
+
+**重提前置**：C1 身份三件入库 + C2 单聊身份真验（verify 含 l1BodySha256）+ 真身 R2。  
+WO：`WO-INFRA-IDENTITY-MECH-RESTORE-01` · `WO-TEST-B06-IDENTITY-E2E-C2-01`。  
+FULL-01 证据别名已映射：`data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-verify.txt`。

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "reporter-confirm-evidence-v1",
+  "id": "reporter-confirm-WO-INFRA-IDENTITY-MECH-RESTORE-01",
+  "by": "human-vp",
+  "role": "提出人确认",
+  "confirmedAt": "2026-07-14T16:55:52+08:00",
+  "woIds": [
+    "WO-INFRA-IDENTITY-MECH-RESTORE-01"
+  ],
+  "basis": "verification ID-C1-* 全绿（wo-verify）；FULL-V6 C1 前置交付",
+  "note": "不代登 B06；C2 另单"
+}
