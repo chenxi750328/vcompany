@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "vp-audit-package-v1",
+  "id": "vp-audit-package-20260714-c10-b07-plan",
+  "from": "human-vp",
+  "to": "ag-chenkelao",
+  "ts": "2026-07-14T17:30:00+08:00",
+  "title": "C10 B07 发布计划审计（执行前）",
+  "planRef": "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json",
+  "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+  "rebuildCommands": [
+    "python3 -c \"import json;print(json.load(open('data/version-manifest.json'))['current'])\"",
+    "python3 -c \"import json;b=[x for x in json.load(open('data/ops/vc-v1-c10-release-plan-v1.json'))['builds'] if x.get('buildCode') in ('B06','B07','B13')];print([(x['buildCode'],x.get('status'),len(x.get('workOrders') or [])) for x in b])\"",
+    "python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate; echo exit:$?",
+    "ls scripts/m0-stack-sched-alignment-test-gate.py 2>&1",
+    "python3 scripts/role-l2-truth-source-gate.py --gate",
+    "cat data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json"
+  ],
+  "auditPoints": {
+    "AP-B06-BASELINE": "B06 登记是否合规，作 B07 前置是否成立",
+    "AP-B07-SCOPE": "proposedWorkOrders 是否覆盖 exitCriteria；是否过宽",
+    "AP-GATE-SCRIPT": "slice-integration 脚本缺失：恢复 vs 改 registry；P0?",
+    "AP-WO-CHAIN": "INFRA→TEST 链是否最短正确",
+    "AP-B05-DEBT": "B05/DISPATCH 是否硬阻 B07",
+    "AP-PRESIDENT": "总裁台应挂哪些 todo",
+    "AP-CHEAT": "反假扮/反跳过编排链是否够",
+    "AP-RELEASE": "B07 后是否正确停在 B13 另案"
+  },
+  "requiredOutput": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json",
+  "rules": [
+    "只认盘",
+    "schema third-party-audit-verdict-v2",
+    "nextActions.order0=唯一最短下一拍",
+    "未 PASS 前标明 VP 禁止进入 S2 建单执行"
+  ]
+}

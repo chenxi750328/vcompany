@@ -1,7 +1,73 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-07-14T17:25:57+08:00",
+  "updated": "2026-07-14T17:31:01+08:00",
   "primary": [
+    {
+      "todoId": "ceo-c10-b05-dispatch-defer",
+      "tier": "primary",
+      "kind": "ceo_action",
+      "priority": "P2",
+      "title": "确认 · B05 DISPATCH-01 关单或正式 defer",
+      "department": "IPD / C10",
+      "project": "vcompany · V1R100C10B05",
+      "status": "视审计",
+      "dueAt": "2026-07-16",
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "note": "release-plan 仍标 B05 in_progress；DISPATCH-01 占位。若陈克劳 AP-B05-DEBT 要求总裁确认，再改为待签批；否则 VP/CCB 留痕即可。",
+      "docLinks": [
+        {
+          "label": "B07 计划 gaps.G3",
+          "path": "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json"
+        }
+      ],
+      "actions": [
+        "open_docs"
+      ],
+      "updatedAt": "2026-07-14T17:31:01+08:00"
+    },
+    {
+      "todoId": "ceo-c10-b07-manifest-signoff",
+      "tier": "primary",
+      "kind": "ceo_action",
+      "priority": "P1",
+      "title": "签批 · 登记 C10 B07（version-manifest ← B06）",
+      "department": "IPD / C10 版本列车",
+      "project": "vcompany · V1R100C10B07",
+      "status": "挂起·待审计执行",
+      "dueAt": "2026-07-15",
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "note": "B06 已登记。B07 计划已交陈克劳审计（inbox …-B07-PLAN）。审计 PASS 且 B07 门禁绿后改「待签批」再请批。禁 Agent 代登。",
+      "docLinks": [
+        {
+          "label": "B07 执行计划",
+          "path": "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json"
+        },
+        {
+          "label": "计划审计包",
+          "path": "data/human-vp/outbox/vp-audit-package-20260714-c10-b07-plan.json"
+        },
+        {
+          "label": "release-plan",
+          "path": "data/ops/vc-v1-c10-release-plan-v1.json"
+        },
+        {
+          "label": "当前 manifest",
+          "path": "data/version-manifest.json"
+        }
+      ],
+      "actions": [
+        "open_docs"
+      ],
+      "updatedAt": "2026-07-14T17:31:01+08:00",
+      "presidentDecision": {
+        "resubmitReady": false,
+        "awaiting": "chenkelao_plan_audit_then_exec"
+      }
+    },
     {
       "todoId": "ceo-c10-b06-manifest-signoff",
       "tier": "primary",

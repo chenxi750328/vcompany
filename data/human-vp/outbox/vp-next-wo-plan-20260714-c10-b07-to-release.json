@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "vp-next-wo-plan-v1",
+  "id": "vp-next-wo-plan-20260714-c10-b07-to-release",
+  "from": "human-vp",
+  "ts": "2026-07-14T17:30:00+08:00",
+  "title": "C10 B07→发布主链：集成合批 / 审计后执行 / 总裁签批登 build",
+  "baseline": {
+    "manifest": "V1R100C10B06 registered",
+    "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "notGA": "B07≠C10 GA；GA 候选在 B13"
+  },
+  "purposeStack": [
+    "1. 验收过关：B07 exitCriteria 机读全绿并可登记 manifest",
+    "2. 不浪费总裁/TOKEN：先计划+审计，再 WO 执行；总裁只批 manifest/范围",
+    "3. 派发速度：审计通过后 orchestrator→checker 固定链"
+  ],
+  "fourR": {
+    "purpose": "为 C10 列车把 gov-console 之后的集成合批做成可登记 build；错了由 VP 承担假绿责任",
+    "premises": [
+      {
+        "claim": "B06 已总裁批准登记",
+        "owner": "human-president+hook",
+        "passSignal": "version-manifest current.build=B06"
+      },
+      {
+        "claim": "B07 计划条目存在但 workOrders=[]、门禁脚本可能缺",
+        "owner": "VP",
+        "passSignal": "本 plan + 审计点澄清后由陈克劳审"
+      }
+    ],
+    "truth": {
+      "sources": [
+        "data/ops/vc-v1-c10-release-plan-v1.json#builds.V1R100C10B07",
+        "data/ops/m0-branch-ft-sr-registry-v1.json#slice-integration",
+        "data/version-manifest.json"
+      ],
+      "runtimeRead": "release-plan + registry + integration checkout",
+      "mergePoint": "single release-plan builds[] + version-manifest"
+    },
+    "boundary": "本轮主链=B07 合批+登记；不扩 B13/GA；并行债不挡除非审计升 P0"
+  },
+  "chain": [
+    {
+      "step": "S0-PLAN",
+      "name": "本计划+审计点落盘",
+      "gate": "inbox 陈克劳 plan-audit",
+      "artifact": "本文件 + vp-audit-package-…-b07.json"
+    },
+    {
+      "step": "S1-AUDIT",
+      "name": "陈克劳审计划可执行性",
+      "gate": "AUDIT-VERDICT …-B07-PLAN PASS/PASS_WITH_NOTE",
+      "artifact": "data/chenkelao/outbox/…",
+      "rule": "VP 只写 inbox，禁假扮 outbox"
+    },
+    {
+      "step": "S2-ORCHESTRATE",
+      "name": "按审计意见补 B07 workOrders + 建单 lint",
+      "gate": "各 WO wo-lint exit 0",
+      "owner": "vc-wo-orchestrator"
+    },
+    {
+      "step": "S3-EXEC",
+      "name": "checker 派集成/DEV/TE 执行",
+      "gate": "wo-verify 非可选项 exit 0",
+      "owner": "vc-wo-checker → 执行岗"
+    },
+    {
+      "step": "S4-GATE",
+      "name": "B07-INTEGRATION + 补充 gates",
+      "gate": "m0-ft-sr-slice-gate --slice slice-integration --gate exit 0（及审计增补门）",
+      "evidence": "data/ops/wo-verify/B07-*-verify.txt"
+    },
+    {
+      "step": "S5-PRESIDENT",
+      "name": "总裁签批登记 B07",
+      "gate": "todo ceo-c10-b07-manifest-signoff approved → manifest B07",
+      "owner": "总裁；Agent 禁代登"
+    },
+    {
+      "step": "S6-NEXT",
+      "name": "B13/GA 另开计划（本轮不做）",
+      "gate": "B07 registered 后再立 B13 plan"
+    }
+  ],
+  "owners": {
+    "S0": "human-vp",
+    "S1": "ag-chenkelao",
+    "S2": "vc-wo-orchestrator",
+    "S3": "vc-wo-checker + 陈正飞/陈正齐",
+    "S4": "TE/INFRA",
+    "S5": "human-president"
+  },
+  "gates": [
+    "python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate",
+    "python3 scripts/role-l2-truth-source-gate.py --gate",
+    "python3 scripts/wo-verify-command-lint.py --wo <B07-WOs> --gate"
+  ],
+  "gaps": [
+    {
+      "id": "G1",
+      "finding": "B07.workOrders=[] — 无线可派",
+      "action": "审计通过后 orchestrate 至少：INFRA 合入/对齐 WO + TE 系统测 WO +（可选）dashboard 余切片 DEV WO"
+    },
+    {
+      "id": "G2",
+      "finding": "slice-integration 当前调用 m0-stack-sched-alignment-test-gate.py → 盘上缺失（gate exit 2）",
+      "action": "C1-like 恢复脚本或改 registry command；须进 WO verification，禁口头绿"
+    },
+    {
+      "id": "G3",
+      "finding": "release-plan 仍标 B05 status=in_progress；DISPATCH-01 占位",
+      "action": "显式 defer/关单或总裁/CCB 留痕，避免列车账面未关"
+    },
+    {
+      "id": "G4",
+      "finding": "integration 枝正式名与 checkout 迁移（integration/vcompany-v1 vs m0-runtime）",
+      "action": "执行派工须带 runtimeBinding（resolve --json）；审计核对真源文档"
+    }
+  ],
+  "proposedWorkOrders": [
+    {
+      "woId": "WO-INFRA-B07-INTEGRATION-ALIGN-01",
+      "kind": "infra",
+      "owner": "ag-chenzhengfei",
+      "goal": "恢复/接线 slice-integration 门禁脚本（含 m0-stack-sched-alignment-test-gate 或等价），使 --slice slice-integration --gate 可真跑；对齐 integration checkout",
+      "dependsOn": []
+    },
+    {
+      "woId": "WO-TEST-B07-INTEGRATION-SLICE-01",
+      "kind": "test",
+      "owner": "ag-chenzhengqi",
+      "goal": "跑绿 B07-INTEGRATION（slice-integration）并落 wo-verify；必要时补 dashboard 余切片用例",
+      "dependsOn": ["WO-INFRA-B07-INTEGRATION-ALIGN-01"]
+    },
+    {
+      "woId": "WO-MGMT-B05-DISPATCH-CLOSEOUT-01",
+      "kind": "mgmt",
+      "owner": "human-vp",
+      "goal": "关或 defer WO-DEV-PRESIDENT-DISPATCH-01 / 刷新 B05 status，避免 in_progress 假欠账",
+      "dependsOn": [],
+      "optionalParallel": true
+    }
+  ],
+  "auditPoints": {
+    "AP-B06-BASELINE": "B06 登记是否合规（manifest+签批钩），可否作 B07 前置",
+    "AP-B07-SCOPE": "B07 范围是否过宽/过窄；workOrders 提案是否够覆盖 exitCriteria",
+    "AP-GATE-SCRIPT": "slice-integration 门禁脚本缺位如何处置（恢复 vs 改 registry）——是否 P0 硬阻",
+    "AP-WO-CHAIN": "INFRA→TEST 依赖是否正确；可否并行",
+    "AP-B05-DEBT": "B05 in_progress / DISPATCH 是否必须进 B07 硬路径还是可 defer",
+    "AP-PRESIDENT": "哪些必须上总裁台（预期：仅 B07 manifest 签批；范围变更若有）",
+    "AP-CHEAT": "计划是否避免 VP 假扮审计 / 跳过 orchestrator-checker",
+    "AP-RELEASE": "B07 登记后下一断点是否只指向 B13 计划立项（非本轮 GA）"
+  },
+  "presidentTodosProposed": [
+    {
+      "todoId": "ceo-c10-b07-manifest-signoff",
+      "title": "签批 · 登记 C10 B07（version-manifest ← B06）",
+      "when": "S4 门禁全绿 + 陈克劳放行后重提",
+      "statusNow": "挂起待执行（先审计）"
+    },
+    {
+      "todoId": "ceo-c10-b05-dispatch-defer",
+      "title": "确认 · B05 DISPATCH-01 关单或 defer 留痕",
+      "when": "若审计 AP-B05-DEBT 要求总裁/CCB",
+      "statusNow": "视审计"
+    }
+  ],
+  "next": "S1：陈克劳 plan-audit；未出 PASS 前禁止 S2 建单执行",
+  "antiCheat": [
+    "建单/改 verification→vc-wo-orchestrator",
+    "派发/验真→vc-wo-checker",
+    "陈克劳只 inbox",
+    "禁代登 version-manifest"
+  ]
+}

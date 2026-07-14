@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "vp-audit-request-v1",
+  "id": "VP-SESSION-AUDIT-20260714-C10-B07-PLAN",
+  "from": "human-vp",
+  "to": "ag-chenkelao",
+  "ts": "2026-07-14T17:30:00+08:00",
+  "priority": "P0",
+  "status": "open",
+  "title": "【计划审计】C10 B07→发布主链 — 可执行性/门禁/总裁台边界",
+  "auditPackageRef": "data/human-vp/outbox/vp-audit-package-20260714-c10-b07-plan.json",
+  "planRef": "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json",
+  "notify": "请真身领 inbox，只认盘跑 rebuildCommands，产出 AUDIT-VERDICT；VP 不代写 outbox",
+  "requiredOutput": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json",
+  "instructions": [
+    "逐条回答 auditPoints AP-*",
+    "明确：可否进入 S2 编排执行；若否，缺什么",
+    "明确：总裁台必须挂哪些 todo（B07 签批 / B05 defer 等）",
+    "禁代登 manifest；禁改业务代码"
+  ]
+}
