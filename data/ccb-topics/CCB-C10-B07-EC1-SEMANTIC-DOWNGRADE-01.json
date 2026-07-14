@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "ccb-topic-v1",
+  "topicId": "CCB-C10-B07-EC1-SEMANTIC-DOWNGRADE-01",
+  "title": "B07 exitCriteria：系统测 PASS → 集成对齐 gate PASS + B13 SYS 债",
+  "changeClass": "CCB-5",
+  "status": "open",
+  "verdict": "PASS",
+  "revision": 1,
+  "raisedBy": "human-vp",
+  "raisedAt": "2026-07-14T21:31:22+08:00",
+  "decidedAt": "2026-07-14T21:34:00+08:00",
+  "decidedBy": "ag-chenxiaoqi",
+  "poConfirm": "PASS",
+  "confirmedAt": "2026-07-14T21:35:30+08:00",
+  "confirmedBy": "ag-chenxiaoer",
+  "triggerRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-RELEASE.json#AP-SYS-SEMANTIC",
+  "problem": "B07 EC1 写『integration/m0-runtime 系统测 PASS』，实际交付为 m0-stack-sched-alignment-test-gate 对齐探针绿；tests/system 源码灭失且从未入库；用例文档真源 docs 无 SYS-*。陈克劳裁定不许静默假绿放行。",
+  "proposal": {
+    "ec1NewText": "integration 对齐门禁 PASS（python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate exit 0）；全量 SYS 测（源码重建+用例文档真源）登记为 B13 前置债",
+    "keepEc2": "B06 gov-console 链已绿",
+    "b13Debt": [
+      "SYS-02/04/05/06/09+M0-TRY-* 用例文档真源 + tests/system 源码重建入库",
+      "m0-deploy-api-gate.py + m0-runtime-checkout-resolve.py",
+      "陈正孤岗位常态产出与 review-v1 checklist"
+    ],
+    "notInScope": "本议题不重建 SYS 源码；不登记 version-manifest B07"
+  },
+  "rationale": "列席 CR/arch/syseng/TE 全员 SUPPORT；QA 最小包以 EC 诚实修订+B13 登债为前提同意工程维；陈克劳 AP-SYS-SEMANTIC 禁止静默假绿。裁决 PASS：B07 EC1 降级为 slice-integration 对齐门禁 PASS，SYS 全量测与文档真源显式挂 B13.b13Debt；不碰 version-manifest、不代关 REV comment。",
+  "approvalRequired": [
+    "ag-chenxiaoqi",
+    "ag-chenxiaoer"
+  ],
+  "onPassActions": [
+    "更新 data/ops/vc-v1-c10-release-plan-v1.json builds B07 exitCriteria[0] 为提案文案",
+    "B07.b13Debt 或等价字段写入提案 b13Debt",
+    "落盘 data/reports/ccb/CCB-C10-B07-EC1-SEMANTIC-DOWNGRADE-01-*.md",
+    "topic.verdict=PASS + complianceReceipt"
+  ],
+  "attendees": [
+    "chenxiaoqi",
+    "chenxiaoer",
+    "chenfangjin",
+    "chenfangzhu",
+    "chenfangsi",
+    "chenzhengqi"
+  ],
+  "qaMinPackRefs": [
+    "data/chenfangse/outbox/PROCESS-AUDIT-C10-B07-INTEGRATION-20260714.json",
+    "data/chenzhenggu/outbox/INTEGRATION-VERDICT-C10-B07-20260714.json",
+    "data/chenfangjin/outbox/CR-C10-B07-STACK-SCHED-GATE-20260714.json",
+    "data/chenzhengqiu/outbox/PEER-REVIEW-WO-INFRA-B07-INTEGRATION-ALIGN-01-20260714.json"
+  ],
+  "complianceReceipt": {
+    "gateResult": "PASS",
+    "mechanism": "cursor-ccb",
+    "memberId": "ag-chenxiaoqi",
+    "verdict": "PASS",
+    "ccbTopicCount": 1,
+    "evidencePath": "data/reports/ccb/CCB-C10-B07-EC1-SEMANTIC-DOWNGRADE-01-chenxiaoqi.md",
+    "ref": [
+      "data/ccb-topics/CCB-C10-B07-EC1-SEMANTIC-DOWNGRADE-01.json",
+      "data/ops/vc-v1-c10-release-plan-v1.json#builds[B07]"
+    ],
+    "attendeeSupport": [
+      "chenfangjin",
+      "chenfangzhu",
+      "chenfangsi",
+      "chenzhengqi"
+    ],
+    "onPassApplied": [
+      "B07.exitCriteria[0]=ec1NewText",
+      "B07.b13Debt=proposal.b13Debt",
+      "release-plan.updatedAt refresh"
+    ],
+    "forbidden": [
+      "version-manifest touch",
+      "REV comment close by chair"
+    ]
+  }
+}

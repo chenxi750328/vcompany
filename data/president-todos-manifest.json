@@ -1,6 +1,6 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-07-14T18:39:00+08:00",
+  "updated": "2026-07-14T21:36:26+08:00",
   "primary": [
     {
       "todoId": "ceo-c10-b05-dispatch-defer",
@@ -43,12 +43,12 @@
       "title": "签批 · 登记 C10 B07（version-manifest ← B06）",
       "department": "IPD / C10 版本列车",
       "project": "vcompany · V1R100C10B07",
-      "status": "挂起·待放行审计",
+      "status": "挂起·待R2放行审计",
       "dueAt": "2026-07-15",
       "assigneeVPs": [
         "陈小五-VP"
       ],
-      "note": "工程门禁已绿，但 VP 流程完备预检发现缺：陈方瑟 processAudit、用例/内容 REV、系统测语义可能≠全量 SYS。已更新释放审计包 R2（含 AP-QA-* / AP-CR / AP-TST-REV）。等陈克劳 outbox 放行或 waive 后再改「待签批」。禁代登。",
+      "note": "RELEASE BLOCK 后已补：processAudit/内容门/CR/peer + CCB EC1 降级 PASS。等陈克劳 RELEASE-R2 outbox 放行后再改「待签批」。禁代登。",
       "docLinks": [
         {
           "label": "B07 执行计划",
@@ -77,15 +77,27 @@
         {
           "label": "流程完备预检",
           "path": "data/human-vp/outbox/vp-process-completeness-20260714-c10-b07.json"
+        },
+        {
+          "label": "BLOCK remediation",
+          "path": "data/human-vp/outbox/vp-b07-release-block-remediation-20260714.json"
+        },
+        {
+          "label": "RELEASE-R2 inbox",
+          "path": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-RELEASE-R2.json"
+        },
+        {
+          "label": "CCB EC1",
+          "path": "data/ccb-topics/CCB-C10-B07-EC1-SEMANTIC-DOWNGRADE-01.json"
         }
       ],
       "actions": [
         "open_docs"
       ],
-      "updatedAt": "2026-07-14T18:39:00+08:00",
+      "updatedAt": "2026-07-14T21:36:26+08:00",
       "presidentDecision": {
         "resubmitReady": false,
-        "awaiting": "chenkelao_release_audit_with_process_APs"
+        "awaiting": "chenkelao_release_r2"
       }
     },
     {

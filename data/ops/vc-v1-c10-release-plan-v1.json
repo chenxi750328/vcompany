@@ -8,7 +8,7 @@
   "versionManifestRef": "data/version-manifest.json",
   "ftSrRegistryRef": "data/ops/m0-branch-ft-sr-registry-v1.json",
   "sliceGateScript": "python3 scripts/m0-ft-sr-slice-gate.py --slice {sliceId} --gate",
-  "updatedAt": "2026-07-14T18:33:16+08:00",
+  "updatedAt": "2026-07-14T21:34:00+08:00",
   "auditRemediation": {
     "verdictRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260713-RELEASE-PLAN-GOV-CONSOLE-B06.json",
     "remediationRef": "data/human-vp/outbox/vp-audit-remediation-20260713-B06-gov-console.json",
@@ -288,8 +288,13 @@
         }
       ],
       "exitCriteria": [
-        "integration/m0-runtime 系统测 PASS",
+        "integration 对齐门禁 PASS（python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate exit 0）；全量 SYS 测（源码重建+用例文档真源）登记为 B13 前置债",
         "B06 gov-console 链已绿"
+      ],
+      "b13Debt": [
+        "SYS-02/04/05/06/09+M0-TRY-* 用例文档真源 + tests/system 源码重建入库",
+        "m0-deploy-api-gate.py + m0-runtime-checkout-resolve.py",
+        "陈正孤岗位常态产出与 review-v1 checklist"
       ],
       "planRef": "data/human-vp/outbox/vp-next-wo-plan-20260714-c10-b07-to-release.json",
       "auditInboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-PLAN.json",
