@@ -1,0 +1,18 @@
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-GIT-THREE-LAYER-GATE-01.json
+checkout: /home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate
+checker: vc-wo-checker
+round: recheck-after-rework-V0T
+ranAt: 2026-07-14T15:16:31+08:00
+commit: 7fe047956b0cd98fd94fd6114de109602fec3eb1
+branch: feature/infra-git-three-layer-gate
+
+verifyId: GT3-LINT
+cwd: /home/cx/vcompany
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-GIT-THREE-LAYER-GATE-01.json --gate
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-GIT-THREE-LAYER-GATE-01.json": []
+  }
+}
+exit=0
