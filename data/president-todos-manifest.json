@@ -1,6 +1,6 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-07-14T18:33:34+08:00",
+  "updated": "2026-07-14T18:39:00+08:00",
   "primary": [
     {
       "todoId": "ceo-c10-b05-dispatch-defer",
@@ -48,7 +48,7 @@
       "assigneeVPs": [
         "陈小五-VP"
       ],
-      "note": "计划审计已 PASS_WITH_NOTE；INFRA/TEST/B05-CLOSEOUT 三 WO done；slice-integration gate exit 0。已交陈克劳 S4 放行审计（inbox …-B07-RELEASE）。放行后再改「待签批」。禁 Agent 代登。",
+      "note": "工程门禁已绿，但 VP 流程完备预检发现缺：陈方瑟 processAudit、用例/内容 REV、系统测语义可能≠全量 SYS。已更新释放审计包 R2（含 AP-QA-* / AP-CR / AP-TST-REV）。等陈克劳 outbox 放行或 waive 后再改「待签批」。禁代登。",
       "docLinks": [
         {
           "label": "B07 执行计划",
@@ -73,15 +73,19 @@
         {
           "label": "放行审计 inbox",
           "path": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-RELEASE.json"
+        },
+        {
+          "label": "流程完备预检",
+          "path": "data/human-vp/outbox/vp-process-completeness-20260714-c10-b07.json"
         }
       ],
       "actions": [
         "open_docs"
       ],
-      "updatedAt": "2026-07-14T18:33:34+08:00",
+      "updatedAt": "2026-07-14T18:39:00+08:00",
       "presidentDecision": {
         "resubmitReady": false,
-        "awaiting": "chenkelao_release_audit"
+        "awaiting": "chenkelao_release_audit_with_process_APs"
       }
     },
     {
