@@ -53,7 +53,7 @@ def sync_one(agent: dict, *, user_global: bool, dry_run: bool) -> dict:
     if _cursor_subagent_enabled(agent):
         targets = [PROJECT_AGENTS / f"{slug}.md"]
         if user_global:
-            targets.append(USER_AGENTS / f"{slug}.md"]
+            targets.append(USER_AGENTS / f"{slug}.md")
         for t in targets:
             results["paths"].append(str(t))
             if not dry_run:

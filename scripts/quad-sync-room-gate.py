@@ -17,6 +17,7 @@ _SCRIPTS = VC / "scripts"
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
 
+from ag_identity_lib import identity_probe_prompt  # noqa: E402
 from ag_bridge_config_lib import bridge_config_path  # noqa: E402
 from ag_loop_health_lib import check_loop_health  # noqa: E402
 from ag_moderator_lib import QUAD_MEETING_ID, ensure_meeting, meeting_path  # noqa: E402
