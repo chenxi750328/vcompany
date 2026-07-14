@@ -1,6 +1,6 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-07-14T15:20:43+08:00",
+  "updated": "2026-07-14T16:00:29+08:00",
   "primary": [
     {
       "todoId": "ceo-c10-b06-manifest-signoff",
@@ -9,15 +9,19 @@
       "title": "签批 · 登记 C10 B06（version-manifest ← B04）",
       "department": "IPD / C10 版本列车",
       "project": "vcompany · V1R100C10B06",
-      "status": "总裁附条件",
+      "status": "待签批",
       "priority": "P0",
       "dueAt": "2026-07-14",
       "assigneeVPs": [
         "陈小五-VP"
       ],
       "delegateVPs": [],
-      "note": "2026-07-14 总裁不通过（FULL-V4 仍有 OPEN/BLOCK）。进展：WO-INFRA-GIT-THREE-LAYER-GATE-01 status=done；fix/president-console-js-dup@72dfc88 已合入 scripts/wo-git-*.py=5（AP-F3 盘面待 FULL-V5 复审确认）。仍缺 docs/04-ops/roles/编排器.md（从未入库，待恢复）。未重提签批、未改 version-manifest（仍 B04）。",
+      "note": "2026-07-14 FULL-V5 PASS_WITH_NOTE：AP-F3/编排器真源已消；D盘 AI PROGRAME 恢复编排器+执行器.md；wo-git=5；双gate仍绿。可重提签批。manifest 仍 B04，禁代登。审计: data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V5.json",
       "docLinks": [
+        {
+          "label": "陈克劳审计 FULL-V5",
+          "path": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V5.json"
+        },
         {
           "label": "决策单（请先读）",
           "path": "data/ops/president-signoff/CEO-DECISION-C10-B06-manifest-20260714.md"
@@ -68,9 +72,13 @@
           "mergeTip": "72dfc88",
           "orchMd": "MISSING",
           "next": "FULL-V5 re-audit then resubmit todo"
-        }
+        },
+        "priorVerdict": "conditional_reject_until_blocker_cleared",
+        "resubmitReady": true,
+        "resubmitAt": "2026-07-14T16:00:29+08:00",
+        "clearanceAudit": "FULL-V5"
       },
-      "updatedAt": "2026-07-14T15:20:43+08:00"
+      "updatedAt": "2026-07-14T16:00:29+08:00"
     },
     {
       "todoId": "ceo-tr1-merge-pr10",

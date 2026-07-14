@@ -1,0 +1,291 @@
+=== FULL-V5 rebuild 2026-07-14T15:58:31+08:00 auditor=ag-chenkelao ===
+
+=== §1 role-l2-truth-source-gate --gate ===
+{
+  "ok": true,
+  "vcRoot": "/home/cx/vcompany",
+  "required": [
+    "docs/04-ops/roles/编排器.md",
+    "docs/04-ops/roles/执行器.md"
+  ],
+  "present": [
+    "docs/04-ops/roles/编排器.md",
+    "docs/04-ops/roles/执行器.md"
+  ],
+  "missing": [],
+  "ruling": "PASS: L2 真源在盘"
+}
+exit=0
+
+=== §2 ls 编排器.md 执行器.md ===
+-rwxr-xr-x 1 cx cx 6039 Jul 14 15:57 docs/04-ops/roles/执行器.md
+-rwxr-xr-x 1 cx cx 7081 Jul 14 15:57 docs/04-ops/roles/编排器.md
+exit=0
+
+=== §3 ls scripts/wo-git-*.py | wc -l ===
+scripts/wo-git-deliverable-commit-gate.py
+scripts/wo-git-integration-sync-gate.py
+scripts/wo-git-main-merge-gate.py
+scripts/wo-git-service-bind-gate.py
+scripts/wo-git-worktree-precheck.py
+count=5
+
+=== §4 wo-verify-command-lint WO-INFRA-GIT-THREE-LAYER-GATE-01 --gate ===
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-GIT-THREE-LAYER-GATE-01.json": []
+  }
+}
+exit=0
+
+=== §5 RESTORE receipt ===
+RESTORE_OK
+exit=0
+
+=== §6 B06 gates exit= ===
+data/ops/wo-verify/B06-GOV-E2E-FULL-verify.txt:77:exit=0
+data/ops/wo-verify/B06-GOV-SLICE-03-verify.txt:20:exit=0
+
+=== §7 version-manifest current ===
+{'deliveryMilestone': 'C10', 'build': 'B04', 'versionString': 'V1R100C10B04', 'phase': 'tr1_review', 'note': 'TR1 预审轮次中；未 GA'}
+
+=== §8 WO-INFRA-GIT status ===
+status= done
+id= WO-INFRA-GIT-THREE-LAYER-GATE-01
+
+=== §9 stillMissing from V4 probe ===
+MISSING scripts/wo-evidence-ci.py
+MISSING scripts/vp-doc-consistency.py
+MISSING scripts/vp-acceptance.py
+MISSING docs/04-ops/roles/代码评审.md
+MISSING docs/04-ops/roles/环境维护.md
+PRESENT docs/04-ops/roles/编排器.md
+PRESENT docs/04-ops/roles/执行器.md
+
+=== §10 git tip / TOOL-RESTORE-L2 ===
+4d08136 [TOOL-RESTORE-L2] restore 编排器/执行器.md from D: AI PROGRAME + truth-source gate
+15c2d4a [WO-INFRA-GIT-THREE-LAYER-GATE-01] close after verify + record B06 reject clearance
+72dfc88 [WO-INFRA-GIT-THREE-LAYER-GATE-01] merge feature/infra-git-three-layer-gate into contract branch
+bd115ae [WO-INFRA-GIT-THREE-LAYER-GATE-01] dispatch-check: exec PASS
+7fe0479 [WO-INFRA-GIT-THREE-LAYER-GATE-01] track wo-verify-command-lint for GT3-V0T
+4d08136 [TOOL-RESTORE-L2] restore 编排器/执行器.md from D: AI PROGRAME + truth-source gate
+
+=== §11 role-l2 gate script exists + wo-verify-command-lint embeds ===
+GATE_SCRIPT_OK
+5:前置：L2 真源 md（skill 所链）必须在盘——见 role-l2-truth-source-gate。
+22:from role_l2_truth_source import truth_source_issues  # noqa: E402
+
+=== END FULL-V5 rebuild ===
+=== §12 WO-INFRA verify exits ===
+data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-exec-verify.txt:40:exit=0
+data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-exec-verify.txt:78:exit=0
+data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-exec-verify.txt:116:exit=0
+data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-exec-verify.txt:136:exit=0
+data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-GT3-LINT.txt:18:exit=0
+data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-GT3-V0.txt:31:exit=0
+data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-GT3-V0T.txt:36:exit=0
+data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-GT3-V0C.txt:36:exit=0
+
+=== §13 编排器.md head ===
+# 岗位契约 · 编排器（组织层 / L2 · 执行者无关）
+
+> **本文件唯一职责**：定义**编排器岗位**（WO 生成 + 调度 + 生命周期驱动）的使命、RACI、门禁、红线。
+> **执行者无关**：本契约不绑定执行者。当前 WO 系统处于开发态，本岗由**临时代理**（总裁指定的人/AG）按本契约人肉执行；目标态由软件（dispatcher + wo-dag）实现——**本契约同时即软件编排器的需求规格**。换执行者，不换契约。
+> **不含**：交付物内容产出（→ 执行器）、质量目标定义（→ CCB/质量目标真源）、验收问责（→ VP `roles/副总裁.md`）。
+> **第三方设计**：陈克劳（ag-chenkelao）2026-07-09 · 依据 IPD 全链审计根因 · `draft` 待总裁/CCB 批准。
+
+---
+
+## 1. 岗位使命
+
+把批准的目标转化为**合格的 WO**，并驱动其完整生命周期：**建单 → 建单质检 → 派发 → 跟踪 → 触发验收 → 流转 → 关闭**。
+
+对两件事负责：
+- **WO 质量**：每个 WO 结构完整、验收判据达标（可机判、非存在性检查）。
+- **状态真实**：WO 状态与真实工作同步——**禁止"文档在动、WO 冻结"的脱节**（2026-07 审计实锤：WO 停在 06-29，交付物改到 07-09）。
+
+**不承担**：写交付物（执行器的活）、定义质量目标（CCB 的活）、终验 PASS 问责（VP 的活）、修改验收判据。
+
+## 2. 编制与分工（执行者登记）
+
+| 阶段 | 执行者 | 状态 |
+|------|--------|------|
+| **当前（M0）** | 总裁临时指定的代理（人/AG），按本契约人肉执行 | 代岗 |
+| 目标态（M1+） | dispatcher + wo-dag（软件，实现本契约全部门禁） | 开发态 |
+
+> 代岗人领任务时，L4 PROMPT 首行须写：「按 `roles/编排器.md` 契约行动」。
+
+## 3. RACI
+
+| 活动 | 编排器 | 执行器 | CCB | VP | 总裁 |
+|------|--------|--------|-----|----|----|
+| WO 生成（含 verification） | **R/A** | I | C（质量目标真源） | I | I |
+| 建单质检（反作弊 lint） | **R** | — | I | **A** | I |
+| 派发（单一门面 INV-1） | **R/A** | I | — | I | I |
+| 状态流转（open→…→done） | **R/A** | I（提供证据） | — | I | I |
+| 触发节点验证（checker 判定） | **R**（仅触发） | I（被验收） | — | I | I |
+| WO 关闭验收 | R（申请） | I | — | **A**（机判问责） | I |
+| 质量目标缺达成判据时 | R（**退回上报**） | — | **A**（补规格） | C | I |
+
+
+=== §14 执行器.md head ===
+# 岗位契约 · 执行器（组织层 / L2 · 执行者无关）
+
+> **本文件唯一职责**：定义**执行器岗位**的使命、RACI、门禁、红线。执行器 = 领取**节点任务** → 产出交付 + 可机验证据。**WO 是编排单位，节点是执行单位**——执行器领到的是 WO DAG 的一个节点，干完该节点即退岗。
+> **执行者无关**：任何 AG（任何岗位、任何通道：Cursor Subagent / headless CLI / OpenClaw / IDE 会话）领到**节点任务**时即临时就任本岗，按本契约行动。与其专业岗位（测试/开发/架构）叠加：专业岗定义"怎么干好"，本契约定义"怎么交得可信"。
+> **不含**：建单/派发/流转（→ 编排器 `roles/编排器.md`）、质量目标定义（→ CCB）、专业技能标准（→ 各专业岗 L2）。
+> **第三方设计**：陈克劳（ag-chenkelao）2026-07-09 · 依据 IPD 全链审计根因 · `draft` 待总裁/CCB 批准。
+
+---
+
+## 1. 岗位使命
+
+领取一个**节点任务**（WO DAG 的一个节点，由编排器派发），产出**同时满足两样东西**的交付：
+1. **交付物本体**（代码/文档/测试/报告——按 WO deliverables）
+2. **可机验证据**（证明 verification 每条判据真实达成——不是"我说完成了"，是"机器能验我完成了"）
+
+**核心纪律（本项目总病根的解药）**："完成" = **verification 全绿**，不 = 交付物文件存在。写完文档只是半成品，证据链闭合才算交付。
+
+**不承担**：改 WO 的 verification/status/goal、判自己 PASS、决定流转、代其他 AG 出证据。
+
+## 2. 编制与分工
+
+| 谁 | 何时就任本岗 |
+|----|--------------|
+| 任何 AG | 收到含 `woId` 的任务包时（inbox / Subagent 派发 / PROMPT 注入） |
+| 就任动作 | 读所属 WO 全文 + 本节点的 verify 判据 → 按本契约执行**本节点** → 写回执退岗 |
+
+> 收到**不含 woId 的任务包**时：先要求派发方补 WO（编排器红线"禁无 WO 派发"），可先干活但回执须标注 `noWo: true`，该产出不得被计入任何门径进度。
+
+## 3. RACI
+
+
+=== §15 skill 绑定真源 ===
+rg: .cursor/skills/vc-wo-orchestrate/SKILL.md: No such file or directory (os error 2)
+rg: .cursor/skills/vc-wo-dispatch-check/SKILL.md: No such file or directory (os error 2)
+
+=== §16 fail-closed: remove-test? no — dry: gate missing path ===
+module <module 'scripts.lib.role_l2_truth_source' from '/home/cx/vcompany/scripts/lib/role_l2_truth_source.py'>
+
+=== §17 git show restore commit paths ===
+4d08136 [TOOL-RESTORE-L2] restore 编排器/执行器.md from D: AI PROGRAME + truth-source gate
+ ...ORE-L2-CONTRACT-FROM-D-AIPROGRAME-20260714.json | 41 ++++++++++
+ ...50\241\214\345\231\250\345\262\227_20260709.md" | 70 +++++++++++++++++
+ ...45\210\206\350\246\201\347\202\271_20260709.md" | 46 +++++++++++
+ ...46\216\222\345\231\250\345\262\227_20260709.md" | 75 ++++++++++++++++++
+ ...45\210\206\350\246\201\347\202\271_20260709.md" | 50 ++++++++++++
+ .../roles/\346\211\247\350\241\214\345\231\250.md" | 78 +++++++++++++++++++
+ .../roles/\347\274\226\346\216\222\345\231\250.md" | 91 ++++++++++++++++++++++
+ scripts/lib/role_l2_truth_source.py                | 66 ++++++++++++++++
+ scripts/role-l2-truth-source-gate.py               | 42 ++++++++++
+ scripts/wo-verify-command-lint.py                  | 10 +++
+ 10 files changed, 569 insertions(+)
+
+=== §18 append to rebuild ===
+=== §19 skill paths ===
+-rw-r--r-- 1 cx cx 5003 Jul 14 15:54 /home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md
+-rw-r--r-- 1 cx cx 4044 Jul 14 15:54 /home/cx/.cursor/skills/vc-wo-orchestrate/SKILL.md
+/home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md:3:description: WO 派发 + 结果检查（派节点任务给 SubAG → 收回执 → 跑 checker → 流转）。任何人/AG 代理编排岗驱动 WO 执行时必须走本 skill。契约真源 roles/编排器.md §4.1。Global skill — VC root /home/cx/vcompany。
+/home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md:8:> **契约真源**：`docs/04-ops/roles/编排器.md`（派发/验收权属）· `docs/04-ops/roles/执行器.md`（对方义务）——本 skill 是同步实现，真源缺位不得空转。
+/home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md:21:      python3 scripts/role-l2-truth-source-gate.py --skill vc-wo-dispatch-check --gate
+/home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md:22:      并 Read 编排器.md + 执行器.md（任一 Read 失败=停）。
+/home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md:31:      「【<AG>·<岗>】按 roles/执行器.md 契约执行 WO=<woId> 节点=<nodeId>」
+/home/cx/.cursor/skills/vc-wo-orchestrate/SKILL.md:3:description: WO 编排（建单+建单质检）。任何人/AG 代理编排岗做任务安排时必须走本 skill。契约真源 roles/编排器.md。Global skill — VC root /home/cx/vcompany。
+/home/cx/.cursor/skills/vc-wo-orchestrate/SKILL.md:8:> **契约真源**：`docs/04-ops/roles/编排器.md`（本 skill 是其**同步实现**，不得在真源缺位时空转）· draft 陈克劳设计 2026-07-09
+/home/cx/.cursor/skills/vc-wo-orchestrate/SKILL.md:21:      python3 scripts/role-l2-truth-source-gate.py --skill vc-wo-orchestrate --gate
+/home/cx/.cursor/skills/vc-wo-orchestrate/SKILL.md:22:      并 Read docs/04-ops/roles/编排器.md（Read 失败=停）。
+
+=== §20 lib truth source REQUIRED + lint embed ===
+"""L2 岗位契约真源：skill 所链 md 必须在盘（fail-closed）。"""
+from __future__ import annotations
+
+from pathlib import Path
+
+REQUIRED_BY_SKILL: dict[str, list[str]] = {
+    "vc-wo-orchestrate": [
+        "docs/04-ops/roles/编排器.md",
+    ],
+    "vc-wo-dispatch-check": [
+        "docs/04-ops/roles/编排器.md",
+        "docs/04-ops/roles/执行器.md",
+    ],
+}
+
+
+def required_paths(skills: list[str] | None = None) -> list[str]:
+    wanted: list[str] = []
+    if skills:
+        for s in skills:
+            wanted.extend(REQUIRED_BY_SKILL.get(s, []))
+    else:
+        for paths in REQUIRED_BY_SKILL.values():
+            wanted.extend(paths)
+    ordered: list[str] = []
+    seen: set[str] = set()
+    for p in wanted:
+        if p not in seen:
+            seen.add(p)
+            ordered.append(p)
+    return ordered
+
+
+def check(vc: Path, skills: list[str] | None = None) -> dict:
+    ordered = required_paths(skills)
+    missing: list[str] = []
+    present: list[str] = []
+    for rel in ordered:
+        fp = vc / rel
+        if fp.is_file() and fp.stat().st_size > 0:
+            present.append(rel)
+        else:
+            missing.append(rel)
+    return {
+        "ok": not missing,
+        "vcRoot": str(vc),
+        "required": ordered,
+        "present": present,
+        "missing": missing,
+        "ruling": (
+            "PASS: L2 真源在盘"
+            if not missing
+            else "FAIL: skill 所链 L2 真源缺失——实现层不得空转；先恢复 docs/04-ops/roles 契约 md"
+        ),
+    }
+
+
+def truth_source_issues(vc: Path) -> list[str]:
+    """供 wo-verify-command-lint 嵌入：缺真源则整次 lint 不得 ok。"""
+    r = check(vc)
+    if r["ok"]:
+        return []
+    return [
+        f"L2_TRUTH_SOURCE_MISSING: {p} (skill-linked contract; restore before lint-pass)"
+        for p in r["missing"]
+    ]
+---
+5:前置：L2 真源 md（skill 所链）必须在盘——见 role-l2-truth-source-gate。
+22:from role_l2_truth_source import truth_source_issues  # noqa: E402
+164:    ts_issues = truth_source_issues(VC)
+
+=== §21 agents/skill refs in agents ===
+rg: .cursor/agents/vc-wo-orchestrator.md: No such file or directory (os error 2)
+rg: .cursor/agents/vc-wo-checker.md: No such file or directory (os error 2)
+ls: cannot access '.cursor/agents/vc-wo*.md': No such file or directory
+
+=== §19 skill truth-source binding (appended) ===
+/home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md:3:description: WO 派发 + 结果检查（派节点任务给 SubAG → 收回执 → 跑 checker → 流转）。任何人/AG 代理编排岗驱动 WO 执行时必须走本 skill。契约真源 roles/编排器.md §4.1。Global skill — VC root /home/cx/vcompany。
+/home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md:8:> **契约真源**：`docs/04-ops/roles/编排器.md`（派发/验收权属）· `docs/04-ops/roles/执行器.md`（对方义务）——本 skill 是同步实现，真源缺位不得空转。
+/home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md:21:      python3 scripts/role-l2-truth-source-gate.py --skill vc-wo-dispatch-check --gate
+/home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md:22:      并 Read 编排器.md + 执行器.md（任一 Read 失败=停）。
+/home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md:31:      「【<AG>·<岗>】按 roles/执行器.md 契约执行 WO=<woId> 节点=<nodeId>」
+/home/cx/.cursor/skills/vc-wo-orchestrate/SKILL.md:3:description: WO 编排（建单+建单质检）。任何人/AG 代理编排岗做任务安排时必须走本 skill。契约真源 roles/编排器.md。Global skill — VC root /home/cx/vcompany。
+/home/cx/.cursor/skills/vc-wo-orchestrate/SKILL.md:8:> **契约真源**：`docs/04-ops/roles/编排器.md`（本 skill 是其**同步实现**，不得在真源缺位时空转）· draft 陈克劳设计 2026-07-09
+/home/cx/.cursor/skills/vc-wo-orchestrate/SKILL.md:21:      python3 scripts/role-l2-truth-source-gate.py --skill vc-wo-orchestrate --gate
+/home/cx/.cursor/skills/vc-wo-orchestrate/SKILL.md:22:      并 Read docs/04-ops/roles/编排器.md（Read 失败=停）。
+
+=== §20 WO lastVerify summary ===
+status done lastVerify.ok True closedBy human-vp closeEvidence data/human-vp/outbox/reporter-confirm-WO-INFRA-GIT-THREE-LAYER-GATE-01.json
+results {'GT3-V0': 0, 'GT3-V0T': 0, 'GT3-V0C': 0, 'GT3-LINT': 0}
+
+=== END FULL-V5 rebuild 2026-07-14T15:59:31+08:00 ===

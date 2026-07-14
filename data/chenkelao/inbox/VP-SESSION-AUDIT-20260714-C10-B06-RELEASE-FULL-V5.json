@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "vp-audit-request-v1",
+  "id": "VP-SESSION-AUDIT-20260714-C10-B06-RELEASE-FULL-V5",
+  "from": "human-vp",
+  "to": "ag-chenkelao",
+  "ts": "2026-07-14T15:58:00+08:00",
+  "priority": "P0",
+  "status": "done",
+  "outboxRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V5.json",
+  "completedAt": "2026-07-14T15:59:31+08:00",
+  "title": "【完整计划审计 V5】总裁驳回后：L2真源(D盘恢复)+Git三层 — 可否重提 B06 签批",
+  "supersedes": {
+    "inboxId": "VP-SESSION-AUDIT-20260714-C10-B06-RELEASE-FULL-V4",
+    "reason": "总裁 not_approved；AP-F3 与编排器.md 已推进，需 FULL-V5 翻新"
+  },
+  "priorAuditRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V4.json",
+  "auditPackageRef": "data/human-vp/outbox/vp-audit-package-20260714-c10-b06-release-full-v5.json",
+  "presidentDecisionRef": "data/ops/president-signoff/CEO-DECISION-C10-B06-manifest-20260714.json",
+  "notify": "请立即按 auditPackage.rebuildCommands 只认盘复审，产出 FULL-V5 verdict",
+  "auditScope": [
+    "data/human-vp/outbox/vp-audit-package-20260714-c10-b06-release-full-v5.json",
+    "data/ops/tool-restore/RESTORE-L2-CONTRACT-FROM-D-AIPROGRAME-20260714.json",
+    "data/ops/audit-rebuild/FULL-V5-20260714-rebuild.txt",
+    "docs/04-ops/roles/编排器.md",
+    "docs/04-ops/roles/执行器.md",
+    "scripts/role-l2-truth-source-gate.py",
+    "scripts/wo-git-worktree-precheck.py",
+    "data/work-orders/WO-INFRA-GIT-THREE-LAYER-GATE-01.json",
+    "data/ops/wo-verify/B06-GOV-SLICE-03-verify.txt",
+    "data/ops/wo-verify/B06-GOV-E2E-FULL-verify.txt",
+    "data/version-manifest.json",
+    "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V4.json"
+  ],
+  "requiredOutput": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V5.json",
+  "instructions": [
+    "身份：ag-chenkelao 第三方审计；只认盘",
+    "逐条回答 AP-F3 / AP-L2-TRUTH / AP-TOOL-RESTORE / AP-B06-GATES / AP-MANIFEST / AP-RESUBMIT",
+    "对照 FULL-V4 blockersToOpen：哪些 close/仍 open",
+    "特判：D盘 AI PROGRAME 恢复的编排器/执行器.md 是否可接受为 L2 真源回仓",
+    "特判：role-l2-truth-source-gate + lint 嵌入是否满足「skill链真源、缺则红」",
+    "nextActions.order0 = 唯一最短下一拍（能否重提总裁签批）",
+    "禁代登 version-manifest；完成后 inbox status=done + outboxRef"
+  ]
+}

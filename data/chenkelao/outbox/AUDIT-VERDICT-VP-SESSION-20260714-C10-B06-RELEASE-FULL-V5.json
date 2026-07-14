@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "third-party-audit-verdict-v2",
+  "auditId": "AUDIT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V5",
+  "auditor": "ag-chenkelao",
+  "auditorNote": "真身 Cursor 子会话。只认盘；rebuildCommands 落盘于 data/ops/audit-rebuild/FULL-V5-20260714-rebuild.txt。禁聊天转述当证据。禁代登 version-manifest B06。",
+  "target": "C10 B06 发布主链 FULL-V5：总裁驳回后 clearance — L2真源恢复 + Git三层门禁 + 可否重提签批",
+  "inboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B06-RELEASE-FULL-V5.json",
+  "auditPackageRef": "data/human-vp/outbox/vp-audit-package-20260714-c10-b06-release-full-v5.json",
+  "priorAuditRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V4.json",
+  "presidentDecisionRef": "data/ops/president-signoff/CEO-DECISION-C10-B06-manifest-20260714.json",
+  "restoreReceiptRef": "data/ops/tool-restore/RESTORE-L2-CONTRACT-FROM-D-AIPROGRAME-20260714.json",
+  "ranAt": "2026-07-14T15:58:31+08:00",
+  "verdict": "PASS_WITH_NOTE",
+  "evidenceBasis": "结论后 answers[].evidence 为可重建路径；总重建日志 data/ops/audit-rebuild/FULL-V5-20260714-rebuild.txt",
+  "rebuildEvidence": "data/ops/audit-rebuild/FULL-V5-20260714-rebuild.txt",
+  "answers": {
+    "AP-F3": {
+      "verdict": "PASS",
+      "fromPrior": "FULL-V4 AP-F3 OPEN(P0) / blockersToOpen BLOCKER-GIT-THREE-LAYER → 本轮关闭",
+      "ruling": "scripts/wo-git-*.py 盘上=5；WO-INFRA-GIT-THREE-LAYER-GATE-01 status=done；verification GT3-V0/V0T/V0C/LINT 均 exit=0 + lastVerify.ok=true。OPEN(P0) BLOCKER-GIT-THREE-LAYER 可关。",
+      "evidence": [
+        "data/ops/audit-rebuild/FULL-V5-20260714-rebuild.txt §3 count=5（wo-git-worktree-precheck / deliverable-commit / integration-sync / service-bind / main-merge）",
+        "data/work-orders/WO-INFRA-GIT-THREE-LAYER-GATE-01.json status=done closedAt=2026-07-14T15:19:30+08:00 closedBy=human-vp lastVerify.ok=true [rebuild §8/§20]",
+        "data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-GT3-V0.txt exit=0",
+        "data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-GT3-V0T.txt exit=0",
+        "data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-GT3-V0C.txt exit=0",
+        "data/ops/wo-verify/WO-INFRA-GIT-THREE-LAYER-GATE-01-GT3-LINT.txt exit=0",
+        "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-GIT-THREE-LAYER-GATE-01.json --gate → exit=0 [rebuild §4]",
+        "data/human-vp/outbox/reporter-confirm-WO-INFRA-GIT-THREE-LAYER-GATE-01.json（closeEvidence）"
+      ],
+      "action": "BLOCKER-GIT-THREE-LAYER 关闭；不再阻塞重提签批"
+    },
+    "AP-L2-TRUTH": {
+      "verdict": "PASS_WITH_NOTE",
+      "ruling": "可接受：编排器.md / 执行器.md 已在 docs/04-ops/roles/ 且非空；来源为 D 盘 AI PROGRAME/claude 的陈克劳 2026-07-09 draft（审计本岗原稿回仓），有 RESTORE 收据 + git tip 4d08136 [TOOL-RESTORE-L2]。role-l2-truth-source-gate --gate exit=0；skill 明文链真源且开工须跑 gate；wo-verify-command-lint 嵌入 truth_source_issues（缺则 lint 不得 ok）——满足「skill链真源、缺则红」。",
+      "dDiskRestoreAcceptable": true,
+      "dDiskRestoreRationale": "回仓物为 L2 契约草稿原文（作者栏=陈克劳 2026-07-09），非捏造业务证据；机械门禁已绑定存在性 fail-closed。正文仍标 draft 待总裁/CCB 批准——内容效力与「在盘真源」分离：在盘即可满足 skill/lint 红线，CCB 批准为后续规范成熟度债非 B06 硬阻。",
+      "failClosed": {
+        "gateScript": "scripts/role-l2-truth-source-gate.py",
+        "lib": "scripts/lib/role_l2_truth_source.py REQUIRED_BY_SKILL",
+        "lintEmbed": "scripts/wo-verify-command-lint.py imports truth_source_issues",
+        "skillHooks": [
+          "/home/cx/.cursor/skills/vc-wo-orchestrate/SKILL.md → role-l2-truth-source-gate --skill vc-wo-orchestrate --gate + Read 编排器.md",
+          "/home/cx/.cursor/skills/vc-wo-dispatch-check/SKILL.md → gate --skill vc-wo-dispatch-check + Read 编排器+执行器"
+        ]
+      },
+      "evidence": [
+        "docs/04-ops/roles/编排器.md （7081 bytes，头栏 第三方设计·陈克劳 2026-07-09 draft）[rebuild §2/§13]",
+        "docs/04-ops/roles/执行器.md （6039 bytes，同上）[rebuild §2/§14]",
+        "python3 scripts/role-l2-truth-source-gate.py --gate → ok=true missing=[] exit=0 [rebuild §1]",
+        "data/ops/tool-restore/RESTORE-L2-CONTRACT-FROM-D-AIPROGRAME-20260714.json sourceDir=/mnt/d/work/AI PROGRAME/claude [rebuild §5]",
+        "git tip 4d08136 [TOOL-RESTORE-L2] restore 编排器/执行器.md from D: AI PROGRAME + truth-source gate [rebuild §10/§17]",
+        "scripts/wo-verify-command-lint.py L164 truth_source_issues；scripts/lib/role_l2_truth_source.py [rebuild §11/§20]",
+        "/home/cx/.cursor/skills/vc-wo-orchestrate/SKILL.md + vc-wo-dispatch-check/SKILL.md 契约真源绑定 [rebuild §19]"
+      ],
+      "notes": [
+        "NOTE：契约正文 status=draft 待总裁/CCB 批准——不否定「在盘真源」判定；批准另链，勿与 B06 签批硬绑",
+        "NOTE：总统决策 clearanceProgress@15:20 写 编排器.md=still_missing 已过时；restore@15:57 + tip 4d08136 盘证覆盖"
+      ],
+      "action": "L2 真源缺口关闭；后续可选 CCB 批准 draft→正式"
+    },
+    "AP-TOOL-RESTORE": {
+      "verdict": "PASS_WITH_NOTE",
+      "fromPrior": "FULL-V4 stillMissing 含 编排器.md + wo-git-*-gate.py → 本轮两者已闭",
+      "ruling": "相对 V4：编排器.md / 执行器.md / wo-git-*.py 已恢复或物化。仍缺项与 RESTORE.notInDBackup 一致，属并行债，不阻断重提 B06 签批。",
+      "closedVsV4": [
+        "docs/04-ops/roles/编排器.md",
+        "docs/04-ops/roles/执行器.md",
+        "scripts/wo-git-*.py（5）"
+      ],
+      "stillMissing": [
+        "scripts/wo-evidence-ci.py（RESTORE 记名 wo-evidence-ci-gate.py）",
+        "scripts/vp-doc-consistency.py（RESTORE 记名 vp-doc-consistency-check.py）",
+        "scripts/vp-acceptance.py（RESTORE 记名 vp-acceptance-gate.py）",
+        "docs/04-ops/roles/代码评审.md",
+        "docs/04-ops/roles/环境维护.md"
+      ],
+      "evidence": [
+        "data/ops/tool-restore/RESTORE-L2-CONTRACT-FROM-D-AIPROGRAME-20260714.json restored[] + notInDBackup[]",
+        "data/ops/audit-rebuild/FULL-V5-20260714-rebuild.txt §9 PRESENT/MISSING 探针",
+        "FULL-V4 answers.AP-TOOL-RESTORE.stillMissing 对照"
+      ],
+      "action": "工具恢复主缺口（L2 契约 + git gates）已闭；残缺另链债"
+    },
+    "AP-B06-GATES": {
+      "verdict": "PASS",
+      "evidence": [
+        "data/ops/wo-verify/B06-GOV-SLICE-03-verify.txt exit=0 [rebuild §6]",
+        "data/ops/wo-verify/B06-GOV-E2E-FULL-verify.txt exit=0 [rebuild §6]"
+      ],
+      "action": "双 gate 盘证仍绿；可作重提签批依据"
+    },
+    "AP-MANIFEST": {
+      "verdict": "PASS",
+      "ruling": "现网仍 B04，未签批前未改 manifest——合规。审计方本轮禁代登，未触 version-manifest 写入。",
+      "evidence": [
+        "data/version-manifest.json current.build=B04 versionString=V1R100C10B04 [rebuild §7]"
+      ],
+      "action": "签批后由 VP/PL 写 B06；此前任何 Agent 改 manifest=越权"
+    },
+    "AP-RESUBMIT": {
+      "verdict": "PASS",
+      "ruling": "总裁 not_approved 理由（BLOCKER-GIT-THREE-LAYER + 编排器.md 缺）对应盘证已消。可重提 ceo-c10-b06-manifest-signoff。仍须引用本 FULL-V5 + 既有 QA R2 / 双 gate / 关单证据；禁止 Agent 代登。",
+      "presidentRejectReasonClosed": {
+        "BLOCKER-GIT-THREE-LAYER": "closed",
+        "编排器.md_missing": "closed",
+        "presidentDecisionRef": "data/ops/president-signoff/CEO-DECISION-C10-B06-manifest-20260714.json#presidentDecision.verdict=not_approved"
+      },
+      "evidence": [
+        "answers.AP-F3 PASS + answers.AP-L2-TRUTH PASS_WITH_NOTE",
+        "data/ops/president-signoff/CEO-DECISION-C10-B06-manifest-20260714.json presidentDecision.verdict=not_approved（原驳回；本 V5 供 clearance 重提）",
+        "data/chenfangse/outbox/PROCESS-AUDIT-C10-B06-GOV-CONSOLE-20260714-R2.json（承 V4，未再重跑）",
+        "data/ops/wo-verify/B06-GOV-SLICE-03-verify.txt + B06-GOV-E2E-FULL-verify.txt exit=0"
+      ],
+      "action": "order0=重提总裁签批登记 manifest B06"
+    }
+  },
+  "nextActions": [
+    {
+      "order": 0,
+      "action": "重提总裁签批 ceo-c10-b06-manifest-signoff：同意后由 VP/PL 登记 data/version-manifest.json current.build=B06（含 buildLog 新行）；引用本 FULL-V5 + QA R2 + 双 gate；禁止 Agent 代登",
+      "owner": "总裁 + VP/PL",
+      "gate": "presidentDecision=approved 后 version-manifest current.build=B06 且 buildLog 含 V1R100C10B06",
+      "evidence": "data/version-manifest.json（签批后）+ data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V5.json + PROCESS-AUDIT-...-R2.json",
+      "whyShortest": "V4 驳回两项（Git三层 + 编排器.md）盘证已关；双 gate 仍绿；manifest 仍 B04——发布主链唯一未闭合机械项=总裁签批后登 B06"
+    },
+    {
+      "order": 1,
+      "action": "可选：CCB/总裁批准 编排器.md+执行器.md draft→正式（AP-L2-TRUTH NOTE）",
+      "owner": "CCB / 总裁",
+      "gate": "契约头栏去掉 draft 或 CCB 批准留痕"
+    },
+    {
+      "order": 2,
+      "action": "并行债：wo-evidence-ci / vp-doc-consistency / vp-acceptance / 代码评审.md / 环境维护.md（AP-TOOL-RESTORE stillMissing）",
+      "owner": "VP / 工具链",
+      "gate": "对应脚本/md 在盘或 defer 记录"
+    }
+  ],
+  "blockersToClose": [
+    "BLOCKER-GIT-THREE-LAYER（wo-git-*.py=5；WO-INFRA-GIT-THREE-LAYER-GATE-01 done；GT3-* exit=0）",
+    "BLOCKER-L2-ORCHESTRATOR-MD-MISSING（编排器.md+执行器.md 在盘；role-l2-truth-source-gate exit=0；承 V4 NOTE / 总统 clearanceProgress still_missing）"
+  ],
+  "blockersToOpen": [
+    "BLOCKER-MANIFEST-B06-UNSIGNED: current.build 仍 B04 — 待总裁签批后登记（当前主链断点，非缺陷）"
+  ],
+  "deltaVsFullV4": {
+    "flipped": [
+      "AP-F3 OPEN(P0)→PASS",
+      "编排器.md/执行器.md 缺→在盘 + truth-source-gate 绿",
+      "BLOCKER-GIT-THREE-LAYER → close",
+      "AP-RESUBMIT：可重提签批（V4 时总裁因该 BLOCK 驳回）"
+    ],
+    "unchangedOpen": [
+      "manifest 仍 B04（待签批）"
+    ],
+    "newNotes": [
+      "D 盘 AI PROGRAME 恢复可接受（陈克劳 2026-07-09 draft 回仓 + fail-closed 门禁）",
+      "role-l2-truth-source-gate + lint 嵌入成立",
+      "工具残缺 stillMissing 五项仍开但不阻签批"
+    ]
+  },
+  "keyFinding": "FULL-V5：总裁驳回两项均已盘证关闭——wo-git-*.py=5 且 WO-INFRA-GIT-THREE-LAYER-GATE-01 done（GT3 全绿）；编排器/执行器.md 自 D 盘回仓且 role-l2-truth-source-gate exit=0（skill/lint fail-closed）。B06 双 gate 仍 exit=0；manifest 仍 B04。可重提 ceo-c10-b06-manifest-signoff；order0=总裁签批后登记 B06（禁代登）。",
+  "processedVia": "inbox VP-SESSION-AUDIT-20260714-C10-B06-RELEASE-FULL-V5 → outbox 本文件"
+}
