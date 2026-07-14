@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "reporter-confirm-evidence-v1",
+  "id": "reporter-confirm-WO-TEST-B06-IDENTITY-E2E-C2-01",
+  "by": "human-vp",
+  "role": "提出人确认",
+  "confirmedAt": "2026-07-14T17:04:19+08:00",
+  "woIds": [
+    "WO-TEST-B06-IDENTITY-E2E-C2-01"
+  ],
+  "basis": "ID-C2-* 全绿；LIVE evidence 含 l1BodySha256",
+  "note": "FULL-V6 C2 收口；待陈克劳 R2，禁代登 B06"
+}
