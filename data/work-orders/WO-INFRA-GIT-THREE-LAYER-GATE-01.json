@@ -2,7 +2,7 @@
   "id": "WO-INFRA-GIT-THREE-LAYER-GATE-01",
   "kind": "infra",
   "title": "INFRA·Git 三层门禁脚本 V0（消 AP-F3 / BLOCKER-GIT-THREE-LAYER）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "projectId": "vcompany-v1",
   "dependsOn": [],
   "owner": {
@@ -113,7 +113,7 @@
     "president-resubmit"
   ],
   "createdAt": "2026-07-14T15:05:00+08:00",
-  "updatedAt": "2026-07-14T15:16:52+08:00",
+  "updatedAt": "2026-07-14T15:19:30+08:00",
   "notes": [
     "checklist 盘缺失：data/role-standards/checklists/ 无 infra-v1 / GIT-THREE-LAYER qualityGoal。verification 不自创判据，参数化拷贝自 data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json#verificationLayers.pre（P0-WORKTREE / P1-TRUTH-SOURCE）；GT3-LINT 锚定 dev-v1 DEV-GATE-01。",
     "tool-completeness：wo-verify-command-lint 对 verification.command 字面 scripts/*.py 在盘检查；本 WO 交付物即该批脚本，建单时尚未物化。故 GT3-V0/V0T/V0C 用等价 python3 -c 调起 Path('scripts')/(name+'.py') --gate（判据与 plan proposed command 相同），避免建单 lint 假红；脚本入库后可由 checker/CCB 改回直接 python3 scripts/wo-git-*.py 形式。",
@@ -160,5 +160,9 @@
     "executorOutbox": "data/chenzhengfei/outbox/WO-INFRA-GIT-THREE-LAYER-GATE-01.json",
     "deliverableCommit": "7fe047956b0cd98fd94fd6114de109602fec3eb1",
     "featureBranch": "feature/infra-git-three-layer-gate"
-  }
+  },
+  "closedAt": "2026-07-14T15:19:30+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/human-vp/outbox/reporter-confirm-WO-INFRA-GIT-THREE-LAYER-GATE-01.json",
+  "closeNote": "verification 全绿 + 提出人确认；scripts 已 merge 入合同枝"
 }

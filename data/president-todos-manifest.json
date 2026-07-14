@@ -1,7 +1,77 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-06-28T14:30:00+08:00",
+  "updated": "2026-07-14T15:20:43+08:00",
   "primary": [
+    {
+      "todoId": "ceo-c10-b06-manifest-signoff",
+      "tier": "primary",
+      "kind": "ceo_action",
+      "title": "签批 · 登记 C10 B06（version-manifest ← B04）",
+      "department": "IPD / C10 版本列车",
+      "project": "vcompany · V1R100C10B06",
+      "status": "总裁附条件",
+      "priority": "P0",
+      "dueAt": "2026-07-14",
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "delegateVPs": [],
+      "note": "2026-07-14 总裁不通过（FULL-V4 仍有 OPEN/BLOCK）。进展：WO-INFRA-GIT-THREE-LAYER-GATE-01 status=done；fix/president-console-js-dup@72dfc88 已合入 scripts/wo-git-*.py=5（AP-F3 盘面待 FULL-V5 复审确认）。仍缺 docs/04-ops/roles/编排器.md（从未入库，待恢复）。未重提签批、未改 version-manifest（仍 B04）。",
+      "docLinks": [
+        {
+          "label": "决策单（请先读）",
+          "path": "data/ops/president-signoff/CEO-DECISION-C10-B06-manifest-20260714.md"
+        },
+        {
+          "label": "决策单机读",
+          "path": "data/ops/president-signoff/CEO-DECISION-C10-B06-manifest-20260714.json"
+        },
+        {
+          "label": "陈克劳审计 FULL-V4",
+          "path": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V4.json"
+        },
+        {
+          "label": "QA 过程审计 R2",
+          "path": "data/chenfangse/outbox/PROCESS-AUDIT-C10-B06-GOV-CONSOLE-20260714-R2.json"
+        },
+        {
+          "label": "B06 E2E 门禁",
+          "path": "data/ops/wo-verify/B06-GOV-E2E-FULL-verify.txt"
+        },
+        {
+          "label": "当前 version-manifest",
+          "path": "data/version-manifest.json"
+        },
+        {
+          "label": "Git三层门禁 WO（已关）",
+          "path": "data/work-orders/WO-INFRA-GIT-THREE-LAYER-GATE-01.json"
+        }
+      ],
+      "actions": [
+        "open_docs",
+        "reply",
+        "approve"
+      ],
+      "presidentDecision": {
+        "verdict": "conditional_reject_until_blocker_cleared",
+        "at": "2026-07-14T15:02:09+08:00",
+        "blockersCited": [
+          "BLOCKER-GIT-THREE-LAYER / AP-F3 OPEN(P0)",
+          "编排器.md 仍缺（AP-TOOL-RESTORE stillMissing）"
+        ],
+        "auditRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V4.json",
+        "clearanceProgress": {
+          "at": "2026-07-14T15:20:43+08:00",
+          "gitGateWo": "WO-INFRA-GIT-THREE-LAYER-GATE-01",
+          "gitGateStatus": "done",
+          "scriptsCountPrimary": 5,
+          "mergeTip": "72dfc88",
+          "orchMd": "MISSING",
+          "next": "FULL-V5 re-audit then resubmit todo"
+        }
+      },
+      "updatedAt": "2026-07-14T15:20:43+08:00"
+    },
     {
       "todoId": "ceo-tr1-merge-pr10",
       "tier": "primary",
@@ -12,7 +82,9 @@
       "status": "已完成",
       "priority": "P0",
       "dueAt": "2026-06-28",
-      "assigneeVPs": ["陈小五-VP"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
       "delegateVPs": [],
       "note": "已于 2026-06-28 merge 进 main（commit d4158a6）。3713 行 REQ+ARCH 已在 main。余 OR-MEM-001 增量待思补。",
       "docLinks": [
@@ -29,7 +101,11 @@
           "path": "data/work-orders/WO-REQ-TR1-ANALYSIS.json"
         }
       ],
-      "actions": ["open_docs", "reply", "approve"]
+      "actions": [
+        "open_docs",
+        "reply",
+        "approve"
+      ]
     },
     {
       "todoId": "ceo-tr1-merge-stack-after-pr10",
@@ -41,7 +117,9 @@
       "status": "待总裁",
       "priority": "P1",
       "dueAt": "#10 merge 后",
-      "assigneeVPs": ["陈小五-VP"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
       "delegateVPs": [],
       "note": "建议顺序：#3 gitignore → #5 总裁台 → #6 四方会 gate → #7 看板 → #8 executor。内部旧称 PR2=#6、PR1=#5，勿与 #10 混淆。",
       "docLinks": [
@@ -66,7 +144,10 @@
           "path": "https://github.com/chenxi750328ai/vcompany/pull/8"
         }
       ],
-      "actions": ["open_docs", "reply"]
+      "actions": [
+        "open_docs",
+        "reply"
+      ]
     },
     {
       "todoId": "ceo-github-ag-bot-pat",
@@ -78,7 +159,9 @@
       "status": "已完成",
       "priority": "P0",
       "dueAt": "2026-05-30",
-      "assigneeVPs": ["陈小五-VP"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
       "delegateVPs": [],
       "note": "bot PAT 已写入 vcompany/.env（VCOMPANY_AG_*）；勿放 agentfuture/.env",
       "docLinks": [
@@ -87,7 +170,10 @@
           "path": "docs/04-ops/GitHub权限与Token分工_V1.md"
         }
       ],
-      "actions": ["open_docs", "reply"]
+      "actions": [
+        "open_docs",
+        "reply"
+      ]
     },
     {
       "todoId": "ceo-github-main-branch-protection",
@@ -99,7 +185,9 @@
       "status": "Ruleset已开·bypass已清",
       "priority": "P0",
       "dueAt": "2026-06-28",
-      "assigneeVPs": ["陈小五-VP"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
       "delegateVPs": [],
       "note": "Ruleset main(id=17060544)：1 Approve + qa；2026-06-28 bypass_actors=[]。Merge 须 scripts/merge-pr.sh；审计见 docs/04-ops/治理_Git合并审计.md PR#10",
       "docLinks": [
@@ -112,7 +200,10 @@
           "path": "https://github.com/chenxi750328ai/vcompany/pull/1"
         }
       ],
-      "actions": ["open_docs", "reply"]
+      "actions": [
+        "open_docs",
+        "reply"
+      ]
     },
     {
       "todoId": "ceo-github-vp-delegate-optional",
@@ -124,7 +215,9 @@
       "status": "待总裁",
       "priority": "P2",
       "dueAt": "需要放权 VP 时",
-      "assigneeVPs": ["陈小五-VP"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
       "delegateVPs": [],
       "note": "若需 VP 代 merge：建 vcompany-vp-bot → VCOMPANY_VP_GITHUB_PAT 写入 .env.vp.local（勿提交）；收回即删文件/撤销 PAT",
       "docLinks": [
@@ -133,7 +226,10 @@
           "path": "docs/04-ops/GitHub权限与Token分工_V1.md"
         }
       ],
-      "actions": ["open_docs", "reply"]
+      "actions": [
+        "open_docs",
+        "reply"
+      ]
     },
     {
       "todoId": "ceo-github-install-hooks-local",
@@ -145,7 +241,9 @@
       "status": "VP已装本机",
       "priority": "P1",
       "dueAt": "总裁本机首次推代码前",
-      "assigneeVPs": ["陈小五-VP"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
       "delegateVPs": [],
       "note": "bash scripts/install-vcompany-git-hooks.sh；commit 用 scripts/vcompany-commit.sh --as president|vp|pm",
       "docLinks": [
@@ -154,7 +252,9 @@
           "path": "CONTRIBUTING.md"
         }
       ],
-      "actions": ["open_docs"]
+      "actions": [
+        "open_docs"
+      ]
     }
   ],
   "secondary": [
@@ -168,8 +268,12 @@
       "status": "待PO会签",
       "priority": "P0",
       "dueAt": "2026-05-27T18:00:00+08:00",
-      "assigneeVPs": ["陈小五-VP"],
-      "delegateVPs": ["陈小二 · PO会签"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "delegateVPs": [
+        "陈小二 · PO会签"
+      ],
       "poAgent": "main",
       "docLinks": [
         {
@@ -177,7 +281,10 @@
           "path": "docs/04-ops/待PO会签/双AG-20260527-manual验收.md"
         }
       ],
-      "actions": ["reply", "approve"]
+      "actions": [
+        "reply",
+        "approve"
+      ]
     },
     {
       "todoId": "dual-ag-20260527-ccb-reverify",
@@ -189,8 +296,12 @@
       "status": "待PO会签",
       "priority": "P0",
       "dueAt": "2026-05-27T18:00:00+08:00",
-      "assigneeVPs": ["陈小五-VP"],
-      "delegateVPs": ["陈小二 · PO会签"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "delegateVPs": [
+        "陈小二 · PO会签"
+      ],
       "poAgent": "main",
       "docLinks": [
         {
@@ -198,7 +309,10 @@
           "path": "docs/04-ops/待PO会签/双AG-20260527-ccb中途重验.md"
         }
       ],
-      "actions": ["reply", "approve"]
+      "actions": [
+        "reply",
+        "approve"
+      ]
     },
     {
       "todoId": "dual-ag-20260527-spawn-access",
@@ -210,8 +324,12 @@
       "status": "待PO会签",
       "priority": "P1",
       "dueAt": "2026-05-27T20:00:00+08:00",
-      "assigneeVPs": ["陈小五-VP"],
-      "delegateVPs": ["陈小二 · PO会签"],
+      "assigneeVPs": [
+        "陈小五-VP"
+      ],
+      "delegateVPs": [
+        "陈小二 · PO会签"
+      ],
       "poAgent": "main",
       "docLinks": [
         {
@@ -219,7 +337,10 @@
           "path": "docs/04-ops/待PO会签/双AG-20260527-spawn门禁.md"
         }
       ],
-      "actions": ["reply", "approve"]
+      "actions": [
+        "reply",
+        "approve"
+      ]
     }
   ]
 }

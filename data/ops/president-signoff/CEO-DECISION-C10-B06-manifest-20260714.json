@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "president-decision-brief-v1",
+  "id": "CEO-DECISION-C10-B06-manifest-20260714",
+  "todoId": "ceo-c10-b06-manifest-signoff",
+  "title": "登记 C10 B06（version-manifest）",
+  "from": "human-vp",
+  "to": "human-president",
+  "createdAt": "2026-07-14T14:58:00+08:00",
+  "decisionAsked": "同意将 data/version-manifest.json current 从 B04 推进为 B06（V1R100C10B06）",
+  "notAsked": [
+    "逐张 WO 关单（已 done）",
+    "C10 GA（非本决策）"
+  ],
+  "evidence": [
+    {
+      "role": "audit",
+      "label": "陈克劳 FULL-V4",
+      "path": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V4.json",
+      "verdict": "PASS_WITH_NOTE"
+    },
+    {
+      "role": "qa-process",
+      "label": "陈方瑟 processAudit R2",
+      "path": "data/chenfangse/outbox/PROCESS-AUDIT-C10-B06-GOV-CONSOLE-20260714-R2.json",
+      "verdict": "PASS_WITH_NOTE"
+    },
+    {
+      "role": "gate",
+      "label": "B06-GOV-SLICE-03",
+      "path": "data/ops/wo-verify/B06-GOV-SLICE-03-verify.txt",
+      "result": "exit=0"
+    },
+    {
+      "role": "gate",
+      "label": "B06-GOV-E2E-FULL",
+      "path": "data/ops/wo-verify/B06-GOV-E2E-FULL-verify.txt",
+      "result": "32 passed exit=0"
+    },
+    {
+      "role": "wo-close",
+      "label": "提出人确认 batch",
+      "path": "data/human-vp/outbox/reporter-confirm-batch-b06-gov-console-20260714.json",
+      "result": "5 WO done"
+    }
+  ],
+  "normRef": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B06].exitCriteria",
+  "onApprove": {
+    "action": "register_version_manifest_b06",
+    "target": "data/version-manifest.json",
+    "versionString": "V1R100C10B06",
+    "build": "B06"
+  },
+  "openDebt": [
+    "AP-F3 wo-git-*-gate.py 仍缺（可 defer）"
+  ],
+  "markdownRef": "data/ops/president-signoff/CEO-DECISION-C10-B06-manifest-20260714.md",
+  "presidentDecision": {
+    "verdict": "not_approved",
+    "at": "2026-07-14T15:02:09+08:00",
+    "reason": "FULL-V4 blockersToOpen 仍含 BLOCKER-GIT-THREE-LAYER（AP-F3 OPEN P0）；总裁要求先消 BLOCK 再签批",
+    "clearanceProgress": {
+      "at": "2026-07-14T15:20:43+08:00",
+      "WO-INFRA-GIT-THREE-LAYER-GATE-01": "done",
+      "primary_wo_git_scripts": 5,
+      "编排器.md": "still_missing",
+      "resubmitReady": false
+    }
+  }
+}
