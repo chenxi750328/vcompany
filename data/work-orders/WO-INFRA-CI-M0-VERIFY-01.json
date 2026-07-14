@@ -1,0 +1,117 @@
+{
+  "id": "WO-INFRA-CI-M0-VERIFY-01",
+  "kind": "infra",
+  "title": "INFRA·CI 接线 pytest president-console + Playwright e2e（B06-GOV-CI）",
+  "status": "open",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-TEST-PRESIDENT-CONSOLE-FULL-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "L3 roster 无独立 infra-ci 岗；CI workflow 改码归 DEV。运维陈正秋可结对巡检 self-hosted runner。"
+  },
+  "peerReview": {
+    "memberId": "ag-chenzhengqiu",
+    "displayName": "陈正秋",
+    "role": "ops_probe"
+  },
+  "goal": "将 B06 gov-console 验证链接入 CI：pytest（president-console 静态/INT-GC-03）+ Playwright e2e（全量或最小可机跑 subset）写入 GitHub Actions；本地可用同命令模拟 CI。物化 B06-GOV-CI 占位，支撑 B06 exit / pre-merge。",
+  "deliverables": [
+    ".github/workflows/ci.yml（或同目录新增 job/workflow）— 含 pytest L0-S 与 Playwright e2e（或声明的最小 subset）步骤",
+    "（若需）tests/e2e CI 文档/注释：runner 依赖、BASE_URL、self-hosted 标签对齐",
+    "data/ops/wo-verify/WO-INFRA-CI-M0-VERIFY-01-*.txt — 验收证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B06].workOrders[WO-INFRA-CI-M0-VERIFY-01]",
+      "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B06].verificationGates[B06-GOV-CI]",
+      "data/human-vp/outbox/vp-next-wo-plan-20260714-gov-console-to-b06-release.json#phase3-infra",
+      "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md"
+    ],
+    "releasePlanBuild": "V1R100C10B06",
+    "b06ExitRef": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B06].exitCriteria",
+    "existingWorkflow": ".github/workflows/ci.yml",
+    "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260714-gov-console-to-b06-release.json#executeOrder[phase3-infra]"
+  },
+  "verification": [
+    {
+      "id": "CIM0-V1",
+      "processRef": "⑤ 验证 · CI workflow 接线",
+      "qualityGoalId": "B06-GOV-CI",
+      "checklistRef": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B06].verificationGates[B06-GOV-CI]",
+      "action": "ci.yml（或 .github/workflows 内生效 workflow）正文含 pytest 与 playwright 步骤（内容断言，非 test -f）",
+      "command": "python3 -c \"from pathlib import Path; root=Path('.github/workflows'); assert root.is_dir(), 'no .github/workflows'; texts='\\n'.join(p.read_text(encoding='utf-8') for p in sorted(root.glob('*.yml'))+sorted(root.glob('*.yaml'))); assert 'pytest' in texts, 'workflow missing pytest'; assert 'playwright' in texts, 'workflow missing playwright'\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-CI-M0-VERIFY-01-CIM0-V1.txt",
+      "expect": "exit 0；.github/workflows 合并正文同时含 pytest 与 playwright"
+    },
+    {
+      "id": "CIM0-V2",
+      "processRef": "⑤ 验证 · 本地模拟 CI · L0-S",
+      "qualityGoalId": "B06-GOV-L0S",
+      "checklistRef": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B06].verificationGates[B06-GOV-L0S]",
+      "action": "本地模拟 CI：pytest president-console unit + INT-GC-03",
+      "command": "python3 -m pytest tests/unit/test_president_console_js.py tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short",
+      "evidence": "data/ops/wo-verify/WO-INFRA-CI-M0-VERIFY-01-CIM0-V2.txt",
+      "expect": "exit 0"
+    },
+    {
+      "id": "CIM0-V3",
+      "processRef": "⑤ 验证 · 本地模拟 CI · Playwright",
+      "qualityGoalId": "B06-GOV-E2E-FULL",
+      "checklistRef": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B06].govConsoleFrontendVerification.e2eGate",
+      "action": "本地模拟 CI：Playwright e2e（全量；若 CI 仅挂 subset 须在 progressNote 声明并保持与 workflow 一致）",
+      "command": "cd tests/e2e && npx playwright test",
+      "evidence": "data/ops/wo-verify/WO-INFRA-CI-M0-VERIFY-01-CIM0-V3.txt",
+      "expect": "exit 0",
+      "verifyTimeoutSec": 300
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/infra-ci-m0-verify",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      ".github/workflows/",
+      "tests/e2e/",
+      "tests/unit/test_president_console_js.py",
+      "tests/integration/test_m0_gov_int.py"
+    ],
+    "relatedVerifyIds": [
+      "CIM0-V1",
+      "CIM0-V2",
+      "CIM0-V3"
+    ],
+    "commitPolicy": "commit 首行 [WO-INFRA-CI-M0-VERIFY-01]"
+  },
+  "tags": [
+    "B06",
+    "B06-GOV-CI",
+    "infra-cross-cut",
+    "ci",
+    "pytest",
+    "playwright"
+  ],
+  "createdAt": "2026-07-14T08:55:00+08:00",
+  "updatedAt": "2026-07-14T08:55:00+08:00",
+  "notes": [
+    "checklist 盘缺失：data/role-standards/checklists/ 不存在；verification 不自创，参数化拷贝自 C10 B06 verificationGates / govConsoleFrontendVerification（B06-GOV-CI / L0S / E2E-FULL）。",
+    "既有 .github/workflows/ci.yml 仅含 qa-baseline + shellcheck，尚无 pytest/playwright — 本 WO 目标是对接补全。",
+    "owner 沿用 DEV（陈正飞）惯例：INFRA-CI 改 workflow 属代码交付；peer 运维陈正秋。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "infra-cross-cut",
+    "inferredFrom": "plan",
+    "sliceId": null,
+    "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260714-gov-console-to-b06-release.json#phase3-infra",
+    "govConsoleVerificationRef": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B06].verificationGates[B06-GOV-CI]"
+  }
+}
