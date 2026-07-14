@@ -1,0 +1,163 @@
+# ALIAS bundle for evidence-ci naming (R2 preResubmit / B06 chain)
+# mappedAt=2026-07-14T17:23:17+08:00 by=human-vp
+# sources: data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V1-verify.txt data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V2-verify.txt data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V3-verify.txt data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V4-verify.txt
+
+========== data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V1-verify.txt ==========
+# executorOutbox: data/chenzhengfei/outbox/WO-DEV-PRESIDENT-CONSOLE-JS-01.json
+# verifyId: PCJS-V1
+# command: python3 -m pytest tests/unit/test_president_console_js.py -q --tb=no
+# runAt: 2026-07-14T00:39:11+08:00
+---
+......                                                                   [100%]
+6 passed in 0.02s
+exit=0
+
+========== data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V2-verify.txt ==========
+# executorOutbox: data/chenzhengfei/outbox/WO-DEV-PRESIDENT-CONSOLE-JS-01.json
+# verifyId: PCJS-V2
+# command: python3 -c "import re,sys; from pathlib import Path; ..."
+# runAt: 2026-07-14T00:39:11+08:00
+---
+dispatchProgressEl const count=1
+exit=0
+
+========== data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V3-verify.txt ==========
+# executorOutbox: data/chenzhengfei/outbox/WO-DEV-PRESIDENT-CONSOLE-JS-01.json
+# verifyId: PCJS-V3
+# command: VCOMPANY_PROFILE=... python3 scripts/president-single-chat-gate.py --gate --http
+# runAt: 2026-07-14T00:39:11+08:00
+---
+{
+  "gate": "president-single-chat-gate",
+  "checks": [
+    {
+      "id": "dashboard",
+      "ok": true,
+      "note": "status=200"
+    },
+    {
+      "id": "cursor_proxy",
+      "ok": true,
+      "note": "status=200"
+    },
+    {
+      "id": "dispatch_ok",
+      "ok": true
+    },
+    {
+      "id": "mode_proxy",
+      "ok": true
+    },
+    {
+      "id": "status_completed",
+      "ok": true
+    },
+    {
+      "id": "no_duplicate_replied",
+      "ok": true,
+      "count": 1
+    },
+    {
+      "id": "journal_readable",
+      "ok": true
+    }
+  ],
+  "dispatch": {
+    "ok": true,
+    "mode": "president_cursor_proxy",
+    "status": "completed",
+    "taskId": "president-chat-order-20260714-003911"
+  },
+  "journalNewLines": 3,
+  "readableReplies": 1,
+  "ok": true,
+  "failures": [],
+  "probe": "【E2E探针·20260714-003911】回复一行：president-single-chat-gate-OK",
+  "evidence": "data/.president-journal.jsonl"
+}
+exit=0
+
+========== data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-JS-01-PCJS-V4-verify.txt ==========
+# executorOutbox: data/chenzhengfei/outbox/WO-DEV-PRESIDENT-CONSOLE-JS-01.json
+# verifyId: PCJS-V4
+# execKind: human-delegated-automated
+# actor: human-vp (Playwright substitute for command=null)
+# command: cd tests/e2e && npx playwright test spec/01-president-console.spec.ts spec/03-todos.spec.ts spec/02-regression.spec.ts:11 && npx playwright test spec/00-health.spec.ts -g president-console
+# runAt: 2026-07-14T00:39:11+08:00
+---
+## Playwright batch 1: president-console + todos + R1
+
+Running 15 tests using 10 workers
+
+
+(node:3551863) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3551862) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3551874) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3551894) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3551870) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3551866) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3551888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3551900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/15] [chromium] › spec/01-president-console.spec.ts:82:7 › L1 · 总裁台功能验收 › 功能-侧边栏切换:点击待办→显示待办面板、点击总裁令→显示总裁令
+
+(node:3551882) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2/15] [chromium] › spec/01-president-console.spec.ts:14:7 › L1 · 总裁台功能验收 › 骨架确认:标题+发送框+发送按钮都存在
+[3/15] [chromium] › spec/01-president-console.spec.ts:42:7 › L1 · 总裁台功能验收 › 功能-待办面板:加载后有内容,非永远「加载中」
+[4/15] [chromium] › spec/01-president-console.spec.ts:140:7 › L1 · 总裁台功能验收 › 功能-AG 下拉框:可选择执行 AG
+[5/15] [chromium] › spec/01-president-console.spec.ts:167:7 › L1 · 总裁台功能验收 › 功能-header 信息显示:服务状态 banner 可见
+
+(node:3551911) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[6/15] [chromium] › spec/01-president-console.spec.ts:110:7 › L1 · 总裁台功能验收 › 功能-单聊→多方会切换:点击后方会面板出现候选人
+[7/15] [chromium] › spec/01-president-console.spec.ts:186:9 › L1 · 其他副页加载 › 加载:QA 日常
+[8/15] [chromium] › spec/01-president-console.spec.ts:23:7 › L1 · 总裁台功能验收 › 功能-单聊:输入文字后发送按钮可点击
+[9/15] [chromium] › spec/01-president-console.spec.ts:186:9 › L1 · 其他副页加载 › 加载:燃烧图
+[10/15] [chromium] › spec/01-president-console.spec.ts:60:7 › L1 · 总裁台功能验收 › 功能-待办面板:每个待办都有标题和入口链接
+[11/15] [chromium] › spec/01-president-console.spec.ts:186:9 › L1 · 其他副页加载 › 加载:TR1 材料
+[12/15] [chromium] › spec/02-regression.spec.ts:11:7 › L2 · 已修故障回归 › R1-const重复声明:president-console 不报 SyntaxError
+[13/15] [chromium] › spec/03-todos.spec.ts:13:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D1: 3s 内离开加载中且 primary≥1
+[14/15] [chromium] › spec/03-todos.spec.ts:37:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D2: gate-badge + 批示/批准可点（不提交 verdict）
+[15/15] [chromium] › spec/03-todos.spec.ts:71:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-07: 待办签批列表 API 与 UI 一致
+  15 passed (7.5s)
+batch1 exit=0
+
+## Playwright batch 2: 00-health president-console
+
+Running 1 test using 1 worker
+
+
+(node:3555320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/president-console.html
+  1 passed (3.1s)
+batch2 exit=0
+exit=0
+
+exit=0

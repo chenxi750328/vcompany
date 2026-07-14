@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "third-party-audit-verdict-v2",
+  "auditId": "USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714-R2",
+  "auditor": "ag-chenkelao",
+  "auditorNote": "真身 Claude 会话·inbox_only 通道（roster 授权：Claude Code/Desktop）。只认盘；独立重验日志 data/ops/wo-verify/chenkelao-R2-20260714-independent-verify.txt（17:11:13 @ fix/president-console-js-dup tip 2283f6a）；live 回执亲核+hash 独立复算。",
+  "target": "B06 验收 R2：C1（身份机制恢复）+ C2（身份探针 E2E 重跑）复核 — 可否放行重提总裁签批",
+  "inboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B06-ACCEPTANCE-R2.json",
+  "priorRefs": [
+    "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json（10:45 签批 BLOCK，本件为其 R2）",
+    "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json"
+  ],
+  "ranAt": "2026-07-14T17:15:00+08:00",
+  "verdict": "PASS —— C1+C2 放行；补两个 1 分钟命名别名后可重提总裁签批",
+  "userGate": {
+    "layer1_发布判断": "该发未发——manifest 仍 B04（正确等待签批）[独立日志前轮 §10]",
+    "layer2_版本验收": "PASS。功能层绿（10:45 亲验 32/32 维持有效）+ 身份真验层本轮转绿（见 C2）。"
+  },
+  "c1Ruling": {
+    "verdict": "PASS（超额完成）",
+    "finding": "要求恢复三件，实际十件身份/防伪机制全部回仓且 git-tracked，不再 untracked 裸奔——INC-20260714-MECHANISM-WIPE 收口。",
+    "evidence": [
+      "三件核心：ag_identity_lib.py(8479B)/ag-identity-runtime-gate.py/president-single-chat-gate.py 在盘+git-tracked，commit 536cd27+da7469e 带 WO 号 [R2 独立日志 §1]",
+      "其余七件（ag-sync-identity-from-l1/ag-roster-lint/m0-runtime-checkout-gate/m0-pr-verification-gate/ag-sync-tool-subagents/team-channel-health/quad-sync-room-gate）在盘 [§8] 且 git ls-files 命中 7/7 [17:13 实测]",
+      "WO-INFRA-IDENTITY-MECH-RESTORE-01 status=done closedAt=16:55:52 [§6]；exec-verify 含 l1BodySha256×5 [§3]"
+    ]
+  },
+  "c2Ruling": {
+    "verdict": "PASS",
+    "finding": "探针已是 v2（echo 标记 0 处、身份标记 27 处，源码自检含 source_no_echo_ok 防回退）；live E2E 以 v2 探针真跑出绿，身份回执经真身独立复算对照一致。",
+    "evidence": [
+      "grep -c gate-OK scripts/president-single-chat-gate.py → 0；l1BodySha256|identity → 27 [§2]",
+      "时序合规：探针修复 commit da7469e @16:53:54 < verify 16:54:55/17:03:24/17:04:42 —— 非旧绿 [§3/§4]",
+      "LIVE 回执：8 checks 全 ok（含 identity_probe）、failures=[]、dispatch completed taskId=...170154 [§5]",
+      "journal 亲核：陈小五-VP 回执 JSON 自报 l1Path=agentfuture/docs/恢复记忆_陈小五.md + l1BodySha256Prefix=34afdc695ca17731，落在 gate 窗口内(17:03:24) [journal 17:03-17:05 窗口]",
+      "hash 独立复算：sha256sum 该 L1 文件前 16 位 = 34afdc695ca17731，与回执/expectedL1 三方一致；L1 自 15:02 未改动，无旧绿作废 [17:12 实测]"
+    ],
+    "notes": ["NOTE：journal 三条记录同微秒批量落盘（回执行序在探针行之前 119µs）——代理批写机械痕迹，不影响真实性判定；建议 journal 写入保留因果序"]
+  },
+  "regression": {
+    "finding": "无回退：wo-git 仍 5 件、truth-source gate exit=0、FULL-01 已从全量 issues 消失（别名生效）[§7]",
+    "newDebt": "evidence-ci 全量 25→26：新增两条恰是本轮两张新 WO 自己的证据命名不合约定（-exec-verify.txt vs 约定 -verify.txt）——与 FULL-01 同病，1 分钟别名活 [17:12 实测]"
+  },
+  "blockersToClose": [
+    "BLOCKER-ACCEPTANCE-C1-IDENTITY-RESTORE（十件回仓入库，收口）",
+    "BLOCKER-ACCEPTANCE-C2-E2E-V2-PROBE（v2 探针真跑绿+hash 对照一致，收口）",
+    "BLOCKER-B06CHAIN-EVIDENCE-NAMING·FULL-01（别名已落，收口）"
+  ],
+  "blockersToOpen": [],
+  "preResubmitMechanical": [
+    "① RESTORE-01 与 C2-01 两张 WO 的 verify 命名别名（同 FULL-01 处理，1 分钟）",
+    "② 决策单『决策依据』表补引真身裁定链：USER-ACCEPTANCE(10:45 BLOCK) + FULL-V6 + 本 R2(放行)——总裁重批须见全量依据（15:43 告警 F1 收口动作）"
+  ],
+  "nextActions": [
+    {"order": 0, "owner": "VP", "action": "落 preResubmitMechanical ①② 后重提 ceo-c10-b06-manifest-signoff；批准后由 VP/PL 登记 manifest B06（禁 Agent 代登）", "gate": "决策单含真身三件引用 + evidence-ci 对 B06 链 0 issue + presidentDecision=approved"},
+    {"order": 1, "owner": "VP/工具链", "action": "并行债（不阻签批）：evidence-ci 接入 CI、hook || true 转 fail-closed、wo-git 接入 WO verification 模板、24 项历史证据债补账 WO", "gate": "各债有 WO 或 defer 留痕"}
+  ],
+  "keyFinding": "C1 超额收口（十件全回仓入库）、C2 真绿（v2 探针 live 跑通，身份 hash 三方一致且真身独立复算核实）。真身 10:45 的签批 BLOCK 自本件起解除。补两个命名别名、决策单引全真身链后，即可重提总裁签批登记 B06。",
+  "processedVia": "inbox VP-SESSION-AUDIT-20260714-C10-B06-ACCEPTANCE-R2 → 真身独立重验 → 本 outbox",
+  "independentVerifyLog": "data/ops/wo-verify/chenkelao-R2-20260714-independent-verify.txt"
+}

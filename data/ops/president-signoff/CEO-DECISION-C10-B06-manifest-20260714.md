@@ -93,3 +93,36 @@
 **重提前置**：C1 身份三件入库 + C2 单聊身份真验（verify 含 l1BodySha256）+ 真身 R2。  
 WO：`WO-INFRA-IDENTITY-MECH-RESTORE-01` · `WO-TEST-B06-IDENTITY-E2E-C2-01`。  
 FULL-01 证据别名已映射：`data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-verify.txt`。
+
+
+---
+
+## 6. 重提签批包（2026-07-14 · 真身 R2 放行后）
+
+**状态**：陈克劳 USER-ACCEPTANCE **R2 = PASS**（C1+C2 放行）。前次「附条件/不通过」所引缺口已按盘证收口；现 **重提** 请您批准登记 **V1R100C10B06**。
+
+### 决策依据（须一并阅读 · 真身链）
+
+| # | 材料 | 结论 | 路径 |
+|---|------|------|------|
+| 8 | 真身初验 USER-ACCEPTANCE | 功能 PASS / 签批曾 BLOCK（C1/C2） | `data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json` |
+| 9 | 陈克劳 FULL-V6 | PASS_WITH_NOTE；点名 C1/C2 | `data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json` |
+| 10 | **真身 R2** | **PASS · 签批 BLOCK 解除**；可重提 | `data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714-R2.json` |
+| 11 | QA 过程审计 R2 | PASS_WITH_NOTE | `data/chenfangse/outbox/PROCESS-AUDIT-C10-B06-GOV-CONSOLE-20260714-R2.json` |
+| 12 | B06 双 gate | slice+e2e exit=0 | `data/ops/wo-verify/B06-GOV-*` |
+| 13 | C1/C2 WO | 均 **done** | `WO-INFRA-IDENTITY-MECH-RESTORE-01` · `WO-TEST-B06-IDENTITY-E2E-C2-01` |
+
+### 重提前机械项（R2 preResubmit）
+
+| 项 | 状态 |
+|----|------|
+| C1/C2/`FULL-01` verify 命名别名 | **已落** |
+| B06 链五 WO 标准 `-verify.txt` 别名 | **已落**；evidence-ci 对 B06 相关 issue = **0** |
+| 决策单引真身三件 | **本段** |
+
+### 请您批
+
+- **批准**：看板点批准 → 登记 `version-manifest` **B06**（禁 Agent 手改）。  
+- **附条件 / 驳回**：写明理由；manifest 保持 B04。
+
+更新于 `2026-07-14T17:23:40+08:00`。

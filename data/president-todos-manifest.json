@@ -1,6 +1,6 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-07-14T17:04:20+08:00",
+  "updated": "2026-07-14T17:23:40+08:00",
   "primary": [
     {
       "todoId": "ceo-c10-b06-manifest-signoff",
@@ -9,15 +9,19 @@
       "title": "签批 · 登记 C10 B06（version-manifest ← B04）",
       "department": "IPD / C10 版本列车",
       "project": "vcompany · V1R100C10B06",
-      "status": "总裁附条件",
+      "status": "待签批",
       "priority": "P0",
       "dueAt": "2026-07-14",
       "assigneeVPs": [
         "陈小五-VP"
       ],
       "delegateVPs": [],
-      "note": "FULL-V6 后：C1+C2 WO 均已 done；FULL-01 别名已映射。待陈克劳 R2 放行后才可重提签批。inbox: VP-SESSION-AUDIT-…-ACCEPTANCE-R2。manifest 仍 B04，禁代登。",
+      "note": "2026-07-14 重提：陈克劳 USER-ACCEPTANCE R2=PASS（C1+C2 放行）。请阅决策单 §6 + R2。批准后登记 B06；禁 Agent 代登。manifest 现仍 B04。",
       "docLinks": [
+        {
+          "label": "真身验收 R2（放行）",
+          "path": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714-R2.json"
+        },
         {
           "label": "C2 WO",
           "path": "data/work-orders/WO-TEST-B06-IDENTITY-E2E-C2-01.json"
@@ -88,12 +92,13 @@
           "at": "2026-07-14T17:04:20+08:00"
         },
         "priorVerdict": "conditional_reject_until_blocker_cleared",
-        "resubmitReady": false,
-        "resubmitAt": "2026-07-14T16:00:29+08:00",
+        "resubmitReady": true,
+        "resubmitAt": "2026-07-14T17:23:40+08:00",
         "clearanceAudit": "FULL-V5",
-        "fullV5Invalidated": true
+        "fullV5Invalidated": true,
+        "awaiting": "president_approve"
       },
-      "updatedAt": "2026-07-14T17:04:20+08:00"
+      "updatedAt": "2026-07-14T17:23:40+08:00"
     },
     {
       "todoId": "ceo-tr1-merge-pr10",

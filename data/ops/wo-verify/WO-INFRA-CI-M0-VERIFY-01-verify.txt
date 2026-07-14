@@ -1,0 +1,102 @@
+=== WO-INFRA-CI-M0-VERIFY-01 node=exec checker verify ===
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-CI-M0-VERIFY-01.json
+checkedAt: 2026-07-14T09:00:39+08:00
+cwd: /home/cx/vcompany
+branch: feature/infra-ci-m0-verify
+HEAD: c05c680b27697d7aa850963307aff5766fbf817d
+
+======== CIM0-V1 ========
+command: python3 -c "from pathlib import Path; root=Path('.github/workflows'); assert root.is_dir(), 'no .github/workflows'; texts='\\n'.join(p.read_text(encoding='utf-8') for p in sorted(root.glob('*.yml'))+sorted(root.glob('*.yaml'))); assert 'pytest' in texts, 'workflow missing pytest'; assert 'playwright' in texts, 'workflow missing playwright'"
+exit=0
+
+======== CIM0-V2 ========
+command: python3 -m pytest tests/unit/test_president_console_js.py tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short
+.........                                                                [100%]
+9 passed in 0.03s
+exit=0
+
+======== CIM0-V3 ========
+command: cd tests/e2e && npx playwright test
+
+Running 32 tests using 10 workers
+
+
+(node:3884726) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3884745) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3884712) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3884737) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3884719) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3884720) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3884759) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3884713) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3884744) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3884752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/32] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/team-admin.html
+[2/32] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/qa-routines.html
+[3/32] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/work-orders-overview.html
+[4/32] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/president-console.html
+[5/32] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/president-burndown.html
+[6/32] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/issues.html
+[7/32] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/tr1-materials.html
+[8/32] [chromium] › spec/00-health.spec.ts:58:7 › L0 · API health 探针 › /api/health 返回 ok
+[9/32] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/reviews.html
+[10/32] [chromium] › spec/00-health.spec.ts:24:9 › L0 · 全页 JS 语法 / 控制台零红 › 零 JS 运行时错: /dashboard/md-viewer.html
+[11/32] [chromium] › spec/00-health.spec.ts:67:7 › L0 · API health 探针 › /api/president/agents 返回 AG 列表
+[12/32] [chromium] › spec/00-health.spec.ts:77:7 › L0 · API health 探针 › /api/president/todos 可达
+[13/32] [chromium] › spec/00-health.spec.ts:82:7 › L0 · API health 探针 › /api/president/orders 可达
+[14/32] [chromium] › spec/01-president-console.spec.ts:14:7 › L1 · 总裁台功能验收 › 骨架确认:标题+发送框+发送按钮都存在
+[15/32] [chromium] › spec/01-president-console.spec.ts:23:7 › L1 · 总裁台功能验收 › 功能-单聊:输入文字后发送按钮可点击
+[16/32] [chromium] › spec/01-president-console.spec.ts:42:7 › L1 · 总裁台功能验收 › 功能-待办面板:加载后有内容,非永远「加载中」
+[17/32] [chromium] › spec/01-president-console.spec.ts:60:7 › L1 · 总裁台功能验收 › TC-GC-07: boot≤3s 待办渲染 + refresh 后仍非加载中
+[18/32] [chromium] › spec/01-president-console.spec.ts:88:7 › L1 · 总裁台功能验收 › 功能-待办面板:每个待办都有标题和入口链接
+[19/32] [chromium] › spec/01-president-console.spec.ts:110:7 › L1 · 总裁台功能验收 › 功能-侧边栏切换:点击待办→显示待办面板、点击总裁令→显示总裁令
+[20/32] [chromium] › spec/01-president-console.spec.ts:138:7 › L1 · 总裁台功能验收 › 功能-单聊→多方会切换:点击后方会面板出现候选人
+[21/32] [chromium] › spec/01-president-console.spec.ts:168:7 › L1 · 总裁台功能验收 › 功能-AG 下拉框:可选择执行 AG
+[22/32] [chromium] › spec/01-president-console.spec.ts:195:7 › L1 · 总裁台功能验收 › 功能-header 信息显示:服务状态 banner 可见
+[23/32] [chromium] › spec/01-president-console.spec.ts:214:9 › L1 · 其他副页加载 › 加载:燃烧图
+[24/32] [chromium] › spec/01-president-console.spec.ts:214:9 › L1 · 其他副页加载 › 加载:QA 日常
+[25/32] [chromium] › spec/01-president-console.spec.ts:214:9 › L1 · 其他副页加载 › 加载:TR1 材料
+[26/32] [chromium] › spec/02-regression.spec.ts:11:7 › L2 · 已修故障回归 › R1-const重复声明:president-console 不报 SyntaxError
+[27/32] [chromium] › spec/02-regression.spec.ts:24:7 › L2 · 已修故障回归 › R2-根路径不该吐目录列表
+[28/32] [chromium] › spec/02-regression.spec.ts:35:7 › L2 · 已修故障回归 › R3-18766 仅 IPv4:IPv6 应返回失败
+[29/32] [chromium] › spec/02-regression.spec.ts:43:7 › L2 · 已修故障回归 › R4-根路径 /president-console.html 应 301 跳转到 /dashboard/
+[30/32] [chromium] › spec/03-todos.spec.ts:12:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D1: 3s 内离开加载中且 primary≥1
+[31/32] [chromium] › spec/03-todos.spec.ts:36:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-02-D2: gate-badge + 批示/批准可点（不提交 verdict）
+[32/32] [chromium] › spec/03-todos.spec.ts:70:7 › L1 · 待办面板（EXEC-02/03） › TC-GC-07: 待办签批列表 API 与 UI 一致
+  32 passed (10.6s)
+exit=0
+
+======== SUMMARY ========
+CIM0-V1 exit=0
+CIM0-V2 exit=0
+CIM0-V3 exit=0
+nodeResult=PASS

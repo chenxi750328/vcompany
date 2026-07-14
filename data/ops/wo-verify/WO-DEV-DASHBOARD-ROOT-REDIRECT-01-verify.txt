@@ -1,0 +1,46 @@
+# ALIAS bundle for evidence-ci naming (R2 preResubmit / B06 chain)
+# mappedAt=2026-07-14T17:23:17+08:00 by=human-vp
+# sources: data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V1.txt data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V2.txt data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V3.txt
+
+========== data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V1.txt ==========
+=== WO-DEV-DASHBOARD-ROOT-REDIRECT-01 ROOTREDIR-V1 ===
+executorOutbox: data/chenzhengfei/outbox/WO-DEV-DASHBOARD-ROOT-REDIRECT-01.json
+startedAt: 2026-07-14T07:39:25+08:00
+command:
+python3 -c "import re,sys; from pathlib import Path; t=Path('/home/cx/.cursor/worktrees/integration-m0-runtime/scripts/vp-dashboard-serve.py').read_text(encoding='utf-8'); ok=bool(re.search(r'if\\s+path\\s+in\\s*\\(\\s*[\\"\\']{2}\\s*,\\s*[\\"\\']/[\\"\\']\\s*\\)', t)) and bool(re.search(r'send_response\\(\\s*30[12]\\s*\\)', t)) and '/dashboard/' in t and 'send_header' in t; sys.exit(0 if ok else 1)"
+--- stdout/stderr ---
+ok= True
+exit=0
+finishedAt: 2026-07-14T07:39:25+08:00
+
+========== data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V2.txt ==========
+=== WO-DEV-DASHBOARD-ROOT-REDIRECT-01 ROOTREDIR-V2 ===
+executorOutbox: data/chenzhengfei/outbox/WO-DEV-DASHBOARD-ROOT-REDIRECT-01.json
+startedAt: 2026-07-14T07:39:29+08:00
+command: cd tests/e2e && npx playwright test spec/02-regression.spec.ts -g "R2"
+cwd note: prefer integration checkout if e2e present, else primary
+--- stdout/stderr ---
+using: /home/cx/vcompany/tests/e2e
+
+Running 1 test using 1 worker
+
+
+(node:3793820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › spec/02-regression.spec.ts:24:7 › L2 · 已修故障回归 › R2-根路径不该吐目录列表
+  1 passed (952ms)
+exit=0
+finishedAt: 2026-07-14T07:39:30+08:00
+
+========== data/ops/wo-verify/WO-DEV-DASHBOARD-ROOT-REDIRECT-01-ROOTREDIR-V3.txt ==========
+=== WO-DEV-DASHBOARD-ROOT-REDIRECT-01 ROOTREDIR-V3 ===
+executorOutbox: data/chenzhengfei/outbox/WO-DEV-DASHBOARD-ROOT-REDIRECT-01.json
+startedAt: 2026-07-14T07:39:29+08:00
+command: live HTTP probe (WO verification ROOTREDIR-V3)
+--- stdout/stderr ---
+{'status': 301, 'location': '/dashboard/', 'bad': False}
+exit=0
+finishedAt: 2026-07-14T07:39:29+08:00
+
+exit=0

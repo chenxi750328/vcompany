@@ -1,0 +1,48 @@
+# ALIAS bundle for evidence-ci naming (R2 preResubmit / B06 chain)
+# mappedAt=2026-07-14T17:23:17+08:00 by=human-vp
+# sources: data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-BOOT-01-PCBOOT-V1-verify.txt data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-BOOT-01-PCBOOT-V2-verify.txt
+
+========== data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-BOOT-01-PCBOOT-V1-verify.txt ==========
+# WO-DEV-PRESIDENT-CONSOLE-BOOT-01 PCBOOT-V1
+# integration: /home/cx/.cursor/worktrees/integration-m0-runtime @ integration/m0-runtime
+# HEAD: 19ce3e6f72f5c2c6c7755281d7192c41d9143200 19ce3e6 [WO-DEV-PRESIDENT-CONSOLE-BOOT-01] await loadAgents before refresh in bootConsole
+# executorOutbox: (execution pre-delivered; skip re-dispatch)
+# verifyAt: 2026-07-14T00:36:14+08:00
+---
+
+......                                                                   [100%]
+6 passed in 0.03s
+exit=0
+
+========== data/ops/wo-verify/WO-DEV-PRESIDENT-CONSOLE-BOOT-01-PCBOOT-V2-verify.txt ==========
+# WO-DEV-PRESIDENT-CONSOLE-BOOT-01 PCBOOT-V2
+# integration: /home/cx/.cursor/worktrees/integration-m0-runtime @ integration/m0-runtime
+# HEAD: 19ce3e6f72f5c2c6c7755281d7192c41d9143200 19ce3e6 [WO-DEV-PRESIDENT-CONSOLE-BOOT-01] await loadAgents before refresh in bootConsole
+# executorOutbox: (execution pre-delivered; skip re-dispatch)
+# note: integration worktree lacks tests/e2e; cwd=vcompany/tests/e2e (targets 18766 integration runtime)
+# verifyAt: 2026-07-14T00:36:49+08:00
+# command: cd tests/e2e && npx playwright test spec/01-president-console.spec.ts -g "待办"
+---
+
+
+Running 3 tests using 3 workers
+
+
+(node:3544212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3544206) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:3544205) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/3] [chromium] › spec/01-president-console.spec.ts:82:7 › L1 · 总裁台功能验收 › 功能-侧边栏切换:点击待办→显示待办面板、点击总裁令→显示总裁令
+[2/3] [chromium] › spec/01-president-console.spec.ts:60:7 › L1 · 总裁台功能验收 › 功能-待办面板:每个待办都有标题和入口链接
+[3/3] [chromium] › spec/01-president-console.spec.ts:42:7 › L1 · 总裁台功能验收 › 功能-待办面板:加载后有内容,非永远「加载中」
+  3 passed (3.8s)
+exit=0
+
+exit=0

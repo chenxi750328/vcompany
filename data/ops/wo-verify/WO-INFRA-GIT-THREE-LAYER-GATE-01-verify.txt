@@ -1,0 +1,138 @@
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-GIT-THREE-LAYER-GATE-01.json
+checkout: /home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate
+checker: vc-wo-checker
+round: recheck-after-rework-V0T
+ranAt: 2026-07-14T15:16:31+08:00
+commit: 7fe047956b0cd98fd94fd6114de109602fec3eb1
+branch: feature/infra-git-three-layer-gate
+
+========== GT3-V0 ==========
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-GIT-THREE-LAYER-GATE-01.json
+checkout: /home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate
+checker: vc-wo-checker
+round: recheck-after-rework-V0T
+ranAt: 2026-07-14T15:16:31+08:00
+commit: 7fe047956b0cd98fd94fd6114de109602fec3eb1
+branch: feature/infra-git-three-layer-gate
+
+verifyId: GT3-V0
+cwd: /home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate
+command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('wo-git-worktree-precheck'+'.py'); assert p.is_file(), 'V0 missing: wo-git-worktree-precheck'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)"
+{
+  "ok": true,
+  "checks": [
+    {
+      "id": "P0-repo",
+      "ok": true,
+      "repo": "/home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate"
+    },
+    {
+      "id": "P0-WORKTREE",
+      "ok": true,
+      "pathScopes": null,
+      "dirtyOutsideScope": [],
+      "untrackedOutsideScope": [],
+      "dirtyInScope": []
+    }
+  ],
+  "failures": []
+}
+exit=0
+
+========== GT3-V0T ==========
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-GIT-THREE-LAYER-GATE-01.json
+checkout: /home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate
+checker: vc-wo-checker
+round: recheck-after-rework-V0T
+ranAt: 2026-07-14T15:16:31+08:00
+commit: 7fe047956b0cd98fd94fd6114de109602fec3eb1
+branch: feature/infra-git-three-layer-gate
+
+verifyId: GT3-V0T
+cwd: /home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate
+command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('wo-git-worktree-precheck'+'.py'); assert p.is_file(); r=subprocess.run([sys.executable,str(p),'--require-tracked','scripts/wo-verify-command-lint.py','--gate']); sys.exit(r.returncode)"
+{
+  "ok": true,
+  "checks": [
+    {
+      "id": "P0-repo",
+      "ok": true,
+      "repo": "/home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate"
+    },
+    {
+      "id": "P0-WORKTREE",
+      "ok": true,
+      "pathScopes": null,
+      "dirtyOutsideScope": [],
+      "untrackedOutsideScope": [],
+      "dirtyInScope": []
+    },
+    {
+      "id": "P1-TRUTH-SOURCE:scripts/wo-verify-command-lint.py",
+      "ok": true,
+      "path": "scripts/wo-verify-command-lint.py"
+    }
+  ],
+  "failures": []
+}
+exit=0
+
+========== GT3-V0C ==========
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-GIT-THREE-LAYER-GATE-01.json
+checkout: /home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate
+checker: vc-wo-checker
+round: recheck-after-rework-V0T
+ranAt: 2026-07-14T15:16:31+08:00
+commit: 7fe047956b0cd98fd94fd6114de109602fec3eb1
+branch: feature/infra-git-three-layer-gate
+
+verifyId: GT3-V0C
+cwd: /home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate
+command: python3 -c "import pathlib,subprocess,sys; name='wo-git-worktree-precheck'+'.py'; p=pathlib.Path('scripts')/name; assert p.is_file(); r=subprocess.run([sys.executable,str(p),'--require-tracked',str(p),'--gate']); sys.exit(r.returncode)"
+{
+  "ok": true,
+  "checks": [
+    {
+      "id": "P0-repo",
+      "ok": true,
+      "repo": "/home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate"
+    },
+    {
+      "id": "P0-WORKTREE",
+      "ok": true,
+      "pathScopes": null,
+      "dirtyOutsideScope": [],
+      "untrackedOutsideScope": [],
+      "dirtyInScope": []
+    },
+    {
+      "id": "P1-TRUTH-SOURCE:scripts/wo-git-worktree-precheck.py",
+      "ok": true,
+      "path": "scripts/wo-git-worktree-precheck.py"
+    }
+  ],
+  "failures": []
+}
+exit=0
+
+========== GT3-LINT ==========
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-GIT-THREE-LAYER-GATE-01.json
+checkout: /home/cx/.cursor/worktrees/feature-infra-git-three-layer-gate
+checker: vc-wo-checker
+round: recheck-after-rework-V0T
+ranAt: 2026-07-14T15:16:31+08:00
+commit: 7fe047956b0cd98fd94fd6114de109602fec3eb1
+branch: feature/infra-git-three-layer-gate
+
+verifyId: GT3-LINT
+cwd: /home/cx/vcompany
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-GIT-THREE-LAYER-GATE-01.json --gate
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-GIT-THREE-LAYER-GATE-01.json": []
+  }
+}
+exit=0
+
+SUMMARY exits: V0=0 V0T=0 V0C=0 LINT=0

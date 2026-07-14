@@ -55,28 +55,27 @@
   ],
   "markdownRef": "data/ops/president-signoff/CEO-DECISION-C10-B06-manifest-20260714.md",
   "presidentDecision": {
-    "verdict": "not_approved",
-    "at": "2026-07-14T15:02:09+08:00",
-    "reason": "初驳 GIT+编排器；FULL-V6 维持 BLOCK：C1+C2 未消",
-    "resubmitReady": false,
-    "requiredBeforeResubmit": [
-      "C1 WO-INFRA-IDENTITY-MECH-RESTORE-01 done",
-      "C2 WO-TEST-B06-IDENTITY-E2E-C2-01 done + l1BodySha256 verify",
-      "陈克劳 R2 放行",
-      "决策单引用 USER-ACCEPTANCE + FULL-V6"
+    "verdict": "awaiting_resubmit_approval",
+    "priorRejectAt": "2026-07-14T15:02:09+08:00",
+    "resubmitReady": true,
+    "resubmitAt": "2026-07-14T17:23:40+08:00",
+    "requiredCitations": [
+      "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json",
+      "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714-R2.json"
     ],
-    "clearanceProgress": {
-      "at": "2026-07-14T16:40:36+08:00",
-      "WO-INFRA-GIT-THREE-LAYER-GATE-01": "done",
-      "primary_wo_git_scripts": 5,
-      "编排器.md": "still_missing",
-      "resubmitReady": false,
-      "FULL-V6": "block_signoff_C1_C2",
-      "C1_wo": "WO-INFRA-IDENTITY-MECH-RESTORE-01",
-      "C2_wo": "WO-TEST-B06-IDENTITY-E2E-C2-01",
-      "FULL01_alias": "data/ops/wo-verify/WO-TEST-PRESIDENT-CONSOLE-FULL-01-verify.txt"
-    }
+    "note": "R2 PASS 放行后重提；批准前禁代登 manifest；批准后由看板 approve 钩登记 B06"
   },
-  "latestAudit": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json",
-  "userAcceptance": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json"
+  "latestAudit": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714-R2.json",
+  "userAcceptance": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714.json",
+  "resubmitPack": {
+    "at": "2026-07-14T17:23:40+08:00",
+    "basedOn": "USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714-R2",
+    "preResubmitMechanical": [
+      "verify-aliases-C1-C2",
+      "decision-refs-true-body-chain",
+      "B06-chain-evidence-ci-0"
+    ],
+    "evidenceCiB06ChainIssues": 0
+  }
 }

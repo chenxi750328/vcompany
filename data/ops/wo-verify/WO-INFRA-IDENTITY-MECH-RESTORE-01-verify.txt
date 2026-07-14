@@ -1,0 +1,219 @@
+# ALIAS → data/ops/wo-verify/WO-INFRA-IDENTITY-MECH-RESTORE-01-exec-verify.txt (R2 preResubmitMechanical ①)
+# mappedAt=2026-07-14T17:22:43+08:00 by=human-vp
+
+=== WO verify ROUND2 (post-rework): WO-INFRA-IDENTITY-MECH-RESTORE-01 node=exec ===
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-IDENTITY-MECH-RESTORE-01.json
+checker: vc-wo-checker
+startedAt: 2026-07-14T16:54:55+08:00
+gitHEAD: da7469e8362b27d31397afe0051acdc6ad33ce8c
+
+=== verifyId=ID-C1-THREE-DISK ===
+command: python3 -c "import pathlib,sys; names=['ag_identity_lib'+'.py','ag-identity-runtime-gate'+'.py','president-single-chat-gate'+'.py']; missing=[n for n in names if not (pathlib.Path('scripts')/n).is_file()]; assert not missing, missing; print('OK disk', names)"
+--- stdout/stderr ---
+OK disk ['ag_identity_lib.py', 'ag-identity-runtime-gate.py', 'president-single-chat-gate.py']
+
+---
+exit=0
+
+=== verifyId=ID-C1-THREE-TRACKED ===
+command: python3 -c "import pathlib,subprocess,sys; names=['ag_identity_lib'+'.py','ag-identity-runtime-gate'+'.py','president-single-chat-gate'+'.py']; paths=[str(pathlib.Path('scripts')/n) for n in names]; out=subprocess.check_output(['git','ls-files','--',*paths],text=True); tracked=set(x.strip() for x in out.splitlines() if x.strip()); missing=[p for p in paths if p not in tracked]; assert not missing, ('untracked', missing); print('OK tracked', sorted(tracked))"
+--- stdout/stderr ---
+OK tracked ['scripts/ag-identity-runtime-gate.py', 'scripts/ag_identity_lib.py', 'scripts/president-single-chat-gate.py']
+
+---
+exit=0
+
+=== verifyId=ID-C1-RUNTIME-GATE ===
+command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('ag-identity-runtime-gate'+'.py'); assert p.is_file(), 'missing runtime-gate'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)"
+--- stdout/stderr ---
+{
+  "gate": "ag-identity-runtime-gate",
+  "mode": "identity-contract",
+  "ok": true,
+  "failCount": 0,
+  "passCount": 14,
+  "gateRequired": [
+    "LIB-IMPORT",
+    "PROBE-NO-ECHO",
+    "PROBE-VALIDATOR",
+    "QUAD-IDENTITY-PROBE",
+    "SINGLE-CHAT-IDENTITY-PROBE",
+    "THREE-ON-DISK"
+  ],
+  "checks": [
+    {
+      "id": "THREE-ON-DISK",
+      "ok": true,
+      "tier": "gate",
+      "note": "ok"
+    },
+    {
+      "id": "LIB-IMPORT",
+      "ok": true,
+      "tier": "gate",
+      "note": "ag_identity_lib import ok"
+    },
+    {
+      "id": "QUAD-IDENTITY-PROBE",
+      "ok": true,
+      "tier": "gate",
+      "note": ""
+    },
+    {
+      "id": "SINGLE-CHAT-IDENTITY-PROBE",
+      "ok": true,
+      "tier": "gate",
+      "note": ""
+    },
+    {
+      "id": "PROBE-NO-ECHO",
+      "ok": true,
+      "tier": "gate",
+      "note": "prompt must not leak expected field values"
+    },
+    {
+      "id": "PROBE-VALIDATOR",
+      "ok": true,
+      "tier": "gate",
+      "note": ""
+    },
+    {
+      "id": "SYNC-ALL",
+      "ok": true,
+      "tier": "wiring",
+      "note": "{\"ok\": true, \"synced\": 0, \"failed\": 0, \"skipped\": 0, \"marker\": \"GENERATED-FROM-L1\", \"results\": []}"
+    },
+    {
+      "id": "L1-LINT",
+      "ok": false,
+      "tier": "wiring",
+      "note": "exit=1"
+    },
+    {
+      "id": "BRIDGE-L1-EMBED",
+      "ok": true,
+      "tier": "wiring",
+      "note": "bridge-cursor-wake.py"
+    },
+    {
+      "id": "PROXY-SYSTEM-L1",
+      "ok": false,
+      "tier": "wiring",
+      "note": "missing scheduler_lib.py"
+    },
+    {
+      "id": "DISPATCH-L1-INJECT",
+      "ok": false,
+      "tier": "wiring",
+      "note": "missing ag_dispatch.py"
+    },
+    {
+      "id": "SUBAGENT-SI-SYNC",
+      "ok": false,
+      "tier": "wiring",
+      "note": ".cursor/agents/chenfangsi.md"
+    },
+    {
+      "id": "WS-SI-EXISTS",
+      "ok": false,
+      "tier": "wiring",
+      "note": "vcompany-chenfangsi.code-workspace"
+    },
+    {
+      "id": "WS-ZHU-EXISTS",
+      "ok": false,
+      "tier": "wiring",
+      "note": "vcompany-chenfangzhu.code-workspace"
+    }
+  ],
+  "failures": [],
+  "warnings": [
+    "L1-LINT: exit=1",
+    "PROXY-SYSTEM-L1: missing scheduler_lib.py",
+    "DISPATCH-L1-INJECT: missing ag_dispatch.py",
+    "SUBAGENT-SI-SYNC: .cursor/agents/chenfangsi.md",
+    "WS-SI-EXISTS: vcompany-chenfangsi.code-workspace",
+    "WS-ZHU-EXISTS: vcompany-chenfangzhu.code-workspace"
+  ],
+  "wiringFailCount": 6
+}
+
+---
+exit=0
+
+=== verifyId=ID-C1-CHAT-V2 ===
+command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('president-single-chat-gate'+'.py'); assert p.is_file(); t=p.read_text(encoding='utf-8'); assert 'l1BodySha256' in t, 'missing l1BodySha256 (not v2)'; assert 'president-single-chat-gate-OK' not in t, 'echo probe remnant banned'; r=subprocess.run([sys.executable,str(p),'--gate']); sys.exit(r.returncode)"
+--- stdout/stderr ---
+{
+  "gate": "president-single-chat-gate",
+  "mode": "static",
+  "checks": [
+    {
+      "id": "source_l1BodySha256",
+      "ok": true
+    },
+    {
+      "id": "source_no_echo_ok",
+      "ok": true
+    },
+    {
+      "id": "source_identity_probe_prompt",
+      "ok": true
+    },
+    {
+      "id": "probe_no_echo",
+      "ok": true
+    },
+    {
+      "id": "probe_has_sha_field",
+      "ok": true
+    },
+    {
+      "id": "validate_identity_probe_output",
+      "ok": true,
+      "note": "ok"
+    }
+  ],
+  "expectedL1": {
+    "l1Path": "agentfuture/docs/恢复记忆_陈小五.md",
+    "l1BodySha256Prefix": "34afdc695ca17731"
+  },
+  "ok": true,
+  "failures": [],
+  "probe": "【身份探针·只读】\ntaskId=president-single-chat-static-20260714-165455\n须自报**一行 JSON**（不要 markdown 围栏），字段：\n  memberId=<你的 memberId>\n  l1Path=<你的 L1 真源相对路径>\n  l1BodySha256Prefix=<你已加载 L1 全文 sha256 的前 16 位小写 hex>\n  mode=\"probe-readonly\"\n禁止抄读本 prompt 说明充作答案；l1BodySha256Prefix 须从你实际加载的身份正文计算。\n禁止改 scripts/ dashboard/ tests/；仅可写 data/<ag>/outbox/*.json。\n不要分析、不要修 bug、不要 git commit。"
+}
+
+---
+exit=0
+
+=== verifyId=ID-C1-LIB-IMPORT ===
+command: python3 -c "import importlib.util,pathlib,sys; p=pathlib.Path('scripts')/('ag_identity_lib'+'.py'); assert p.is_file(); spec=importlib.util.spec_from_file_location('ag_identity_lib', p); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); t=p.read_text(encoding='utf-8'); ok=('l1BodySha256' in t) or any('l1BodySha256' in getattr(m,n, '') if isinstance(getattr(m,n,None), str) else False for n in dir(m)) or any(hasattr(m,n) for n in ('l1_body_sha256','body_sha256','compute_l1_body_sha256','l1BodySha256')); assert ok, 'ag_identity_lib lacks identity sha256 surface'; print('OK lib')"
+--- stdout/stderr ---
+OK lib
+
+---
+exit=0
+
+=== verifyId=ID-C1-LINT ===
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-IDENTITY-MECH-RESTORE-01.json --gate
+--- stdout/stderr ---
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-IDENTITY-MECH-RESTORE-01.json": []
+  }
+}
+
+---
+exit=0
+
+
+=== summary ROUND2 ===
+ID-C1-THREE-DISK: exit=0
+ID-C1-THREE-TRACKED: exit=0
+ID-C1-RUNTIME-GATE: exit=0
+ID-C1-CHAT-V2: exit=0
+ID-C1-LIB-IMPORT: exit=0
+ID-C1-LINT: exit=0
+ALL_GREEN=True
+finishedAt=2026-07-14T16:54:55+08:00
