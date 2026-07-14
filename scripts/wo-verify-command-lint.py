@@ -97,7 +97,13 @@ def lint_wo(path: Path) -> list[str]:
         cref = (v.get("checklistRef") or "").strip()
         if cref:
             cref_path = cref.split("#", 1)[0].strip()
-            if cref_path.startswith("data/") or cref_path.startswith("docs/"):
+            # 仅当指向「标准 checklist / gate」时做完备性检查；
+            # 历史 WO 常把 ISSUE/其它路径误写入 checklistRef，勿一律当工具缺失
+            if (
+                cref_path.startswith("data/role-standards/")
+                or "/checklists/" in cref_path
+                or cref_path.startswith("data/role-standards/gates/")
+            ):
                 if not (VC / cref_path).is_file():
                     issues.append(
                         f"{vid}: checklistRef missing on disk: {cref_path} "

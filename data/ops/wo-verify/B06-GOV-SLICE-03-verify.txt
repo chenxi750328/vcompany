@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "exitCode": 0,
+  "sliceId": "ft-exec-03-president-ui",
+  "branch": "feature/ft-exec-03-president-ui",
+  "architectureElement": "gov-console",
+  "ftSr": {
+    "FT": [
+      "EXEC-03"
+    ],
+    "SR": [
+      "SR-IF-PRESIDENT-UI"
+    ]
+  },
+  "tests": 1,
+  "command": "/usr/bin/python3 -m pytest -q --tb=line /home/cx/vcompany/tests/integration/test_m0_gov_int.py",
+  "stdout": "...                                                                      [100%]\n3 passed in 0.01s\n",
+  "stderr": ""
+}
+exit=0
