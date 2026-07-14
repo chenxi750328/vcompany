@@ -1,0 +1,47 @@
+# WO-MGMT-B05-DISPATCH-CLOSEOUT-01 / node=B05-DEBT
+# executorOutbox: data/human-vp/outbox/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-B05-DEBT.json
+# checkedAt: 2026-07-14T18:25:07+08:00
+# checker: vc-wo-checker
+
+### B05-DEBT-V1
+command: python3 -c "import json,pathlib,sys; ghost=pathlib.Path('data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json'); trail=pathlib.Path('data/ops/wo-verify')/('WO-MGMT-B05-DISPATCH-CLOSEOUT-01-debt-trail'+'.json'); plan=json.loads(pathlib.Path('data/ops/vc-v1-c10-release-plan-v1.json').read_text(encoding='utf-8')); b05=next(b for b in plan.get('builds') or [] if b.get('id')=='V1R100C10B05' or b.get('buildCode')=='B05'); ecs=b05.get('exitCriteria') or []; ecs_txt='\n'.join(ecs) if isinstance(ecs,list) else str(ecs); path_a=ghost.is_file(); t=json.loads(trail.read_text(encoding='utf-8')) if trail.is_file() else {}; path_b=bool(t.get('removedEcRef')=='WO-DEV-PRESIDENT-DISPATCH-01' or t.get('path')=='ccb_remove_ec_ref') and ('WO-DEV-PRESIDENT-DISPATCH-01' not in ecs_txt); assert path_a or path_b, ('ghost unresolved', {'disk':path_a,'trail':t,'ecs':ecs}); print('OK B05-DEBT-V1', {'path_a':path_a,'path_b':path_b})"
+exit=0
+--- stdout ---
+OK B05-DEBT-V1 {'path_a': True, 'path_b': False}
+--- stderr ---
+(empty)
+
+### B05-DEBT-V2
+command: python3 -c "import json,pathlib,re,sys; plan=json.loads(pathlib.Path('data/ops/vc-v1-c10-release-plan-v1.json').read_text(encoding='utf-8')); b05=next(b for b in plan.get('builds') or [] if b.get('id')=='V1R100C10B05' or b.get('buildCode')=='B05'); ecs=b05.get('exitCriteria') or []; ecs_txt='\n'.join(ecs) if isinstance(ecs,list) else str(ecs); trail=pathlib.Path('data/ops/wo-verify')/('WO-MGMT-B05-DISPATCH-CLOSEOUT-01-debt-trail'+'.json'); t=json.loads(trail.read_text(encoding='utf-8')) if trail.is_file() else {}; banned=bool(re.search(r'defer\s*至\s*B06|defer\s+to\s+B06', ecs_txt, re.I)); closed=bool(t.get('closed') is True or t.get('action') in ('close','closed') or b05.get('status') in ('done','closed','registered','deferred')); defer_ok=str(t.get('deferTo') or '') in ('B07','B13','V1R100C10B07','V1R100C10B13') or bool(re.search(r'defer\s*至\s*B0(7|13)|defer\s+to\s+B0(7|13)', ecs_txt, re.I)); assert not banned, ('stale defer-to-B06 still in EC', ecs); assert closed or defer_ok, ('need close or deferTo B07/B13', t, b05.get('status')); print('OK B05-DEBT-V2', {'closed':closed,'defer_ok':defer_ok,'status':b05.get('status')})"
+exit=0
+--- stdout ---
+OK B05-DEBT-V2 {'closed': True, 'defer_ok': True, 'status': 'deferred'}
+--- stderr ---
+(empty)
+
+### B05-DEBT-V3
+command: python3 -c "import json,pathlib,sys; plan=json.loads(pathlib.Path('data/ops/vc-v1-c10-release-plan-v1.json').read_text(encoding='utf-8')); b05=next(b for b in plan.get('builds') or [] if b.get('id')=='V1R100C10B05' or b.get('buildCode')=='B05'); st=b05.get('status'); trail=pathlib.Path('data/ops/wo-verify')/('WO-MGMT-B05-DISPATCH-CLOSEOUT-01-debt-trail'+'.json'); sign=list(pathlib.Path('data/ops/president-signoff').glob('*B05*'))+list(pathlib.Path('data/ops/president-signoff').glob('*b05*')) if pathlib.Path('data/ops/president-signoff').is_dir() else []; ccb=list(pathlib.Path('data/ccb').rglob('*B05*'))+list(pathlib.Path('data/ccb').rglob('*DISPATCH*')) if pathlib.Path('data/ccb').is_dir() else []; t_ok=trail.is_file() and bool(json.loads(trail.read_text(encoding='utf-8')).get('action') or json.loads(trail.read_text(encoding='utf-8')).get('deferTo') or json.loads(trail.read_text(encoding='utf-8')).get('closed') is True); status_ok=st not in (None,'in_progress','planning'); assert status_ok or t_ok or bool(sign or ccb), ('B05 still fake in_progress without trail', st, t_ok, len(sign), len(ccb)); print('OK B05-DEBT-V3', {'status':st,'trail':t_ok,'signoff':[str(p) for p in sign][:5],'ccb':[str(p) for p in ccb][:5]})"
+exit=0
+--- stdout ---
+OK B05-DEBT-V3 {'status': 'deferred', 'trail': True, 'signoff': ['data/ops/president-signoff/ceo-c10-b05-dispatch-defer-pending.json'], 'ccb': []}
+--- stderr ---
+(empty)
+
+### B05-DEBT-LINT
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-B05-DISPATCH-CLOSEOUT-01.json --gate
+exit=0
+--- stdout ---
+{
+  "ok": true,
+  "issues": {
+    "WO-MGMT-B05-DISPATCH-CLOSEOUT-01.json": []
+  }
+}
+--- stderr ---
+(empty)
+
+### SUMMARY all_pass=True
+  B05-DEBT-V1: exit=0 evidence=data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-B05-DEBT-V1.txt
+  B05-DEBT-V2: exit=0 evidence=data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-B05-DEBT-V2.txt
+  B05-DEBT-V3: exit=0 evidence=data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-B05-DEBT-V3.txt
+  B05-DEBT-LINT: exit=0 evidence=data/ops/wo-lint/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-lint.txt

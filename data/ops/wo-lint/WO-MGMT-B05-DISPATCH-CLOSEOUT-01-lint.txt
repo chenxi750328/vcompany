@@ -1,6 +1,13 @@
+# evidence for B05-DEBT-LINT
+# executorOutbox: data/human-vp/outbox/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-B05-DEBT.json
+# checkedAt: 2026-07-14T18:25:07+08:00
+exit=0
+--- stdout ---
 {
   "ok": true,
   "issues": {
     "WO-MGMT-B05-DISPATCH-CLOSEOUT-01.json": []
   }
 }
+
+--- stderr ---

@@ -2,7 +2,7 @@
   "id": "WO-MGMT-B05-DISPATCH-CLOSEOUT-01",
   "kind": "mgmt",
   "title": "管理·B05 DISPATCH 幽灵单与 defer 过期收口（AP-B05-DEBT）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P1",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -104,7 +104,7 @@
     "dispatch-closeout"
   ],
   "createdAt": "2026-07-14T18:20:00+08:00",
-  "updatedAt": "2026-07-14T18:20:00+08:00",
+  "updatedAt": "2026-07-14T18:25:16+08:00",
   "notes": [
     "pl-v1/po-v1/ccb-v1 无 verificationRule：业务判据参数化自陈克劳 AP-B05-DEBT 裁定 + release-plan B05；B05-DEBT-LINT 锚定 dev-v1 DEV-GATE-01。",
     "optionalParallel=true：不挡 B07 INFRA→TEST 硬链。",
@@ -122,5 +122,22 @@
     "sliceId": null,
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#answers.AP-B05-DEBT",
     "note": "B05 账面债收口（并行于 B07）；非 B07 硬路径"
-  }
+  },
+  "executionNotes": [
+    {
+      "at": "2026-07-14T18:25:16+08:00",
+      "by": "vc-wo-checker",
+      "nodeId": "B05-DEBT",
+      "verdict": "PASS",
+      "executorOutbox": "data/human-vp/outbox/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-B05-DEBT.json",
+      "verifyTxt": "data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-B05-DEBT-verify.txt",
+      "verifyExits": {
+        "B05-DEBT-V1": 0,
+        "B05-DEBT-V2": 0,
+        "B05-DEBT-V3": 0,
+        "B05-DEBT-LINT": 0
+      },
+      "note": "节点 B05-DEBT 全绿；申请 VP 关单（vp-acceptance-gate），编排器不关单"
+    }
+  ]
 }

@@ -1,0 +1,8 @@
+# evidence for B05-DEBT-V2
+# executorOutbox: data/human-vp/outbox/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-B05-DEBT.json
+# checkedAt: 2026-07-14T18:25:07+08:00
+exit=0
+--- stdout ---
+OK B05-DEBT-V2 {'closed': True, 'defer_ok': True, 'status': 'deferred'}
+
+--- stderr ---
