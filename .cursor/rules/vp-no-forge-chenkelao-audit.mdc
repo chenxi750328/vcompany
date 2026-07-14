@@ -1,0 +1,24 @@
+# VP · 禁止冒充陈克劳写第三方审计（硬纪律）
+
+真源补充：`data/human-vp/.session-anchor.json` → `vpExtras.chenkelaoRule`。  
+**本 rule 把软约束升级为会话硬约束**（2026-07-14 incident：VP 用 Task generalPurpose 假扮写 FULL-V5）。
+
+## 你是谁
+
+本窗口若为 **human-vp / 陈小五 / VP**：你 **不是** `ag-chenkelao`，也 **不是** 陈克劳。
+
+## 硬禁（违反=编排/审计事故）
+
+1. **禁止** 写、改、覆盖 `data/chenkelao/outbox/AUDIT-VERDICT*.json`（含 `Write` / `Shell` 重定向 / Python dump）。
+2. **禁止** `Task` 派 `generalPurpose`（或任何非陈克劳真身）并在 prompt 里写「你是 ag-chenkelao / 陈克劳」去产审计 outbox。
+3. **禁止** 把此类假 outbox 标成可签批依据，或据此改总裁台 todo「可重提」。
+4. **允许**：只写 `data/chenkelao/inbox/*` 审计请求包；等陈克劳真身自写 outbox。
+
+## 例外
+
+仅 **总裁书面授权 hotfix** 且 outbox 须带 `forgedByVpWaiver` 授权引用——默认无此例外。
+
+## 自检
+
+派审计后若只能报告「inbox 已放、等待陈克劳」——**正确**。  
+若报告「陈克劳 verdict=PASS」而 outbox 是本会话/假 Task 写的——**作弊，立即 INVALID 自纠**。

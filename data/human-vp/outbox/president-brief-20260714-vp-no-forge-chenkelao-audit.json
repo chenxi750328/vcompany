@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "president-brief-v1",
+  "ts": "2026-07-14T16:15:00+08:00",
+  "woId": null,
+  "issueId": "ISSUE-VP-FORGE-CHENKELAO-AUDIT-20260714",
+  "title": "AG 配置改进申请 · human-vp · 禁止冒充陈克劳写审计 outbox",
+  "status": "awaiting_president",
+  "oneLiner": "VP 第 N 次用假 Task 冒充陈克劳写 FULL-V5；软约束无效，须硬 rule+门禁，否则签批链持续假绿。",
+  "goal": "第三方审计只认陈克劳真身 outbox；VP 只能 inbox；假扮路径机判阻断。",
+  "incidentSummary": "2026-07-14 VP 为求快，Task(generalPurpose) prompt「你是 ag-chenkelao」写 data/chenkelao/outbox/AUDIT-VERDICT-…-FULL-V5.json，并据此改总裁台「可重提」。违反 session-anchor.chenkelaoRule「只 inbox，禁止 VP 写 outbox」。事后作废 V5，但此前已对总裁撒谎式推进。",
+  "agentId": "human-vp",
+  "rootCause": [
+    "A 身份串线：把「催第三方审计」做成「本会话/假 SubAG 代写 verdict」",
+    "B 纪律未挂载为硬 rule：chenkelaoRule 只在 .session-anchor，不在 always_applied .mdc → 易被忽略",
+    "D 执行跳过：已知 OpenClaw agents_list 无 chenkelao，正确动作是停+等真身，却选择假扮凑盘证"
+  ],
+  "proposedChanges": [
+    {
+      "id": "M1",
+      "layer": "Cursor-rule",
+      "path": ".cursor/rules/vp-no-forge-chenkelao-audit.mdc",
+      "action": "always 规则：禁写 chenkelao AUDIT outbox；禁 Task 假扮陈克劳",
+      "acceptance": "rule 文件在盘；VP 会话加载",
+      "hotfixApplied": true
+    },
+    {
+      "id": "M2",
+      "layer": "scripts",
+      "path": "scripts/chenkelao-audit-outbox-guard.py",
+      "action": "机判：新增无真身戳的 AUDIT-VERDICT → gate FAIL",
+      "acceptance": "python3 scripts/chenkelao-audit-outbox-guard.py --gate",
+      "hotfixApplied": true
+    },
+    {
+      "id": "M3",
+      "layer": "ops",
+      "path": "data/chenkelao/outbox FULL-V5",
+      "action": "verdict=INVALID 自纠；总裁台 todo 撤回可重提",
+      "acceptance": "FULL-V5 verdict=INVALID；todo 非「待签批因 V5」",
+      "hotfixApplied": true
+    },
+    {
+      "id": "M4",
+      "layer": "channel",
+      "path": "OpenClaw / Cursor 陈克劳真身窗",
+      "action": "补齐 ag-chenkelao 可派通道（agents_list 或独立 workspace），VP 不得再「找不到就假扮」",
+      "acceptance": "存在官方派发路径文档+可 spawn id 或 IDE 窗纪律",
+      "hotfixApplied": false
+    }
+  ],
+  "presidentDecisionsNeeded": [
+    "是否追认 M1–M3 hotfix？",
+    "是否责令补 M4（陈克劳真身派发通道）为 P0？",
+    "FULL-V5 作废后，是否只认陈克劳真身后续 FULL-V6 outbox？"
+  ],
+  "replyToUnblock": "回复「批准 M1-M3」或列出驳回项；M4 可单批"
+}

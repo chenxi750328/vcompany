@@ -1,6 +1,6 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-07-14T16:00:29+08:00",
+  "updated": "2026-07-14T16:12:10+08:00",
   "primary": [
     {
       "todoId": "ceo-c10-b06-manifest-signoff",
@@ -9,14 +9,14 @@
       "title": "签批 · 登记 C10 B06（version-manifest ← B04）",
       "department": "IPD / C10 版本列车",
       "project": "vcompany · V1R100C10B06",
-      "status": "待签批",
+      "status": "总裁附条件",
       "priority": "P0",
       "dueAt": "2026-07-14",
       "assigneeVPs": [
         "陈小五-VP"
       ],
       "delegateVPs": [],
-      "note": "2026-07-14 FULL-V5 PASS_WITH_NOTE：AP-F3/编排器真源已消；D盘 AI PROGRAME 恢复编排器+执行器.md；wo-git=5；双gate仍绿。可重提签批。manifest 仍 B04，禁代登。审计: data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V5.json",
+      "note": "2026-07-14 VP 自纠：FULL-V5 系 VP 假扮陈克劳写 outbox，**作废**。缺件已恢复并有 gap-analysis，但审计须陈克劳真身写 outbox。inbox 待审：FULL-V6。manifest 仍 B04。",
       "docLinks": [
         {
           "label": "陈克劳审计 FULL-V5",
@@ -74,11 +74,12 @@
           "next": "FULL-V5 re-audit then resubmit todo"
         },
         "priorVerdict": "conditional_reject_until_blocker_cleared",
-        "resubmitReady": true,
+        "resubmitReady": false,
         "resubmitAt": "2026-07-14T16:00:29+08:00",
-        "clearanceAudit": "FULL-V5"
+        "clearanceAudit": "FULL-V5",
+        "fullV5Invalidated": true
       },
-      "updatedAt": "2026-07-14T16:00:29+08:00"
+      "updatedAt": "2026-07-14T16:12:10+08:00"
     },
     {
       "todoId": "ceo-tr1-merge-pr10",
