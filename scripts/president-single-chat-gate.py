@@ -98,7 +98,16 @@ def run_gate(*, use_http: bool = False) -> dict:
     if not ok_proxy:
         failures.append(f"cursor proxy 18793 unavailable: {proxy_note}")
 
-    probe = f"【E2E探针·{_now_tag()}】回复一行：president-single-chat-gate-OK"
+    from ag_identity_lib import (  # noqa: E402
+        identity_probe_prompt,
+        l1_body_sha256_prefix,
+        validate_identity_probe_output,
+    )
+
+    probe_id = f"president-single-chat-{_now_tag()}"
+    probe = identity_probe_prompt(member_id="human-vp-cursor", task_id=probe_id)
+    vp_l1 = "agentfuture/docs/恢复记忆_陈小五.md"
+    report["expectedL1"] = {"l1Path": vp_l1, "l1BodySha256Prefix": l1_body_sha256_prefix(vp_l1)}
     journal_before = _journal_line_count()
     dispatch: dict
 
@@ -172,6 +181,17 @@ def run_gate(*, use_http: bool = False) -> dict:
     report["checks"].append({"id": "journal_readable", "ok": len(readable) >= 1})
     if not readable:
         failures.append("no readable AG reply in journal after dispatch")
+
+    if readable:
+        reply_text = str(readable[-1].get("text") or "")
+        id_ok, id_err = validate_identity_probe_output(
+            reply_text,
+            member_id="human-vp-cursor",
+            l1_path=vp_l1,
+        )
+        report["checks"].append({"id": "identity_probe", "ok": id_ok, "note": id_err or "ok"})
+        if not id_ok:
+            failures.append(id_err or "identity probe validation failed")
 
     report["ok"] = not failures
     report["failures"] = failures
