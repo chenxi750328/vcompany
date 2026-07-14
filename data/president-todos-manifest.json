@@ -1,6 +1,6 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-07-14T16:40:36+08:00",
+  "updated": "2026-07-14T17:04:20+08:00",
   "primary": [
     {
       "todoId": "ceo-c10-b06-manifest-signoff",
@@ -16,7 +16,7 @@
         "陈小五-VP"
       ],
       "delegateVPs": [],
-      "note": "2026-07-14 陈克劳 FULL-V6：签批 BLOCK 维持。已关：Git三层+L2真源。未消：C1 身份机制 / C2 单聊身份真验 / FULL-01 命名映射(VP已补别名)。已建 WO-INFRA-IDENTITY-MECH-RESTORE-01 + WO-TEST-B06-IDENTITY-E2E-C2-01。禁止按 V5 签批。manifest 仍 B04。审计: data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json",
+      "note": "FULL-V6 后：C1+C2 WO 均已 done；FULL-01 别名已映射。待陈克劳 R2 放行后才可重提签批。inbox: VP-SESSION-AUDIT-…-ACCEPTANCE-R2。manifest 仍 B04，禁代登。",
       "docLinks": [
         {
           "label": "C2 WO",
@@ -81,14 +81,11 @@
         ],
         "auditRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V4.json",
         "clearanceProgress": {
-          "at": "2026-07-14T16:40:36+08:00",
-          "FULL-V6": "PASS_WITH_NOTE / 签批 BLOCK",
-          "GIT-THREE-LAYER": "closed",
-          "L2-md": "closed",
-          "C1-identity": "open → WO-INFRA-IDENTITY-MECH-RESTORE-01",
-          "C2-e2e-identity": "open → WO-TEST-B06-IDENTITY-E2E-C2-01",
-          "FULL-01-verify-alias": "mapped",
-          "version-manifest": "B04"
+          "C1": "done",
+          "C2": "done",
+          "FULL01_alias": "done",
+          "chenkelao_R2": "pending_inbox",
+          "at": "2026-07-14T17:04:20+08:00"
         },
         "priorVerdict": "conditional_reject_until_blocker_cleared",
         "resubmitReady": false,
@@ -96,7 +93,7 @@
         "clearanceAudit": "FULL-V5",
         "fullV5Invalidated": true
       },
-      "updatedAt": "2026-07-14T16:40:36+08:00"
+      "updatedAt": "2026-07-14T17:04:20+08:00"
     },
     {
       "todoId": "ceo-tr1-merge-pr10",

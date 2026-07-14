@@ -1,0 +1,30 @@
+{
+  "woId": "WO-TEST-B06-IDENTITY-E2E-C2-01",
+  "phase": "done",
+  "updatedAt": "2026-07-14T17:04:54+08:00",
+  "lastVerify": {
+    "ID-C2-SRC-V2": {
+      "ok": true,
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-SRC-V2.txt"
+    },
+    "ID-C2-LIVE": {
+      "ok": true,
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-LIVE.txt"
+    },
+    "ID-C2-EVIDENCE": {
+      "ok": true,
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-ID-C2-EVIDENCE.txt"
+    },
+    "ID-C2-LINT": {
+      "ok": true,
+      "exitCode": 0,
+      "evidence": "data/ops/wo-lint/WO-TEST-B06-IDENTITY-E2E-C2-01-lint.txt"
+    }
+  },
+  "closedAt": "2026-07-14T17:04:54+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/human-vp/outbox/reporter-confirm-WO-TEST-B06-IDENTITY-E2E-C2-01.json"
+}

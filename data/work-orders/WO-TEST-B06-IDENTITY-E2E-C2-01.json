@@ -2,7 +2,7 @@
   "id": "WO-TEST-B06-IDENTITY-E2E-C2-01",
   "kind": "test",
   "title": "TEST·B06 单聊身份真验 C2（v2 探针重跑 · BLOCKER-ACCEPTANCE-C2）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -103,7 +103,7 @@
     "president-resubmit"
   ],
   "createdAt": "2026-07-14T16:38:00+08:00",
-  "updatedAt": "2026-07-14T17:03:34+08:00",
+  "updatedAt": "2026-07-14T17:04:54+08:00",
   "notes": [
     "dependsOn WO-INFRA-IDENTITY-MECH-RESTORE-01：须 C1 三件套 v2 入库后本单方可执行（checker 不得跳过 dependsOn）。",
     "判据锚定：USER-ACCEPTANCE C2 + FULL-V6 nextActions[order=1].gate + test-v1 Q-TST-003 / TST-LIVE-01；不自创质量目标。",
@@ -122,5 +122,9 @@
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B06-RELEASE-FULL-V6.json#nextActions[order=1]",
     "note": "C10 B06 blocker clear · BLOCKER-ACCEPTANCE-C2-E2E-V2-PROBE；挂 C2 放行条件"
   },
-  "progressNote": "checker PASS node=exec：四条 verification 独立复跑全绿；verify=data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-exec-verify.txt；executorOutbox=data/chenzhengqi/outbox/WO-TEST-B06-IDENTITY-E2E-C2-01-dispatch-20260714.json；status=awaiting_acceptance（待 VP vp-acceptance-gate，checker 不代关单）。"
+  "progressNote": "checker PASS node=exec：四条 verification 独立复跑全绿；verify=data/ops/wo-verify/WO-TEST-B06-IDENTITY-E2E-C2-01-exec-verify.txt；executorOutbox=data/chenzhengqi/outbox/WO-TEST-B06-IDENTITY-E2E-C2-01-dispatch-20260714.json；status=awaiting_acceptance（待 VP vp-acceptance-gate，checker 不代关单）。",
+  "closedAt": "2026-07-14T17:04:54+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/human-vp/outbox/reporter-confirm-WO-TEST-B06-IDENTITY-E2E-C2-01.json",
+  "closeNote": "C2 identity E2E verify绿+提出人确认"
 }
