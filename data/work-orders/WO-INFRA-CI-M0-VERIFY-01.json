@@ -2,7 +2,7 @@
   "id": "WO-INFRA-CI-M0-VERIFY-01",
   "kind": "infra",
   "title": "INFRA·CI 接线 pytest president-console + Playwright e2e（B06-GOV-CI）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "projectId": "vcompany-v1",
   "dependsOn": [
     "WO-TEST-PRESIDENT-CONSOLE-FULL-01"
@@ -95,7 +95,7 @@
     "playwright"
   ],
   "createdAt": "2026-07-14T08:55:00+08:00",
-  "updatedAt": "2026-07-14T08:55:00+08:00",
+  "updatedAt": "2026-07-14T09:01:38+08:00",
   "notes": [
     "checklist 盘缺失：data/role-standards/checklists/ 不存在；verification 不自创，参数化拷贝自 C10 B06 verificationGates / govConsoleFrontendVerification（B06-GOV-CI / L0S / E2E-FULL）。",
     "既有 .github/workflows/ci.yml 仅含 qa-baseline + shellcheck，尚无 pytest/playwright — 本 WO 目标是对接补全。",
@@ -113,5 +113,30 @@
     "sliceId": null,
     "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260714-gov-console-to-b06-release.json#phase3-infra",
     "govConsoleVerificationRef": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B06].verificationGates[B06-GOV-CI]"
+  },
+  "progressNote": "dispatch-check PASS: CIM0-V1/V2/V3 exit 0; executor outbox data/chenzhengfei/outbox/WO-INFRA-CI-M0-VERIFY-01.json delivered (feature/infra-ci-m0-verify @ c05c680); status→awaiting_acceptance (VP acceptance gate, not closed)",
+  "lastVerify": {
+    "at": "2026-07-14T09:01:38+08:00",
+    "ok": true,
+    "nodeId": "exec",
+    "results": [
+      {
+        "id": "CIM0-V1",
+        "exitCode": 0,
+        "evidence": "data/ops/wo-verify/WO-INFRA-CI-M0-VERIFY-01-CIM0-V1.txt"
+      },
+      {
+        "id": "CIM0-V2",
+        "exitCode": 0,
+        "evidence": "data/ops/wo-verify/WO-INFRA-CI-M0-VERIFY-01-CIM0-V2.txt"
+      },
+      {
+        "id": "CIM0-V3",
+        "exitCode": 0,
+        "evidence": "data/ops/wo-verify/WO-INFRA-CI-M0-VERIFY-01-CIM0-V3.txt"
+      }
+    ],
+    "executorOutbox": "data/chenzhengfei/outbox/WO-INFRA-CI-M0-VERIFY-01.json",
+    "nodeVerify": "data/ops/wo-verify/WO-INFRA-CI-M0-VERIFY-01-exec-verify.txt"
   }
 }

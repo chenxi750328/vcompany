@@ -1,0 +1,11 @@
+=== WO-INFRA-CI-M0-VERIFY-01 node=exec checker verify ===
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-CI-M0-VERIFY-01.json
+checkedAt: 2026-07-14T09:00:39+08:00
+cwd: /home/cx/vcompany
+branch: feature/infra-ci-m0-verify
+HEAD: c05c680b27697d7aa850963307aff5766fbf817d
+
+======== CIM0-V1 ========
+command: python3 -c "from pathlib import Path; root=Path('.github/workflows'); assert root.is_dir(), 'no .github/workflows'; texts='\\n'.join(p.read_text(encoding='utf-8') for p in sorted(root.glob('*.yml'))+sorted(root.glob('*.yaml'))); assert 'pytest' in texts, 'workflow missing pytest'; assert 'playwright' in texts, 'workflow missing playwright'"
+exit=0
+
