@@ -2,7 +2,7 @@
   "id": "WO-INFRA-B07-INTEGRATION-ALIGN-01",
   "kind": "infra",
   "title": "INFRA·B07 slice-integration 门禁对齐（新写 gate 或改 registry · AP-GATE-SCRIPT）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -110,12 +110,13 @@
     "infra-cross-cut"
   ],
   "createdAt": "2026-07-14T18:20:00+08:00",
-  "updatedAt": "2026-07-14T18:20:00+08:00",
+  "updatedAt": "2026-07-14T18:25:46+08:00",
   "notes": [
     "checklist 盘无 infra-v1；AP-GATE-SCRIPT / B07-INTEGRATION 机读判据参数化自陈克劳真身审计 + release-plan verificationGates；ALIGN-LINT 锚定 dev-v1 DEV-GATE-01。",
     "脚本从未入库（git log 0 命中）——禁止写「恢复」；须新写或改 registry。",
     "tool-completeness：待交付脚本用 Path('scripts')/(name+'.py') 拼接，避免建单 lint 假红；m0-ft-sr-slice-gate.py 已在盘可直调。",
-    "runtimeBinding 写 goal/deliverables；resolve 脚本若缺须先于执行物化或按 M0 checkout 真源文档对齐 checkoutDir。"
+    "runtimeBinding 写 goal/deliverables；resolve 脚本若缺须先于执行物化或按 M0 checkout 真源文档对齐 checkoutDir。",
+    "dispatch-check 2026-07-14T18:25:46+08:00: exec node PASS — ALIGN-V1/V2/V3/LINT exit0; executorOutbox=data/chenzhengfei/outbox/WO-INFRA-B07-INTEGRATION-ALIGN-01.json; path A scripts/m0-stack-sched-alignment-test-gate.py; VP 关单待 vp-acceptance-gate。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -129,5 +130,6 @@
     "sliceId": "slice-integration",
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-PLAN.json#nextActions[order=0]",
     "note": "C10 B07 P0 · BLOCKER-B07-GATE-SCRIPT；新写 gate 或改 registry 二选一留痕"
-  }
+  },
+  "progressNote": "checker PASS exec: path A gate script on disk+tracked; slice-integration gate exit 0; awaiting VP acceptance (no auto-close)."
 }

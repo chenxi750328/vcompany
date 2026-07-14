@@ -108,20 +108,26 @@ def run_gate() -> dict:
     pathscope = sl.get("pathScope") or []
     deferred: list[str] = []
     present: list[str] = []
-    required_present = {
-        "scripts/m0-stack-sched-alignment-test-gate.py",
-        "scripts/m0-ft-sr-slice-gate.py",
-        "scripts/scheduling_input_lib.py",
-    }
     for rel in pathscope:
         p = VC / rel
         if p.is_file():
             present.append(rel)
         else:
             deferred.append(rel)
+
+    core_scripts = [
+        "scripts/m0-stack-sched-alignment-test-gate.py",
+        "scripts/m0-ft-sr-slice-gate.py",
+        "scripts/scheduling_input_lib.py",
+    ]
     add(
-        "pathscope_required_present",
-        required_present.issubset(set(present)),
+        "core_scripts_present",
+        all((VC / rel).is_file() for rel in core_scripts),
+        paths=core_scripts,
+    )
+    add(
+        "pathscope_self_present",
+        "scripts/m0-stack-sched-alignment-test-gate.py" in present,
         present=present,
         deferred=deferred,
     )

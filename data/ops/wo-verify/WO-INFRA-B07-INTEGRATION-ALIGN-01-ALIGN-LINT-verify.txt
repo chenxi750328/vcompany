@@ -1,0 +1,15 @@
+# checker: vc-wo-checker
+# woId: WO-INFRA-B07-INTEGRATION-ALIGN-01
+# nodeId: exec
+# executorOutbox: data/chenzhengfei/outbox/WO-INFRA-B07-INTEGRATION-ALIGN-01.json
+# branch: fix/president-console-js-dup
+# at: 2026-07-14T18:25:36+08:00
+
+# verifyId: ALIGN-LINT
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-B07-INTEGRATION-ALIGN-01.json": []
+  }
+}
+# exit=0
