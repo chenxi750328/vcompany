@@ -1,0 +1,12 @@
+{
+  "role": "integration",
+  "sliceId": "slice-integration",
+  "checkoutDir": "/home/cx/.cursor/worktrees/integration-m0-runtime",
+  "gitBranch": "integration/vcompany-v1",
+  "dataRoot": "/home/cx/vcompany/data",
+  "profilePath": "/home/cx/vcompany/data/deploy/profile.integration-local.json",
+  "detectedGitBranch": "integration/m0-runtime"
+}
+
+
+# exit=0

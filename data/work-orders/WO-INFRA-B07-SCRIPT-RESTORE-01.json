@@ -2,7 +2,7 @@
   "id": "WO-INFRA-B07-SCRIPT-RESTORE-01",
   "kind": "infra",
   "title": "INFRA·B07 补齐 resolve + deploy-api gate 脚本（默认不改 registry）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -111,12 +111,13 @@
     "infra-cross-cut"
   ],
   "createdAt": "2026-07-15T14:15:00+08:00",
-  "updatedAt": "2026-07-15T14:15:00+08:00",
+  "updatedAt": "2026-07-15T14:54:42+08:00",
   "notes": [
     "checklist 无 infra-v1；判据锚定 AP-SCRIPT-RESTORE + registry.integrationGate；SCRIPT-LINT 锚定 DEV-GATE-01。",
     "待交付脚本 Path 拼接，避免建单 lint 假红。",
     "默认不改 registry；若改须总裁列席 CCB（本单不走该路径）。",
-    "optionalParallel=true：可与 SPEC 并行，但 EXEC 仍 dependsOn 本单。"
+    "optionalParallel=true：可与 SPEC 并行，但 EXEC 仍 dependsOn 本单。",
+    "checker PASS 20260715: SCRIPT-V1/V2/V3/LINT all exit 0; verify=data/ops/wo-verify/WO-INFRA-B07-SCRIPT-RESTORE-01-exec-verify.txt; executorOutbox=data/chenzhengfei/outbox/WO-INFRA-B07-SCRIPT-RESTORE-01.json; scripts commit=1e6b2b1"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -130,5 +131,6 @@
     "sliceId": "slice-integration",
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#nextActions[order=0]",
     "note": "C10 B07 · resolve/deploy-api 脚本补齐"
-  }
+  },
+  "progressNote": "checker PASS 20260715: SCRIPT-V1/V2/V3/LINT all exit 0; verify=data/ops/wo-verify/WO-INFRA-B07-SCRIPT-RESTORE-01-exec-verify.txt; executorOutbox=data/chenzhengfei/outbox/WO-INFRA-B07-SCRIPT-RESTORE-01.json; scripts commit=1e6b2b1"
 }

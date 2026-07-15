@@ -1,0 +1,3 @@
+OK SCRIPT-V1
+
+# exit=0

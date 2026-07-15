@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "service": "vp-dashboard",
+  "baseUrl": "http://127.0.0.1:18766",
+  "checks": [
+    {
+      "id": "api_health",
+      "ok": true,
+      "apiVersion": 2
+    },
+    {
+      "id": "api_president_agents",
+      "ok": true,
+      "count": 28
+    },
+    {
+      "id": "api_president_todos",
+      "ok": true,
+      "primary": 6
+    },
+    {
+      "id": "president_console_html",
+      "ok": true
+    },
+    {
+      "id": "dashboard_root",
+      "ok": true
+    }
+  ],
+  "failures": [],
+  "evidence": "scripts/m0-deploy-api-gate.py"
+}
+
+
+# exit=0

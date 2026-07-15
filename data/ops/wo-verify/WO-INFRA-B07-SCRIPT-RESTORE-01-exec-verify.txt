@@ -1,0 +1,61 @@
+=== WO-INFRA-B07-SCRIPT-RESTORE-01 exec verify ===
+executorOutbox: data/chenzhengfei/outbox/WO-INFRA-B07-SCRIPT-RESTORE-01.json
+ranAt: 2026-07-15T14:54:19+08:00
+branch: fix/president-console-js-dup
+HEAD: 690d0c6
+
+===== SCRIPT-V1 =====
+command: python3 -c "import json,pathlib,subprocess,sys; names=['m0-runtime-checkout-resolve','m0-deploy-api-gate']; miss=[]; unt...
+--- output ---
+OK SCRIPT-V1
+
+exit=0
+
+===== SCRIPT-V2 =====
+command: python3 -c "import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-runtime-checkout-resolve'+'.py'); r=subpr...
+--- output ---
+OK SCRIPT-V2 {'checkoutDir': '/home/cx/.cursor/worktrees/integration-m0-runtime', 'gitBranch': 'integration/vcompany-v1', 'dataRoot': '/home/cx/vcompany/data', 'profilePath': '/home/cx/vcompany/data/deploy/profile.integration-local.json'}
+
+exit=0
+
+===== SCRIPT-V3 =====
+command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-deploy-api-gate'+'.py'); r=subprocess.run([sys...
+--- output ---
+
+exit=0
+
+===== SCRIPT-LINT =====
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-B07-SCRIPT-RESTORE-01.json --gate...
+--- output ---
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-B07-SCRIPT-RESTORE-01.json": []
+  }
+}
+
+exit=0
+
+===== SUMMARY =====
+{
+  "ok": true,
+  "results": [
+    {
+      "id": "SCRIPT-V1",
+      "exit": 0
+    },
+    {
+      "id": "SCRIPT-V2",
+      "exit": 0
+    },
+    {
+      "id": "SCRIPT-V3",
+      "exit": 0
+    },
+    {
+      "id": "SCRIPT-LINT",
+      "exit": 0
+    }
+  ]
+}
+overall_exit=0
