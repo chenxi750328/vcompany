@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-TEST-COV-MATRIX-RULES-01",
+  "checkedAt": "2026-07-15T16:54:15+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "COV-CL-V1",
+          "Q-TST-002"
+        ],
+        [
+          "COV-TMPL-V1",
+          "Q-TST-002"
+        ],
+        [
+          "COV-GATE-V1",
+          "Q-TST-001"
+        ],
+        [
+          "COV-LINT",
+          "TST-LIVE-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

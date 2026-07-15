@@ -1,0 +1,128 @@
+{
+  "id": "WO-TEST-COV-MATRIX-RULES-01",
+  "kind": "test",
+  "title": "TEST·覆盖矩阵升闸（CHECKLIST/模版/gate）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐",
+    "role": "test",
+    "note": "TE 主笔：test-v1 强制项 + 用例/方案模版覆盖矩阵 + m0-test-coverage-matrix-gate.py"
+  },
+  "goal": "落实总裁打回/VP 再入门禁：更新 data/role-standards/checklists/test-v1.json，新增强制项 Q-TST-COV-OR / Q-TST-COV-FT / Q-TST-COV-SR / Q-TST-COV-AR（每个登记的 OR/FT/SR/AR 至少挂正常+异常+DFX；DFX 可拆性能/安全/可恢复/可观测，矩阵行不可空）与 Q-TST-REV-INDEP（方案/用例 REV 禁止 reviewer==author）；每项必须含可机跑 verificationRule（commandTemplate+expect）。更新 docs/templates/交付件_测试用例.md 与 交付件_测试方案.md，强制「层×维度」覆盖矩阵表。新建 scripts/m0-test-coverage-matrix-gate.py（--gate），被上述 verificationRule 引用。禁止把 B07 探针 7 例当合格系统测；禁止代写 chenkelao AUDIT-VERDICT。",
+  "deliverables": [
+    "data/role-standards/checklists/test-v1.json — 含 Q-TST-COV-OR/FT/SR/AR + Q-TST-REV-INDEP 及 verificationRule",
+    "docs/templates/交付件_测试用例.md — 强制层×维度覆盖矩阵表（正常/异常/DFX）",
+    "docs/templates/交付件_测试方案.md — 强制覆盖矩阵/维度声明",
+    "scripts/m0-test-coverage-matrix-gate.py — --gate 机读覆盖矩阵门禁",
+    "data/ops/wo-verify/WO-TEST-COV-MATRIX-RULES-01-*.txt — 本单 verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/ops/president-signoff/CEO-DECISION-C10-B06-REVOKE-20260715.json",
+      "data/ops/president-signoff/CEO-DECISION-C10-B06-REVOKE-20260715.json#presidentDecision.verdict",
+      "data/human-vp/outbox/VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715.json",
+      "data/human-vp/outbox/VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715.json#reentryGates",
+      "data/human-vp/outbox/VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715.json#orders[to=ag-chenzhengqi]",
+      "data/role-standards/checklists/test-v1.json"
+    ],
+    "presidentDecisionId": "CEO-DECISION-C10-B06-REVOKE-20260715",
+    "vpOrderId": "VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715",
+    "reentryGateIds": [
+      "Q-TST-COV-MATRIX",
+      "REV-INDEP",
+      "WO-LINT-COV"
+    ]
+  },
+  "verification": [
+    {
+      "id": "COV-CL-V1",
+      "processRef": "⑤ 验证 · test-v1 覆盖强制项+verificationRule",
+      "qualityGoalId": "Q-TST-002",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-002",
+      "action": "test-v1 含 Q-TST-COV-OR/FT/SR/AR + Q-TST-REV-INDEP；各 mandatory；各有 verificationRule.commandTemplate（非 echo OK / 非纯 test -f）；COV-* rule 的 commandTemplate 须引用 coverage-matrix gate；REV-INDEP rule 须表述 reviewer!=author 或等价",
+      "command": "python3 -c \"import json,pathlib,re,sys; p=pathlib.Path('data/role-standards/checklists')/('test-v1'+'.json'); assert p.is_file(), p; d=json.loads(p.read_text(encoding='utf-8')); by={}\ndef walk(o):\n  if isinstance(o,dict):\n    if o.get('id') and isinstance(o.get('verificationRule'),dict): by[o['id']]=o\n    for v in o.values(): walk(v)\n  elif isinstance(o,list):\n    for v in o: walk(v)\nwalk(d); need=['Q-TST-COV-OR','Q-TST-COV-FT','Q-TST-COV-SR','Q-TST-COV-AR','Q-TST-REV-INDEP']; miss=[i for i in need if i not in by]; assert not miss, ('missing ids', miss); gate_token='coverage-matrix'\nfor i in need:\n  it=by[i]; assert it.get('mandatory') is True, i; ct=(it['verificationRule'].get('commandTemplate') or '').strip(); assert ct and not re.search(r'^echo\\s+OK$',ct,re.I) and not re.match(r'^test\\s+-[fs]\\s+\\S+$',ct), (i,'bad ct')\n  if i.startswith('Q-TST-COV'):\n    assert 'm0-test-coverage-matrix-gate' in ct.replace(' ','') or gate_token in ct, (i,'must ref coverage matrix gate')\n  if i=='Q-TST-REV-INDEP':\n    blob=json.dumps(it,ensure_ascii=False); assert ('reviewer' in blob.lower() and 'author' in blob.lower()) or ('禁止' in blob and '自评' in blob), 'REV-INDEP must ban author self-review'\nout=pathlib.Path('data/ops/wo-verify')/('WO-TEST-COV-MATRIX-RULES-01-COV-CL-V1'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'ok':True,'ids':need},ensure_ascii=False,indent=2),encoding='utf-8'); print('OK COV-CL-V1', need)\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-COV-MATRIX-RULES-01-COV-CL-V1.txt",
+      "expect": "exit 0；五 rule id 在盘且可机跑；COV 挂 matrix gate；REV-INDEP 禁自评"
+    },
+    {
+      "id": "COV-TMPL-V1",
+      "processRef": "⑤ 验证 · 用例/方案模版强制覆盖矩阵",
+      "qualityGoalId": "Q-TST-002",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-002",
+      "action": "交付件_测试用例.md 与 交付件_测试方案.md 含层×维度覆盖矩阵（须同时出现 正常、异常、DFX 关键词；并出现覆盖矩阵或等价表头）",
+      "command": "python3 -c \"import pathlib,sys; files=[pathlib.Path('docs/templates')/('交付件_测试用例'+'.md'), pathlib.Path('docs/templates')/('交付件_测试方案'+'.md')]\nfor f in files:\n  assert f.is_file(), f; t=f.read_text(encoding='utf-8')\n  for kw in ('正常','异常','DFX'):\n    assert kw in t, (str(f), 'missing', kw)\n  assert ('覆盖矩阵' in t) or ('层' in t and '维度' in t) or ('层×维度' in t) or ('层x维度' in t.lower()), (str(f),'missing matrix section')\nout=pathlib.Path('data/ops/wo-verify')/('WO-TEST-COV-MATRIX-RULES-01-COV-TMPL-V1'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('OK COV-TMPL-V1\\n',encoding='utf-8'); print('OK COV-TMPL-V1')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-COV-MATRIX-RULES-01-COV-TMPL-V1.txt",
+      "expect": "exit 0；两模版含正常/异常/DFX + 覆盖矩阵"
+    },
+    {
+      "id": "COV-GATE-V1",
+      "processRef": "⑤ 验证 · m0-test-coverage-matrix-gate --gate",
+      "qualityGoalId": "Q-TST-001",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-001",
+      "action": "scripts/m0-test-coverage-matrix-gate.py 在盘且支持 --gate；--gate 可执行（exit 0）；禁止仅 echo OK",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-test-coverage-matrix-gate'+'.py'); assert p.is_file(), p; h=subprocess.run([sys.executable,str(p),'--help'],capture_output=True,text=True); assert h.returncode==0, h.stderr; assert '--gate' in (h.stdout+h.stderr), 'missing --gate'; r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-COV-MATRIX-RULES-01-COV-GATE-V1'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n'+r.stdout+'\\n'+r.stderr,encoding='utf-8'); assert r.returncode==0, ('gate fail', r.returncode, r.stdout[-500:], r.stderr[-500:]); print('OK COV-GATE-V1')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-COV-MATRIX-RULES-01-COV-GATE-V1.txt",
+      "expect": "exit 0；gate 脚本 --gate 通过"
+    },
+    {
+      "id": "COV-LINT",
+      "processRef": "⑤ 验证 · 建单契约 lint",
+      "qualityGoalId": "TST-LIVE-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-LIVE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-COV-MATRIX-RULES-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-TEST-COV-MATRIX-RULES-01-lint.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/role-standards/checklists/test-v1.json",
+      "docs/templates/交付件_测试用例.md",
+      "docs/templates/交付件_测试方案.md",
+      "scripts/m0-test-coverage-matrix-gate.py",
+      "data/ops/wo-verify/WO-TEST-COV-MATRIX-RULES-01-"
+    ],
+    "relatedVerifyIds": [
+      "COV-CL-V1",
+      "COV-TMPL-V1",
+      "COV-GATE-V1",
+      "COV-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-TEST-COV-MATRIX-RULES-01]"
+  },
+  "tags": [
+    "B06-ACCEPTANCE-REVOKE",
+    "Q-TST-COV-MATRIX",
+    "test-v1",
+    "P0",
+    "reentryGate"
+  ],
+  "createdAt": "2026-07-15T16:53:39+08:00",
+  "updatedAt": "2026-07-15T16:53:39+08:00",
+  "notes": [
+    "verification 内容断言实例化自 VP-ORDER#reentryGates + CEO-DECISION（对齐 WO-MGMT-CHECKLIST-V1-01↔AP-BASELINE bootstrap 先例）；COV-LINT 参数化自 TST-LIVE-01。",
+    "Q-TST-COV-* / Q-TST-REV-INDEP 的 verificationRule 由本单交付写入 checklist；交付后后续 TEST WO 必须参数化拷贝，禁止自编。",
+    "禁止代写 chenkelao AUDIT-VERDICT；禁止宣称 B07 探针 7 例为合格系统测。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B13",
+    "buildCode": "B13",
+    "deliveryClass": "backlog",
+    "inferredFrom": "plan",
+    "sliceId": null,
+    "executeOrderRef": "data/human-vp/outbox/VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715.json#orders[to=ag-chenzhengqi]",
+    "note": "B06 打回再入门禁 · 覆盖矩阵升闸；与 B07 探针叙事解耦，挂 B13 backlog"
+  }
+}

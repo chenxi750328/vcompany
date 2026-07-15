@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "issues": {
+    "WO-TEST-COV-MATRIX-RULES-01.json": []
+  }
+}
