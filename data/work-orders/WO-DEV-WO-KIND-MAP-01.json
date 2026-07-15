@@ -2,7 +2,7 @@
   "id": "WO-DEV-WO-KIND-MAP-01",
   "kind": "dev",
   "title": "DEV·kind→checklist 映射+代码卡点+黄金样例",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P1",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -121,12 +121,13 @@
     "AP-ORCH-HOOK"
   ],
   "createdAt": "2026-07-15T15:28:52+08:00",
-  "updatedAt": "2026-07-15T15:28:52+08:00",
+  "updatedAt": "2026-07-15T16:05:16+08:00",
   "notes": [
     "硬条件 C-A/C-B 已注入 verification（MAP-CA / MAP-CB）；禁止文档-only 挂钩。",
     "dependsOn 两清单单：先有 infra-v1/mgmt-v1 再映射与样例。",
     "并行治理债：不挡 B07 SYS。",
-    "禁止代登 version-manifest。"
+    "禁止代登 version-manifest。",
+    "checker 2026-07-15T16:05:16+08:00: exec node MAP-V1/CA/CB/LINT all PASS; see data/ops/wo-verify/WO-DEV-WO-KIND-MAP-01-exec-verify.txt; awaiting vp-acceptance-gate"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",

@@ -1,0 +1,61 @@
+# WO-DEV-WO-KIND-MAP-01 / node=exec / checker verify
+# ranAt=2026-07-15T16:04:59+08:00
+# executorOutbox=data/chenzhengfei/outbox/WO-DEV-WO-KIND-MAP-01.json
+# dispatcher=vc-wo-checker
+# note=MAP-V1.command fixed by orchestrator (newline before def); re-verify
+
+========================================================================
+## verification id=MAP-V1
+## evidence=data/ops/wo-verify/WO-DEV-WO-KIND-MAP-01-MAP-V1.txt
+## expect=exit 0；map 含 infra/mgmt；脚本含 kind-map 查表代码
+## command:
+python3 -c "import json,pathlib,sys; mp=pathlib.Path('data/ops')/('wo-kind-checklist-map-v1'+'.json'); assert mp.is_file(), mp; m=json.loads(mp.read_text(encoding='utf-8')); kinds=m.get('kinds') or m.get('map') or m; assert isinstance(kinds,dict), kinds; infra=kinds.get('infra') or {}; mgmt=kinds.get('mgmt') or {};
+def checklist_of(x):
+  if isinstance(x,str): return x
+  if isinstance(x,dict): return x.get('checklist') or x.get('checklistPath') or x.get('path') or ''
+  return ''
+assert 'infra-v1' in checklist_of(infra), infra; assert 'mgmt-v1' in checklist_of(mgmt), mgmt; srcs=[pathlib.Path('scripts')/('wo-verify-command-lint'+'.py'), pathlib.Path('scripts')/('vp-inflow-process-gate'+'.py')]; hits=[str(p) for p in srcs if p.is_file() and 'wo-kind-checklist-map' in p.read_text(encoding='utf-8')]; assert hits, 'C-A code hook missing in lint/gate scripts'; print('OK MAP-V1', {'infra':checklist_of(infra),'mgmt':checklist_of(mgmt),'hooks':hits})"
+--- stdout/stderr ---
+OK MAP-V1 {'infra': 'data/role-standards/checklists/infra-v1.json', 'mgmt': 'data/role-standards/checklists/mgmt-v1.json', 'hooks': ['scripts/wo-verify-command-lint.py']}
+exit=0
+
+========================================================================
+## verification id=MAP-CA
+## evidence=data/ops/wo-verify/WO-DEV-WO-KIND-MAP-01-MAP-CA.txt
+## expect=exit 0（本条验收命令）；负样本草稿 wo-lint exit≠0
+## command:
+python3 -c "import json,pathlib,subprocess,sys,tempfile; draft={'id':'WO-INFRA-KIND-MAP-NEG-SAMPLE','kind':'infra','title':'neg-sample-missing-checklist-ref','status':'open','owner':{'memberId':'ag-chenzhengfei','role':'dev'},'goal':'neg','deliverables':['x'],'dependsOn':[],'verification':[{'id':'NEG-1','qualityGoalId':'FAKE-NO-CHECKLIST','action':'invented','command':'python3 -c \"print(1)\"','evidence':'data/ops/wo-verify/WO-INFRA-KIND-MAP-NEG-SAMPLE-NEG-1.txt','expect':'exit 0'}],'releasePlan':{'schemaVersion':'wo-release-plan-v1','planRef':'data/ops/vc-v1-c10-release-plan-v1.json','deliveryMilestone':'C10','targetBuild':'V1R100C10B13','deliveryClass':'backlog'}}; td=pathlib.Path('data/ops/wo-verify'); td.mkdir(parents=True,exist_ok=True); dp=td/('WO-DEV-WO-KIND-MAP-01-neg-draft'+'.json'); dp.write_text(json.dumps(draft,ensure_ascii=False,indent=2),encoding='utf-8'); r=subprocess.run([sys.executable,'scripts/wo-verify-command-lint.py','--wo',str(dp),'--gate'],capture_output=True,text=True); body=(r.stdout or '')+('\n'+(r.stderr or '')); out=td/('WO-DEV-WO-KIND-MAP-01-MAP-CA'+'.txt'); out.write_text(body+('\n# exit='+str(r.returncode)+'\n'),encoding='utf-8'); assert r.returncode!=0, ('C-A expected lint FAIL for missing checklist ref, got 0', body[-500:]); print('OK MAP-CA neg lint exit', r.returncode)"
+--- stdout/stderr ---
+OK MAP-CA neg lint exit 1
+exit=0
+
+========================================================================
+## verification id=MAP-CB
+## evidence=data/ops/wo-verify/WO-DEV-WO-KIND-MAP-01-MAP-CB.txt
+## expect=exit 0；两黄金样例 lint exit 0 且 lint 文件落盘
+## command:
+python3 -c "import json,pathlib,subprocess,sys; root=pathlib.Path('data/work-orders')/('_examples'); names=['WO-INFRA-GOLDEN-01','WO-MGMT-GOLDEN-01']; lint_dir=pathlib.Path('data/ops/wo-lint'); lint_dir.mkdir(parents=True,exist_ok=True); results=[];
+for n in names:
+ p=root/(n+'.json'); assert p.is_file(), p; r=subprocess.run([sys.executable,'scripts/wo-verify-command-lint.py','--wo',str(p),'--gate'],capture_output=True,text=True); body=(r.stdout or '')+('\n'+(r.stderr or '')); (lint_dir/(n+'-lint.txt')).write_text(body+('\n# exit='+str(r.returncode)+'\n'),encoding='utf-8'); results.append((n,r.returncode));
+assert all(c==0 for _,c in results), results; ev=pathlib.Path('data/ops/wo-verify')/('WO-DEV-WO-KIND-MAP-01-MAP-CB'+'.txt'); ev.parent.mkdir(parents=True,exist_ok=True); ev.write_text(json.dumps({'ok':True,'results':results},ensure_ascii=False,indent=2),encoding='utf-8'); print('OK MAP-CB', results)"
+--- stdout/stderr ---
+OK MAP-CB [('WO-INFRA-GOLDEN-01', 0), ('WO-MGMT-GOLDEN-01', 0)]
+exit=0
+
+========================================================================
+## verification id=MAP-LINT
+## evidence=data/ops/wo-lint/WO-DEV-WO-KIND-MAP-01-lint.txt
+## expect=exit 0；issues 空
+## command:
+python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-WO-KIND-MAP-01.json --gate
+--- stdout/stderr ---
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-WO-KIND-MAP-01.json": []
+  }
+}
+exit=0
+
+========================================================================
+# SUMMARY results=[('MAP-V1', 0), ('MAP-CA', 0), ('MAP-CB', 0), ('MAP-LINT', 0)] all_ok=True

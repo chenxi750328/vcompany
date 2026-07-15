@@ -1,0 +1,3 @@
+OK MAP-V1 {'infra': 'data/role-standards/checklists/infra-v1.json', 'mgmt': 'data/role-standards/checklists/mgmt-v1.json', 'hooks': ['scripts/wo-verify-command-lint.py']}
+
+# exit=0
