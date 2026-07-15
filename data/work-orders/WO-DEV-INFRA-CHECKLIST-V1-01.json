@@ -1,0 +1,108 @@
+{
+  "id": "WO-DEV-INFRA-CHECKLIST-V1-01",
+  "kind": "dev",
+  "title": "DEV·沉淀 infra-v1 checklist（可机跑 verificationRule）",
+  "status": "open",
+  "priority": "P1",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "optionalParallel": true,
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "L3 roster DEV；仿 dev-v1 schema 新建 infra 岗清单。"
+  },
+  "goal": "新建 data/role-standards/checklists/infra-v1.json（schemaVersion=role-checklist-v1，roleId=infra）：至少 3 条 mandatory 项带可机跑 verificationRule（commandTemplate 含 --gate / python3 / pytest 等内容断言；禁止 echo OK、禁止仅 test -f/-s）。规则须覆盖：门禁脚本在盘且 --gate 真跑、registry/命令对齐、禁止仅存在性验收、peer/outbox 可兑。仿 data/role-standards/checklists/dev-v1.json schema。建成后立刻 git 入库。禁止代登 version-manifest；不改历史已 done WO。",
+  "deliverables": [
+    "data/role-standards/checklists/infra-v1.json — 含 ≥3 条带 verificationRule 的 mandatory 项",
+    "data/ops/wo-verify/WO-DEV-INFRA-CHECKLIST-V1-01-INFRA-CL-V1.txt — schema/规则机读抽检证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/vp-next-wo-plan-20260715-wo-kind-checklists.json",
+      "data/human-vp/outbox/vp-next-wo-plan-20260715-wo-kind-checklists.json#proposedWorkOrders[WO-DEV-INFRA-CHECKLIST-V1-01]",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#verdict",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#answers.AP-NO-FAKE",
+      "data/role-standards/checklists/dev-v1.json"
+    ],
+    "planId": "vp-next-wo-plan-20260715-wo-kind-checklists",
+    "auditId": "AUDIT-VP-SESSION-20260715-WO-KIND-CHECKLISTS",
+    "inboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260715-WO-KIND-CHECKLISTS.json",
+    "optionalParallel": true
+  },
+  "verification": [
+    {
+      "id": "INFRA-CL-V1",
+      "processRef": "⑤ 验证 · infra-v1 在盘+tracked+可机跑规则",
+      "qualityGoalId": "AP-NO-FAKE",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#answers.AP-NO-FAKE",
+      "action": "断言 infra-v1.json tracked；schemaVersion/roleId 正确；≥3 条带 verificationRule；commandTemplate 非 echo OK / 非仅存在性",
+      "command": "python3 -c \"import json,pathlib,re,subprocess,sys; p=pathlib.Path('data/role-standards/checklists')/('infra-v1'+'.json'); assert p.is_file(), p; assert subprocess.check_output(['git','ls-files','--',str(p)],text=True).strip(), 'untracked'; d=json.loads(p.read_text(encoding='utf-8')); assert d.get('schemaVersion')=='role-checklist-v1' and d.get('roleId')=='infra'; items=[];\ndef walk(o):\n  if isinstance(o,dict):\n    if o.get('id') and isinstance(o.get('verificationRule'),dict): items.append(o)\n    for v in o.values(): walk(v)\n  elif isinstance(o,list):\n    for v in o: walk(v)\nwalk(d); assert len(items)>=3, ('need>=3 rules', [i.get('id') for i in items]); bad=[];\nfor it in items:\n ct=(it['verificationRule'].get('commandTemplate') or '').strip(); eid=it.get('id');\n if not ct or re.search(r'^echo\\s+OK$', ct, re.I) or re.match(r'^test\\s+-[fs]\\s+\\S+$', ct):\n  bad.append(('banned_or_empty', eid, ct[:80])); continue\n if not any(x in ct for x in ('--gate','python3','pytest','subprocess','jq ')): bad.append(('not_machine', eid, ct[:80]))\nassert not bad, bad; out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-INFRA-CHECKLIST-V1-01-INFRA-CL-V1'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'ok':True,'ids':[i['id'] for i in items]},ensure_ascii=False,indent=2),encoding='utf-8'); print('OK INFRA-CL-V1', [i['id'] for i in items])\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-INFRA-CHECKLIST-V1-01-INFRA-CL-V1.txt",
+      "expect": "exit 0；≥3 条可机跑 verificationRule；文件 tracked"
+    },
+    {
+      "id": "INFRA-CL-V2",
+      "processRef": "⑤ 验证 · 覆盖门禁真跑/对齐/禁存在性/peer-outbox 主题",
+      "qualityGoalId": "AP-NO-FAKE",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#answers.AP-NO-FAKE",
+      "action": "infra-v1 条目 title/id/notes 须覆盖 gate真跑、registry或命令对齐、禁存在性验收、peer或outbox 可兑四主题",
+      "command": "python3 -c \"import json,pathlib,sys; p=pathlib.Path('data/role-standards/checklists')/('infra-v1'+'.json'); d=json.loads(p.read_text(encoding='utf-8')); blob=[];\ndef walk(o):\n  if isinstance(o,dict):\n    if o.get('id'): blob.append(json.dumps(o,ensure_ascii=False))\n    for v in o.values(): walk(v)\n  elif isinstance(o,list):\n    for v in o: walk(v)\nwalk(d); t='\\n'.join(blob).lower(); need={'gate':any(x in t for x in ('--gate','gate真跑','真跑')),'align':any(x in t for x in ('registry','对齐','align','command')),'no_exist':any(x in t for x in ('存在性','test -f','existence','禁仅')),'peer':any(x in t for x in ('peer','outbox','可兑'))}; miss=[k for k,v in need.items() if not v]; assert not miss, ('theme miss', miss); print('OK INFRA-CL-V2', need)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-INFRA-CHECKLIST-V1-01-INFRA-CL-V2.txt",
+      "expect": "exit 0；四主题均有条目锚定"
+    },
+    {
+      "id": "INFRA-CL-LINT",
+      "processRef": "⑤ 验证 · 建单契约仍绿",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-INFRA-CHECKLIST-V1-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-INFRA-CHECKLIST-V1-01-lint.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/role-standards/checklists/infra-v1.json",
+      "data/ops/wo-verify/WO-DEV-INFRA-CHECKLIST-V1-01-"
+    ],
+    "relatedVerifyIds": [
+      "INFRA-CL-V1",
+      "INFRA-CL-V2",
+      "INFRA-CL-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-INFRA-CHECKLIST-V1-01]"
+  },
+  "tags": [
+    "WO-KIND-CHECKLISTS",
+    "infra-v1",
+    "optionalParallel",
+    "P1"
+  ],
+  "createdAt": "2026-07-15T15:28:52+08:00",
+  "updatedAt": "2026-07-15T15:28:52+08:00",
+  "notes": [
+    "并行治理债：不挡 B07 SYS 主链（optionalParallel）。",
+    "建单期 checklistRef 不指向尚未落盘的 infra-v1（防 tool-completeness 假红）；锚定审计 AP-NO-FAKE + DEV-GATE-01。",
+    "禁止代登 version-manifest。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B13",
+    "buildCode": "B13",
+    "deliveryClass": "backlog",
+    "inferredFrom": "plan",
+    "sliceId": null,
+    "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#nextActions[order=0]",
+    "note": "工单类型清单沉淀 · INFRA checklist；与 B07 并行"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "id": "WO-DEV-WO-KIND-MAP-01",
+  "kind": "dev",
+  "title": "DEV·kind→checklist 映射+代码卡点+黄金样例",
+  "status": "open",
+  "priority": "P1",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-DEV-INFRA-CHECKLIST-V1-01",
+    "WO-MGMT-CHECKLIST-V1-01"
+  ],
+  "optionalParallel": true,
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "kind-map JSON + wo-verify-command-lint 或 vp-inflow-process-gate 代码强制查表；黄金样例只读路径。"
+  },
+  "goal": "落盘 data/ops/wo-kind-checklist-map-v1.json（kind→checklist 路径→default qualityGoalIds，至少含 infra→infra-v1、mgmt→mgmt-v1）。在 scripts/wo-verify-command-lint.py 或 scripts/vp-inflow-process-gate.py 增加代码卡点：WO.kind 在 kind-map 有映射时，verification 必须引用对应 checklist 规则（checklistRef 指向该 checklist 或 qualityGoalId∈map）；缺失即 lint/gate exit 非 0。文档同步可为说明，禁止「仅改文档」挂钩。补 2 个黄金样例：data/work-orders/_examples/WO-INFRA-GOLDEN-01.json 与 WO-MGMT-GOLDEN-01.json（只读范例，过 wo-lint exit 0）。禁止代登 version-manifest。",
+  "deliverables": [
+    "data/ops/wo-kind-checklist-map-v1.json",
+    "scripts/wo-verify-command-lint.py 和/或 scripts/vp-inflow-process-gate.py — kind-map 强制查表代码卡点",
+    "data/work-orders/_examples/WO-INFRA-GOLDEN-01.json",
+    "data/work-orders/_examples/WO-MGMT-GOLDEN-01.json",
+    "data/ops/wo-verify/WO-DEV-WO-KIND-MAP-01-MAP-CA.txt — 负样本 lint FAIL 证据（C-A）",
+    "data/ops/wo-lint/WO-INFRA-GOLDEN-01-lint.txt 与 WO-MGMT-GOLDEN-01-lint.txt — 正样本 lint PASS（C-B）"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/vp-next-wo-plan-20260715-wo-kind-checklists.json",
+      "data/human-vp/outbox/vp-next-wo-plan-20260715-wo-kind-checklists.json#proposedWorkOrders[WO-DEV-WO-KIND-MAP-01]",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#verdict",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#s1Conditions[0]",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#s1Conditions[1]",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#answers.AP-ORCH-HOOK"
+    ],
+    "planId": "vp-next-wo-plan-20260715-wo-kind-checklists",
+    "auditId": "AUDIT-VP-SESSION-20260715-WO-KIND-CHECKLISTS",
+    "inboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260715-WO-KIND-CHECKLISTS.json",
+    "dependsOnWo": [
+      "WO-DEV-INFRA-CHECKLIST-V1-01",
+      "WO-MGMT-CHECKLIST-V1-01"
+    ],
+    "optionalParallel": true
+  },
+  "s1ConditionsInjected": [
+    "C-A（对应 AP-ORCH-HOOK）：kind-map 挂钩必须落在机器门（lint 或 inflow gate 代码），验收标准=构造一张缺 checklist 引用的 INFRA 草稿单送 lint 必须 fail",
+    "C-B（对应 AP-NO-FAKE）：两黄金样例过 wo-lint exit 0 的输出作为 S4 证据落盘"
+  ],
+  "verification": [
+    {
+      "id": "MAP-V1",
+      "processRef": "⑤ 验证 · kind-map JSON + 代码卡点在盘",
+      "qualityGoalId": "AP-ORCH-HOOK",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#answers.AP-ORCH-HOOK",
+      "action": "kind-map 文件含 infra/mgmt→checklist 路径；lint 或 inflow gate 源码含 wo-kind-checklist-map 字符串（代码卡点，非仅文档）",
+      "command": "python3 -c \"import json,pathlib,sys; mp=pathlib.Path('data/ops')/('wo-kind-checklist-map-v1'+'.json'); assert mp.is_file(), mp; m=json.loads(mp.read_text(encoding='utf-8')); kinds=m.get('kinds') or m.get('map') or m; assert isinstance(kinds,dict), kinds; infra=kinds.get('infra') or {}; mgmt=kinds.get('mgmt') or {}; def checklist_of(x):\n  if isinstance(x,str): return x\n  if isinstance(x,dict): return x.get('checklist') or x.get('checklistPath') or x.get('path') or ''\n  return ''\nassert 'infra-v1' in checklist_of(infra), infra; assert 'mgmt-v1' in checklist_of(mgmt), mgmt; srcs=[pathlib.Path('scripts')/('wo-verify-command-lint'+'.py'), pathlib.Path('scripts')/('vp-inflow-process-gate'+'.py')]; hits=[str(p) for p in srcs if p.is_file() and 'wo-kind-checklist-map' in p.read_text(encoding='utf-8')]; assert hits, 'C-A code hook missing in lint/gate scripts'; print('OK MAP-V1', {'infra':checklist_of(infra),'mgmt':checklist_of(mgmt),'hooks':hits})\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-WO-KIND-MAP-01-MAP-V1.txt",
+      "expect": "exit 0；map 含 infra/mgmt；脚本含 kind-map 查表代码"
+    },
+    {
+      "id": "MAP-CA",
+      "processRef": "⑤ 验证 · C-A 负样本：缺 checklist 引用的 INFRA 草稿 lint 必须 FAIL",
+      "qualityGoalId": "C-A",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#s1Conditions[0]",
+      "action": "物化缺 infra checklist 引用的 INFRA 草稿；跑 wo-verify-command-lint --gate；须 exit≠0；原始输出落盘作 C-A 证据",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys,tempfile; draft={'id':'WO-INFRA-KIND-MAP-NEG-SAMPLE','kind':'infra','title':'neg-sample-missing-checklist-ref','status':'open','owner':{'memberId':'ag-chenzhengfei','role':'dev'},'goal':'neg','deliverables':['x'],'dependsOn':[],'verification':[{'id':'NEG-1','qualityGoalId':'FAKE-NO-CHECKLIST','action':'invented','command':'python3 -c \\\"print(1)\\\"','evidence':'data/ops/wo-verify/WO-INFRA-KIND-MAP-NEG-SAMPLE-NEG-1.txt','expect':'exit 0'}],'releasePlan':{'schemaVersion':'wo-release-plan-v1','planRef':'data/ops/vc-v1-c10-release-plan-v1.json','deliveryMilestone':'C10','targetBuild':'V1R100C10B13','deliveryClass':'backlog'}}; td=pathlib.Path('data/ops/wo-verify'); td.mkdir(parents=True,exist_ok=True); dp=td/('WO-DEV-WO-KIND-MAP-01-neg-draft'+'.json'); dp.write_text(json.dumps(draft,ensure_ascii=False,indent=2),encoding='utf-8'); r=subprocess.run([sys.executable,'scripts/wo-verify-command-lint.py','--wo',str(dp),'--gate'],capture_output=True,text=True); body=(r.stdout or '')+('\\n'+(r.stderr or '')); out=td/('WO-DEV-WO-KIND-MAP-01-MAP-CA'+'.txt'); out.write_text(body+('\\n# exit='+str(r.returncode)+'\\n'),encoding='utf-8'); assert r.returncode!=0, ('C-A expected lint FAIL for missing checklist ref, got 0', body[-500:]); print('OK MAP-CA neg lint exit', r.returncode)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-WO-KIND-MAP-01-MAP-CA.txt",
+      "expect": "exit 0（本条验收命令）；负样本草稿 wo-lint exit≠0"
+    },
+    {
+      "id": "MAP-CB",
+      "processRef": "⑤ 验证 · C-B 正样本：两黄金样例 wo-lint exit 0",
+      "qualityGoalId": "C-B",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#s1Conditions[1]",
+      "action": "对 _examples 下 INFRA/MGMT 黄金样例各跑 wo-verify-command-lint --gate；须双绿；tee 到 data/ops/wo-lint/",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys; root=pathlib.Path('data/work-orders')/('_examples'); names=['WO-INFRA-GOLDEN-01','WO-MGMT-GOLDEN-01']; lint_dir=pathlib.Path('data/ops/wo-lint'); lint_dir.mkdir(parents=True,exist_ok=True); results=[];\nfor n in names:\n p=root/(n+'.json'); assert p.is_file(), p; r=subprocess.run([sys.executable,'scripts/wo-verify-command-lint.py','--wo',str(p),'--gate'],capture_output=True,text=True); body=(r.stdout or '')+('\\n'+(r.stderr or '')); (lint_dir/(n+'-lint.txt')).write_text(body+('\\n# exit='+str(r.returncode)+'\\n'),encoding='utf-8'); results.append((n,r.returncode));\nassert all(c==0 for _,c in results), results; ev=pathlib.Path('data/ops/wo-verify')/('WO-DEV-WO-KIND-MAP-01-MAP-CB'+'.txt'); ev.parent.mkdir(parents=True,exist_ok=True); ev.write_text(json.dumps({'ok':True,'results':results},ensure_ascii=False,indent=2),encoding='utf-8'); print('OK MAP-CB', results)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-WO-KIND-MAP-01-MAP-CB.txt",
+      "expect": "exit 0；两黄金样例 lint exit 0 且 lint 文件落盘"
+    },
+    {
+      "id": "MAP-LINT",
+      "processRef": "⑤ 验证 · 建单契约仍绿",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-WO-KIND-MAP-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-WO-KIND-MAP-01-lint.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/ops/wo-kind-checklist-map-v1.json",
+      "scripts/wo-verify-command-lint.py",
+      "scripts/vp-inflow-process-gate.py",
+      "data/work-orders/_examples/",
+      "data/ops/wo-lint/WO-INFRA-GOLDEN-01-lint.txt",
+      "data/ops/wo-lint/WO-MGMT-GOLDEN-01-lint.txt",
+      "data/ops/wo-verify/WO-DEV-WO-KIND-MAP-01-"
+    ],
+    "relatedVerifyIds": [
+      "MAP-V1",
+      "MAP-CA",
+      "MAP-CB",
+      "MAP-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-WO-KIND-MAP-01]"
+  },
+  "tags": [
+    "WO-KIND-CHECKLISTS",
+    "kind-map",
+    "C-A",
+    "C-B",
+    "optionalParallel",
+    "P1",
+    "AP-ORCH-HOOK"
+  ],
+  "createdAt": "2026-07-15T15:28:52+08:00",
+  "updatedAt": "2026-07-15T15:28:52+08:00",
+  "notes": [
+    "硬条件 C-A/C-B 已注入 verification（MAP-CA / MAP-CB）；禁止文档-only 挂钩。",
+    "dependsOn 两清单单：先有 infra-v1/mgmt-v1 再映射与样例。",
+    "并行治理债：不挡 B07 SYS。",
+    "禁止代登 version-manifest。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B13",
+    "buildCode": "B13",
+    "deliveryClass": "backlog",
+    "inferredFrom": "plan",
+    "sliceId": null,
+    "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#nextActions[order=0]",
+    "note": "工单类型清单沉淀 · kind-map 代码卡点 + 黄金样例；与 B07 并行"
+  }
+}

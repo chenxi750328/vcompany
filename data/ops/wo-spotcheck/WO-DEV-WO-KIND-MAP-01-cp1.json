@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-DEV-WO-KIND-MAP-01",
+  "checkedAt": "2026-07-15T15:31:08+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "MAP-V1",
+          "AP-ORCH-HOOK"
+        ],
+        [
+          "MAP-CA",
+          "C-A"
+        ],
+        [
+          "MAP-CB",
+          "C-B"
+        ],
+        [
+          "MAP-LINT",
+          "DEV-GATE-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}
