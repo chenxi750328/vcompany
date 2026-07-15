@@ -1,0 +1,109 @@
+{
+  "id": "WO-MGMT-WO-LINT-TEST-COV-01",
+  "kind": "mgmt",
+  "title": "管理·wo-lint 升闸（TEST 须覆盖矩阵）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-TEST-COV-MATRIX-RULES-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenxiaoer",
+    "displayName": "陈小二",
+    "role": "po",
+    "note": "PO：wo-verify-command-lint 对 kind∈{test,TEST}（及含测试交付）强制引用覆盖矩阵 gate/checklist 项"
+  },
+  "goal": "升级 scripts/wo-verify-command-lint.py：对 kind∈{test,TEST} 及含测试交付的 WO，强制 verification 引用覆盖矩阵 gate（m0-test-coverage-matrix-gate）或 checklist 项 Q-TST-COV-* / Q-TST-REV-INDEP；缺则 lint --gate FAIL。保持原有反作弊规则（; true / echo OK / 纯存在性）不变。依赖 WO-TEST-COV-MATRIX-RULES-01 先落 checklist+gate。",
+  "deliverables": [
+    "scripts/wo-verify-command-lint.py — TEST/测试交付强制覆盖矩阵引用",
+    "data/ops/wo-verify/WO-MGMT-WO-LINT-TEST-COV-01-*.txt — 升闸证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/ops/president-signoff/CEO-DECISION-C10-B06-REVOKE-20260715.json",
+      "data/human-vp/outbox/VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715.json",
+      "data/human-vp/outbox/VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715.json#reentryGates",
+      "data/human-vp/outbox/VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715.json#orders[to=ag-chenxiaoer]",
+      "data/work-orders/WO-TEST-COV-MATRIX-RULES-01.json",
+      "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01"
+    ],
+    "presidentDecisionId": "CEO-DECISION-C10-B06-REVOKE-20260715",
+    "vpOrderId": "VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715",
+    "dependsOnNote": "须先完成 test-v1 COV 项与 matrix gate"
+  },
+  "verification": [
+    {
+      "id": "LINT-COV-V1",
+      "processRef": "⑤ 验证 · lint 源码含 TEST 覆盖矩阵强制",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "wo-verify-command-lint.py 对 test/TEST（或测试交付）强制检查覆盖矩阵/Q-TST-COV；缺引用须产 issue；原 BANNED/存在性规则仍在",
+      "command": "python3 -c \"import pathlib,re,sys; t=pathlib.Path('scripts')/('wo-verify-command-lint'+'.py'); src=t.read_text(encoding='utf-8'); assert 'BANNED' in src and '_is_existence_only' in src, 'anti-cheat missing'; assert ('Q-TST-COV' in src) or ('coverage-matrix' in src) or ('m0-test-coverage-matrix-gate' in src), 'missing coverage force'; assert re.search(r'kind.*test|test.*kind|TEST', src, re.I), 'missing test-kind binding'; out=pathlib.Path('data/ops/wo-verify')/('WO-MGMT-WO-LINT-TEST-COV-01-LINT-COV-V1'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('OK LINT-COV-V1\\n',encoding='utf-8'); print('OK LINT-COV-V1')\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-WO-LINT-TEST-COV-01-LINT-COV-V1.txt",
+      "expect": "exit 0；lint 源含 TEST 覆盖强制且保留反作弊"
+    },
+    {
+      "id": "LINT-COV-V2",
+      "processRef": "⑤ 验证 · 缺矩阵 TEST WO 须被 lint 打红",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "构造临时 sample：kind=test 且 verification 无 coverage/Q-TST-COV 引用时，lint_wo 须返回非空 issues（证明升闸生效）",
+      "command": "python3 -c \"import importlib.util,json,pathlib,sys,tempfile; p=pathlib.Path('scripts')/('wo-verify-command-lint'+'.py'); spec=importlib.util.spec_from_file_location('wvl', p); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); sample={'id':'WO-TEST-LINT-COV-PROBE','kind':'test','status':'open','verification':[{'id':'X','command':'python3 -c \\\"print(1)\\\"','qualityGoalId':'Q-TST-001','checklistRef':'data/role-standards/checklists/test-v1.json#Q-TST-001'}],'releasePlan':{'planRef':'data/ops/vc-v1-c10-release-plan-v1.json','deliveryMilestone':'C10','targetBuild':'backlog','deliveryClass':'backlog'}}; td=pathlib.Path(tempfile.mkdtemp()); fp=td/('probe'+'.json'); fp.write_text(json.dumps(sample),encoding='utf-8'); issues=m.lint_wo(fp); assert issues, ('expected coverage issues, got empty', issues); out=pathlib.Path('data/ops/wo-verify')/('WO-MGMT-WO-LINT-TEST-COV-01-LINT-COV-V2'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'ok':True,'issues':issues},ensure_ascii=False,indent=2),encoding='utf-8'); print('OK LINT-COV-V2', issues)\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-WO-LINT-TEST-COV-01-LINT-COV-V2.txt",
+      "expect": "exit 0；缺矩阵 sample 被 lint 打红"
+    },
+    {
+      "id": "LINT-COV-SELF",
+      "processRef": "⑤ 验证 · 本单 lint",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-WO-LINT-TEST-COV-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-MGMT-WO-LINT-TEST-COV-01-lint.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/wo-verify-command-lint.py",
+      "data/ops/wo-verify/WO-MGMT-WO-LINT-TEST-COV-01-"
+    ],
+    "relatedVerifyIds": [
+      "LINT-COV-V1",
+      "LINT-COV-V2",
+      "LINT-COV-SELF"
+    ],
+    "commitPolicy": "commit 首行 [WO-MGMT-WO-LINT-TEST-COV-01]"
+  },
+  "tags": [
+    "B06-ACCEPTANCE-REVOKE",
+    "wo-lint",
+    "Q-TST-COV-MATRIX",
+    "P0",
+    "reentryGate"
+  ],
+  "createdAt": "2026-07-15T16:53:39+08:00",
+  "updatedAt": "2026-07-15T16:53:39+08:00",
+  "notes": [
+    "verification 锚定 MGMT-LINT-01；升闸判据实例化自 VP-ORDER#reentryGates（wo-lint 升闸挂覆盖矩阵）。",
+    "dependsOn WO-TEST-COV-MATRIX-RULES-01：先有 checklist 项与 gate，再强制 lint 引用。",
+    "禁止削弱原有反作弊 BANNED/existence-only。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B13",
+    "buildCode": "B13",
+    "deliveryClass": "backlog",
+    "inferredFrom": "plan",
+    "sliceId": null,
+    "executeOrderRef": "data/human-vp/outbox/VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715.json#orders[to=ag-chenxiaoer]",
+    "note": "B06 打回再入门禁 · wo-lint 升闸；挂 B13 backlog"
+  }
+}

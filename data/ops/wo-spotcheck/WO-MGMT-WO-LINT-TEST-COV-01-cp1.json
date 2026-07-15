@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-MGMT-WO-LINT-TEST-COV-01",
+  "checkedAt": "2026-07-15T16:54:15+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "LINT-COV-V1",
+          "MGMT-LINT-01"
+        ],
+        [
+          "LINT-COV-V2",
+          "MGMT-LINT-01"
+        ],
+        [
+          "LINT-COV-SELF",
+          "MGMT-LINT-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}
