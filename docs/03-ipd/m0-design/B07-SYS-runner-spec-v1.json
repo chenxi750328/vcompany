@@ -25,20 +25,26 @@
   "evidencePathPrefix": "data/ops/wo-verify/B07-SYS-",
   "revPathConvention": "data/reviews/REV-testcase-B07-SYS-",
   "c1FullText": "C-1【全跑铁律落地·注入 SPEC/EXEC WO】：用例集冻结=registry 7 例基线（已核验完整）；每例机读定义（ID↔步骤↔期望↔evidence）；总命令写死且收集数=用例数（禁 deselect/filter，审计将查 runner 参数与脚本）；若 TE 预判某例 B07 无法通过→knownExpectedFail[]（ID+原因+归属修复build+owner）写进 SPEC 文档并送增量审计裁定，白名单用例照样真跑落真实 FAIL；EXEC WO verification 须含逐例结果证据（ID+PASS/FAIL+日志指针），只交 exit code 不算。硬禁：runner 不得含 --deselect/--lf/--ff/-k；expectedCollectCount 必须等于 7；逐例 evidence 落 data/ops/wo-verify/B07-SYS-*。",
-  "knownExpectedFail": [
-    {
-      "id": "M0-TRY-DEP",
-      "reason": "scripts/m0-deploy-api-gate.py 尚未入库（2026-07-15 SPEC 时点盘查缺位）；DEP 用例依赖 WO-INFRA-B07-SCRIPT-RESTORE-01 补齐后方可真绿",
-      "fixOwner": "V1R100C10B07",
-      "owner": "ag-chenzhengfei"
-    },
-    {
-      "id": "M0-TRY-INT",
-      "reason": "scripts/m0-runtime-checkout-resolve.py 尚未入库（2026-07-15 SPEC 时点盘查缺位）；INT 用例依赖 WO-INFRA-B07-SCRIPT-RESTORE-01 补齐后方可真绿",
-      "fixOwner": "V1R100C10B07",
-      "owner": "ag-chenzhengfei"
-    }
-  ],
+  "knownExpectedFail": {
+    "status": "withdrawn",
+    "withdrawnAt": "2026-07-15T15:25:35+08:00",
+    "deltaRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-B07-SYS-KEF-DELTA.json",
+    "priorEntries": [
+      {
+        "id": "M0-TRY-DEP",
+        "reason": "scripts/m0-deploy-api-gate.py 尚未入库（2026-07-15 SPEC 时点盘查缺位）；DEP 用例依赖 WO-INFRA-B07-SCRIPT-RESTORE-01 补齐后方可真绿",
+        "fixOwner": "V1R100C10B07",
+        "owner": "ag-chenzhengfei"
+      },
+      {
+        "id": "M0-TRY-INT",
+        "reason": "scripts/m0-runtime-checkout-resolve.py 尚未入库（2026-07-15 SPEC 时点盘查缺位）；INT 用例依赖 WO-INFRA-B07-SCRIPT-RESTORE-01 补齐后方可真绿",
+        "fixOwner": "V1R100C10B07",
+        "owner": "ag-chenzhengfei"
+      }
+    ],
+    "note": "COND-1：白名单撤销；EXEC 7/7 全绿，不再接受 M0-TRY-* 预期失败"
+  },
   "caseDefs": [
     {
       "id": "SYS-02",
@@ -111,6 +117,11 @@
       "arRef": "scripts/m0-runtime-checkout-resolve.py"
     }
   ],
-  "updatedAt": "2026-07-15T14:50:00+08:00",
-  "author": "ag-chenzhengqi"
+  "updatedAt": "2026-07-15T15:25:35+08:00",
+  "author": "ag-chenzhengqi",
+  "execPolicy": {
+    "requireAllPass": true,
+    "expectedCollectCount": 7,
+    "forbidKnownExpectedFail": true
+  }
 }
