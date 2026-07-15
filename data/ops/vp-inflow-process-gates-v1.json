@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "vp-inflow-process-gates-v1",
+  "id": "vp-inflow-process-gates-v1",
+  "updatedAt": "2026-07-15T12:00:00+08:00",
+  "purpose": "把陈克劳事后审计常见 P0 前移为流程内机读门禁，减少补救式放行",
+  "presidentBaselineRef": "data/ops/president-signoff/PRESIDENT-BASELINE-CHALLENGE-GATE-20260715.json",
+  "modes": {
+    "peer-declared": {
+      "when": "WO.peerReview / peerReviewer 非空",
+      "failIf": "对应 AG outbox 无含 woId 的 peer 记录且无 peerWaived=true 留痕"
+    },
+    "cp1-spotcheck": {
+      "when": "checker 派发前；或 WO 挂 release-plan build 的 verification",
+      "failIf": "无 data/ops/wo-spotcheck/<woId>-cp1.json 且无 --allow-legacy"
+    },
+    "ccb-baseline": {
+      "when": "CCB topic 触及 exitCriteria/验收语义/质量硬门",
+      "failIf": "requiresPresident≠true 或无总裁列席/批准证据却 verdict=PASS"
+    },
+    "ec-literal": {
+      "when": "release-plan build 含『系统测』类 EC",
+      "failIf": "唯一绿证是 slice-integration / alignment 探针且无 SYS 真跑 evidence"
+    },
+    "release-preflight": {
+      "when": "总裁台拟置『待签批』或登记 build 前",
+      "require": [
+        "president baseline gate 文件在盘",
+        "无生效中的无效降级 CCB 被当作放行依据",
+        "EC 字面证据",
+        "processAudit / 内容门 /（新脚本则 CR）最新足够"
+      ]
+    }
+  },
+  "ecKeywordHints": {
+    "系统测": {
+      "forbidSoleEvidenceGlobs": [
+        "**/m0-stack-sched-alignment-test-gate.py*",
+        "**/B07-INTEGRATION*",
+        "**/slice-integration*"
+      ],
+      "requireEvidenceHints": [
+        "tests/system/",
+        "pytest",
+        "SYS-",
+        "B07-SYS"
+      ]
+    }
+  },
+  "baselineChallengeMarkers": [
+    "exitCriteria",
+    "降级",
+    "SEMANTIC-DOWNGRADE",
+    "系统测 PASS",
+    "验收语义",
+    "quality hard gate",
+    "AP-QA-PROCESS"
+  ]
+}

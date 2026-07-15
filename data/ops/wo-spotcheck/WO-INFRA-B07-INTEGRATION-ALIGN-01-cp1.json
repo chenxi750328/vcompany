@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-INFRA-B07-INTEGRATION-ALIGN-01",
+  "checkedAt": "2026-07-15T11:55:46+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "ALIGN-V1",
+          "AP-GATE-SCRIPT"
+        ],
+        [
+          "ALIGN-V2",
+          "B07-INTEGRATION"
+        ],
+        [
+          "ALIGN-V3",
+          "AP-GATE-SCRIPT"
+        ],
+        [
+          "ALIGN-LINT",
+          "DEV-GATE-01"
+        ]
+      ]
+    },
+    {
+      "id": "P-PEER",
+      "msg": "peer declared ag-chenzhengqiu — 派发后须有 outbox"
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

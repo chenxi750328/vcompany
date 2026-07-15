@@ -128,6 +128,33 @@ def lint_wo(path: Path) -> list[str]:
                         f"{vid}: command script missing on disk: {rel} "
                         f"(tool completeness)"
                     )
+
+    # peerReview 终态须有 outbox 留痕（流程内门禁；陈克劳 AP-PEER-DECLARED）
+    pr = wo.get("peerReview") or wo.get("peerReviewer")
+    if pr is not None and pr != "" and pr != {}:
+        mid = pr if isinstance(pr, str) else (pr.get("memberId") or pr.get("id") or "")
+        mid = str(mid).strip()
+        if not mid:
+            issues.append("peerReview declared without memberId")
+        elif wo.get("peerWaived") is not True and wo.get("status") in (
+            "awaiting_acceptance",
+            "done",
+            "closed",
+        ):
+            try:
+                _scripts = Path(__file__).resolve().parent
+                if str(_scripts) not in sys.path:
+                    sys.path.insert(0, str(_scripts))
+                from vp_inflow_peer import peer_outbox_hits
+
+                hits = peer_outbox_hits(VC, str(wo.get("id") or ""), mid)
+                if not hits:
+                    issues.append(
+                        f"peerReview={mid} but no outbox JSON for {wo.get('id')} "
+                        f"(vp-inflow-process-gate --mode peer-declared)"
+                    )
+            except Exception as e:
+                issues.append(f"peerReview check error: {e}")
     return issues
 
 
