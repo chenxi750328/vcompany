@@ -1,0 +1,8 @@
+# id=RESTORE-V3
+# command=
+# python3 -c "import pathlib,sys; ev=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RESTORE-01-RESTORE-V2'+'.txt'); assert ev.is_file(); t=ev.read_text(encoding='utf-8'); assert 'collected=' in t and '# exit=0' in t; assert 'm0-stack-sched-alignment-test-gate' not in t or 'pytest' in t.lower(); print('OK RESTORE-V3')"
+# executorOutbox=data/chenzhengfei/outbox/WO-DEV-B07-SYS-RESTORE-01-dispatch-20260715.json
+# exit=0
+OK RESTORE-V3
+
+# EXIT=0

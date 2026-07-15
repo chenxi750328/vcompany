@@ -1,0 +1,15 @@
+# executorOutbox=data/chenzhengfei/outbox/WO-DEV-B07-SYS-RESTORE-01-dispatch-20260715.json
+# checker=vc-wo-checker
+tests/system/test_m0_policy_system.py::TestSys05Policy::test_policy_loads
+tests/system/test_m0_policy_system.py::TestSys06ChenzhengguRoute::test_channel_config
+tests/system/test_m0_policy_system.py::TestSys09ExecGateDebt::test_exec_gate
+tests/system/test_m0_policy_system.py::TestM0TryDep::test_deploy_api_gate
+tests/system/test_m0_policy_system.py::TestM0TryInt::test_checkout_resolve_integration
+tests/system/test_m0_sched_system.py::TestSys02DispatchChain::test_e2e_dispatch
+tests/system/test_m0_sched_system.py::TestSys04FastSchedulerTick::test_real_executor_tick_under_5s
+
+7 tests collected in 0.01s
+
+
+# collected=7
+# exit=0

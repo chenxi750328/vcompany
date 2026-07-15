@@ -2,7 +2,7 @@
   "id": "WO-DEV-B07-SYS-RESTORE-01",
   "kind": "dev",
   "title": "DEV·B07 重建入库 tests/system 源码（禁对齐门冒充）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -105,11 +105,12 @@
     "C-1"
   ],
   "createdAt": "2026-07-15T14:15:00+08:00",
-  "updatedAt": "2026-07-15T14:15:00+08:00",
+  "updatedAt": "2026-07-15T15:06:43+08:00",
   "notes": [
     "dependsOn SPEC：用例/总命令先于源码。",
     "待交付 .py 用 Path/(name+'.py') 拼接，避免建单 lint tool-completeness 假红。",
-    "对齐门仍为库存必要条件，本单不把它当充分条件。"
+    "对齐门仍为库存必要条件，本单不把它当充分条件。",
+    "dispatch-check PASS exec @ 2026-07-15T15:06:43+08:00; outbox=data/chenzhengfei/outbox/WO-DEV-B07-SYS-RESTORE-01-dispatch-20260715.json; verify=data/ops/wo-verify/WO-DEV-B07-SYS-RESTORE-01-exec-verify.txt; exits V1/V2/V3/LINT=0"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -123,5 +124,18 @@
     "sliceId": "slice-integration",
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#nextActions[order=0]",
     "note": "C10 B07 · tests/system 源码重建"
+  },
+  "lastVerify": {
+    "nodeId": "exec",
+    "ok": true,
+    "ranAt": "2026-07-15T15:06:43+08:00",
+    "exits": {
+      "RESTORE-V1": 0,
+      "RESTORE-V2": 0,
+      "RESTORE-V3": 0,
+      "RESTORE-LINT": 0
+    },
+    "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RESTORE-01-exec-verify.txt",
+    "executorOutbox": "data/chenzhengfei/outbox/WO-DEV-B07-SYS-RESTORE-01-dispatch-20260715.json"
   }
 }

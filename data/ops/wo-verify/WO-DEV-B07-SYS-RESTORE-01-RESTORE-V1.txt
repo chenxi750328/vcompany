@@ -1,0 +1,14 @@
+# id=RESTORE-V1
+# command=
+# python3 -c "import pathlib,subprocess,sys; names=['test_m0_sched_system','test_m0_policy_system']; root=pathlib.Path('tests/system'); missing=[]; untracked=[];
+for n in names:
+ p=root/(n+'.py');
+ if not p.is_file(): missing.append(str(p)); continue
+ tracked=subprocess.check_output(['git','ls-files','--',str(p)],text=True).strip();
+ if not tracked: untracked.append(str(p))
+assert not missing and not untracked, {'missing':missing,'untracked':untracked}; print('OK RESTORE-V1', names)"
+# executorOutbox=data/chenzhengfei/outbox/WO-DEV-B07-SYS-RESTORE-01-dispatch-20260715.json
+# exit=0
+OK RESTORE-V1 ['test_m0_sched_system', 'test_m0_policy_system']
+
+# EXIT=0

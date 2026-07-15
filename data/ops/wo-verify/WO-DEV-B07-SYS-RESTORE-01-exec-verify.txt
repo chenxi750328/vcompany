@@ -1,0 +1,60 @@
+# WO-DEV-B07-SYS-RESTORE-01 node=exec verification
+# ranAt=2026-07-15T15:06:24.892892+08:00
+# executorOutbox=data/chenzhengfei/outbox/WO-DEV-B07-SYS-RESTORE-01-dispatch-20260715.json
+
+======== RESTORE-V1 ========
+# id=RESTORE-V1
+# command=
+# python3 -c "import pathlib,subprocess,sys; names=['test_m0_sched_system','test_m0_policy_system']; root=pathlib.Path('tests/system'); missing=[]; untracked=[];
+for n in names:
+ p=root/(n+'.py');
+ if not p.is_file(): missing.append(str(p)); continue
+ tracked=subprocess.check_output(['git','ls-files','--',str(p)],text=True).strip();
+ if not tracked: untracked.append(str(p))
+assert not missing and not untracked, {'missing':missing,'untracked':untracked}; print('OK RESTORE-V1', names)"
+# executorOutbox=data/chenzhengfei/outbox/WO-DEV-B07-SYS-RESTORE-01-dispatch-20260715.json
+# exit=0
+OK RESTORE-V1 ['test_m0_sched_system', 'test_m0_policy_system']
+
+# EXIT=0
+
+
+======== RESTORE-V2 ========
+# executorOutbox=data/chenzhengfei/outbox/WO-DEV-B07-SYS-RESTORE-01-dispatch-20260715.json
+# checker=vc-wo-checker
+tests/system/test_m0_policy_system.py::TestSys05Policy::test_policy_loads
+tests/system/test_m0_policy_system.py::TestSys06ChenzhengguRoute::test_channel_config
+tests/system/test_m0_policy_system.py::TestSys09ExecGateDebt::test_exec_gate
+tests/system/test_m0_policy_system.py::TestM0TryDep::test_deploy_api_gate
+tests/system/test_m0_policy_system.py::TestM0TryInt::test_checkout_resolve_integration
+tests/system/test_m0_sched_system.py::TestSys02DispatchChain::test_e2e_dispatch
+tests/system/test_m0_sched_system.py::TestSys04FastSchedulerTick::test_real_executor_tick_under_5s
+
+7 tests collected in 0.01s
+
+
+# collected=7
+# exit=0
+
+
+======== RESTORE-V3 ========
+# id=RESTORE-V3
+# command=
+# python3 -c "import pathlib,sys; ev=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RESTORE-01-RESTORE-V2'+'.txt'); assert ev.is_file(); t=ev.read_text(encoding='utf-8'); assert 'collected=' in t and '# exit=0' in t; assert 'm0-stack-sched-alignment-test-gate' not in t or 'pytest' in t.lower(); print('OK RESTORE-V3')"
+# executorOutbox=data/chenzhengfei/outbox/WO-DEV-B07-SYS-RESTORE-01-dispatch-20260715.json
+# exit=0
+OK RESTORE-V3
+
+# EXIT=0
+
+
+======== RESTORE-LINT ========
+exit=0
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-B07-SYS-RESTORE-01.json": []
+  }
+}
+
+# EXIT=0

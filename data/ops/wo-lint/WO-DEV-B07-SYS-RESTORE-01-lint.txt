@@ -1,6 +1,9 @@
+# RESTORE-LINT / also pre-dispatch lint evidence
 {
   "ok": true,
   "issues": {
     "WO-DEV-B07-SYS-RESTORE-01.json": []
   }
 }
+
+# EXIT=0
