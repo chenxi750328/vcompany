@@ -2,3 +2,4 @@
   "ok": true,
   "n": 7
 }
+exit=0

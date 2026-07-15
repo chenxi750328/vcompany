@@ -2,7 +2,7 @@
   "id": "WO-TEST-B07-SYS-SPEC-01",
   "kind": "test",
   "title": "TEST·B07 SYS 用例/方案机读定义（C-1 全跑铁律 · Q-TST-001/002）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -119,7 +119,7 @@
     "Q-TST-002"
   ],
   "createdAt": "2026-07-15T14:15:00+08:00",
-  "updatedAt": "2026-07-15T14:54:06+08:00",
+  "updatedAt": "2026-07-15T14:58:45+08:00",
   "notes": [
     "S3 建单：verification 锚定 test-v1 Q-TST-001/002/TST-LIVE-01 + 审计 C-1（m0-test-plan/case-gate.py 盘上缺失，故用内容断言参数化，不引用缺失脚本以免 tool-completeness 假红）。",
     "C-1 全文注入 goal + s3ConditionsInjected + SPEC-V3；非 optional。",
@@ -143,5 +143,9 @@
     "sliceId": "slice-integration",
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#nextActions[order=0]",
     "note": "C10 B07 诚实系统测 · SPEC 先行（用例定义于源码）"
-  }
+  },
+  "closedAt": "2026-07-15T14:58:45+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/ops/wo-verify/WO-TEST-B07-SYS-SPEC-01-SPEC-verify.txt",
+  "closeNote": "reporter-confirm SPEC"
 }

@@ -4,3 +4,4 @@
   "collect": 7,
   "kefN": 2
 }
+exit=0

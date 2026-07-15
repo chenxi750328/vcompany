@@ -11,3 +11,4 @@
     "M0-TRY-INT"
   ]
 }
+exit=0
