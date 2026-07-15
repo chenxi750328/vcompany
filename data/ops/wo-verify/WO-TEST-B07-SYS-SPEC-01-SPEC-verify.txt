@@ -1,0 +1,55 @@
+# wo-verify WO-TEST-B07-SYS-SPEC-01 node=SPEC
+# ranAt=2026-07-15T14:53:50.499923+08:00
+# executorOutbox=data/chenzhengqi/outbox/WO-TEST-B07-SYS-SPEC-01-SPEC-dispatch-20260715.json
+# checker=vc-wo-checker
+# note=re-verify after orchestrator fix SPEC-V2 command syntax (commit 690d0c64)
+
+========== SPEC-V1 ==========
+$ python3 -c "import json,pathlib,re,sys; want=['SYS-02','SYS-04','SYS-05','SYS-06','SYS-09','M0-TRY-DEP','M0-TRY-INT']; plan=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-测试方案_V1.md'); spec=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json'); assert plan.is_file(), 'missing plan md'; t=plan.read_text(encoding='utf-8'); assert re.search(r'(?i)sys|系统测', t), 'plan missing sys scope'; miss=[i for i in want if i not in t]; assert not miss, ('plan missing ids', miss); assert 'deselect' in t.lower() or '禁 deselect' in t or 'forbiddenRunnerFlags' in t; s=json.loads(spec.read_text(encoding='utf-8')); assert s.get('expectedCollectCount')==7 and s.get('totalCommand'); assert len(s.get('testCaseIds') or [])==7; out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-SYS-SPEC-01-SPEC-V1'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(json.dumps({'ok':True,'totalCommand':s.get('totalCommand'),'ids':s.get('testCaseIds')},ensure_ascii=False,indent=2)+'\n',encoding='utf-8'); print('OK SPEC-V1')"
+
+OK SPEC-V1
+
+exit=0
+
+========== SPEC-V2 ==========
+$ python3 -c "import json,pathlib,re,sys; want=['SYS-02','SYS-04','SYS-05','SYS-06','SYS-09','M0-TRY-DEP','M0-TRY-INT']; cases=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-测试用例_V1.md'); specp=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json'); assert cases.is_file() and specp.is_file(); ct=cases.read_text(encoding='utf-8'); s=json.loads(specp.read_text(encoding='utf-8')); defs={d['id']:d for d in (s.get('caseDefs') or []) if isinstance(d,dict) and d.get('id')}; miss=[i for i in want if i not in defs]; assert not miss, ('caseDefs missing', miss); bad=[];
+for i in want:
+ d=defs[i];
+ if not (d.get('steps') and d.get('expect') and d.get('evidencePath')): bad.append(('fields',i));
+ if i not in ct: bad.append(('md',i));
+ assert 'OR-Ref' in ct and 'AR-Ref' in ct, 'missing OR/AR-Ref markers';
+assert not bad, bad; assert all(str(d.get('evidencePath','')).startswith('data/ops/wo-verify/B07-SYS-') for d in defs.values()); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-SYS-SPEC-01-SPEC-V2'+'.txt'); out.write_text(json.dumps({'ok':True,'n':len(want)},ensure_ascii=False,indent=2)+'\n',encoding='utf-8'); print('OK SPEC-V2')"
+
+OK SPEC-V2
+
+exit=0
+
+========== SPEC-V3 ==========
+$ python3 -c "import json,pathlib,sys; want={'SYS-02','SYS-04','SYS-05','SYS-06','SYS-09','M0-TRY-DEP','M0-TRY-INT'}; C1='C-1【全跑铁律落地·注入 SPEC/EXEC WO】：用例集冻结=registry 7 例基线（已核验完整）；每例机读定义（ID↔步骤↔期望↔evidence）；总命令写死且收集数=用例数（禁 deselect/filter，审计将查 runner 参数与脚本）；若 TE 预判某例 B07 无法通过→knownExpectedFail[]（ID+原因+归属修复build+owner）写进 SPEC 文档并送增量审计裁定，白名单用例照样真跑落真实 FAIL；EXEC WO verification 须含逐例结果证据（ID+PASS/FAIL+日志指针），只交 exit code 不算'; reg=json.loads(pathlib.Path('data/ops/m0-branch-ft-sr-registry-v1.json').read_text(encoding='utf-8')); sl=next(s for s in reg.get('slices') or [] if s.get('id')=='slice-integration'); assert set(sl.get('testCaseIds') or [])==want; s=json.loads(pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json').read_text(encoding='utf-8')); ids=s.get('testCaseIds') or []; assert set(ids)==want and s.get('expectedCollectCount')==len(ids)==7; cmd=str(s.get('totalCommand') or ''); bad_flags=['--deselect','--lf','--ff']; assert not any(f in cmd for f in bad_flags), ('illegal flags in totalCommand', cmd); ff=[str(x).lower() for x in (s.get('forbiddenRunnerFlags') or [])]; assert any('deselect' in x for x in ff), ('forbiddenRunnerFlags must include deselect', ff); kef=s.get('knownExpectedFail'); assert isinstance(kef,list); 
+for e in kef:
+ assert isinstance(e,dict) and e.get('id') and e.get('reason') and e.get('fixOwner') and e.get('owner'), e;
+c1=str(s.get('c1FullText') or ''); assert ('knownExpectedFail' in c1) and (('禁 deselect' in c1) or ('deselect' in c1.lower())); assert ('逐例' in c1) or ('只交 exit' in c1); assert ('全跑铁律' in c1) or (C1[:12] in c1); assert str(s.get('revPathConvention') or '').startswith('data/reviews/REV-testcase-B07-SYS-'); reviews=pathlib.Path('data/reviews'); assert reviews.is_dir() and (reviews/'.gitkeep').is_file(); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-SYS-SPEC-01-SPEC-V3'+'.txt'); out.write_text(json.dumps({'ok':True,'c1Injected':True,'collect':7,'kefN':len(kef)},ensure_ascii=False,indent=2)+'\n',encoding='utf-8'); print('OK SPEC-V3')"
+
+OK SPEC-V3
+
+exit=0
+
+========== SPEC-LINT ==========
+$ python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-B07-SYS-SPEC-01.json --gate
+
+{
+  "ok": true,
+  "issues": {
+    "WO-TEST-B07-SYS-SPEC-01.json": []
+  }
+}
+
+exit=0
+
+========== SUMMARY ==========
+SPEC-V1: exit=0 ok=True
+SPEC-V2: exit=0 ok=True
+SPEC-V3: exit=0 ok=True
+SPEC-LINT: exit=0 ok=True
+allOk=True
+exit=0

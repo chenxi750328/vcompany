@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "c1Injected": true,
+  "collect": 7,
+  "kefN": 2
+}

@@ -2,7 +2,7 @@
   "id": "WO-TEST-B07-SYS-SPEC-01",
   "kind": "test",
   "title": "TEST·B07 SYS 用例/方案机读定义（C-1 全跑铁律 · Q-TST-001/002）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -31,7 +31,10 @@
       "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B07].exitCriteria"
     ],
     "releasePlanBuild": "V1R100C10B07",
-    "auditConditionIds": ["C-1", "C-3"],
+    "auditConditionIds": [
+      "C-1",
+      "C-3"
+    ],
     "testCaseIds": [
       "SYS-02",
       "SYS-04",
@@ -116,11 +119,17 @@
     "Q-TST-002"
   ],
   "createdAt": "2026-07-15T14:15:00+08:00",
-  "updatedAt": "2026-07-15T14:15:00+08:00",
+  "updatedAt": "2026-07-15T14:54:06+08:00",
   "notes": [
     "S3 建单：verification 锚定 test-v1 Q-TST-001/002/TST-LIVE-01 + 审计 C-1（m0-test-plan/case-gate.py 盘上缺失，故用内容断言参数化，不引用缺失脚本以免 tool-completeness 假红）。",
     "C-1 全文注入 goal + s3ConditionsInjected + SPEC-V3；非 optional。",
-    "禁派发至 CP-1（write-cp1）过后再交 checker。"
+    "禁派发至 CP-1（write-cp1）过后再交 checker。",
+    {
+      "at": "2026-07-15T14:54:06+08:00",
+      "from": "vc-wo-checker",
+      "kind": "dispatch-check",
+      "text": "SPEC 节点 verification 全绿（SPEC-V1/V2/V3/SPEC-LINT）；executorOutbox=data/chenzhengqi/outbox/WO-TEST-B07-SYS-SPEC-01-SPEC-dispatch-20260715.json；verify=data/ops/wo-verify/WO-TEST-B07-SYS-SPEC-01-SPEC-verify.txt exit=0。申请 VP 验收关单；未关单；未派 RESTORE/EXEC。"
+    }
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",

@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "totalCommand": "python3 -m pytest tests/system -q --tb=short",
+  "ids": [
+    "SYS-02",
+    "SYS-04",
+    "SYS-05",
+    "SYS-06",
+    "SYS-09",
+    "M0-TRY-DEP",
+    "M0-TRY-INT"
+  ]
+}
