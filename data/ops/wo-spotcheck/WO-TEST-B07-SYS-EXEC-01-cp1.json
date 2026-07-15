@@ -1,12 +1,16 @@
 {
   "schemaVersion": "wo-cp1-spotcheck-v1",
   "woId": "WO-TEST-B07-SYS-EXEC-01",
-  "checkedAt": "2026-07-15T14:19:19+08:00",
+  "checkedAt": "2026-07-15T14:20:44+08:00",
   "checker": "human-vp",
   "findings": [
     {
       "id": "V-QUALITY-GOALS",
       "observed": [
+        [
+          "EXEC-TRACE",
+          "Q-TST-002"
+        ],
         [
           "EXEC-V1",
           "Q-TST-003"
@@ -24,11 +28,6 @@
           "TST-LIVE-01"
         ]
       ]
-    },
-    {
-      "id": "P-3",
-      "severity": "WARN",
-      "msg": "test WO 未挂 Q-TST-001/002 — 登记前须补或显式 defer+总裁/CCB(须总裁)"
     }
   ],
   "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"

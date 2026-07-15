@@ -54,6 +54,16 @@
   ],
   "verification": [
     {
+      "id": "EXEC-TRACE",
+      "processRef": "⑤ 验证 · Q-TST-001/002 上游 SPEC 真源仍在盘（执行前追溯）",
+      "qualityGoalId": "Q-TST-002",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-002",
+      "action": "断言 SPEC 方案/用例/runner-spec 在盘；7 例 ID 与 OR-Ref/AR-Ref 仍齐；totalCommand 与 expectedCollectCount=7 仍冻结（挂 Q-TST-001 范围一致性于同检）",
+      "command": "python3 -c \"import json,pathlib,sys; want=['SYS-02','SYS-04','SYS-05','SYS-06','SYS-09','M0-TRY-DEP','M0-TRY-INT']; plan=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-测试方案_V1.md'); cases=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-测试用例_V1.md'); specp=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json'); assert plan.is_file() and cases.is_file() and specp.is_file(); ct=cases.read_text(encoding='utf-8'); pt=plan.read_text(encoding='utf-8'); assert 'OR-Ref' in ct and 'AR-Ref' in ct; assert all(i in ct and i in pt for i in want); s=json.loads(specp.read_text(encoding='utf-8')); assert set(s.get('testCaseIds') or [])==set(want) and s.get('expectedCollectCount')==7 and s.get('totalCommand'); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-SYS-EXEC-01-EXEC-TRACE'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(json.dumps({'ok':True,'qg':['Q-TST-001','Q-TST-002'],'ids':want},ensure_ascii=False,indent=2)+'\\n',encoding='utf-8'); print('OK EXEC-TRACE')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-B07-SYS-EXEC-01-EXEC-TRACE.txt",
+      "expect": "exit 0；SPEC 真源与 7 例追溯仍绿"
+    },
+    {
       "id": "EXEC-V1",
       "processRef": "⑤ 验证 · C-1 全跑无非法 filter + 收集数=7 + 真跑",
       "qualityGoalId": "Q-TST-003",
@@ -105,6 +115,7 @@
       "data/ops/wo-verify/WO-TEST-B07-SYS-EXEC-01-"
     ],
     "relatedVerifyIds": [
+      "EXEC-TRACE",
       "EXEC-V1",
       "EXEC-V2",
       "EXEC-ALIGN",
