@@ -133,13 +133,14 @@
     "full-run"
   ],
   "createdAt": "2026-07-15T14:15:00+08:00",
-  "updatedAt": "2026-07-15T15:59:12.927822+08:00",
+  "updatedAt": "2026-07-15T16:00:45.057786+08:00",
   "notes": [
     "三依赖齐全：SPEC→RESTORE + INFRA∥ → EXEC。",
     "C-1 全文注入 goal/s3ConditionsInjected；EXEC-V2 强制逐例证据。",
     "S4 派发前须 CP-1；本编排器不派发。",
     "2026-07-15T15:31:44.430739+08:00 checker FAIL：SYS-02/04/06 红；见 WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt；返工包 data/chenzhengqi/inbox/WO-TEST-B07-SYS-EXEC-01-EXEC-rework-20260715.json",
-    "2026-07-15T15:59:12.927822+08:00 checker PASS（rework2）：7/7 绿；verify=WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt；status→awaiting_acceptance"
+    "2026-07-15T15:59:12.927822+08:00 checker PASS（rework2）：7/7 绿；verify=WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt；status→awaiting_acceptance",
+    "2026-07-15T16:00:45.057786+08:00 checker stamp commit：EXEC PASS rework2 · 7/7 · awaiting_acceptance（专属 dispatch-check 留痕）"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -198,6 +199,8 @@
       "M0-TRY-DEP": "PASS",
       "M0-TRY-INT": "PASS"
     },
-    "note": "COND-2 7/7 全绿；KEF withdrawn 无白名单；申请 VP 关单"
+    "note": "COND-2 7/7 全绿；KEF withdrawn 无白名单；申请 VP 关单",
+    "stampAt": "2026-07-15T16:00:45.057786+08:00",
+    "piggybackNote": "rework2 PASS evidence briefly co-committed in 67bf989; this stamp is the checker-owned PASS record"
   }
 }
