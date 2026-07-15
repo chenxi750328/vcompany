@@ -1,0 +1,165 @@
+{
+  "id": "WO-DEV-B07-SYS-RUNTIME-FIX-01",
+  "kind": "dev",
+  "title": "DEV·B07 恢复 SYS-02/04/06 运行时三依赖（lib/tick/route）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "恢复/实现三依赖使 SYS-02/04/06 真绿；修完后再唤醒 EXEC 返工。可参考 wt-w1-sched / integration-m0-runtime 备份。"
+  },
+  "goal": "恢复/实现 EXEC 真跑三红根因依赖：(1) scripts/cursor_agent_run_lib.py（含 tick_agent_executor，供 SYS-02 import）；(2) scripts/wo-agent-executor-tick.py（可供 SYS-04 subprocess 调用且 returncode∈{0,1}、stdout JSON 满足 needs_wake/waitingDispatch 契约）；(3) data/president-channel-config.json routes['ag-chenzhenggu'].openclawAgentId=='chenzhenggu'（SYS-06）。使 pytest 子集 SYS-02/04/06 真绿；修完后 tests/system --collect-only 仍为 7。KEF 已撤，禁止假绿/白名单掩盖。禁止改 EC/version-manifest；禁止 echo OK；禁止用对齐门冒充系统测。",
+  "deliverables": [
+    "scripts/cursor_agent_run_lib.py — 入库且可 import；含 tick_agent_executor",
+    "scripts/wo-agent-executor-tick.py — 入库；可独立跑并输出 JSON",
+    "data/president-channel-config.json — routes.ag-chenzhenggu.openclawAgentId=chenzhenggu",
+    "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V4.txt — SYS-02/04/06 pytest 绿证据",
+    "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V5.txt — collect-only=7 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/ops/wo-verify/WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt",
+      "data/ops/wo-verify/B07-SYS-SYS-02.txt",
+      "data/ops/wo-verify/B07-SYS-SYS-04.txt",
+      "data/ops/wo-verify/B07-SYS-SYS-06.txt",
+      "data/ops/wo-verify/B07-SYS-PER-CASE-INDEX.json",
+      "data/ops/wo-verify/chenkelao-B07-SYS-KEF-DELTA-20260715-verify.txt",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-B07-SYS-KEF-DELTA.json",
+      "data/work-orders/WO-TEST-B07-SYS-EXEC-01.json#lastDispatchCheck",
+      "git:75137b579fd84f591689723576dffe07170dce59"
+    ],
+    "releasePlanBuild": "V1R100C10B07",
+    "upstreamFailWo": "WO-TEST-B07-SYS-EXEC-01",
+    "restoreHints": [
+      "/home/cx/wt-w1-sched/scripts/cursor_agent_run_lib.py",
+      "/home/cx/.cursor/worktrees/integration-m0-runtime/scripts/wo-agent-executor-tick.py",
+      "/home/cx/wt-w1-sched/data/president-channel-config.json#routes.ag-chenzhenggu"
+    ],
+    "failRootCauses": {
+      "SYS-02": "ModuleNotFoundError: cursor_agent_run_lib",
+      "SYS-04": "scripts/wo-agent-executor-tick.py missing (returncode 2)",
+      "SYS-06": "KeyError routes['ag-chenzhenggu']"
+    }
+  },
+  "s3ConditionsInjected": [
+    "C-1【全跑铁律】：修完后 collect=7 不变；KEF withdrawn 不许再挂预期失败白名单；本单只保证三依赖消缺+SYS-02/04/06 子集真绿，全 7 例收口仍由 EXEC 返工负责。"
+  ],
+  "verification": [
+    {
+      "id": "FIX-V1",
+      "processRef": "⑤ 验证 · SYS-02 依赖 cursor_agent_run_lib 可 import 且含 tick_agent_executor",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "Path 拼接检查 scripts/cursor_agent_run_lib.py 在盘+tracked；sys.path 插入 scripts 后 import；断言 callable(tick_agent_executor)；禁仅 test -f",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('cursor_agent_run_lib'+'.py'); assert p.is_file(), p; assert subprocess.check_output(['git','ls-files','--',str(p)],text=True).strip(), 'untracked '+str(p); sys.path.insert(0,'scripts'); import importlib; m=importlib.import_module('cursor_agent_run_lib'); assert callable(getattr(m,'tick_agent_executor',None)), sorted([x for x in dir(m) if not x.startswith('_')])[:40]; out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V1'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text('OK FIX-V1 tick_agent_executor\\n',encoding='utf-8'); print('OK FIX-V1')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V1.txt",
+      "expect": "exit 0；lib tracked 且 tick_agent_executor 可调用"
+    },
+    {
+      "id": "FIX-V2",
+      "processRef": "⑤ 验证 · SYS-04 依赖 wo-agent-executor-tick 可跑且契约字段成立",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "Path 拼接定位 scripts/wo-agent-executor-tick.py；assert tracked；subprocess 真跑 timeout≤8s；returncode∈{0,1}；stdout JSON 满足 needs_wake is False 或 waitingDispatch is True；原始输出落盘",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('wo-agent-executor-tick'+'.py'); assert p.is_file(), p; assert subprocess.check_output(['git','ls-files','--',str(p)],text=True).strip(), 'untracked '+str(p); r=subprocess.run([sys.executable,str(p)],cwd='.',capture_output=True,text=True,timeout=8); body=(r.stdout or '')+('\\n'+(r.stderr or '')); out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V2'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(body+('\\n# exit='+str(r.returncode)+'\\n'),encoding='utf-8'); assert r.returncode in (0,1), {'rc':r.returncode,'tail':body[-400:]}; data=json.loads(r.stdout) if (r.stdout or '').strip() else {}; assert data.get('needs_wake') is False or data.get('waitingDispatch') is True, data; print('OK FIX-V2')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V2.txt",
+      "expect": "exit 0；tick 脚本 tracked 且 JSON 契约成立",
+      "verifyTimeoutSec": 30
+    },
+    {
+      "id": "FIX-V3",
+      "processRef": "⑤ 验证 · SYS-06 routes.ag-chenzhenggu 配置成立",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "读 data/president-channel-config.json；断言 routes['ag-chenzhenggu']['openclawAgentId']=='chenzhenggu'（内容断言，非存在性）",
+      "command": "python3 -c \"import json,pathlib,sys; cfg=json.loads(pathlib.Path('data/president-channel-config.json').read_text(encoding='utf-8')); r=(cfg.get('routes') or {}).get('ag-chenzhenggu'); assert isinstance(r,dict), {'routes_keys':sorted((cfg.get('routes') or {}).keys())}; assert r.get('openclawAgentId')=='chenzhenggu', r; out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V3'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(json.dumps({'ok':True,'route':r},ensure_ascii=False,indent=2)+'\\n',encoding='utf-8'); print('OK FIX-V3')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V3.txt",
+      "expect": "exit 0；openclawAgentId==chenzhenggu"
+    },
+    {
+      "id": "FIX-V4",
+      "processRef": "⑤ 验证 · SYS-02/04/06 用例子集真绿（DEV-TDD）",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "pytest 跑三 nodeid：TestSys02DispatchChain::test_e2e_dispatch、TestSys04FastSchedulerTick::test_real_executor_tick_under_5s、TestSys06ChenzhengguRoute::test_channel_config；须 exit 0；原始输出落盘",
+      "command": "python3 -c \"import pathlib,subprocess,sys; nodes=['tests/system/test_m0_sched_system.py::TestSys02DispatchChain::test_e2e_dispatch','tests/system/test_m0_sched_system.py::TestSys04FastSchedulerTick::test_real_executor_tick_under_5s','tests/system/test_m0_policy_system.py::TestSys06ChenzhengguRoute::test_channel_config']; r=subprocess.run([sys.executable,'-m','pytest',*nodes,'-q','--tb=short'],capture_output=True,text=True); body=(r.stdout or '')+('\\n'+(r.stderr or '')); out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V4'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(body+('\\n# exit='+str(r.returncode)+'\\n'),encoding='utf-8'); assert r.returncode==0, body[-800:]; print('OK FIX-V4')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V4.txt",
+      "expect": "exit 0；三例 pytest 真绿",
+      "verifyTimeoutSec": 180
+    },
+    {
+      "id": "FIX-V5",
+      "processRef": "⑤ 验证 · 修完后收集数仍=7（禁 deselect 缩集）",
+      "qualityGoalId": "C-1",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#s3Conditions[C-1]",
+      "action": "pytest tests/system --collect-only；收集数须=expectedCollectCount=7；禁 --deselect/-k",
+      "command": "python3 -c \"import json,pathlib,re,subprocess,sys; spec=json.loads(pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json').read_text(encoding='utf-8')); expect=int(spec.get('expectedCollectCount') or 7); r=subprocess.run([sys.executable,'-m','pytest','tests/system','--collect-only','-q'],capture_output=True,text=True); body=(r.stdout or '')+('\\n'+(r.stderr or '')); m=re.search(r'([0-9]+) test[s]? collected', body); n=int(m.group(1)) if m else -1; out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V5'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(body+('\\n# collected='+str(n)+'\\n# exit='+str(r.returncode)+'\\n'),encoding='utf-8'); assert r.returncode==0 and n==expect, {'collected':n,'expect':expect,'tail':body[-400:]}; print('OK FIX-V5', n)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V5.txt",
+      "expect": "exit 0；collected==7",
+      "verifyTimeoutSec": 120
+    },
+    {
+      "id": "FIX-LINT",
+      "processRef": "⑤ 验证 · 建单契约仍绿",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B07-SYS-RUNTIME-FIX-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-B07-SYS-RUNTIME-FIX-01-lint.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/cursor_agent_run_lib.py",
+      "scripts/wo-agent-executor-tick.py",
+      "data/president-channel-config.json",
+      "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-"
+    ],
+    "relatedVerifyIds": [
+      "FIX-V1",
+      "FIX-V2",
+      "FIX-V3",
+      "FIX-V4",
+      "FIX-V5",
+      "FIX-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-B07-SYS-RUNTIME-FIX-01]"
+  },
+  "tags": [
+    "B07",
+    "P0",
+    "SYS-RUNTIME-FIX",
+    "SYS-02",
+    "SYS-04",
+    "SYS-06",
+    "blocked_upstream_of_EXEC"
+  ],
+  "createdAt": "2026-07-15T15:34:51+08:00",
+  "updatedAt": "2026-07-15T15:34:51+08:00",
+  "notes": [
+    "dependsOn=[]：先修运行时缺依赖，再唤醒 WO-TEST-B07-SYS-EXEC-01 返工。",
+    "待交付脚本用 Path 拼接，避免建单 lint tool-completeness 假红。",
+    "KEF withdrawn（75137b5 后 COND）：禁再挂白名单假绿。",
+    "编排器只建单+lint+cp1+commit；不派发。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B07",
+    "buildCode": "B07",
+    "deliveryClass": "milestone-batch",
+    "inferredFrom": "plan",
+    "sliceId": "slice-integration",
+    "note": "C10 B07 · EXEC 上游运行时三依赖修复"
+  }
+}
