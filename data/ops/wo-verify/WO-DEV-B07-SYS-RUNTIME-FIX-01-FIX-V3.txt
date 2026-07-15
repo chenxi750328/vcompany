@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "route": {
+    "kind": "openclaw_agent",
+    "openclawAgentId": "chenzhenggu",
+    "label": "陈正孤",
+    "subtitle": "QA 集成 · chenzhenggu（Cursor）"
+  }
+}

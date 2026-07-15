@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "error": "wo_not_found:WO-MGMT-M0-STACK-01",
+  "needs_wake": false
+}
+
+
+# exit=1

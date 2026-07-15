@@ -2,7 +2,7 @@
   "id": "WO-DEV-B07-SYS-RUNTIME-FIX-01",
   "kind": "dev",
   "title": "DEV·B07 恢复 SYS-02/04/06 运行时三依赖（lib/tick/route）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -143,7 +143,7 @@
     "blocked_upstream_of_EXEC"
   ],
   "createdAt": "2026-07-15T15:34:51+08:00",
-  "updatedAt": "2026-07-15T15:34:51+08:00",
+  "updatedAt": "2026-07-15T15:53:50.166490+08:00",
   "notes": [
     "dependsOn=[]：先修运行时缺依赖，再唤醒 WO-TEST-B07-SYS-EXEC-01 返工。",
     "待交付脚本用 Path 拼接，避免建单 lint tool-completeness 假红。",
@@ -161,5 +161,52 @@
     "inferredFrom": "plan",
     "sliceId": "slice-integration",
     "note": "C10 B07 · EXEC 上游运行时三依赖修复"
+  },
+  "progressNote": "dispatch-check PASS: FIX-V1..FIX-V5+FIX-LINT all exit 0; executor outbox delivered; SYS-02/04/06 green; collect=7; status→awaiting_acceptance (VP acceptance gate, not closed)",
+  "lastDispatchCheck": {
+    "nodeId": "FIX",
+    "ranAt": "2026-07-15T15:53:50.166490+08:00",
+    "verdict": "PASS",
+    "verifyRef": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-verify.txt",
+    "executorOutbox": "data/chenzhengfei/outbox/WO-DEV-B07-SYS-RUNTIME-FIX-01-dispatch-20260715.json",
+    "inboxRef": "data/chenzhengfei/inbox/WO-DEV-B07-SYS-RUNTIME-FIX-01-dispatch-20260715.json",
+    "results": [
+      {
+        "id": "FIX-V1",
+        "exit": 0,
+        "ok": true,
+        "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V1.txt"
+      },
+      {
+        "id": "FIX-V2",
+        "exit": 0,
+        "ok": true,
+        "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V2.txt"
+      },
+      {
+        "id": "FIX-V3",
+        "exit": 0,
+        "ok": true,
+        "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V3.txt"
+      },
+      {
+        "id": "FIX-V4",
+        "exit": 0,
+        "ok": true,
+        "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V4.txt"
+      },
+      {
+        "id": "FIX-V5",
+        "exit": 0,
+        "ok": true,
+        "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V5.txt"
+      },
+      {
+        "id": "FIX-LINT",
+        "exit": 0,
+        "ok": true,
+        "evidence": "data/ops/wo-lint/WO-DEV-B07-SYS-RUNTIME-FIX-01-lint.txt"
+      }
+    ]
   }
 }

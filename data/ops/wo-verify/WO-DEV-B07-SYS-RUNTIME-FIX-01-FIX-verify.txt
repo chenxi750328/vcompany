@@ -1,0 +1,41 @@
+=== WO-DEV-B07-SYS-RUNTIME-FIX-01 node=FIX verify ===
+executorOutbox: data/chenzhengfei/outbox/WO-DEV-B07-SYS-RUNTIME-FIX-01-dispatch-20260715.json
+ranAt: 2026-07-15T15:53:01.485549+08:00
+checker: vc-wo-checker
+
+========== FIX-V1 ==========
+$ python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('cursor_agent_run_lib'+'.py'); assert p.is_file(), p; assert subprocess.check_output(['git','ls-files','--',str(p)],text=True).strip(), 'untracked '+str(p); sys.path.insert(0,'scripts'); import importlib; m=importlib.import_module('cursor_agent_run_lib'); assert callable(getattr(m,'tick_agent_executor',None)), sorted([x for x in dir(m) if not x.startswith('_')])[:40]; out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V1'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text('OK FIX-V1 tick_agent_executor\n',encoding='utf-8'); print('OK FIX-V1')"
+OK FIX-V1
+exit=0
+
+========== FIX-V2 ==========
+$ python3 -c "import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('wo-agent-executor-tick'+'.py'); assert p.is_file(), p; assert subprocess.check_output(['git','ls-files','--',str(p)],text=True).strip(), 'untracked '+str(p); r=subprocess.run([sys.executable,str(p)],cwd='.',capture_output=True,text=True,timeout=8); body=(r.stdout or '')+('\n'+(r.stderr or '')); out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V2'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(body+('\n# exit='+str(r.returncode)+'\n'),encoding='utf-8'); assert r.returncode in (0,1), {'rc':r.returncode,'tail':body[-400:]}; data=json.loads(r.stdout) if (r.stdout or '').strip() else {}; assert data.get('needs_wake') is False or data.get('waitingDispatch') is True, data; print('OK FIX-V2')"
+OK FIX-V2
+exit=0
+
+========== FIX-V3 ==========
+$ python3 -c "import json,pathlib,sys; cfg=json.loads(pathlib.Path('data/president-channel-config.json').read_text(encoding='utf-8')); r=(cfg.get('routes') or {}).get('ag-chenzhenggu'); assert isinstance(r,dict), {'routes_keys':sorted((cfg.get('routes') or {}).keys())}; assert r.get('openclawAgentId')=='chenzhenggu', r; out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V3'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(json.dumps({'ok':True,'route':r},ensure_ascii=False,indent=2)+'\n',encoding='utf-8'); print('OK FIX-V3')"
+OK FIX-V3
+exit=0
+
+========== FIX-V4 ==========
+$ python3 -c "import pathlib,subprocess,sys; nodes=['tests/system/test_m0_sched_system.py::TestSys02DispatchChain::test_e2e_dispatch','tests/system/test_m0_sched_system.py::TestSys04FastSchedulerTick::test_real_executor_tick_under_5s','tests/system/test_m0_policy_system.py::TestSys06ChenzhengguRoute::test_channel_config']; r=subprocess.run([sys.executable,'-m','pytest',*nodes,'-q','--tb=short'],capture_output=True,text=True); body=(r.stdout or '')+('\n'+(r.stderr or '')); out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V4'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(body+('\n# exit='+str(r.returncode)+'\n'),encoding='utf-8'); assert r.returncode==0, body[-800:]; print('OK FIX-V4')"
+OK FIX-V4
+exit=0
+
+========== FIX-V5 ==========
+$ python3 -c "import json,pathlib,re,subprocess,sys; spec=json.loads(pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json').read_text(encoding='utf-8')); expect=int(spec.get('expectedCollectCount') or 7); r=subprocess.run([sys.executable,'-m','pytest','tests/system','--collect-only','-q'],capture_output=True,text=True); body=(r.stdout or '')+('\n'+(r.stderr or '')); m=re.search(r'([0-9]+) test[s]? collected', body); n=int(m.group(1)) if m else -1; out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-V5'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(body+('\n# collected='+str(n)+'\n# exit='+str(r.returncode)+'\n'),encoding='utf-8'); assert r.returncode==0 and n==expect, {'collected':n,'expect':expect,'tail':body[-400:]}; print('OK FIX-V5', n)"
+OK FIX-V5 7
+exit=0
+
+========== FIX-LINT ==========
+$ python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B07-SYS-RUNTIME-FIX-01.json --gate
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-B07-SYS-RUNTIME-FIX-01.json": []
+  }
+}
+exit=0
+
+=== SUMMARY all_ok=True exits={"FIX-V1": 0, "FIX-V2": 0, "FIX-V3": 0, "FIX-V4": 0, "FIX-V5": 0, "FIX-LINT": 0} ===
