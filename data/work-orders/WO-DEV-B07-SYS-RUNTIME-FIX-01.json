@@ -2,7 +2,7 @@
   "id": "WO-DEV-B07-SYS-RUNTIME-FIX-01",
   "kind": "dev",
   "title": "DEV·B07 恢复 SYS-02/04/06 运行时三依赖（lib/tick/route）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -143,7 +143,7 @@
     "blocked_upstream_of_EXEC"
   ],
   "createdAt": "2026-07-15T15:34:51+08:00",
-  "updatedAt": "2026-07-15T15:53:50.166490+08:00",
+  "updatedAt": "2026-07-15T15:54:55+08:00",
   "notes": [
     "dependsOn=[]：先修运行时缺依赖，再唤醒 WO-TEST-B07-SYS-EXEC-01 返工。",
     "待交付脚本用 Path 拼接，避免建单 lint tool-completeness 假红。",
@@ -208,5 +208,9 @@
         "evidence": "data/ops/wo-lint/WO-DEV-B07-SYS-RUNTIME-FIX-01-lint.txt"
       }
     ]
-  }
+  },
+  "closedAt": "2026-07-15T15:54:55+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RUNTIME-FIX-01-FIX-verify.txt",
+  "closeNote": "reporter-confirm"
 }

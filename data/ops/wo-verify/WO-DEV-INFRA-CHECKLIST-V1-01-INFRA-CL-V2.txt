@@ -1,0 +1,16 @@
+V1', [i['id'] for i in items])"
+--- output ---
+OK INFRA-CL-V1 ['INFRA-GATE-01', 'INFRA-REGISTRY-01', 'INFRA-NO-EXIST-01', 'INFRA-PEER-OUTBOX-01', 'INFRA-SCRIPT-01', 'INFRA-MANIFEST-01']
+exit=0
+
+----- INFRA-CL-V2 -----
+command: python3 -c "import json,pathlib,sys; p=pathlib.Path('data/role-standards/checklists')/('infra-v1'+'.json'); d=json.loads(p.read_text(encoding='utf-8')); blob=[];
+def walk(o):
+  if isinstance(o,dict):
+    if o.get('id'): blob.append(json.dumps(o,ensure_ascii=False))
+    for v in o.values(): walk(v)
+  elif isinstance(o,list):
+    for v in o: walk(v)
+walk(d); t='\n'.join(blob).lower(); need={'gate':any(x in t for x in ('--gate','gate真跑','真跑')),'align':any(x in t for x in ('registry','对齐','align','command')),'no_exist':any(x in t for x in ('存在性','test -f','existence','禁仅')),'peer':any(x in t for x in ('peer','outbox','可兑'))}; miss=[k for k,v in need.items() if not v]; assert not miss, ('theme miss', miss); print('OK INFRA-CL-V2', need)"
+--- output ---
+OK INFRA-CL-V2 

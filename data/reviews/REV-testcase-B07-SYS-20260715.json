@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "rev-testcase-v1",
+  "id": "REV-testcase-B07-SYS-20260715",
+  "module": "B07-SYS",
+  "build": "V1R100C10B07",
+  "stage": "S5",
+  "conditionRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#s3Conditions[C-3]",
+  "reviewer": "ag-chenzhengqi",
+  "reviewerRole": "TE",
+  "ranAt": "2026-07-15T16:10:00+08:00",
+  "verdict": "PASS_WITH_NOTE",
+  "subjects": [
+    {
+      "path": "docs/03-ipd/m0-design/B07-SYS-测试方案_V1.md",
+      "role": "test-plan",
+      "disposition": "accepted"
+    },
+    {
+      "path": "docs/03-ipd/m0-design/B07-SYS-测试用例_V1.md",
+      "role": "test-cases",
+      "disposition": "accepted"
+    },
+    {
+      "path": "docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json",
+      "role": "runner-spec",
+      "disposition": "accepted"
+    }
+  ],
+  "upstreamWorkOrders": [
+    {
+      "woId": "WO-TEST-B07-SYS-SPEC-01",
+      "status": "done",
+      "note": "SPEC 先行；定义 7 例 + runner-spec + Q-TST-001/002"
+    },
+    {
+      "woId": "WO-TEST-B07-SYS-EXEC-01",
+      "status": "done",
+      "closedAt": "2026-07-15T16:07:14+08:00",
+      "closeEvidence": "data/ops/wo-verify/WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt",
+      "note": "rework2 checker PASS；7/7 逐例绿"
+    }
+  ],
+  "execEvidence": {
+    "summary": "7 passed / 0 failed",
+    "runnerExit": 0,
+    "collected": 7,
+    "totalCommand": "python3 -m pytest tests/system -q --tb=short",
+    "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt",
+    "perCaseIndex": "data/ops/wo-verify/B07-SYS-PER-CASE-INDEX.json",
+    "perCaseFiles": [
+      "data/ops/wo-verify/B07-SYS-SYS-02.txt",
+      "data/ops/wo-verify/B07-SYS-SYS-04.txt",
+      "data/ops/wo-verify/B07-SYS-SYS-05.txt",
+      "data/ops/wo-verify/B07-SYS-SYS-06.txt",
+      "data/ops/wo-verify/B07-SYS-SYS-09.txt",
+      "data/ops/wo-verify/B07-SYS-M0-TRY-DEP.txt",
+      "data/ops/wo-verify/B07-SYS-M0-TRY-INT.txt"
+    ],
+    "verifyBundle": "data/ops/wo-verify/WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt",
+    "alignmentGate": "data/ops/wo-verify/WO-TEST-B07-SYS-EXEC-01-EXEC-ALIGN.txt",
+    "kefStatus": "withdrawn",
+    "kefDeltaRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-B07-SYS-KEF-DELTA.json"
+  },
+  "checklist": {
+    "ref": "data/role-standards/checklists/test-v1.json",
+    "items": [
+      {
+        "id": "Q-TST-001",
+        "title": "测试范围与开发设计/架构边界一致",
+        "disposition": "适用",
+        "verdict": "PASS",
+        "evidence": [
+          "方案 §3.1–§3.2 声明 unit/int/sys 分层；sys 主范围 = registry 冻结 7 例",
+          "方案 §3.3 对齐门与系统测物理区分（不同命令/evidence 前缀）",
+          "方案 §6.1 冻结 totalCommand + expectedCollectCount=7",
+          "runner-spec testCaseIds 与 registry slice-integration 一致",
+          "EXEC-TRACE verification exit 0（qg 含 Q-TST-001）"
+        ]
+      },
+      {
+        "id": "Q-TST-002",
+        "title": "OR/FT/SR/AR 四层策略声明",
+        "disposition": "适用",
+        "verdict": "PASS",
+        "evidence": [
+          "用例 V1 每条 P0 含 OR-Ref + AR-Ref",
+          "用例 §4 索引表 7 行追溯完整",
+          "runner-spec caseDefs[] 每例 orRef/arRef 与用例一致",
+          "EXEC-TRACE 断言 OR-Ref/AR-Ref 在用例正文",
+          "方案 §8 OR→用例映射表"
+        ]
+      },
+      {
+        "id": "TST-LIVE-01",
+        "title": "live gate FAIL 保持 BLOCK，禁止 skip 代 PASS",
+        "disposition": "follow",
+        "verdict": "PASS",
+        "evidence": [
+          "EXEC-V1 真跑 pytest tests/system exit 0",
+          "7 份逐例 evidence 含 ID+PASS+runnerLog 指针",
+          "无 deselect/filter（runner-spec forbiddenRunnerFlags 审计通过）"
+        ]
+      },
+      {
+        "id": "TST-SCOPE-01",
+        "title": "范围 = registry 冻结基线",
+        "disposition": "follow",
+        "verdict": "PASS",
+        "evidence": [
+          "未扩 SYS-01/03/07/08/10",
+          "testCaseIds 7 例与 m0-branch-ft-sr-registry slice-integration 一致"
+        ]
+      }
+    ]
+  },
+  "coverage": {
+    "registrySlice": "slice-integration",
+    "frozenCaseIds": [
+      "SYS-02",
+      "SYS-04",
+      "SYS-05",
+      "SYS-06",
+      "SYS-09",
+      "M0-TRY-DEP",
+      "M0-TRY-INT"
+    ],
+    "documented": 7,
+    "machineReadable": 7,
+    "executed": 7,
+    "passed": 7,
+    "failed": 0,
+    "ratio": "7/7 (100%)",
+    "c1Compliance": {
+      "expectedCollectCount": 7,
+      "forbiddenRunnerFlagsAbsent": true,
+      "perCaseEvidenceRequired": true,
+      "exitOnlyRejected": true,
+      "verdict": "PASS"
+    }
+  },
+  "findings": {
+    "blockers": [],
+    "notes": [
+      {
+        "id": "NOTE-DOC-KEF-SYNC",
+        "severity": "low",
+        "summary": "方案 §4 与用例 §3 仍保留 SPEC 时点 knownExpectedFail 叙述（M0-TRY-DEP/INT），但 runner-spec knownExpectedFail.status=withdrawn 且 EXEC 7/7 全绿；建议下轮 SPEC 补丁同步删改过时预判段，避免读者误判白名单仍有效。",
+        "owner": "ag-chenzhengqi",
+        "followUp": "optional doc hygiene on next SPEC revision"
+      },
+      {
+        "id": "NOTE-PROCESS-AUDIT",
+        "severity": "info",
+        "summary": "C-3 要求 processAudit 对照新交付重出——本 REV 为 TE S5 用例/方案内容门；过程审计（陈方瑟）须另轨对照 test-v1 CHECKLIST 填表完整性。",
+        "owner": "ag-chenfangse",
+        "followUp": "processAudit round per C-3"
+      }
+    ]
+  },
+  "rationale": "B07 系统测 SPEC/用例/runner-spec 三真源互锁：registry 7 例冻结、机读 caseDefs、冻结 totalCommand 与 evidence 前缀均在盘；WO-TEST-B07-SYS-EXEC-01 已 done，checker rework2 验收 7/7 逐例 PASS（B07-SYS-* + PER-CASE-INDEX + RUNNER），C-1 全跑铁律满足。Q-TST-001/002 覆盖完整。唯一 NOTE 为文档中过时 knownExpectedFail 叙述与 withdrawn 机读态不同步，不阻塞 B07 系统测诚实收口。",
+  "hardBanObserved": [
+    "未改 version-manifest",
+    "未用对齐门冒充系统测 PASS",
+    "未扩 registry 外用例"
+  ]
+}

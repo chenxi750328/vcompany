@@ -1,0 +1,23 @@
+ndent=2),encoding='utf-8'); print('OK MGMT-CL-V1', need)"
+--- output ---
+OK MGMT-CL-V1 ['MGMT-DEFER-01', 'MGMT-GHOST-01', 'MGMT-RP-HONEST-01', 'MGMT-EC-PRES-01', 'MGMT-CCB-BASELINE-01']
+exit=0
+
+----- MGMT-CL-V2 -----
+command: python3 -c "import pathlib,re,sys; t=pathlib.Path('scripts/work_order_lib.py').read_text(encoding='utf-8'); m=re.search(r'_KIND_LABEL\s*=\s*\{([^}]*)\}', t); assert m, '_KIND_LABEL missing'; body=m.group(1); assert re.search(r'[\"\']infra[\"\']\s*:', body), ('infra missing in _KIND_LABEL', body[:200]); print('OK MGMT-CL-V2 infra in _KIND_LABEL')"
+--- output ---
+OK MGMT-CL-V2 infra in _KIND_LABEL
+exit=0
+
+----- MGMT-CL-LINT -----
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-CHECKLIST-V1-01.json --gate
+--- output ---
+{
+  "ok": true,
+  "issues": {
+    "WO-MGMT-CHECKLIST-V1-01.json": []
+  }
+}
+exit=0
+
+OVERALL=PASS

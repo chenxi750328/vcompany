@@ -2,7 +2,7 @@
   "id": "WO-DEV-WO-KIND-MAP-01",
   "kind": "dev",
   "title": "DEV·kind→checklist 映射+代码卡点+黄金样例",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "priority": "P1",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -121,7 +121,7 @@
     "AP-ORCH-HOOK"
   ],
   "createdAt": "2026-07-15T15:28:52+08:00",
-  "updatedAt": "2026-07-15T16:05:16+08:00",
+  "updatedAt": "2026-07-15T16:07:14+08:00",
   "notes": [
     "硬条件 C-A/C-B 已注入 verification（MAP-CA / MAP-CB）；禁止文档-only 挂钩。",
     "dependsOn 两清单单：先有 infra-v1/mgmt-v1 再映射与样例。",
@@ -141,5 +141,9 @@
     "sliceId": null,
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#nextActions[order=0]",
     "note": "工单类型清单沉淀 · kind-map 代码卡点 + 黄金样例；与 B07 并行"
-  }
+  },
+  "closedAt": "2026-07-15T16:07:14+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/ops/wo-verify/WO-DEV-WO-KIND-MAP-01-exec-verify.txt",
+  "closeNote": "reporter-confirm"
 }

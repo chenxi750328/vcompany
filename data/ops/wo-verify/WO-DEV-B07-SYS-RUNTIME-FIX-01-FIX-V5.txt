@@ -11,3 +11,4 @@ tests/system/test_m0_sched_system.py::TestSys04FastSchedulerTick::test_real_exec
 
 # collected=7
 # exit=0
+exit=0

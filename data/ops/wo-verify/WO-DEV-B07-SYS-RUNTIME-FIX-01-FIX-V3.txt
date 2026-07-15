@@ -7,3 +7,4 @@
     "subtitle": "QA 集成 · chenzhenggu（Cursor）"
   }
 }
+exit=0

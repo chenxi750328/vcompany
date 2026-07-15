@@ -2,7 +2,7 @@
   "id": "WO-TEST-B07-SYS-EXEC-01",
   "kind": "test",
   "title": "TEST·B07 系统测 7 例真跑收口（C-1 逐例证据 · 并列对齐门）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -133,7 +133,7 @@
     "full-run"
   ],
   "createdAt": "2026-07-15T14:15:00+08:00",
-  "updatedAt": "2026-07-15T16:00:45.057786+08:00",
+  "updatedAt": "2026-07-15T16:07:14+08:00",
   "notes": [
     "三依赖齐全：SPEC→RESTORE + INFRA∥ → EXEC。",
     "C-1 全文注入 goal/s3ConditionsInjected；EXEC-V2 强制逐例证据。",
@@ -202,5 +202,9 @@
     "note": "COND-2 7/7 全绿；KEF withdrawn 无白名单；申请 VP 关单",
     "stampAt": "2026-07-15T16:00:45.057786+08:00",
     "piggybackNote": "rework2 PASS evidence briefly co-committed in 67bf989; this stamp is the checker-owned PASS record"
-  }
+  },
+  "closedAt": "2026-07-15T16:07:14+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/ops/wo-verify/WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt",
+  "closeNote": "reporter-confirm"
 }

@@ -2,7 +2,7 @@
   "id": "WO-MGMT-CHECKLIST-V1-01",
   "kind": "mgmt",
   "title": "管理·沉淀 mgmt-v1 checklist（延期/幽灵/EC降级底线）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "priority": "P1",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -89,7 +89,7 @@
     "AP-BASELINE"
   ],
   "createdAt": "2026-07-15T15:28:52+08:00",
-  "updatedAt": "2026-07-15T15:40:17+08:00",
+  "updatedAt": "2026-07-15T15:54:55+08:00",
   "notes": [
     "审计 AP-BASELINE：EC 降级须总裁真身须逐字入 mgmt-v1（rule id MGMT-EC-PRES-01）。",
     "并行治理债：不挡 B07 SYS。",
@@ -109,5 +109,9 @@
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#nextActions[order=0]",
     "note": "工单类型清单沉淀 · MGMT checklist；与 B07 并行"
   },
-  "progressNote": "checker PASS node=exec verify=data/ops/wo-verify/WO-MGMT-CHECKLIST-V1-01-exec-verify.txt outbox=data/human-vp/outbox/WO-MGMT-CHECKLIST-V1-01.json"
+  "progressNote": "checker PASS node=exec verify=data/ops/wo-verify/WO-MGMT-CHECKLIST-V1-01-exec-verify.txt outbox=data/human-vp/outbox/WO-MGMT-CHECKLIST-V1-01.json",
+  "closedAt": "2026-07-15T15:54:55+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/ops/wo-verify/WO-MGMT-CHECKLIST-V1-01-exec-verify.txt",
+  "closeNote": "reporter-confirm"
 }

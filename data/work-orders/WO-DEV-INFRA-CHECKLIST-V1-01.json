@@ -2,7 +2,7 @@
   "id": "WO-DEV-INFRA-CHECKLIST-V1-01",
   "kind": "dev",
   "title": "DEV·沉淀 infra-v1 checklist（可机跑 verificationRule）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "priority": "P1",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -86,7 +86,7 @@
     "P1"
   ],
   "createdAt": "2026-07-15T15:28:52+08:00",
-  "updatedAt": "2026-07-15T15:40:17+08:00",
+  "updatedAt": "2026-07-15T15:54:55+08:00",
   "notes": [
     "并行治理债：不挡 B07 SYS 主链（optionalParallel）。",
     "建单期 checklistRef 不指向尚未落盘的 infra-v1（防 tool-completeness 假红）；锚定审计 AP-NO-FAKE + DEV-GATE-01。",
@@ -106,5 +106,9 @@
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-WO-KIND-CHECKLISTS.json#nextActions[order=0]",
     "note": "工单类型清单沉淀 · INFRA checklist；与 B07 并行"
   },
-  "progressNote": "checker PASS node=exec verify=data/ops/wo-verify/WO-DEV-INFRA-CHECKLIST-V1-01-exec-verify.txt outbox=data/chenzhengfei/outbox/WO-DEV-INFRA-CHECKLIST-V1-01.json"
+  "progressNote": "checker PASS node=exec verify=data/ops/wo-verify/WO-DEV-INFRA-CHECKLIST-V1-01-exec-verify.txt outbox=data/chenzhengfei/outbox/WO-DEV-INFRA-CHECKLIST-V1-01.json",
+  "closedAt": "2026-07-15T15:54:55+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/ops/wo-verify/WO-DEV-INFRA-CHECKLIST-V1-01-exec-verify.txt",
+  "closeNote": "reporter-confirm"
 }
