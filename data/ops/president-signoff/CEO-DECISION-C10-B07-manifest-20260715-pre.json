@@ -6,8 +6,8 @@
   "todoId": "ceo-c10-b07-manifest-signoff",
   "actionRequested": "approved → register version-manifest V1R100C10B07",
   "presidentDecision": {
-    "verdict": "PENDING",
-    "note": "待总裁真身签批；Agent 禁代登"
+    "verdict": "WITHDRAWN_PRE",
+    "note": "勿据此签批"
   },
   "mustRead": [
     "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-RELEASE-R2.json",
@@ -23,5 +23,8 @@
     "data/chenzhengqi/outbox/TEST-SCOPE-ACK-C10-B07-20260714.json"
   ],
   "honestScope": "B07=集成对齐门禁 PASS（非整车 SYS 测）；SYS 重建等见 release-plan b13Debt；≠C10 GA",
-  "coBatch": "ceo-c10-b05-dispatch-defer 可同批确认"
+  "coBatch": "ceo-c10-b05-dispatch-defer 可同批确认",
+  "superseded": true,
+  "supersededAt": "2026-07-15T11:47:19+08:00",
+  "supersededReason": "EC downgrade CCB invalidated; R2 clearance contingent revoked"
 }

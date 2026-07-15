@@ -1,6 +1,6 @@
 {
   "_comment": "总裁看板待办清单 · 结构化主待办；双AG会签见 secondary 或由队列同步",
-  "updated": "2026-07-15T11:40:24+08:00",
+  "updated": "2026-07-15T11:47:19+08:00",
   "primary": [
     {
       "todoId": "ceo-c10-b05-dispatch-defer",
@@ -43,12 +43,12 @@
       "title": "签批 · 登记 C10 B07（version-manifest ← B06）",
       "department": "IPD / C10 版本列车",
       "project": "vcompany · V1R100C10B07",
-      "status": "待签批",
+      "status": "挂起·禁降级·待系统测或总裁CCB",
       "dueAt": "2026-07-15",
       "assigneeVPs": [
         "陈小五-VP"
       ],
-      "note": "陈克劳 RELEASE-R2 PASS_WITH_NOTE，s5Clearance=GRANTED。签批须见：CCB EC1 降级+B13 债+R2/R1+五件 QA 包。决策预填 data/ops/president-signoff/CEO-DECISION-C10-B07-manifest-20260715-pre.json。禁 Agent 代登 manifest。",
+      "note": "总裁裁定：不允许 EC 降级；无总裁列席的 CCB 降级已 INVALID。原 R2 放行效力撤销。B07 须按原 EC「系统测 PASS」真做，或总统裁/列席 CCB 后方可改判据。禁 Agent 代登。规则：data/ops/president-signoff/PRESIDENT-BASELINE-CHALLENGE-GATE-20260715.json",
       "docLinks": [
         {
           "label": "B07 执行计划",
@@ -102,11 +102,12 @@
       "actions": [
         "open_docs"
       ],
-      "updatedAt": "2026-07-15T11:40:24+08:00",
+      "updatedAt": "2026-07-15T11:47:19+08:00",
       "presidentDecision": {
-        "resubmitReady": true,
-        "awaiting": "human-president-signoff",
-        "r2Ref": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-RELEASE-R2.json"
+        "resubmitReady": false,
+        "awaiting": "sys_test_rebuild_or_president_attended_ccb",
+        "r2Clearance": "REVOKED",
+        "baselineGate": "PRESIDENT-BASELINE-CHALLENGE-GATE-20260715"
       }
     },
     {

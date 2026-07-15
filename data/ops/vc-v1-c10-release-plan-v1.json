@@ -8,7 +8,7 @@
   "versionManifestRef": "data/version-manifest.json",
   "ftSrRegistryRef": "data/ops/m0-branch-ft-sr-registry-v1.json",
   "sliceGateScript": "python3 scripts/m0-ft-sr-slice-gate.py --slice {sliceId} --gate",
-  "updatedAt": "2026-07-14T21:34:00+08:00",
+  "updatedAt": "2026-07-15T11:47:19+08:00",
   "auditRemediation": {
     "verdictRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260713-RELEASE-PLAN-GOV-CONSOLE-B06.json",
     "remediationRef": "data/human-vp/outbox/vp-audit-remediation-20260713-B06-gov-console.json",
@@ -273,7 +273,7 @@
       "id": "V1R100C10B07",
       "buildCode": "B07",
       "label": "C10 集成枝合批 · dashboard 余切片",
-      "status": "gates_green_awaiting_signoff_audit",
+      "status": "blocked_awaiting_sys_test_or_president_ccb",
       "deliveryClass": "milestone-batch",
       "workOrders": [
         "WO-INFRA-B07-INTEGRATION-ALIGN-01",
@@ -288,7 +288,7 @@
         }
       ],
       "exitCriteria": [
-        "integration 对齐门禁 PASS（python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate exit 0）；全量 SYS 测（源码重建+用例文档真源）登记为 B13 前置债",
+        "integration/m0-runtime 系统测 PASS",
         "B06 gov-console 链已绿"
       ],
       "b13Debt": [
@@ -309,7 +309,14 @@
         "test": "done · a8c75ef + wo-close",
         "mgmtB05": "done · ba481de + wo-close (DISPATCH-01 deferred→B13)"
       },
-      "s4AuditInboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-RELEASE.json"
+      "s4AuditInboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-RELEASE.json",
+      "ecDowngrade": {
+        "attemptedTopic": "CCB-C10-B07-EC1-SEMANTIC-DOWNGRADE-01",
+        "status": "invalidated_no_president",
+        "at": "2026-07-15T11:47:19+08:00",
+        "note": "EC 已回滚为系统测 PASS；降级文案作废"
+      },
+      "updatedAt": "2026-07-15T11:47:19+08:00"
     },
     {
       "id": "V1R100C10B13",

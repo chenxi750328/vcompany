@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "president-baseline-challenge-gate-v1",
+  "id": "PRESIDENT-BASELINE-CHALLENGE-GATE-20260715",
+  "issuedAt": "2026-07-15T11:47:19+08:00",
+  "issuedBy": "human-president",
+  "relayedBy": "human-vp",
+  "sessionNote": "Cursor VP session 2026-07-15",
+  "rules": [
+    "不允许用改 exitCriteria / 降级验收语义 代替应完成的验证（含系统测）。",
+    "CCB 不得单独裁定此类降级。",
+    "凡挑战公司规范底线（验收语义、质量门、硬门先例等）的变更：必须总裁书面批准，或总裁亲自参加该次 CCB。",
+    "无总裁列席/批准的 CCB PASS 若触及底线 → 裁决自动无效，须回滚账面。"
+  ],
+  "exampleInvalid": "CCB-C10-B07-EC1-SEMANTIC-DOWNGRADE-01",
+  "effectOnB07": "R2 建立在无效 EC 降级上的 s5Clearance 效力撤销；todo 不得保持待签批"
+}
