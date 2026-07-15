@@ -83,6 +83,15 @@ def check_peer_declared(wo_id: str) -> dict:
         return {"ok": True, "skipped": True, "reason": "no peerReview declared"}
     if wo.get("peerWaived") is True:
         return {"ok": True, "waived": True, "member": member}
+    status = (wo.get("status") or "").lower()
+    # 派发前/执行中尚无 outbox 属正常；终态才 fail-closed（AP-PEER-DECLARED）
+    if status in ("open", "in_progress", "blocked", "ready"):
+        return {
+            "ok": True,
+            "deferred": True,
+            "member": member,
+            "reason": f"status={status}: peer outbox required at awaiting_acceptance/done",
+        }
     outbox = _ag_dir(member)
     if not outbox.is_dir():
         issues.append(f"peer outbox dir missing: {outbox.relative_to(VC)}")
