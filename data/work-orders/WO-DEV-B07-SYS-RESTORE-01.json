@@ -1,0 +1,127 @@
+{
+  "id": "WO-DEV-B07-SYS-RESTORE-01",
+  "kind": "dev",
+  "title": "DEV·B07 重建入库 tests/system 源码（禁对齐门冒充）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-TEST-B07-SYS-SPEC-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "DEV 按 SPEC runner-spec 重建 tests/system；可参考 __pycache__ 化石，禁止只交对齐门。"
+  },
+  "goal": "重建并入库 tests/system/test_*.py（可参考 tests/system/__pycache__/test_m0_{policy,sched}_system*.pyc），使 WO-TEST-B07-SYS-SPEC-01 冻结的 totalCommand（默认 python3 -m pytest tests/system -q --tb=short）可执行且收集数=7；fixture/依赖齐备。禁止用 m0-stack-sched-alignment-test-gate / slice-integration 对齐门冒充系统测 PASS。禁止代登 version-manifest；禁止改 EC 文案。",
+  "deliverables": [
+    "tests/system/test_m0_sched_system.py — 重建入库（tracked）",
+    "tests/system/test_m0_policy_system.py — 重建入库（tracked）",
+    "必要 fixture/conftest（若需）同目录或约定 pathScope 内",
+    "data/ops/wo-verify/WO-DEV-B07-SYS-RESTORE-01-RESTORE-V2.txt — pytest --collect-only 证据（收集数=7）"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/vp-next-wo-plan-20260715-c10-b07-sys-test-honest.json#proposedWorkOrders[WO-DEV-B07-SYS-RESTORE-01]",
+      "data/human-vp/outbox/vp-next-wo-plan-20260715-c10-b07-sys-test-honest.json#gaps[G1]",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#s3Conditions[C-1]",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#verdict",
+      "data/chenkelao/inbox/VP-SESSION-AUDIT-20260715-C10-B07-SYS-REPLAN.json",
+      "data/work-orders/WO-TEST-B07-SYS-SPEC-01.json",
+      "data/ops/m0-branch-ft-sr-registry-v1.json#slices[slice-integration].pathScope"
+    ],
+    "releasePlanBuild": "V1R100C10B07",
+    "dependsOnWo": "WO-TEST-B07-SYS-SPEC-01",
+    "inboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260715-C10-B07-SYS-REPLAN.json",
+    "fossilHint": "tests/system/__pycache__/test_m0_policy_system.cpython-312-pytest-7.4.4.pyc ; test_m0_sched_system.cpython-312-pytest-7.4.4.pyc"
+  },
+  "s3ConditionsInjected": [
+    "C-1【全跑铁律落地·注入 SPEC/EXEC WO】：用例集冻结=registry 7 例基线（已核验完整）；每例机读定义（ID↔步骤↔期望↔evidence）；总命令写死且收集数=用例数（禁 deselect/filter，审计将查 runner 参数与脚本）；若 TE 预判某例 B07 无法通过→knownExpectedFail[]（ID+原因+归属修复build+owner）写进 SPEC 文档并送增量审计裁定，白名单用例照样真跑落真实 FAIL；EXEC WO verification 须含逐例结果证据（ID+PASS/FAIL+日志指针），只交 exit code 不算"
+  ],
+  "verification": [
+    {
+      "id": "RESTORE-V1",
+      "processRef": "⑤ 验证 · 系统测源码入库（非仅化石）",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "tests/system 下 test_m0_sched_system.py 与 test_m0_policy_system.py 在盘且 git tracked（Path 拼接避免建单期 tool-completeness 假红）",
+      "command": "python3 -c \"import pathlib,subprocess,sys; names=['test_m0_sched_system','test_m0_policy_system']; root=pathlib.Path('tests/system'); missing=[]; untracked=[];\nfor n in names:\n p=root/(n+'.py');\n if not p.is_file(): missing.append(str(p)); continue\n tracked=subprocess.check_output(['git','ls-files','--',str(p)],text=True).strip();\n if not tracked: untracked.append(str(p))\nassert not missing and not untracked, {'missing':missing,'untracked':untracked}; print('OK RESTORE-V1', names)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RESTORE-01-RESTORE-V1.txt",
+      "expect": "exit 0；两源码文件在盘且 tracked"
+    },
+    {
+      "id": "RESTORE-V2",
+      "processRef": "⑤ 验证 · 冻结 runner 可收集且数=7（禁 deselect）",
+      "qualityGoalId": "C-1",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#s3Conditions[C-1]",
+      "action": "读 SPEC runner-spec.totalCommand；对 tests/system 跑 pytest --collect-only（禁止 --deselect/-k 过滤）；收集数须=expectedCollectCount=7；证据落盘",
+      "command": "python3 -c \"import json,pathlib,re,subprocess,sys; spec=json.loads(pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json').read_text(encoding='utf-8')); expect=int(spec.get('expectedCollectCount') or 7); cmd=str(spec.get('totalCommand') or 'python3 -m pytest tests/system -q --tb=short'); assert '--deselect' not in cmd and ' -k ' not in (' '+cmd+' '); r=subprocess.run([sys.executable,'-m','pytest','tests/system','--collect-only','-q'],capture_output=True,text=True); body=(r.stdout or '')+('\\n'+(r.stderr or '')); m=re.search(r'([0-9]+) test[s]? collected', body); n=int(m.group(1)) if m else -1; out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RESTORE-01-RESTORE-V2'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(body+('\\n# collected='+str(n)+'\\n# exit='+str(r.returncode)+'\\n'),encoding='utf-8'); assert r.returncode==0 and n==expect, {'collected':n,'expect':expect,'tail':body[-400:]}; print('OK RESTORE-V2', n)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RESTORE-01-RESTORE-V2.txt",
+      "expect": "exit 0；collected==7",
+      "verifyTimeoutSec": 180
+    },
+    {
+      "id": "RESTORE-V3",
+      "processRef": "⑤ 验证 · 禁止对齐门冒充系统测",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "本 WO pathScope/交付不得把 slice-integration 对齐门 exit0 当作系统测完成态；断言 RESTORE-V2 evidence 含 pytest collect 而非仅 alignment-test-gate",
+      "command": "python3 -c \"import pathlib,sys; ev=pathlib.Path('data/ops/wo-verify')/('WO-DEV-B07-SYS-RESTORE-01-RESTORE-V2'+'.txt'); assert ev.is_file(); t=ev.read_text(encoding='utf-8'); assert 'collected=' in t and '# exit=0' in t; assert 'm0-stack-sched-alignment-test-gate' not in t or 'pytest' in t.lower(); print('OK RESTORE-V3')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RESTORE-01-RESTORE-V3.txt",
+      "expect": "exit 0；证据为 pytest collect 而非对齐门冒充"
+    },
+    {
+      "id": "RESTORE-LINT",
+      "processRef": "⑤ 验证 · 建单契约仍绿",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B07-SYS-RESTORE-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-B07-SYS-RESTORE-01-lint.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "tests/system/",
+      "data/ops/wo-verify/WO-DEV-B07-SYS-RESTORE-01-"
+    ],
+    "relatedVerifyIds": [
+      "RESTORE-V1",
+      "RESTORE-V2",
+      "RESTORE-V3",
+      "RESTORE-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-B07-SYS-RESTORE-01]"
+  },
+  "tags": [
+    "B07",
+    "P0",
+    "SYS-RESTORE",
+    "C-1"
+  ],
+  "createdAt": "2026-07-15T14:15:00+08:00",
+  "updatedAt": "2026-07-15T14:15:00+08:00",
+  "notes": [
+    "dependsOn SPEC：用例/总命令先于源码。",
+    "待交付 .py 用 Path/(name+'.py') 拼接，避免建单 lint tool-completeness 假红。",
+    "对齐门仍为库存必要条件，本单不把它当充分条件。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B07",
+    "buildCode": "B07",
+    "deliveryClass": "milestone-batch",
+    "inferredFrom": "plan",
+    "sliceId": "slice-integration",
+    "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#nextActions[order=0]",
+    "note": "C10 B07 · tests/system 源码重建"
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "id": "WO-TEST-B07-SYS-SPEC-01",
+  "kind": "test",
+  "title": "TEST·B07 SYS 用例/方案机读定义（C-1 全跑铁律 · Q-TST-001/002）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐",
+    "role": "test",
+    "note": "TE 主笔；先于源码重建落用例/方案机读真源与总命令。"
+  },
+  "goal": "为 SYS-02/04/05/06/09 与 M0-TRY-DEP/M0-TRY-INT 落用例/方案文档真源（可机读 ID↔步骤↔期望↔evidence）；挂 Q-TST-001/002；明确『系统测 PASS』总命令与 evidence 路径（前缀 data/ops/wo-verify/B07-SYS-*，与对齐门物理区分）。【C-1 全跑铁律·非 optional】C-1【全跑铁律落地·注入 SPEC/EXEC WO】：用例集冻结=registry 7 例基线（已核验完整）；每例机读定义（ID↔步骤↔期望↔evidence）；总命令写死且收集数=用例数（禁 deselect/filter，审计将查 runner 参数与脚本）；若 TE 预判某例 B07 无法通过→knownExpectedFail[]（ID+原因+归属修复build+owner）写进 SPEC 文档并送增量审计裁定，白名单用例照样真跑落真实 FAIL；EXEC WO verification 须含逐例结果证据（ID+PASS/FAIL+日志指针），只交 exit code 不算。S5 用例/方案 REV 记录约定落 data/reviews/REV-testcase-B07-SYS-*.json（本单只定路径约定，不代开 REV）。禁止改 exitCriteria/version-manifest；禁止对齐门冒充系统测。",
+  "deliverables": [
+    "docs/03-ipd/m0-design/B07-SYS-测试方案_V1.md — 测试方案（含范围 unit/int/sys、总命令、与对齐门区分声明、挂 Q-TST-001）",
+    "docs/03-ipd/m0-design/B07-SYS-测试用例_V1.md — 7 例用例（ID↔步骤↔期望↔evidence；OR-Ref/AR-Ref；挂 Q-TST-002）",
+    "docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json — 机读 runner 规格（testCaseIds×7、totalCommand、expectedCollectCount=7、forbiddenRunnerFlags、caseDefs[]、knownExpectedFail[]、c1FullText、revPathConvention）",
+    "data/reviews/REV-testcase-B07-SYS-*.json — S5 REV 路径约定（本单不强制写出 REV 体；目录已有 .gitkeep）"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/vp-next-wo-plan-20260715-c10-b07-sys-test-honest.json#proposedWorkOrders[WO-TEST-B07-SYS-SPEC-01]",
+      "data/human-vp/outbox/vp-next-wo-plan-20260715-c10-b07-sys-test-honest.json#gaps[G1,G2]",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#s3Conditions[C-1]",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#answers.AP-SYS-DEFINITION",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#verdict",
+      "data/chenkelao/inbox/VP-SESSION-AUDIT-20260715-C10-B07-SYS-REPLAN.json",
+      "data/ops/m0-branch-ft-sr-registry-v1.json#slices[slice-integration].testCaseIds",
+      "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B07].exitCriteria"
+    ],
+    "releasePlanBuild": "V1R100C10B07",
+    "auditConditionIds": ["C-1", "C-3"],
+    "testCaseIds": [
+      "SYS-02",
+      "SYS-04",
+      "SYS-05",
+      "SYS-06",
+      "SYS-09",
+      "M0-TRY-DEP",
+      "M0-TRY-INT"
+    ],
+    "inboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260715-C10-B07-SYS-REPLAN.json",
+    "frozenTotalCommandHint": "python3 -m pytest tests/system -q --tb=short"
+  },
+  "s3ConditionsInjected": [
+    "C-1【全跑铁律落地·注入 SPEC/EXEC WO】：用例集冻结=registry 7 例基线（已核验完整）；每例机读定义（ID↔步骤↔期望↔evidence）；总命令写死且收集数=用例数（禁 deselect/filter，审计将查 runner 参数与脚本）；若 TE 预判某例 B07 无法通过→knownExpectedFail[]（ID+原因+归属修复build+owner）写进 SPEC 文档并送增量审计裁定，白名单用例照样真跑落真实 FAIL；EXEC WO verification 须含逐例结果证据（ID+PASS/FAIL+日志指针），只交 exit code 不算",
+    "C-3【REV 建制】：data/reviews/ 目录本轮建立，S5 用例/方案 REV 记录落此（REV-testcase-B07-SYS-*.json），内容门/processAudit 对照新交付重出"
+  ],
+  "verification": [
+    {
+      "id": "SPEC-V1",
+      "processRef": "⑤ 验证 · Q-TST-001 方案范围 + 总命令写死",
+      "qualityGoalId": "Q-TST-001",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-001",
+      "action": "机读：方案 md 在盘；声明 sys（及 unit/int 若适用）；含 7 例 ID；声明冻结 totalCommand 且 expectedCollectCount=7；显式禁 deselect/filter；与对齐门区分（B07-SYS-* evidence）",
+      "command": "python3 -c \"import json,pathlib,re,sys; want=['SYS-02','SYS-04','SYS-05','SYS-06','SYS-09','M0-TRY-DEP','M0-TRY-INT']; plan=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-测试方案_V1.md'); spec=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json'); assert plan.is_file(), 'missing plan md'; t=plan.read_text(encoding='utf-8'); assert re.search(r'(?i)sys|系统测', t), 'plan missing sys scope'; miss=[i for i in want if i not in t]; assert not miss, ('plan missing ids', miss); assert 'deselect' in t.lower() or '禁 deselect' in t or 'forbiddenRunnerFlags' in t; s=json.loads(spec.read_text(encoding='utf-8')); assert s.get('expectedCollectCount')==7 and s.get('totalCommand'); assert len(s.get('testCaseIds') or [])==7; out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-SYS-SPEC-01-SPEC-V1'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(json.dumps({'ok':True,'totalCommand':s.get('totalCommand'),'ids':s.get('testCaseIds')},ensure_ascii=False,indent=2)+'\\n',encoding='utf-8'); print('OK SPEC-V1')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-B07-SYS-SPEC-01-SPEC-V1.txt",
+      "expect": "exit 0；方案+runner-spec 声明 7 例与冻结总命令"
+    },
+    {
+      "id": "SPEC-V2",
+      "processRef": "⑤ 验证 · Q-TST-002 四层追溯 + 7 例机读定义",
+      "qualityGoalId": "Q-TST-002",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-002",
+      "action": "机读：用例 md 与 runner-spec.caseDefs 对 7 例均含 ID↔步骤↔期望↔evidencePath；每例含 OR-Ref 与 AR-Ref（或文档等价字段）",
+      "command": "python3 -c \"import json,pathlib,re,sys; want=['SYS-02','SYS-04','SYS-05','SYS-06','SYS-09','M0-TRY-DEP','M0-TRY-INT']; cases=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-测试用例_V1.md'); specp=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json'); assert cases.is_file() and specp.is_file(); ct=cases.read_text(encoding='utf-8'); s=json.loads(specp.read_text(encoding='utf-8')); defs={d['id']:d for d in (s.get('caseDefs') or []) if isinstance(d,dict) and d.get('id')}; miss=[i for i in want if i not in defs]; assert not miss, ('caseDefs missing', miss); bad=[];\nfor i in want:\n d=defs[i];\n if not (d.get('steps') and d.get('expect') and d.get('evidencePath')); bad.append(('fields',i));\n if i not in ct: bad.append(('md',i));\n assert 'OR-Ref' in ct and 'AR-Ref' in ct, 'missing OR/AR-Ref markers';\nassert not bad, bad; assert all(str(d.get('evidencePath','')).startswith('data/ops/wo-verify/B07-SYS-') for d in defs.values()); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-SYS-SPEC-01-SPEC-V2'+'.txt'); out.write_text(json.dumps({'ok':True,'n':len(want)},ensure_ascii=False,indent=2)+'\\n',encoding='utf-8'); print('OK SPEC-V2')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-B07-SYS-SPEC-01-SPEC-V2.txt",
+      "expect": "exit 0；7 例定义齐且含追溯标记"
+    },
+    {
+      "id": "SPEC-V3",
+      "processRef": "⑤ 验证 · C-1 全跑铁律字段齐全（非 optional）",
+      "qualityGoalId": "C-1",
+      "checklistRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#s3Conditions[C-1]",
+      "action": "机读 runner-spec：testCaseIds==registry 7 例；expectedCollectCount==len；totalCommand 无非法 filter；c1FullText 含全跑铁律原文要点；knownExpectedFail[] 为数组（元素若有则含 id/reason/fixOwner/owner）；revPathConvention 指向 data/reviews/REV-testcase-B07-SYS-",
+      "command": "python3 -c \"import json,pathlib,sys; want={'SYS-02','SYS-04','SYS-05','SYS-06','SYS-09','M0-TRY-DEP','M0-TRY-INT'}; C1='C-1【全跑铁律落地·注入 SPEC/EXEC WO】：用例集冻结=registry 7 例基线（已核验完整）；每例机读定义（ID↔步骤↔期望↔evidence）；总命令写死且收集数=用例数（禁 deselect/filter，审计将查 runner 参数与脚本）；若 TE 预判某例 B07 无法通过→knownExpectedFail[]（ID+原因+归属修复build+owner）写进 SPEC 文档并送增量审计裁定，白名单用例照样真跑落真实 FAIL；EXEC WO verification 须含逐例结果证据（ID+PASS/FAIL+日志指针），只交 exit code 不算'; reg=json.loads(pathlib.Path('data/ops/m0-branch-ft-sr-registry-v1.json').read_text(encoding='utf-8')); sl=next(s for s in reg.get('slices') or [] if s.get('id')=='slice-integration'); assert set(sl.get('testCaseIds') or [])==want; s=json.loads(pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json').read_text(encoding='utf-8')); ids=s.get('testCaseIds') or []; assert set(ids)==want and s.get('expectedCollectCount')==len(ids)==7; cmd=str(s.get('totalCommand') or ''); bad_flags=['--deselect','--lf','--ff']; assert not any(f in cmd for f in bad_flags), ('illegal flags in totalCommand', cmd); ff=[str(x).lower() for x in (s.get('forbiddenRunnerFlags') or [])]; assert any('deselect' in x for x in ff), ('forbiddenRunnerFlags must include deselect', ff); kef=s.get('knownExpectedFail'); assert isinstance(kef,list); \nfor e in kef:\n assert isinstance(e,dict) and e.get('id') and e.get('reason') and e.get('fixOwner') and e.get('owner'), e;\nc1=str(s.get('c1FullText') or ''); assert ('knownExpectedFail' in c1) and (('禁 deselect' in c1) or ('deselect' in c1.lower())); assert ('逐例' in c1) or ('只交 exit' in c1); assert ('全跑铁律' in c1) or (C1[:12] in c1); assert str(s.get('revPathConvention') or '').startswith('data/reviews/REV-testcase-B07-SYS-'); reviews=pathlib.Path('data/reviews'); assert reviews.is_dir() and (reviews/'.gitkeep').is_file(); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-SYS-SPEC-01-SPEC-V3'+'.txt'); out.write_text(json.dumps({'ok':True,'c1Injected':True,'collect':7,'kefN':len(kef)},ensure_ascii=False,indent=2)+'\\n',encoding='utf-8'); print('OK SPEC-V3')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-B07-SYS-SPEC-01-SPEC-V3.txt",
+      "expect": "exit 0；C-1 字段齐全且与 registry 7 例一致"
+    },
+    {
+      "id": "SPEC-LINT",
+      "processRef": "⑤ 验证 · 建单契约仍绿",
+      "qualityGoalId": "TST-LIVE-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-LIVE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-B07-SYS-SPEC-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-TEST-B07-SYS-SPEC-01-lint.txt",
+      "expect": "exit 0；issues 空"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "docs/03-ipd/m0-design/B07-SYS-",
+      "data/ops/wo-verify/WO-TEST-B07-SYS-SPEC-01-",
+      "data/reviews/"
+    ],
+    "relatedVerifyIds": [
+      "SPEC-V1",
+      "SPEC-V2",
+      "SPEC-V3",
+      "SPEC-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-TEST-B07-SYS-SPEC-01]"
+  },
+  "tags": [
+    "B07",
+    "P0",
+    "C-1",
+    "SYS-SPEC",
+    "Q-TST-001",
+    "Q-TST-002"
+  ],
+  "createdAt": "2026-07-15T14:15:00+08:00",
+  "updatedAt": "2026-07-15T14:15:00+08:00",
+  "notes": [
+    "S3 建单：verification 锚定 test-v1 Q-TST-001/002/TST-LIVE-01 + 审计 C-1（m0-test-plan/case-gate.py 盘上缺失，故用内容断言参数化，不引用缺失脚本以免 tool-completeness 假红）。",
+    "C-1 全文注入 goal + s3ConditionsInjected + SPEC-V3；非 optional。",
+    "禁派发至 CP-1（write-cp1）过后再交 checker。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B07",
+    "buildCode": "B07",
+    "deliveryClass": "milestone-batch",
+    "inferredFrom": "plan",
+    "sliceId": "slice-integration",
+    "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#nextActions[order=0]",
+    "note": "C10 B07 诚实系统测 · SPEC 先行（用例定义于源码）"
+  }
+}
