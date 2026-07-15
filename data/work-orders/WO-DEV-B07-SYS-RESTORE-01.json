@@ -2,7 +2,7 @@
   "id": "WO-DEV-B07-SYS-RESTORE-01",
   "kind": "dev",
   "title": "DEV·B07 重建入库 tests/system 源码（禁对齐门冒充）",
-  "status": "awaiting_acceptance",
+  "status": "done",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -105,7 +105,7 @@
     "C-1"
   ],
   "createdAt": "2026-07-15T14:15:00+08:00",
-  "updatedAt": "2026-07-15T15:06:43+08:00",
+  "updatedAt": "2026-07-15T15:08:20+08:00",
   "notes": [
     "dependsOn SPEC：用例/总命令先于源码。",
     "待交付 .py 用 Path/(name+'.py') 拼接，避免建单 lint tool-completeness 假红。",
@@ -137,5 +137,9 @@
     },
     "evidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RESTORE-01-exec-verify.txt",
     "executorOutbox": "data/chenzhengfei/outbox/WO-DEV-B07-SYS-RESTORE-01-dispatch-20260715.json"
-  }
+  },
+  "closedAt": "2026-07-15T15:08:20+08:00",
+  "closedBy": "human-vp",
+  "closeEvidence": "data/ops/wo-verify/WO-DEV-B07-SYS-RESTORE-01-exec-verify.txt",
+  "closeNote": "reporter-confirm RESTORE collect=7"
 }

@@ -6,3 +6,4 @@
 OK RESTORE-V3
 
 # EXIT=0
+exit=0

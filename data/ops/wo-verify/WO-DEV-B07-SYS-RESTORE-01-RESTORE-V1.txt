@@ -12,3 +12,4 @@ assert not missing and not untracked, {'missing':missing,'untracked':untracked};
 OK RESTORE-V1 ['test_m0_sched_system', 'test_m0_policy_system']
 
 # EXIT=0
+exit=0
