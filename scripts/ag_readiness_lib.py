@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+from vcompany_paths import VC
 TEAM_MEMBERS = VC / "data" / "team-members.json"
 ISSUE_BLOCK = VC / "data/issues/ISSUE-20260612-004.json"
 
@@ -13,6 +13,7 @@ INTERVIEW_MARKERS = ("十一问", "AG访谈", "interview-20")
 MEMBER_ALIASES = {
     "human-vp-cursor": "human-vp",
     "human-vp-dual": "human-vp",
+    "ag-claude-agent": "ag-chenzhenggu",  # 废弃 ID，读真源时归一
 }
 
 
@@ -44,7 +45,6 @@ def data_root(member_id: str) -> Path | None:
     legacy = {
         "ag-chenfangxian": "chenfangxian",
         "ag-chenfangduan": "chenfangduan",
-        "ag-claude-agent": "ag-claude-agent",
         "ag-main": "ag-main",
     }
     slug = legacy.get(mid) or mid.removeprefix("ag-")
@@ -93,6 +93,7 @@ def check_openclaw_member_ready(member_id: str, *, prompt: str = "", refresh_reg
     missing: list[str] = []
     is_vp_console = resolved == "human-vp"
     registered: set[str] = set()
+    m0_trial = (VC / "data/.m0-runtime-bootstrapped").is_file()
     # IDE 桥 AG（陈方思/柱等）不走 OpenClaw，检查文件桥目录即可
     if _is_ide_bridge_ag(row):
         bridge_root = VC / "data" / intended.replace("-ide", "")
@@ -103,7 +104,13 @@ def check_openclaw_member_ready(member_id: str, *, prompt: str = "", refresh_reg
         if not intended:
             missing.append("team-members.openclawAgentId")
         elif intended not in registered:
-            missing.append(f"openclaw_not_registered:{intended}")
+            if m0_trial and root and (root / "outbox").is_dir():
+                if is_vp_console or (root / "AGENTS.md").is_file():
+                    pass  # M0 试用：目录齐即可派发（OpenClaw 注册仍 best-effort）
+                else:
+                    missing.append(f"openclaw_not_registered:{intended}")
+            else:
+                missing.append(f"openclaw_not_registered:{intended}")
 
     if root:
         if not is_vp_console and not (root / "AGENTS.md").is_file():

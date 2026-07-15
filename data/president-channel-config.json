@@ -67,6 +67,12 @@
       "label": "陈正飞",
       "subtitle": "开发 · cursor-agent"
     },
+    "ag-chenzhenggu": {
+      "kind": "openclaw_agent",
+      "openclawAgentId": "chenzhenggu",
+      "label": "陈正孤",
+      "subtitle": "QA 集成 · chenzhenggu（Cursor）"
+    },
     "ag-claude-agent": {
       "kind": "openclaw_agent",
       "openclawAgentId": "cursor-agent",
