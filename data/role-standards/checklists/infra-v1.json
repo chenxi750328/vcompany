@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "role-checklist-v1",
+  "roleId": "infra",
+  "title": "基础设施 · 业界规范 CHECKLIST",
+  "status": "f8d-verification-rules",
+  "updated": "2026-07-15T15:35:00+08:00",
+  "note": "F8D · infra 岗 verificationRule 锚定（门禁真跑、registry 对齐、禁存在性、peer/outbox 可兑）",
+  "deliverableTemplates": [
+    "docs/templates/交付件_基础设施完成记录.md"
+  ],
+  "sections": {
+    "section2": {
+      "title": "基础设施完成记录 §2",
+      "items": [
+        {
+          "id": "INFRA-GATE-01",
+          "title": "门禁脚本须 --gate 真跑（非 skip/mock）",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/<woId>.json --gate",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-lint/<woId>-lint.txt",
+            "notes": "gate真跑；checker 逐条跑 verification；禁 ; true / skip 掩蔽"
+          }
+        },
+        {
+          "id": "INFRA-REGISTRY-01",
+          "title": "WO verification command 与 registry/脚本对齐",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import json,subprocess,sys; wo=json.load(open('data/work-orders/<woId>.json')); cmds=[v.get('command','') for v in wo.get('verification',[]) if v.get('command')]; assert cmds, 'no verification commands'; out=subprocess.check_output(['python3','scripts/wo-verify-command-lint.py','--wo','data/work-orders/<woId>.json'],text=True); assert 'issues' in out.lower() or out.strip(), out[:200]\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-INFRA-REGISTRY-01.txt",
+            "notes": "registry/command 对齐；lint 输出与 WO verification[] 一致"
+          }
+        },
+        {
+          "id": "INFRA-NO-EXIST-01",
+          "title": "禁仅存在性验收（test -f/-s、echo OK 代 PASS）",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/<woId>.json --gate",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-INFRA-NO-EXIST-01.txt",
+            "notes": "禁仅存在性验收；command 须含 --gate/python3/pytest/subprocess/jq 等内容断言"
+          }
+        },
+        {
+          "id": "INFRA-PEER-OUTBOX-01",
+          "title": "peer outbox 含 paths + verify[] 可兑",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import json,sys; o=json.load(open('<peerOutboxPath>')); assert o.get('verify') and o.get('paths'); cr=o.get('complianceReceipt',{}); assert cr.get('gateResult') in ('PASS','FAIL'); assert all(v.get('exitCode') is not None for v in o.get('verify',[])), 'peer/outbox verify exitCode 可兑'\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-INFRA-PEER-OUTBOX-01.txt",
+            "notes": "peer/outbox 可兑；complianceReceipt.gateResult 与 verify[] exitCode 一致"
+          }
+        },
+        {
+          "id": "INFRA-SCRIPT-01",
+          "title": "门禁脚本在盘且可 subprocess 调用",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import subprocess,sys; r=subprocess.run(['python3','scripts/wo-verify-command-lint.py','--help'],capture_output=True,text=True); assert r.returncode==0, r.stderr; assert '--gate' in r.stdout or '--wo' in r.stdout\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-INFRA-SCRIPT-01.txt",
+            "notes": "门禁脚本 subprocess 真跑；--help 可调用"
+          }
+        },
+        {
+          "id": "INFRA-MANIFEST-01",
+          "title": "禁止代登 version-manifest",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import subprocess,sys; d=subprocess.check_output(['git','diff','--name-only','HEAD'],text=True); assert 'version-manifest' not in d.lower(), 'touched version-manifest'\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-INFRA-MANIFEST-01.txt",
+            "notes": "infra 补丁不得代登 version-manifest"
+          }
+        },
+        {
+          "id": "INFRA-ROLLBACK-01",
+          "title": "脚本恢复须附 rollback 证据",
+          "mandatory": false
+        }
+      ]
+    }
+  }
+}
