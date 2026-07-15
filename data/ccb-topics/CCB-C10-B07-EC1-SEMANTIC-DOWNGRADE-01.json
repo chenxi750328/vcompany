@@ -3,7 +3,7 @@
   "topicId": "CCB-C10-B07-EC1-SEMANTIC-DOWNGRADE-01",
   "title": "B07 exitCriteria：系统测 PASS → 集成对齐 gate PASS + B13 SYS 债",
   "changeClass": "CCB-5",
-  "status": "open",
+  "status": "closed",
   "verdict": "PASS",
   "revision": 1,
   "raisedBy": "human-vp",
@@ -76,5 +76,7 @@
       "version-manifest touch",
       "REV comment close by chair"
     ]
-  }
+  },
+  "closedAt": "2026-07-15T11:40:24+08:00",
+  "closedReason": "R2 PASS_WITH_NOTE; EC downgrade consumed"
 }

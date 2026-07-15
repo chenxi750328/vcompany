@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "president-signoff-brief-v1",
+  "id": "CEO-DECISION-C10-B07-manifest-20260715-pre",
+  "from": "human-vp",
+  "ts": "2026-07-15T11:40:24+08:00",
+  "todoId": "ceo-c10-b07-manifest-signoff",
+  "actionRequested": "approved → register version-manifest V1R100C10B07",
+  "presidentDecision": {
+    "verdict": "PENDING",
+    "note": "待总裁真身签批；Agent 禁代登"
+  },
+  "mustRead": [
+    "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-RELEASE-R2.json",
+    "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260714-C10-B07-RELEASE.json",
+    "data/ccb-topics/CCB-C10-B07-EC1-SEMANTIC-DOWNGRADE-01.json",
+    "data/ops/vc-v1-c10-release-plan-v1.json#builds.V1R100C10B07"
+  ],
+  "qaMinPack": [
+    "data/chenfangse/outbox/PROCESS-AUDIT-C10-B07-INTEGRATION-20260714.json",
+    "data/chenzhenggu/outbox/INTEGRATION-VERDICT-C10-B07-20260714.json",
+    "data/chenfangjin/outbox/CR-C10-B07-STACK-SCHED-GATE-20260714.json",
+    "data/chenzhengqiu/outbox/PEER-REVIEW-WO-INFRA-B07-INTEGRATION-ALIGN-01-20260714.json",
+    "data/chenzhengqi/outbox/TEST-SCOPE-ACK-C10-B07-20260714.json"
+  ],
+  "honestScope": "B07=集成对齐门禁 PASS（非整车 SYS 测）；SYS 重建等见 release-plan b13Debt；≠C10 GA",
+  "coBatch": "ceo-c10-b05-dispatch-defer 可同批确认"
+}
