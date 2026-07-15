@@ -12,5 +12,14 @@
     "无总裁列席/批准的 CCB PASS 若触及底线 → 裁决自动无效，须回滚账面。"
   ],
   "exampleInvalid": "CCB-C10-B07-EC1-SEMANTIC-DOWNGRADE-01",
-  "effectOnB07": "R2 建立在无效 EC 降级上的 s5Clearance 效力撤销；todo 不得保持待签批"
+  "effectOnB07": "R2 建立在无效 EC 降级上的 s5Clearance 效力撤销；todo 不得保持待签批",
+  "signedBy": "human-president",
+  "signatureKind": "oral_ruling_transcribed",
+  "sourceRefs": [
+    "Cursor VP session 2026-07-15 · 不允许降级；CCB降级须总裁参加或批准",
+    "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-RELEASE-R3-PRESIDENT-VETO.json",
+    "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#AP-BASELINE-GATE→C-4"
+  ],
+  "signedAt": "2026-07-15T14:12:38+08:00",
+  "note": "效力来源=总裁口谕+R3 veto 转录，非 Agent 代签审批决断"
 }
