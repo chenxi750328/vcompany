@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "b07-sys-runner-spec-v1",
+  "woId": "WO-TEST-B07-SYS-SPEC-01",
+  "build": "V1R100C10B07",
+  "sliceId": "slice-integration",
+  "registryRef": "data/ops/m0-branch-ft-sr-registry-v1.json#slices[slice-integration].testCaseIds",
+  "testCaseIds": [
+    "SYS-02",
+    "SYS-04",
+    "SYS-05",
+    "SYS-06",
+    "SYS-09",
+    "M0-TRY-DEP",
+    "M0-TRY-INT"
+  ],
+  "totalCommand": "python3 -m pytest tests/system -q --tb=short",
+  "expectedCollectCount": 7,
+  "forbiddenRunnerFlags": [
+    "--deselect",
+    "--lf",
+    "--ff",
+    "-k"
+  ],
+  "alignmentGateNote": "python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate 为必要非充分；evidence 前缀 WO-TEST-B07-INTEGRATION-* / alignment gate，禁止冒充 B07-SYS-*",
+  "evidencePathPrefix": "data/ops/wo-verify/B07-SYS-",
+  "revPathConvention": "data/reviews/REV-testcase-B07-SYS-",
+  "c1FullText": "C-1【全跑铁律落地·注入 SPEC/EXEC WO】：用例集冻结=registry 7 例基线（已核验完整）；每例机读定义（ID↔步骤↔期望↔evidence）；总命令写死且收集数=用例数（禁 deselect/filter，审计将查 runner 参数与脚本）；若 TE 预判某例 B07 无法通过→knownExpectedFail[]（ID+原因+归属修复build+owner）写进 SPEC 文档并送增量审计裁定，白名单用例照样真跑落真实 FAIL；EXEC WO verification 须含逐例结果证据（ID+PASS/FAIL+日志指针），只交 exit code 不算。硬禁：runner 不得含 --deselect/--lf/--ff/-k；expectedCollectCount 必须等于 7；逐例 evidence 落 data/ops/wo-verify/B07-SYS-*。",
+  "knownExpectedFail": [
+    {
+      "id": "M0-TRY-DEP",
+      "reason": "scripts/m0-deploy-api-gate.py 尚未入库（2026-07-15 SPEC 时点盘查缺位）；DEP 用例依赖 WO-INFRA-B07-SCRIPT-RESTORE-01 补齐后方可真绿",
+      "fixOwner": "V1R100C10B07",
+      "owner": "ag-chenzhengfei"
+    },
+    {
+      "id": "M0-TRY-INT",
+      "reason": "scripts/m0-runtime-checkout-resolve.py 尚未入库（2026-07-15 SPEC 时点盘查缺位）；INT 用例依赖 WO-INFRA-B07-SCRIPT-RESTORE-01 补齐后方可真绿",
+      "fixOwner": "V1R100C10B07",
+      "owner": "ag-chenzhengfei"
+    }
+  ],
+  "caseDefs": [
+    {
+      "id": "SYS-02",
+      "pytestNode": "TestSys02DispatchChain::test_e2e_dispatch",
+      "sourceFile": "tests/system/test_m0_sched_system.py",
+      "steps": "隔离 WO fixture 写入 WO-SYS-01 → tick_agent_executor() → 读 cursor-agent-run-status 与 executionState",
+      "expect": "dispatched=true；含 waitingDispatch/needs_wake；pytest exit 0",
+      "evidencePath": "data/ops/wo-verify/B07-SYS-SYS-02.txt",
+      "orRef": "OR-SCHEDULER-001",
+      "arRef": "AR-COMP-SCHEDULER-001"
+    },
+    {
+      "id": "SYS-04",
+      "pytestNode": "TestSys04FastSchedulerTick::test_real_executor_tick_under_5s",
+      "sourceFile": "tests/system/test_m0_sched_system.py",
+      "steps": "subprocess 跑 scripts/wo-agent-executor-tick.py；计时 monotonic",
+      "expect": "elapsed≤5s；exit 0；stdout JSON 含 needs_wake 或 waitingDispatch",
+      "evidencePath": "data/ops/wo-verify/B07-SYS-SYS-04.txt",
+      "orRef": "OR-SCHEDULER-001",
+      "arRef": "AR-COMP-SCHEDULER-001"
+    },
+    {
+      "id": "SYS-05",
+      "pytestNode": "TestSys05Policy::test_policy_loads",
+      "sourceFile": "tests/system/test_m0_policy_system.py",
+      "steps": "读取 data/m0-vp-proxy-policy.json；断言 r1Ruling.scheme_B deprecated",
+      "expect": "JSON 合法；scheme_B 已 deprecated；pytest exit 0",
+      "evidencePath": "data/ops/wo-verify/B07-SYS-SYS-05.txt",
+      "orRef": "OR-GOV-001",
+      "arRef": "data/m0-vp-proxy-policy.json"
+    },
+    {
+      "id": "SYS-06",
+      "pytestNode": "TestSys06ChenzhengguRoute::test_channel_config",
+      "sourceFile": "tests/system/test_m0_policy_system.py",
+      "steps": "读取 data/president-channel-config.json routes.ag-chenzhenggu.openclawAgentId",
+      "expect": "openclawAgentId==chenzhenggu；pytest exit 0",
+      "evidencePath": "data/ops/wo-verify/B07-SYS-SYS-06.txt",
+      "orRef": "OR-RUNTIME-002",
+      "arRef": "data/president-channel-config.json"
+    },
+    {
+      "id": "SYS-09",
+      "pytestNode": "TestSys09ExecGateDebt::test_exec_gate",
+      "sourceFile": "tests/system/test_m0_policy_system.py",
+      "steps": "python3 scripts/m0-test-exec-gate.py --gate",
+      "expect": "exit 0；gate ok",
+      "evidencePath": "data/ops/wo-verify/B07-SYS-SYS-09.txt",
+      "orRef": "OR-VP-ROUTINE-001",
+      "arRef": "scripts/m0-test-exec-gate.py"
+    },
+    {
+      "id": "M0-TRY-DEP",
+      "pytestNode": "TestM0TryDep::test_deploy_api_gate",
+      "sourceFile": "tests/system/test_m0_policy_system.py",
+      "steps": "python3 scripts/m0-deploy-api-gate.py --gate --base http://127.0.0.1:18766",
+      "expect": "exit 0；deploy API 探针全绿",
+      "evidencePath": "data/ops/wo-verify/B07-SYS-M0-TRY-DEP.txt",
+      "orRef": "OR-RUNTIME-002",
+      "arRef": "scripts/m0-deploy-api-gate.py"
+    },
+    {
+      "id": "M0-TRY-INT",
+      "pytestNode": "TestM0TryInt::test_checkout_resolve_integration",
+      "sourceFile": "tests/system/test_m0_policy_system.py",
+      "steps": "python3 scripts/m0-runtime-checkout-resolve.py --role integration --json",
+      "expect": "exit 0；JSON 含 checkoutDir/gitBranch/dataRoot/profilePath",
+      "evidencePath": "data/ops/wo-verify/B07-SYS-M0-TRY-INT.txt",
+      "orRef": "OR-RUNTIME-002",
+      "arRef": "scripts/m0-runtime-checkout-resolve.py"
+    }
+  ],
+  "updatedAt": "2026-07-15T14:50:00+08:00",
+  "author": "ag-chenzhengqi"
+}
