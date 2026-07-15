@@ -2,7 +2,7 @@
   "id": "WO-TEST-COV-MATRIX-RULES-01",
   "kind": "test",
   "title": "TEST·覆盖矩阵升闸（CHECKLIST/模版/gate）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -106,7 +106,7 @@
     "reentryGate"
   ],
   "createdAt": "2026-07-15T16:53:39+08:00",
-  "updatedAt": "2026-07-15T16:53:39+08:00",
+  "updatedAt": "2026-07-15T17:08:44.853367+08:00",
   "notes": [
     "verification 内容断言实例化自 VP-ORDER#reentryGates + CEO-DECISION（对齐 WO-MGMT-CHECKLIST-V1-01↔AP-BASELINE bootstrap 先例）；COV-LINT 参数化自 TST-LIVE-01。",
     "Q-TST-COV-* / Q-TST-REV-INDEP 的 verificationRule 由本单交付写入 checklist；交付后后续 TEST WO 必须参数化拷贝，禁止自编。",
@@ -124,5 +124,19 @@
     "sliceId": null,
     "executeOrderRef": "data/human-vp/outbox/VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715.json#orders[to=ag-chenzhengqi]",
     "note": "B06 打回再入门禁 · 覆盖矩阵升闸；与 B07 探针叙事解耦，挂 B13 backlog"
+  },
+  "executionNote": {
+    "nodeId": "IMPL",
+    "checker": "vc-wo-checker",
+    "verifyEvidence": "data/ops/wo-verify/WO-TEST-COV-MATRIX-RULES-01-IMPL-verify.txt",
+    "executorOutbox": "data/chenzhengqi/outbox/WO-TEST-COV-MATRIX-RULES-01-IMPL-dispatch-20260715.json",
+    "verdict": "PASS",
+    "verifyIds": [
+      "COV-CL-V1",
+      "COV-TMPL-V1",
+      "COV-GATE-V1",
+      "COV-LINT"
+    ],
+    "at": "2026-07-15T17:08:44.853367+08:00"
   }
 }

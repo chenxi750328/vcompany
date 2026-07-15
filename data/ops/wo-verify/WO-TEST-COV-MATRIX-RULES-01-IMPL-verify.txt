@@ -1,0 +1,46 @@
+=== WO-TEST-COV-MATRIX-RULES-01 node=IMPL checker verify ===
+executorOutbox: data/chenzhengqi/outbox/WO-TEST-COV-MATRIX-RULES-01-IMPL-dispatch-20260715.json
+ranAt: 2026-07-15T17:08:08.234752+08:00
+branch: fix/president-console-js-dup
+
+======= VERIFY COV-CL-V1 =======
+CMD: python3 -c "import json,pathlib,re,sys; p=pathlib.Path('data/role-standards/checklists')/('test-v1'+'.json'); assert p.is_file(), p; d=json.loads(p.read_text(encoding='utf-8')); by={}
+def walk(o):
+  i...
+--- BEGIN OUTPUT ---
+OK COV-CL-V1 ['Q-TST-COV-OR', 'Q-TST-COV-FT', 'Q-TST-COV-SR', 'Q-TST-COV-AR', 'Q-TST-REV-INDEP']
+--- END OUTPUT ---
+exit=0
+
+======= VERIFY COV-TMPL-V1 =======
+CMD: python3 -c "import pathlib,sys; files=[pathlib.Path('docs/templates')/('交付件_测试用例'+'.md'), pathlib.Path('docs/templates')/('交付件_测试方案'+'.md')]
+for f in files:
+  assert f.is_file(), f; t=f.read_text(enco...
+--- BEGIN OUTPUT ---
+OK COV-TMPL-V1
+--- END OUTPUT ---
+exit=0
+
+======= VERIFY COV-GATE-V1 =======
+CMD: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-test-coverage-matrix-gate'+'.py'); assert p.is_file(), p; h=subprocess.run([sys.executable,str(p),'--help'],capture_output=Tru...
+--- BEGIN OUTPUT ---
+OK COV-GATE-V1
+--- END OUTPUT ---
+exit=0
+
+======= VERIFY COV-LINT =======
+CMD: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-COV-MATRIX-RULES-01.json --gate
+--- BEGIN OUTPUT ---
+{
+  "ok": true,
+  "issues": {
+    "WO-TEST-COV-MATRIX-RULES-01.json": []
+  }
+}
+--- END OUTPUT ---
+exit=0
+
+======= SUMMARY =======
+OVERALL=PASS
+FAIL_FLAG=0
+results=[{"id": "COV-CL-V1", "exit": 0}, {"id": "COV-TMPL-V1", "exit": 0}, {"id": "COV-GATE-V1", "exit": 0}, {"id": "COV-LINT", "exit": 0}]

@@ -3,8 +3,8 @@
   "roleId": "test",
   "title": "测试工程师 · 业界规范 CHECKLIST",
   "status": "vp-p0-baseline",
-  "updated": "2026-07-09T15:20:00+08:00",
-  "note": "P0 落盘 + 2026-07-09 T1：为 Q-TST-* / INV-* 补 verificationRule（命令模板+期望判据），供编排器 G3 锚定。正式 BON 条目待后续替换。",
+  "updated": "2026-07-15T17:10:00+08:00",
+  "note": "P0 落盘 + 2026-07-09 T1 verificationRule；2026-07-15 WO-TEST-COV-MATRIX-RULES-01：Q-TST-COV-OR/FT/SR/AR + Q-TST-REV-INDEP 覆盖矩阵升闸。",
   "deliverableTemplates": [
     "docs/templates/交付件_测试方案.md",
     "docs/templates/交付件_测试用例.md",
@@ -143,6 +143,66 @@
             "commandTemplate": "rg -n 'INV-5|fail-closed|readiness' docs/03-ipd/m0-design/<module>-测试用例*.md || test -f data/ccb/waivers/INV-5-<module>.json",
             "expect": {"exitCode": 0},
             "evidencePath": "data/ops/wo-verify/<woId>-INV-5-NEG.txt"
+          }
+        },
+        {
+          "id": "Q-TST-COV-OR",
+          "title": "OR 层覆盖矩阵：每个登记 OR 至少挂正常+异常+DFX（矩阵行不可空）",
+          "mandatory": true,
+          "source": "WO-TEST-COV-MATRIX-RULES-01 · 总裁打回 B06",
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer OR --artifact <artifact>",
+            "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true},
+            "evidencePath": "data/ops/wo-verify/<woId>-Q-TST-COV-OR.txt",
+            "notes": "artifact 为测试方案或用例交付件；DFX 可拆性能/安全/可恢复/可观测，但矩阵 OR 行各维度列不得空"
+          }
+        },
+        {
+          "id": "Q-TST-COV-FT",
+          "title": "FT 层覆盖矩阵：每个登记 FT 至少挂正常+异常+DFX（矩阵行不可空）",
+          "mandatory": true,
+          "source": "WO-TEST-COV-MATRIX-RULES-01 · 总裁打回 B06",
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer FT --artifact <artifact>",
+            "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true},
+            "evidencePath": "data/ops/wo-verify/<woId>-Q-TST-COV-FT.txt",
+            "notes": "FT 行须填正常/异常/DFX 列；禁止仅声明层级而无用例映射"
+          }
+        },
+        {
+          "id": "Q-TST-COV-SR",
+          "title": "SR 层覆盖矩阵：每个登记 SR 至少挂正常+异常+DFX（矩阵行不可空）",
+          "mandatory": true,
+          "source": "WO-TEST-COV-MATRIX-RULES-01 · 总裁打回 B06",
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer SR --artifact <artifact>",
+            "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true},
+            "evidencePath": "data/ops/wo-verify/<woId>-Q-TST-COV-SR.txt",
+            "notes": "SR 接口/集成层矩阵行各维度列不得空"
+          }
+        },
+        {
+          "id": "Q-TST-COV-AR",
+          "title": "AR 层覆盖矩阵：每个登记 AR 至少挂正常+异常+DFX（矩阵行不可空）",
+          "mandatory": true,
+          "source": "WO-TEST-COV-MATRIX-RULES-01 · 总裁打回 B06",
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer AR --artifact <artifact>",
+            "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true},
+            "evidencePath": "data/ops/wo-verify/<woId>-Q-TST-COV-AR.txt",
+            "notes": "AR 单元/模块层矩阵行各维度列不得空"
+          }
+        },
+        {
+          "id": "Q-TST-REV-INDEP",
+          "title": "方案/用例 REV 禁止 reviewer==author（禁止作者自评）",
+          "mandatory": true,
+          "source": "WO-TEST-COV-MATRIX-RULES-01 · 总裁打回 B06",
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --check-rev-indep --artifact <artifact>",
+            "expect": {"exitCode": 0, "jsonPath": "revIndepOk", "equals": true},
+            "evidencePath": "data/ops/wo-verify/<woId>-Q-TST-REV-INDEP.txt",
+            "notes": "reviewer 与 author 不得为同一人；禁止自评；评审记录须明示独立评审人"
           }
         }
       ]

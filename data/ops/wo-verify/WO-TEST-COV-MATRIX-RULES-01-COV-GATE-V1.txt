@@ -1,0 +1,27 @@
+rc=0
+{
+  "ok": true,
+  "revIndepOk": true,
+  "gate": "m0-test-coverage-matrix-gate",
+  "templates": [
+    "docs/templates/交付件_测试用例.md",
+    "docs/templates/交付件_测试方案.md"
+  ],
+  "artifact": null,
+  "layer": null,
+  "checks": [
+    {
+      "id": "template_交付件_测试用例.md",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "template_交付件_测试方案.md",
+      "ok": true,
+      "failures": []
+    }
+  ],
+  "failures": [],
+  "evidence": "scripts/m0-test-coverage-matrix-gate.py"
+}
+
