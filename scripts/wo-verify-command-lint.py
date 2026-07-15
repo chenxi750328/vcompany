@@ -32,6 +32,9 @@ EXISTENCE_ATOM = re.compile(
     r"^\s*(?:test\s+-[fs]\s+\S+|ls\s+\S+|\[+\s+-?[fs]\s+\S+\s*\]+)\s*$"
 )
 
+# kind-map 真源：WO.kind 在映射表时 verification 须锚定对应 checklist（C-A 代码卡点）
+WO_KIND_CHECKLIST_MAP = VC / "data/ops/wo-kind-checklist-map-v1.json"
+
 
 def _split_chain(cmd: str) -> list[str]:
     # 粗分 && / || / ;
@@ -44,6 +47,66 @@ def _is_existence_only(cmd: str) -> bool:
     if not atoms:
         return False
     return all(EXISTENCE_ATOM.match(a) is not None for a in atoms)
+
+
+def _kind_map_checklist_path(entry: object) -> str:
+    if isinstance(entry, str):
+        return entry.split("#", 1)[0].strip()
+    if isinstance(entry, dict):
+        raw = (
+            entry.get("checklist")
+            or entry.get("checklistPath")
+            or entry.get("path")
+            or ""
+        )
+        return str(raw).split("#", 1)[0].strip()
+    return ""
+
+
+def _kind_map_quality_goal_ids(entry: object) -> set[str]:
+    if isinstance(entry, dict):
+        raw = entry.get("defaultQualityGoalIds") or entry.get("qualityGoalIds") or []
+        if isinstance(raw, list):
+            return {str(x).strip() for x in raw if str(x).strip()}
+    return set()
+
+
+def _lint_kind_checklist_map(wo: dict) -> list[str]:
+    """wo-kind-checklist-map-v1：mapped kind 的 verification 须 checklistRef 或 qualityGoalId 对齐。"""
+    issues: list[str] = []
+    kind = str(wo.get("kind") or "").strip().lower()
+    if not kind or not WO_KIND_CHECKLIST_MAP.is_file():
+        return issues
+    try:
+        mp = json.loads(WO_KIND_CHECKLIST_MAP.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        issues.append(f"wo-kind-checklist-map-v1: unreadable: {e}")
+        return issues
+    kinds = mp.get("kinds") or mp.get("map") or mp
+    if not isinstance(kinds, dict) or kind not in kinds:
+        return issues
+    entry = kinds[kind]
+    checklist_path = _kind_map_checklist_path(entry)
+    allowed_qg = _kind_map_quality_goal_ids(entry)
+    for v in wo.get("verification") or []:
+        if not isinstance(v, dict):
+            continue
+        vid = v.get("id") or "?"
+        cref = str(v.get("checklistRef") or "").strip()
+        cref_path = cref.split("#", 1)[0].strip()
+        qgid = str(v.get("qualityGoalId") or "").strip()
+        ok = False
+        if checklist_path and cref_path == checklist_path:
+            ok = True
+        elif qgid and qgid in allowed_qg:
+            ok = True
+        if not ok:
+            issues.append(
+                f"{vid}: wo-kind-checklist-map-v1 kind={kind} requires "
+                f"checklistRef→{checklist_path} or qualityGoalId∈map; "
+                f"got checklistRef={cref!r} qualityGoalId={qgid!r}"
+            )
+    return issues
 
 
 def lint_wo(path: Path) -> list[str]:
@@ -94,6 +157,8 @@ def lint_wo(path: Path) -> list[str]:
         issues.extend(lint_release_plan(wo))
     except ImportError as e:
         issues.append(f"{wo.get('id') or '?'}: releasePlan lint unavailable: {e}")
+
+    issues.extend(_lint_kind_checklist_map(wo))
 
     # 工具完备性：checklistRef / command 引用的仓库内脚本须存在（避免 lint 绿但关单工具已丢）
     for v in wo.get("verification") or []:

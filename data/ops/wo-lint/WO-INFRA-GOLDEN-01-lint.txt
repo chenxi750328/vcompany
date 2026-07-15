@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-GOLDEN-01.json": []
+  }
+}
+
+
+# exit=0

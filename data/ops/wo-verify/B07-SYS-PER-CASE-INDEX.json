@@ -3,25 +3,25 @@
   "woId": "WO-TEST-B07-SYS-EXEC-01",
   "totalCommand": "python3 -m pytest tests/system -q --tb=short",
   "collected": 7,
-  "runnerExit": 1,
+  "runnerExit": 0,
   "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt",
   "kefStatus": "withdrawn",
-  "ranAt": "2026-07-15T15:29:20.297434+08:00",
+  "ranAt": "2026-07-15T15:57:33.690278+08:00",
   "summary": {
-    "pass": 4,
-    "fail": 3
+    "pass": 7,
+    "fail": 0
   },
   "cases": [
     {
       "id": "SYS-02",
-      "status": "FAIL",
+      "status": "PASS",
       "evidence": "data/ops/wo-verify/B07-SYS-SYS-02.txt",
       "pytestNode": "TestSys02DispatchChain::test_e2e_dispatch",
       "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt"
     },
     {
       "id": "SYS-04",
-      "status": "FAIL",
+      "status": "PASS",
       "evidence": "data/ops/wo-verify/B07-SYS-SYS-04.txt",
       "pytestNode": "TestSys04FastSchedulerTick::test_real_executor_tick_under_5s",
       "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt"
@@ -35,7 +35,7 @@
     },
     {
       "id": "SYS-06",
-      "status": "FAIL",
+      "status": "PASS",
       "evidence": "data/ops/wo-verify/B07-SYS-SYS-06.txt",
       "pytestNode": "TestSys06ChenzhengguRoute::test_channel_config",
       "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt"

@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "results": [
+    [
+      "WO-INFRA-GOLDEN-01",
+      0
+    ],
+    [
+      "WO-MGMT-GOLDEN-01",
+      0
+    ]
+  ]
+}

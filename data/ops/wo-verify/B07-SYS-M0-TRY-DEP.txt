@@ -5,8 +5,6 @@ sourceFile: tests/system/test_m0_policy_system.py
 fullNodeId: tests/system/test_m0_policy_system.py::TestM0TryDep::test_deploy_api_gate
 command: python3 -m pytest tests/system -q --tb=short
 runnerLog: data/ops/wo-verify/B07-SYS-RUNNER.txt
-runnerExit: 1
+runnerExit: 0
 collected: 7
 pytestResult: PASSED
-
-result: PASS

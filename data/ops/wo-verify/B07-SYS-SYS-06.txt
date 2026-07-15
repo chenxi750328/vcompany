@@ -1,16 +1,10 @@
 testCaseId: SYS-06
-status: FAIL
+status: PASS
 pytestNode: TestSys06ChenzhengguRoute::test_channel_config
 sourceFile: tests/system/test_m0_policy_system.py
 fullNodeId: tests/system/test_m0_policy_system.py::TestSys06ChenzhengguRoute::test_channel_config
 command: python3 -m pytest tests/system -q --tb=short
 runnerLog: data/ops/wo-verify/B07-SYS-RUNNER.txt
-runnerExit: 1
+runnerExit: 0
 collected: 7
-pytestResult: FAILED
-
---- failure excerpt ---
-TestSys06ChenzhengguRoute.test_channel_config _________________
-tests/system/test_m0_policy_system.py:26: in test_channel_config
-    assert cfg["routes"]["ag-chenzhenggu"]["openclawAgentId"] == "chenzhenggu"
-E   KeyError: 'ag-chenzhenggu'
+pytestResult: PASSED

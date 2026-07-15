@@ -1,0 +1,78 @@
+{
+  "id": "WO-INFRA-GOLDEN-01",
+  "kind": "infra",
+  "title": "INFRA·黄金样例（只读范例，kind-map 锚定 infra-v1）",
+  "status": "open",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev"
+  },
+  "goal": "只读黄金样例：演示 infra kind 工单如何正确锚定 infra-v1 checklist（checklistRef + qualityGoalId）；须过 wo-verify-command-lint --gate。",
+  "deliverables": [
+    "本文件 data/work-orders/_examples/WO-INFRA-GOLDEN-01.json — 编排器/开发参照模板"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/ops/wo-kind-checklist-map-v1.json#kinds.infra",
+      "data/role-standards/checklists/infra-v1.json"
+    ],
+    "exampleOnly": true
+  },
+  "verification": [
+    {
+      "id": "INFRA-GOLDEN-V1",
+      "processRef": "⑤ 验证 · 门禁脚本 --gate 真跑",
+      "qualityGoalId": "INFRA-GATE-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-GATE-01",
+      "action": "对本黄金样例跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/_examples/WO-INFRA-GOLDEN-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-INFRA-GOLDEN-01-lint.txt",
+      "expect": "exit 0"
+    },
+    {
+      "id": "INFRA-GOLDEN-V2",
+      "processRef": "⑤ 验证 · 禁仅存在性验收",
+      "qualityGoalId": "INFRA-NO-EXIST-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-NO-EXIST-01",
+      "action": "lint 脚本 --help 可调用（内容断言，非 test -f）",
+      "command": "python3 -c \"import subprocess,sys; r=subprocess.run(['python3','scripts/wo-verify-command-lint.py','--help'],capture_output=True,text=True); assert r.returncode==0; assert '--gate' in r.stdout\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-GOLDEN-01-INFRA-GOLDEN-V2.txt",
+      "expect": "exit 0"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/work-orders/_examples/WO-INFRA-GOLDEN-01.json"
+    ],
+    "relatedVerifyIds": [
+      "INFRA-GOLDEN-V1",
+      "INFRA-GOLDEN-V2"
+    ],
+    "commitPolicy": "只读范例，勿直接 commit 本 WO"
+  },
+  "tags": [
+    "WO-KIND-CHECKLISTS",
+    "golden-example",
+    "infra-v1",
+    "read-only"
+  ],
+  "createdAt": "2026-07-15T16:00:00+08:00",
+  "updatedAt": "2026-07-15T16:00:00+08:00",
+  "notes": [
+    "只读范例：编排器建 infra kind 单时参照本结构锚定 infra-v1 checklist。",
+    "禁止将本 WO 置 done 或写入 active WO。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B13",
+    "deliveryClass": "backlog"
+  }
+}

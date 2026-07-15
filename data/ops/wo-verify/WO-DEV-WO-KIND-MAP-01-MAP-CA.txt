@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "issues": {
+    "WO-DEV-WO-KIND-MAP-01-neg-draft.json": [
+      "NEG-1: wo-kind-checklist-map-v1 kind=infra requires checklistRef→data/role-standards/checklists/infra-v1.json or qualityGoalId∈map; got checklistRef='' qualityGoalId='FAKE-NO-CHECKLIST'"
+    ]
+  }
+}
+
+
+# exit=1

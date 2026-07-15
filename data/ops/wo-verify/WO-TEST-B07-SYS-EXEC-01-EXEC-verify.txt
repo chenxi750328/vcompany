@@ -1,6 +1,7 @@
-# WO-TEST-B07-SYS-EXEC-01 EXEC verification
-# ranAt=2026-07-15T15:31:02.151410+08:00
-# executorOutbox=data/chenzhengqi/outbox/WO-TEST-B07-SYS-EXEC-01-EXEC-dispatch-20260715.json
+# WO-TEST-B07-SYS-EXEC-01 EXEC verification (rework2)
+# ranAt=2026-07-15T15:58:51.363641+08:00
+# executorOutbox=data/chenzhengqi/outbox/WO-TEST-B07-SYS-EXEC-01-EXEC-rework2-20260715.json
+# upstreamFix=WO-DEV-B07-SYS-RUNTIME-FIX-01(done)
 # branch=fix/president-console-js-dup
 
 ======= BEGIN EXEC-TRACE =======
@@ -15,9 +16,9 @@ exit=0
 $ python3 -c "import json,pathlib,re,subprocess,sys; spec=json.loads(pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json').read_text(encoding='utf-8')); cmd=str(spec.get('totalCommand') or ''); bad=['--deselect','--lf','--ff']; assert not any(f in cmd for f in bad), cmd; assert ' -k ' not in (' '+cmd+' '); kef={e.get('id') for e in (spec.get('knownExpectedFail') or []) if isinstance(e,dict)}; r=subprocess.run([sys.executable,'-m','pytest','tests/system','-q','--tb=short'],capture_output=True,text=True); body=(r.stdout or '')+('\n'+(r.stderr or '')); out=pathlib.Path('data/ops/wo-verify')/('B07-SYS-RUNNER'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(body+('\n# exit='+str(r.returncode)+'\n# command='+cmd+'\n'),encoding='utf-8'); m=re.search(r'([0-9]+) passed', body); # allow fail paths via per-case index later
 open('data/ops/wo-verify/WO-TEST-B07-SYS-EXEC-01-EXEC-V1.txt','w',encoding='utf-8').write(json.dumps({'exit':r.returncode,'kef':sorted(kef),'runner':str(out)},ensure_ascii=False,indent=2)+'\n'); print('OK EXEC-V1 runner exit', r.returncode); sys.exit(0 if r.returncode==0 or kef else r.returncode)"
 
-OK EXEC-V1 runner exit 1
+OK EXEC-V1 runner exit 0
 
-exit=1
+exit=0
 ======= END EXEC-V1 =======
 
 ======= BEGIN EXEC-V2 =======
@@ -32,12 +33,9 @@ for i in want:
  if st=='PASS' and i in kef: bad.append(('kef_but_pass',i));
 assert not bad, bad; assert pathlib.Path('data/ops/wo-verify/B07-SYS-RUNNER.txt').is_file(); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-SYS-EXEC-01-EXEC-V2'+'.txt'); out.write_text(json.dumps({'ok':True,'n':7,'kef':sorted(kef)},ensure_ascii=False,indent=2)+'\n',encoding='utf-8'); print('OK EXEC-V2')"
 
+OK EXEC-V2
 
-Traceback (most recent call last):
-  File "<string>", line 10, in <module>
-AssertionError: [('unexpected_fail', 'SYS-02'), ('unexpected_fail', 'SYS-04'), ('unexpected_fail', 'SYS-06')]
-
-exit=1
+exit=0
 ======= END EXEC-V2 =======
 
 ======= BEGIN EXEC-ALIGN =======
@@ -62,7 +60,7 @@ exit=0
 
 # SUMMARY
 {
-  "allOk": false,
+  "allOk": true,
   "results": [
     {
       "id": "EXEC-TRACE",
@@ -71,13 +69,13 @@ exit=0
     },
     {
       "id": "EXEC-V1",
-      "exit": 1,
-      "ok": false
+      "exit": 0,
+      "ok": true
     },
     {
       "id": "EXEC-V2",
-      "exit": 1,
-      "ok": false
+      "exit": 0,
+      "ok": true
     },
     {
       "id": "EXEC-ALIGN",

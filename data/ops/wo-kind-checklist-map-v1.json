@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "wo-kind-checklist-map-v1",
+  "title": "WO kind → role checklist 映射（编排器/ lint 强制查表）",
+  "updated": "2026-07-15T16:00:00+08:00",
+  "note": "WO.kind 在 kinds 有映射时，verification 须 checklistRef 指向对应 checklist 或 qualityGoalId∈defaultQualityGoalIds；缺失→wo-verify-command-lint --gate FAIL",
+  "kinds": {
+    "infra": {
+      "checklistPath": "data/role-standards/checklists/infra-v1.json",
+      "defaultQualityGoalIds": [
+        "INFRA-GATE-01",
+        "INFRA-REGISTRY-01",
+        "INFRA-NO-EXIST-01",
+        "INFRA-PEER-OUTBOX-01",
+        "INFRA-SCRIPT-01",
+        "INFRA-MANIFEST-01"
+      ]
+    },
+    "mgmt": {
+      "checklistPath": "data/role-standards/checklists/mgmt-v1.json",
+      "defaultQualityGoalIds": [
+        "MGMT-DEFER-01",
+        "MGMT-GHOST-01",
+        "MGMT-RP-HONEST-01",
+        "MGMT-EC-PRES-01",
+        "MGMT-CCB-BASELINE-01",
+        "MGMT-LINT-01"
+      ]
+    }
+  }
+}

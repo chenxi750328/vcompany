@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "issues": {
+    "WO-MGMT-GOLDEN-01.json": []
+  }
+}
+
+
+# exit=0

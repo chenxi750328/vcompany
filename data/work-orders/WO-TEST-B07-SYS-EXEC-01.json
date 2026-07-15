@@ -2,7 +2,7 @@
   "id": "WO-TEST-B07-SYS-EXEC-01",
   "kind": "test",
   "title": "TEST·B07 系统测 7 例真跑收口（C-1 逐例证据 · 并列对齐门）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -133,12 +133,13 @@
     "full-run"
   ],
   "createdAt": "2026-07-15T14:15:00+08:00",
-  "updatedAt": "2026-07-15T15:31:44.430739+08:00",
+  "updatedAt": "2026-07-15T15:59:12.927822+08:00",
   "notes": [
     "三依赖齐全：SPEC→RESTORE + INFRA∥ → EXEC。",
     "C-1 全文注入 goal/s3ConditionsInjected；EXEC-V2 强制逐例证据。",
     "S4 派发前须 CP-1；本编排器不派发。",
-    "2026-07-15T15:31:44.430739+08:00 checker FAIL：SYS-02/04/06 红；见 WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt；返工包 data/chenzhengqi/inbox/WO-TEST-B07-SYS-EXEC-01-EXEC-rework-20260715.json"
+    "2026-07-15T15:31:44.430739+08:00 checker FAIL：SYS-02/04/06 红；见 WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt；返工包 data/chenzhengqi/inbox/WO-TEST-B07-SYS-EXEC-01-EXEC-rework-20260715.json",
+    "2026-07-15T15:59:12.927822+08:00 checker PASS（rework2）：7/7 绿；verify=WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt；status→awaiting_acceptance"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -155,10 +156,12 @@
   },
   "lastDispatchCheck": {
     "nodeId": "EXEC",
-    "ranAt": "2026-07-15T15:31:44.430739+08:00",
-    "verdict": "FAIL",
+    "ranAt": "2026-07-15T15:59:12.927822+08:00",
+    "verdict": "PASS",
+    "round": "rework2",
     "verifyRef": "data/ops/wo-verify/WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt",
-    "executorOutbox": "data/chenzhengqi/outbox/WO-TEST-B07-SYS-EXEC-01-EXEC-dispatch-20260715.json",
+    "executorOutbox": "data/chenzhengqi/outbox/WO-TEST-B07-SYS-EXEC-01-EXEC-rework2-20260715.json",
+    "upstreamFix": "WO-DEV-B07-SYS-RUNTIME-FIX-01",
     "results": [
       {
         "id": "EXEC-TRACE",
@@ -167,13 +170,13 @@
       },
       {
         "id": "EXEC-V1",
-        "exit": 1,
-        "ok": false
+        "exit": 0,
+        "ok": true
       },
       {
         "id": "EXEC-V2",
-        "exit": 1,
-        "ok": false
+        "exit": 0,
+        "ok": true
       },
       {
         "id": "EXEC-ALIGN",
@@ -187,14 +190,14 @@
       }
     ],
     "perCase": {
-      "SYS-02": "FAIL",
-      "SYS-04": "FAIL",
+      "SYS-02": "PASS",
+      "SYS-04": "PASS",
       "SYS-05": "PASS",
-      "SYS-06": "FAIL",
+      "SYS-06": "PASS",
       "SYS-09": "PASS",
       "M0-TRY-DEP": "PASS",
       "M0-TRY-INT": "PASS"
     },
-    "note": "COND-2 7/7 未达成；KEF withdrawn 无白名单；三红根因属 DEV/INFRA，TE 红着交付合法"
+    "note": "COND-2 7/7 全绿；KEF withdrawn 无白名单；申请 VP 关单"
   }
 }

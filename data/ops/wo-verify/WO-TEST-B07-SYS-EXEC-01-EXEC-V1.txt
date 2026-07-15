@@ -1,5 +1,5 @@
 {
-  "exit": 1,
+  "exit": 0,
   "kef": [],
   "runner": "data/ops/wo-verify/B07-SYS-RUNNER.txt"
 }
