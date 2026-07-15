@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "ids": [
+    "INFRA-GATE-01",
+    "INFRA-REGISTRY-01",
+    "INFRA-NO-EXIST-01",
+    "INFRA-PEER-OUTBOX-01",
+    "INFRA-SCRIPT-01",
+    "INFRA-MANIFEST-01"
+  ]
+}
