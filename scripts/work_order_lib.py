@@ -34,6 +34,7 @@ _KIND_LABEL = {
     "mgmt": "管理",
     "qa": "验证",
     "issue": "问题",
+    "infra": "基础设施",
 }
 
 DEFAULT_PROJECT = "vcompany-v1"

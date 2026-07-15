@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "role-checklist-v1",
+  "roleId": "mgmt",
+  "title": "管理 · 业界规范 CHECKLIST",
+  "status": "f8d-verification-rules",
+  "updated": "2026-07-15T15:40:00+08:00",
+  "note": "F8D · 沉淀 AP-BASELINE：账面延期/幽灵单/release-plan 诚实/EC 降级须总裁/CCB 底线留痕",
+  "deliverableTemplates": [
+    "docs/templates/工单_管理.md"
+  ],
+  "sections": {
+    "section2": {
+      "title": "管理工单完成记录 §2",
+      "items": [
+        {
+          "id": "MGMT-DEFER-01",
+          "title": "账面延期须留痕（status=deferred 必有 deferTo/notes/债务轨）",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import json,pathlib,sys; wo=json.load(open('data/work-orders/<woId>.json')); st=str(wo.get('status') or '');\nif st!='deferred': sys.exit(0)\nok=bool(wo.get('deferTo') or wo.get('deferTrail') or (wo.get('links') or {}).get('debtTrail') or any('defer' in str(x).lower() or '延期' in str(x) for x in (wo.get('notes') or []))); assert ok, 'MGMT-DEFER-01: deferred 须账面延期留痕 (deferTo/notes/debtTrail)'\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-MGMT-DEFER-01.txt",
+            "notes": "账面延期留痕；禁 silent defer"
+          }
+        },
+        {
+          "id": "MGMT-GHOST-01",
+          "title": "幽灵单不可：dependsOn/sourceRef 指向的 WO 须在盘",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import json,pathlib,re,sys; wo=json.load(open('data/work-orders/<woId>.json')); refs=list(wo.get('dependsOn') or []);\nfor s in ((wo.get('links') or {}).get('sourceRef') or []):\n  m=re.search(r'(WO-[A-Z0-9-]+)', str(s));\n  if m: refs.append(m.group(1))\nmiss=[r for r in refs if r.startswith('WO-') and not pathlib.Path(f'data/work-orders/{r}.json').is_file()]; assert not miss, ('MGMT-GHOST-01 幽灵单', miss)\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-MGMT-GHOST-01.txt",
+            "notes": "幽灵单不可；引用 WO 必须物化在盘"
+          }
+        },
+        {
+          "id": "MGMT-RP-HONEST-01",
+          "title": "release-plan 状态诚实（lint 与 plan builds 对齐）",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import json,sys; sys.path.insert(0,'scripts'); from wo_release_plan_lib import lint_release_plan; wo=json.load(open('data/work-orders/<woId>.json')); iss=lint_release_plan(wo); assert not iss, iss\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-MGMT-RP-HONEST-01.txt",
+            "notes": "release-plan 状态诚实；禁伪 open/假 done"
+          }
+        },
+        {
+          "id": "MGMT-EC-PRES-01",
+          "title": "EC 降级须总裁真身（exitCriteria/验收语义变更须总裁批准或列席）",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/vp-inflow-process-gate.py --mode ccb-baseline --topic <topicId> --gate",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-MGMT-EC-PRES-01.txt",
+            "notes": "EC 降级须总裁真身；禁无总裁 CCB 改 exitCriteria/验收语义"
+          }
+        },
+        {
+          "id": "MGMT-CCB-BASELINE-01",
+          "title": "总裁/CCB 触及底线须留痕（requiresPresident + 批准/列席证据）",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/vp-inflow-process-gate.py --mode release-preflight --build <buildCode> --gate",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-MGMT-CCB-BASELINE-01.txt",
+            "notes": "总裁/CCB 触及底线须留痕；baseline gate 文件与总裁证据须在盘"
+          }
+        },
+        {
+          "id": "MGMT-LINT-01",
+          "title": "建单/收工须 wo-verify-command-lint --gate",
+          "mandatory": true,
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/<woId>.json --gate",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-lint/<woId>-lint.txt",
+            "notes": "管理单同样走 lint；禁假绿 command"
+          }
+        },
+        {
+          "id": "MGMT-MANIFEST-01",
+          "title": "禁止代登 version-manifest",
+          "mandatory": false,
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import subprocess; d=subprocess.check_output(['git','diff','--name-only','HEAD'],text=True); assert 'version-manifest' not in d.lower(), 'touched version-manifest'\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-MGMT-MANIFEST-01.txt"
+          }
+        }
+      ]
+    }
+  }
+}
