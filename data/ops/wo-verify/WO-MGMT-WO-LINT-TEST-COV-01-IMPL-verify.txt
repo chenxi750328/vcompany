@@ -1,0 +1,35 @@
+=== WO-MGMT-WO-LINT-TEST-COV-01 node=IMPL checker verify ===
+executorOutbox: data/chenxiaoer/outbox/WO-MGMT-WO-LINT-TEST-COV-01-IMPL-dispatch-20260715.json
+ranAt: 2026-07-15T17:33:41.511274+08:00
+branch: fix/president-console-js-dup
+
+======= VERIFY LINT-COV-V1 =======
+CMD: python3 -c "import pathlib,re,sys; t=pathlib.Path('scripts')/('wo-verify-command-lint'+'.py'); src=t.read_text(encoding='utf-8'); assert 'BANNED' in src and '_is_existence_only' in...
+--- BEGIN OUTPUT ---
+OK LINT-COV-V1
+--- END OUTPUT ---
+exit=0
+
+======= VERIFY LINT-COV-V2 =======
+CMD: python3 -c "import importlib.util,json,pathlib,sys,tempfile; p=pathlib.Path('scripts')/('wo-verify-command-lint'+'.py'); spec=importlib.util.spec_from_file_location('wvl', p); m=im...
+--- BEGIN OUTPUT ---
+OK LINT-COV-V2 ['WO-TEST-LINT-COV-PROBE: kind=test test/TEST (or test-deliverable) requires verification ref to m0-test-coverage-matrix-gate / coverage-matrix or checklist Q-TST-COV-* / Q-TST-REV-INDEP']
+--- END OUTPUT ---
+exit=0
+
+======= VERIFY LINT-COV-SELF =======
+CMD: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-WO-LINT-TEST-COV-01.json --gate
+--- BEGIN OUTPUT ---
+{
+  "ok": true,
+  "issues": {
+    "WO-MGMT-WO-LINT-TEST-COV-01.json": []
+  }
+}
+--- END OUTPUT ---
+exit=0
+
+======= SUMMARY =======
+OVERALL=PASS
+FAIL_FLAG=0
+results=[{"id": "LINT-COV-V1", "exit": 0}, {"id": "LINT-COV-V2", "exit": 0}, {"id": "LINT-COV-SELF", "exit": 0}]

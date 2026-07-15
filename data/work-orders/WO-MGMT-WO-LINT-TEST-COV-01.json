@@ -2,7 +2,7 @@
   "id": "WO-MGMT-WO-LINT-TEST-COV-01",
   "kind": "mgmt",
   "title": "管理·wo-lint 升闸（TEST 须覆盖矩阵）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -87,7 +87,7 @@
     "reentryGate"
   ],
   "createdAt": "2026-07-15T16:53:39+08:00",
-  "updatedAt": "2026-07-15T16:53:39+08:00",
+  "updatedAt": "2026-07-15T17:33:50.419926+08:00",
   "notes": [
     "verification 锚定 MGMT-LINT-01；升闸判据实例化自 VP-ORDER#reentryGates（wo-lint 升闸挂覆盖矩阵）。",
     "dependsOn WO-TEST-COV-MATRIX-RULES-01：先有 checklist 项与 gate，再强制 lint 引用。",
@@ -105,5 +105,18 @@
     "sliceId": null,
     "executeOrderRef": "data/human-vp/outbox/VP-ORDER-B06-ACCEPTANCE-REVOKE-20260715.json#orders[to=ag-chenxiaoer]",
     "note": "B06 打回再入门禁 · wo-lint 升闸；挂 B13 backlog"
+  },
+  "executionNote": {
+    "nodeId": "IMPL",
+    "checker": "vc-wo-checker",
+    "verifyEvidence": "data/ops/wo-verify/WO-MGMT-WO-LINT-TEST-COV-01-IMPL-verify.txt",
+    "executorOutbox": "data/chenxiaoer/outbox/WO-MGMT-WO-LINT-TEST-COV-01-IMPL-dispatch-20260715.json",
+    "verdict": "PASS",
+    "verifyIds": [
+      "LINT-COV-V1",
+      "LINT-COV-V2",
+      "LINT-COV-SELF"
+    ],
+    "at": "2026-07-15T17:33:50.419926+08:00"
   }
 }

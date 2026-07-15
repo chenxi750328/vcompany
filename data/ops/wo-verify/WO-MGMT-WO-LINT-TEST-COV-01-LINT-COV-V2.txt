@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "issues": [
+    "WO-TEST-LINT-COV-PROBE: kind=test test/TEST (or test-deliverable) requires verification ref to m0-test-coverage-matrix-gate / coverage-matrix or checklist Q-TST-COV-* / Q-TST-REV-INDEP"
+  ]
+}

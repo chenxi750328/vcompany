@@ -12,6 +12,10 @@ import re
 import sys
 from pathlib import Path
 
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
 from vcompany_paths import VC
 
 from wo_release_plan_lib import lint_release_plan
@@ -34,6 +38,25 @@ EXISTENCE_ATOM = re.compile(
 
 # kind-map 真源：WO.kind 在映射表时 verification 须锚定对应 checklist（C-A 代码卡点）
 WO_KIND_CHECKLIST_MAP = VC / "data/ops/wo-kind-checklist-map-v1.json"
+
+# TEST/测试交付：verification 须引用覆盖矩阵 gate 或 Q-TST-COV-* / Q-TST-REV-INDEP
+# （WO-MGMT-WO-LINT-TEST-COV-01 升闸；mgmt 等非 test kind 不触发）
+COV_MATRIX_REF_MARKERS = (
+    "m0-test-coverage-matrix-gate",
+    "coverage-matrix",
+    "Q-TST-COV",
+    "Q-TST-REV-INDEP",
+)
+
+# 启发式：deliverables 含测试交付件时，即便 kind 非 test 也升闸
+_TEST_DELIVERABLE_MARKERS = (
+    "测试用例",
+    "测试方案",
+    "test case",
+    "test plan",
+    "checklists/test-v1",
+    "交付件_测试",
+)
 
 
 def _split_chain(cmd: str) -> list[str]:
@@ -109,6 +132,69 @@ def _lint_kind_checklist_map(wo: dict) -> list[str]:
     return issues
 
 
+def _wo_has_test_deliverable(wo: dict) -> bool:
+    """启发式：deliverables 指向测试用例/方案等交付件。"""
+    dels = wo.get("deliverables") or []
+    if not isinstance(dels, list):
+        return False
+    blob = "\n".join(str(d) for d in dels)
+    blob_l = blob.lower()
+    for m in _TEST_DELIVERABLE_MARKERS:
+        if m.lower() in blob_l or m in blob:
+            return True
+    return False
+
+
+def _requires_test_coverage_matrix(wo: dict) -> bool:
+    """kind∈{test,TEST}，或 id 为 WO-TEST-*，或含测试交付件 → 强制覆盖矩阵引用。"""
+    kind = str(wo.get("kind") or "").strip()
+    if kind.lower() == "test" or kind == "TEST":
+        return True
+    wid = str(wo.get("id") or "").strip().upper()
+    if wid.startswith("WO-TEST-"):
+        return True
+    return _wo_has_test_deliverable(wo)
+
+
+def _verification_text_blob(wo: dict) -> str:
+    parts: list[str] = []
+    for v in wo.get("verification") or []:
+        if not isinstance(v, dict):
+            continue
+        for k in (
+            "id",
+            "command",
+            "checklistRef",
+            "qualityGoalId",
+            "action",
+            "evidence",
+            "expect",
+            "processRef",
+        ):
+            parts.append(str(v.get(k) or ""))
+    return "\n".join(parts)
+
+
+def _has_coverage_matrix_ref(wo: dict) -> bool:
+    blob = _verification_text_blob(wo)
+    return any(m in blob for m in COV_MATRIX_REF_MARKERS)
+
+
+def _lint_test_coverage_matrix(wo: dict) -> list[str]:
+    """TEST/测试交付 WO：verification 须引用 coverage-matrix gate 或 Q-TST-COV-*/REV-INDEP。"""
+    if not _requires_test_coverage_matrix(wo):
+        return []
+    if _has_coverage_matrix_ref(wo):
+        return []
+    wid = wo.get("id") or "?"
+    kind = wo.get("kind") or "?"
+    return [
+        f"{wid}: kind={kind} test/TEST (or test-deliverable) requires "
+        f"verification ref to m0-test-coverage-matrix-gate / coverage-matrix "
+        f"or checklist Q-TST-COV-* / Q-TST-REV-INDEP"
+    ]
+
+
 def lint_wo(path: Path) -> list[str]:
     wo = json.loads(path.read_text(encoding="utf-8"))
     issues: list[str] = []
@@ -159,6 +245,7 @@ def lint_wo(path: Path) -> list[str]:
         issues.append(f"{wo.get('id') or '?'}: releasePlan lint unavailable: {e}")
 
     issues.extend(_lint_kind_checklist_map(wo))
+    issues.extend(_lint_test_coverage_matrix(wo))
 
     # 工具完备性：checklistRef / command 引用的仓库内脚本须存在（避免 lint 绿但关单工具已丢）
     for v in wo.get("verification") or []:
