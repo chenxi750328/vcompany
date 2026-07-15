@@ -1,0 +1,52 @@
+# wo-verify
+woId=WO-DEV-INFRA-CHECKLIST-V1-01
+nodeId=exec
+executorOutbox=data/chenzhengfei/outbox/WO-DEV-INFRA-CHECKLIST-V1-01.json
+ranAt=2026-07-15T15:39:58+0800
+checker=vc-wo-checker
+====
+
+----- INFRA-CL-V1 -----
+command: python3 -c "import json,pathlib,re,subprocess,sys; p=pathlib.Path('data/role-standards/checklists')/('infra-v1'+'.json'); assert p.is_file(), p; assert subprocess.check_output(['git','ls-files','--',str(p)],text=True).strip(), 'untracked'; d=json.loads(p.read_text(encoding='utf-8')); assert d.get('schemaVersion')=='role-checklist-v1' and d.get('roleId')=='infra'; items=[];
+def walk(o):
+  if isinstance(o,dict):
+    if o.get('id') and isinstance(o.get('verificationRule'),dict): items.append(o)
+    for v in o.values(): walk(v)
+  elif isinstance(o,list):
+    for v in o: walk(v)
+walk(d); assert len(items)>=3, ('need>=3 rules', [i.get('id') for i in items]); bad=[];
+for it in items:
+ ct=(it['verificationRule'].get('commandTemplate') or '').strip(); eid=it.get('id');
+ if not ct or re.search(r'^echo\s+OK$', ct, re.I) or re.match(r'^test\s+-[fs]\s+\S+$', ct):
+  bad.append(('banned_or_empty', eid, ct[:80])); continue
+ if not any(x in ct for x in ('--gate','python3','pytest','subprocess','jq ')): bad.append(('not_machine', eid, ct[:80]))
+assert not bad, bad; out=pathlib.Path('data/ops/wo-verify')/('WO-DEV-INFRA-CHECKLIST-V1-01-INFRA-CL-V1'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'ok':True,'ids':[i['id'] for i in items]},ensure_ascii=False,indent=2),encoding='utf-8'); print('OK INFRA-CL-V1', [i['id'] for i in items])"
+--- output ---
+OK INFRA-CL-V1 ['INFRA-GATE-01', 'INFRA-REGISTRY-01', 'INFRA-NO-EXIST-01', 'INFRA-PEER-OUTBOX-01', 'INFRA-SCRIPT-01', 'INFRA-MANIFEST-01']
+exit=0
+
+----- INFRA-CL-V2 -----
+command: python3 -c "import json,pathlib,sys; p=pathlib.Path('data/role-standards/checklists')/('infra-v1'+'.json'); d=json.loads(p.read_text(encoding='utf-8')); blob=[];
+def walk(o):
+  if isinstance(o,dict):
+    if o.get('id'): blob.append(json.dumps(o,ensure_ascii=False))
+    for v in o.values(): walk(v)
+  elif isinstance(o,list):
+    for v in o: walk(v)
+walk(d); t='\n'.join(blob).lower(); need={'gate':any(x in t for x in ('--gate','gate真跑','真跑')),'align':any(x in t for x in ('registry','对齐','align','command')),'no_exist':any(x in t for x in ('存在性','test -f','existence','禁仅')),'peer':any(x in t for x in ('peer','outbox','可兑'))}; miss=[k for k,v in need.items() if not v]; assert not miss, ('theme miss', miss); print('OK INFRA-CL-V2', need)"
+--- output ---
+OK INFRA-CL-V2 {'gate': True, 'align': True, 'no_exist': True, 'peer': True}
+exit=0
+
+----- INFRA-CL-LINT -----
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-INFRA-CHECKLIST-V1-01.json --gate
+--- output ---
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-INFRA-CHECKLIST-V1-01.json": []
+  }
+}
+exit=0
+
+OVERALL=PASS

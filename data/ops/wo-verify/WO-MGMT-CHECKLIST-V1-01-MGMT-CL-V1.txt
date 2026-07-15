@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "ids": [
+    "MGMT-DEFER-01",
+    "MGMT-GHOST-01",
+    "MGMT-RP-HONEST-01",
+    "MGMT-EC-PRES-01",
+    "MGMT-CCB-BASELINE-01"
+  ]
+}
