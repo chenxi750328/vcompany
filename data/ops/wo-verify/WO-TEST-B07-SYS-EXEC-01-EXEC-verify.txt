@@ -1,0 +1,93 @@
+# WO-TEST-B07-SYS-EXEC-01 EXEC verification
+# ranAt=2026-07-15T15:31:02.151410+08:00
+# executorOutbox=data/chenzhengqi/outbox/WO-TEST-B07-SYS-EXEC-01-EXEC-dispatch-20260715.json
+# branch=fix/president-console-js-dup
+
+======= BEGIN EXEC-TRACE =======
+$ python3 -c "import json,pathlib,sys; want=['SYS-02','SYS-04','SYS-05','SYS-06','SYS-09','M0-TRY-DEP','M0-TRY-INT']; plan=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-测试方案_V1.md'); cases=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-测试用例_V1.md'); specp=pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json'); assert plan.is_file() and cases.is_file() and specp.is_file(); ct=cases.read_text(encoding='utf-8'); pt=plan.read_text(encoding='utf-8'); assert 'OR-Ref' in ct and 'AR-Ref' in ct; assert all(i in ct and i in pt for i in want); s=json.loads(specp.read_text(encoding='utf-8')); assert set(s.get('testCaseIds') or [])==set(want) and s.get('expectedCollectCount')==7 and s.get('totalCommand'); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-SYS-EXEC-01-EXEC-TRACE'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(json.dumps({'ok':True,'qg':['Q-TST-001','Q-TST-002'],'ids':want},ensure_ascii=False,indent=2)+'\n',encoding='utf-8'); print('OK EXEC-TRACE')"
+
+OK EXEC-TRACE
+
+exit=0
+======= END EXEC-TRACE =======
+
+======= BEGIN EXEC-V1 =======
+$ python3 -c "import json,pathlib,re,subprocess,sys; spec=json.loads(pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json').read_text(encoding='utf-8')); cmd=str(spec.get('totalCommand') or ''); bad=['--deselect','--lf','--ff']; assert not any(f in cmd for f in bad), cmd; assert ' -k ' not in (' '+cmd+' '); kef={e.get('id') for e in (spec.get('knownExpectedFail') or []) if isinstance(e,dict)}; r=subprocess.run([sys.executable,'-m','pytest','tests/system','-q','--tb=short'],capture_output=True,text=True); body=(r.stdout or '')+('\n'+(r.stderr or '')); out=pathlib.Path('data/ops/wo-verify')/('B07-SYS-RUNNER'+'.txt'); out.parent.mkdir(parents=True, exist_ok=True); out.write_text(body+('\n# exit='+str(r.returncode)+'\n# command='+cmd+'\n'),encoding='utf-8'); m=re.search(r'([0-9]+) passed', body); # allow fail paths via per-case index later
+open('data/ops/wo-verify/WO-TEST-B07-SYS-EXEC-01-EXEC-V1.txt','w',encoding='utf-8').write(json.dumps({'exit':r.returncode,'kef':sorted(kef),'runner':str(out)},ensure_ascii=False,indent=2)+'\n'); print('OK EXEC-V1 runner exit', r.returncode); sys.exit(0 if r.returncode==0 or kef else r.returncode)"
+
+OK EXEC-V1 runner exit 1
+
+exit=1
+======= END EXEC-V1 =======
+
+======= BEGIN EXEC-V2 =======
+$ python3 -c "import json,pathlib,sys; want=['SYS-02','SYS-04','SYS-05','SYS-06','SYS-09','M0-TRY-DEP','M0-TRY-INT']; spec=json.loads(pathlib.Path('docs/03-ipd/m0-design/B07-SYS-runner-spec-v1.json').read_text(encoding='utf-8')); kef={e['id']:e for e in (spec.get('knownExpectedFail') or []) if isinstance(e,dict) and e.get('id')}; idxp=pathlib.Path('data/ops/wo-verify')/('B07-SYS-PER-CASE-INDEX'+'.json'); assert idxp.is_file(), 'missing per-case index'; idx=json.loads(idxp.read_text(encoding='utf-8')); rows=idx.get('cases') or idx if isinstance(idx,list) else idx.get('cases'); assert isinstance(rows,list) and len(rows)>=7; by={r['id']:r for r in rows if isinstance(r,dict) and r.get('id')}; miss=[i for i in want if i not in by]; assert not miss, miss; bad=[];
+for i in want:
+ r=by[i]; st=str(r.get('status') or '').upper(); ev=pathlib.Path(str(r.get('evidence') or ''));
+ if st not in ('PASS','FAIL'): bad.append(('status',i,st));
+ if not ev.is_file(): bad.append(('ev',i,str(ev))); continue
+ t=ev.read_text(encoding='utf-8');
+ if i not in t or ('PASS' not in t and 'FAIL' not in t): bad.append(('body',i));
+ if st=='FAIL' and i not in kef: bad.append(('unexpected_fail',i));
+ if st=='PASS' and i in kef: bad.append(('kef_but_pass',i));
+assert not bad, bad; assert pathlib.Path('data/ops/wo-verify/B07-SYS-RUNNER.txt').is_file(); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-SYS-EXEC-01-EXEC-V2'+'.txt'); out.write_text(json.dumps({'ok':True,'n':7,'kef':sorted(kef)},ensure_ascii=False,indent=2)+'\n',encoding='utf-8'); print('OK EXEC-V2')"
+
+
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+AssertionError: [('unexpected_fail', 'SYS-02'), ('unexpected_fail', 'SYS-04'), ('unexpected_fail', 'SYS-06')]
+
+exit=1
+======= END EXEC-V2 =======
+
+======= BEGIN EXEC-ALIGN =======
+$ python3 -c "import pathlib,subprocess,sys; ev=pathlib.Path('data/ops/wo-verify')/('WO-TEST-B07-SYS-EXEC-01-EXEC-ALIGN'+'.txt'); ev.parent.mkdir(parents=True, exist_ok=True); r=subprocess.run([sys.executable,'scripts/m0-ft-sr-slice-gate.py','--slice','slice-integration','--gate'],capture_output=True,text=True); body=(r.stdout or '')+('\n'+(r.stderr or '')); ev.write_text(body+('\n# exit='+str(r.returncode)+'\n'),encoding='utf-8'); sys.exit(r.returncode)"
+
+
+exit=0
+======= END EXEC-ALIGN =======
+
+======= BEGIN EXEC-LINT =======
+$ python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-B07-SYS-EXEC-01.json --gate
+
+{
+  "ok": true,
+  "issues": {
+    "WO-TEST-B07-SYS-EXEC-01.json": []
+  }
+}
+
+exit=0
+======= END EXEC-LINT =======
+
+# SUMMARY
+{
+  "allOk": false,
+  "results": [
+    {
+      "id": "EXEC-TRACE",
+      "exit": 0,
+      "ok": true
+    },
+    {
+      "id": "EXEC-V1",
+      "exit": 1,
+      "ok": false
+    },
+    {
+      "id": "EXEC-V2",
+      "exit": 1,
+      "ok": false
+    },
+    {
+      "id": "EXEC-ALIGN",
+      "exit": 0,
+      "ok": true
+    },
+    {
+      "id": "EXEC-LINT",
+      "exit": 0,
+      "ok": true
+    }
+  ]
+}

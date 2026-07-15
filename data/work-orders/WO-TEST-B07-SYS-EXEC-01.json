@@ -36,7 +36,9 @@
       "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B07].exitCriteria"
     ],
     "releasePlanBuild": "V1R100C10B07",
-    "auditConditionIds": ["C-1"],
+    "auditConditionIds": [
+      "C-1"
+    ],
     "testCaseIds": [
       "SYS-02",
       "SYS-04",
@@ -131,11 +133,12 @@
     "full-run"
   ],
   "createdAt": "2026-07-15T14:15:00+08:00",
-  "updatedAt": "2026-07-15T14:15:00+08:00",
+  "updatedAt": "2026-07-15T15:31:44.430739+08:00",
   "notes": [
     "三依赖齐全：SPEC→RESTORE + INFRA∥ → EXEC。",
     "C-1 全文注入 goal/s3ConditionsInjected；EXEC-V2 强制逐例证据。",
-    "S4 派发前须 CP-1；本编排器不派发。"
+    "S4 派发前须 CP-1；本编排器不派发。",
+    "2026-07-15T15:31:44.430739+08:00 checker FAIL：SYS-02/04/06 红；见 WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt；返工包 data/chenzhengqi/inbox/WO-TEST-B07-SYS-EXEC-01-EXEC-rework-20260715.json"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -149,5 +152,49 @@
     "sliceId": "slice-integration",
     "executeOrderRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260715-C10-B07-SYS-REPLAN.json#nextActions[order=0]",
     "note": "C10 B07 EC1 字面系统测 PASS · 真跑收口"
+  },
+  "lastDispatchCheck": {
+    "nodeId": "EXEC",
+    "ranAt": "2026-07-15T15:31:44.430739+08:00",
+    "verdict": "FAIL",
+    "verifyRef": "data/ops/wo-verify/WO-TEST-B07-SYS-EXEC-01-EXEC-verify.txt",
+    "executorOutbox": "data/chenzhengqi/outbox/WO-TEST-B07-SYS-EXEC-01-EXEC-dispatch-20260715.json",
+    "results": [
+      {
+        "id": "EXEC-TRACE",
+        "exit": 0,
+        "ok": true
+      },
+      {
+        "id": "EXEC-V1",
+        "exit": 1,
+        "ok": false
+      },
+      {
+        "id": "EXEC-V2",
+        "exit": 1,
+        "ok": false
+      },
+      {
+        "id": "EXEC-ALIGN",
+        "exit": 0,
+        "ok": true
+      },
+      {
+        "id": "EXEC-LINT",
+        "exit": 0,
+        "ok": true
+      }
+    ],
+    "perCase": {
+      "SYS-02": "FAIL",
+      "SYS-04": "FAIL",
+      "SYS-05": "PASS",
+      "SYS-06": "FAIL",
+      "SYS-09": "PASS",
+      "M0-TRY-DEP": "PASS",
+      "M0-TRY-INT": "PASS"
+    },
+    "note": "COND-2 7/7 未达成；KEF withdrawn 无白名单；三红根因属 DEV/INFRA，TE 红着交付合法"
   }
 }

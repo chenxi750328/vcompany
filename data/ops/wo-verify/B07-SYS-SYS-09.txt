@@ -1,0 +1,12 @@
+testCaseId: SYS-09
+status: PASS
+pytestNode: TestSys09ExecGateDebt::test_exec_gate
+sourceFile: tests/system/test_m0_policy_system.py
+fullNodeId: tests/system/test_m0_policy_system.py::TestSys09ExecGateDebt::test_exec_gate
+command: python3 -m pytest tests/system -q --tb=short
+runnerLog: data/ops/wo-verify/B07-SYS-RUNNER.txt
+runnerExit: 1
+collected: 7
+pytestResult: PASSED
+
+result: PASS

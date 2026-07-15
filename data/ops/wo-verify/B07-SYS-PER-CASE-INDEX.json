@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "b07-sys-per-case-index-v1",
+  "woId": "WO-TEST-B07-SYS-EXEC-01",
+  "totalCommand": "python3 -m pytest tests/system -q --tb=short",
+  "collected": 7,
+  "runnerExit": 1,
+  "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt",
+  "kefStatus": "withdrawn",
+  "ranAt": "2026-07-15T15:29:20.297434+08:00",
+  "summary": {
+    "pass": 4,
+    "fail": 3
+  },
+  "cases": [
+    {
+      "id": "SYS-02",
+      "status": "FAIL",
+      "evidence": "data/ops/wo-verify/B07-SYS-SYS-02.txt",
+      "pytestNode": "TestSys02DispatchChain::test_e2e_dispatch",
+      "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt"
+    },
+    {
+      "id": "SYS-04",
+      "status": "FAIL",
+      "evidence": "data/ops/wo-verify/B07-SYS-SYS-04.txt",
+      "pytestNode": "TestSys04FastSchedulerTick::test_real_executor_tick_under_5s",
+      "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt"
+    },
+    {
+      "id": "SYS-05",
+      "status": "PASS",
+      "evidence": "data/ops/wo-verify/B07-SYS-SYS-05.txt",
+      "pytestNode": "TestSys05Policy::test_policy_loads",
+      "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt"
+    },
+    {
+      "id": "SYS-06",
+      "status": "FAIL",
+      "evidence": "data/ops/wo-verify/B07-SYS-SYS-06.txt",
+      "pytestNode": "TestSys06ChenzhengguRoute::test_channel_config",
+      "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt"
+    },
+    {
+      "id": "SYS-09",
+      "status": "PASS",
+      "evidence": "data/ops/wo-verify/B07-SYS-SYS-09.txt",
+      "pytestNode": "TestSys09ExecGateDebt::test_exec_gate",
+      "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt"
+    },
+    {
+      "id": "M0-TRY-DEP",
+      "status": "PASS",
+      "evidence": "data/ops/wo-verify/B07-SYS-M0-TRY-DEP.txt",
+      "pytestNode": "TestM0TryDep::test_deploy_api_gate",
+      "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt"
+    },
+    {
+      "id": "M0-TRY-INT",
+      "status": "PASS",
+      "evidence": "data/ops/wo-verify/B07-SYS-M0-TRY-INT.txt",
+      "pytestNode": "TestM0TryInt::test_checkout_resolve_integration",
+      "runnerLog": "data/ops/wo-verify/B07-SYS-RUNNER.txt"
+    }
+  ]
+}

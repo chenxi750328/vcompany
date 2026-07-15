@@ -1,0 +1,12 @@
+testCaseId: M0-TRY-INT
+status: PASS
+pytestNode: TestM0TryInt::test_checkout_resolve_integration
+sourceFile: tests/system/test_m0_policy_system.py
+fullNodeId: tests/system/test_m0_policy_system.py::TestM0TryInt::test_checkout_resolve_integration
+command: python3 -m pytest tests/system -q --tb=short
+runnerLog: data/ops/wo-verify/B07-SYS-RUNNER.txt
+runnerExit: 1
+collected: 7
+pytestResult: PASSED
+
+result: PASS

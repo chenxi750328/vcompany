@@ -1,0 +1,17 @@
+testCaseId: SYS-04
+status: FAIL
+pytestNode: TestSys04FastSchedulerTick::test_real_executor_tick_under_5s
+sourceFile: tests/system/test_m0_sched_system.py
+fullNodeId: tests/system/test_m0_sched_system.py::TestSys04FastSchedulerTick::test_real_executor_tick_under_5s
+command: python3 -m pytest tests/system -q --tb=short
+runnerLog: data/ops/wo-verify/B07-SYS-RUNNER.txt
+runnerExit: 1
+collected: 7
+pytestResult: FAILED
+
+--- failure excerpt ---
+TestSys04FastSchedulerTick.test_real_executor_tick_under_5s __________
+tests/system/test_m0_sched_system.py:101: in test_real_executor_tick_under_5s
+    assert p.returncode in (0, 1)
+E   assert 2 in (0, 1)
+E    +  where 2 = CompletedProcess(args=['/usr/bin/python3', '/home/cx/vcompany/scripts/wo-agent-executor-tick.py'], returncode=2, stdout='', stderr="/usr/bin/python3: can't open file '/home/cx/vcompany/scripts/wo-agent-executor-tick.py': [Errno 2] No such file or directory\n").returncode

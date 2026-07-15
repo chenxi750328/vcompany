@@ -1,0 +1,16 @@
+testCaseId: SYS-02
+status: FAIL
+pytestNode: TestSys02DispatchChain::test_e2e_dispatch
+sourceFile: tests/system/test_m0_sched_system.py
+fullNodeId: tests/system/test_m0_sched_system.py::TestSys02DispatchChain::test_e2e_dispatch
+command: python3 -m pytest tests/system -q --tb=short
+runnerLog: data/ops/wo-verify/B07-SYS-RUNNER.txt
+runnerExit: 1
+collected: 7
+pytestResult: FAILED
+
+--- failure excerpt ---
+TestSys02DispatchChain.test_e2e_dispatch ___________________
+tests/system/test_m0_sched_system.py:27: in test_e2e_dispatch
+    import cursor_agent_run_lib as carl
+E   ModuleNotFoundError: No module named 'cursor_agent_run_lib'
