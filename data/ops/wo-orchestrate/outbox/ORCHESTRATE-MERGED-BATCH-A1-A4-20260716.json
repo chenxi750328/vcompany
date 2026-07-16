@@ -72,7 +72,7 @@
     "data/ops/wo-lint/WO-MGMT-WO-LINT-TEST-COV-01-lint.txt"
   ],
   "lintExitCode": 0,
-  "commitHash": "PENDING",
+  "commitHash": "06d67f7",
   "branch": "feature/wo-orchestrate-merged-batch-a1-a4",
   "notDone": ["A5 EC 重写（V4 doc 已登记，非本单 scope）", "派发 EXEC / checker 关单"]
 }
