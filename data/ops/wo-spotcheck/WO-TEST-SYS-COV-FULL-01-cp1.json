@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-TEST-SYS-COV-FULL-01",
+  "checkedAt": "2026-07-16T09:12:22+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "SCF-V1",
+          "Q-TST-001"
+        ],
+        [
+          "SCF-V2",
+          "Q-TST-002"
+        ],
+        [
+          "SCF-V3",
+          "Q-TST-003"
+        ],
+        [
+          "SCF-TRACE",
+          "TST-TRACE-01"
+        ],
+        [
+          "SCF-FAIL",
+          "TST-FAIL-01"
+        ],
+        [
+          "SCF-INV1",
+          "INV-1-NEG"
+        ],
+        [
+          "SCF-INV2",
+          "INV-2-NEG"
+        ],
+        [
+          "SCF-INV3",
+          "INV-3-NEG"
+        ],
+        [
+          "SCF-INV4",
+          "INV-4-NEG"
+        ],
+        [
+          "SCF-INV5",
+          "INV-5-NEG"
+        ],
+        [
+          "SCF-COV-OR",
+          "Q-TST-COV-OR"
+        ],
+        [
+          "SCF-COV-FT",
+          "Q-TST-COV-FT"
+        ],
+        [
+          "SCF-COV-SR",
+          "Q-TST-COV-SR"
+        ],
+        [
+          "SCF-COV-AR",
+          "Q-TST-COV-AR"
+        ],
+        [
+          "SCF-REV-INDEP",
+          "Q-TST-REV-INDEP"
+        ],
+        [
+          "SCF-LINT",
+          "TST-LIVE-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

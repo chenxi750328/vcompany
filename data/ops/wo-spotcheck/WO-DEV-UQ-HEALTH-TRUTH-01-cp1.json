@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-DEV-UQ-HEALTH-TRUTH-01",
+  "checkedAt": "2026-07-16T09:12:22+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "UQ-TDD",
+          "DEV-TDD-01"
+        ],
+        [
+          "UQ-PR",
+          "DEV-PR-01"
+        ],
+        [
+          "UQ-GATE",
+          "DEV-GATE-01"
+        ],
+        [
+          "UQ-LIVE",
+          "DEV-LIVE-FAIL"
+        ],
+        [
+          "UQ-INFRA-NO-EXIST",
+          "INFRA-NO-EXIST-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

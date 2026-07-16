@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "issues": {
+    "WO-TEST-TEMPLATE-HARDEN-01.json": []
+  }
+}

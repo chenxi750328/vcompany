@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-TEST-TEMPLATE-HARDEN-01",
+  "checkedAt": "2026-07-16T09:12:22+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "TH-V1",
+          "Q-TST-001"
+        ],
+        [
+          "TH-V2",
+          "Q-TST-002"
+        ],
+        [
+          "TH-COV-OR",
+          "Q-TST-COV-OR"
+        ],
+        [
+          "TH-COV-FT",
+          "Q-TST-COV-FT"
+        ],
+        [
+          "TH-COV-SR",
+          "Q-TST-COV-SR"
+        ],
+        [
+          "TH-COV-AR",
+          "Q-TST-COV-AR"
+        ],
+        [
+          "TH-REV-INDEP",
+          "Q-TST-REV-INDEP"
+        ],
+        [
+          "TH-LINT",
+          "TST-LIVE-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}
