@@ -30,7 +30,12 @@
     ],
     "auditId": "AUDIT-20260715-USERLEVEL-QUALITY-ASSESSMENT-AND-SYS-CASE-GAPS",
     "assessId": "VP-ASSESS-20260716-TEST-TEMPLATE-QUALITY-ROOTCAUSE",
-    "uqIds": ["UQ-1", "UQ-2", "UQ-3", "UQ-4"],
+    "uqIds": [
+      "UQ-1",
+      "UQ-2",
+      "UQ-3",
+      "UQ-4"
+    ],
     "issueRef": "data/issues/ISSUE-20260715-MEETING-AG-HEALTH-MISMATCH.json",
     "forbiddenThisRound": [
       "CI-TRUSTWORTHY-TRACEABILITY-M1-M5-construction-WOs"
@@ -45,7 +50,9 @@
       "action": "参数化自 DEV-TDD-01：pytest -k uq_health_truth 须机断言 API/控制台健康显示值↔loop/heartbeat 真源（覆盖 UQ-1~4；禁纯存在性）。执行器须在 pathScope 落匹配用例；无匹配=FAIL",
       "command": "python3 -m pytest tests/unit tests/integration -k uq_health_truth -q --tb=no",
       "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-DEV-TDD-01.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     },
     {
       "id": "UQ-PR",
@@ -55,7 +62,10 @@
       "action": "参数化自 DEV-PR-01：diff 文件名列表供核对 ⊆ pathScope",
       "command": "git diff --name-only origin/main...HEAD",
       "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-DEV-PR-01.txt",
-      "expect": {"exitCode": 0, "notes": "人工核对 diff ⊆ pathScope；超 scope FAIL"}
+      "expect": {
+        "exitCode": 0,
+        "notes": "人工核对 diff ⊆ pathScope；超 scope FAIL"
+      }
     },
     {
       "id": "UQ-GATE",
@@ -65,7 +75,9 @@
       "action": "参数化自 DEV-GATE-01：wo-verify-command-lint --gate",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json --gate",
       "evidence": "data/ops/wo-lint/WO-DEV-UQ-HEALTH-TRUTH-01-lint.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     },
     {
       "id": "UQ-LIVE",
@@ -75,7 +87,9 @@
       "action": "参数化自 DEV-LIVE-FAIL：lint --gate（禁 ; true / echo OK / skip 掩蔽）",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json --gate",
       "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-DEV-LIVE-FAIL.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     },
     {
       "id": "UQ-INFRA-NO-EXIST",
@@ -85,12 +99,14 @@
       "action": "参数化自 INFRA-NO-EXIST-01（INFRA 结对侧）：本 WO lint --gate",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json --gate",
       "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-INFRA-NO-EXIST-01.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     }
   ],
   "gitStrategy": {
     "baseBranch": "origin/main",
-    "featureBranch": "fix/president-console-js-dup",
+    "featureBranch": "feature/ft-exec-03-president-ui",
     "mergePolicy": "pr-only",
     "pathScope": [
       "dashboard/",
@@ -122,7 +138,7 @@
     "P0"
   ],
   "createdAt": "2026-07-16T09:09:41+08:00",
-  "updatedAt": "2026-07-16T09:09:41+08:00",
+  "updatedAt": "2026-07-16T17:17:38+08:00",
   "notes": [
     "verification 参数化自 dev-v1（DEV-TDD-01/PR/GATE/LIVE-FAIL）+ infra-v1（INFRA-NO-EXIST-01）；无独立 Q-HEALTH-* 质量目标——『显示↔真源』机验落在 DEV-TDD-01 的 pytest 断言（见 goal）。若 CCB 后续补专用 verificationRule，再改 verification，禁止执行器自编门禁命令。",
     "checklist 无『健康显示↔真源』专用 qualityGoalId；未标 blocked_on_ccb 因 DEV-TDD-01 可承载机验。",
@@ -133,11 +149,11 @@
     "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
     "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
     "deliveryMilestone": "C10",
-    "targetBuild": "V1R100C10B13",
-    "buildCode": "B13",
-    "deliveryClass": "backlog",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "standalone",
     "inferredFrom": "plan",
     "sliceId": null,
-    "note": "B06 重开一等缺陷 · 健康真实性 · B13 backlog"
+    "note": "B06 重开一等缺陷 · 健康真实性 · B13 backlog · A2 MERGED-BATCH remediation B06+standalone"
   }
 }

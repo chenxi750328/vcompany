@@ -23,7 +23,11 @@
         "MGMT-RP-HONEST-01",
         "MGMT-EC-PRES-01",
         "MGMT-CCB-BASELINE-01",
-        "MGMT-LINT-01"
+        "MGMT-LINT-01",
+        "Q-TST-COV-OR",
+        "Q-TST-COV-FT",
+        "Q-TST-REV-INDEP",
+        "TST-LIVE-01"
       ]
     }
   }

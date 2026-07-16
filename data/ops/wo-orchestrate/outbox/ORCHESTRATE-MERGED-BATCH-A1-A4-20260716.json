@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "wo-orchestrate-receipt-v1",
+  "id": "ORCHESTRATE-MERGED-BATCH-A1-A4-20260716",
+  "agent": "vc-wo-orchestrator",
+  "at": "2026-07-16T17:25:00+08:00",
+  "upstream": {
+    "auditVerdict": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260716-MERGED-PLAN-BATCH.json",
+    "redevPlan": "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json",
+    "executionSequence": [1, 2, 3]
+  },
+  "remediation": {
+    "A1": {
+      "capabilityBranch": "feature/ft-exec-03-president-ui",
+      "ciBranch": "feature/ft-infra-trace-b06",
+      "registrySlice": "ft-infra-trace-b06",
+      "modifiedWOs": [
+        "WO-MGMT-B06-INVENTORY-01",
+        "WO-ARCH-B06-CANONICAL-01",
+        "WO-TEST-SYS-COV-FULL-01",
+        "WO-QA-B06-TRACE-CONSIST-01",
+        "WO-DEV-UQ-HEALTH-TRUTH-01",
+        "WO-ARCH-TRACE-REGISTRY-01",
+        "WO-DEV-TRACE-GATE-01",
+        "WO-INFRA-TRACE-CI-01",
+        "WO-MGMT-TRACE-BACKFILL-01",
+        "WO-TEST-TEMPLATE-HARDEN-01",
+        "WO-TEST-COV-MATRIX-RULES-01",
+        "WO-MGMT-WO-LINT-TEST-COV-01"
+      ]
+    },
+    "A2": {
+      "targetBuild": "V1R100C10B06",
+      "deliveryClass": "standalone",
+      "wos": [
+        "WO-TEST-TEMPLATE-HARDEN-01",
+        "WO-TEST-COV-MATRIX-RULES-01",
+        "WO-MGMT-WO-LINT-TEST-COV-01",
+        "WO-TEST-SYS-COV-FULL-01",
+        "WO-DEV-UQ-HEALTH-TRUTH-01"
+      ]
+    },
+    "A3": {
+      "created": [
+        "WO-TEST-TEMPLATE-DEV-01",
+        "WO-TEST-TEMPLATE-APPLY-01"
+      ],
+      "superseded": "WO-TEST-TEMPLATE-HARDEN-01",
+      "note": "DEV=pytest 测脚本；APPLY=gate 验产出；TH-V1 不引用自产未交付脚本"
+    },
+    "A4": {
+      "modified": [
+        "WO-TEST-COV-MATRIX-RULES-01",
+        "WO-MGMT-WO-LINT-TEST-COV-01"
+      ],
+      "note": "COV 五 Q-goal 各一条 verification；LINT 改挂 Q-TST-COV-*；COV dependsOn TEMPLATE-DEV"
+    }
+  },
+  "lintPaths": [
+    "data/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt",
+    "data/ops/wo-lint/WO-ARCH-B06-CANONICAL-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-SYS-COV-FULL-01-lint.txt",
+    "data/ops/wo-lint/WO-QA-B06-TRACE-CONSIST-01-lint.txt",
+    "data/ops/wo-lint/WO-DEV-UQ-HEALTH-TRUTH-01-lint.txt",
+    "data/ops/wo-lint/WO-ARCH-TRACE-REGISTRY-01-lint.txt",
+    "data/ops/wo-lint/WO-DEV-TRACE-GATE-01-lint.txt",
+    "data/ops/wo-lint/WO-INFRA-TRACE-CI-01-lint.txt",
+    "data/ops/wo-lint/WO-MGMT-TRACE-BACKFILL-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-TEMPLATE-HARDEN-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-TEMPLATE-DEV-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-TEMPLATE-APPLY-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-COV-MATRIX-RULES-01-lint.txt",
+    "data/ops/wo-lint/WO-MGMT-WO-LINT-TEST-COV-01-lint.txt"
+  ],
+  "lintExitCode": 0,
+  "commitHash": "PENDING",
+  "branch": "feature/wo-orchestrate-merged-batch-a1-a4",
+  "notDone": ["A5 EC 重写（V4 doc 已登记，非本单 scope）", "派发 EXEC / checker 关单"]
+}

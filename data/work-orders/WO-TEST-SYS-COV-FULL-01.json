@@ -54,7 +54,11 @@
       "action": "锚定 Q-TST-001；dependsOn 门禁脚本落盘后 --gate。bootstrap 同 COV-GATE-V1（建单期 pathlib 拼接）",
       "command": "python3 -c \"import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-test-plan-gate'+'.py'); assert p.is_file(), ('missing plan-gate; need WO-TEST-TEMPLATE-HARDEN-01', p); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-SYS-COV-FULL-01-Q-TST-001'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n'+r.stdout+'\\n'+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:]); blob=(r.stdout or '')+(r.stderr or '');\ntry:\n j=json.loads(blob[blob.find('{'):blob.rfind('}')+1]) if '{' in blob else {};\nexcept Exception: j={}\nif j: assert j.get('ok') is True, j\nprint('OK SCF-V1')\"",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-001.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
     },
     {
       "id": "SCF-V2",
@@ -64,7 +68,9 @@
       "action": "锚定 Q-TST-002；bootstrap 同 COV-GATE-V1",
       "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-test-case-gate'+'.py'); assert p.is_file(), ('missing case-gate; need WO-TEST-TEMPLATE-HARDEN-01', p); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-SYS-COV-FULL-01-Q-TST-002'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n'+r.stdout+'\\n'+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:]); print('OK SCF-V2')\"",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-002.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     },
     {
       "id": "SCF-V3",
@@ -74,7 +80,11 @@
       "action": "参数化自 Q-TST-003",
       "command": "python3 scripts/m0-test-exec-gate.py --gate",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-003.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
     },
     {
       "id": "SCF-TRACE",
@@ -84,7 +94,10 @@
       "action": "参数化自 TST-TRACE-01：module=SYS-COV-FULL",
       "command": "rg -n 'OR-Ref|AR-Ref' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-TST-TRACE-01.txt",
-      "expect": {"exitCode": 0, "minMatches": 1}
+      "expect": {
+        "exitCode": 0,
+        "minMatches": 1
+      }
     },
     {
       "id": "SCF-FAIL",
@@ -94,7 +107,10 @@
       "action": "参数化自 TST-FAIL-01",
       "command": "rg -n 'forbidden|负路径|NEG' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-TST-FAIL-01.txt",
-      "expect": {"exitCode": 0, "minMatches": 1}
+      "expect": {
+        "exitCode": 0,
+        "minMatches": 1
+      }
     },
     {
       "id": "SCF-INV1",
@@ -104,7 +120,9 @@
       "action": "参数化自 INV-1-NEG",
       "command": "rg -n 'INV-1|绕过.*dispatch|ag_dispatch' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md || test -f data/ccb/waivers/INV-1-SYS-COV-FULL.json",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-INV-1-NEG.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     },
     {
       "id": "SCF-INV2",
@@ -114,7 +132,9 @@
       "action": "参数化自 INV-2-NEG",
       "command": "rg -n 'INV-2|cost-ledger|空转' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md || test -f data/ccb/waivers/INV-2-SYS-COV-FULL.json",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-INV-2-NEG.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     },
     {
       "id": "SCF-INV3",
@@ -124,7 +144,9 @@
       "action": "参数化自 INV-3-NEG",
       "command": "rg -n 'INV-3|假绿|手改状态' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md || test -f data/ccb/waivers/INV-3-SYS-COV-FULL.json",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-INV-3-NEG.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     },
     {
       "id": "SCF-INV4",
@@ -134,7 +156,9 @@
       "action": "参数化自 INV-4-NEG",
       "command": "rg -n 'INV-4|无批示|伪造.*verdict' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md || test -f data/ccb/waivers/INV-4-SYS-COV-FULL.json",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-INV-4-NEG.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     },
     {
       "id": "SCF-INV5",
@@ -144,7 +168,9 @@
       "action": "参数化自 INV-5-NEG",
       "command": "rg -n 'INV-5|fail-closed|readiness' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md || test -f data/ccb/waivers/INV-5-SYS-COV-FULL.json",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-INV-5-NEG.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     },
     {
       "id": "SCF-COV-OR",
@@ -154,7 +180,11 @@
       "action": "参数化自 Q-TST-COV-OR；artifact=全量用例交付件",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer OR --artifact docs/03-ipd/m0-design/SYS-COV-FULL-测试用例_V1.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-COV-OR.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
     },
     {
       "id": "SCF-COV-FT",
@@ -164,7 +194,11 @@
       "action": "参数化自 Q-TST-COV-FT",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer FT --artifact docs/03-ipd/m0-design/SYS-COV-FULL-测试用例_V1.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-COV-FT.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
     },
     {
       "id": "SCF-COV-SR",
@@ -174,7 +208,11 @@
       "action": "参数化自 Q-TST-COV-SR",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer SR --artifact docs/03-ipd/m0-design/SYS-COV-FULL-测试用例_V1.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-COV-SR.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
     },
     {
       "id": "SCF-COV-AR",
@@ -184,7 +222,11 @@
       "action": "参数化自 Q-TST-COV-AR",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer AR --artifact docs/03-ipd/m0-design/SYS-COV-FULL-测试用例_V1.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-COV-AR.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
     },
     {
       "id": "SCF-REV-INDEP",
@@ -194,7 +236,11 @@
       "action": "参数化自 Q-TST-REV-INDEP；artifact=方案交付件（须 reviewer≠author）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --check-rev-indep --artifact docs/03-ipd/m0-design/SYS-COV-FULL-测试方案_V1.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-REV-INDEP.txt",
-      "expect": {"exitCode": 0, "jsonPath": "revIndepOk", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "revIndepOk",
+        "equals": true
+      }
     },
     {
       "id": "SCF-LINT",
@@ -204,12 +250,14 @@
       "action": "参数化自 TST-LIVE-01",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-SYS-COV-FULL-01.json --gate",
       "evidence": "data/ops/wo-lint/WO-TEST-SYS-COV-FULL-01-lint.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     }
   ],
   "gitStrategy": {
     "baseBranch": "origin/main",
-    "featureBranch": "fix/president-console-js-dup",
+    "featureBranch": "feature/ft-exec-03-president-ui",
     "mergePolicy": "pr-only",
     "pathScope": [
       "docs/03-ipd/m0-design/SYS-COV-FULL-测试方案_V1.md",
@@ -245,7 +293,7 @@
     "not-fourteen-only"
   ],
   "createdAt": "2026-07-16T09:09:41+08:00",
-  "updatedAt": "2026-07-16T09:09:41+08:00",
+  "updatedAt": "2026-07-16T17:17:38+08:00",
   "notes": [
     "下限=buildScopeInventory 内每个登记 OR/FT/SR/AR × 正常/异常/DFX；G1~G5 为必含子集而非上限。",
     "禁止把 B07 七探针当合格系统测基线。",
@@ -257,11 +305,11 @@
     "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
     "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
     "deliveryMilestone": "C10",
-    "targetBuild": "V1R100C10B13",
-    "buildCode": "B13",
-    "deliveryClass": "backlog",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "standalone",
     "inferredFrom": "plan",
     "sliceId": null,
-    "note": "全量系统测包 · B13 backlog；挡 B06 重开用户验收质量下限"
+    "note": "全量系统测包 · B13 backlog；挡 B06 重开用户验收质量下限 · A2 MERGED-BATCH remediation B06+standalone"
   }
 }

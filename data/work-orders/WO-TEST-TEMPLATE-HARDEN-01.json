@@ -2,7 +2,7 @@
   "id": "WO-TEST-TEMPLATE-HARDEN-01",
   "kind": "test",
   "title": "TEST·模版/门禁加固（T-1..T-5 + G-1..G-3）",
-  "status": "open",
+  "status": "superseded",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -40,6 +40,11 @@
       "WO-TEST-COV-MATRIX-RULES-01",
       "WO-MGMT-WO-LINT-TEST-COV-01"
     ],
+    "supersededBy": [
+      "WO-TEST-TEMPLATE-DEV-01",
+      "WO-TEST-TEMPLATE-APPLY-01"
+    ],
+    "remediationRef": "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#remediationFromAudit[A3]",
     "forbiddenThisRound": [
       "CI-TRUSTWORTHY-TRACEABILITY-M1-M5-construction-WOs"
     ]
@@ -53,7 +58,11 @@
       "action": "锚定 Q-TST-001：本单交付 plan-gate 后 --gate exit 0 且 ok=true（须覆盖 T-1）。bootstrap 同 COV-GATE-V1（pathlib 拼接，避免建单期 tool-completeness 因脚本尚未落盘假红）",
       "command": "python3 -c \"import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-test-plan-gate'+'.py'); assert p.is_file(), p; r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-TEMPLATE-HARDEN-01-Q-TST-001'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n'+r.stdout+'\\n'+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:]); blob=(r.stdout or '')+(r.stderr or '');\ntry:\n j=json.loads(blob[blob.find('{'):blob.rfind('}')+1]) if '{' in blob else {};\nexcept Exception: j={}\nif j: assert j.get('ok') is True, j\nprint('OK TH-V1')\"",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-HARDEN-01-Q-TST-001.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
     },
     {
       "id": "TH-V2",
@@ -63,7 +72,9 @@
       "action": "锚定 Q-TST-002：本单交付 case-gate 后 --gate exit 0（须覆盖 T-2/T-3）。bootstrap 同 COV-GATE-V1",
       "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-test-case-gate'+'.py'); assert p.is_file(), p; r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-TEMPLATE-HARDEN-01-Q-TST-002'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n'+r.stdout+'\\n'+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:]); print('OK TH-V2')\"",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-HARDEN-01-Q-TST-002.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     },
     {
       "id": "TH-COV-OR",
@@ -73,7 +84,11 @@
       "action": "参数化自 Q-TST-COV-OR：coverage-matrix --gate --layer OR；artifact=方案模版（G-2 后须按登记 ID 枚举）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer OR --artifact docs/templates/交付件_测试方案.md",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-HARDEN-01-Q-TST-COV-OR.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
     },
     {
       "id": "TH-COV-FT",
@@ -83,7 +98,11 @@
       "action": "参数化自 Q-TST-COV-FT",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer FT --artifact docs/templates/交付件_测试用例.md",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-HARDEN-01-Q-TST-COV-FT.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
     },
     {
       "id": "TH-COV-SR",
@@ -93,7 +112,11 @@
       "action": "参数化自 Q-TST-COV-SR",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer SR --artifact docs/templates/交付件_测试用例.md",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-HARDEN-01-Q-TST-COV-SR.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
     },
     {
       "id": "TH-COV-AR",
@@ -103,7 +126,11 @@
       "action": "参数化自 Q-TST-COV-AR",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer AR --artifact docs/templates/交付件_测试用例.md",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-HARDEN-01-Q-TST-COV-AR.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
     },
     {
       "id": "TH-REV-INDEP",
@@ -113,7 +140,11 @@
       "action": "参数化自 Q-TST-REV-INDEP：模版声明禁止 reviewer==author",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --check-rev-indep --artifact docs/templates/交付件_测试方案.md",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-HARDEN-01-Q-TST-REV-INDEP.txt",
-      "expect": {"exitCode": 0, "jsonPath": "revIndepOk", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "revIndepOk",
+        "equals": true
+      }
     },
     {
       "id": "TH-LINT",
@@ -123,12 +154,14 @@
       "action": "参数化自 TST-LIVE-01：对本 WO 跑 wo-verify-command-lint --gate",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-TEMPLATE-HARDEN-01.json --gate",
       "evidence": "data/ops/wo-lint/WO-TEST-TEMPLATE-HARDEN-01-lint.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     }
   ],
   "gitStrategy": {
     "baseBranch": "origin/main",
-    "featureBranch": "fix/president-console-js-dup",
+    "featureBranch": "feature/ft-infra-trace-b06",
     "mergePolicy": "pr-only",
     "pathScope": [
       "docs/templates/交付件_测试方案.md",
@@ -161,23 +194,23 @@
     "P0"
   ],
   "createdAt": "2026-07-16T09:09:41+08:00",
-  "updatedAt": "2026-07-16T09:09:41+08:00",
+  "updatedAt": "2026-07-16T17:17:38+08:00",
   "notes": [
-    "verification 锚定 test-v1 qualityGoalId；Q-TST-001/002 因脚本由本单交付，采用与 WO-TEST-COV-MATRIX-RULES-01#COV-GATE-V1 相同的 pathlib bootstrap（非另编判据）。COV-*/REV-INDEP/LINT 为 commandTemplate 直拷。",
-    "G-3：不新建与 WO-TEST-COV-MATRIX-RULES-01 / WO-MGMT-WO-LINT-TEST-COV-01 冲突的并行施工单；两单 awaiting_acceptance，本单交付后按强化门禁重验收口。",
-    "禁止本轮建 CI 可信追溯 M1–M5 施工单。",
-    "DEV 可结对实现 scripts；owner 仍为 TE（与 WO-TEST-COV-MATRIX-RULES-01 先例一致）。"
+    "SUPERSEDED by WO-TEST-TEMPLATE-DEV-01 + WO-TEST-TEMPLATE-APPLY-01（MERGED-BATCH A3 拆分）。",
+    "verification 锚定 test-v1 qualityGoalId；原 TH-V1 循环空转已废弃。",
+    "G-3：WO-TEST-COV-MATRIX-RULES-01 / WO-MGMT-WO-LINT-TEST-COV-01 仍 awaiting_acceptance，本单 superseded 后由 APPLY+DEV 重验。",
+    "禁止本轮建 CI 可信追溯 M1–M5 施工单。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
     "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
     "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
     "deliveryMilestone": "C10",
-    "targetBuild": "V1R100C10B13",
-    "buildCode": "B13",
-    "deliveryClass": "backlog",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "standalone",
     "inferredFrom": "plan",
     "sliceId": null,
-    "note": "模版/门禁加固 · 挂 B13 backlog；挡后续全量系统测包质量下限"
+    "note": "模版/门禁加固 · 挂 B13 backlog；挡后续全量系统测包质量下限 · A2 MERGED-BATCH remediation B06+standalone"
   }
 }

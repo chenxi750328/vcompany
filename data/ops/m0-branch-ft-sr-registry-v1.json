@@ -75,6 +75,7 @@
     "ft-sc-disp-03-policy",
     "sr-runtime-loop-suppress",
     "sr-vp-wo-status",
+    "ft-infra-trace-b06",
     "slice-integration"
   ],
   "slices": [
@@ -701,6 +702,40 @@
         "WO-MGMT-M0-STACK-01"
       ],
       "status": "active"
+    },
+    {
+      "id": "ft-infra-trace-b06",
+      "branch": "feature/ft-infra-trace-b06",
+      "architectureElement": "trace-registry",
+      "ftSr": {
+        "FT": ["TRACE-B06"],
+        "OR": ["OR-TRACE-001"]
+      },
+      "pathScope": [
+        "scripts/vc-traceability-gate.py",
+        "scripts/m0-test-plan-gate.py",
+        "scripts/m0-test-case-gate.py",
+        "scripts/m0-test-coverage-matrix-gate.py",
+        "scripts/wo-verify-command-lint.py",
+        "data/projects/vcompany-v1/trace-registry.json",
+        ".github/workflows/ci.yml"
+      ],
+      "gate": {
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-infra-trace-b06 --gate"
+      },
+      "woIds": [
+        "WO-ARCH-TRACE-REGISTRY-01",
+        "WO-DEV-TRACE-GATE-01",
+        "WO-INFRA-TRACE-CI-01",
+        "WO-MGMT-TRACE-BACKFILL-01",
+        "WO-TEST-TEMPLATE-DEV-01",
+        "WO-TEST-TEMPLATE-APPLY-01",
+        "WO-TEST-COV-MATRIX-RULES-01",
+        "WO-MGMT-WO-LINT-TEST-COV-01"
+      ],
+      "status": "active",
+      "updatedAt": "2026-07-16T17:20:00+08:00",
+      "note": "CI 可信追溯 B06 · MERGED-PLAN-BATCH A1 注册；双轨 infraTrack featureBranch"
     },
     {
       "id": "slice-integration",

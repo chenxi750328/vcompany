@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "issues": {
+    "WO-TEST-TEMPLATE-APPLY-01.json": []
+  }
+}
