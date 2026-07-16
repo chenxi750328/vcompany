@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "issues": {
+    "WO-ARCH-TRACE-REGISTRY-01.json": []
+  }
+}

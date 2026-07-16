@@ -1,0 +1,109 @@
+{
+  "id": "WO-ARCH-B06-CANONICAL-01",
+  "kind": "design",
+  "title": "ARCH·B06 七域 FT/SR/AR 用户维分解+方言→canonical",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-MGMT-B06-INVENTORY-01"],
+  "optionalParallel": true,
+  "owner": {
+    "memberId": "ag-chenfangzhu",
+    "displayName": "陈方柱",
+    "role": "arch",
+    "note": "用户功能维+架构维合一进 trace-registry；可与 WO-ARCH-TRACE-REGISTRY-01 并行收敛"
+  },
+  "peerReview": {
+    "memberId": "ag-chenfangxian",
+    "displayName": "陈方弦",
+    "role": "arch_peer"
+  },
+  "goal": "按 B06 inventory 对 7 域完成 FT/SR/AR 用户功能维分解；方言收敛到 canonical 并写入 trace-registry aliases/entities；产出架构补充节或机读 canonical-map。与 registry S1 合一，禁 SR 视角补丁降级。",
+  "deliverables": [
+    "docs/03-ipd/m0-design/B06-CANONICAL-user-dimension-v1.md — 7 域用户维分解",
+    "data/projects/vcompany-v1/trace-registry.json — 更新 aliases+entities（与 S1 合一）",
+    "data/chenfangzhu/outbox/WO-ARCH-B06-CANONICAL-01.json — 执行回执",
+    "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#twoTracks_parallel.capabilityTrack_团队能力.teamTasks[1]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json#dualTracks.capabilityTrack.tasks[1]",
+      "data/work-orders/WO-MGMT-B06-INVENTORY-01.json",
+      "data/work-orders/WO-ARCH-TRACE-REGISTRY-01.json"
+    ],
+    "parallelWith": "WO-ARCH-TRACE-REGISTRY-01",
+    "inventoryRef": "data/projects/vcompany-v1/b06-inventory-v1.json"
+  },
+  "verification": [
+    {
+      "id": "CANON-V1",
+      "processRef": "⑤ 验证 · 7 域用户维 FT/SR/AR 分解",
+      "qualityGoalId": "R2_测试点",
+      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#b06FullScope_7领域",
+      "action": "B06-CANONICAL-user-dimension-v1.md 覆盖 7 域标题；每域含 FT/SR/AR 用户功能维段落（非仅架构补丁）",
+      "command": "python3 -c \"import pathlib,re,sys; p=pathlib.Path('docs/03-ipd/m0-design/B06-CANONICAL-user-dimension-v1.md'); t=p.read_text(encoding='utf-8'); need=['单聊','会议','待办','AG团队管理','各AG的MD','规范落地','能力测试']; miss=[d for d in need if d not in t]; assert not miss, miss;\nfor layer in ('FT','SR','AR'): assert layer in t, layer; out=pathlib.Path('data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-V1.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('OK domains+layers\\n',encoding='utf-8'); print('OK CANON-V1')\"",
+      "evidence": "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-V1.txt",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "CANON-V2",
+      "processRef": "⑤ 验证 · R1 方言→canonical 进 registry",
+      "qualityGoalId": "R1_追溯",
+      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R1_追溯",
+      "action": "trace-registry 含本 WO 声明的 canonical-map 或 aliases 覆盖 inventory 中全部方言项",
+      "command": "python3 -c \"import json,pathlib,sys; reg=json.loads(pathlib.Path('data/projects/vcompany-v1/trace-registry.json').read_text(encoding='utf-8')); inv=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8')); aliases=reg.get('aliases') or reg.get('dialectAliases') or {}; dialects=reg.get('dialectsPending') or inv.get('dialectsPending') or []; canon=set();\nraw=reg.get('entities') or [];\nif isinstance(raw,dict): canon=set(raw.keys());\nelif isinstance(raw,list): canon={str(e.get('canonicalId') or e.get('id')) for e in raw};\nunmapped=[d for d in dialects if d not in aliases];\nassert not unmapped, ('unmapped dialects',unmapped[:10]); assert len(canon)>=len(dialects) or len(aliases)>=1, ('registry thin',len(canon),len(aliases)); print('OK CANON-V2', len(canon), len(aliases))\"",
+      "evidence": "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-V2.txt",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "CANON-V3",
+      "processRef": "⑤ 验证 · 禁 SR 视角降级",
+      "qualityGoalId": "R5_用户级",
+      "checklistRef": "data/role-standards/gates/arch-delivery-gate-v1.json#DELIV-NO-SR-VIEW",
+      "action": "交付件不得含「陈方柱 SR 视角」降级措辞；须用户功能维+架构维合一",
+      "command": "python3 -c \"import pathlib,sys; t=pathlib.Path('docs/03-ipd/m0-design/B06-CANONICAL-user-dimension-v1.md').read_text(encoding='utf-8'); assert '陈方柱 SR 视角' not in t, 'SR-view downgrade'; assert '用户' in t or '总裁' in t, 'missing user dimension'; print('OK CANON-V3')\"",
+      "evidence": "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-V3.txt",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "CANON-LINT",
+      "processRef": "⑤ 验证 · 建单契约",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-ARCH-B06-CANONICAL-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-ARCH-B06-CANONICAL-01-lint.txt",
+      "expect": {"exitCode": 0}
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "docs/03-ipd/m0-design/B06-CANONICAL-user-dimension-v1.md",
+      "data/projects/vcompany-v1/trace-registry.json",
+      "data/chenfangzhu/outbox/WO-ARCH-B06-CANONICAL-01.json",
+      "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-"
+    ],
+    "relatedVerifyIds": ["CANON-V1", "CANON-V2", "CANON-V3", "CANON-LINT"],
+    "commitPolicy": "commit 首行 [WO-ARCH-B06-CANONICAL-01]"
+  },
+  "tags": ["B06", "TEAM-7DOMAINS", "canonical", "user-dimension", "P0"],
+  "createdAt": "2026-07-16T14:52:00+08:00",
+  "updatedAt": "2026-07-16T14:52:00+08:00",
+  "notes": [
+    "arch-v1 缺位：锚定 merged audit + arch-delivery-gate DELIV-NO-SR-VIEW。",
+    "dependsOn inventory；registry 初版可与 WO-ARCH-TRACE-REGISTRY-01 并行。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "milestone-batch",
+    "redevPlanRef": "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json"
+  }
+}

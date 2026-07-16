@@ -1,0 +1,109 @@
+{
+  "id": "WO-MGMT-B06-INVENTORY-01",
+  "kind": "mgmt",
+  "title": "管理·B06 七域 OR/FT/SR/AR 盘点+CR+冻结基线",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenxiaoer",
+    "displayName": "陈小二",
+    "role": "po",
+    "note": "PO 主笔 7 域盘点；缺失走 CR 补登记；冻结 B06 需求基线供 trace-registry 与 TE 用例挂 ID"
+  },
+  "goal": "盘点 B06 全范围 7 领域 OR/FT/SR/AR；缺失项走 CR 补登记并链入 trace-registry；冻结机读基线 docs/03-ipd/m0-design/B06-REDEV-inventory-v1.json 或 data/projects/vcompany-v1/b06-inventory-v1.json。支撑能力轨团队自产与 R2 测试点推导。",
+  "deliverables": [
+    "data/projects/vcompany-v1/b06-inventory-v1.json — 7 域×OR/FT/SR/AR+frozen+crTrail",
+    "docs/03-ipd/m0-design/B06-REDEV-inventory-v1.json — 人读镜像（可选与机读同步）",
+    "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#b06FullScope_7领域",
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#twoTracks_parallel.capabilityTrack_团队能力.teamTasks[0]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json#dualTracks.capabilityTrack.tasks[0]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json#dualTracks.capabilityTrack.domains"
+    ],
+    "auditId": "chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716",
+    "sevenDomains": [
+      "单聊",
+      "会议",
+      "待办",
+      "AG团队管理",
+      "各AG的MD",
+      "规范落地",
+      "能力测试"
+    ]
+  },
+  "verification": [
+    {
+      "id": "INV-V1",
+      "processRef": "⑤ 验证 · 7 域×四层登记",
+      "qualityGoalId": "MGMT-RP-HONEST-01",
+      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#b06FullScope_7领域",
+      "action": "b06-inventory-v1.json：domains 长度=7；每域含 OR/FT/SR/AR 数组且非空；schemaVersion+frozen 字段存在",
+      "command": "python3 -c \"import json,pathlib,sys; p=pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json'); d=json.loads(p.read_text(encoding='utf-8')); need=['单聊','会议','待办','AG团队管理','各AG的MD','规范落地','能力测试']; doms=d.get('domains') or []; ids=[x.get('id') or x.get('name') for x in doms]; assert len(doms)==7, (len(doms),ids); assert all(n in ids for n in need), ('missing domain',need,ids);\nfor dom in doms:\n for layer in ('OR','FT','SR','AR'):\n  arr=dom.get(layer) or dom.get(layer.lower()) or [];\n  assert isinstance(arr,list) and len(arr)>=1, (dom.get('id'),layer,arr);\nout=pathlib.Path('data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V1.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'ok':True,'domains':ids},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK INV-V1', ids)\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V1.txt",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "INV-V2",
+      "processRef": "⑤ 验证 · 基线冻结",
+      "qualityGoalId": "MGMT-DEFER-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-DEFER-01",
+      "action": "inventory frozen=true 且 frozenAt ISO 时间戳；变更须走 crTrail 而非 silent edit",
+      "command": "python3 -c \"import json,pathlib,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8')); assert d.get('frozen') is True, d; assert d.get('frozenAt'), 'frozenAt required'; trail=d.get('crTrail') or d.get('changeLog') or []; assert isinstance(trail,list), trail; print('OK INV-V2', d.get('frozenAt'))\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V2.txt",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "INV-V3",
+      "processRef": "⑤ 验证 · R2 每登记 ID≥1 测试点占位",
+      "qualityGoalId": "MGMT-CCB-BASELINE-01",
+      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R2_测试点",
+      "action": "inventory 每 OR/FT/SR/AR 条目含 testPointHint 或 linkedTestPlan 字段（供 TE 推导，非空壳 ID 列表）",
+      "command": "python3 -c \"import json,pathlib,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8')); missing=[];\nfor dom in d.get('domains') or []:\n for layer in ('OR','FT','SR','AR'):\n  for item in (dom.get(layer) or []):\n   if isinstance(item,dict):\n    if not (item.get('testPointHint') or item.get('linkedTestPlan') or item.get('notes')): missing.append((dom.get('id'),layer,item.get('id')));\n   elif isinstance(item,str):\n    missing.append((dom.get('id'),layer,item,'no-hint'));\nassert not missing, ('R2 hollow ids',missing[:12]); print('OK INV-V3')\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V3.txt",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "INV-LINT",
+      "processRef": "⑤ 验证 · MGMT-LINT-01",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-B06-INVENTORY-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt",
+      "expect": {"exitCode": 0}
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/projects/vcompany-v1/b06-inventory-v1.json",
+      "docs/03-ipd/m0-design/B06-REDEV-inventory-v1.json",
+      "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-"
+    ],
+    "relatedVerifyIds": ["INV-V1", "INV-V2", "INV-V3", "INV-LINT"],
+    "commitPolicy": "commit 首行 [WO-MGMT-B06-INVENTORY-01]"
+  },
+  "tags": ["B06", "TEAM-7DOMAINS", "inventory", "R2", "P0"],
+  "createdAt": "2026-07-16T14:52:00+08:00",
+  "updatedAt": "2026-07-16T14:52:00+08:00",
+  "notes": [
+    "po-v1 无 verificationRule：业务判据锚定 mgmt-v1 + merged audit rubric R2。",
+    "与 CI 轨并行；TE 可先写用例后挂 canonical ID。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "milestone-batch",
+    "redevPlanRef": "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json"
+  }
+}

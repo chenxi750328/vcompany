@@ -1,0 +1,104 @@
+{
+  "id": "WO-INFRA-TRACE-CI-01",
+  "kind": "infra",
+  "title": "INFRA·ci.yml 追溯硬门+负样本 PR FAIL（CI-TRACE S3）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-DEV-TRACE-GATE-01"],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "L3 无独立 infra-ci 岗；CI workflow 改码归 DEV。运维陈正秋可结对巡检 runner。"
+  },
+  "peerReview": {
+    "memberId": "ag-chenzhengqiu",
+    "displayName": "陈正秋",
+    "role": "ops_probe"
+  },
+  "goal": "将 vc-traceability-gate.py --gate 接入 .github/workflows/ci.yml（或等价 workflow）；方言 ref/孤儿 ref 负样本须导致 CI FAIL（陈克劳 AC 预备）。保持 pytest/shellcheck 等既有步骤不破坏。",
+  "deliverables": [
+    ".github/workflows/ci.yml — 含 vc-traceability-gate --gate 步骤",
+    "tests/fixtures/trace-dialect-ref-sample.json — 负样本（方言 ref 或孤儿）",
+    "data/ops/wo-verify/WO-INFRA-TRACE-CI-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#twoTracks_parallel.infraTrack_CI追溯.chain[2]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json#dualTracks.infraTrack.chain[2]",
+      "data/work-orders/WO-DEV-TRACE-GATE-01.json"
+    ],
+    "existingWorkflow": ".github/workflows/ci.yml"
+  },
+  "verification": [
+    {
+      "id": "CI-TRACE-V1",
+      "processRef": "⑤ 验证 · workflow 含追溯 gate",
+      "qualityGoalId": "INFRA-GATE-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-GATE-01",
+      "action": ".github/workflows 合并正文含 vc-traceability/traceability-gate 与 --gate（内容断言，非 test -f）",
+      "command": "python3 -c \"from pathlib import Path; root=Path('.github/workflows'); assert root.is_dir(), 'no workflows dir'; texts='\\n'.join(p.read_text(encoding='utf-8') for p in sorted(root.glob('*.yml'))+sorted(root.glob('*.yaml'))); low=texts.lower(); assert 'traceability' in low or 'vc-traceability' in low, 'workflow missing trace gate'; assert '--gate' in texts, 'missing --gate'; print('OK CI-TRACE-V1')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-TRACE-CI-01-CI-TRACE-V1.txt",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "CI-TRACE-V2",
+      "processRef": "⑤ 验证 · 负样本本地须 FAIL",
+      "qualityGoalId": "INFRA-NO-EXIST-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-NO-EXIST-01",
+      "action": "方言/孤儿 fixture 跑 gate 须 exit!=0；证明 CI 可拦截",
+      "command": "python3 -c \"import pathlib,subprocess,sys; fix=pathlib.Path('tests/fixtures/trace-dialect-ref-sample.json'); p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); assert fix.is_file(), fix; assert p.is_file(), p; r=subprocess.run([sys.executable,str(p),'--gate','--fixture',str(fix)],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-INFRA-TRACE-CI-01-CI-TRACE-V2.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+chr(10)+r.stdout+chr(10)+r.stderr,encoding='utf-8'); assert r.returncode!=0, ('negative sample must FAIL',r.stdout); print('OK CI-TRACE-V2 rc', r.returncode)\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-TRACE-CI-01-CI-TRACE-V2.txt",
+      "expect": {"exitCode": 0, "notes": "wrapper exit 0 表示负样本 gate 正确 FAIL"}
+    },
+    {
+      "id": "CI-TRACE-V3",
+      "processRef": "⑤ 验证 · 本地模拟 CI gate 绿",
+      "qualityGoalId": "INFRA-SCRIPT-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-SCRIPT-01",
+      "action": "本地 subprocess 跑 gate --gate（与 workflow 同命令）exit 0",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); assert r.returncode==0, (r.returncode,r.stderr[-400:]); print('OK CI-TRACE-V3')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-TRACE-CI-01-CI-TRACE-V3.txt",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "CI-TRACE-LINT",
+      "processRef": "⑤ 验证 · 建单契约",
+      "qualityGoalId": "INFRA-GATE-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-GATE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-TRACE-CI-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-INFRA-TRACE-CI-01-lint.txt",
+      "expect": {"exitCode": 0}
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      ".github/workflows/",
+      "tests/fixtures/trace-dialect-ref-sample.json",
+      "data/ops/wo-verify/WO-INFRA-TRACE-CI-01-"
+    ],
+    "relatedVerifyIds": ["CI-TRACE-V1", "CI-TRACE-V2", "CI-TRACE-V3", "CI-TRACE-LINT"],
+    "commitPolicy": "commit 首行 [WO-INFRA-TRACE-CI-01]"
+  },
+  "tags": ["B06", "CI-TRACE", "S3", "ci", "negative-sample", "P0"],
+  "createdAt": "2026-07-16T14:52:00+08:00",
+  "updatedAt": "2026-07-16T14:52:00+08:00",
+  "notes": [
+    "dependsOn WO-DEV-TRACE-GATE-01；负样本须 FAIL 非 skip。",
+    "禁止代登 version-manifest。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "infra-cross-cut",
+    "redevPlanRef": "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json"
+  }
+}

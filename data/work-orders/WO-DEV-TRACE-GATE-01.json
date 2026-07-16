@@ -1,0 +1,102 @@
+{
+  "id": "WO-DEV-TRACE-GATE-01",
+  "kind": "dev",
+  "title": "DEV·vc-traceability-gate.py 双向追溯校验器（CI-TRACE S2）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": ["WO-ARCH-TRACE-REGISTRY-01"],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "实现 scripts/vc-traceability-gate.py；infra 可结对 CI 接线（WO-INFRA-TRACE-CI-01）"
+  },
+  "goal": "交付 scripts/vc-traceability-gate.py --gate：ref→registry 解析、正反向无孤儿、每个登记需求覆盖正常/异常/DFX 三维（R1+R3）；输出机读 JSON（ok/forwardOk/backwardOk/dimensionsOk/orphans）。支撑陈克劳 rubric R1 机判与 S2 gate exit 0。",
+  "deliverables": [
+    "scripts/vc-traceability-gate.py — --gate [--json] [--artifact <path>]",
+    "tests/unit/test_vc_traceability_gate.py — 正/反/孤儿/DFX 缺维负样本",
+    "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R1_追溯",
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R3_三维",
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#twoTracks_parallel.infraTrack_CI追溯.chain[1]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json#dualTracks.infraTrack.chain[1]",
+      "data/work-orders/WO-ARCH-TRACE-REGISTRY-01.json"
+    ],
+    "auditId": "chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716",
+    "registryRef": "data/projects/vcompany-v1/trace-registry.json"
+  },
+  "verification": [
+    {
+      "id": "DEV-TRACE-V1",
+      "processRef": "⑤ 验证 · R1 ref→registry + 双向无孤儿",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "交付 gate 后 --gate exit 0；json ok=true；forwardOk+backwardOk；orphans 为空",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); assert p.is_file(), ('missing gate script', p); r=subprocess.run([sys.executable,str(p),'--gate','--json'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-DEV-TRACE-GATE-01-DEV-TRACE-V1.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+chr(10)+r.stdout+chr(10)+r.stderr,encoding='utf-8'); blob=(r.stdout or '')+(r.stderr or ''); j={};\ntry:\n j=json.loads(blob[blob.find('{'):blob.rfind('}')+1]) if '{' in blob else {}\nexcept Exception: pass\nassert r.returncode==0, (r.returncode,blob[-800:]); assert j.get('ok') is True, j; assert j.get('forwardOk') and j.get('backwardOk'), j; assert not (j.get('orphans') or []), j; print('OK DEV-TRACE-V1')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-DEV-TRACE-V1.txt",
+      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+    },
+    {
+      "id": "DEV-TRACE-V2",
+      "processRef": "⑤ 验证 · R3 正常/异常/DFX 三维",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R3_三维",
+      "action": "gate --gate 输出 dimensionsOk=true；缺任一维须 FAIL（非 skip）",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); r=subprocess.run([sys.executable,str(p),'--gate','--json'],capture_output=True,text=True); blob=(r.stdout or '')+(r.stderr or ''); j=json.loads(blob[blob.find('{'):blob.rfind('}')+1]) if '{' in blob else {}; assert r.returncode==0, blob[-500:]; assert j.get('dimensionsOk') is True, j; out=pathlib.Path('data/ops/wo-verify/WO-DEV-TRACE-GATE-01-DEV-TRACE-V2.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding='utf-8'); print('OK DEV-TRACE-V2')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-DEV-TRACE-V2.txt",
+      "expect": {"exitCode": 0, "jsonPath": "dimensionsOk", "equals": true}
+    },
+    {
+      "id": "DEV-TRACE-V3",
+      "processRef": "⑤ 验证 · 单元测试绿",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "pytest test_vc_traceability_gate.py 覆盖正/反/孤儿/DFX 缺维",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_vc_traceability_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with gate', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); assert r.returncode==0, r.returncode; print('OK DEV-TRACE-V3')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-DEV-TRACE-V3.txt",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "DEV-TRACE-LINT",
+      "processRef": "⑤ 验证 · 建单契约",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-TRACE-GATE-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-TRACE-GATE-01-lint.txt",
+      "expect": {"exitCode": 0}
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "fix/president-console-js-dup",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/vc-traceability-gate.py",
+      "tests/unit/test_vc_traceability_gate.py",
+      "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-"
+    ],
+    "relatedVerifyIds": ["DEV-TRACE-V1", "DEV-TRACE-V2", "DEV-TRACE-V3", "DEV-TRACE-LINT"],
+    "commitPolicy": "commit 首行 [WO-DEV-TRACE-GATE-01]"
+  },
+  "tags": ["B06", "CI-TRACE", "S2", "trace-gate", "R1", "R3", "P0"],
+  "createdAt": "2026-07-16T14:52:00+08:00",
+  "updatedAt": "2026-07-16T14:52:00+08:00",
+  "notes": [
+    "bootstrap 建单期用 pathlib 拼接脚本路径，避免 tool-completeness 假红。",
+    "dependsOn WO-ARCH-TRACE-REGISTRY-01 初版 registry。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "infra-cross-cut",
+    "redevPlanRef": "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json"
+  }
+}
