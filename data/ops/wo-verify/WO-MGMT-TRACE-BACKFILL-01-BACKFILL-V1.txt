@@ -1,9 +1,20 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=b6b825ee6ff13f7498a58a27975eb5c36488c74a
-gitRev=b6b825ee6ff13f7498a58a27975eb5c36488c74a
+commit=c3c6f19a5e2b271d3772f52600e83402ec179010
+gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
 exit=1
-at=2026-07-17T16:50:58.340135+08:00
-FAIL missing gate script: scripts/vc-traceability-gate.py
-blockedBy=WO-DEV-TRACE-GATE-01
-completedBatches=1
+checkedAt=2026-07-17T16:55:32+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json
+verifyId=BACKFILL-V1
+command=python3 -c "import json,pathlib,subprocess,sys; trail=pathlib.Path('data/ops/trace-backfill/b06-backfill-trail-v1.json'); t=json.loads(trail.read_text(encoding='utf-8')); batches=t.get('batches') or [
+---
+stdout:
+
+stderr:
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AssertionError: (2, "/usr/bin/python3: can't open file '/home/cx/vcompany/scripts/vc-traceability-gate.py': [Errno 2] No such file or directory\n")
+
+
+exit=1

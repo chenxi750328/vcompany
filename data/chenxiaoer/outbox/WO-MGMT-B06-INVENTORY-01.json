@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "wo-exec-receipt-v1",
+  "taskId": "TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC",
+  "woId": "WO-MGMT-B06-INVENTORY-01",
+  "nodeId": "EXEC",
+  "memberId": "ag-chenxiaoer",
+  "route": "cursor-subagent",
+  "status": "delivered",
+  "deliveredAt": "2026-07-17T16:50:07+08:00",
+  "replaces": {
+    "priorOutbox": "data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json",
+    "priorTaskId": "TASK-20260716-MGMT-B06-INVENTORY-EXEC",
+    "priorDeliveredAt": "2026-07-16T15:22:30+08:00",
+    "reason": "checker 拒收 13:12 旧回执；本轮 W1 覆写"
+  },
+  "E1_verificationAck": "已读 WO verification 五条：INV-V1(7域×OR/FT/SR/AR非空+schemaVersion/frozen)、INV-V2(frozen=true+frozenAt+crTrail)、INV-V3(每条目testPointHint)、INV-F003(checklistSelfCheck[])、INV-LINT(wo-verify-command-lint --gate)。证据头强制 cwd=/branch=/commit=/exit=。",
+  "deliverables": [
+    {
+      "path": "data/projects/vcompany-v1/b06-inventory-v1.json",
+      "sha256": "4373f3cdd99dd488e00137b3c87f9837b788934f797f01b52b0c1b9f09177b42",
+      "note": "7域×OR/FT/SR/AR+frozen+crTrail+testPointHint+checklistSelfCheck(7); frozenAt=2026-07-17T16:50:00+08:00; CR-B06-INV-20260717-01"
+    },
+    {
+      "path": "docs/03-ipd/m0-design/B06-REDEV-inventory-v1.json",
+      "note": "人读镜像（与机读同步）"
+    },
+    {
+      "path": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V1.txt",
+      "note": "evidence header ok"
+    },
+    {
+      "path": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V2.txt",
+      "note": "evidence header ok"
+    },
+    {
+      "path": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V3.txt",
+      "note": "evidence header ok"
+    },
+    {
+      "path": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt",
+      "note": "evidence header ok"
+    },
+    {
+      "path": "data/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt",
+      "note": "INV-LINT evidence"
+    }
+  ],
+  "git": {
+    "branch": "feature/ft-exec-03-president-ui",
+    "inventoryCommit": "cbdb413e17292376ebc3f405985b6bddfd2325db",
+    "evidenceCommit": "35727f62c86a0555c759c6a62b5f7d6298ba44a4",
+    "tip": "3f2e977a7791e4eab90ae4b0c6a30aa959e9b8e3",
+    "worktree": "/home/cx/.cursor/worktrees/wo-b06-inventory-exec",
+    "commitPolicy": "首行 [WO-MGMT-B06-INVENTORY-01]",
+    "note": "tip 在交付后被并行 WO-DEV-UQ-HEALTH 叠提交；本 WO 交付 commit 仍为 inventoryCommit/evidenceCommit"
+  },
+  "preCheck": [
+    {
+      "verifyId": "INV-V1",
+      "exitCode": 0,
+      "stdout": "OK INV-V1 ['单聊', '会议', '待办', 'AG团队管理', '各AG的MD', '规范落地', '能力测试']",
+      "evidencePath": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V1.txt",
+      "evidenceHeader": {
+        "cwd": "/home/cx/.cursor/worktrees/wo-b06-inventory-exec",
+        "branch": "feature/ft-exec-03-president-ui",
+        "commit": "cbdb413e17292376ebc3f405985b6bddfd2325db",
+        "exit": 0
+      }
+    },
+    {
+      "verifyId": "INV-V2",
+      "exitCode": 0,
+      "stdout": "OK INV-V2 2026-07-17T16:50:00+08:00",
+      "evidencePath": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V2.txt",
+      "evidenceHeader": {
+        "cwd": "/home/cx/.cursor/worktrees/wo-b06-inventory-exec",
+        "branch": "feature/ft-exec-03-president-ui",
+        "commit": "cbdb413e17292376ebc3f405985b6bddfd2325db",
+        "exit": 0
+      }
+    },
+    {
+      "verifyId": "INV-V3",
+      "exitCode": 0,
+      "stdout": "OK INV-V3",
+      "evidencePath": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V3.txt",
+      "evidenceHeader": {
+        "cwd": "/home/cx/.cursor/worktrees/wo-b06-inventory-exec",
+        "branch": "feature/ft-exec-03-president-ui",
+        "commit": "cbdb413e17292376ebc3f405985b6bddfd2325db",
+        "exit": 0
+      }
+    },
+    {
+      "verifyId": "INV-F003",
+      "exitCode": 0,
+      "stdout": "OK INV-F003 7",
+      "evidencePath": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt",
+      "evidenceHeader": {
+        "cwd": "/home/cx/.cursor/worktrees/wo-b06-inventory-exec",
+        "branch": "feature/ft-exec-03-president-ui",
+        "commit": "cbdb413e17292376ebc3f405985b6bddfd2325db",
+        "exit": 0
+      }
+    },
+    {
+      "verifyId": "INV-LINT",
+      "exitCode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"issues\": {\n    \"WO-MGMT-B06-INVENTORY-01.json\": []\n  }\n}",
+      "evidencePath": "data/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt",
+      "evidenceHeader": {
+        "cwd": "/home/cx/.cursor/worktrees/wo-b06-inventory-exec",
+        "branch": "feature/ft-exec-03-president-ui",
+        "commit": "cbdb413e17292376ebc3f405985b6bddfd2325db",
+        "exit": 0
+      },
+      "note": "feature 枝缺 lint 运行时依赖；预检时从 sibling 枝临时恢复 scripts/wo-verify-command-lint.py + L2 roles + mgmt-v1 + release-plan（未纳入本 WO pathScope commit）"
+    }
+  ],
+  "preCheckSummary": {
+    "total": 5,
+    "exitCodes": {
+      "INV-V1": 0,
+      "INV-V2": 0,
+      "INV-V3": 0,
+      "INV-F003": 0,
+      "INV-LINT": 0
+    },
+    "failed": [],
+    "overallExitCode": 0
+  },
+  "checklistSelfCheck": [
+    {
+      "itemId": "MGMT-RP-HONEST-01",
+      "disposition": "follow",
+      "evidence": "INV-V1 exit=0; 7 domains present"
+    },
+    {
+      "itemId": "MGMT-CCB-BASELINE-01",
+      "disposition": "follow",
+      "evidence": "frozen+crTrail; inventory.checklistSelfCheck"
+    },
+    {
+      "itemId": "MGMT-LINT-01",
+      "disposition": "follow",
+      "evidence": "INV-LINT exit recorded in preCheck"
+    },
+    {
+      "itemId": "F-003",
+      "disposition": "follow",
+      "evidence": "b06-inventory-v1.json#checklistSelfCheck len=7"
+    },
+    {
+      "itemId": "verifyEvidenceHeader",
+      "disposition": "follow",
+      "evidence": "each INV-*.txt has cwd=/branch=/commit=/exit="
+    }
+  ],
+  "notes": [
+    "未改 WO.verification/status；未写 chenkelao/outbox。",
+    "执行器不自称 PASS；本回执仅交付+预检 exit 如实记录。",
+    "独立 worktree 提交，避免主仓并行枝污染。",
+    "并行：feature/ft-exec-03-president-ui tip 现为 3f2e977（含本 WO 两提交为其祖先）"
+  ],
+  "complianceReceipt": {
+    "contractRef": "docs/04-ops/roles/执行器.md",
+    "layersRead": [
+      "L2"
+    ],
+    "E2_embeddedOutput": true,
+    "E3_preCheckSelfRun": true,
+    "E4_idempotentKey": "TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC"
+  }
+}

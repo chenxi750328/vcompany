@@ -1,0 +1,112 @@
+{
+  "taskId": "TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC",
+  "kind": "wo-node-exec",
+  "memberId": "ag-chenxiaoer",
+  "woId": "WO-MGMT-TRACE-BACKFILL-01",
+  "nodeId": "EXEC",
+  "createdAt": "2026-07-17T16:45:24+08:00",
+  "source": {
+    "dispatcher": "vc-wo-checker",
+    "planRef": "data/human-vp/outbox/VP-PLAN-20260717-C10-B06-REDEV-V6.json",
+    "goRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-V6-W1-GO-NOGO.json",
+    "wave": "W1"
+  },
+  "dispatchPath": "cursor-subagent+inbox",
+  "prompt": "[规范引用·必读]\nL2_roles: docs/04-ops/roles/编排器.md\nchecklist: data/role-standards/checklists/mgmt-v1.json\n自检: 产出前对照 L2§规范 + checklist 自检，自检结果写入交付件；verify.txt 头须含 cwd=/branch=/commit=/exit=\n[L3摘要]\nproject: vcompany-v1 | gate: —\n→ 完整规范: data/projects/vcompany-v1/project-norms.json\n---\n【陈小二·PO/调度】按 roles/执行器.md 契约执行 WO=WO-MGMT-TRACE-BACKFILL-01 节点=EXEC\n\n## 授权\n- V6计划: data/human-vp/outbox/VP-PLAN-20260717-C10-B06-REDEV-V6.json\n- 克劳GO: data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-V6-W1-GO-NOGO.json（W1=GO）\n- 派发: vc-wo-checker · DISPATCH-CHECK-20260717-W1\n\n## 任务\n- woId: WO-MGMT-TRACE-BACKFILL-01\n- nodeId: EXEC\n- goal: S1 registry 初版落盘后启动各岗交付件 canonical ref 回填与方言归零（陈克劳 corrected：不串行排最后）。产出可机读 backfill 台账；分批可；每批须 vc-traceability-gate --gate 绿。覆盖 docs/03-ipd、data/reviews、templates 等登记对象。\n- deliverables:\n  - data/ops/trace-backfill/b06-backfill-trail-v1.json — 分批台账（role/batch/deliverable/canonicalRefs）\n  - 各岗交付件补丁 — OR/FT/SR/AR canonical ref（禁方言-only）\n  - data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-*.txt — verification 证据\n- featureBranch: feature/ft-infra-trace-b06\n- pathScope: [\"data/ops/trace-backfill/\", \"docs/03-ipd/\", \"data/reviews/\", \"data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-\"]\n- commitPolicy: commit 首行 [WO-MGMT-TRACE-BACKFILL-01]\n- 禁止直接改 main；commit 在 feature 枝\n\n## runtimeBinding\n{\n  \"role\": \"integration\",\n  \"sliceId\": \"slice-integration\",\n  \"checkoutDir\": \"/home/cx/.cursor/worktrees/integration-m0-runtime\",\n  \"gitBranch\": \"integration/vcompany-v1\",\n  \"dataRoot\": \"/home/cx/vcompany/data\",\n  \"profilePath\": \"/home/cx/vcompany/data/deploy/profile.integration-local.json\",\n  \"detectedGitBranch\": \"integration/m0-runtime\"\n}\n（若改 dashboard/18766 可见代码：在 checkoutDir 改并重启 vp-dashboard.service）\n\n## rubric_合格系统用例标准（R1–R6 全文）\n来源: data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准\n{\n  \"R1_追溯\": \"每条用例挂canonical OR/FT/SR/AR ID(禁方言如SR-EXEC-DASHBOARD);孤儿FAIL;由vc-traceability-gate机判\",\n  \"R2_测试点\": \"从需求推导,每个OR/FT/SR/AR≥1测试点(不能变)\",\n  \"R3_三维\": \"每测试点×{正常/异常/DFX},缺任一维不合格\",\n  \"R4_断言深度\": \"验收判据=三对表【显示值↔盘上真源(/api或文件或loop)↔实际行为】;禁length>=1/resp.ok/存在性冒充功能验证\",\n  \"R5_用户级\": \"从总裁座位可执行,验所见即所真、所做即真成\",\n  \"R6_可信证据\": \"留cwd/branch/时间戳/逐例结果,只交exit code不算\"\n}\n\n## verification 判据原文（须自跑预检 E3，红着交付合法）\n- id=BACKFILL-V1\n  action: backfill-trail 在盘且至少 1 批 completed；vc-traceability-gate --gate exit 0（registry+refs 双向无孤儿） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）\n  command: python3 -c \"import json,pathlib,subprocess,sys; trail=pathlib.Path('data/ops/trace-backfill/b06-backfill-trail-v1.json'); t=json.loads(trail.read_text(encoding='utf-8')); batches=t.get('batches') or []; done=[b for b in batches if b.get('status')=='completed']; assert done, ('no completed batch', batches); p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); r=subprocess.run([sys.executable,str(p),'--gate','--json'],capture_output=True,text=True); assert r.returncode==0, (r.returncode,r.stderr[-400:]); out=pathlib.Path('data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V1.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+chr(10)+r.stdout,encoding='utf-8'); print('OK BACKFILL-V1', len(done))\"\n  evidence: data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V1.txt\n  expect: {\"exitCode\": 0, \"notes\": \"verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效\"}\n- id=BACKFILL-V2\n  action: backfill-trail 声明的样例交付件不得仍含 SR-EXEC-DASHBOARD 类方言作唯一 ref；须 canonical 或 aliases 已映射 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）\n  command: python3 -c \"import json,pathlib,re,sys; t=json.loads(pathlib.Path('data/ops/trace-backfill/b06-backfill-trail-v1.json').read_text(encoding='utf-8')); samples=t.get('samplePaths') or [x.get('deliverable') for b in (t.get('batches') or []) for x in (b.get('items') or []) if x.get('deliverable')]; assert samples, 'need sample deliverables'; dialect=re.compile(r'SR-EXEC-[A-Z0-9-]+|方言'); bad=[];\nfor sp in samples[:8]:\n p=pathlib.Path(str(sp));\n if not p.is_file(): continue\n txt=p.read_text(encoding='utf-8',errors='ignore');\n if dialect.search(txt) and not re.search(r'canonicalId|OR-|FT-|SR-|AR-', txt): bad.append(str(sp));\nassert not bad, ('dialect-only refs remain',bad); out=pathlib.Path('data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V2.txt'); out.write_text(json.dumps({'ok':True,'checked':len(samples)},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK BACKFILL-V2')\"\n  evidence: data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V2.txt\n  expect: {\"exitCode\": 0, \"notes\": \"verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效\"}\n- id=BACKFILL-GHOST\n  action: 参数化自 MGMT-GHOST-01 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）\n  command: python3 -c \"import json,pathlib,re,sys; wo=json.load(open('data/work-orders/WO-MGMT-TRACE-BACKFILL-01.json')); refs=list(wo.get('dependsOn') or []);\nfor s in ((wo.get('links') or {}).get('sourceRef') or []):\n  m=re.search(r'(WO-[A-Z0-9-]+)', str(s));\n  if m: refs.append(m.group(1))\nmiss=[r for r in refs if r.startswith('WO-') and not pathlib.Path(f'data/work-orders/{r}.json').is_file()]; assert not miss, ('MGMT-GHOST-01', miss); print('OK BACKFILL-GHOST')\"\n  evidence: data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-GHOST.txt\n  expect: {\"exitCode\": 0, \"notes\": \"verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效\"}\n- id=BACKFILL-LINT\n  action: 对本 WO 跑 wo-verify-command-lint --gate\n  command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-TRACE-BACKFILL-01.json --gate\n  evidence: data/ops/wo-lint/WO-MGMT-TRACE-BACKFILL-01-lint.txt\n  expect: {\"exitCode\": 0}\n\n## 证据头硬要求\n凡落盘 data/ops/wo-verify/<woId>-*.txt：文件头必须含 cwd= / branch= / commit=|gitRev= / exit=；缺项 checker 视为无效。\n预检输出须内嵌真实运行输出（E2），写入 outbox。\n\n## 回执\n写: data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json\n含: woId, nodeId=EXEC, deliverables 路径清单, 预检每条 verification 的 exit/stdout 摘要, git branch+commit, checklist 自检。\n禁止写 chenkelao/outbox；禁止改 WO.verification/status。\n红着交付合法，瞒红违法。\n",
+  "runtimeBinding": {
+    "role": "integration",
+    "sliceId": "slice-integration",
+    "checkoutDir": "/home/cx/.cursor/worktrees/integration-m0-runtime",
+    "gitBranch": "integration/vcompany-v1",
+    "dataRoot": "/home/cx/vcompany/data",
+    "profilePath": "/home/cx/vcompany/data/deploy/profile.integration-local.json",
+    "detectedGitBranch": "integration/m0-runtime"
+  },
+  "rubricRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准",
+  "rubric": {
+    "R1_追溯": "每条用例挂canonical OR/FT/SR/AR ID(禁方言如SR-EXEC-DASHBOARD);孤儿FAIL;由vc-traceability-gate机判",
+    "R2_测试点": "从需求推导,每个OR/FT/SR/AR≥1测试点(不能变)",
+    "R3_三维": "每测试点×{正常/异常/DFX},缺任一维不合格",
+    "R4_断言深度": "验收判据=三对表【显示值↔盘上真源(/api或文件或loop)↔实际行为】;禁length>=1/resp.ok/存在性冒充功能验证",
+    "R5_用户级": "从总裁座位可执行,验所见即所真、所做即真成",
+    "R6_可信证据": "留cwd/branch/时间戳/逐例结果,只交exit code不算"
+  },
+  "verification": [
+    {
+      "id": "BACKFILL-V1",
+      "processRef": "⑤ 验证 · R1 回填后 trace-gate 绿",
+      "qualityGoalId": "MGMT-RP-HONEST-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-RP-HONEST-01",
+      "action": "backfill-trail 在盘且至少 1 批 completed；vc-traceability-gate --gate exit 0（registry+refs 双向无孤儿） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys; trail=pathlib.Path('data/ops/trace-backfill/b06-backfill-trail-v1.json'); t=json.loads(trail.read_text(encoding='utf-8')); batches=t.get('batches') or []; done=[b for b in batches if b.get('status')=='completed']; assert done, ('no completed batch', batches); p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); r=subprocess.run([sys.executable,str(p),'--gate','--json'],capture_output=True,text=True); assert r.returncode==0, (r.returncode,r.stderr[-400:]); out=pathlib.Path('data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V1.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+chr(10)+r.stdout,encoding='utf-8'); print('OK BACKFILL-V1', len(done))\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V1.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "BACKFILL-V2",
+      "processRef": "⑤ 验证 · 方言归零（样例抽检）",
+      "qualityGoalId": "MGMT-CCB-BASELINE-01",
+      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R1_追溯",
+      "action": "backfill-trail 声明的样例交付件不得仍含 SR-EXEC-DASHBOARD 类方言作唯一 ref；须 canonical 或 aliases 已映射 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import json,pathlib,re,sys; t=json.loads(pathlib.Path('data/ops/trace-backfill/b06-backfill-trail-v1.json').read_text(encoding='utf-8')); samples=t.get('samplePaths') or [x.get('deliverable') for b in (t.get('batches') or []) for x in (b.get('items') or []) if x.get('deliverable')]; assert samples, 'need sample deliverables'; dialect=re.compile(r'SR-EXEC-[A-Z0-9-]+|方言'); bad=[];\nfor sp in samples[:8]:\n p=pathlib.Path(str(sp));\n if not p.is_file(): continue\n txt=p.read_text(encoding='utf-8',errors='ignore');\n if dialect.search(txt) and not re.search(r'canonicalId|OR-|FT-|SR-|AR-', txt): bad.append(str(sp));\nassert not bad, ('dialect-only refs remain',bad); out=pathlib.Path('data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V2.txt'); out.write_text(json.dumps({'ok':True,'checked':len(samples)},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK BACKFILL-V2')\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V2.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "BACKFILL-GHOST",
+      "processRef": "⑤ 验证 · MGMT-GHOST-01 dependsOn",
+      "qualityGoalId": "MGMT-GHOST-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-GHOST-01",
+      "action": "参数化自 MGMT-GHOST-01 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import json,pathlib,re,sys; wo=json.load(open('data/work-orders/WO-MGMT-TRACE-BACKFILL-01.json')); refs=list(wo.get('dependsOn') or []);\nfor s in ((wo.get('links') or {}).get('sourceRef') or []):\n  m=re.search(r'(WO-[A-Z0-9-]+)', str(s));\n  if m: refs.append(m.group(1))\nmiss=[r for r in refs if r.startswith('WO-') and not pathlib.Path(f'data/work-orders/{r}.json').is_file()]; assert not miss, ('MGMT-GHOST-01', miss); print('OK BACKFILL-GHOST')\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-GHOST.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "BACKFILL-LINT",
+      "processRef": "⑤ 验证 · MGMT-LINT-01",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-TRACE-BACKFILL-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-MGMT-TRACE-BACKFILL-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "deliverables": [
+    "data/ops/trace-backfill/b06-backfill-trail-v1.json — 分批台账（role/batch/deliverable/canonicalRefs）",
+    "各岗交付件补丁 — OR/FT/SR/AR canonical ref（禁方言-only）",
+    "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-*.txt — verification 证据"
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/ft-infra-trace-b06",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/ops/trace-backfill/",
+      "docs/03-ipd/",
+      "data/reviews/",
+      "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-"
+    ],
+    "relatedVerifyIds": [
+      "BACKFILL-V1",
+      "BACKFILL-V2",
+      "BACKFILL-GHOST",
+      "BACKFILL-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-MGMT-TRACE-BACKFILL-01]"
+  },
+  "expectedOutbox": "data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json",
+  "status": "dispatched"
+}

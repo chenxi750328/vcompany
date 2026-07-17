@@ -1,0 +1,18 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=c3c6f19a5e2b271d3772f52600e83402ec179010
+gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
+exit=0
+checkedAt=2026-07-17T16:55:34+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenzhengqi/outbox/WO-TEST-TEMPLATE-DEV-01.json
+verifyId=TDEV-V3
+command=python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_m0_test_coverage_matrix_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with cov gate', p); r=subprocess.
+---
+stdout:
+........                                                                 [100%]
+8 passed in 0.01s
+OK TDEV-V3
+
+
+exit=0

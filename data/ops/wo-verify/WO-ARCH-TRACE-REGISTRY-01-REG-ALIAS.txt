@@ -1,8 +1,16 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=d178e5c
-gitRev=d178e5c
+commit=c3c6f19a5e2b271d3772f52600e83402ec179010
+gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
 exit=0
-ts=2026-07-17T16:49:55.712907+08:00
+checkedAt=2026-07-17T16:55:32+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json
+verifyId=REG-ALIAS
+command=python3 -c "import json,pathlib,re,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/trace-registry.json').read_text(encoding='utf-8')); aliases=d.get('aliases') or d.get('dialectAliases') or 
 ---
-{"ok": true, "aliasCount": 9, "sample": {"SR-EXEC-DASHBOARD": "SR-HMI-EXEC-DASHBOARD-001"}}
+stdout:
+OK REG-ALIAS 9
+
+
+exit=0

@@ -1,0 +1,16 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=c3c6f19a5e2b271d3772f52600e83402ec179010
+gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
+exit=0
+checkedAt=2026-07-17T16:55:32+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json
+verifyId=BACKFILL-GHOST
+command=python3 -c "import json,pathlib,re,sys; wo=json.load(open('data/work-orders/WO-MGMT-TRACE-BACKFILL-01.json')); refs=list(wo.get('dependsOn') or []); for s in ((wo.get('links') or {}).get('sourceRef') 
+---
+stdout:
+OK BACKFILL-GHOST
+
+
+exit=0

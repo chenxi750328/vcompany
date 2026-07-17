@@ -1,0 +1,16 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=c3c6f19a5e2b271d3772f52600e83402ec179010
+gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
+exit=0
+checkedAt=2026-07-17T16:55:32+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json
+verifyId=BACKFILL-V2
+command=python3 -c "import json,pathlib,re,sys; t=json.loads(pathlib.Path('data/ops/trace-backfill/b06-backfill-trail-v1.json').read_text(encoding='utf-8')); samples=t.get('samplePaths') or [x.get('deliverabl
+---
+stdout:
+OK BACKFILL-V2
+
+
+exit=0

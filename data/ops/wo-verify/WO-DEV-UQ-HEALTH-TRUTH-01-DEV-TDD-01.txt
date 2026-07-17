@@ -1,0 +1,43 @@
+cwd=/home/cx/.cursor/worktrees/integration-m0-runtime
+branch=feature/ft-exec-03-president-ui
+commit=6016b274ba3bb0f3332aca11ccc2d8185f1e8460
+gitRev=6016b274ba3bb0f3332aca11ccc2d8185f1e8460
+exit=0
+checkedAt=2026-07-17T16:55:34+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenzhengfei/outbox/WO-DEV-UQ-HEALTH-TRUTH-01.json
+verifyId=UQ-TDD
+command=python3 -m pytest tests/unit tests/integration -k uq_health_truth -q --tb=no
+---
+stdout:
+...........                                                              [100%]
+=============================== warnings summary ===============================
+tests/unit/test_uq_health_truth.py:53
+  /home/cx/.cursor/worktrees/integration-m0-runtime/tests/unit/test_uq_health_truth.py:53: PytestUnknownMarkWarning: Unknown pytest.mark.uq_health_truth - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.uq_health_truth
+
+tests/unit/test_uq_health_truth.py:78
+  /home/cx/.cursor/worktrees/integration-m0-runtime/tests/unit/test_uq_health_truth.py:78: PytestUnknownMarkWarning: Unknown pytest.mark.uq_health_truth - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.uq_health_truth
+
+tests/unit/test_uq_health_truth.py:122
+  /home/cx/.cursor/worktrees/integration-m0-runtime/tests/unit/test_uq_health_truth.py:122: PytestUnknownMarkWarning: Unknown pytest.mark.uq_health_truth - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.uq_health_truth
+
+tests/unit/test_uq_health_truth.py:156
+  /home/cx/.cursor/worktrees/integration-m0-runtime/tests/unit/test_uq_health_truth.py:156: PytestUnknownMarkWarning: Unknown pytest.mark.uq_health_truth - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.uq_health_truth
+
+tests/unit/test_uq_health_truth.py:176
+  /home/cx/.cursor/worktrees/integration-m0-runtime/tests/unit/test_uq_health_truth.py:176: PytestUnknownMarkWarning: Unknown pytest.mark.uq_health_truth - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.uq_health_truth
+
+tests/integration/test_uq_health_truth_meeting.py:31
+  /home/cx/.cursor/worktrees/integration-m0-runtime/tests/integration/test_uq_health_truth_meeting.py:31: PytestUnknownMarkWarning: Unknown pytest.mark.uq_health_truth - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.uq_health_truth
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+11 passed, 92 deselected, 6 warnings in 0.16s
+
+
+exit=0

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-TEST-TEMPLATE-DEV-01",
+  "checkedAt": "2026-07-17T16:44:35+08:00",
+  "checker": "vc-wo-checker",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "TDEV-V1",
+          "Q-TST-001"
+        ],
+        [
+          "TDEV-V2",
+          "Q-TST-002"
+        ],
+        [
+          "TDEV-V3",
+          "Q-TST-COV-OR"
+        ],
+        [
+          "TDEV-LINT",
+          "TST-LIVE-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

@@ -1,0 +1,102 @@
+{
+  "taskId": "TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC",
+  "woId": "WO-MGMT-TRACE-BACKFILL-01",
+  "nodeId": "EXEC",
+  "memberId": "ag-chenxiaoer",
+  "displayName": "陈小二",
+  "role": "po",
+  "route": "cursor-subagent",
+  "at": "2026-07-17T16:51:20+08:00",
+  "startedAt": "2026-07-17T16:45:24+08:00",
+  "finishedAt": "2026-07-17T16:51:20+08:00",
+  "verdict": null,
+  "E1_readVerification": {
+    "verifyIds": ["BACKFILL-V1", "BACKFILL-V2", "BACKFILL-GHOST", "BACKFILL-LINT"],
+    "summary": "batch completed + vc-traceability-gate 绿；样例禁方言-only；GHOST dependsOn；wo-verify-command-lint"
+  },
+  "deliverables": [
+    "data/ops/trace-backfill/b06-backfill-trail-v1.json",
+    "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+    "docs/03-ipd/m0-design/gov-console-测试用例_V3.md",
+    "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+    "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V1.txt",
+    "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V2.txt",
+    "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-GHOST.txt",
+    "data/ops/wo-lint/WO-MGMT-TRACE-BACKFILL-01-lint.txt"
+  ],
+  "git": {
+    "branch": "feature/ft-infra-trace-b06",
+    "commit": "c3c6f19a5e2b271d3772f52600e83402ec179010",
+    "deliverableCommit": "750397a2d8cab80c758485347240e46b04145851",
+    "commitSubject": "[WO-MGMT-TRACE-BACKFILL-01] S5 batch-01: backfill trail + gov-console/SR canonical refs",
+    "baseBranch": "origin/main"
+  },
+  "preCheck": [
+    {
+      "verifyId": "BACKFILL-V1",
+      "cwd": "/home/cx/vcompany",
+      "branch": "feature/ft-infra-trace-b06",
+      "commit": "c3c6f19a5e2b271d3772f52600e83402ec179010",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "/usr/bin/python3: can't open file '/home/cx/vcompany/scripts/vc-traceability-gate.py': [Errno 2] No such file or directory",
+      "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V1.txt",
+      "evidenceHead": "cwd=/home/cx/vcompany\nbranch=feature/ft-infra-trace-b06\ncommit=c3c6f19a5e2b271d3772f52600e83402ec179010\ngitRev=c3c6f19a5e2b271d3772f52600e83402ec179010\nexit=1",
+      "note": "trail batch-01 status=completed 已落盘；gate 脚本缺失 → exit 1（blockedBy WO-DEV-TRACE-GATE-01）。红着交付合法。"
+    },
+    {
+      "verifyId": "BACKFILL-V2",
+      "cwd": "/home/cx/vcompany",
+      "branch": "feature/ft-infra-trace-b06",
+      "commit": "c3c6f19a5e2b271d3772f52600e83402ec179010",
+      "exitCode": 0,
+      "stdout": "OK BACKFILL-V2 3\n",
+      "stderr": "",
+      "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V2.txt",
+      "evidenceHead": "cwd=/home/cx/vcompany\nbranch=feature/ft-infra-trace-b06\ncommit=c3c6f19a5e2b271d3772f52600e83402ec179010\ngitRev=c3c6f19a5e2b271d3772f52600e83402ec179010\nexit=0"
+    },
+    {
+      "verifyId": "BACKFILL-GHOST",
+      "cwd": "/home/cx/vcompany",
+      "branch": "feature/ft-infra-trace-b06",
+      "commit": "c3c6f19a5e2b271d3772f52600e83402ec179010",
+      "exitCode": 0,
+      "stdout": "OK BACKFILL-GHOST ['WO-ARCH-TRACE-REGISTRY-01', 'WO-ARCH-TRACE-REGISTRY-01']\n",
+      "stderr": "",
+      "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-GHOST.txt",
+      "evidenceHead": "cwd=/home/cx/vcompany\nbranch=feature/ft-infra-trace-b06\ncommit=c3c6f19a5e2b271d3772f52600e83402ec179010\ngitRev=c3c6f19a5e2b271d3772f52600e83402ec179010\nexit=0"
+    },
+    {
+      "verifyId": "BACKFILL-LINT",
+      "cwd": "/home/cx/vcompany",
+      "branch": "feature/ft-infra-trace-b06",
+      "commit": "c3c6f19a5e2b271d3772f52600e83402ec179010",
+      "exitCode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"issues\": {\n    \"WO-MGMT-TRACE-BACKFILL-01.json\": []\n  }\n}\n",
+      "stderr": "",
+      "evidence": "data/ops/wo-lint/WO-MGMT-TRACE-BACKFILL-01-lint.txt",
+      "evidenceHead": "cwd=/home/cx/vcompany\nbranch=feature/ft-infra-trace-b06\ncommit=c3c6f19a5e2b271d3772f52600e83402ec179010\ngitRev=c3c6f19a5e2b271d3772f52600e83402ec179010\nexit=0"
+    }
+  ],
+  "preCheckSummary": {
+    "BACKFILL-V1": 1,
+    "BACKFILL-V2": 0,
+    "BACKFILL-GHOST": 0,
+    "BACKFILL-LINT": 0,
+    "overallExit": 1
+  },
+  "checklistSelfCheck": {
+    "checklistRef": "data/role-standards/checklists/mgmt-v1.json",
+    "MGMT-GHOST-01": "precheck exit 0",
+    "MGMT-LINT-01": "precheck exit 0",
+    "MGMT-RP-HONEST-01": "mapped BACKFILL-V1；gate 缺脚本 → 预检红"
+  },
+  "blockedBy": [
+    {
+      "woId": "WO-DEV-TRACE-GATE-01",
+      "artifact": "scripts/vc-traceability-gate.py",
+      "impact": "BACKFILL-V1"
+    }
+  ],
+  "note": "batch-01 completed：gov-console 方案/用例 + 系统设计 SR 方言→SR-HMI-EXEC-DASHBOARD-001。未自评 PASS；待 checker 独立复跑。禁止写 chenkelao/outbox；未改 WO.verification/status。"
+}

@@ -1,0 +1,24 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=c3c6f19a5e2b271d3772f52600e83402ec179010
+gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
+exit=0
+checkedAt=2026-07-17T16:56:07+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenzhengfei/outbox/WO-DEV-UQ-HEALTH-TRUTH-01.json
+verifyId=UQ-INFRA-NO-EXIST
+command=python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json --gate
+deliveryCheckout=/home/cx/.cursor/worktrees/integration-m0-runtime
+deliveryBranch=feature/ft-exec-03-president-ui
+deliveryCommit=6016b274ba3bb0f3332aca11ccc2d8185f1e8460
+---
+stdout:
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-UQ-HEALTH-TRUTH-01.json": []
+  }
+}
+
+
+exit=0

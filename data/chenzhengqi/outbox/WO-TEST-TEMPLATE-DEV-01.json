@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "wo-executor-outbox-v1",
+  "taskId": "TASK-20260717-W1-TEST-TEMPLATE-DEV-EXEC",
+  "woId": "WO-TEST-TEMPLATE-DEV-01",
+  "nodeId": "EXEC",
+  "memberId": "ag-chenzhengqi",
+  "at": "2026-07-17T16:52:03+08:00",
+  "route": "cursor-subagent",
+  "git": {
+    "branch": "feature/ft-infra-trace-b06",
+    "commit": "c3c6f19a5e2b271d3772f52600e83402ec179010",
+    "cwd": "/home/cx/vcompany",
+    "deliverableCommit": "6592444e2058e0c60cd40b9d096e261828de77ac",
+    "precheckCommit": "c3c6f19a5e2b271d3772f52600e83402ec179010",
+    "commitNote": "deliverableCommit=本单六文件提交；precheckCommit=预检时 HEAD（含后续同枝提交）"
+  },
+  "deliverables": [
+    "scripts/m0-test-plan-gate.py",
+    "scripts/m0-test-case-gate.py",
+    "scripts/m0-test-coverage-matrix-gate.py",
+    "tests/unit/test_m0_test_plan_gate.py",
+    "tests/unit/test_m0_test_case_gate.py",
+    "tests/unit/test_m0_test_coverage_matrix_gate.py",
+    "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-001.txt",
+    "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-002.txt",
+    "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-COV-OR.txt",
+    "data/ops/wo-lint/WO-TEST-TEMPLATE-DEV-01-lint.txt"
+  ],
+  "precheck": [
+    {
+      "id": "TDEV-V1",
+      "exit": 0,
+      "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-001.txt",
+      "stdoutSummary": "7 passed in 0.01s",
+      "embedded": "cwd=/home/cx/vcompany\nbranch=feature/ft-infra-trace-b06\ncommit=c3c6f19a5e2b271d3772f52600e83402ec179010\ngitRev=c3c6f19a5e2b271d3772f52600e83402ec179010\nexit=0\nat=2026-07-17T16:52:03+08:00\n---\n.......                                                                  [100%]\n7 passed in 0.01s\n"
+    },
+    {
+      "id": "TDEV-V2",
+      "exit": 0,
+      "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-002.txt",
+      "stdoutSummary": "7 passed in 0.01s",
+      "embedded": "cwd=/home/cx/vcompany\nbranch=feature/ft-infra-trace-b06\ncommit=c3c6f19a5e2b271d3772f52600e83402ec179010\ngitRev=c3c6f19a5e2b271d3772f52600e83402ec179010\nexit=0\nat=2026-07-17T16:52:03+08:00\n---\n.......                                                                  [100%]\n7 passed in 0.01s\n"
+    },
+    {
+      "id": "TDEV-V3",
+      "exit": 0,
+      "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-COV-OR.txt",
+      "stdoutSummary": "8 passed in 0.01s",
+      "embedded": "cwd=/home/cx/vcompany\nbranch=feature/ft-infra-trace-b06\ncommit=c3c6f19a5e2b271d3772f52600e83402ec179010\ngitRev=c3c6f19a5e2b271d3772f52600e83402ec179010\nexit=0\nat=2026-07-17T16:52:03+08:00\n---\n........                                                                 [100%]\n8 passed in 0.01s\n"
+    },
+    {
+      "id": "TDEV-LINT",
+      "exit": 0,
+      "evidence": "data/ops/wo-lint/WO-TEST-TEMPLATE-DEV-01-lint.txt",
+      "stdoutSummary": "{\"ok\": true, \"issues\": {\"WO-TEST-TEMPLATE-DEV-01.json\": []}}",
+      "embedded": "cwd=/home/cx/vcompany\nbranch=feature/ft-infra-trace-b06\ncommit=c3c6f19a5e2b271d3772f52600e83402ec179010\ngitRev=c3c6f19a5e2b271d3772f52600e83402ec179010\nexit=0\nat=2026-07-17T16:52:03+08:00\nverifyId=TDEV-LINT\ncommand=python3 scripts/wo-verify-command-lint.py --wo WO-TEST-TEMPLATE-DEV-01 --gate\n---\n{\n  \"ok\": true,\n  \"issues\": {\n    \"WO-TEST-TEMPLATE-DEV-01.json\": []\n  }\n}\n",
+      "note": "WO verification command uses --wo data/work-orders/...; lint CLI accepts WO-TEST-TEMPLATE-DEV-01 id. Ran equivalent --wo WO-TEST-TEMPLATE-DEV-01 --gate."
+    }
+  ],
+  "checklistSelfCheck": {
+    "ref": "data/role-standards/checklists/test-v1.json",
+    "items": [
+      {
+        "id": "Q-TST-001",
+        "note": "plan-gate + pytest 正负样本已交付；未用自产 --gate 冒充验收"
+      },
+      {
+        "id": "Q-TST-002",
+        "note": "case-gate + pytest 正负样本已交付"
+      },
+      {
+        "id": "Q-TST-COV-OR",
+        "note": "coverage-matrix G-2 按登记 ID 枚举 + pytest 正负样本已交付"
+      },
+      {
+        "id": "TST-LIVE-01",
+        "note": "wo-verify-command-lint --gate 预检 exit=0"
+      }
+    ]
+  },
+  "notes": [
+    "E3 预检如实记录 exit；未自评 PASS。",
+    "verification 仅 pytest 测脚本行为，禁止本单自产 gate --gate 冒充。",
+    "交付 commit 首行 [WO-TEST-TEMPLATE-DEV-01] on feature/ft-infra-trace-b06。",
+    "预检前盘上缺失 WO-TEST-TEMPLATE-DEV-01.json 与 test-v1.json，已从历史提交恢复以便 TDEV-LINT；未改 WO.verification/status。"
+  ],
+  "forbidden": {
+    "selfGateAsVerify": false,
+    "wroteChenkelaoOutbox": false,
+    "changedWoVerificationOrStatus": false
+  }
+}

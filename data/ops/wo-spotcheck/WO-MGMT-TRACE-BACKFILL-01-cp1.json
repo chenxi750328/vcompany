@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-MGMT-TRACE-BACKFILL-01",
+  "checkedAt": "2026-07-17T16:44:35+08:00",
+  "checker": "vc-wo-checker",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "BACKFILL-V1",
+          "MGMT-RP-HONEST-01"
+        ],
+        [
+          "BACKFILL-V2",
+          "MGMT-CCB-BASELINE-01"
+        ],
+        [
+          "BACKFILL-GHOST",
+          "MGMT-GHOST-01"
+        ],
+        [
+          "BACKFILL-LINT",
+          "MGMT-LINT-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

@@ -1,0 +1,16 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=c3c6f19a5e2b271d3772f52600e83402ec179010
+gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
+exit=0
+checkedAt=2026-07-17T16:55:33+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json
+verifyId=INV-V1
+command=python3 -c "import json,pathlib,sys; p=pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json'); d=json.loads(p.read_text(encoding='utf-8')); need=['单聊','会议','待办','AG团队管理','各AG的MD','规范落地','能力测试
+---
+stdout:
+OK INV-V1 ['单聊', '会议', '待办', 'AG团队管理', '各AG的MD', '规范落地', '能力测试']
+
+
+exit=0

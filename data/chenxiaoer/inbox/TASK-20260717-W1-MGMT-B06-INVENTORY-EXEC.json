@@ -1,0 +1,126 @@
+{
+  "taskId": "TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC",
+  "kind": "wo-node-exec",
+  "memberId": "ag-chenxiaoer",
+  "woId": "WO-MGMT-B06-INVENTORY-01",
+  "nodeId": "EXEC",
+  "createdAt": "2026-07-17T16:45:24+08:00",
+  "source": {
+    "dispatcher": "vc-wo-checker",
+    "planRef": "data/human-vp/outbox/VP-PLAN-20260717-C10-B06-REDEV-V6.json",
+    "goRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-V6-W1-GO-NOGO.json",
+    "wave": "W1"
+  },
+  "dispatchPath": "cursor-subagent+inbox",
+  "prompt": "[规范引用·必读]\nL2_roles: docs/04-ops/roles/编排器.md\nchecklist: data/role-standards/checklists/mgmt-v1.json\n自检: 产出前对照 L2§规范 + checklist 自检，自检结果写入交付件；verify.txt 头须含 cwd=/branch=/commit=/exit=\n[L3摘要]\nproject: vcompany-v1 | gate: —\n→ 完整规范: data/projects/vcompany-v1/project-norms.json\n---\n【陈小二·PO/调度】按 roles/执行器.md 契约执行 WO=WO-MGMT-B06-INVENTORY-01 节点=EXEC\n\n## 授权\n- V6计划: data/human-vp/outbox/VP-PLAN-20260717-C10-B06-REDEV-V6.json\n- 克劳GO: data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-V6-W1-GO-NOGO.json（W1=GO）\n- 派发: vc-wo-checker · DISPATCH-CHECK-20260717-W1\n\n## 任务\n- woId: WO-MGMT-B06-INVENTORY-01\n- nodeId: EXEC\n- goal: 盘点 B06 全范围 7 领域 OR/FT/SR/AR；缺失项走 CR 补登记并链入 trace-registry；冻结机读基线 docs/03-ipd/m0-design/B06-REDEV-inventory-v1.json 或 data/projects/vcompany-v1/b06-inventory-v1.json。支撑能力轨团队自产与 R2 测试点推导。\n- deliverables:\n  - data/projects/vcompany-v1/b06-inventory-v1.json — 7 域×OR/FT/SR/AR+frozen+crTrail\n  - docs/03-ipd/m0-design/B06-REDEV-inventory-v1.json — 人读镜像（可选与机读同步）\n  - data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-*.txt — verification 证据\n  - F-003：b06-inventory-v1.json 须含 checklistSelfCheck[]（itemId/disposition∈{follow,tailor,waive}/evidence）；缺节=FAIL\n- featureBranch: feature/ft-exec-03-president-ui\n- pathScope: [\"data/projects/vcompany-v1/b06-inventory-v1.json\", \"docs/03-ipd/m0-design/B06-REDEV-inventory-v1.json\", \"data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-\"]\n- commitPolicy: commit 首行 [WO-MGMT-B06-INVENTORY-01]\n- 禁止直接改 main；commit 在 feature 枝\n\n## runtimeBinding\n{\n  \"role\": \"integration\",\n  \"sliceId\": \"slice-integration\",\n  \"checkoutDir\": \"/home/cx/.cursor/worktrees/integration-m0-runtime\",\n  \"gitBranch\": \"integration/vcompany-v1\",\n  \"dataRoot\": \"/home/cx/vcompany/data\",\n  \"profilePath\": \"/home/cx/vcompany/data/deploy/profile.integration-local.json\",\n  \"detectedGitBranch\": \"integration/m0-runtime\"\n}\n（若改 dashboard/18766 可见代码：在 checkoutDir 改并重启 vp-dashboard.service）\n\n## rubric_合格系统用例标准（R1–R6 全文）\n来源: data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准\n{\n  \"R1_追溯\": \"每条用例挂canonical OR/FT/SR/AR ID(禁方言如SR-EXEC-DASHBOARD);孤儿FAIL;由vc-traceability-gate机判\",\n  \"R2_测试点\": \"从需求推导,每个OR/FT/SR/AR≥1测试点(不能变)\",\n  \"R3_三维\": \"每测试点×{正常/异常/DFX},缺任一维不合格\",\n  \"R4_断言深度\": \"验收判据=三对表【显示值↔盘上真源(/api或文件或loop)↔实际行为】;禁length>=1/resp.ok/存在性冒充功能验证\",\n  \"R5_用户级\": \"从总裁座位可执行,验所见即所真、所做即真成\",\n  \"R6_可信证据\": \"留cwd/branch/时间戳/逐例结果,只交exit code不算\"\n}\n\n## verification 判据原文（须自跑预检 E3，红着交付合法）\n- id=INV-V1\n  action: b06-inventory-v1.json：domains 长度=7；每域含 OR/FT/SR/AR 数组且非空；schemaVersion+frozen 字段存在 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）\n  command: python3 -c \"import json,pathlib,sys; p=pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json'); d=json.loads(p.read_text(encoding='utf-8')); need=['单聊','会议','待办','AG团队管理','各AG的MD','规范落地','能力测试']; doms=d.get('domains') or []; ids=[x.get('id') or x.get('name') for x in doms]; assert len(doms)==7, (len(doms),ids); assert all(n in ids for n in need), ('missing domain',need,ids);\nfor dom in doms:\n for layer in ('OR','FT','SR','AR'):\n  arr=dom.get(layer) or dom.get(layer.lower()) or [];\n  assert isinstance(arr,list) and len(arr)>=1, (dom.get('id'),layer,arr);\nout=pathlib.Path('data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V1.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'ok':True,'domains':ids},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK INV-V1', ids)\"\n  evidence: data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V1.txt\n  expect: {\"exitCode\": 0, \"notes\": \"verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效\"}\n- id=INV-V2\n  action: inventory frozen=true 且 frozenAt ISO 时间戳；变更须走 crTrail 而非 silent edit | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）\n  command: python3 -c \"import json,pathlib,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8')); assert d.get('frozen') is True, d; assert d.get('frozenAt'), 'frozenAt required'; trail=d.get('crTrail') or d.get('changeLog') or []; assert isinstance(trail,list), trail; print('OK INV-V2', d.get('frozenAt'))\"\n  evidence: data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V2.txt\n  expect: {\"exitCode\": 0, \"notes\": \"verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效\"}\n- id=INV-V3\n  action: inventory 每 OR/FT/SR/AR 条目含 testPointHint 或 linkedTestPlan 字段（供 TE 推导，非空壳 ID 列表） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）\n  command: python3 -c \"import json,pathlib,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8')); missing=[];\nfor dom in d.get('domains') or []:\n for layer in ('OR','FT','SR','AR'):\n  for item in (dom.get(layer) or []):\n   if isinstance(item,dict):\n    if not (item.get('testPointHint') or item.get('linkedTestPlan') or item.get('notes')): missing.append((dom.get('id'),layer,item.get('id')));\n   elif isinstance(item,str):\n    missing.append((dom.get('id'),layer,item,'no-hint'));\nassert not missing, ('R2 hollow ids',missing[:12]); print('OK INV-V3')\"\n  evidence: data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V3.txt\n  expect: {\"exitCode\": 0, \"notes\": \"verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效\"}\n- id=INV-F003\n  action: F-003：inventory.checklistSelfCheck 为非空数组；每项含 itemId + disposition∈{follow,tailor,waive} + evidence（可机判；禁 echo OK） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=\n  command: python3 -c \"import json,pathlib,subprocess,os;d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8'));chk=d.get('checklistSelfCheck') or d.get('checklist') or [];assert isinstance(chk,list) and len(chk)>=1, ('F-003 missing checklistSelfCheck', chk);allowed={'follow','tailor','waive'};bad=[];for i,it in enumerate(chk): assert isinstance(it,dict), it; if not (it.get('itemId') or it.get('id')): bad.append((i,'no-itemId')); disp=str(it.get('disposition') or '').lower(); if disp not in allowed: bad.append((i,'bad-disposition',disp)); if not (it.get('evidence') or it.get('evidencePath') or it.get('note')): bad.append((i,'no-evidence'));assert not bad, bad;cwd=os.getcwd();br=subprocess.check_output(['git','rev-parse','--abbrev-ref','HEAD'],text=True).strip();rev=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();out=pathlib.Path('data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt');out.parent.mkdir(parents=True,exist_ok=True);out.write_text('cwd='+cwd+'\\nbranch='+br+'\\ncommit='+rev+'\\nexit=0\\nok=true\\ncount='+str(len(chk))+'\\n',encoding='utf-8');print('OK INV-F003', len(chk))\"\n  evidence: data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt\n  expect: {\"exitCode\": 0, \"notes\": \"verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效\"}\n- id=INV-LINT\n  action: 对本 WO 跑 wo-verify-command-lint --gate\n  command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-B06-INVENTORY-01.json --gate\n  evidence: data/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt\n  expect: {\"exitCode\": 0}\n\n## 证据头硬要求\n凡落盘 data/ops/wo-verify/<woId>-*.txt：文件头必须含 cwd= / branch= / commit=|gitRev= / exit=；缺项 checker 视为无效。\n预检输出须内嵌真实运行输出（E2），写入 outbox。\n\n## 回执\n写: data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json\n含: woId, nodeId=EXEC, deliverables 路径清单, 预检每条 verification 的 exit/stdout 摘要, git branch+commit, checklist 自检。\n禁止写 chenkelao/outbox；禁止改 WO.verification/status。\n红着交付合法，瞒红违法。\n",
+  "runtimeBinding": {
+    "role": "integration",
+    "sliceId": "slice-integration",
+    "checkoutDir": "/home/cx/.cursor/worktrees/integration-m0-runtime",
+    "gitBranch": "integration/vcompany-v1",
+    "dataRoot": "/home/cx/vcompany/data",
+    "profilePath": "/home/cx/vcompany/data/deploy/profile.integration-local.json",
+    "detectedGitBranch": "integration/m0-runtime"
+  },
+  "rubricRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准",
+  "rubric": {
+    "R1_追溯": "每条用例挂canonical OR/FT/SR/AR ID(禁方言如SR-EXEC-DASHBOARD);孤儿FAIL;由vc-traceability-gate机判",
+    "R2_测试点": "从需求推导,每个OR/FT/SR/AR≥1测试点(不能变)",
+    "R3_三维": "每测试点×{正常/异常/DFX},缺任一维不合格",
+    "R4_断言深度": "验收判据=三对表【显示值↔盘上真源(/api或文件或loop)↔实际行为】;禁length>=1/resp.ok/存在性冒充功能验证",
+    "R5_用户级": "从总裁座位可执行,验所见即所真、所做即真成",
+    "R6_可信证据": "留cwd/branch/时间戳/逐例结果,只交exit code不算"
+  },
+  "verification": [
+    {
+      "id": "INV-V1",
+      "processRef": "⑤ 验证 · 7 域×四层登记",
+      "qualityGoalId": "MGMT-RP-HONEST-01",
+      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#b06FullScope_7领域",
+      "action": "b06-inventory-v1.json：domains 长度=7；每域含 OR/FT/SR/AR 数组且非空；schemaVersion+frozen 字段存在 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import json,pathlib,sys; p=pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json'); d=json.loads(p.read_text(encoding='utf-8')); need=['单聊','会议','待办','AG团队管理','各AG的MD','规范落地','能力测试']; doms=d.get('domains') or []; ids=[x.get('id') or x.get('name') for x in doms]; assert len(doms)==7, (len(doms),ids); assert all(n in ids for n in need), ('missing domain',need,ids);\nfor dom in doms:\n for layer in ('OR','FT','SR','AR'):\n  arr=dom.get(layer) or dom.get(layer.lower()) or [];\n  assert isinstance(arr,list) and len(arr)>=1, (dom.get('id'),layer,arr);\nout=pathlib.Path('data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V1.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'ok':True,'domains':ids},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK INV-V1', ids)\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V1.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "INV-V2",
+      "processRef": "⑤ 验证 · 基线冻结",
+      "qualityGoalId": "MGMT-DEFER-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-DEFER-01",
+      "action": "inventory frozen=true 且 frozenAt ISO 时间戳；变更须走 crTrail 而非 silent edit | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import json,pathlib,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8')); assert d.get('frozen') is True, d; assert d.get('frozenAt'), 'frozenAt required'; trail=d.get('crTrail') or d.get('changeLog') or []; assert isinstance(trail,list), trail; print('OK INV-V2', d.get('frozenAt'))\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V2.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "INV-V3",
+      "processRef": "⑤ 验证 · R2 每登记 ID≥1 测试点占位",
+      "qualityGoalId": "MGMT-CCB-BASELINE-01",
+      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R2_测试点",
+      "action": "inventory 每 OR/FT/SR/AR 条目含 testPointHint 或 linkedTestPlan 字段（供 TE 推导，非空壳 ID 列表） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import json,pathlib,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8')); missing=[];\nfor dom in d.get('domains') or []:\n for layer in ('OR','FT','SR','AR'):\n  for item in (dom.get(layer) or []):\n   if isinstance(item,dict):\n    if not (item.get('testPointHint') or item.get('linkedTestPlan') or item.get('notes')): missing.append((dom.get('id'),layer,item.get('id')));\n   elif isinstance(item,str):\n    missing.append((dom.get('id'),layer,item,'no-hint'));\nassert not missing, ('R2 hollow ids',missing[:12]); print('OK INV-V3')\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V3.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "INV-F003",
+      "processRef": "⑤ 验证 · F-003 inventory checklist 自检节",
+      "qualityGoalId": "MGMT-CCB-BASELINE-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-CCB-BASELINE-01",
+      "action": "F-003：inventory.checklistSelfCheck 为非空数组；每项含 itemId + disposition∈{follow,tailor,waive} + evidence（可机判；禁 echo OK） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import json,pathlib,subprocess,os;d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8'));chk=d.get('checklistSelfCheck') or d.get('checklist') or [];assert isinstance(chk,list) and len(chk)>=1, ('F-003 missing checklistSelfCheck', chk);allowed={'follow','tailor','waive'};bad=[];for i,it in enumerate(chk): assert isinstance(it,dict), it; if not (it.get('itemId') or it.get('id')): bad.append((i,'no-itemId')); disp=str(it.get('disposition') or '').lower(); if disp not in allowed: bad.append((i,'bad-disposition',disp)); if not (it.get('evidence') or it.get('evidencePath') or it.get('note')): bad.append((i,'no-evidence'));assert not bad, bad;cwd=os.getcwd();br=subprocess.check_output(['git','rev-parse','--abbrev-ref','HEAD'],text=True).strip();rev=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();out=pathlib.Path('data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt');out.parent.mkdir(parents=True,exist_ok=True);out.write_text('cwd='+cwd+'\\nbranch='+br+'\\ncommit='+rev+'\\nexit=0\\nok=true\\ncount='+str(len(chk))+'\\n',encoding='utf-8');print('OK INV-F003', len(chk))\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "INV-LINT",
+      "processRef": "⑤ 验证 · MGMT-LINT-01",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-B06-INVENTORY-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "deliverables": [
+    "data/projects/vcompany-v1/b06-inventory-v1.json — 7 域×OR/FT/SR/AR+frozen+crTrail",
+    "docs/03-ipd/m0-design/B06-REDEV-inventory-v1.json — 人读镜像（可选与机读同步）",
+    "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-*.txt — verification 证据",
+    "F-003：b06-inventory-v1.json 须含 checklistSelfCheck[]（itemId/disposition∈{follow,tailor,waive}/evidence）；缺节=FAIL"
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/ft-exec-03-president-ui",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/projects/vcompany-v1/b06-inventory-v1.json",
+      "docs/03-ipd/m0-design/B06-REDEV-inventory-v1.json",
+      "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-"
+    ],
+    "relatedVerifyIds": [
+      "INV-V1",
+      "INV-V2",
+      "INV-V3",
+      "INV-F003",
+      "INV-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-MGMT-B06-INVENTORY-01]"
+  },
+  "expectedOutbox": "data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json",
+  "status": "dispatched"
+}

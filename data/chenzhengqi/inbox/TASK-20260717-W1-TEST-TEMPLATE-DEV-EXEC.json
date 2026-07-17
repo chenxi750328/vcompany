@@ -1,0 +1,119 @@
+{
+  "taskId": "TASK-20260717-W1-TEST-TEMPLATE-DEV-EXEC",
+  "kind": "wo-node-exec",
+  "memberId": "ag-chenzhengqi",
+  "woId": "WO-TEST-TEMPLATE-DEV-01",
+  "nodeId": "EXEC",
+  "createdAt": "2026-07-17T16:45:24+08:00",
+  "source": {
+    "dispatcher": "vc-wo-checker",
+    "planRef": "data/human-vp/outbox/VP-PLAN-20260717-C10-B06-REDEV-V6.json",
+    "goRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-V6-W1-GO-NOGO.json",
+    "wave": "W1"
+  },
+  "dispatchPath": "cursor-subagent+inbox",
+  "prompt": "[规范引用·必读]\nL2_roles: docs/04-ops/roles/测试.md\nchecklist: data/role-standards/checklists/test-v1.json\nPROMPT: docs/templates/PROMPT_TASK-测试.md\n自检: 产出前对照 L2§规范 + checklist 自检，自检结果写入交付件；verify.txt 头须含 cwd=/branch=/commit=/exit=\n[L3摘要]\nproject: vcompany-v1 | gate: —\n→ 完整规范: data/projects/vcompany-v1/project-norms.json\n---\n【陈正齐·测试】按 roles/执行器.md 契约执行 WO=WO-TEST-TEMPLATE-DEV-01 节点=EXEC\n\n## 授权\n- V6计划: data/human-vp/outbox/VP-PLAN-20260717-C10-B06-REDEV-V6.json\n- 克劳GO: data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-V6-W1-GO-NOGO.json（W1=GO）\n- 派发: vc-wo-checker · DISPATCH-CHECK-20260717-W1\n\n## 任务\n- woId: WO-TEST-TEMPLATE-DEV-01\n- nodeId: EXEC\n- goal: 交付并加固 scripts/m0-test-plan-gate.py、m0-test-case-gate.py、m0-test-coverage-matrix-gate.py（G-1/G-2）；各脚本须 --gate 可执行。配套 tests/unit/test_m0_test_*_gate.py 覆盖正/负路径（buildScopeInventory、dimension、按登记 ID 枚举等）。本单 verification 仅用 pytest 断言脚本行为，不跑 --gate 验本单自产脚本（→ WO-TEST-TEMPLATE-APPLY-01）。\n- deliverables:\n  - scripts/m0-test-plan-gate.py — G-1 plan gate；--gate\n  - scripts/m0-test-case-gate.py — G-1 case gate；--gate\n  - scripts/m0-test-coverage-matrix-gate.py — G-2 按登记 ID 枚举；--gate\n  - tests/unit/test_m0_test_plan_gate.py — plan gate 行为 pytest\n  - tests/unit/test_m0_test_case_gate.py — case gate 行为 pytest\n  - tests/unit/test_m0_test_coverage_matrix_gate.py — coverage matrix gate 行为 pytest\n  - data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-*.txt — verification 证据\n- featureBranch: feature/ft-infra-trace-b06\n- pathScope: [\"scripts/m0-test-plan-gate.py\", \"scripts/m0-test-case-gate.py\", \"scripts/m0-test-coverage-matrix-gate.py\", \"tests/unit/test_m0_test_plan_gate.py\", \"tests/unit/test_m0_test_case_gate.py\", \"tests/unit/test_m0_test_coverage_matrix_gate.py\", \"data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-\"]\n- commitPolicy: commit 首行 [WO-TEST-TEMPLATE-DEV-01]\n- 禁止直接改 main；commit 在 feature 枝\n\n## runtimeBinding\n{\n  \"role\": \"integration\",\n  \"sliceId\": \"slice-integration\",\n  \"checkoutDir\": \"/home/cx/.cursor/worktrees/integration-m0-runtime\",\n  \"gitBranch\": \"integration/vcompany-v1\",\n  \"dataRoot\": \"/home/cx/vcompany/data\",\n  \"profilePath\": \"/home/cx/vcompany/data/deploy/profile.integration-local.json\",\n  \"detectedGitBranch\": \"integration/m0-runtime\"\n}\n（若改 dashboard/18766 可见代码：在 checkoutDir 改并重启 vp-dashboard.service）\n\n## rubric_合格系统用例标准（R1–R6 全文）\n来源: data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准\n{\n  \"R1_追溯\": \"每条用例挂canonical OR/FT/SR/AR ID(禁方言如SR-EXEC-DASHBOARD);孤儿FAIL;由vc-traceability-gate机判\",\n  \"R2_测试点\": \"从需求推导,每个OR/FT/SR/AR≥1测试点(不能变)\",\n  \"R3_三维\": \"每测试点×{正常/异常/DFX},缺任一维不合格\",\n  \"R4_断言深度\": \"验收判据=三对表【显示值↔盘上真源(/api或文件或loop)↔实际行为】;禁length>=1/resp.ok/存在性冒充功能验证\",\n  \"R5_用户级\": \"从总裁座位可执行,验所见即所真、所做即真成\",\n  \"R6_可信证据\": \"留cwd/branch/时间戳/逐例结果,只交exit code不算\"\n}\n\n## verification 判据原文（须自跑预检 E3，红着交付合法）\n- id=TDEV-V1\n  action: pytest test_m0_test_plan_gate.py 覆盖 plan-gate 正/负样本；禁止本单直接 m0-test-plan-gate.py --gate 自证 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）\n  command: python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_m0_test_plan_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with plan gate', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-001.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n',encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK TDEV-V1')\"\n  evidence: data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-001.txt\n  expect: {\"exitCode\": 0, \"notes\": \"verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效\"}\n- id=TDEV-V2\n  action: pytest test_m0_test_case_gate.py 覆盖 case-gate 正/负样本 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）\n  command: python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_m0_test_case_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with case gate', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-002.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n',encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK TDEV-V2')\"\n  evidence: data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-002.txt\n  expect: {\"exitCode\": 0, \"notes\": \"verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效\"}\n- id=TDEV-V3\n  action: pytest test_m0_test_coverage_matrix_gate.py 覆盖 matrix gate 按登记 ID 枚举正/负样本 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）\n  command: python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_m0_test_coverage_matrix_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with cov gate', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-COV-OR.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n',encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK TDEV-V3')\"\n  evidence: data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-COV-OR.txt\n  expect: {\"exitCode\": 0, \"notes\": \"verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效\"}\n- id=TDEV-LINT\n  action: 对本 WO 跑 wo-verify-command-lint --gate\n  command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-TEMPLATE-DEV-01.json --gate\n  evidence: data/ops/wo-lint/WO-TEST-TEMPLATE-DEV-01-lint.txt\n  expect: {\"exitCode\": 0}\n\n## 证据头硬要求\n凡落盘 data/ops/wo-verify/<woId>-*.txt：文件头必须含 cwd= / branch= / commit=|gitRev= / exit=；缺项 checker 视为无效。\n预检输出须内嵌真实运行输出（E2），写入 outbox。\n\n## 回执\n写: data/chenzhengqi/outbox/WO-TEST-TEMPLATE-DEV-01.json\n含: woId, nodeId=EXEC, deliverables 路径清单, 预检每条 verification 的 exit/stdout 摘要, git branch+commit, checklist 自检。\n禁止写 chenkelao/outbox；禁止改 WO.verification/status。\n红着交付合法，瞒红违法。\n",
+  "runtimeBinding": {
+    "role": "integration",
+    "sliceId": "slice-integration",
+    "checkoutDir": "/home/cx/.cursor/worktrees/integration-m0-runtime",
+    "gitBranch": "integration/vcompany-v1",
+    "dataRoot": "/home/cx/vcompany/data",
+    "profilePath": "/home/cx/vcompany/data/deploy/profile.integration-local.json",
+    "detectedGitBranch": "integration/m0-runtime"
+  },
+  "rubricRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准",
+  "rubric": {
+    "R1_追溯": "每条用例挂canonical OR/FT/SR/AR ID(禁方言如SR-EXEC-DASHBOARD);孤儿FAIL;由vc-traceability-gate机判",
+    "R2_测试点": "从需求推导,每个OR/FT/SR/AR≥1测试点(不能变)",
+    "R3_三维": "每测试点×{正常/异常/DFX},缺任一维不合格",
+    "R4_断言深度": "验收判据=三对表【显示值↔盘上真源(/api或文件或loop)↔实际行为】;禁length>=1/resp.ok/存在性冒充功能验证",
+    "R5_用户级": "从总裁座位可执行,验所见即所真、所做即真成",
+    "R6_可信证据": "留cwd/branch/时间戳/逐例结果,只交exit code不算"
+  },
+  "verification": [
+    {
+      "id": "TDEV-V1",
+      "processRef": "⑤ 验证 · Q-TST-001 plan-gate 脚本行为（pytest）",
+      "qualityGoalId": "Q-TST-001",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-001",
+      "action": "pytest test_m0_test_plan_gate.py 覆盖 plan-gate 正/负样本；禁止本单直接 m0-test-plan-gate.py --gate 自证 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_m0_test_plan_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with plan gate', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-001.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n',encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK TDEV-V1')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-001.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "TDEV-V2",
+      "processRef": "⑤ 验证 · Q-TST-002 case-gate 脚本行为（pytest）",
+      "qualityGoalId": "Q-TST-002",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-002",
+      "action": "pytest test_m0_test_case_gate.py 覆盖 case-gate 正/负样本 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_m0_test_case_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with case gate', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-002.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n',encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK TDEV-V2')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-002.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "TDEV-V3",
+      "processRef": "⑤ 验证 · Q-TST-COV-OR coverage-matrix gate 脚本行为（pytest）",
+      "qualityGoalId": "Q-TST-COV-OR",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-OR",
+      "action": "pytest test_m0_test_coverage_matrix_gate.py 覆盖 matrix gate 按登记 ID 枚举正/负样本 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_m0_test_coverage_matrix_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with cov gate', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-COV-OR.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n',encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK TDEV-V3')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-COV-OR.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "TDEV-LINT",
+      "processRef": "⑤ 验证 · TST-LIVE-01 建单契约 lint",
+      "qualityGoalId": "TST-LIVE-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-LIVE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-TEMPLATE-DEV-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-TEST-TEMPLATE-DEV-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "deliverables": [
+    "scripts/m0-test-plan-gate.py — G-1 plan gate；--gate",
+    "scripts/m0-test-case-gate.py — G-1 case gate；--gate",
+    "scripts/m0-test-coverage-matrix-gate.py — G-2 按登记 ID 枚举；--gate",
+    "tests/unit/test_m0_test_plan_gate.py — plan gate 行为 pytest",
+    "tests/unit/test_m0_test_case_gate.py — case gate 行为 pytest",
+    "tests/unit/test_m0_test_coverage_matrix_gate.py — coverage matrix gate 行为 pytest",
+    "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-*.txt — verification 证据"
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/ft-infra-trace-b06",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/m0-test-plan-gate.py",
+      "scripts/m0-test-case-gate.py",
+      "scripts/m0-test-coverage-matrix-gate.py",
+      "tests/unit/test_m0_test_plan_gate.py",
+      "tests/unit/test_m0_test_case_gate.py",
+      "tests/unit/test_m0_test_coverage_matrix_gate.py",
+      "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-"
+    ],
+    "relatedVerifyIds": [
+      "TDEV-V1",
+      "TDEV-V2",
+      "TDEV-V3",
+      "TDEV-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-TEST-TEMPLATE-DEV-01]"
+  },
+  "expectedOutbox": "data/chenzhengqi/outbox/WO-TEST-TEMPLATE-DEV-01.json",
+  "status": "dispatched"
+}

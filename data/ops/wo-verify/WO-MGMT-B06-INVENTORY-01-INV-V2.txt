@@ -1,0 +1,16 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=c3c6f19a5e2b271d3772f52600e83402ec179010
+gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
+exit=0
+checkedAt=2026-07-17T16:55:33+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json
+verifyId=INV-V2
+command=python3 -c "import json,pathlib,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8')); assert d.get('frozen') is True, d; assert d.get('frozenA
+---
+stdout:
+OK INV-V2 2026-07-17T16:50:00+08:00
+
+
+exit=0

@@ -1,0 +1,190 @@
+{
+  "id": "WO-DEV-UQ-HEALTH-TRUTH-01",
+  "kind": "dev",
+  "title": "DEV·UQ-1~4 健康真实性（显示↔真源 fail-closed）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "DEV 主笔修 agents API/健康聚合/fail-open；INFRA（陈正秋）可结对清尸体快照与 loop health 库。"
+  },
+  "goal": "按陈克劳 AUDIT-20260715-USERLEVEL-QUALITY-ASSESSMENT-AND-SYS-CASE-GAPS#userLevelQualityAssessment.brokenAtUserLevel UQ-1~4 修复健康真实性，使控制台健康显示与盘上/loop 真源可机核对且 fail-closed。(UQ-1 P0) /api/president/agents（及总裁台健康展示）不得对上线 AG 健康字段全空；须返回可核对的健康字段（或显式 unknown，禁止假空/假绿）。(UQ-2 P0) 真实健康不得仅追踪少数 loop 角色却对其余假绿；heartbeat 已死不得因 fail-open 显 OK；vp down 须如实。(UQ-3 P1) 会议入席不得对心跳死 AG fail-open 判可入席（对齐 ISSUE-20260715-MEETING-AG-HEALTH-MISMATCH）。(UQ-4 P2) 停用/隔离 health-snapshot-latest.json 等尸体快照，operational_health_lib 不得再消费陈数据装健康。验收：pytest 路径须机断言『控制台/API 显示值 ↔ 真源（loop/heartbeat/snapshot 收敛后的单一真源）』；禁止 length≥1/resp.ok 计入功能可信。INFRA 结对范围：ag_loop_health_lib fail-closed、陈快照清理。禁止本轮建 CI 可信追溯 M1–M5 施工单。",
+  "deliverables": [
+    "pathScope 内 dashboard/API/health 聚合补丁 — UQ-1/UQ-2 健康字段与 fail-closed",
+    "scripts 或 lib（如 ag_loop_health_lib / operational_health_lib）— UQ-2/UQ-3/UQ-4",
+    "tests/… 健康真实性用例 — 断言显示值↔真源（DEV-TDD-01 锚定）",
+    "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/chenkelao/outbox/AUDIT-20260715-USERLEVEL-QUALITY-ASSESSMENT-AND-SYS-CASE-GAPS.json",
+      "data/chenkelao/outbox/AUDIT-20260715-USERLEVEL-QUALITY-ASSESSMENT-AND-SYS-CASE-GAPS.json#userLevelQualityAssessment.brokenAtUserLevel",
+      "data/chenkelao/outbox/AUDIT-20260715-USERLEVEL-QUALITY-ASSESSMENT-AND-SYS-CASE-GAPS.json#ownershipAndBoundary",
+      "data/human-vp/outbox/VP-ASSESS-20260716-TEST-TEMPLATE-QUALITY-ROOTCAUSE.json",
+      "data/human-vp/outbox/VP-ASSESS-20260716-TEST-TEMPLATE-QUALITY-ROOTCAUSE.json#next",
+      "data/issues/ISSUE-20260715-MEETING-AG-HEALTH-MISMATCH.json",
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260716-MERGED-PLAN-BATCH-R2.json"
+    ],
+    "auditId": "AUDIT-20260715-USERLEVEL-QUALITY-ASSESSMENT-AND-SYS-CASE-GAPS",
+    "assessId": "VP-ASSESS-20260716-TEST-TEMPLATE-QUALITY-ROOTCAUSE",
+    "uqIds": [
+      "UQ-1",
+      "UQ-2",
+      "UQ-3",
+      "UQ-4"
+    ],
+    "issueRef": "data/issues/ISSUE-20260715-MEETING-AG-HEALTH-MISMATCH.json",
+    "forbiddenThisRound": [
+      "CI-TRUSTWORTHY-TRACEABILITY-M1-M5-construction-WOs"
+    ]
+  },
+  "verification": [
+    {
+      "id": "UQ-TDD",
+      "processRef": "⑤ 验证 · DEV-TDD-01 健康真实性 pytest",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "参数化自 DEV-TDD-01：pytest -k uq_health_truth 须机断言 API/控制台健康显示值↔loop/heartbeat 真源（覆盖 UQ-1~4；禁纯存在性）。执行器须在 pathScope 落匹配用例；无匹配=FAIL | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -m pytest tests/unit tests/integration -k uq_health_truth -q --tb=no",
+      "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-DEV-TDD-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "UQ-PR",
+      "processRef": "⑤ 验证 · DEV-PR-01 pathScope",
+      "qualityGoalId": "DEV-PR-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-PR-01",
+      "action": "参数化自 DEV-PR-01：diff 文件名列表供核对 ⊆ pathScope | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "git diff --name-only origin/main...HEAD",
+      "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-DEV-PR-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "人工核对 diff ⊆ pathScope；超 scope FAIL；verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "UQ-GATE",
+      "processRef": "⑤ 验证 · DEV-GATE-01 lint",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "参数化自 DEV-GATE-01：wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-UQ-HEALTH-TRUTH-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "UQ-LIVE",
+      "processRef": "⑤ 验证 · DEV-LIVE-FAIL 禁假绿",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "参数化自 DEV-LIVE-FAIL：lint --gate（禁 ; true / echo OK / skip 掩蔽） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json --gate",
+      "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-DEV-LIVE-FAIL.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "UQ-INFRA-NO-EXIST",
+      "processRef": "⑤ 验证 · DEV-LIVE-FAIL 禁存在性/假绿（原 INFRA-NO-EXIST 结对侧并入）",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "参数化自 DEV-LIVE-FAIL：本 WO lint --gate（禁 ; true / echo OK / 纯存在性） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json --gate",
+      "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-INFRA-NO-EXIST-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/ft-exec-03-president-ui",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "dashboard/",
+      "scripts/ag_loop_health_lib.py",
+      "scripts/operational_health_lib.py",
+      "scripts/team-channel-health.py",
+      "data/ops/health-snapshot-latest.json",
+      "tests/unit/",
+      "tests/integration/",
+      "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-"
+    ],
+    "relatedVerifyIds": [
+      "UQ-TDD",
+      "UQ-PR",
+      "UQ-GATE",
+      "UQ-LIVE",
+      "UQ-INFRA-NO-EXIST"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-UQ-HEALTH-TRUTH-01]",
+    "note": "pathScope 按实际仓内路径微调；执行器不得超 scope 改 version-manifest"
+  },
+  "tags": [
+    "UQ-HEALTH",
+    "UQ-1",
+    "UQ-2",
+    "UQ-3",
+    "UQ-4",
+    "fail-closed",
+    "P0"
+  ],
+  "createdAt": "2026-07-16T09:09:41+08:00",
+  "updatedAt": "2026-07-17T16:56:40+08:00",
+  "notes": [
+    "verification 参数化自 dev-v1（DEV-TDD-01/PR/GATE/LIVE-FAIL）+ infra-v1（INFRA-NO-EXIST-01）；无独立 Q-HEALTH-* 质量目标——『显示↔真源』机验落在 DEV-TDD-01 的 pytest 断言（见 goal）。若 CCB 后续补专用 verificationRule，再改 verification，禁止执行器自编门禁命令。",
+    "checklist 无『健康显示↔真源』专用 qualityGoalId；未标 blocked_on_ccb 因 DEV-TDD-01 可承载机验。",
+    "禁止本轮建 CI 可信追溯 M1–M5 施工单。",
+    "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。",
+    "[W1 dispatch-check 2026-07-17T16:56:40+08:00] FAIL — UQ-PR FAIL: tip commit includes scripts/president_channel_dispatch.py outside pathScope"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "standalone",
+    "inferredFrom": "plan",
+    "sliceId": null,
+    "note": "B06 重开一等缺陷 · 健康真实性 · B13 backlog · A2 MERGED-BATCH remediation B06+standalone"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json#todaysOpinionsProcessed[EXEC-EVIDENCE-DEHYDRATION]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": [
+        "cwd=",
+        "branch=",
+        "commit=|gitRev=",
+        "exit="
+      ],
+      "missingAny": "checker_invalid_evidence",
+      "note": "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
+  },
+  "progressNote": "W1 EXEC verify FAIL: UQ-PR FAIL: tip commit includes scripts/president_channel_dispatch.py outside pathScope"
+}

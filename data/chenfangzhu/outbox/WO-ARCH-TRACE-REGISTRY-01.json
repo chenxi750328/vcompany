@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "wo-executor-receipt-v1",
+  "woId": "WO-ARCH-TRACE-REGISTRY-01",
+  "nodeId": "EXEC",
+  "taskId": "TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC",
+  "memberId": "ag-chenfangzhu",
+  "displayName": "陈方柱",
+  "role": "arch",
+  "route": "cursor-ide-opus",
+  "verdict": null,
+  "at": "2026-07-17T16:50:19+08:00",
+  "startedAt": "2026-07-17T16:45:24+08:00",
+  "finishedAt": "2026-07-17T16:50:19+08:00",
+  "sourceTaskRef": "data/chenfangzhu/inbox/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json",
+  "E1_readVerification": {
+    "verifyIds": [
+      "REG-R1",
+      "REG-ALIAS",
+      "REG-LINT"
+    ],
+    "summary": "trace-registry.json 机读四层 canonical + dialectAliases；证据头 cwd/branch/commit|gitRev/exit"
+  },
+  "deliverables": [
+    "data/projects/vcompany-v1/trace-registry.json",
+    "data/ops/wo-verify/WO-ARCH-TRACE-REGISTRY-01-REG-R1.txt",
+    "data/ops/wo-verify/WO-ARCH-TRACE-REGISTRY-01-REG-ALIAS.txt",
+    "data/ops/wo-lint/WO-ARCH-TRACE-REGISTRY-01-lint.txt",
+    "data/ops/wo-verify/WO-ARCH-TRACE-REGISTRY-01-EXEC-verify.txt"
+  ],
+  "git": {
+    "branch": "feature/ft-infra-trace-b06",
+    "commit": "778a387089cae89d34f485f2da8fffa3fd77fdc1",
+    "gitRev": "778a387089cae89d34f485f2da8fffa3fd77fdc1",
+    "featureBranch": "feature/ft-infra-trace-b06",
+    "commitSubject": "[WO-ARCH-TRACE-REGISTRY-01] feat(trace): B06 canonical registry + dialectAliases",
+    "registryCommit": "d178e5c632cc64c02382474d73a0889531e5a086"
+  },
+  "runtimeBinding": {
+    "role": "integration",
+    "sliceId": "slice-integration",
+    "checkoutDir": "/home/cx/.cursor/worktrees/integration-m0-runtime",
+    "gitBranch": "integration/vcompany-v1",
+    "dataRoot": "/home/cx/vcompany/data",
+    "profilePath": "/home/cx/vcompany/data/deploy/profile.integration-local.json"
+  },
+  "preCheck": [
+    {
+      "verifyId": "REG-R1",
+      "cwd": "/home/cx/vcompany",
+      "branch": "feature/ft-infra-trace-b06",
+      "commit": "778a387089cae89d34f485f2da8fffa3fd77fdc1",
+      "exitCode": 0,
+      "stdout": "OK REG-R1 {'OR': 12, 'FT': 9, 'SR': 15, 'AR': 7}",
+      "stderr": "",
+      "evidence": "data/ops/wo-verify/WO-ARCH-TRACE-REGISTRY-01-REG-R1.txt",
+      "evidenceContent": "cwd=/home/cx/vcompany\nbranch=feature/ft-infra-trace-b06\ncommit=d178e5c\ngitRev=d178e5c\nexit=0\nts=2026-07-17T16:49:55.712907+08:00\n---\n{\"ok\": true, \"layers\": {\"OR\": 12, \"FT\": 9, \"SR\": 15, \"AR\": 7}, \"count\": 43}\n"
+    },
+    {
+      "verifyId": "REG-ALIAS",
+      "cwd": "/home/cx/vcompany",
+      "branch": "feature/ft-infra-trace-b06",
+      "commit": "778a387089cae89d34f485f2da8fffa3fd77fdc1",
+      "exitCode": 0,
+      "stdout": "OK REG-ALIAS 9",
+      "stderr": "",
+      "evidence": "data/ops/wo-verify/WO-ARCH-TRACE-REGISTRY-01-REG-ALIAS.txt",
+      "evidenceContent": "cwd=/home/cx/vcompany\nbranch=feature/ft-infra-trace-b06\ncommit=d178e5c\ngitRev=d178e5c\nexit=0\nts=2026-07-17T16:49:55.712907+08:00\n---\n{\"ok\": true, \"aliasCount\": 9, \"sample\": {\"SR-EXEC-DASHBOARD\": \"SR-HMI-EXEC-DASHBOARD-001\"}}\n",
+      "note": "SR-EXEC-DASHBOARD → SR-HMI-EXEC-DASHBOARD-001（非自映射）"
+    },
+    {
+      "verifyId": "REG-LINT",
+      "cwd": "/home/cx/vcompany",
+      "branch": "feature/ft-infra-trace-b06",
+      "commit": "778a387089cae89d34f485f2da8fffa3fd77fdc1",
+      "exitCode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"issues\": {\n    \"WO-ARCH-TRACE-REGISTRY-01.json\": []\n  }\n}",
+      "stderr": "",
+      "evidence": "data/ops/wo-lint/WO-ARCH-TRACE-REGISTRY-01-lint.txt",
+      "evidenceContent": "cwd=/home/cx/vcompany\nbranch=feature/ft-infra-trace-b06\ncommit=d178e5c\ngitRev=d178e5c\nexit=0\nts=2026-07-17T16:49:55+08:00\n---\n{\n  \"ok\": true,\n  \"issues\": {\n    \"WO-ARCH-TRACE-REGISTRY-01.json\": []\n  }\n}\n"
+    }
+  ],
+  "preCheckSummary": {
+    "REG-R1": 0,
+    "REG-ALIAS": 0,
+    "REG-LINT": 0,
+    "overallExit": 0
+  },
+  "registryStats": {
+    "schemaVersion": "trace-registry-v1",
+    "entityCount": 43,
+    "layers": {
+      "OR": 12,
+      "FT": 9,
+      "SR": 15,
+      "AR": 7
+    },
+    "aliasCount": 9,
+    "dialectsPending": [
+      "INT-GC-03",
+      "SR-IF-HEALTH"
+    ]
+  },
+  "checklistSelfCheck": {
+    "DESIGN-TRACE-01": "entities 四层非空；canonicalId 正则通过 REG-R1",
+    "DESIGN-ALIAS-01": "SR-EXEC-DASHBOARD 映射 canonical 非自身；REG-ALIAS exit 0",
+    "DESIGN-LINT-01": "wo-verify-command-lint --gate exit 0"
+  },
+  "rubric": {
+    "R1_追溯": "canonical OR/FT/SR/AR；方言经 dialectAliases",
+    "note": "本节点交付 S1 registry；R2–R6 由后续 S4/S5 工单承接"
+  },
+  "note": "W1 本轮覆写回执；引用 TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC。未自评 PASS，待 checker 独立复跑。"
+}

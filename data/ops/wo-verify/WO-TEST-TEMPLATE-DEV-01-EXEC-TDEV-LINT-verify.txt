@@ -1,0 +1,21 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=c3c6f19a5e2b271d3772f52600e83402ec179010
+gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
+exit=0
+checkedAt=2026-07-17T16:55:34+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenzhengqi/outbox/WO-TEST-TEMPLATE-DEV-01.json
+verifyId=TDEV-LINT
+command=python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-TEMPLATE-DEV-01.json --gate
+---
+stdout:
+{
+  "ok": true,
+  "issues": {
+    "WO-TEST-TEMPLATE-DEV-01.json": []
+  }
+}
+
+
+exit=0

@@ -1,7 +1,16 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=b6b825ee6ff13f7498a58a27975eb5c36488c74a
-gitRev=b6b825ee6ff13f7498a58a27975eb5c36488c74a
+commit=c3c6f19a5e2b271d3772f52600e83402ec179010
+gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
 exit=0
-at=2026-07-17T16:50:58.340135+08:00
-{"ok": true, "checked": 3, "samples": ["docs/03-ipd/m0-design/gov-console-测试方案_V3.md", "docs/03-ipd/m0-design/gov-console-测试用例_V3.md", "docs/03-ipd/VC-V1-需求分析和系统设计.md"]}
+checkedAt=2026-07-17T16:55:32+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json
+verifyId=BACKFILL-V2
+command=python3 -c "import json,pathlib,re,sys; t=json.loads(pathlib.Path('data/ops/trace-backfill/b06-backfill-trail-v1.json').read_text(encoding='utf-8')); samples=t.get('samplePaths') or [x.get('deliverabl
+---
+stdout:
+OK BACKFILL-V2
+
+
+exit=0

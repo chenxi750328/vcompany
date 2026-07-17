@@ -1,0 +1,154 @@
+{
+  "id": "WO-ARCH-TRACE-REGISTRY-01",
+  "kind": "design",
+  "title": "ARCH·trace-registry 基线+方言别名映射+canonical ID 铸造（CI-TRACE S1）",
+  "status": "awaiting_acceptance",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenfangzhu",
+    "displayName": "陈方柱",
+    "role": "arch",
+    "note": "架构主笔 trace-registry；PO ag-chenxiaoer 结对登记 OR/FT/SR/AR 收口与 CR 补登"
+  },
+  "peerReview": {
+    "memberId": "ag-chenfangxian",
+    "displayName": "陈方弦",
+    "role": "arch_peer"
+  },
+  "goal": "落盘 data/projects/vcompany-v1/trace-registry.json 作为 B06+CI 追溯 canonical 真源：schemaVersion+entities 登记全部 OR/FT/SR/AR canonical ID；dialectAliases 映射方言→canonical（禁 SR-EXEC-DASHBOARD 类方言作 canonical）；覆盖陈克劳 merged audit R1 与 VP-PLAN V2 S1。初版即可并行启动 S5 回填。",
+  "deliverables": [
+    "data/projects/vcompany-v1/trace-registry.json — canonical 真源+aliases+schemaVersion",
+    "data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json — 执行回执",
+    "data/ops/wo-verify/WO-ARCH-TRACE-REGISTRY-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json",
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R1_追溯",
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#twoTracks_parallel.infraTrack_CI追溯.chain[0]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json#dualTracks.infraTrack.chain[0]",
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260716-MERGED-PLAN-BATCH-R2.json"
+    ],
+    "auditId": "chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716",
+    "redevPlanId": "VP-PLAN-20260716-C10-B06-REDEV-V2",
+    "parallelEnables": [
+      "WO-MGMT-TRACE-BACKFILL-01",
+      "WO-MGMT-B06-INVENTORY-01"
+    ],
+    "rubricRef": "R1_追溯"
+  },
+  "verification": [
+    {
+      "id": "REG-R1",
+      "processRef": "⑤ 验证 · R1 canonical registry（四层+别名解析）",
+      "qualityGoalId": "DESIGN-TRACE-01",
+      "checklistRef": "data/role-standards/checklists/design-v1.json#DESIGN-TRACE-01",
+      "action": "trace-registry.json 机读：schemaVersion 在；entities 含 OR/FT/SR/AR 四层 canonical ID（正则 ^(OR|FT|SR|AR)-）；aliases 目标均存在于 entities；禁方言-only canonical | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import json,pathlib,re,sys; p=pathlib.Path('data/projects/vcompany-v1/trace-registry.json'); d=json.loads(p.read_text(encoding='utf-8')); assert d.get('schemaVersion'), 'schemaVersion'; raw=d.get('entities') or d.get('entries') or []; ids=set();\nif isinstance(raw,dict): ids=set(raw.keys());\nelif isinstance(raw,list):\n for e in raw:\n  cid=e.get('canonicalId') or e.get('id');\n  assert cid, e; ids.add(str(cid));\nassert ids, 'empty entities'; pat=re.compile(r'^(OR|FT|SR|AR)-[A-Z0-9][A-Z0-9-]*$'); bad=[i for i in ids if not pat.match(str(i))]; assert not bad, ('non-canonical',bad); aliases=d.get('aliases') or d.get('dialectAliases') or {};\nfor a,c in (aliases.items() if isinstance(aliases,dict) else []):\n assert str(c) in ids, ('alias orphan',a,c);\nlayers={k:0 for k in ('OR','FT','SR','AR')};\nfor i in ids: layers[str(i).split('-',1)[0]]+=1;\nassert all(layers[k]>0 for k in layers), layers; out=pathlib.Path('data/ops/wo-verify/WO-ARCH-TRACE-REGISTRY-01-REG-R1.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'ok':True,'layers':layers,'count':len(ids)},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK REG-R1', layers)\"",
+      "evidence": "data/ops/wo-verify/WO-ARCH-TRACE-REGISTRY-01-REG-R1.txt",
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "REG-ALIAS",
+      "processRef": "⑤ 验证 · S1 方言归零映射可解析",
+      "qualityGoalId": "DESIGN-ALIAS-01",
+      "checklistRef": "data/role-standards/checklists/design-v1.json#DESIGN-ALIAS-01",
+      "action": "registry 含 resolve 节或 aliases 双向可机读；已知方言样例（如 SR-EXEC-DASHBOARD）须映射到 canonical 而非自身作 ID | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import json,pathlib,re,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/trace-registry.json').read_text(encoding='utf-8')); aliases=d.get('aliases') or d.get('dialectAliases') or {}; assert aliases, 'aliases required for dialect convergence'; dialect_bad=[a for a in aliases if re.match(r'^(OR|FT|SR|AR)-',str(a)) and str(aliases[a])==str(a)]; assert not dialect_bad, ('self-map dialect',dialect_bad); sample='SR-EXEC-DASHBOARD';\nif sample in aliases: assert aliases[sample]!=sample, 'dialect must not be canonical';\nout=pathlib.Path('data/ops/wo-verify/WO-ARCH-TRACE-REGISTRY-01-REG-ALIAS.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'ok':True,'aliasCount':len(aliases)},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK REG-ALIAS', len(aliases))\"",
+      "evidence": "data/ops/wo-verify/WO-ARCH-TRACE-REGISTRY-01-REG-ALIAS.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "REG-LINT",
+      "processRef": "⑤ 验证 · 建单契约",
+      "qualityGoalId": "DESIGN-LINT-01",
+      "checklistRef": "data/role-standards/checklists/design-v1.json#DESIGN-LINT-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate（design-v1 DESIGN-LINT-01）",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-ARCH-TRACE-REGISTRY-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-ARCH-TRACE-REGISTRY-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/ft-infra-trace-b06",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/projects/vcompany-v1/trace-registry.json",
+      "data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json",
+      "data/ops/wo-verify/WO-ARCH-TRACE-REGISTRY-01-"
+    ],
+    "relatedVerifyIds": [
+      "REG-R1",
+      "REG-ALIAS",
+      "REG-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-ARCH-TRACE-REGISTRY-01]"
+  },
+  "tags": [
+    "B06",
+    "CI-TRACE",
+    "S1",
+    "trace-registry",
+    "R1",
+    "P0"
+  ],
+  "createdAt": "2026-07-16T14:52:00+08:00",
+  "updatedAt": "2026-07-17T16:56:40+08:00",
+  "notes": [
+    "F1：checklist 锚定 design-v1（DESIGN-TRACE/ALIAS/LINT）；业务命令仍对齐 merged audit R1/S1。",
+    "初版 registry 落盘即解锁 WO-MGMT-TRACE-BACKFILL-01 与追溯性验收。",
+    "禁止代写 chenkelao outbox。",
+    "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。",
+    "[W1 dispatch-check 2026-07-17T16:56:40+08:00] EXEC verification PASS; awaiting VP acceptance."
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "infra-cross-cut",
+    "inferredFrom": "plan",
+    "redevPlanRef": "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json",
+    "note": "CI-TRACE S1 · merged capability experiment"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json#todaysOpinionsProcessed[EXEC-EVIDENCE-DEHYDRATION]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": [
+        "cwd=",
+        "branch=",
+        "commit=|gitRev=",
+        "exit="
+      ],
+      "missingAny": "checker_invalid_evidence",
+      "note": "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
+  }
+}

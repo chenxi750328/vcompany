@@ -1,0 +1,16 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=c3c6f19a5e2b271d3772f52600e83402ec179010
+gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
+exit=0
+checkedAt=2026-07-17T16:55:32+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json
+verifyId=REG-R1
+command=python3 -c "import json,pathlib,re,sys; p=pathlib.Path('data/projects/vcompany-v1/trace-registry.json'); d=json.loads(p.read_text(encoding='utf-8')); assert d.get('schemaVersion'), 'schemaVersion'; ra
+---
+stdout:
+OK REG-R1 {'OR': 12, 'FT': 9, 'SR': 15, 'AR': 7}
+
+
+exit=0
