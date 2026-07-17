@@ -1,0 +1,15 @@
+{
+  "id": "WO-FIXTURE-R3-SCOPE",
+  "kind": "dev",
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/wo-infra-lint-scope-r1r2r3",
+    "pathScope": ["scripts/wo-verify-command-lint.py"]
+  },
+  "verification": [
+    {
+      "id": "SCOPE-CHK",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json"
+    }
+  ]
+}

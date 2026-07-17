@@ -1,0 +1,10 @@
+{
+  "id": "WO-FIXTURE-R1-SYNTAX",
+  "kind": "dev",
+  "verification": [
+    {
+      "id": "BAD-SYNTAX",
+      "command": "python3 -c \"if True print('missing colon')\""
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "WO-FIXTURE-R2-BACKFILL-LIKE",
+  "kind": "mgmt",
+  "dependsOn": ["WO-FIXTURE-PRODUCER"],
+  "deliverables": ["data/ops/wo-verify/WO-FIXTURE-*.txt"],
+  "verification": [
+    {
+      "id": "BACKFILL-V1-LIKE",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); assert r.returncode==0\""
+    }
+  ]
+}

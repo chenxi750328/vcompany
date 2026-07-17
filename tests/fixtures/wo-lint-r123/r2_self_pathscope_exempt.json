@@ -1,0 +1,17 @@
+{
+  "id": "WO-FIXTURE-R2-SELF-SCOPE",
+  "kind": "dev",
+  "dependsOn": [],
+  "deliverables": [
+    "scripts/future-self-produced-r123.py — 本 WO 自产 gate"
+  ],
+  "gitStrategy": {
+    "pathScope": ["scripts/future-self-produced-r123.py"]
+  },
+  "verification": [
+    {
+      "id": "SELF-PRODUCED",
+      "command": "python3 scripts/future-self-produced-r123.py --gate"
+    }
+  ]
+}

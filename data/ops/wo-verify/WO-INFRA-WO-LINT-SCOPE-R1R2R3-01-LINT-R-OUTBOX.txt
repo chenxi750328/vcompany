@@ -1,0 +1,5 @@
+cwd=/home/cx/vcompany
+branch=feature/wo-infra-lint-scope-r1r2r3
+commit=d82231d05b0c5e617e67c52a487b07beb40b1e50
+exit=0
+{"ok": true}

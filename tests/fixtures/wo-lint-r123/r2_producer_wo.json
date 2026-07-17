@@ -1,0 +1,10 @@
+{
+  "id": "WO-FIXTURE-PRODUCER",
+  "kind": "dev",
+  "deliverables": [
+    "scripts/vc-traceability-gate.py — --gate/--json trace registry gate"
+  ],
+  "gitStrategy": {
+    "pathScope": ["scripts/vc-traceability-gate.py"]
+  }
+}
