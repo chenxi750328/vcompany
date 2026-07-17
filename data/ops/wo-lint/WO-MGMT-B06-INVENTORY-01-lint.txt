@@ -1,21 +1,6 @@
-cwd=/home/cx/vcompany
-branch=feature/ft-infra-trace-b06
-commit=c3c6f19a5e2b271d3772f52600e83402ec179010
-gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
-exit=0
-checkedAt=2026-07-17T16:55:33+08:00
-checker=vc-wo-checker
-executorOutbox=data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json
-verifyId=INV-LINT
-command=python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-B06-INVENTORY-01.json --gate
----
-stdout:
 {
   "ok": true,
   "issues": {
     "WO-MGMT-B06-INVENTORY-01.json": []
   }
 }
-
-
-exit=0

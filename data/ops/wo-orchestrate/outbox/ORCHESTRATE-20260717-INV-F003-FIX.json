@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "wo-orchestrate-outbox-v1",
+  "id": "ORCHESTRATE-20260717-INV-F003-FIX",
+  "ts": "2026-07-17T17:25:00+08:00",
+  "actor": "vc-wo-orchestrator",
+  "kind": "fix-verification-command",
+  "woId": "WO-MGMT-B06-INVENTORY-01",
+  "verifyId": "INV-F003",
+  "upstream": [
+    "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT.json#subjects.S3-FAIL-INVENTORY",
+    "data/human-vp/inbox/chenkelao-W1执行问题-提交VP改进-20260717.json#findings[1]"
+  ],
+  "change": {
+    "what": "INV-F003 verification.command：非法 python3 -c 单行 for-loop → scripts/wo-verify-b06-inventory-inv-f003.py",
+    "deliverableTouched": false,
+    "semanticsUnchanged": "checklistSelfCheck[] itemId/disposition∈{follow,tailor,waive}/evidence + evidence header cwd/branch/commit|gitRev/exit"
+  },
+  "gates": {
+    "roleL2TruthSource": {
+      "command": "python3 scripts/role-l2-truth-source-gate.py --skill vc-wo-orchestrate --gate",
+      "exitCode": 0
+    },
+    "woVerifyCommandLint": {
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-B06-INVENTORY-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt",
+      "exitCode": 0
+    },
+    "invF003Trial": {
+      "command": "python3 scripts/wo-verify-b06-inventory-inv-f003.py",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt",
+      "exitCode": 0,
+      "count": 7
+    }
+  },
+  "artifacts": [
+    "data/work-orders/WO-MGMT-B06-INVENTORY-01.json",
+    "scripts/wo-verify-b06-inventory-inv-f003.py",
+    "data/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt",
+    "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt"
+  ],
+  "notDone": [
+    "未派发/未代 checker 判 PASS",
+    "未改 b06-inventory 交付件"
+  ]
+}

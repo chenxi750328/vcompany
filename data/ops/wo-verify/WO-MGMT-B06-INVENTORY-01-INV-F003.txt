@@ -1,23 +1,7 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=c3c6f19a5e2b271d3772f52600e83402ec179010
-gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
-exit=1
-checkedAt=2026-07-17T16:56:08+08:00
-checker=vc-wo-checker
-executorOutbox=data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json
-verifyId=INV-F003
-note=WO.command has SyntaxError (for-loop after semicolon); official command FAIL
-semanticChecklistSelfCheckOk=True
-semanticCount=7
----
-stdout:
-
-stderr:
-  File "<string>", line 1
-    import json,pathlib,subprocess,os;d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8'));chk=d.get('checklistSelfCheck') or d.get('checklist') or [];assert isinstance(chk,list) and len(chk)>=1, ('F-003 missing checklistSelfCheck', chk);allowed={'follow','tailor','waive'};bad=[];for i,it in enumerate(chk): assert isinstance(it,dict), it; if not (it.get('itemId') or it.get('id')): bad.append((i,'no-itemId')); disp=str(it.get('disposition') or '').lower(); if disp not in allowed: bad.append((i,'bad-disposition',disp)); if not (it.get('evidence') or it.get('evidencePath') or it.get('note')): bad.append((i,'no-evidence'));assert not bad, bad;cwd=os.getcwd();br=subprocess.check_output(['git','rev-parse','--abbrev-ref','HEAD'],text=True).strip();rev=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();out=pathlib.Path('data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt');out.parent.mkdir(parents=True,exist_ok=True);out.write_text('cwd='+cwd+'\nbranch='+br+'\ncommit='+rev+'\nexit=0\nok=true\ncount='+str(len(chk))+'\n',encoding='utf-8');print('OK INV-F003', len(chk))
-                                                                                                                                                                                                                                                                                                                                              ^^^
-SyntaxError: invalid syntax
-
-
-exit=1
+commit=692a5712df5dc291d55e9741db016ab13e6a7efe
+gitRev=692a5712df5dc291d55e9741db016ab13e6a7efe
+exit=0
+ok=true
+count=7

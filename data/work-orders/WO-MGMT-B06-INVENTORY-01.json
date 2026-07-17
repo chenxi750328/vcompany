@@ -87,7 +87,7 @@
       "qualityGoalId": "MGMT-CCB-BASELINE-01",
       "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-CCB-BASELINE-01",
       "action": "F-003：inventory.checklistSelfCheck 为非空数组；每项含 itemId + disposition∈{follow,tailor,waive} + evidence（可机判；禁 echo OK） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=",
-      "command": "python3 -c \"import json,pathlib,subprocess,os;d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8'));chk=d.get('checklistSelfCheck') or d.get('checklist') or [];assert isinstance(chk,list) and len(chk)>=1, ('F-003 missing checklistSelfCheck', chk);allowed={'follow','tailor','waive'};bad=[];for i,it in enumerate(chk): assert isinstance(it,dict), it; if not (it.get('itemId') or it.get('id')): bad.append((i,'no-itemId')); disp=str(it.get('disposition') or '').lower(); if disp not in allowed: bad.append((i,'bad-disposition',disp)); if not (it.get('evidence') or it.get('evidencePath') or it.get('note')): bad.append((i,'no-evidence'));assert not bad, bad;cwd=os.getcwd();br=subprocess.check_output(['git','rev-parse','--abbrev-ref','HEAD'],text=True).strip();rev=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();out=pathlib.Path('data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt');out.parent.mkdir(parents=True,exist_ok=True);out.write_text('cwd='+cwd+'\\nbranch='+br+'\\ncommit='+rev+'\\nexit=0\\nok=true\\ncount='+str(len(chk))+'\\n',encoding='utf-8');print('OK INV-F003', len(chk))\"",
+      "command": "python3 scripts/wo-verify-b06-inventory-inv-f003.py",
       "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt",
       "expect": {
         "exitCode": 0,
@@ -133,13 +133,14 @@
     "P0"
   ],
   "createdAt": "2026-07-16T14:52:00+08:00",
-  "updatedAt": "2026-07-17T16:56:40+08:00",
+  "updatedAt": "2026-07-17T17:25:00+08:00",
   "notes": [
     "po-v1 无 verificationRule：业务判据锚定 mgmt-v1 + merged audit rubric R2。",
     "与 CI 轨并行；TE 可先写用例后挂 canonical ID。",
     "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。",
     "【F-003】交付件须含 checklist 自检节（disposition∈{follow,tailor,waive} + 证据/理由）；可机判缺节=FAIL；禁止 echo OK / 纯存在性。",
-    "[W1 dispatch-check 2026-07-17T16:56:40+08:00] FAIL — INV-F003 FAIL: WO.verification command SyntaxError (for-loop after semicolon); semantic checklistSelfCheck OK but official command red"
+    "[W1 dispatch-check 2026-07-17T16:56:40+08:00] FAIL — INV-F003 FAIL: WO.verification command SyntaxError (for-loop after semicolon); semantic checklistSelfCheck OK but official command red",
+    "[ORCHESTRATE 2026-07-17] INV-F003 command 改为 scripts/wo-verify-b06-inventory-inv-f003.py（修 -c 单行 for 非法）；不改交付件。上游 AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT S3。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -171,5 +172,5 @@
     },
     "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
   },
-  "progressNote": "W1 EXEC verify FAIL: INV-F003 FAIL: WO.verification command SyntaxError (for-loop after semicolon); semantic checklistSelfCheck OK but official command red"
+  "progressNote": "ORCHESTRATE INV-F003 command fixed → scripts/wo-verify-b06-inventory-inv-f003.py; awaiting checker re-verify (deliverable unchanged)"
 }
