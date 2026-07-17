@@ -1,0 +1,462 @@
+{
+  "schemaVersion": "trace-registry-v1",
+  "projectId": "vcompany-v1",
+  "buildCode": "B06",
+  "createdAt": "2026-07-16T15:20:00+08:00",
+  "updatedAt": "2026-07-17T16:46:47+08:00",
+  "owner": "ag-chenfangzhu",
+  "woId": "WO-ARCH-TRACE-REGISTRY-01",
+  "sourceRefs": [
+    "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R1_追溯",
+    "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#twoTracks_parallel.infraTrack_CI追溯.chain[0]",
+    "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json#dualTracks.infraTrack.chain[0]",
+    "data/projects/vcompany-v1/b06-inventory-v1.json",
+    "docs/03-ipd/VC-V1-需求分析和系统设计.md"
+  ],
+  "note": "B06+CI-TRACE S1 canonical 真源：覆盖 inventory 7域登记 OR/FT/SR/AR；方言经 dialectAliases 收敛；禁方言作 canonical",
+  "checklistSelfCheck": {
+    "DESIGN-TRACE-01": "entities 四层均非空；canonicalId 正则 ^(OR|FT|SR|AR)-",
+    "DESIGN-ALIAS-01": "SR-EXEC-DASHBOARD→SR-HMI-EXEC-DASHBOARD-001 非自映射",
+    "DESIGN-LINT-01": "REG-LINT wo-verify-command-lint --gate"
+  },
+  "entities": [
+    {
+      "canonicalId": "OR-CAP-001",
+      "layer": "OR",
+      "title": "AG 能力 L0→L1 认证",
+      "domain": "能力测试",
+      "status": "in_review"
+    },
+    {
+      "canonicalId": "OR-GOV-001",
+      "layer": "OR",
+      "title": "PO Hub 编排与 spawn 纪律",
+      "domain": "AG团队管理",
+      "status": "in_review"
+    },
+    {
+      "canonicalId": "OR-HMI-001",
+      "layer": "OR",
+      "title": "总裁人机接口（体验·团队·配置地图）",
+      "domain": "待办/控制台",
+      "status": "in_review"
+    },
+    {
+      "canonicalId": "OR-HMI-BOARD-001",
+      "layer": "OR",
+      "title": "全套管理看板——待办清单+多视图",
+      "domain": "待办",
+      "status": "registered"
+    },
+    {
+      "canonicalId": "OR-HMI-IM-001",
+      "layer": "OR",
+      "title": "IM 多媒体通道——文字/语音/图像/视频",
+      "domain": "单聊",
+      "status": "registered"
+    },
+    {
+      "canonicalId": "OR-MEETING-001",
+      "layer": "OR",
+      "title": "结构化多 AG 群聊会议",
+      "domain": "会议",
+      "status": "in_review"
+    },
+    {
+      "canonicalId": "OR-SPEC-001",
+      "layer": "OR",
+      "title": "规范 spec-run（能力演进执行臂）",
+      "domain": "规范落地",
+      "status": "in_review"
+    },
+    {
+      "canonicalId": "OR-TB-001",
+      "layer": "OR",
+      "title": "团建 TB-001：23 AG benchmark + 评分",
+      "domain": "能力测试",
+      "status": "registered"
+    },
+    {
+      "canonicalId": "OR-TOOLCHAIN-001",
+      "layer": "OR",
+      "title": "开发工具链规范——OpenSpec/Superpowers/gstack/GSD",
+      "domain": "规范落地",
+      "status": "registered"
+    },
+    {
+      "canonicalId": "OR-VC-001",
+      "layer": "OR",
+      "title": "虚拟公司 v1 组织与 IPD 样板建仓",
+      "domain": "各AG的MD",
+      "status": "registered"
+    },
+    {
+      "canonicalId": "OR-VERIFY-001",
+      "layer": "OR",
+      "title": "真实交付验证机制——TaskType Registry + 泛化 Checker",
+      "domain": "能力测试",
+      "status": "draft"
+    },
+    {
+      "canonicalId": "OR-VP-ROUTINE-001",
+      "layer": "OR",
+      "title": "VP 例行工作日历——团队健康/规范执行/进展/调度器巡检",
+      "domain": "待办",
+      "status": "draft"
+    },
+    {
+      "canonicalId": "FT-AG-CATALOG-001",
+      "layer": "FT",
+      "title": "VC 内置 AG 角色能力目录",
+      "domain": "各AG的MD",
+      "status": "registered",
+      "parentOr": [
+        "OR-CAP-001",
+        "OR-GOV-001",
+        "OR-TB-001",
+        "OR-VC-001"
+      ]
+    },
+    {
+      "canonicalId": "FT-GATE-ENGINE-001",
+      "layer": "FT",
+      "title": "交付件门禁自动机判+人工签批",
+      "domain": "规范落地",
+      "status": "registered",
+      "parentOr": [
+        "OR-SPEC-001"
+      ]
+    },
+    {
+      "canonicalId": "FT-HMI-EXECUTIVE-001",
+      "layer": "FT",
+      "title": "总裁桌面——控制台+待办事项+关键指标概览",
+      "domain": "待办/控制台",
+      "status": "registered",
+      "parentOr": [
+        "OR-HMI-001",
+        "OR-HMI-BOARD-001"
+      ]
+    },
+    {
+      "canonicalId": "FT-HMI-IM-001",
+      "layer": "FT",
+      "title": "IM 多媒体通道",
+      "domain": "单聊",
+      "status": "registered",
+      "parentOr": [
+        "OR-HMI-IM-001"
+      ]
+    },
+    {
+      "canonicalId": "FT-HMI-TEAM-BOARD-001",
+      "layer": "FT",
+      "title": "团队管理看板——AG/部门/设备",
+      "domain": "AG团队管理",
+      "status": "registered",
+      "parentOr": [
+        "OR-HMI-BOARD-001"
+      ]
+    },
+    {
+      "canonicalId": "FT-MEETING-001",
+      "layer": "FT",
+      "title": "结构化多 AG 群聊会议",
+      "domain": "会议",
+      "status": "registered",
+      "parentOr": [
+        "OR-MEETING-001"
+      ]
+    },
+    {
+      "canonicalId": "FT-TOOLCHAIN-001",
+      "layer": "FT",
+      "title": "开发工具链规范落地",
+      "domain": "规范落地",
+      "status": "registered",
+      "parentOr": [
+        "OR-TOOLCHAIN-001"
+      ]
+    },
+    {
+      "canonicalId": "FT-VERIFY-DUAL-001",
+      "layer": "FT",
+      "title": "系统自动裁决 AG 是否真正完成——防假绿",
+      "domain": "能力测试",
+      "status": "registered",
+      "parentOr": [
+        "OR-VERIFY-001"
+      ]
+    },
+    {
+      "canonicalId": "FT-VP-ROUTINE-001",
+      "layer": "FT",
+      "title": "VP 例行工作自动化——异常才人工介入",
+      "domain": "待办",
+      "status": "registered",
+      "parentOr": [
+        "OR-VP-ROUTINE-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-AG-CAPABILITY-ASSESS",
+      "layer": "SR",
+      "title": "AG 岗位能力评估",
+      "domain": "AG团队管理",
+      "status": "registered",
+      "parentFt": [
+        "FT-AG-CATALOG-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-AG-PROFILE-SCHEMA",
+      "layer": "SR",
+      "title": "AG 完整档案 Schema（B2 17 列）",
+      "domain": "各AG的MD",
+      "status": "registered",
+      "parentFt": [
+        "FT-AG-CATALOG-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-AG-ROLE-CATALOG",
+      "layer": "SR",
+      "title": "内置 AG 角色目录",
+      "domain": "各AG的MD",
+      "status": "registered",
+      "parentFt": [
+        "FT-AG-CATALOG-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-GATE-DELIVERY",
+      "layer": "SR",
+      "title": "交付件门禁判定",
+      "domain": "规范落地",
+      "status": "registered",
+      "parentFt": [
+        "FT-GATE-ENGINE-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-HMI-EXEC-DASHBOARD-001",
+      "layer": "SR",
+      "title": "总裁控制台与待办清单（canonical）",
+      "domain": "待办/控制台",
+      "status": "registered",
+      "parentFt": [
+        "FT-HMI-EXECUTIVE-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-HMI-PROGRESS",
+      "layer": "SR",
+      "title": "总裁进展阅读（5 分钟可读）",
+      "domain": "待办",
+      "status": "registered",
+      "parentFt": [
+        "FT-HMI-EXECUTIVE-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-HMI-TEAM-MANAGE",
+      "layer": "SR",
+      "title": "团队成员管理",
+      "domain": "AG团队管理",
+      "status": "registered",
+      "parentFt": [
+        "FT-HMI-TEAM-BOARD-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-IM-TEXT",
+      "layer": "SR",
+      "title": "文字通道（统一到 IM 框架）",
+      "domain": "单聊",
+      "status": "registered",
+      "parentFt": [
+        "FT-HMI-IM-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-MEETING-CLOSE",
+      "layer": "SR",
+      "title": "收敛关闭与纪要输出",
+      "domain": "会议",
+      "status": "registered",
+      "parentFt": [
+        "FT-MEETING-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-MEETING-OPEN",
+      "layer": "SR",
+      "title": "会议建立与开场",
+      "domain": "会议",
+      "status": "registered",
+      "parentFt": [
+        "FT-MEETING-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-MEETING-TURN",
+      "layer": "SR",
+      "title": "轮次派发（INV-1/INV-2 严守）",
+      "domain": "会议",
+      "status": "registered",
+      "parentFt": [
+        "FT-MEETING-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-TOOL-STANDARDS",
+      "layer": "SR",
+      "title": "工具链规范矩阵覆盖",
+      "domain": "规范落地",
+      "status": "registered",
+      "parentFt": [
+        "FT-TOOLCHAIN-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-VERIFY-HEADLESS",
+      "layer": "SR",
+      "title": "headless 伪造被 checker 拒",
+      "domain": "能力测试",
+      "status": "registered",
+      "parentFt": [
+        "FT-VERIFY-DUAL-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-VERIFY-NORMAL",
+      "layer": "SR",
+      "title": "正常双信号完成（ping AND outbox.done，IDE 路由）",
+      "domain": "能力测试",
+      "status": "registered",
+      "parentFt": [
+        "FT-VERIFY-DUAL-001"
+      ]
+    },
+    {
+      "canonicalId": "SR-VP-DAILY-REPORT",
+      "layer": "SR",
+      "title": "每日 0-LLM 巡检报告",
+      "domain": "待办",
+      "status": "registered",
+      "parentFt": [
+        "FT-VP-ROUTINE-001"
+      ]
+    },
+    {
+      "canonicalId": "AR-COMP-CEREBELLUM-001",
+      "layer": "AR",
+      "title": "经营控制与巡检台｜vp-console",
+      "domain": "待办",
+      "status": "registered",
+      "parentSr": [
+        "SR-VP-DAILY-REPORT"
+      ]
+    },
+    {
+      "canonicalId": "AR-COMP-CHECKER-001",
+      "layer": "AR",
+      "title": "完成校验器｜checker",
+      "domain": "能力测试",
+      "status": "registered",
+      "parentSr": [
+        "SR-VERIFY-NORMAL",
+        "SR-VERIFY-HEADLESS"
+      ]
+    },
+    {
+      "canonicalId": "AR-COMP-DASHBOARD-001",
+      "layer": "AR",
+      "title": "进展看板｜dashboard",
+      "domain": "待办/控制台",
+      "status": "registered",
+      "parentSr": [
+        "SR-HMI-EXEC-DASHBOARD-001",
+        "SR-HMI-PROGRESS",
+        "SR-HMI-TEAM-MANAGE",
+        "SR-IM-TEXT"
+      ]
+    },
+    {
+      "canonicalId": "AR-COMP-GATE-001",
+      "layer": "AR",
+      "title": "门禁引擎｜gate-engine",
+      "domain": "规范落地",
+      "status": "registered",
+      "parentSr": [
+        "SR-GATE-DELIVERY",
+        "SR-TOOL-STANDARDS"
+      ]
+    },
+    {
+      "canonicalId": "AR-COMP-IDENTITY-001",
+      "layer": "AR",
+      "title": "身份与信任边界｜identity-trust",
+      "domain": "各AG的MD",
+      "status": "registered",
+      "parentSr": [
+        "SR-AG-PROFILE-SCHEMA"
+      ]
+    },
+    {
+      "canonicalId": "AR-COMP-MEETING-001",
+      "layer": "AR",
+      "title": "会议主持编排器｜moderator",
+      "domain": "会议",
+      "status": "registered",
+      "parentSr": [
+        "SR-MEETING-OPEN",
+        "SR-MEETING-TURN"
+      ]
+    },
+    {
+      "canonicalId": "AR-COMP-SECRETARY-001",
+      "layer": "AR",
+      "title": "会议机要员｜secretary",
+      "domain": "会议",
+      "status": "registered",
+      "parentSr": [
+        "SR-MEETING-CLOSE"
+      ]
+    }
+  ],
+  "dialectAliases": {
+    "SR-EXEC-DASHBOARD": "SR-HMI-EXEC-DASHBOARD-001",
+    "SR-IF-PRESIDENT-UI": "SR-HMI-EXEC-DASHBOARD-001",
+    "EXEC-01": "SR-HMI-EXEC-DASHBOARD-001",
+    "EXEC-02": "SR-HMI-EXEC-DASHBOARD-001",
+    "EXEC-03": "SR-HMI-EXEC-DASHBOARD-001",
+    "EXEC-04": "SR-HMI-EXEC-DASHBOARD-001",
+    "FT-EXEC-02": "FT-VP-ROUTINE-001",
+    "FT-EXEC-03": "FT-HMI-EXECUTIVE-001",
+    "FT-HMI-CONSOLE-001": "FT-HMI-EXECUTIVE-001"
+  },
+  "aliases": {
+    "SR-EXEC-DASHBOARD": "SR-HMI-EXEC-DASHBOARD-001",
+    "SR-IF-PRESIDENT-UI": "SR-HMI-EXEC-DASHBOARD-001",
+    "EXEC-01": "SR-HMI-EXEC-DASHBOARD-001",
+    "EXEC-02": "SR-HMI-EXEC-DASHBOARD-001",
+    "EXEC-03": "SR-HMI-EXEC-DASHBOARD-001",
+    "EXEC-04": "SR-HMI-EXEC-DASHBOARD-001",
+    "FT-EXEC-02": "FT-VP-ROUTINE-001",
+    "FT-EXEC-03": "FT-HMI-EXECUTIVE-001",
+    "FT-HMI-CONSOLE-001": "FT-HMI-EXECUTIVE-001"
+  },
+  "resolve": {
+    "description": "dialectAliases/aliases 单向映射方言→canonical；vc-traceability-gate 读此节解析 ref",
+    "lookupOrder": [
+      "entities.canonicalId",
+      "dialectAliases",
+      "aliases"
+    ]
+  },
+  "dialectsPending": [
+    "INT-GC-03",
+    "SR-IF-HEALTH"
+  ]
+}
