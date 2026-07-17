@@ -7,11 +7,28 @@
     "audit": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-B06-PLAN-CONTINUE-AND-IPD-WO-KIND.json",
     "assess": "data/human-vp/outbox/VP-ASSESS-20260717-IPD-SKILL-WO-KIND.json",
     "verdict": "PASS_WITH_NOTE",
-    "actions": ["F1", "F5"]
+    "actions": [
+      "F1",
+      "F5"
+    ]
   },
   "purpose": "F1 扩展 wo-kind-checklist-map（test/dev/qa/design/req）+ F5 prefix/kind 对齐；不派发 EXEC",
-  "mapKinds": ["infra", "mgmt", "test", "dev", "qa", "design", "req"],
-  "mapAddedKinds": ["test", "dev", "qa", "design", "req"],
+  "mapKinds": [
+    "infra",
+    "mgmt",
+    "test",
+    "dev",
+    "qa",
+    "design",
+    "req"
+  ],
+  "mapAddedKinds": [
+    "test",
+    "dev",
+    "qa",
+    "design",
+    "req"
+  ],
   "newChecklists": [
     "data/role-standards/checklists/design-v1.json",
     "data/role-standards/checklists/req-v1.json"
@@ -67,5 +84,6 @@
     "写 chenkelao/outbox",
     "F2 recipes kind=test",
     "F3 wo-mapping"
-  ]
+  ],
+  "commitHash": "700b6f5"
 }
