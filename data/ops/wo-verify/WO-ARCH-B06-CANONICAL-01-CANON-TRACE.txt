@@ -1,0 +1,9 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=dbf3550
+gitRev=dbf3550
+exit=0
+ts=2026-07-17T17:35:08+08:00
+---
+OK CANON-TRACE
+{"ok": true, "need": ["SR-HMI-TEAM-MANAGE", "SR-AG-PROFILE-SCHEMA", "SR-AG-CAPABILITY-ASSESS", "SR-VERIFY-HEADLESS", "AR-COMP-IDENTITY-001", "AR-COMP-SECRETARY-001"]}
