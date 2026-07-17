@@ -4,7 +4,7 @@
 Reads data/projects/vcompany-v1/trace-registry.json and validates:
   1. Registry internal consistency (alias targets, parent links)
   2. Backfill-trail scoped refs resolve ref→registry (forward)
-  3. Declared canonicalRefs appear in deliverables (reverse)
+  3. Registry parent-link reverse orphans (broken parentOr/Ft/Sr)
 
 WO-DEV-TRACE-GATE-01 · BACKFILL-V1 compatible (--gate --json).
 
