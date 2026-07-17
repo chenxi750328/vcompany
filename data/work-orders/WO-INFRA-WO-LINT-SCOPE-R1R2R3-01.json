@@ -1,0 +1,187 @@
+{
+  "id": "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01",
+  "kind": "dev",
+  "title": "DEV·扩 wo-verify-command-lint R1语法/R2文件/R3 pathScope（克劳 LINT 范围不足）",
+  "status": "open",
+  "priority": "P1",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "roster 开发岗；扩 scripts/wo-verify-command-lint.py 工具完备性（infra 轨横切，非业务 VERIF）"
+  },
+  "goal": "扩 scripts/wo-verify-command-lint.py 覆盖克劳推荐 R1/R2/R3，堵住 W1 三 FAIL 同类漏网：① R1 syntax：verification 内 python3 -c / 内联 python 载荷 compile，SyntaxError→--gate FAIL；② R2 文件存在：command 引用的 scripts|tests 路径须在盘——fail-closed，但合法 dependsOn/自产 pathScope 不得误杀（BACKFILL 依赖 TRACE-GATE 产出 vc-traceability-gate.py 为典例：仅当 dependsOn 含生产者 WO 且其 deliverables/pathScope 明示该路径时豁免缺失；裸引用未来文件仍 FAIL）；③ R3 pathScope：若 WO 声明 gitStrategy.pathScope，提供可机读 tip-diff⊆scope 钩，默认 warning、--tip-scope/--gate 可升闸；文档化 warning→gate。禁止改 UQ/INVENTORY/BACKFILL 业务 VERIF；禁止擅自改其它业务 WO pathScope。脚本内已有 R1/R2/R3 辅助函数但未接入 lint_wo——本单须接线+补 dependsOn 豁免+pytest 负样本。",
+  "deliverables": [
+    "scripts/wo-verify-command-lint.py — 接线 R1/R2/R3；R2 dependsOn/自产 pathScope fail-closed 豁免；R3 warning→gate（--tip-scope）；CLI 文档",
+    "tests/unit/test_wo_verify_command_lint_r123.py — R1 SyntaxError 负样本；R2 缺失 FAIL / dependsOn+生产者交付豁免 PASS / 自产 pathScope 豁免；R3 warning vs gate",
+    "tests/fixtures/wo-lint-r123/ — 最小假 WO JSON 夹具（禁改业务 WO）",
+    "docs/04-ops/WO验证命令LINT-R1R2R3_V1.md — R2 豁免规则 + R3 warning→gate 模式说明（含 BACKFILL↔TRACE-GATE 典例）",
+    "data/chenzhengfei/outbox/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json — 执行回执",
+    "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-W1执行根因-LINT范围不足-20260717.json",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT.json"
+    ],
+    "auditId": "AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT",
+    "parallelNote": "并行改进，不挡 W2；不修 BACKFILL/UQ/INVENTORY 业务 VERIF",
+    "rCoverage": {
+      "R1": "L2 INV-F003 类 python3 -c SyntaxError",
+      "R2": "L1 BACKFILL 引用未来 scripts/vc-traceability-gate.py；须 dependsOn 豁免设计",
+      "R3": "L3 UQ tip commit 超 pathScope"
+    },
+    "mustNotTouch": [
+      "WO-MGMT-TRACE-BACKFILL-01 verification",
+      "WO-MGMT-B06-INVENTORY-01 verification（另单已修 INV-F003）",
+      "WO-DEV-UQ-HEALTH-TRUTH-01 pathScope/verification"
+    ]
+  },
+  "verification": [
+    {
+      "id": "LINT-R-TDD",
+      "processRef": "⑤ 验证 · DEV-TDD-01 R1/R2/R3 pytest（独立于对本 lint 脚本的递归 gate）",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "参数化自 DEV-TDD-01：pytest 覆盖 ①R1 假 WO 含非法 python3 -c → lint issues 含 SyntaxError ②R2 引用不存在 scripts/*.py 且无豁免 → FAIL；dependsOn 指向生产者且 deliverables/pathScope 含该路径 → 不因缺失挡 gate；本 WO pathScope/deliverables 自产路径豁免 ③R3 默认 warning 不挡；--tip-scope/--gate 升闸可 FAIL。禁纯存在性。| 证据头 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_wo_verify_command_lint_r123'+'.py'); assert p.is_file(), ('missing unit tests; deliver with R1R2R3', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-TDD.txt'); out.parent.mkdir(parents=True,exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True); rev=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit='+str(r.returncode)+chr(10)+r.stdout+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:]); print('OK LINT-R-TDD')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-TDD.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "防递归死锁：R1/R2/R3 行为验收以本 pytest 为准，不以对本脚本再跑 lint 自证替代；verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+      }
+    },
+    {
+      "id": "LINT-R-WIRE",
+      "processRef": "⑤ 验证 · DEV-LIVE-FAIL 接线+豁免规则机读",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "源码须：lint_wo（或等价入口）调用 R1/R2/R3；R2 文档/注释含 dependsOn 生产者豁免与 BACKFILL↔TRACE-GATE 典例；R3 支持 warning 默认与 tip-scope 升闸；docs/04-ops/WO验证命令LINT-R1R2R3_V1.md 在盘且含 R2/R3 规则。禁空壳。| 证据头 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import pathlib,re,sys; src=pathlib.Path('scripts/wo-verify-command-lint.py').read_text(encoding='utf-8'); assert re.search(r'_lint_python_c_syntax\\s*\\(', src), 'R1 must be invoked'; assert re.search(r'_lint_script_paths_exist\\s*\\(|dependsOn', src) and ('dependsOn' in src or 'pathScope' in src), 'R2 invoke+dependsOn/pathScope exemption'; assert 'tip-scope' in src or 'tip_scope' in src or '--tip-scope' in src or 'R3' in src, 'R3 tip-scope/warning hook'; assert 'BACKFILL' in src or 'TRACE-GATE' in src or 'dependsOn' in src, 'R2 fail-closed docs in script'; doc=pathlib.Path('docs/04-ops/WO验证命令LINT-R1R2R3_V1.md'); assert doc.is_file(), doc; d=doc.read_text(encoding='utf-8'); assert 'R1' in d and 'R2' in d and 'R3' in d; assert 'dependsOn' in d and ('warning' in d.lower() or 'gate' in d.lower()); out=pathlib.Path('data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-WIRE.txt'); out.parent.mkdir(parents=True,exist_ok=True); br=__import__('subprocess').run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True); rev=__import__('subprocess').run(['git','rev-parse','HEAD'],capture_output=True,text=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit=0'+chr(10)+'wired=ok'+chr(10),encoding='utf-8'); print('OK LINT-R-WIRE')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-WIRE.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "独立源码/文档断言，不依赖对本 lint 脚本递归 --gate 证 R1R2R3；verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+      }
+    },
+    {
+      "id": "LINT-R-PR",
+      "processRef": "⑤ 验证 · DEV-PR-01 pathScope",
+      "qualityGoalId": "DEV-PR-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-PR-01",
+      "action": "参数化自 DEV-PR-01：本单 tip diff ⊆ pathScope（勿扩改业务 WO）| 证据头 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import pathlib,subprocess; r=subprocess.run(['git','diff','--name-only','origin/main...HEAD'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-PR.txt'); out.parent.mkdir(parents=True,exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True); rev=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit='+str(r.returncode)+chr(10)+r.stdout,encoding='utf-8'); assert r.returncode==0; print('OK LINT-R-PR')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-PR.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "人工/checker 核对 diff ⊆ pathScope；超 scope FAIL；verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+      }
+    },
+    {
+      "id": "LINT-R-OUTBOX",
+      "processRef": "⑤ 验证 · DEV-OUTBOX-01 回执",
+      "qualityGoalId": "DEV-OUTBOX-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-OUTBOX-01",
+      "action": "参数化自 DEV-OUTBOX-01：outbox 含 paths + verify[] + complianceReceipt.gateResult∈{PASS,FAIL}| 证据头 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import json,pathlib; o=json.load(open('data/chenzhengfei/outbox/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL'); out=pathlib.Path('data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-OUTBOX.txt'); out.parent.mkdir(parents=True,exist_ok=True); br=__import__('subprocess').run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True); rev=__import__('subprocess').run(['git','rev-parse','HEAD'],capture_output=True,text=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit=0'+chr(10)+json.dumps({'ok':True},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK LINT-R-OUTBOX')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-OUTBOX.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+      }
+    },
+    {
+      "id": "LINT-R-SELF",
+      "processRef": "⑤ 验证 · DEV-GATE-01 建单自检 lint（非 R1R2R3 行为证明）",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "参数化自 DEV-GATE-01：对本 WO 跑 wo-verify-command-lint --gate（结构/反作弊自检；R1R2R3 语义以 LINT-R-TDD/WIRE 为准防递归死锁）",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/wo-infra-lint-scope-r1r2r3",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/wo-verify-command-lint.py",
+      "tests/unit/test_wo_verify_command_lint_r123.py",
+      "tests/fixtures/wo-lint-r123/",
+      "docs/04-ops/WO验证命令LINT-R1R2R3_V1.md",
+      "data/work-orders/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json",
+      "data/ops/wo-lint/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-lint.txt",
+      "data/ops/wo-spotcheck/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-cp1.json",
+      "data/ops/wo-orchestrate/outbox/ORCHESTRATE-20260717-LINT-R1R2R3.json",
+      "data/chenzhengfei/outbox/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json",
+      "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-"
+    ],
+    "relatedVerifyIds": [
+      "LINT-R-TDD",
+      "LINT-R-WIRE",
+      "LINT-R-PR",
+      "LINT-R-OUTBOX",
+      "LINT-R-SELF"
+    ],
+    "commitPolicy": "commit 首行 [WO-INFRA-WO-LINT-SCOPE-R1R2R3-01]"
+  },
+  "tags": [
+    "infra",
+    "wo-lint",
+    "R1",
+    "R2",
+    "R3",
+    "W1-root-cause",
+    "P1",
+    "parallel-W2"
+  ],
+  "createdAt": "2026-07-17T17:46:20+08:00",
+  "updatedAt": "2026-07-17T17:46:20+08:00",
+  "notes": [
+    "kind=dev（infra-v1 checklist 缺位；wo-kind-checklist-map 须 checklistRef→dev-v1）；id 保留 INFRA 轨语义。",
+    "R2 fail-closed 设计要点：缺文件默认 FAIL；豁免仅当 (a) 路径∈本 WO deliverables/pathScope（自产）或 (b) dependsOn 含生产者 WO 且其 deliverables 或 pathScope 明示该路径。BACKFILL 须 dependsOn 含 WO-DEV-TRACE-GATE-01 才豁免 vc-traceability-gate.py——本单不改 BACKFILL VERIF，只定 lint 规则；编排器另单可补 dependsOn。",
+    "R3：默认 warning；CLI --tip-scope 升闸进 --gate；勿在本单改业务 WO pathScope。",
+    "防递归：LINT-R-TDD/WIRE 证明 R1R2R3；LINT-R-SELF 仅结构反作弊。",
+    "禁止派发/代执行/改 chenkelao outbox；禁止宣称执行完成。",
+    "【证据头硬要求】verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "infra-cross-cut",
+    "inferredFrom": "plan",
+    "note": "W1 根因并行改进 · LINT R1/R2/R3 · 不挡 W2"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-W1执行根因-LINT范围不足-20260717.json",
+      "scripts/task_packet_lib.py"
+    ],
+    "mustInject": [
+      "task_packet 规范引用块（L2+checklist+自检）",
+      "verify.txt 头 cwd/branch/commit|gitRev/exit"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": [
+        "cwd=",
+        "branch=",
+        "commit=|gitRev=",
+        "exit="
+      ],
+      "missingAny": "checker_invalid_evidence"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
+  }
+}

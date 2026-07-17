@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json": []
+  }
+}

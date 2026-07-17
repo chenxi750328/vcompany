@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "wo-orchestrate-outbox-v1",
+  "id": "ORCHESTRATE-20260717-LINT-R1R2R3",
+  "ts": "2026-07-17T17:47:20+08:00",
+  "actor": "vc-wo-orchestrator",
+  "kind": "create-wo",
+  "woId": "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01",
+  "upstream": [
+    "data/human-vp/inbox/chenkelao-W1执行根因-LINT范围不足-20260717.json",
+    "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT.json"
+  ],
+  "summary": "新建 DEV 单扩 wo-verify-command-lint R1/R2/R3；owner=ag-chenzhengfei；verification 锚定 DEV-TDD-01/LIVE-FAIL/PR/OUTBOX/GATE-01；R1R2R3 行为以 pytest+源码断言验收防递归；不改 BACKFILL/UQ/INVENTORY 业务 VERIF。",
+  "gates": {
+    "roleL2TruthSource": {
+      "command": "python3 scripts/role-l2-truth-source-gate.py --skill vc-wo-orchestrate --gate",
+      "exitCode": 0
+    },
+    "woVerifyCommandLint": {
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-lint.txt",
+      "exitCode": 0
+    },
+    "cp1": {
+      "command": "python3 scripts/vp-inflow-process-gate.py --mode write-cp1 --wo WO-INFRA-WO-LINT-SCOPE-R1R2R3-01",
+      "evidence": "data/ops/wo-spotcheck/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-cp1.json",
+      "exitCode": 0
+    }
+  },
+  "artifacts": [
+    "data/work-orders/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json",
+    "data/ops/wo-lint/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-lint.txt",
+    "data/ops/wo-spotcheck/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-cp1.json",
+    "data/ops/wo-orchestrate/outbox/ORCHESTRATE-20260717-LINT-R1R2R3.json"
+  ],
+  "designNotes": {
+    "R2_failClosed": "缺 scripts|tests 默认 FAIL；豁免仅 (a) 本 WO deliverables/pathScope 自产 (b) dependsOn 生产者 WO 明示该路径。BACKFILL↔TRACE-GATE 为典例——本单不改 BACKFILL VERIF。",
+    "R3_mode": "默认 warning；--tip-scope 升闸进 --gate；勿改业务 WO pathScope",
+    "antiRecursion": "LINT-R-TDD/WIRE 证明语义；LINT-R-SELF 仅结构反作弊"
+  },
+  "notDone": [
+    "未派发/未代 checker 判 PASS",
+    "未实现 lint 脚本接线（执行器活）",
+    "未改 UQ/INVENTORY/BACKFILL 业务 VERIF",
+    "未写 chenkelao/outbox"
+  ]
+}
