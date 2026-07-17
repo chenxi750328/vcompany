@@ -1,0 +1,7 @@
+cwd=/home/cx/.cursor/worktrees/wo-b06-inventory-exec
+branch=feature/ft-exec-03-president-ui
+commit=cbdb413e17292376ebc3f405985b6bddfd2325db
+exit=0
+ok=true
+count=7
+stdout=OK INV-F003 7

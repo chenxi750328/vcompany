@@ -1,0 +1,6 @@
+cwd=/home/cx/.cursor/worktrees/wo-b06-inventory-exec
+branch=feature/ft-exec-03-president-ui
+commit=cbdb413e17292376ebc3f405985b6bddfd2325db
+exit=0
+precheck=INV-V1:0 INV-V2:0 INV-V3:0 INV-F003:0 INV-LINT:0
+taskId=TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC
