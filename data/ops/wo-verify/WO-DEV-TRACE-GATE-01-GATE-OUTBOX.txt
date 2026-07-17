@@ -1,3 +1,19 @@
 cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
+gitRev=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
+exit=0
+checkedAt=2026-07-17T17:47:05+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json
+verifyId=GATE-OUTBOX
+round=W2-PARTIAL-20260717
+auth=ORCHESTRATE-20260717-W2-PARTIAL-TRACE-CANONICAL+AUDIT#S5
+command=python3 -c "import json,pathlib; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL'); out=pathlib.Path('data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-OUTBOX.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'exit=0'+chr(10)+json.dumps({'ok':True,'paths':len(o.get('paths') or [])},ensure_ascii=Fal…
+---
+OK GATE-OUTBOX
+
+[command-written-file]
+cwd=/home/cx/vcompany
 exit=0
 {"ok": true, "paths": 7}

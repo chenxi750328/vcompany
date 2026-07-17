@@ -2,7 +2,7 @@
   "id": "WO-MGMT-TRACE-BACKFILL-01",
   "kind": "mgmt",
   "title": "管理·各岗交付件 canonical ref 回填（CI-TRACE S5 并行）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -115,7 +115,7 @@
     "P0"
   ],
   "createdAt": "2026-07-16T14:52:00+08:00",
-  "updatedAt": "2026-07-17T16:56:40+08:00",
+  "updatedAt": "2026-07-17T17:47:29+08:00",
   "notes": [
     "与 WO-ARCH-TRACE-REGISTRY-01 初版并行；追溯 gate 脚本由 WO-DEV-TRACE-GATE-01 交付。",
     "禁止代写 chenkelao outbox。",

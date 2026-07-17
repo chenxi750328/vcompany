@@ -1,9 +1,28 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=dbf3550
-gitRev=dbf3550
+commit=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
+gitRev=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
 exit=0
-ts=2026-07-17T17:35:08+08:00
+checkedAt=2026-07-17T17:47:05+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenfangzhu/outbox/WO-ARCH-B06-CANONICAL-01.json
+verifyId=CANON-ALIAS
+round=W2-PARTIAL-20260717
+auth=ORCHESTRATE-20260717-W2-PARTIAL-TRACE-CANONICAL+AUDIT#S5
+command=python3 -c "import json,pathlib,re,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/trace-registry.json').read_text(encoding='utf-8')); aliases=d.get('aliases') or d.get('dialectAliases') or {}; assert aliases, 'aliases required'; raw=d.get('entities') or []; ids=set();
+if isinstance(raw,dict): ids=set(map(str,raw.keys()));
+elif isinstance(raw,list):
+ for e in raw:
+  cid=e.get('canonicalId') or e.get('id'); ids.add(str(cid));
+for a,c in aliases.items():
+ assert str(c) in ids, ('alias or…
 ---
 OK CANON-ALIAS 9
-{"ok": true, "aliasCount": 9}
+OK CANON-ALIAS 9
+OK CANON-ALIAS 9
+OK CANON-ALIAS 9
+OK CANON-ALIAS 9
+OK CANON-ALIAS 9
+OK CANON-ALIAS 9
+OK CANON-ALIAS 9
+OK CANON-ALIAS 9

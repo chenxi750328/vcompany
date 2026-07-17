@@ -2,7 +2,7 @@
   "id": "WO-DEV-TRACE-GATE-01",
   "kind": "dev",
   "title": "DEV·vc-traceability-gate（CI-TRACE S2 · ref→registry+正反向无孤儿）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [
@@ -141,7 +141,7 @@
     "P0"
   ],
   "createdAt": "2026-07-17T17:29:15+08:00",
-  "updatedAt": "2026-07-17T17:29:15+08:00",
+  "updatedAt": "2026-07-17T17:47:29+08:00",
   "notes": [
     "【mustInject】task_packet 规范引用块（L2+checklist+自检）— 派发须经 scripts/task_packet_lib.py enrich_prompt 注入 [规范引用·必读]。",
     "【mustInject】rubric R1–R6 真源：data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准（R1 追溯靠本 gate 机判）。",

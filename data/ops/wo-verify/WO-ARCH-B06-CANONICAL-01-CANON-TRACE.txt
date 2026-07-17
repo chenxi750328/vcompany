@@ -1,9 +1,24 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=dbf3550
-gitRev=dbf3550
+commit=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
+gitRev=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
 exit=0
-ts=2026-07-17T17:35:08+08:00
+checkedAt=2026-07-17T17:47:05+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenfangzhu/outbox/WO-ARCH-B06-CANONICAL-01.json
+verifyId=CANON-TRACE
+round=W2-PARTIAL-20260717
+auth=ORCHESTRATE-20260717-W2-PARTIAL-TRACE-CANONICAL+AUDIT#S5
+command=python3 -c "import json,pathlib,re,sys; p=pathlib.Path('data/projects/vcompany-v1/trace-registry.json'); d=json.loads(p.read_text(encoding='utf-8')); assert d.get('schemaVersion'), 'schemaVersion'; raw=d.get('entities') or d.get('entries') or []; ids=set();
+if isinstance(raw,dict): ids=set(map(str,raw.keys()));
+elif isinstance(raw,list):
+ for e in raw:
+  cid=e.get('canonicalId') or e.get('id'); assert cid, e; ids.add(str(cid));
+need=['SR-HMI-TEAM-MANAGE','SR-AG-PROFILE-SCHEMA','SR-AG-CAPABILITY-…
 ---
 OK CANON-TRACE
+
+[command-written-file]
+cwd=/home/cx/vcompany
+exit=0
 {"ok": true, "need": ["SR-HMI-TEAM-MANAGE", "SR-AG-PROFILE-SCHEMA", "SR-AG-CAPABILITY-ASSESS", "SR-VERIFY-HEADLESS", "AR-COMP-IDENTITY-001", "AR-COMP-SECRETARY-001"]}

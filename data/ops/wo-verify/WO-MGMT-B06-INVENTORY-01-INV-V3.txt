@@ -1,16 +1,22 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=c3c6f19a5e2b271d3772f52600e83402ec179010
-gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
+commit=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
+gitRev=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
 exit=0
-checkedAt=2026-07-17T16:55:33+08:00
+checkedAt=2026-07-17T17:46:04+08:00
 checker=vc-wo-checker
 executorOutbox=data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json
 verifyId=INV-V3
-command=python3 -c "import json,pathlib,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8')); missing=[]; for dom in d.get('domains') or []:  for laye
+round=W1-REWORK-20260717
+auth=AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT#S3+ORCHESTRATE-20260717-INV-F003-FIX
+command=python3 -c "import json,pathlib,sys; d=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8')); missing=[];
+for dom in d.get('domains') or []:
+ for layer in ('OR','FT','SR','AR'):
+  for item in (dom.get(layer) or []):
+   if isinstance(item,dict):
+    if not (item.get('testPointHint') or item.get('linkedTestPlan') or item.get('notes')): missing.append((dom.get('id'),layer,item.get('id')));
+   elif isinstance(item,str):
+    missing.append((dom.get('id'),layer,item,'no-hint'));
+assert not missing, ('R2 hollow ids',missing[:12]); print('OK INV-V3')"
 ---
-stdout:
 OK INV-V3
-
-
-exit=0

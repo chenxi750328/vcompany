@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "dispatch-check-w1-rework-v1",
+  "id": "DISPATCH-CHECK-20260717-W1-REWORK-INV",
+  "at": "2026-07-17T17:46:18+08:00",
+  "checker": "vc-wo-checker",
+  "auth": {
+    "audit": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT.json#subjects.S3-FAIL-INVENTORY",
+    "orchestrate": "data/ops/wo-orchestrate/outbox/ORCHESTRATE-20260717-INV-F003-FIX.json",
+    "presidentOrder": "处理审计意见，继续",
+    "round": "W1-REWORK-20260717"
+  },
+  "preflight": {
+    "l2Gate": "PASS",
+    "lint": {
+      "path": "data/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt",
+      "exit": 0
+    },
+    "note": "编排器已改 INV-F003 command；本轮不重派执行器（交付件未改，沿用 W1 outbox）"
+  },
+  "ok": true,
+  "summary": "INVENTORY 5/5 PASS after INV-F003 command fix — awaiting_acceptance",
+  "workOrders": [
+    {
+      "woId": "WO-MGMT-B06-INVENTORY-01",
+      "dispatchAg": "ag-chenxiaoer",
+      "subagentType": "chenxiaoer",
+      "inbox": "data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC.json",
+      "outbox": "data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json",
+      "taskId": "TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC",
+      "roundValid": true,
+      "rework": "verification-command-fix-only; deliverable untouched",
+      "overall": "PASS",
+      "statusAfter": "awaiting_acceptance",
+      "verifications": [
+        {
+          "id": "INV-V1",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V1.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "INV-V2",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V2.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "INV-V3",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V3.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "INV-F003",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-F003.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "INV-LINT",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-LINT.txt",
+          "result": "PASS"
+        }
+      ]
+    }
+  ],
+  "notDone": [
+    "未关单（须 VP vp-acceptance-gate）",
+    "未开 UQ 重跑",
+    "未宣称签批/发布"
+  ]
+}

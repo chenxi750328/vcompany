@@ -1,0 +1,179 @@
+{
+  "schemaVersion": "dispatch-check-w2-partial-v1",
+  "id": "DISPATCH-CHECK-20260717-W2-PARTIAL",
+  "at": "2026-07-17T17:47:29+08:00",
+  "checker": "vc-wo-checker",
+  "auth": {
+    "audit": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT.json#subjects.S5-W2",
+    "orchestrate": "data/ops/wo-orchestrate/outbox/ORCHESTRATE-20260717-W2-PARTIAL-TRACE-CANONICAL.json",
+    "presidentOrder": "处理审计意见，继续",
+    "wave": "W2_partial",
+    "scope": "REGISTRY 下游 only; 不开 UQ/依赖 INVENTORY 后继"
+  },
+  "preflight": {
+    "l2Gate": "PASS",
+    "preDispatch": {
+      "WO-DEV-TRACE-GATE-01": "PASS",
+      "WO-ARCH-B06-CANONICAL-01": "PASS",
+      "WO-MGMT-TRACE-BACKFILL-01": "PASS"
+    },
+    "outboxValidity": {
+      "WO-DEV-TRACE-GATE-01": {
+        "path": "data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json",
+        "taskId": "TASK-20260717-W2-DEV-TRACE-GATE-EXEC",
+        "inbox": "data/chenzhengfei/inbox/TASK-20260717-W2-DEV-TRACE-GATE-EXEC.json",
+        "E2E3": "verify[]+preflightOutput present",
+        "roundValid": true,
+        "redispatch": false
+      },
+      "WO-ARCH-B06-CANONICAL-01": {
+        "path": "data/chenfangzhu/outbox/WO-ARCH-B06-CANONICAL-01.json",
+        "taskId": "TASK-20260717-W2-ARCH-B06-CANONICAL-EXEC",
+        "inbox": "data/chenfangzhu/done/TASK-20260717-W2-ARCH-B06-CANONICAL-EXEC.json",
+        "E2E3": "preCheck[]+preCheckSummary present",
+        "roundValid": true,
+        "redispatch": false,
+        "note": "inbox empty; task moved to done/ — outbox taskId aligns"
+      },
+      "WO-MGMT-TRACE-BACKFILL-01": {
+        "path": "data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json",
+        "taskId": "TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC",
+        "roundValid": true,
+        "redispatch": false,
+        "note": "W1 outbox retained; VERIF unchanged; re-verify after TRACE-GATE green"
+      }
+    }
+  },
+  "ok": true,
+  "summary": "TRACE-GATE PASS; CANONICAL PASS; BACKFILL PASS",
+  "workOrders": [
+    {
+      "woId": "WO-DEV-TRACE-GATE-01",
+      "agentId": "ag-chenzhengfei",
+      "subagentType": "chenzhengfei",
+      "inbox": "data/chenzhengfei/inbox/TASK-20260717-W2-DEV-TRACE-GATE-EXEC.json",
+      "outbox": "data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json",
+      "taskId": "TASK-20260717-W2-DEV-TRACE-GATE-EXEC",
+      "overall": "PASS",
+      "statusAfter": "awaiting_acceptance",
+      "verifications": [
+        {
+          "id": "GATE-TDD",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-TDD.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "GATE-RUN",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-RUN.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "GATE-PR",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-PR.txt",
+          "result": "PASS",
+          "pathScopeRuling": "PASS"
+        },
+        {
+          "id": "GATE-OUTBOX",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-OUTBOX.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "GATE-LINT",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-LINT.txt",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "woId": "WO-ARCH-B06-CANONICAL-01",
+      "agentId": "ag-chenfangzhu",
+      "subagentType": "chenfangzhu",
+      "inbox": "data/chenfangzhu/done/TASK-20260717-W2-ARCH-B06-CANONICAL-EXEC.json",
+      "outbox": "data/chenfangzhu/outbox/WO-ARCH-B06-CANONICAL-01.json",
+      "taskId": "TASK-20260717-W2-ARCH-B06-CANONICAL-EXEC",
+      "overall": "PASS",
+      "statusAfter": "awaiting_acceptance",
+      "verifications": [
+        {
+          "id": "CANON-TRACE",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-TRACE.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "CANON-ALIAS",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-ALIAS.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "CANON-USER",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-USER.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "CANON-LAYER",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-LAYER.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "CANON-LINT",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-LINT.txt",
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "woId": "WO-MGMT-TRACE-BACKFILL-01",
+      "agentId": "ag-chenxiaoer",
+      "subagentType": "chenxiaoer",
+      "inbox": "data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC.json",
+      "outbox": "data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json",
+      "taskId": "TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC",
+      "overall": "PASS",
+      "statusAfter": "awaiting_acceptance",
+      "verifications": [
+        {
+          "id": "BACKFILL-V1",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V1.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "BACKFILL-V2",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V2.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "BACKFILL-GHOST",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-GHOST.txt",
+          "result": "PASS"
+        },
+        {
+          "id": "BACKFILL-LINT",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-LINT.txt",
+          "result": "PASS"
+        }
+      ],
+      "note": "S2: waited TRACE-GATE; VERIF not changed"
+    }
+  ],
+  "notDone": [
+    "未开 UQ 重跑（等 CCB+总裁）",
+    "未开依赖 INVENTORY/UQ 的后继",
+    "未宣称签批/发布",
+    "未代 VP 关单"
+  ]
+}

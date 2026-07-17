@@ -1,7 +1,14 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=ffcb9b31ea565c39cec35534cecdddf7f36cadfa
-gitRev=ffcb9b31ea565c39cec35534cecdddf7f36cadfa
+commit=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
+gitRev=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
 exit=0
-ok=true
-count=7
+checkedAt=2026-07-17T17:46:04+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json
+verifyId=INV-F003
+round=W1-REWORK-20260717
+auth=AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT#S3+ORCHESTRATE-20260717-INV-F003-FIX
+command=python3 scripts/wo-verify-b06-inventory-inv-f003.py
+---
+OK INV-F003 7

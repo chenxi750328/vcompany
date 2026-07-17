@@ -1,20 +1,38 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=c3c6f19a5e2b271d3772f52600e83402ec179010
-gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
-exit=1
-checkedAt=2026-07-17T16:55:32+08:00
+commit=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
+gitRev=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
+exit=0
+checkedAt=2026-07-17T17:47:29+08:00
 checker=vc-wo-checker
 executorOutbox=data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json
 verifyId=BACKFILL-V1
-command=python3 -c "import json,pathlib,subprocess,sys; trail=pathlib.Path('data/ops/trace-backfill/b06-backfill-trail-v1.json'); t=json.loads(trail.read_text(encoding='utf-8')); batches=t.get('batches') or [
+round=W2-PARTIAL-BACKFILL-RERUN-20260717
+auth=AUDIT#S2+after-TRACE-GATE-PASS
+command=python3 -c "import json,pathlib,subprocess,sys; trail=pathlib.Path('data/ops/trace-backfill/b06-backfill-trail-v1.json'); t=json.loads(trail.read_text(encoding='utf-8')); batches=t.get('batches') or []; done=[b for b in batches if b.get('status')=='completed']; assert done, ('no completed batch', batches); p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); r=subprocess.run([sys.executable,str(p),'--gate','--json'],capture_output=True,text=True); assert r.returncode==0, (r.returncode,r.std…
 ---
-stdout:
+OK BACKFILL-V1 1
 
-stderr:
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-AssertionError: (2, "/usr/bin/python3: can't open file '/home/cx/vcompany/scripts/vc-traceability-gate.py': [Errno 2] No such file or directory\n")
-
-
-exit=1
+[post-command-file-capture]
+rc=0
+{
+  "ok": true,
+  "gate": "vc-traceability-gate",
+  "registry": "data/projects/vcompany-v1/trace-registry.json",
+  "trail": "data/ops/trace-backfill/b06-backfill-trail-v1.json",
+  "entityCount": 43,
+  "aliasCount": 9,
+  "scanPaths": [
+    "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+    "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+    "docs/03-ipd/m0-design/gov-console-测试用例_V3.md"
+  ],
+  "backfillItems": 3,
+  "orphans": {
+    "forward": [],
+    "reverse": []
+  },
+  "orphanCount": 0,
+  "failures": [],
+  "evidence": "scripts/vc-traceability-gate.py"
+}

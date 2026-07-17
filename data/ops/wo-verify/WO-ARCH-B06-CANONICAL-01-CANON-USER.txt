@@ -1,8 +1,19 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=dbf3550
-gitRev=dbf3550
+commit=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
+gitRev=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
 exit=0
-ts=2026-07-17T17:35:08+08:00
+checkedAt=2026-07-17T17:47:05+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenfangzhu/outbox/WO-ARCH-B06-CANONICAL-01.json
+verifyId=CANON-USER
+round=W2-PARTIAL-20260717
+auth=ORCHESTRATE-20260717-W2-PARTIAL-TRACE-CANONICAL+AUDIT#S5
+command=python3 -c "import pathlib,sys; p=pathlib.Path('docs/03-ipd/m0-design/B06-CANONICAL-user-dim-v1.md'); t=p.read_text(encoding='utf-8'); assert '用户' in t or '总裁' in t; assert '陈方柱 SR 视角' not in t; need=['AG团队管理','各AG的MD','能力测试']; miss=[n for n in need if n not in t]; assert not miss, ('domain missing in user-dim doc',miss); out=pathlib.Path('data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-USER.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('cwd='+str(pathlib.Path('.').resolv…
 ---
 OK CANON-USER
+
+[command-written-file]
+cwd=/home/cx/vcompany
+exit=0
+ok=true

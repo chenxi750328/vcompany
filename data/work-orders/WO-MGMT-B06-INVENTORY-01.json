@@ -2,7 +2,7 @@
   "id": "WO-MGMT-B06-INVENTORY-01",
   "kind": "mgmt",
   "title": "管理·B06 七域 OR/FT/SR/AR 盘点+CR+冻结基线",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -133,7 +133,7 @@
     "P0"
   ],
   "createdAt": "2026-07-16T14:52:00+08:00",
-  "updatedAt": "2026-07-17T17:25:00+08:00",
+  "updatedAt": "2026-07-17T17:46:18+08:00",
   "notes": [
     "po-v1 无 verificationRule：业务判据锚定 mgmt-v1 + merged audit rubric R2。",
     "与 CI 轨并行；TE 可先写用例后挂 canonical ID。",

@@ -1,16 +1,19 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=c3c6f19a5e2b271d3772f52600e83402ec179010
-gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
+commit=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
+gitRev=3bcd26f4138c1391ad2d2e223ab2876b3788f3f2
 exit=0
-checkedAt=2026-07-17T16:55:33+08:00
+checkedAt=2026-07-17T17:46:04+08:00
 checker=vc-wo-checker
 executorOutbox=data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json
 verifyId=INV-V1
-command=python3 -c "import json,pathlib,sys; p=pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json'); d=json.loads(p.read_text(encoding='utf-8')); need=['单聊','会议','待办','AG团队管理','各AG的MD','规范落地','能力测试
+round=W1-REWORK-20260717
+auth=AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT#S3+ORCHESTRATE-20260717-INV-F003-FIX
+command=python3 -c "import json,pathlib,sys; p=pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json'); d=json.loads(p.read_text(encoding='utf-8')); need=['单聊','会议','待办','AG团队管理','各AG的MD','规范落地','能力测试']; doms=d.get('domains') or []; ids=[x.get('id') or x.get('name') for x in doms]; assert len(doms)==7, (len(doms),ids); assert all(n in ids for n in need), ('missing domain',need,ids);
+for dom in doms:
+ for layer in ('OR','FT','SR','AR'):
+  arr=dom.get(layer) or dom.get(layer.lower()) or [];
+  assert isinstance(arr,list) and len(arr)>=1, (dom.get('id'),layer,arr);
+out=pathlib.Path('data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-INV-V1.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'ok':True,'domains':ids},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK INV-V1', ids)"
 ---
-stdout:
 OK INV-V1 ['单聊', '会议', '待办', 'AG团队管理', '各AG的MD', '规范落地', '能力测试']
-
-
-exit=0
