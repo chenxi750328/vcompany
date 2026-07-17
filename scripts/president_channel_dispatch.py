@@ -9,9 +9,14 @@ from pathlib import Path
 VC = Path("/home/cx/vcompany")
 CFG = VC / "data/president-channel-config.json"
 TEAM = VC / "data/team-members.json"
-_SCRIPTS = VC / "scripts"
-if str(_SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(_SCRIPTS))
+# Prefer checkoutDir scripts (18766 codeRoot) over primary /home/cx/vcompany/scripts.
+_SCRIPTS = Path(__file__).resolve().parent
+_PRIMARY_SCRIPTS = VC / "scripts"
+for _p in (_SCRIPTS, _PRIMARY_SCRIPTS):
+    s = str(_p)
+    if s in sys.path:
+        sys.path.remove(s)
+    sys.path.insert(0, s)
 from operational_health_lib import enrich_agents_with_health  # noqa: E402
 from president_dispatch_options_lib import enrich_agent  # noqa: E402
 
