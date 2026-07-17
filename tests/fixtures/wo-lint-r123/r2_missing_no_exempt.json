@@ -1,0 +1,12 @@
+{
+  "id": "WO-FIXTURE-R2-MISSING",
+  "kind": "dev",
+  "dependsOn": [],
+  "deliverables": ["data/ops/wo-verify/WO-FIXTURE-*.txt"],
+  "verification": [
+    {
+      "id": "MISSING-SCRIPT",
+      "command": "python3 scripts/nonexistent-future-gate-r123.py --gate"
+    }
+  ]
+}
