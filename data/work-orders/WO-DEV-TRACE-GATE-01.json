@@ -50,7 +50,7 @@
       "id": "DEV-TRACE-V2",
       "processRef": "⑤ 验证 · R3 正常/异常/DFX 三维",
       "qualityGoalId": "DEV-TDD-01",
-      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R3_三维",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
       "action": "gate --gate 输出 dimensionsOk=true；缺任一维须 FAIL（非 skip）",
       "command": "python3 -c \"import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); r=subprocess.run([sys.executable,str(p),'--gate','--json'],capture_output=True,text=True); blob=(r.stdout or '')+(r.stderr or ''); j=json.loads(blob[blob.find('{'):blob.rfind('}')+1]) if '{' in blob else {}; assert r.returncode==0, blob[-500:]; assert j.get('dimensionsOk') is True, j; out=pathlib.Path('data/ops/wo-verify/WO-DEV-TRACE-GATE-01-DEV-TRACE-V2.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps(j,ensure_ascii=False,indent=2),encoding='utf-8'); print('OK DEV-TRACE-V2')\"",
       "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-DEV-TRACE-V2.txt",

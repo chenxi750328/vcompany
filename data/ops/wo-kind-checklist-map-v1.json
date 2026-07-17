@@ -1,8 +1,8 @@
 {
   "schemaVersion": "wo-kind-checklist-map-v1",
   "title": "WO kind → role checklist 映射（编排器/ lint 强制查表）",
-  "updated": "2026-07-15T16:00:00+08:00",
-  "note": "WO.kind 在 kinds 有映射时，verification 须 checklistRef 指向对应 checklist 或 qualityGoalId∈defaultQualityGoalIds；缺失→wo-verify-command-lint --gate FAIL",
+  "updated": "2026-07-17T11:30:00+08:00",
+  "note": "WO.kind 在 kinds 有映射时，verification 须 checklistRef 指向对应 checklist 或 qualityGoalId∈defaultQualityGoalIds；缺失→wo-verify-command-lint --gate FAIL。AUDIT F1（AUDIT-VERDICT-VP-SESSION-20260717-B06-PLAN-CONTINUE-AND-IPD-WO-KIND / VP-ASSESS-20260717-IPD-SKILL-WO-KIND）：在保留 infra/mgmt 前提下补 test/dev/qa/design/req；design-v1/req-v1 为最小新建（arch-v1/syseng-v1 缺位）。",
   "kinds": {
     "infra": {
       "checklistPath": "data/role-standards/checklists/infra-v1.json",
@@ -28,6 +28,73 @@
         "Q-TST-COV-FT",
         "Q-TST-REV-INDEP",
         "TST-LIVE-01"
+      ]
+    },
+    "test": {
+      "checklistPath": "data/role-standards/checklists/test-v1.json",
+      "defaultQualityGoalIds": [
+        "Q-TST-001",
+        "Q-TST-002",
+        "Q-TST-003",
+        "TST-TRACE-01",
+        "TST-LIVE-01",
+        "TST-FAIL-01",
+        "INV-1-NEG",
+        "INV-2-NEG",
+        "INV-3-NEG",
+        "INV-4-NEG",
+        "INV-5-NEG",
+        "Q-TST-COV-OR",
+        "Q-TST-COV-FT",
+        "Q-TST-COV-SR",
+        "Q-TST-COV-AR",
+        "Q-TST-REV-INDEP"
+      ]
+    },
+    "dev": {
+      "checklistPath": "data/role-standards/checklists/dev-v1.json",
+      "defaultQualityGoalIds": [
+        "DEV-TDD-01",
+        "DEV-PR-01",
+        "DEV-GATE-01",
+        "DEV-LIVE-FAIL",
+        "DEV-OUTBOX-01",
+        "DEV-INV-NO-BREAK",
+        "DEV-CR-01"
+      ]
+    },
+    "qa": {
+      "checklistPath": "data/role-standards/checklists/qa-v1.json",
+      "defaultQualityGoalIds": [
+        "QA-WO-TASK-001",
+        "QA-COV-001",
+        "QA-GATE-001",
+        "QA-RCA-001",
+        "QA-AUDIT-001",
+        "QA-WAIVE-001",
+        "QA-EVID-001",
+        "QA-PROC-001",
+        "QA-INDEP-001",
+        "QA-STATE-001"
+      ]
+    },
+    "design": {
+      "checklistPath": "data/role-standards/checklists/design-v1.json",
+      "defaultQualityGoalIds": [
+        "DESIGN-TRACE-01",
+        "DESIGN-ALIAS-01",
+        "DESIGN-USER-DIM-01",
+        "DESIGN-LAYER-01",
+        "DESIGN-LINT-01"
+      ]
+    },
+    "req": {
+      "checklistPath": "data/role-standards/checklists/req-v1.json",
+      "defaultQualityGoalIds": [
+        "REQ-OR-01",
+        "REQ-TRACE-01",
+        "REQ-SCOPE-01",
+        "REQ-LINT-01"
       ]
     }
   }

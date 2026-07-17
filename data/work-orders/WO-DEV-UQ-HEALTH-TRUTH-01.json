@@ -99,10 +99,10 @@
     },
     {
       "id": "UQ-INFRA-NO-EXIST",
-      "processRef": "⑤ 验证 · INFRA-NO-EXIST-01 禁存在性验收",
-      "qualityGoalId": "INFRA-NO-EXIST-01",
-      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-NO-EXIST-01",
-      "action": "参数化自 INFRA-NO-EXIST-01（INFRA 结对侧）：本 WO lint --gate | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "processRef": "⑤ 验证 · DEV-LIVE-FAIL 禁存在性/假绿（原 INFRA-NO-EXIST 结对侧并入）",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "参数化自 DEV-LIVE-FAIL：本 WO lint --gate（禁 ; true / echo OK / 纯存在性） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json --gate",
       "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-INFRA-NO-EXIST-01.txt",
       "expect": {

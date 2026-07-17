@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "role-checklist-v1",
+  "roleId": "req",
+  "title": "需求/系统工程 · 最小 CHECKLIST（kind=req 锚定）",
+  "status": "f1-minimal-baseline",
+  "updated": "2026-07-17T11:30:00+08:00",
+  "note": "AUDIT F1（AUDIT-VERDICT-VP-SESSION-20260717-B06-PLAN-CONTINUE-AND-IPD-WO-KIND）：syseng-v1 缺位时的最小可机判目标，供 wo-kind-checklist-map req 行引用。非空壳。",
+  "deliverableTemplates": [
+    "docs/templates/交付件_需求分析和系统设计说明书.md",
+    "docs/templates/交付件_需求分析和特性设计说明书.md"
+  ],
+  "sections": {
+    "section2": {
+      "title": "需求分析 §2",
+      "items": [
+        {
+          "id": "REQ-OR-01",
+          "title": "OR 条目可机读且含 id/goal",
+          "mandatory": true,
+          "source": "IPD OR 登记",
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import json,pathlib; p=pathlib.Path('<orPath>'); d=json.loads(p.read_text(encoding='utf-8')); assert d.get('id') or d.get('orId'); assert d.get('goal') or d.get('title') or d.get('statement')\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-REQ-OR-01.txt"
+          }
+        },
+        {
+          "id": "REQ-TRACE-01",
+          "title": "需求交付含 OR-Ref 或可追溯链接",
+          "mandatory": true,
+          "source": "OR→AR 追溯",
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import pathlib; t=pathlib.Path('<reqDoc>').read_text(encoding='utf-8'); assert ('OR-' in t) or ('OR-Ref' in t) or ('orId' in t.lower())\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-REQ-TRACE-01.txt"
+          }
+        },
+        {
+          "id": "REQ-SCOPE-01",
+          "title": "范围/非范围可判定（含 outOfScope 或边界句）",
+          "mandatory": true,
+          "source": "IPD 需求分析模版",
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import pathlib; t=pathlib.Path('<reqDoc>').read_text(encoding='utf-8'); assert any(k in t for k in ('范围','非范围','outOfScope','边界','不在本期'))\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-REQ-SCOPE-01.txt"
+          }
+        },
+        {
+          "id": "REQ-LINT-01",
+          "title": "WO verification 过 wo-verify-command-lint --gate",
+          "mandatory": true,
+          "source": "编排器 G2",
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/<woId>.json --gate",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-lint/<woId>-lint.txt"
+          }
+        }
+      ]
+    }
+  }
+}

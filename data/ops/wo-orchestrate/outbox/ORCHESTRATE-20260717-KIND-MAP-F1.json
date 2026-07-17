@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "wo-orchestrate-receipt-v1",
+  "id": "ORCHESTRATE-20260717-KIND-MAP-F1",
+  "agent": "vc-wo-orchestrator",
+  "at": "2026-07-17T11:40:00+08:00",
+  "upstream": {
+    "audit": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-B06-PLAN-CONTINUE-AND-IPD-WO-KIND.json",
+    "assess": "data/human-vp/outbox/VP-ASSESS-20260717-IPD-SKILL-WO-KIND.json",
+    "verdict": "PASS_WITH_NOTE",
+    "actions": ["F1", "F5"]
+  },
+  "purpose": "F1 扩展 wo-kind-checklist-map（test/dev/qa/design/req）+ F5 prefix/kind 对齐；不派发 EXEC",
+  "mapKinds": ["infra", "mgmt", "test", "dev", "qa", "design", "req"],
+  "mapAddedKinds": ["test", "dev", "qa", "design", "req"],
+  "newChecklists": [
+    "data/role-standards/checklists/design-v1.json",
+    "data/role-standards/checklists/req-v1.json"
+  ],
+  "mapPath": "data/ops/wo-kind-checklist-map-v1.json",
+  "f5": {
+    "woId": "WO-DEV-AG-REGISTER-01",
+    "change": "kind qa→dev（保留 WO-DEV-* id，避免破坏引用）；verification 挂 DEV-OUTBOX-01/DEV-GATE-01；补 releasePlan backlog",
+    "rationale": "prefix=WO-DEV；改 id 为 WO-QA-* 会断 INTERVIEW/ISSUE/调度引用；goal 虽偏注册，选 prefix 一侧更少破链"
+  },
+  "modifiedWOs": [
+    "WO-ARCH-TRACE-REGISTRY-01",
+    "WO-ARCH-B06-CANONICAL-01",
+    "WO-QA-B06-TRACE-CONSIST-01",
+    "WO-DEV-UQ-HEALTH-TRUTH-01",
+    "WO-DEV-TRACE-GATE-01",
+    "WO-DEV-AG-REGISTER-01"
+  ],
+  "lintedWOs": [
+    "WO-ARCH-TRACE-REGISTRY-01",
+    "WO-MGMT-TRACE-BACKFILL-01",
+    "WO-MGMT-B06-INVENTORY-01",
+    "WO-TEST-TEMPLATE-DEV-01",
+    "WO-DEV-UQ-HEALTH-TRUTH-01",
+    "WO-TEST-TEMPLATE-APPLY-01",
+    "WO-TEST-COV-MATRIX-RULES-01",
+    "WO-MGMT-WO-LINT-TEST-COV-01",
+    "WO-TEST-SYS-COV-FULL-01",
+    "WO-ARCH-B06-CANONICAL-01",
+    "WO-QA-B06-TRACE-CONSIST-01",
+    "WO-DEV-TRACE-GATE-01",
+    "WO-DEV-AG-REGISTER-01"
+  ],
+  "lintPaths": [
+    "data/ops/wo-lint/WO-ARCH-TRACE-REGISTRY-01-lint.txt",
+    "data/ops/wo-lint/WO-MGMT-TRACE-BACKFILL-01-lint.txt",
+    "data/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-TEMPLATE-DEV-01-lint.txt",
+    "data/ops/wo-lint/WO-DEV-UQ-HEALTH-TRUTH-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-TEMPLATE-APPLY-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-COV-MATRIX-RULES-01-lint.txt",
+    "data/ops/wo-lint/WO-MGMT-WO-LINT-TEST-COV-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-SYS-COV-FULL-01-lint.txt",
+    "data/ops/wo-lint/WO-ARCH-B06-CANONICAL-01-lint.txt",
+    "data/ops/wo-lint/WO-QA-B06-TRACE-CONSIST-01-lint.txt",
+    "data/ops/wo-lint/WO-DEV-TRACE-GATE-01-lint.txt",
+    "data/ops/wo-lint/WO-DEV-AG-REGISTER-01-lint.txt"
+  ],
+  "lintExitCode": 0,
+  "branch": "feature/wo-orchestrate-merged-batch-a1-a4",
+  "notDone": [
+    "派发 EXEC",
+    "写 chenkelao/outbox",
+    "F2 recipes kind=test",
+    "F3 wo-mapping"
+  ]
+}

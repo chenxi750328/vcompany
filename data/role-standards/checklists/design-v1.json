@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "role-checklist-v1",
+  "roleId": "design",
+  "title": "设计/架构 · 最小 CHECKLIST（kind=design 锚定）",
+  "status": "f1-minimal-baseline",
+  "updated": "2026-07-17T11:30:00+08:00",
+  "note": "AUDIT F1（AUDIT-VERDICT-VP-SESSION-20260717-B06-PLAN-CONTINUE-AND-IPD-WO-KIND）：arch-v1 缺位时的最小可机判目标，供 wo-kind-checklist-map design 行引用。非空壳。",
+  "deliverableTemplates": [
+    "docs/templates/交付件_架构设计说明书.md"
+  ],
+  "sections": {
+    "section2": {
+      "title": "设计交付 §2",
+      "items": [
+        {
+          "id": "DESIGN-TRACE-01",
+          "title": "追溯真源可机读（canonical entities + schemaVersion）",
+          "mandatory": true,
+          "source": "B06 R1_追溯 / CI-TRACE",
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import json,pathlib; p=pathlib.Path('<registryPath>'); d=json.loads(p.read_text(encoding='utf-8')); assert d.get('schemaVersion'); raw=d.get('entities') or d.get('entries') or []; assert raw, 'empty entities'\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-DESIGN-TRACE-01.txt",
+            "notes": "trace-registry 或等价机读真源须含 schemaVersion+entities"
+          }
+        },
+        {
+          "id": "DESIGN-ALIAS-01",
+          "title": "方言→canonical 别名可解析且禁自映射",
+          "mandatory": true,
+          "source": "B06 dialectAliases",
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import json,pathlib; d=json.loads(pathlib.Path('<registryPath>').read_text(encoding='utf-8')); a=d.get('aliases') or d.get('dialectAliases') or {}; assert a, 'aliases required'\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-DESIGN-ALIAS-01.txt"
+          }
+        },
+        {
+          "id": "DESIGN-USER-DIM-01",
+          "title": "用户功能维分解（非仅 SR 视角补丁）",
+          "mandatory": true,
+          "source": "arch-delivery-gate DELIV-NO-SR-VIEW",
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import pathlib; t=pathlib.Path('<designDoc>').read_text(encoding='utf-8'); assert '用户' in t or '总裁' in t; assert '陈方柱 SR 视角' not in t\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-DESIGN-USER-DIM-01.txt"
+          }
+        },
+        {
+          "id": "DESIGN-LAYER-01",
+          "title": "FT/SR/AR 分层在交付件中可检索",
+          "mandatory": true,
+          "source": "IPD 架构 4+1 / B06 七域",
+          "verificationRule": {
+            "commandTemplate": "python3 -c \"import pathlib; t=pathlib.Path('<designDoc>').read_text(encoding='utf-8');\nfor layer in ('FT','SR','AR'): assert layer in t, layer\"",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-verify/<woId>-DESIGN-LAYER-01.txt"
+          }
+        },
+        {
+          "id": "DESIGN-LINT-01",
+          "title": "WO verification 过 wo-verify-command-lint --gate",
+          "mandatory": true,
+          "source": "编排器 G2",
+          "verificationRule": {
+            "commandTemplate": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/<woId>.json --gate",
+            "expect": {"exitCode": 0},
+            "evidencePath": "data/ops/wo-lint/<woId>-lint.txt"
+          }
+        }
+      ]
+    }
+  }
+}

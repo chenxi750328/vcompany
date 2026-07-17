@@ -51,7 +51,7 @@
       "id": "QA-TRACE-V2",
       "processRef": "⑤ 验证 · R1 S1→S2 机判绿",
       "qualityGoalId": "QA-GATE-001",
-      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R1_追溯",
+      "checklistRef": "data/role-standards/checklists/qa-v1.json#QA-GATE-001",
       "action": "vc-traceability-gate --gate exit 0；审计 JSON 记录 gate 输出路径与 orphans=空",
       "command": "python3 -c \"import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); r=subprocess.run([sys.executable,str(p),'--gate','--json'],capture_output=True,text=True); blob=(r.stdout or '')+(r.stderr or ''); j=json.loads(blob[blob.find('{'):blob.rfind('}')+1]) if '{' in blob else {}; assert r.returncode==0, blob[-500:]; assert j.get('ok') is True, j; audit=pathlib.Path('data/reviews/QA-B06-TRACE-CONSIST-audit-v1.json'); a=json.loads(audit.read_text(encoding='utf-8')); assert 'traceGate' in str(a) or 'gate' in str(a).lower(), 'audit must record gate'; out=pathlib.Path('data/ops/wo-verify/WO-QA-B06-TRACE-CONSIST-01-QA-TRACE-V2.txt'); out.write_text(json.dumps(j,ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK QA-TRACE-V2')\"",
       "evidence": "data/ops/wo-verify/WO-QA-B06-TRACE-CONSIST-01-QA-TRACE-V2.txt",
@@ -64,8 +64,8 @@
     {
       "id": "QA-TRACE-V3",
       "processRef": "⑤ 验证 · R2/R3 覆盖矩阵一致性",
-      "qualityGoalId": "Q-TST-COV-OR",
-      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-OR",
+      "qualityGoalId": "QA-COV-001",
+      "checklistRef": "data/role-standards/checklists/qa-v1.json#QA-COV-001",
       "action": "对 B06 用例/方案 artifact 跑 coverage-matrix --gate --layer OR（及 FT/SR/AR 抽检）；矩阵行不得空",
       "command": "python3 -c \"import pathlib,subprocess,sys; art=pathlib.Path('docs/03-ipd/m0-design/SYS-COV-FULL-测试用例_V1.md'); alt=pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json'); target=art if art.is_file() else alt; p=pathlib.Path('scripts')/('m0-test-coverage-matrix-gate'+'.py'); cmd=[sys.executable,str(p),'--gate','--layer','OR','--artifact',str(target)]; r=subprocess.run(cmd,capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-QA-B06-TRACE-CONSIST-01-QA-TRACE-V3.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+chr(10)+r.stdout+chr(10)+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stderr[-400:]); print('OK QA-TRACE-V3', target)\"",
       "evidence": "data/ops/wo-verify/WO-QA-B06-TRACE-CONSIST-01-QA-TRACE-V3.txt",
@@ -78,9 +78,9 @@
     {
       "id": "QA-TRACE-V4",
       "processRef": "⑤ 验证 · Q-TST-REV-INDEP",
-      "qualityGoalId": "Q-TST-REV-INDEP",
-      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-REV-INDEP",
-      "action": "参数化 Q-TST-REV-INDEP：artifact=QA 审计或 REV JSON；reviewer≠author",
+      "qualityGoalId": "QA-INDEP-001",
+      "checklistRef": "data/role-standards/checklists/qa-v1.json#QA-INDEP-001",
+      "action": "参数化独立性：artifact=QA 审计或 REV JSON；reviewer≠author（对齐 Q-TST-REV-INDEP 机判）",
       "command": "python3 -c \"import pathlib,subprocess,sys; art=pathlib.Path('data/reviews/QA-B06-TRACE-CONSIST-audit-v1.json'); p=pathlib.Path('scripts')/('m0-test-coverage-matrix-gate'+'.py'); r=subprocess.run([sys.executable,str(p),'--gate','--check-rev-indep','--artifact',str(art)],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-QA-B06-TRACE-CONSIST-01-QA-TRACE-V4.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+chr(10)+r.stdout+chr(10)+r.stderr,encoding='utf-8'); blob=(r.stdout or '')+(r.stderr or ''); j={};\ntry:\n import json; j=json.loads(blob[blob.find('{'):blob.rfind('}')+1]) if '{' in blob else {}\nexcept: pass\nif j: assert j.get('revIndepOk') is True, j\nassert r.returncode==0, blob[-400:]; print('OK QA-TRACE-V4')\"",
       "evidence": "data/ops/wo-verify/WO-QA-B06-TRACE-CONSIST-01-QA-TRACE-V4.txt",
       "expect": {
@@ -104,8 +104,8 @@
     {
       "id": "QA-TRACE-LINT",
       "processRef": "⑤ 验证 · 建单契约",
-      "qualityGoalId": "DEV-GATE-01",
-      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "qualityGoalId": "QA-STATE-001",
+      "checklistRef": "data/role-standards/checklists/qa-v1.json#QA-STATE-001",
       "action": "对本 WO 跑 wo-verify-command-lint --gate",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-QA-B06-TRACE-CONSIST-01.json --gate",
       "evidence": "data/ops/wo-lint/WO-QA-B06-TRACE-CONSIST-01-lint.txt",
@@ -142,9 +142,9 @@
     "P0"
   ],
   "createdAt": "2026-07-16T14:52:00+08:00",
-  "updatedAt": "2026-07-16T17:17:38+08:00",
+  "updatedAt": "2026-07-17T11:35:00+08:00",
   "notes": [
-    "QA-INDEP-001 无 verificationRule：V5 用内容断言；QA-WO-TASK-001/Q-TST-REV-INDEP 从 checklist 参数化。",
+    "F1：全部 verification 锚定 qa-v1；V3/V4 命令仍跑 coverage-matrix / rev-indep，qualityGoalId 改挂 QA-COV/INDEP。",
     "dependsOn registry 初版 + trace-gate；与 WO-TEST-SYS-COV-FULL-01 协同但不替代 TE 主笔。"
   ],
   "releasePlan": {

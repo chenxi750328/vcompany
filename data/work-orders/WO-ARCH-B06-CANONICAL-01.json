@@ -41,8 +41,8 @@
     {
       "id": "CANON-V1",
       "processRef": "⑤ 验证 · 7 域用户维 FT/SR/AR 分解",
-      "qualityGoalId": "R2_测试点",
-      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#b06FullScope_7领域",
+      "qualityGoalId": "DESIGN-LAYER-01",
+      "checklistRef": "data/role-standards/checklists/design-v1.json#DESIGN-LAYER-01",
       "action": "B06-CANONICAL-user-dimension-v1.md 覆盖 7 域标题；每域含 FT/SR/AR 用户功能维段落（非仅架构补丁）",
       "command": "python3 -c \"import pathlib,re,sys; p=pathlib.Path('docs/03-ipd/m0-design/B06-CANONICAL-user-dimension-v1.md'); t=p.read_text(encoding='utf-8'); need=['单聊','会议','待办','AG团队管理','各AG的MD','规范落地','能力测试']; miss=[d for d in need if d not in t]; assert not miss, miss;\nfor layer in ('FT','SR','AR'): assert layer in t, layer; out=pathlib.Path('data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-V1.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('OK domains+layers\\n',encoding='utf-8'); print('OK CANON-V1')\"",
       "evidence": "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-V1.txt",
@@ -53,8 +53,8 @@
     {
       "id": "CANON-V2",
       "processRef": "⑤ 验证 · R1 方言→canonical 进 registry",
-      "qualityGoalId": "R1_追溯",
-      "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R1_追溯",
+      "qualityGoalId": "DESIGN-TRACE-01",
+      "checklistRef": "data/role-standards/checklists/design-v1.json#DESIGN-TRACE-01",
       "action": "trace-registry 含本 WO 声明的 canonical-map 或 aliases 覆盖 inventory 中全部方言项",
       "command": "python3 -c \"import json,pathlib,sys; reg=json.loads(pathlib.Path('data/projects/vcompany-v1/trace-registry.json').read_text(encoding='utf-8')); inv=json.loads(pathlib.Path('data/projects/vcompany-v1/b06-inventory-v1.json').read_text(encoding='utf-8')); aliases=reg.get('aliases') or reg.get('dialectAliases') or {}; dialects=reg.get('dialectsPending') or inv.get('dialectsPending') or []; canon=set();\nraw=reg.get('entities') or [];\nif isinstance(raw,dict): canon=set(raw.keys());\nelif isinstance(raw,list): canon={str(e.get('canonicalId') or e.get('id')) for e in raw};\nunmapped=[d for d in dialects if d not in aliases];\nassert not unmapped, ('unmapped dialects',unmapped[:10]); assert len(canon)>=len(dialects) or len(aliases)>=1, ('registry thin',len(canon),len(aliases)); print('OK CANON-V2', len(canon), len(aliases))\"",
       "evidence": "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-V2.txt",
@@ -65,8 +65,8 @@
     {
       "id": "CANON-V3",
       "processRef": "⑤ 验证 · 禁 SR 视角降级",
-      "qualityGoalId": "R5_用户级",
-      "checklistRef": "data/role-standards/gates/arch-delivery-gate-v1.json#DELIV-NO-SR-VIEW",
+      "qualityGoalId": "DESIGN-USER-DIM-01",
+      "checklistRef": "data/role-standards/checklists/design-v1.json#DESIGN-USER-DIM-01",
       "action": "交付件不得含「陈方柱 SR 视角」降级措辞；须用户功能维+架构维合一",
       "command": "python3 -c \"import pathlib,sys; t=pathlib.Path('docs/03-ipd/m0-design/B06-CANONICAL-user-dimension-v1.md').read_text(encoding='utf-8'); assert '陈方柱 SR 视角' not in t, 'SR-view downgrade'; assert '用户' in t or '总裁' in t, 'missing user dimension'; print('OK CANON-V3')\"",
       "evidence": "data/ops/wo-verify/WO-ARCH-B06-CANONICAL-01-CANON-V3.txt",
@@ -77,8 +77,8 @@
     {
       "id": "CANON-LINT",
       "processRef": "⑤ 验证 · 建单契约",
-      "qualityGoalId": "DEV-GATE-01",
-      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "qualityGoalId": "DESIGN-LINT-01",
+      "checklistRef": "data/role-standards/checklists/design-v1.json#DESIGN-LINT-01",
       "action": "对本 WO 跑 wo-verify-command-lint --gate",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-ARCH-B06-CANONICAL-01.json --gate",
       "evidence": "data/ops/wo-lint/WO-ARCH-B06-CANONICAL-01-lint.txt",
@@ -113,9 +113,9 @@
     "P0"
   ],
   "createdAt": "2026-07-16T14:52:00+08:00",
-  "updatedAt": "2026-07-16T17:17:38+08:00",
+  "updatedAt": "2026-07-17T11:35:00+08:00",
   "notes": [
-    "arch-v1 缺位：锚定 merged audit + arch-delivery-gate DELIV-NO-SR-VIEW。",
+    "F1：checklist 锚定 design-v1；业务命令仍对齐 merged audit + 用户维禁 SR 降级。",
     "dependsOn inventory；registry 初版可与 WO-ARCH-TRACE-REGISTRY-01 并行。"
   ],
   "releasePlan": {

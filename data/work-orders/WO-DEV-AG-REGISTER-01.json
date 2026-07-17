@@ -1,6 +1,6 @@
 {
   "id": "WO-DEV-AG-REGISTER-01",
-  "kind": "qa",
+  "kind": "dev",
   "title": "OpenClaw 注册评审方 agent（chenfangxian/chenfangduan）",
   "status": "done",
   "projectId": "vcompany-v1",
@@ -23,9 +23,8 @@
     "memberId": "human-vp",
     "displayName": "陈小五-VP"
   },
-  "templateRef": "docs/templates/工单_qa.md",
   "goal": "PO/调度在 OpenClaw gateway 注册 chenfangxian、chenfangduan；补齐 outbox；ag_readiness_lib PASS 后再开 GO②",
-  "roleNote": "运行时注册属 PO/VP；非系统工程师（2026-06-17 总裁纠正派单策略）",
+  "roleNote": "F5：prefix=WO-DEV 与 kind=dev 对齐（原 kind=qa 冲突）；运行时注册属 PO/VP，验收挂 DEV-OUTBOX/DEV-GATE。",
   "skillRef": {
     "promptBaseline": "wo-issue",
     "minLevel": "routine",
@@ -77,6 +76,8 @@
       "id": "REG-V1",
       "actor": "ag-main",
       "action": "注册两 agent 并写 outbox",
+      "qualityGoalId": "DEV-OUTBOX-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-OUTBOX-01",
       "command": "openclaw agents list --json",
       "evidence": "data/ag-main/outbox/WO-DEV-AG-REGISTER-01.json",
       "expect": "chenfangxian+chenfangduan in list"
@@ -85,6 +86,8 @@
       "id": "REG-V2",
       "actor": "human-vp",
       "action": "机读 readiness",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
       "command": "python3 -c \"import sys; sys.path.insert(0,'scripts'); from wo_routing_lib import validate_wo_owner; import json; wo=json.load(open('data/work-orders/WO-DEV-AG-REGISTER-01.json')); print(validate_wo_owner(wo))\"",
       "evidence": "scripts/ag_readiness_lib.py",
       "expect": "ok"
@@ -98,8 +101,19 @@
     "data/projects/vcompany-v1/project-norms.json#roleModelMap",
     "data/chenfangxian/AGENTS.md",
     "data/chenfangduan/AGENTS.md",
-    "scripts/ag_readiness_lib.py"
+    "scripts/ag_readiness_lib.py",
+    "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-B06-PLAN-CONTINUE-AND-IPD-WO-KIND.json#P2.findings.C7"
   ],
   "createdAt": "2026-06-17T15:55:00+08:00",
-  "updatedAt": "2026-06-18T11:35:00+08:00"
+  "updatedAt": "2026-07-17T11:35:00+08:00",
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "pre-C10",
+    "targetBuild": "backlog",
+    "deliveryClass": "pre-c10-material",
+    "inferredFrom": "override",
+    "note": "F5 kind=dev 对齐；历史 B04 已不在 builds[]，挂 backlog 供 lint；原 WO_OVERRIDES 指向 V1R100C10B04"
+  }
 }
