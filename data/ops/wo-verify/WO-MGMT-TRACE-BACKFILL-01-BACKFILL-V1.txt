@@ -1,9 +1,9 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=750397a2d8cab80c758485347240e46b04145851
-gitRev=750397a2d8cab80c758485347240e46b04145851
+commit=b6b825ee6ff13f7498a58a27975eb5c36488c74a
+gitRev=b6b825ee6ff13f7498a58a27975eb5c36488c74a
 exit=1
-at=2026-07-17T16:50:58.140153+08:00
+at=2026-07-17T16:50:58.340135+08:00
 FAIL missing gate script: scripts/vc-traceability-gate.py
 blockedBy=WO-DEV-TRACE-GATE-01
 completedBatches=1
