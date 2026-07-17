@@ -9,9 +9,14 @@ from pathlib import Path
 
 from vcompany_paths import VC
 
-_SCRIPTS = VC / "scripts"
-if str(_SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(_SCRIPTS))
+# Prefer this checkout's scripts over primary dataRoot sibling.
+_SCRIPTS = Path(__file__).resolve().parent
+_PRIMARY_SCRIPTS = VC / "scripts"
+for _p in (_PRIMARY_SCRIPTS, _SCRIPTS):
+    s = str(_p)
+    if s in sys.path:
+        sys.path.remove(s)
+    sys.path.insert(0, s)
 
 _TEAM_CHANNEL_HEALTH = VC / "data" / "team-channel-health.json"
 _DEPRECATED_SNAPSHOT = VC / "data" / "ops" / "health-snapshot-latest.json"

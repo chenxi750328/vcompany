@@ -10,9 +10,10 @@ VC = Path("/home/cx/vcompany")
 CFG = VC / "data/president-channel-config.json"
 TEAM = VC / "data/team-members.json"
 # Prefer checkoutDir scripts (18766 codeRoot) over primary /home/cx/vcompany/scripts.
+# insert(0) 后插的在前：先 primary 再 checkout。
 _SCRIPTS = Path(__file__).resolve().parent
 _PRIMARY_SCRIPTS = VC / "scripts"
-for _p in (_SCRIPTS, _PRIMARY_SCRIPTS):
+for _p in (_PRIMARY_SCRIPTS, _SCRIPTS):
     s = str(_p)
     if s in sys.path:
         sys.path.remove(s)
