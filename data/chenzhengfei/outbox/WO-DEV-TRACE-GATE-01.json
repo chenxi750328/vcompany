@@ -26,7 +26,7 @@
   ],
   "git": {
     "branch": "feature/ft-infra-trace-b06",
-    "commit": "21aa91f349f2fa91a92318a644bb825f4a490b6f",
+    "commit": "9f7bb85b2fa1b3186a5c6a8990d1b4a4dd8318c6",
     "baseBranch": "origin/main"
   },
   "verify": [
