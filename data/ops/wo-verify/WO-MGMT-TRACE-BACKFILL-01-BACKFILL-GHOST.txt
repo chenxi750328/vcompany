@@ -1,0 +1,8 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=778a387089cae89d34f485f2da8fffa3fd77fdc1
+gitRev=778a387089cae89d34f485f2da8fffa3fd77fdc1
+exit=0
+at=2026-07-17T16:50:24.579531+08:00
+OK BACKFILL-GHOST refs=['WO-ARCH-TRACE-REGISTRY-01', 'WO-ARCH-TRACE-REGISTRY-01']
+

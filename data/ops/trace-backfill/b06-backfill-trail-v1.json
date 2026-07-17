@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "b06-backfill-trail-v1",
+  "woId": "WO-MGMT-TRACE-BACKFILL-01",
+  "projectId": "vcompany-v1",
+  "buildCode": "B06",
+  "createdAt": "2026-07-17T16:47:30+08:00",
+  "updatedAt": "2026-07-17T16:48:30+08:00",
+  "memberId": "ag-chenxiaoer",
+  "taskId": "TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC",
+  "registryRef": "data/projects/vcompany-v1/trace-registry.json",
+  "dependsOn": [
+    "WO-ARCH-TRACE-REGISTRY-01"
+  ],
+  "blockedBy": [
+    {
+      "woId": "WO-DEV-TRACE-GATE-01",
+      "reason": "scripts/vc-traceability-gate.py 尚未落盘；BACKFILL-V1 的 gate --gate 预检将红（红着交付合法）"
+    }
+  ],
+  "note": "S5 回填批1：gov-console 测试方案/用例 + 系统设计 SR-EXEC-DASHBOARD 方言→canonicalId；与 registry 并行。",
+  "samplePaths": [
+    "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+    "docs/03-ipd/m0-design/gov-console-测试用例_V3.md",
+    "docs/03-ipd/VC-V1-需求分析和系统设计.md"
+  ],
+  "batches": [
+    {
+      "batchId": "batch-01-gov-console-hmi",
+      "role": "po+te-docs",
+      "status": "completed",
+      "completedAt": "2026-07-17T16:48:30+08:00",
+      "items": [
+        {
+          "deliverable": "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+          "role": "te",
+          "dialectRefs": [
+            "SR-EXEC-DASHBOARD",
+            "FT-EXEC-02",
+            "FT-EXEC-03"
+          ],
+          "canonicalRefs": [
+            "SR-HMI-EXEC-DASHBOARD-001",
+            "FT-VP-ROUTINE-001",
+            "FT-HMI-EXECUTIVE-001",
+            "OR-VP-ROUTINE-001",
+            "OR-HMI-001",
+            "AR-COMP-DASHBOARD-001"
+          ],
+          "action": "frontmatter+矩阵行补 canonicalId；方言保留为 alias 标注"
+        },
+        {
+          "deliverable": "docs/03-ipd/m0-design/gov-console-测试用例_V3.md",
+          "role": "te",
+          "dialectRefs": [
+            "SR-EXEC-DASHBOARD",
+            "SR-IF-PRESIDENT-UI"
+          ],
+          "canonicalRefs": [
+            "SR-HMI-EXEC-DASHBOARD-001",
+            "OR-VP-ROUTINE-001",
+            "AR-COMP-DASHBOARD-001"
+          ],
+          "action": "SR-Ref 改挂 canonical；dialectAlias 脚注"
+        },
+        {
+          "deliverable": "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+          "role": "se",
+          "dialectRefs": [
+            "SR-EXEC-DASHBOARD"
+          ],
+          "canonicalRefs": [
+            "SR-HMI-EXEC-DASHBOARD-001"
+          ],
+          "action": "§SR 标题改 canonicalId；保留 dialectAlias 行"
+        }
+      ]
+    },
+    {
+      "batchId": "batch-02-reviews-templates",
+      "role": "po",
+      "status": "pending",
+      "note": "data/reviews 本仓无独立目录物；templates 待后续批；等 gate 绿后扩扫"
+    }
+  ],
+  "selfCheck": {
+    "checklistRef": "data/role-standards/checklists/mgmt-v1.json",
+    "items": [
+      {
+        "id": "MGMT-GHOST-01",
+        "result": "precheck"
+      },
+      {
+        "id": "MGMT-LINT-01",
+        "result": "precheck"
+      },
+      {
+        "id": "MGMT-RP-HONEST-01",
+        "result": "mapped-to-BACKFILL-V1"
+      }
+    ]
+  }
+}

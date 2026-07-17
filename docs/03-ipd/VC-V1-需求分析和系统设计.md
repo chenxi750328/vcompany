@@ -2388,8 +2388,9 @@ M1 目标：所有里程碑均有 JSON 工作流定义，PO 通过 `WO-IPD-PHASE
 └────────┴─────────────────────────────────────────────────────────────────┘
 ```
 
-#### SR-EXEC-DASHBOARD · 总裁控制台与待办清单
+#### SR-HMI-EXEC-DASHBOARD-001 · 总裁控制台与待办清单
 
+> **canonicalId**: `SR-HMI-EXEC-DASHBOARD-001` · **dialectAlias**: `SR-EXEC-DASHBOARD` → `data/projects/vcompany-v1/trace-registry.json#dialectAliases`  
 > **SR功能**：总裁控制台：待办清单（需签批/决策）+ 关键指标卡 + 快速导航
 
 | 场景ID | 触发/前置 | 输入 | 系统行为 | 输出 |

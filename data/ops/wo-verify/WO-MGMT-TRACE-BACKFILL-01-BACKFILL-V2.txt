@@ -1,0 +1,7 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=778a387089cae89d34f485f2da8fffa3fd77fdc1
+gitRev=778a387089cae89d34f485f2da8fffa3fd77fdc1
+exit=0
+at=2026-07-17T16:50:24.579531+08:00
+{"ok": true, "checked": 3, "samples": ["docs/03-ipd/m0-design/gov-console-测试方案_V3.md", "docs/03-ipd/m0-design/gov-console-测试用例_V3.md", "docs/03-ipd/VC-V1-需求分析和系统设计.md"]}
