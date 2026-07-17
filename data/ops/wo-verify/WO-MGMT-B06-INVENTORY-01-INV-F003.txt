@@ -1,7 +1,7 @@
 cwd=/home/cx/vcompany
 branch=feature/ft-infra-trace-b06
-commit=692a5712df5dc291d55e9741db016ab13e6a7efe
-gitRev=692a5712df5dc291d55e9741db016ab13e6a7efe
+commit=ffcb9b31ea565c39cec35534cecdddf7f36cadfa
+gitRev=ffcb9b31ea565c39cec35534cecdddf7f36cadfa
 exit=0
 ok=true
 count=7
