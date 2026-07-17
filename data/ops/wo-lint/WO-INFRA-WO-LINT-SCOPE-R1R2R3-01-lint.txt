@@ -1,6 +1,6 @@
 cwd=/home/cx/vcompany
 branch=feature/wo-infra-lint-scope-r1r2r3
-commit=d82231d05b0c5e617e67c52a487b07beb40b1e50
+commit=e5b272de154dd244dc113a066bc74ad0a3e15414
 exit=0
 {
   "ok": true,
@@ -9,7 +9,7 @@ exit=0
   },
   "warnings": {
     "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json": [
-      "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01: tip diff outside pathScope (R3): ['data/chenfangzhu/done/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json', 'data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC.json', 'data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json', 'data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json', 'data/chenzhengfei/inbox/TASK-20260717-W1-DEV-UQ-HEALTH-EXEC.json', 'data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json'] …(+91) (扩 CCB scope 或缩提交后再 lint)"
+      "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01: tip diff outside pathScope (R3): ['data/chenfangzhu/done/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json', 'data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC.json', 'data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json', 'data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json', 'data/chenzhengfei/inbox/TASK-20260717-W1-DEV-UQ-HEALTH-EXEC.json', 'data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json'] …(+92) (扩 CCB scope 或缩提交后再 lint)"
     ]
   }
 }

@@ -1,6 +1,6 @@
 cwd=/home/cx/vcompany
 branch=feature/wo-infra-lint-scope-r1r2r3
-commit=d82231d05b0c5e617e67c52a487b07beb40b1e50
+commit=e5b272de154dd244dc113a066bc74ad0a3e15414
 exit=0
 data/chenfangzhu/done/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json
 data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json
@@ -58,6 +58,10 @@ data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-EXEC-UQ-LIVE-verify.txt
 data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-EXEC-UQ-PR-verify.txt
 data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-EXEC-UQ-TDD-verify.txt
 data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-INFRA-NO-EXIST-01.txt
+data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-OUTBOX.txt
+data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-PR.txt
+data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-TDD.txt
+data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-WIRE.txt
 data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-EXEC-INV-F003-verify.txt
 data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-EXEC-INV-LINT-verify.txt
 data/ops/wo-verify/WO-MGMT-B06-INVENTORY-01-EXEC-INV-V1-verify.txt
@@ -96,12 +100,25 @@ data/work-orders/WO-TEST-TEMPLATE-DEV-01.json
 docs/03-ipd/m0-design/B06-CANONICAL-user-dim-v1.md
 "docs/03-ipd/m0-design/gov-console-\346\265\213\350\257\225\346\226\271\346\241\210_V3.md"
 "docs/03-ipd/m0-design/gov-console-\346\265\213\350\257\225\347\224\250\344\276\213_V3.md"
+"docs/04-ops/WO\351\252\214\350\257\201\345\221\275\344\273\244LINT-R1R2R3_V1.md"
 scripts/m0-test-case-gate.py
 scripts/m0-test-coverage-matrix-gate.py
 scripts/m0-test-plan-gate.py
 scripts/vc-traceability-gate.py
 scripts/wo-verify-b06-inventory-inv-f003.py
+scripts/wo-verify-command-lint.py
+tests/fixtures/wo-lint-r123/r1_syntax_error.json
+tests/fixtures/wo-lint-r123/r2_depends_on_exempt.json
+tests/fixtures/wo-lint-r123/r2_missing_no_exempt.json
+tests/fixtures/wo-lint-r123/r2_producer_wo.json
+tests/fixtures/wo-lint-r123/r2_self_pathscope_exempt.json
+tests/fixtures/wo-lint-r123/r3_pathscope_wo.json
 tests/unit/test_m0_test_case_gate.py
 tests/unit/test_m0_test_coverage_matrix_gate.py
 tests/unit/test_m0_test_plan_gate.py
 tests/unit/test_vc_traceability_gate.py
+tests/unit/test_wo_verify_command_lint_r123.py
+
+pathScopeRuling=PASS
+pathScopeBasis=tip-commit-files⊆gitStrategy.pathScope (decoded names)
+branchTipHasUnrelated=yes (R3 warning only; not LINT-R-PR FAIL)

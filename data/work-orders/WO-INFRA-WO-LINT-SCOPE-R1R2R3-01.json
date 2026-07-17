@@ -2,7 +2,7 @@
   "id": "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01",
   "kind": "dev",
   "title": "DEV·扩 wo-verify-command-lint R1语法/R2文件/R3 pathScope（克劳 LINT 范围不足）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P1",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -141,14 +141,15 @@
     "parallel-W2"
   ],
   "createdAt": "2026-07-17T17:46:20+08:00",
-  "updatedAt": "2026-07-17T17:46:20+08:00",
+  "updatedAt": "2026-07-17T17:55:43+08:00",
   "notes": [
     "kind=dev（infra-v1 checklist 缺位；wo-kind-checklist-map 须 checklistRef→dev-v1）；id 保留 INFRA 轨语义。",
     "R2 fail-closed 设计要点：缺文件默认 FAIL；豁免仅当 (a) 路径∈本 WO deliverables/pathScope（自产）或 (b) dependsOn 含生产者 WO 且其 deliverables 或 pathScope 明示该路径。BACKFILL 须 dependsOn 含 WO-DEV-TRACE-GATE-01 才豁免 vc-traceability-gate.py——本单不改 BACKFILL VERIF，只定 lint 规则；编排器另单可补 dependsOn。",
     "R3：默认 warning；CLI --tip-scope 升闸进 --gate；勿在本单改业务 WO pathScope。",
     "防递归：LINT-R-TDD/WIRE 证明 R1R2R3；LINT-R-SELF 仅结构反作弊。",
     "禁止派发/代执行/改 chenkelao outbox；禁止宣称执行完成。",
-    "【证据头硬要求】verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+    "【证据头硬要求】verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=",
+    "【dispatch-check 2026-07-17T17:55:43+08:00】EXEC PASS → awaiting_acceptance；evidence=data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-EXEC-verify.txt；outbox=DISPATCH-CHECK-20260717-LINT-R1R2R3.json"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",

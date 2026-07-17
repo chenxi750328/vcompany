@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "dispatch-check-outbox-v1",
+  "id": "DISPATCH-CHECK-20260717-LINT-R1R2R3",
+  "at": "2026-07-17T17:55:43+08:00",
+  "checker": "vc-wo-checker",
+  "auth": {
+    "vpInbox": "data/human-vp/inbox/chenkelao-W1执行根因-LINT范围不足-20260717.json",
+    "orchestrate": "data/ops/wo-orchestrate/outbox/ORCHESTRATE-20260717-LINT-R1R2R3.json",
+    "presidentOrder": "处理审计意见继续",
+    "wave": "LINT-R1R2R3-parallel",
+    "note": "并行扩 LINT，不挡主链；禁改业务 VERIF / 禁写 chenkelao outbox / 禁开 UQ"
+  },
+  "preflight": {
+    "l2Gate": {
+      "command": "python3 scripts/role-l2-truth-source-gate.py --skill vc-wo-dispatch-check --gate",
+      "exitCode": 0
+    },
+    "lint": {
+      "path": "data/ops/wo-lint/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-lint.txt",
+      "exitCode": 0
+    },
+    "preDispatch": {
+      "command": "python3 scripts/vp-inflow-process-gate.py --mode pre-dispatch --wo WO-INFRA-WO-LINT-SCOPE-R1R2R3-01 --gate",
+      "exitCode": 0,
+      "cp1": "PASS",
+      "peer": "skipped-no-peerReview"
+    }
+  },
+  "dispatch": {
+    "taskId": "TASK-20260717-LINT-R1R2R3-EXEC",
+    "inbox": "data/chenzhengfei/inbox/TASK-20260717-LINT-R1R2R3-EXEC.json",
+    "subagentType": "chenzhengfei",
+    "nodeId": "EXEC",
+    "executorOutbox": "data/chenzhengfei/outbox/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json",
+    "E2E3": "paths+verify[]+preflightEmbedded+complianceReceipt.gateResult=PASS"
+  },
+  "ok": true,
+  "overall": "PASS",
+  "workOrders": [
+    {
+      "woId": "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01",
+      "agentId": "ag-chenzhengfei",
+      "subagentType": "chenzhengfei",
+      "inbox": "data/chenzhengfei/inbox/TASK-20260717-LINT-R1R2R3-EXEC.json",
+      "outbox": "data/chenzhengfei/outbox/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json",
+      "taskId": "TASK-20260717-LINT-R1R2R3-EXEC",
+      "overall": "PASS",
+      "statusAfter": "awaiting_acceptance",
+      "executorCommit": "e5b272de154dd244dc113a066bc74ad0a3e15414",
+      "verifications": [
+        {
+          "id": "LINT-R-TDD",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-TDD.txt",
+          "result": "PASS",
+          "headerOk": true
+        },
+        {
+          "id": "LINT-R-WIRE",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-WIRE.txt",
+          "result": "PASS",
+          "headerOk": true
+        },
+        {
+          "id": "LINT-R-PR",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-PR.txt",
+          "result": "PASS",
+          "pathScopeRuling": "PASS",
+          "headerOk": true
+        },
+        {
+          "id": "LINT-R-OUTBOX",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-OUTBOX.txt",
+          "result": "PASS",
+          "headerOk": true
+        },
+        {
+          "id": "LINT-R-SELF",
+          "exit": 0,
+          "evidence": "data/ops/wo-lint/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-lint.txt",
+          "result": "PASS",
+          "extraEvidence": "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-SELF.txt",
+          "note": "R3 tip-diff outside pathScope as warnings only (default; not --tip-scope)"
+        }
+      ],
+      "combinedEvidence": "data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-EXEC-verify.txt"
+    }
+  ],
+  "notDone": [
+    "未代 VP 关单（须 vp-acceptance-gate）",
+    "未改业务 WO VERIF",
+    "未写 chenkelao/outbox",
+    "未开 UQ"
+  ]
+}

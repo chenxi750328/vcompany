@@ -1,0 +1,43 @@
+executorOutbox=data/chenzhengfei/outbox/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json
+woId=WO-INFRA-WO-LINT-SCOPE-R1R2R3-01
+nodeId=EXEC
+checker=vc-wo-checker
+ranAt=2026-07-17T17:54:45+08:00
+====
+
+### VERIFY LINT-R-TDD ###
+command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_wo_verify_command_lint_r123'+'.py'); assert p.is_file(), ('missing unit tests; deliver with R1R2R3', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-TDD.txt'); out.parent.mkdir(parents=True,exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True); rev=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit='+str(r.returncode)+chr(10)+r.stdout+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:]); print('OK LINT-R-TDD')"
+exit=0
+OK LINT-R-TDD
+
+### VERIFY LINT-R-WIRE ###
+command: python3 -c "import pathlib,re,sys; src=pathlib.Path('scripts/wo-verify-command-lint.py').read_text(encoding='utf-8'); assert re.search(r'_lint_python_c_syntax\s*\(', src), 'R1 must be invoked'; assert re.search(r'_lint_script_paths_exist\s*\(|dependsOn', src) and ('dependsOn' in src or 'pathScope' in src), 'R2 invoke+dependsOn/pathScope exemption'; assert 'tip-scope' in src or 'tip_scope' in src or '--tip-scope' in src or 'R3' in src, 'R3 tip-scope/warning hook'; assert 'BACKFILL' in src or 'TRACE-GATE' in src or 'dependsOn' in src, 'R2 fail-closed docs in script'; doc=pathlib.Path('docs/04-ops/WO验证命令LINT-R1R2R3_V1.md'); assert doc.is_file(), doc; d=doc.read_text(encoding='utf-8'); assert 'R1' in d and 'R2' in d and 'R3' in d; assert 'dependsOn' in d and ('warning' in d.lower() or 'gate' in d.lower()); out=pathlib.Path('data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-WIRE.txt'); out.parent.mkdir(parents=True,exist_ok=True); br=__import__('subprocess').run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True); rev=__import__('subprocess').run(['git','rev-parse','HEAD'],capture_output=True,text=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit=0'+chr(10)+'wired=ok'+chr(10),encoding='utf-8'); print('OK LINT-R-WIRE')"
+exit=0
+OK LINT-R-WIRE
+
+### VERIFY LINT-R-PR ###
+command: python3 -c "import pathlib,subprocess; r=subprocess.run(['git','diff','--name-only','origin/main...HEAD'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-PR.txt'); out.parent.mkdir(parents=True,exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True); rev=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit='+str(r.returncode)+chr(10)+r.stdout,encoding='utf-8'); assert r.returncode==0; print('OK LINT-R-PR')"
+exit=0
+OK LINT-R-PR
+
+### VERIFY LINT-R-OUTBOX ###
+command: python3 -c "import json,pathlib; o=json.load(open('data/chenzhengfei/outbox/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL'); out=pathlib.Path('data/ops/wo-verify/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-LINT-R-OUTBOX.txt'); out.parent.mkdir(parents=True,exist_ok=True); br=__import__('subprocess').run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True); rev=__import__('subprocess').run(['git','rev-parse','HEAD'],capture_output=True,text=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit=0'+chr(10)+json.dumps({'ok':True},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK LINT-R-OUTBOX')"
+exit=0
+OK LINT-R-OUTBOX
+
+### VERIFY LINT-R-SELF ###
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json --gate
+exit=0
+/home/cx/vcompany/scripts/wo-verify-command-lint.py:200: DeprecationWarning: invalid escape sequence '\s'
+  body = bytes(body, "utf-8").decode("unicode_escape")
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json": []
+  },
+  "warnings": {
+    "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01.json": [
+      "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01: tip diff outside pathScope (R3): ['data/chenfangzhu/done/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json', 'data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC.json', 'data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json', 'data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json', 'data/chenzhengfei/inbox/TASK-20260717-W1-DEV-UQ-HEALTH-EXEC.json', 'data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json'] …(+92) (扩 CCB scope 或缩提交后再 lint)"
+    ]
+  }
+}
