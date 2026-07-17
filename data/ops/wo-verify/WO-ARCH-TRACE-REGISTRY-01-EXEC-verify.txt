@@ -1,0 +1,11 @@
+cwd=/home/cx/vcompany
+branch=feature/ft-infra-trace-b06
+commit=d178e5c632cc64c02382474d73a0889531e5a086
+gitRev=d178e5c632cc64c02382474d73a0889531e5a086
+exit=0
+verifyId=EXEC-summary
+at=2026-07-17T16:49:42+08:00
+---
+REG-R1=0
+REG-ALIAS=0
+REG-LINT=0
