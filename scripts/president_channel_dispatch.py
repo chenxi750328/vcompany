@@ -12,6 +12,7 @@ TEAM = VC / "data/team-members.json"
 _SCRIPTS = VC / "scripts"
 if str(_SCRIPTS) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS))
+from operational_health_lib import enrich_agents_with_health  # noqa: E402
 from president_dispatch_options_lib import enrich_agent  # noqa: E402
 
 
@@ -58,4 +59,4 @@ def list_routable_agents() -> list[dict]:
         )
         seen_ids.add(mid)
 
-    return agents
+    return enrich_agents_with_health(agents)

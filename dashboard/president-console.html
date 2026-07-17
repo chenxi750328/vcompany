@@ -621,6 +621,15 @@
       apiStatusEl.innerHTML = '<span class="dot"></span><span>' + escapeHtml(text) + '</span>';
     }
 
+    function agentHealthLabel(h) {
+      if (!h || typeof h !== 'object') return '健康?';
+      if (h.source === 'unknown' || h.ok === null) return '未知';
+      if (h.ok && h.heartbeatFresh) return '健康';
+      if (h.loopRunning === false) return 'loop停';
+      if (!h.heartbeatFresh) return '心跳死';
+      return '异常';
+    }
+
     function fillAgentSelect() {
       if (!targetAgentEl) return;
       targetAgentEl.innerHTML = '';
@@ -632,8 +641,12 @@
       for (const a of agents) {
         const opt = document.createElement('option');
         opt.value = a.memberId;
-        opt.textContent = a.label || a.memberId;
-        if (a.subtitle) opt.title = a.subtitle;
+        const hTag = a.health ? (' · ' + agentHealthLabel(a.health)) : '';
+        opt.textContent = (a.label || a.memberId) + hTag;
+        const h = a.health || {};
+        opt.title = (a.subtitle || '') +
+          (h.truthRef ? (' · 真源:' + h.truthRef) : '') +
+          (h.severity ? (' · ' + h.severity) : '');
         targetAgentEl.appendChild(opt);
       }
       if (agents.some(a => a.memberId === saved)) targetAgentEl.value = saved;
@@ -732,7 +745,9 @@
       const mOpt = targetModelEl && targetModelEl.selectedOptions && targetModelEl.selectedOptions[0];
       const bTxt = bOpt ? bOpt.textContent : '';
       const mTxt = mOpt ? mOpt.textContent : '';
+      const h = a.health || {};
       routeHintEl.textContent = base
+        + (h.truthRef ? ' · 健康:' + agentHealthLabel(h) + '(' + h.truthRef + ')' : '')
         + (bTxt ? ' · 后端: ' + bTxt : '')
         + (mTxt ? ' · 模型: ' + mTxt : '');
     }

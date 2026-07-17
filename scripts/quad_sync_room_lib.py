@@ -100,6 +100,17 @@ def list_meeting_candidates(*, refresh_registry: bool = False) -> list[dict]:
             continue
         label, role = _participant_label(mid, row)
         ready = check_openclaw_member_ready(mid)
+        from operational_health_lib import check_meeting_seat_eligible  # noqa: E402
+
+        seat = check_meeting_seat_eligible(mid)
+        seat_ok = bool(seat.get("eligible"))
+        channel_ok = bool(ready.get("ok"))
+        can_join = channel_ok and seat_ok
+        reason = ""
+        if not channel_ok:
+            reason = str(ready.get("reason") or "not_ready")
+        elif not seat_ok:
+            reason = str(seat.get("reason") or "health_fail_closed")
         out.append(
             {
                 "memberId": mid,
@@ -107,8 +118,9 @@ def list_meeting_candidates(*, refresh_registry: bool = False) -> list[dict]:
                 "role": role,
                 "orgRole": row.get("orgRole") or "",
                 "channel": row.get("channel") or "",
-                "ready": bool(ready.get("ok")),
-                "reason": "" if ready.get("ok") else str(ready.get("reason") or "not_ready"),
+                "ready": can_join,
+                "reason": reason,
+                "health": seat.get("health"),
                 "defaultSelected": mid in _DEFAULT_ATTENDEES,
             }
         )

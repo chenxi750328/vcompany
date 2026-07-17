@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "health-snapshot-deprecated-v1",
+  "deprecated": true,
+  "disabledAt": "2026-07-16T00:00:00+08:00",
+  "reason": "UQ-4: corpse stderr snapshot isolated; use data/team-channel-health.json",
+  "replacement": "data/team-channel-health.json",
+  "ok": false
+}

@@ -201,7 +201,8 @@ def check_loop_health(role: str) -> dict:
         heartbeat_ok = False
 
     rearm = loop_rearm_needed(role)
-    ok = running and (heartbeat_ok or wake_unconsumed(role) is False)
+    # fail-closed (UQ-2/UQ-3): 进程在跑但心跳缺失/过期不得判 OK
+    ok = running and heartbeat_ok
     if wake_unconsumed(role) and not running:
         ok = False
 
