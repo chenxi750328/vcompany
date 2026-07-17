@@ -6,7 +6,7 @@
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [
-    "WO-TEST-TEMPLATE-HARDEN-01"
+    "WO-TEST-TEMPLATE-APPLY-01"
   ],
   "owner": {
     "memberId": "ag-chenzhengqi",
@@ -14,12 +14,13 @@
     "role": "test",
     "note": "TE 主笔正式方案+用例；独立评审人≠作者（Q-TST-REV-INDEP）；禁止自评。"
   },
-  "goal": "产出正式测试方案与测试用例交付件，覆盖本 buildScopeInventory 内每个登记 OR/FT/SR/AR × 正常+异常+DFX（下限=登记对象三维覆盖；不是只写陈克劳提议的约 14 条）。G1~G5（健康真实性、派单 E2E、签批 E2E、数据可信、多真源一致）为必含子集，并扩展到可测负路径/DFX；另须含会议/入席相关用例。强制挂 Q-TST-COV-OR/FT/SR/AR + Q-TST-REV-INDEP（独立评审人≠作者）。明确禁止把 B07 七探针当作合格系统测基线。依赖 WO-TEST-TEMPLATE-HARDEN-01（模版/门禁升闸后按新纪律成文）。UQ 缺陷修复（WO-DEV-UQ-HEALTH-TRUTH-01）可并行；健康类用例须可执行于修复后真源。禁止本轮建 CI 可信追溯 M1–M5 施工单。",
+  "goal": "产出正式测试方案与测试用例交付件，覆盖本 buildScopeInventory 内每个登记 OR/FT/SR/AR × 正常+异常+DFX（下限=登记对象三维覆盖；不是只写陈克劳提议的约 14 条）。G1~G5（健康真实性、派单 E2E、签批 E2E、数据可信、多真源一致）为必含子集，并扩展到可测负路径/DFX；另须含会议/入席相关用例。强制挂 Q-TST-COV-OR/FT/SR/AR + Q-TST-REV-INDEP（独立评审人≠作者）。明确禁止把 B07 七探针当作合格系统测基线。依赖 WO-TEST-TEMPLATE-APPLY-01（HARDEN superseded；模版/门禁升闸后按新纪律成文）。UQ 缺陷修复（WO-DEV-UQ-HEALTH-TRUTH-01）可并行；健康类用例须可执行于修复后真源。禁止本轮建 CI 可信追溯 M1–M5 施工单。",
   "deliverables": [
     "docs/03-ipd/m0-design/SYS-COV-FULL-测试方案_V1.md — 含 buildScopeInventory、层×维度覆盖矩阵、UAT/回归分离、禁 B07 七探针基线声明",
     "docs/03-ipd/m0-design/SYS-COV-FULL-测试用例_V1.md — 每登记 ID×正常/异常/DFX；含 G1~G5 扩展与会议/入席；OR-Ref/AR-Ref；断言深度",
     "data/reviews/REV-testcase-SYS-COV-FULL-*.json — 独立评审记录（reviewer≠author）",
-    "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-*.txt — verification 证据"
+    "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-*.txt — verification 证据",
+    "F-003：方案/用例交付件须含 checklist 自检节（disposition follow/tailor/waive + 证据位置；G-CHK-01 防缺节）"
   ],
   "links": {
     "sourceRef": [
@@ -30,7 +31,12 @@
       "data/chenkelao/outbox/AUDIT-20260715-USERLEVEL-QUALITY-ASSESSMENT-AND-SYS-CASE-GAPS.json#sysCaseGaps.proposedNewCases",
       "data/chenkelao/outbox/AUDIT-20260715-USERLEVEL-QUALITY-ASSESSMENT-AND-SYS-CASE-GAPS.json#sysCaseGaps.coverageRule",
       "data/work-orders/WO-TEST-TEMPLATE-HARDEN-01.json",
-      "data/role-standards/checklists/test-v1.json"
+      "data/role-standards/checklists/test-v1.json",
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260716-MERGED-PLAN-BATCH-R2.json",
+      "data/work-orders/WO-TEST-TEMPLATE-APPLY-01.json"
     ],
     "assessId": "VP-ASSESS-20260716-TEST-TEMPLATE-QUALITY-ROOTCAUSE",
     "auditId": "AUDIT-20260715-USERLEVEL-QUALITY-ASSESSMENT-AND-SYS-CASE-GAPS",
@@ -48,28 +54,30 @@
   "verification": [
     {
       "id": "SCF-V1",
-      "processRef": "⑤ 验证 · Q-TST-001 方案门禁（依赖 TEMPLATE-HARDEN 落盘）",
+      "processRef": "⑤ 验证 · Q-TST-001 方案门禁（依赖 TEMPLATE-APPLY 落盘）",
       "qualityGoalId": "Q-TST-001",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-001",
-      "action": "锚定 Q-TST-001；dependsOn 门禁脚本落盘后 --gate。bootstrap 同 COV-GATE-V1（建单期 pathlib 拼接）",
-      "command": "python3 -c \"import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-test-plan-gate'+'.py'); assert p.is_file(), ('missing plan-gate; need WO-TEST-TEMPLATE-HARDEN-01', p); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-SYS-COV-FULL-01-Q-TST-001'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n'+r.stdout+'\\n'+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:]); blob=(r.stdout or '')+(r.stderr or '');\ntry:\n j=json.loads(blob[blob.find('{'):blob.rfind('}')+1]) if '{' in blob else {};\nexcept Exception: j={}\nif j: assert j.get('ok') is True, j\nprint('OK SCF-V1')\"",
+      "action": "锚定 Q-TST-001；dependsOn 门禁脚本落盘后 --gate。bootstrap 同 COV-GATE-V1（建单期 pathlib 拼接） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-test-plan-gate'+'.py'); assert p.is_file(), ('missing plan-gate; need WO-TEST-TEMPLATE-APPLY-01', p); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-SYS-COV-FULL-01-Q-TST-001'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n'+r.stdout+'\\n'+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:]); blob=(r.stdout or '')+(r.stderr or '');\ntry:\n j=json.loads(blob[blob.find('{'):blob.rfind('}')+1]) if '{' in blob else {};\nexcept Exception: j={}\nif j: assert j.get('ok') is True, j\nprint('OK SCF-V1')\"",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-001.txt",
       "expect": {
         "exitCode": 0,
         "jsonPath": "ok",
-        "equals": true
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
       "id": "SCF-V2",
-      "processRef": "⑤ 验证 · Q-TST-002 用例门禁（依赖 TEMPLATE-HARDEN 落盘）",
+      "processRef": "⑤ 验证 · Q-TST-002 用例门禁（依赖 TEMPLATE-APPLY 落盘）",
       "qualityGoalId": "Q-TST-002",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-002",
-      "action": "锚定 Q-TST-002；bootstrap 同 COV-GATE-V1",
-      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-test-case-gate'+'.py'); assert p.is_file(), ('missing case-gate; need WO-TEST-TEMPLATE-HARDEN-01', p); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-SYS-COV-FULL-01-Q-TST-002'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n'+r.stdout+'\\n'+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:]); print('OK SCF-V2')\"",
+      "action": "锚定 Q-TST-002；bootstrap 同 COV-GATE-V1 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('scripts')/('m0-test-case-gate'+'.py'); assert p.is_file(), ('missing case-gate; need WO-TEST-TEMPLATE-APPLY-01', p); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify')/('WO-TEST-SYS-COV-FULL-01-Q-TST-002'+'.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n'+r.stdout+'\\n'+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:]); print('OK SCF-V2')\"",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-002.txt",
       "expect": {
-        "exitCode": 0
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -77,13 +85,14 @@
       "processRef": "⑤ 验证 · Q-TST-003 可机械执行",
       "qualityGoalId": "Q-TST-003",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-003",
-      "action": "参数化自 Q-TST-003",
+      "action": "参数化自 Q-TST-003 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-exec-gate.py --gate",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-003.txt",
       "expect": {
         "exitCode": 0,
         "jsonPath": "ok",
-        "equals": true
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -91,12 +100,13 @@
       "processRef": "⑤ 验证 · TST-TRACE-01 OR/AR-Ref",
       "qualityGoalId": "TST-TRACE-01",
       "checklistRef": "data/role-standards/checklists/test-v1.json#TST-TRACE-01",
-      "action": "参数化自 TST-TRACE-01：module=SYS-COV-FULL",
+      "action": "参数化自 TST-TRACE-01：module=SYS-COV-FULL | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "rg -n 'OR-Ref|AR-Ref' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-TST-TRACE-01.txt",
       "expect": {
         "exitCode": 0,
-        "minMatches": 1
+        "minMatches": 1,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -104,12 +114,13 @@
       "processRef": "⑤ 验证 · TST-FAIL-01 负路径",
       "qualityGoalId": "TST-FAIL-01",
       "checklistRef": "data/role-standards/checklists/test-v1.json#TST-FAIL-01",
-      "action": "参数化自 TST-FAIL-01",
+      "action": "参数化自 TST-FAIL-01 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "rg -n 'forbidden|负路径|NEG' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-TST-FAIL-01.txt",
       "expect": {
         "exitCode": 0,
-        "minMatches": 1
+        "minMatches": 1,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -117,11 +128,12 @@
       "processRef": "⑤ 验证 · INV-1-NEG",
       "qualityGoalId": "INV-1-NEG",
       "checklistRef": "data/role-standards/checklists/test-v1.json#INV-1-NEG",
-      "action": "参数化自 INV-1-NEG",
+      "action": "参数化自 INV-1-NEG | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "rg -n 'INV-1|绕过.*dispatch|ag_dispatch' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md || test -f data/ccb/waivers/INV-1-SYS-COV-FULL.json",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-INV-1-NEG.txt",
       "expect": {
-        "exitCode": 0
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -129,11 +141,12 @@
       "processRef": "⑤ 验证 · INV-2-NEG",
       "qualityGoalId": "INV-2-NEG",
       "checklistRef": "data/role-standards/checklists/test-v1.json#INV-2-NEG",
-      "action": "参数化自 INV-2-NEG",
+      "action": "参数化自 INV-2-NEG | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "rg -n 'INV-2|cost-ledger|空转' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md || test -f data/ccb/waivers/INV-2-SYS-COV-FULL.json",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-INV-2-NEG.txt",
       "expect": {
-        "exitCode": 0
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -141,11 +154,12 @@
       "processRef": "⑤ 验证 · INV-3-NEG",
       "qualityGoalId": "INV-3-NEG",
       "checklistRef": "data/role-standards/checklists/test-v1.json#INV-3-NEG",
-      "action": "参数化自 INV-3-NEG",
+      "action": "参数化自 INV-3-NEG | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "rg -n 'INV-3|假绿|手改状态' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md || test -f data/ccb/waivers/INV-3-SYS-COV-FULL.json",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-INV-3-NEG.txt",
       "expect": {
-        "exitCode": 0
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -153,11 +167,12 @@
       "processRef": "⑤ 验证 · INV-4-NEG",
       "qualityGoalId": "INV-4-NEG",
       "checklistRef": "data/role-standards/checklists/test-v1.json#INV-4-NEG",
-      "action": "参数化自 INV-4-NEG",
+      "action": "参数化自 INV-4-NEG | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "rg -n 'INV-4|无批示|伪造.*verdict' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md || test -f data/ccb/waivers/INV-4-SYS-COV-FULL.json",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-INV-4-NEG.txt",
       "expect": {
-        "exitCode": 0
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -165,11 +180,12 @@
       "processRef": "⑤ 验证 · INV-5-NEG",
       "qualityGoalId": "INV-5-NEG",
       "checklistRef": "data/role-standards/checklists/test-v1.json#INV-5-NEG",
-      "action": "参数化自 INV-5-NEG",
+      "action": "参数化自 INV-5-NEG | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "rg -n 'INV-5|fail-closed|readiness' docs/03-ipd/m0-design/SYS-COV-FULL-测试用例*.md || test -f data/ccb/waivers/INV-5-SYS-COV-FULL.json",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-INV-5-NEG.txt",
       "expect": {
-        "exitCode": 0
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -177,13 +193,14 @@
       "processRef": "⑤ 验证 · Q-TST-COV-OR",
       "qualityGoalId": "Q-TST-COV-OR",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-OR",
-      "action": "参数化自 Q-TST-COV-OR；artifact=全量用例交付件",
+      "action": "参数化自 Q-TST-COV-OR；artifact=全量用例交付件 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer OR --artifact docs/03-ipd/m0-design/SYS-COV-FULL-测试用例_V1.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-COV-OR.txt",
       "expect": {
         "exitCode": 0,
         "jsonPath": "ok",
-        "equals": true
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -191,13 +208,14 @@
       "processRef": "⑤ 验证 · Q-TST-COV-FT",
       "qualityGoalId": "Q-TST-COV-FT",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-FT",
-      "action": "参数化自 Q-TST-COV-FT",
+      "action": "参数化自 Q-TST-COV-FT | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer FT --artifact docs/03-ipd/m0-design/SYS-COV-FULL-测试用例_V1.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-COV-FT.txt",
       "expect": {
         "exitCode": 0,
         "jsonPath": "ok",
-        "equals": true
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -205,13 +223,14 @@
       "processRef": "⑤ 验证 · Q-TST-COV-SR",
       "qualityGoalId": "Q-TST-COV-SR",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-SR",
-      "action": "参数化自 Q-TST-COV-SR",
+      "action": "参数化自 Q-TST-COV-SR | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer SR --artifact docs/03-ipd/m0-design/SYS-COV-FULL-测试用例_V1.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-COV-SR.txt",
       "expect": {
         "exitCode": 0,
         "jsonPath": "ok",
-        "equals": true
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -219,13 +238,14 @@
       "processRef": "⑤ 验证 · Q-TST-COV-AR",
       "qualityGoalId": "Q-TST-COV-AR",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-AR",
-      "action": "参数化自 Q-TST-COV-AR",
+      "action": "参数化自 Q-TST-COV-AR | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer AR --artifact docs/03-ipd/m0-design/SYS-COV-FULL-测试用例_V1.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-COV-AR.txt",
       "expect": {
         "exitCode": 0,
         "jsonPath": "ok",
-        "equals": true
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -233,13 +253,27 @@
       "processRef": "⑤ 验证 · Q-TST-REV-INDEP",
       "qualityGoalId": "Q-TST-REV-INDEP",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-REV-INDEP",
-      "action": "参数化自 Q-TST-REV-INDEP；artifact=方案交付件（须 reviewer≠author）",
+      "action": "参数化自 Q-TST-REV-INDEP；artifact=方案交付件（须 reviewer≠author） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --check-rev-indep --artifact docs/03-ipd/m0-design/SYS-COV-FULL-测试方案_V1.md",
       "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-Q-TST-REV-INDEP.txt",
       "expect": {
         "exitCode": 0,
         "jsonPath": "revIndepOk",
-        "equals": true
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "SCF-F003",
+      "processRef": "⑤ 验证 · F-003 全量交付件 checklist 自检节",
+      "qualityGoalId": "Q-TST-001",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-001",
+      "action": "F-003：SYS-COV 方案与用例交付件均含 CHECKLIST 自检节，且含 disposition∈{follow,tailor,waive}（可机判；禁 echo OK） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import pathlib,re,subprocess,os;files=['docs/03-ipd/m0-design/SYS-COV-FULL-测试方案_V1.md','docs/03-ipd/m0-design/SYS-COV-FULL-测试用例_V1.md'];missing=[];for f in files: p=pathlib.Path(f); assert p.is_file(), ('missing deliverable',f); t=p.read_text(encoding='utf-8'); if not re.search(r'CHECKLIST|自检', t): missing.append((f,'no-CHECKLIST-section')); if not re.search(r'follow|tailor|waive', t, re.I): missing.append((f,'no-disposition'));assert not missing, missing;cwd=os.getcwd();br=subprocess.check_output(['git','rev-parse','--abbrev-ref','HEAD'],text=True).strip();rev=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();out=pathlib.Path('data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-SCF-F003.txt');out.parent.mkdir(parents=True,exist_ok=True);out.write_text('cwd='+cwd+'\\nbranch='+br+'\\ncommit='+rev+'\\nexit=0\\nok=true\\n',encoding='utf-8');print('OK SCF-F003')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-SCF-F003.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -281,6 +315,7 @@
       "SCF-COV-SR",
       "SCF-COV-AR",
       "SCF-REV-INDEP",
+      "SCF-F003",
       "SCF-LINT"
     ],
     "commitPolicy": "commit 首行 [WO-TEST-SYS-COV-FULL-01]"
@@ -293,12 +328,15 @@
     "not-fourteen-only"
   ],
   "createdAt": "2026-07-16T09:09:41+08:00",
-  "updatedAt": "2026-07-16T17:17:38+08:00",
+  "updatedAt": "2026-07-17T11:00:00+08:00",
   "notes": [
     "下限=buildScopeInventory 内每个登记 OR/FT/SR/AR × 正常/异常/DFX；G1~G5 为必含子集而非上限。",
     "禁止把 B07 七探针当合格系统测基线。",
     "dependsOn WO-TEST-TEMPLATE-HARDEN-01；与 WO-DEV-UQ-HEALTH-TRUTH-01 并行相关但不硬依赖。",
-    "verification 全部参数化自 test-v1；禁止自创 command。"
+    "verification 全部参数化自 test-v1；禁止自创 command。",
+    "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。",
+    "【F-003】交付件须含 checklist 自检节（disposition∈{follow,tailor,waive} + 证据/理由）；可机判缺节=FAIL；禁止 echo OK / 纯存在性。",
+    "dependsOn：HARDEN 已 superseded → 改为 WO-TEST-TEMPLATE-APPLY-01（A3/R2）。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -311,5 +349,26 @@
     "inferredFrom": "plan",
     "sliceId": null,
     "note": "全量系统测包 · B13 backlog；挡 B06 重开用户验收质量下限 · A2 MERGED-BATCH remediation B06+standalone"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json#todaysOpinionsProcessed[EXEC-EVIDENCE-DEHYDRATION]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": [
+        "cwd=",
+        "branch=",
+        "commit=|gitRev=",
+        "exit="
+      ],
+      "missingAny": "checker_invalid_evidence",
+      "note": "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
   }
 }

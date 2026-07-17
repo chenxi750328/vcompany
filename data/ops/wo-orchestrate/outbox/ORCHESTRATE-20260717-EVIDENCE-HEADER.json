@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "wo-orchestrate-receipt-v1",
+  "id": "ORCHESTRATE-20260717-EVIDENCE-HEADER",
+  "agent": "vc-wo-orchestrator",
+  "at": "2026-07-17T11:05:00+08:00",
+  "upstream": {
+    "auditR2": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260716-MERGED-PLAN-BATCH-R2.json",
+    "auditNotice": "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+    "vpProgress": "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json",
+    "redevPlan": "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json",
+    "w1Preconditions": "VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions"
+  },
+  "purpose": "W1派发前：verification 证据头硬要求 + F-003 checklist 自检节；不派发 EXEC",
+  "changes": {
+    "evidenceHeader": {
+      "field": "executorContract.verifyEvidenceHeader",
+      "requiredKeys": [
+        "cwd=",
+        "branch=",
+        "commit=|gitRev=",
+        "exit="
+      ],
+      "appliedTo": [
+        "WO-ARCH-TRACE-REGISTRY-01",
+        "WO-MGMT-TRACE-BACKFILL-01",
+        "WO-MGMT-B06-INVENTORY-01",
+        "WO-TEST-TEMPLATE-DEV-01",
+        "WO-DEV-UQ-HEALTH-TRUTH-01",
+        "WO-TEST-TEMPLATE-APPLY-01",
+        "WO-TEST-COV-MATRIX-RULES-01",
+        "WO-MGMT-WO-LINT-TEST-COV-01",
+        "WO-TEST-SYS-COV-FULL-01"
+      ],
+      "checkerRule": "缺任一项 → 无效证据"
+    },
+    "F003_checklistSelfCheck": {
+      "WO-TEST-TEMPLATE-APPLY-01": "TAP-F003",
+      "WO-TEST-SYS-COV-FULL-01": "SCF-F003",
+      "WO-MGMT-B06-INVENTORY-01": "INV-F003"
+    },
+    "dependsOnFix": {
+      "WO-TEST-SYS-COV-FULL-01": {
+        "from": [
+          "WO-TEST-TEMPLATE-HARDEN-01"
+        ],
+        "to": [
+          "WO-TEST-TEMPLATE-APPLY-01"
+        ]
+      }
+    },
+    "HARDEN": {
+      "woId": "WO-TEST-TEMPLATE-HARDEN-01",
+      "status": "superseded",
+      "unchanged": true
+    }
+  },
+  "modifiedWOs": [
+    "WO-ARCH-TRACE-REGISTRY-01",
+    "WO-MGMT-TRACE-BACKFILL-01",
+    "WO-MGMT-B06-INVENTORY-01",
+    "WO-TEST-TEMPLATE-DEV-01",
+    "WO-DEV-UQ-HEALTH-TRUTH-01",
+    "WO-TEST-TEMPLATE-APPLY-01",
+    "WO-TEST-COV-MATRIX-RULES-01",
+    "WO-MGMT-WO-LINT-TEST-COV-01",
+    "WO-TEST-SYS-COV-FULL-01"
+  ],
+  "lintPaths": [
+    "data/ops/wo-lint/WO-ARCH-TRACE-REGISTRY-01-lint.txt",
+    "data/ops/wo-lint/WO-MGMT-TRACE-BACKFILL-01-lint.txt",
+    "data/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-TEMPLATE-DEV-01-lint.txt",
+    "data/ops/wo-lint/WO-DEV-UQ-HEALTH-TRUTH-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-TEMPLATE-APPLY-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-COV-MATRIX-RULES-01-lint.txt",
+    "data/ops/wo-lint/WO-MGMT-WO-LINT-TEST-COV-01-lint.txt",
+    "data/ops/wo-lint/WO-TEST-SYS-COV-FULL-01-lint.txt"
+  ],
+  "lintExitCode": 0,
+  "branch": "feature/wo-orchestrate-merged-batch-a1-a4",
+  "commitHash": null,
+  "notDone": [
+    "派发 EXEC",
+    "写 chenkelao/outbox",
+    "关单"
+  ]
+}

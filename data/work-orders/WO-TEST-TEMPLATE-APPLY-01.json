@@ -5,7 +5,9 @@
   "status": "open",
   "priority": "P0",
   "projectId": "vcompany-v1",
-  "dependsOn": ["WO-TEST-TEMPLATE-DEV-01"],
+  "dependsOn": [
+    "WO-TEST-TEMPLATE-DEV-01"
+  ],
   "owner": {
     "memberId": "ag-chenzhengqi",
     "displayName": "陈正齐",
@@ -18,7 +20,8 @@
     "docs/templates/交付件_测试用例.md — T-2/T-3",
     "docs/templates/交付件_测试报告.md — T-5",
     "data/role-standards/checklists/test-v1.json — 若改 rule 指向，保持 verificationRule 可机跑",
-    "data/ops/wo-verify/WO-TEST-TEMPLATE-APPLY-01-*.txt — verification 证据"
+    "data/ops/wo-verify/WO-TEST-TEMPLATE-APPLY-01-*.txt — verification 证据",
+    "docs/templates/* — F-003：模版须含「业界规范 CHECKLIST」自检节（disposition follow/tailor/waive + 证据）"
   ],
   "links": {
     "sourceRef": [
@@ -26,7 +29,11 @@
       "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#remediationFromAudit[A3]",
       "data/work-orders/WO-TEST-TEMPLATE-DEV-01.json",
       "data/work-orders/WO-TEST-TEMPLATE-HARDEN-01.json",
-      "data/role-standards/checklists/test-v1.json"
+      "data/role-standards/checklists/test-v1.json",
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260716-MERGED-PLAN-BATCH-R2.json"
     ],
     "auditId": "AUDIT-VP-SESSION-20260716-MERGED-PLAN-BATCH",
     "supersedes": "WO-TEST-TEMPLATE-HARDEN-01",
@@ -38,70 +45,116 @@
       "processRef": "⑤ 验证 · Q-TST-001 方案 gate（DEV 脚本 · 验产出）",
       "qualityGoalId": "Q-TST-001",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-001",
-      "action": "参数化 Q-TST-001：m0-test-plan-gate.py --gate exit 0（脚本由 DEV 交付）",
+      "action": "参数化 Q-TST-001：m0-test-plan-gate.py --gate exit 0（脚本由 DEV 交付） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-plan-gate.py --gate",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-APPLY-01-Q-TST-001.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
     },
     {
       "id": "TAP-V2",
       "processRef": "⑤ 验证 · Q-TST-002 用例 gate（DEV 脚本 · 验产出）",
       "qualityGoalId": "Q-TST-002",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-002",
-      "action": "参数化 Q-TST-002：m0-test-case-gate.py --gate exit 0",
+      "action": "参数化 Q-TST-002：m0-test-case-gate.py --gate exit 0 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-case-gate.py --gate",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-APPLY-01-Q-TST-002.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
     },
     {
       "id": "TAP-COV-OR",
       "processRef": "⑤ 验证 · Q-TST-COV-OR",
       "qualityGoalId": "Q-TST-COV-OR",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-OR",
-      "action": "参数化 Q-TST-COV-OR：coverage-matrix --gate --layer OR",
+      "action": "参数化 Q-TST-COV-OR：coverage-matrix --gate --layer OR | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer OR --artifact docs/templates/交付件_测试方案.md",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-APPLY-01-Q-TST-COV-OR.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
     },
     {
       "id": "TAP-COV-FT",
       "processRef": "⑤ 验证 · Q-TST-COV-FT",
       "qualityGoalId": "Q-TST-COV-FT",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-FT",
-      "action": "参数化 Q-TST-COV-FT",
+      "action": "参数化 Q-TST-COV-FT | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer FT --artifact docs/templates/交付件_测试用例.md",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-APPLY-01-Q-TST-COV-FT.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
     },
     {
       "id": "TAP-COV-SR",
       "processRef": "⑤ 验证 · Q-TST-COV-SR",
       "qualityGoalId": "Q-TST-COV-SR",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-SR",
-      "action": "参数化 Q-TST-COV-SR",
+      "action": "参数化 Q-TST-COV-SR | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer SR --artifact docs/templates/交付件_测试用例.md",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-APPLY-01-Q-TST-COV-SR.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
     },
     {
       "id": "TAP-COV-AR",
       "processRef": "⑤ 验证 · Q-TST-COV-AR",
       "qualityGoalId": "Q-TST-COV-AR",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-AR",
-      "action": "参数化 Q-TST-COV-AR",
+      "action": "参数化 Q-TST-COV-AR | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer AR --artifact docs/templates/交付件_测试用例.md",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-APPLY-01-Q-TST-COV-AR.txt",
-      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
     },
     {
       "id": "TAP-REV-INDEP",
       "processRef": "⑤ 验证 · Q-TST-REV-INDEP",
       "qualityGoalId": "Q-TST-REV-INDEP",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-REV-INDEP",
-      "action": "参数化 Q-TST-REV-INDEP：--check-rev-indep",
+      "action": "参数化 Q-TST-REV-INDEP：--check-rev-indep | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --check-rev-indep --artifact docs/templates/交付件_测试方案.md",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-APPLY-01-Q-TST-REV-INDEP.txt",
-      "expect": {"exitCode": 0, "jsonPath": "revIndepOk", "equals": true}
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "revIndepOk",
+        "equals": true,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "TAP-F003",
+      "processRef": "⑤ 验证 · F-003 模版 checklist 自检节",
+      "qualityGoalId": "Q-TST-001",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-001",
+      "action": "F-003：三份测试模版均含 CHECKLIST 自检节标题，且出现 disposition 关键词 follow/tailor/waive（可机判；禁 echo OK） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import pathlib,re,subprocess,os;files=['docs/templates/交付件_测试方案.md','docs/templates/交付件_测试用例.md','docs/templates/交付件_测试报告.md'];missing=[];for f in files: p=pathlib.Path(f); assert p.is_file(), f; t=p.read_text(encoding='utf-8'); if not re.search(r'CHECKLIST', t): missing.append((f,'no-CHECKLIST')); if not re.search(r'follow|tailor|waive', t, re.I): missing.append((f,'no-disposition'));assert not missing, missing;cwd=os.getcwd();br=subprocess.check_output(['git','rev-parse','--abbrev-ref','HEAD'],text=True).strip();rev=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();out=pathlib.Path('data/ops/wo-verify/WO-TEST-TEMPLATE-APPLY-01-TAP-F003.txt');out.parent.mkdir(parents=True,exist_ok=True);out.write_text('cwd='+cwd+'\\nbranch='+br+'\\ncommit='+rev+'\\nexit=0\\nok=true\\n',encoding='utf-8');print('OK TAP-F003')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-APPLY-01-TAP-F003.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
     },
     {
       "id": "TAP-LINT",
@@ -111,7 +164,9 @@
       "action": "对本 WO 跑 wo-verify-command-lint --gate",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-TEMPLATE-APPLY-01.json --gate",
       "evidence": "data/ops/wo-lint/WO-TEST-TEMPLATE-APPLY-01-lint.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     }
   ],
   "gitStrategy": {
@@ -133,16 +188,25 @@
       "TAP-COV-SR",
       "TAP-COV-AR",
       "TAP-REV-INDEP",
+      "TAP-F003",
       "TAP-LINT"
     ],
     "commitPolicy": "commit 首行 [WO-TEST-TEMPLATE-APPLY-01]"
   },
-  "tags": ["TEMPLATE-APPLY", "T-1", "T-5", "CI-TRACE-S4", "P0"],
+  "tags": [
+    "TEMPLATE-APPLY",
+    "T-1",
+    "T-5",
+    "CI-TRACE-S4",
+    "P0"
+  ],
   "createdAt": "2026-07-16T17:20:00+08:00",
-  "updatedAt": "2026-07-16T17:20:00+08:00",
+  "updatedAt": "2026-07-17T11:00:00+08:00",
   "notes": [
     "A3 APPLY 段：dependsOn TEMPLATE-DEV；gate 脚本非本单交付物。",
-    "supersedes WO-TEST-TEMPLATE-HARDEN-01 的模版+gate验产出部分。"
+    "supersedes WO-TEST-TEMPLATE-HARDEN-01 的模版+gate验产出部分。",
+    "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。",
+    "【F-003】交付件须含 checklist 自检节（disposition∈{follow,tailor,waive} + 证据/理由）；可机判缺节=FAIL；禁止 echo OK / 纯存在性。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -154,5 +218,26 @@
     "deliveryClass": "standalone",
     "sliceId": "ft-infra-trace-b06",
     "note": "CI 追溯 S4-APPLY · MERGED-BATCH A3 拆分"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json#todaysOpinionsProcessed[EXEC-EVIDENCE-DEHYDRATION]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": [
+        "cwd=",
+        "branch=",
+        "commit=|gitRev=",
+        "exit="
+      ],
+      "missingAny": "checker_invalid_evidence",
+      "note": "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
   }
 }

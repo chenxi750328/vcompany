@@ -26,7 +26,11 @@
       "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#verdict_S0.corrected[0]",
       "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#twoTracks_parallel.infraTrack_CI追溯.chain[4]",
       "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json#dualTracks.infraTrack.chain[4]",
-      "data/work-orders/WO-ARCH-TRACE-REGISTRY-01.json"
+      "data/work-orders/WO-ARCH-TRACE-REGISTRY-01.json",
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260716-MERGED-PLAN-BATCH-R2.json"
     ],
     "parallelWith": "WO-ARCH-TRACE-REGISTRY-01",
     "auditCorrected": "S5-backfill-parallel-with-S1"
@@ -37,11 +41,12 @@
       "processRef": "⑤ 验证 · R1 回填后 trace-gate 绿",
       "qualityGoalId": "MGMT-RP-HONEST-01",
       "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-RP-HONEST-01",
-      "action": "backfill-trail 在盘且至少 1 批 completed；vc-traceability-gate --gate exit 0（registry+refs 双向无孤儿）",
+      "action": "backfill-trail 在盘且至少 1 批 completed；vc-traceability-gate --gate exit 0（registry+refs 双向无孤儿） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 -c \"import json,pathlib,subprocess,sys; trail=pathlib.Path('data/ops/trace-backfill/b06-backfill-trail-v1.json'); t=json.loads(trail.read_text(encoding='utf-8')); batches=t.get('batches') or []; done=[b for b in batches if b.get('status')=='completed']; assert done, ('no completed batch', batches); p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); r=subprocess.run([sys.executable,str(p),'--gate','--json'],capture_output=True,text=True); assert r.returncode==0, (r.returncode,r.stderr[-400:]); out=pathlib.Path('data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V1.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+chr(10)+r.stdout,encoding='utf-8'); print('OK BACKFILL-V1', len(done))\"",
       "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V1.txt",
       "expect": {
-        "exitCode": 0
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -49,11 +54,12 @@
       "processRef": "⑤ 验证 · 方言归零（样例抽检）",
       "qualityGoalId": "MGMT-CCB-BASELINE-01",
       "checklistRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R1_追溯",
-      "action": "backfill-trail 声明的样例交付件不得仍含 SR-EXEC-DASHBOARD 类方言作唯一 ref；须 canonical 或 aliases 已映射",
+      "action": "backfill-trail 声明的样例交付件不得仍含 SR-EXEC-DASHBOARD 类方言作唯一 ref；须 canonical 或 aliases 已映射 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 -c \"import json,pathlib,re,sys; t=json.loads(pathlib.Path('data/ops/trace-backfill/b06-backfill-trail-v1.json').read_text(encoding='utf-8')); samples=t.get('samplePaths') or [x.get('deliverable') for b in (t.get('batches') or []) for x in (b.get('items') or []) if x.get('deliverable')]; assert samples, 'need sample deliverables'; dialect=re.compile(r'SR-EXEC-[A-Z0-9-]+|方言'); bad=[];\nfor sp in samples[:8]:\n p=pathlib.Path(str(sp));\n if not p.is_file(): continue\n txt=p.read_text(encoding='utf-8',errors='ignore');\n if dialect.search(txt) and not re.search(r'canonicalId|OR-|FT-|SR-|AR-', txt): bad.append(str(sp));\nassert not bad, ('dialect-only refs remain',bad); out=pathlib.Path('data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V2.txt'); out.write_text(json.dumps({'ok':True,'checked':len(samples)},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK BACKFILL-V2')\"",
       "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-V2.txt",
       "expect": {
-        "exitCode": 0
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -61,11 +67,12 @@
       "processRef": "⑤ 验证 · MGMT-GHOST-01 dependsOn",
       "qualityGoalId": "MGMT-GHOST-01",
       "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-GHOST-01",
-      "action": "参数化自 MGMT-GHOST-01",
+      "action": "参数化自 MGMT-GHOST-01 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 -c \"import json,pathlib,re,sys; wo=json.load(open('data/work-orders/WO-MGMT-TRACE-BACKFILL-01.json')); refs=list(wo.get('dependsOn') or []);\nfor s in ((wo.get('links') or {}).get('sourceRef') or []):\n  m=re.search(r'(WO-[A-Z0-9-]+)', str(s));\n  if m: refs.append(m.group(1))\nmiss=[r for r in refs if r.startswith('WO-') and not pathlib.Path(f'data/work-orders/{r}.json').is_file()]; assert not miss, ('MGMT-GHOST-01', miss); print('OK BACKFILL-GHOST')\"",
       "evidence": "data/ops/wo-verify/WO-MGMT-TRACE-BACKFILL-01-BACKFILL-GHOST.txt",
       "expect": {
-        "exitCode": 0
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
       }
     },
     {
@@ -108,10 +115,11 @@
     "P0"
   ],
   "createdAt": "2026-07-16T14:52:00+08:00",
-  "updatedAt": "2026-07-16T17:17:38+08:00",
+  "updatedAt": "2026-07-17T11:00:00+08:00",
   "notes": [
     "与 WO-ARCH-TRACE-REGISTRY-01 初版并行；追溯 gate 脚本由 WO-DEV-TRACE-GATE-01 交付。",
-    "禁止代写 chenkelao outbox。"
+    "禁止代写 chenkelao outbox。",
+    "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -121,5 +129,26 @@
     "buildCode": "B06",
     "deliveryClass": "milestone-batch",
     "redevPlanRef": "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json#todaysOpinionsProcessed[EXEC-EVIDENCE-DEHYDRATION]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": [
+        "cwd=",
+        "branch=",
+        "commit=|gitRev=",
+        "exit="
+      ],
+      "missingAny": "checker_invalid_evidence",
+      "note": "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
   }
 }

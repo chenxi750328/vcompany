@@ -27,7 +27,11 @@
       "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260716-MERGED-PLAN-BATCH.json#findings[A3]",
       "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#remediationFromAudit[A3]",
       "data/work-orders/WO-TEST-TEMPLATE-HARDEN-01.json",
-      "data/role-standards/checklists/test-v1.json"
+      "data/role-standards/checklists/test-v1.json",
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions",
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260716-MERGED-PLAN-BATCH-R2.json"
     ],
     "auditId": "AUDIT-VP-SESSION-20260716-MERGED-PLAN-BATCH",
     "supersedesFragment": "WO-TEST-TEMPLATE-HARDEN-01#DEV-segment",
@@ -39,30 +43,39 @@
       "processRef": "⑤ 验证 · Q-TST-001 plan-gate 脚本行为（pytest）",
       "qualityGoalId": "Q-TST-001",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-001",
-      "action": "pytest test_m0_test_plan_gate.py 覆盖 plan-gate 正/负样本；禁止本单直接 m0-test-plan-gate.py --gate 自证",
+      "action": "pytest test_m0_test_plan_gate.py 覆盖 plan-gate 正/负样本；禁止本单直接 m0-test-plan-gate.py --gate 自证 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_m0_test_plan_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with plan gate', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-001.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n',encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK TDEV-V1')\"",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-001.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
     },
     {
       "id": "TDEV-V2",
       "processRef": "⑤ 验证 · Q-TST-002 case-gate 脚本行为（pytest）",
       "qualityGoalId": "Q-TST-002",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-002",
-      "action": "pytest test_m0_test_case_gate.py 覆盖 case-gate 正/负样本",
+      "action": "pytest test_m0_test_case_gate.py 覆盖 case-gate 正/负样本 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_m0_test_case_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with case gate', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-002.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n',encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK TDEV-V2')\"",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-002.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
     },
     {
       "id": "TDEV-V3",
       "processRef": "⑤ 验证 · Q-TST-COV-OR coverage-matrix gate 脚本行为（pytest）",
       "qualityGoalId": "Q-TST-COV-OR",
       "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-OR",
-      "action": "pytest test_m0_test_coverage_matrix_gate.py 覆盖 matrix gate 按登记 ID 枚举正/负样本",
+      "action": "pytest test_m0_test_coverage_matrix_gate.py 覆盖 matrix gate 按登记 ID 枚举正/负样本 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=（缺项 checker 无效）",
       "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_m0_test_coverage_matrix_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with cov gate', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-COV-OR.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+'\\n',encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK TDEV-V3')\"",
       "evidence": "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-Q-TST-COV-OR.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
     },
     {
       "id": "TDEV-LINT",
@@ -72,7 +85,9 @@
       "action": "对本 WO 跑 wo-verify-command-lint --gate",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-TEMPLATE-DEV-01.json --gate",
       "evidence": "data/ops/wo-lint/WO-TEST-TEMPLATE-DEV-01-lint.txt",
-      "expect": {"exitCode": 0}
+      "expect": {
+        "exitCode": 0
+      }
     }
   ],
   "gitStrategy": {
@@ -88,15 +103,27 @@
       "tests/unit/test_m0_test_coverage_matrix_gate.py",
       "data/ops/wo-verify/WO-TEST-TEMPLATE-DEV-01-"
     ],
-    "relatedVerifyIds": ["TDEV-V1", "TDEV-V2", "TDEV-V3", "TDEV-LINT"],
+    "relatedVerifyIds": [
+      "TDEV-V1",
+      "TDEV-V2",
+      "TDEV-V3",
+      "TDEV-LINT"
+    ],
     "commitPolicy": "commit 首行 [WO-TEST-TEMPLATE-DEV-01]"
   },
-  "tags": ["TEMPLATE-DEV", "G-1", "G-2", "CI-TRACE-S4", "P0"],
+  "tags": [
+    "TEMPLATE-DEV",
+    "G-1",
+    "G-2",
+    "CI-TRACE-S4",
+    "P0"
+  ],
   "createdAt": "2026-07-16T17:20:00+08:00",
-  "updatedAt": "2026-07-16T17:20:00+08:00",
+  "updatedAt": "2026-07-17T11:00:00+08:00",
   "notes": [
     "A3 拆分 DEV 段：verification 禁引用本单自产 gate --gate（审计 TH-V1 循环空转）。",
-    "APPLY 段见 WO-TEST-TEMPLATE-APPLY-01；原 HARDEN superseded。"
+    "APPLY 段见 WO-TEST-TEMPLATE-APPLY-01；原 HARDEN superseded。",
+    "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -108,5 +135,26 @@
     "deliveryClass": "standalone",
     "sliceId": "ft-infra-trace-b06",
     "note": "CI 追溯 S4-DEV · MERGED-BATCH A3 拆分"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json#todaysOpinionsProcessed[EXEC-EVIDENCE-DEHYDRATION]",
+      "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": [
+        "cwd=",
+        "branch=",
+        "commit=|gitRev=",
+        "exit="
+      ],
+      "missingAny": "checker_invalid_evidence",
+      "note": "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
   }
 }
