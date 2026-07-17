@@ -1,0 +1,26 @@
+cwd=/home/cx/vcompany
+exit=0
+stdout:
+{
+  "ok": true,
+  "gate": "vc-traceability-gate",
+  "registry": "data/projects/vcompany-v1/trace-registry.json",
+  "trail": "data/ops/trace-backfill/b06-backfill-trail-v1.json",
+  "entityCount": 43,
+  "aliasCount": 9,
+  "scanPaths": [
+    "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+    "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+    "docs/03-ipd/m0-design/gov-console-测试用例_V3.md"
+  ],
+  "backfillItems": 3,
+  "orphans": {
+    "forward": [],
+    "reverse": []
+  },
+  "orphanCount": 0,
+  "failures": [],
+  "evidence": "scripts/vc-traceability-gate.py"
+}
+
+stderr:

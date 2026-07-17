@@ -3,22 +3,37 @@
   "projectId": "vcompany-v1",
   "buildCode": "B06",
   "createdAt": "2026-07-16T15:20:00+08:00",
-  "updatedAt": "2026-07-17T16:46:47+08:00",
+  "updatedAt": "2026-07-17T17:40:00+08:00",
   "owner": "ag-chenfangzhu",
-  "woId": "WO-ARCH-TRACE-REGISTRY-01",
+  "woId": "WO-ARCH-B06-CANONICAL-01",
+  "priorWoId": "WO-ARCH-TRACE-REGISTRY-01",
+  "userDimRef": "docs/03-ipd/m0-design/B06-CANONICAL-user-dim-v1.md",
+  "convergeCrId": "CR-B06-INV-20260716-03",
   "sourceRefs": [
     "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准.R1_追溯",
     "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#twoTracks_parallel.infraTrack_CI追溯.chain[0]",
     "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V2.json#dualTracks.infraTrack.chain[0]",
     "data/projects/vcompany-v1/b06-inventory-v1.json",
-    "docs/03-ipd/VC-V1-需求分析和系统设计.md"
+    "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+    "docs/03-ipd/m0-design/B06-CANONICAL-user-dim-v1.md",
+    "data/work-orders/WO-ARCH-B06-CANONICAL-01.json"
   ],
-  "note": "B06+CI-TRACE S1 canonical 真源：覆盖 inventory 7域登记 OR/FT/SR/AR；方言经 dialectAliases 收敛；禁方言作 canonical",
+  "note": "B06+CI-TRACE：S1 registry + S2 用户维收敛（CR-B06-INV-20260716-03 六 ID）；方言经 dialectAliases；禁方言作 canonical",
   "checklistSelfCheck": {
-    "DESIGN-TRACE-01": "entities 四层均非空；canonicalId 正则 ^(OR|FT|SR|AR)-",
+    "DESIGN-TRACE-01": "entities 含 SR-HMI-TEAM-MANAGE/SR-AG-PROFILE-SCHEMA/SR-AG-CAPABILITY-ASSESS/SR-VERIFY-HEADLESS/AR-COMP-IDENTITY-001/AR-COMP-SECRETARY-001",
     "DESIGN-ALIAS-01": "SR-EXEC-DASHBOARD→SR-HMI-EXEC-DASHBOARD-001 非自映射",
-    "DESIGN-LINT-01": "REG-LINT wo-verify-command-lint --gate"
+    "DESIGN-USER-DIM-01": "B06-CANONICAL-user-dim-v1.md 总裁/用户维；覆盖 AG团队管理/各AG的MD/能力测试",
+    "DESIGN-LAYER-01": "user-dim 可检索 FT/SR/AR",
+    "DESIGN-LINT-01": "CANON-LINT wo-verify-command-lint --gate"
   },
+  "convergeTargetIds": [
+    "SR-HMI-TEAM-MANAGE",
+    "SR-AG-PROFILE-SCHEMA",
+    "SR-AG-CAPABILITY-ASSESS",
+    "SR-VERIFY-HEADLESS",
+    "AR-COMP-IDENTITY-001",
+    "AR-COMP-SECRETARY-001"
+  ],
   "entities": [
     {
       "canonicalId": "OR-CAP-001",
@@ -203,10 +218,16 @@
       "layer": "SR",
       "title": "AG 岗位能力评估",
       "domain": "AG团队管理",
+      "domains": [
+        "AG团队管理",
+        "能力测试"
+      ],
       "status": "registered",
       "parentFt": [
         "FT-AG-CATALOG-001"
-      ]
+      ],
+      "userDimRef": "docs/03-ipd/m0-design/B06-CANONICAL-user-dim-v1.md#4",
+      "convergeCrId": "CR-B06-INV-20260716-03"
     },
     {
       "canonicalId": "SR-AG-PROFILE-SCHEMA",
@@ -216,7 +237,9 @@
       "status": "registered",
       "parentFt": [
         "FT-AG-CATALOG-001"
-      ]
+      ],
+      "userDimRef": "docs/03-ipd/m0-design/B06-CANONICAL-user-dim-v1.md#3",
+      "convergeCrId": "CR-B06-INV-20260716-03"
     },
     {
       "canonicalId": "SR-AG-ROLE-CATALOG",
@@ -266,7 +289,9 @@
       "status": "registered",
       "parentFt": [
         "FT-HMI-TEAM-BOARD-001"
-      ]
+      ],
+      "userDimRef": "docs/03-ipd/m0-design/B06-CANONICAL-user-dim-v1.md#2",
+      "convergeCrId": "CR-B06-INV-20260716-03"
     },
     {
       "canonicalId": "SR-IM-TEXT",
@@ -326,7 +351,9 @@
       "status": "registered",
       "parentFt": [
         "FT-VERIFY-DUAL-001"
-      ]
+      ],
+      "userDimRef": "docs/03-ipd/m0-design/B06-CANONICAL-user-dim-v1.md#4",
+      "convergeCrId": "CR-B06-INV-20260716-03"
     },
     {
       "canonicalId": "SR-VERIFY-NORMAL",
@@ -401,7 +428,9 @@
       "status": "registered",
       "parentSr": [
         "SR-AG-PROFILE-SCHEMA"
-      ]
+      ],
+      "userDimRef": "docs/03-ipd/m0-design/B06-CANONICAL-user-dim-v1.md#3",
+      "convergeCrId": "CR-B06-INV-20260716-03"
     },
     {
       "canonicalId": "AR-COMP-MEETING-001",
@@ -422,7 +451,10 @@
       "status": "registered",
       "parentSr": [
         "SR-MEETING-CLOSE"
-      ]
+      ],
+      "userDimRef": "docs/03-ipd/m0-design/B06-CANONICAL-user-dim-v1.md#5",
+      "convergeCrId": "CR-B06-INV-20260716-03",
+      "note": "CR-B06-INV-20260716-03 同批；用户维=会后纪要可信（只记不裁）"
     }
   ],
   "dialectAliases": {
