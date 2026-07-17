@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "wo-orchestrate-outbox-v1",
+  "id": "ORCHESTRATE-20260717-W2-PARTIAL-TRACE-CANONICAL",
+  "ts": "2026-07-17T17:30:00+08:00",
+  "actor": "vc-wo-orchestrator",
+  "kind": "create-wo-batch",
+  "wave": "W2_partial",
+  "authorization": {
+    "ref": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT.json#subjects.S5-W2",
+    "ruling": "W2 可部分开：仅 REGISTRY 下游无 BLOCK 项",
+    "dependsOn": {
+      "WO-ARCH-TRACE-REGISTRY-01": "PASS/awaiting_acceptance"
+    },
+    "notOpened": [
+      "依赖 INVENTORY FAIL 的后继",
+      "依赖 UQ FAIL 的后继",
+      "全量 W2（SYS-COV/QA-CONSIST/TEMPLATE-APPLY/CAPABILITY 等）"
+    ]
+  },
+  "upstream": [
+    "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT.json",
+    "data/human-vp/outbox/VP-PLAN-20260717-C10-B06-REDEV-V6.json#executeWaves.W2_after_S1",
+    "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#twoTracks_parallel.infraTrack_CI追溯"
+  ],
+  "mustInject": [
+    "task_packet 规范引用块（L2+checklist+自检）",
+    "rubric R1–R6",
+    "verify.txt 头 cwd/branch/commit|gitRev/exit"
+  ],
+  "workOrders": [
+    {
+      "woId": "WO-DEV-TRACE-GATE-01",
+      "path": "data/work-orders/WO-DEV-TRACE-GATE-01.json",
+      "owner": "ag-chenzhengfei",
+      "kind": "dev",
+      "dependsOn": ["WO-ARCH-TRACE-REGISTRY-01"],
+      "featureBranch": "feature/ft-infra-trace-b06",
+      "verificationIds": ["GATE-TDD", "GATE-RUN", "GATE-PR", "GATE-OUTBOX", "GATE-LINT"],
+      "lint": {
+        "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-TRACE-GATE-01.json --gate",
+        "evidence": "data/ops/wo-lint/WO-DEV-TRACE-GATE-01-lint.txt",
+        "exitCode": 0
+      },
+      "cp1": "data/ops/wo-spotcheck/WO-DEV-TRACE-GATE-01-cp1.json"
+    },
+    {
+      "woId": "WO-ARCH-B06-CANONICAL-01",
+      "path": "data/work-orders/WO-ARCH-B06-CANONICAL-01.json",
+      "owner": "ag-chenfangzhu",
+      "kind": "design",
+      "dependsOn": ["WO-ARCH-TRACE-REGISTRY-01"],
+      "featureBranch": "feature/ft-infra-trace-b06",
+      "verificationIds": ["CANON-TRACE", "CANON-ALIAS", "CANON-USER", "CANON-LAYER", "CANON-LINT"],
+      "lint": {
+        "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-ARCH-B06-CANONICAL-01.json --gate",
+        "evidence": "data/ops/wo-lint/WO-ARCH-B06-CANONICAL-01-lint.txt",
+        "exitCode": 0
+      },
+      "cp1": "data/ops/wo-spotcheck/WO-ARCH-B06-CANONICAL-01-cp1.json"
+    }
+  ],
+  "gates": {
+    "roleL2TruthSource": {
+      "command": "python3 scripts/role-l2-truth-source-gate.py --skill vc-wo-orchestrate --gate",
+      "exitCode": 0
+    }
+  },
+  "artifacts": [
+    "data/work-orders/WO-DEV-TRACE-GATE-01.json",
+    "data/work-orders/WO-ARCH-B06-CANONICAL-01.json",
+    "data/ops/wo-lint/WO-DEV-TRACE-GATE-01-lint.txt",
+    "data/ops/wo-lint/WO-ARCH-B06-CANONICAL-01-lint.txt",
+    "data/ops/wo-orchestrate/outbox/ORCHESTRATE-20260717-W2-PARTIAL-TRACE-CANONICAL.json"
+  ],
+  "notDone": [
+    "未派发 / 未代 checker 验真 / 未宣称节点 PASS",
+    "未写 chenkelao/outbox",
+    "未改交付物（gate 脚本 / user-dim 文档）"
+  ]
+}

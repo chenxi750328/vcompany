@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-DEV-TRACE-GATE-01",
+  "checkedAt": "2026-07-17T17:30:42+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "GATE-TDD",
+          "DEV-TDD-01"
+        ],
+        [
+          "GATE-RUN",
+          "DEV-LIVE-FAIL"
+        ],
+        [
+          "GATE-PR",
+          "DEV-PR-01"
+        ],
+        [
+          "GATE-OUTBOX",
+          "DEV-OUTBOX-01"
+        ],
+        [
+          "GATE-LINT",
+          "DEV-GATE-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

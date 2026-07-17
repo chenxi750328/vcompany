@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-ARCH-B06-CANONICAL-01",
+  "checkedAt": "2026-07-17T17:30:42+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "CANON-TRACE",
+          "DESIGN-TRACE-01"
+        ],
+        [
+          "CANON-ALIAS",
+          "DESIGN-ALIAS-01"
+        ],
+        [
+          "CANON-USER",
+          "DESIGN-USER-DIM-01"
+        ],
+        [
+          "CANON-LAYER",
+          "DESIGN-LAYER-01"
+        ],
+        [
+          "CANON-LINT",
+          "DESIGN-LINT-01"
+        ]
+      ]
+    },
+    {
+      "id": "P-PEER",
+      "msg": "peer declared ag-chenfangxian — 派发后须有 outbox"
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

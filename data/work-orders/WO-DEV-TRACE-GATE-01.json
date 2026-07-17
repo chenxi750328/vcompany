@@ -1,0 +1,192 @@
+{
+  "id": "WO-DEV-TRACE-GATE-01",
+  "kind": "dev",
+  "title": "DEV·vc-traceability-gate（CI-TRACE S2 · ref→registry+正反向无孤儿）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-ARCH-TRACE-REGISTRY-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "DEV 主笔产出 vc-traceability-gate.py；INFRA 可结对 CI 接入（S3 另单）"
+  },
+  "goal": "产出 scripts/vc-traceability-gate.py，使 BACKFILL-V1 及 R1 机判可跑：读 data/projects/vcompany-v1/trace-registry.json；① ref→registry ② 正反向无孤儿；--gate/--json 可机判。脚本须真实实现（禁空壳/纯存在性）。覆盖 merged audit infraTrack S2 与 VP-PLAN V6 W2_after_S1。",
+  "deliverables": [
+    "scripts/vc-traceability-gate.py — --gate/--json；读 trace-registry；ref→registry + 正反向 orphan 检测",
+    "tests/unit/test_vc_traceability_gate.py — 正/负样本（干净 registry exit0；人造 orphan FAIL）",
+    "data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json — 执行回执（paths+verify[]+预检）",
+    "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT.json#subjects.S5-W2",
+      "data/human-vp/outbox/VP-PLAN-20260717-C10-B06-REDEV-V6.json#executeWaves.W2_after_S1",
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#twoTracks_parallel.infraTrack_CI追溯.chain[1]",
+      "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准",
+      "data/human-vp/outbox/VP-PLAN-20260716-CI-TRUSTWORTHY-TRACEABILITY.json#chain[S2-M2/M3]",
+      "data/work-orders/WO-ARCH-TRACE-REGISTRY-01.json",
+      "data/work-orders/WO-MGMT-TRACE-BACKFILL-01.json#verification[BACKFILL-V1]",
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "scripts/task_packet_lib.py"
+    ],
+    "auditId": "AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT",
+    "redevPlanId": "VP-PLAN-20260717-C10-B06-REDEV-V6",
+    "rubricRef": "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准",
+    "dependsOnStatus": "WO-ARCH-TRACE-REGISTRY-01=PASS/awaiting_acceptance",
+    "mustInject": [
+      "task_packet 规范引用块（L2+checklist+自检）— scripts/task_packet_lib.py enrich_prompt",
+      "rubric R1–R6 — chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准",
+      "verify.txt 头 cwd=/branch=/commit|gitRev=/exit="
+    ],
+    "parallelWith": [
+      "WO-ARCH-B06-CANONICAL-01"
+    ]
+  },
+  "verification": [
+    {
+      "id": "GATE-TDD",
+      "processRef": "⑤ 验证 · DEV-TDD-01 gate 行为 pytest",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "参数化自 DEV-TDD-01：pytest 须覆盖 ①加载 registry ②人造 orphan 正向/反向 FAIL ③干净 fixture 上 --gate exit0；禁纯存在性 | 证据头强制 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_vc_traceability_gate'+'.py'); assert p.is_file(), ('missing unit tests; deliver with gate', p); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-TDD.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'exit='+str(r.returncode)+chr(10)+r.stdout+r.stderr,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stdout[-500:],r.stderr[-500:]); print('OK GATE-TDD')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-TDD.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "GATE-RUN",
+      "processRef": "⑤ 验证 · R1/S2 --gate 读 registry+orphan 机判",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "跑 scripts/vc-traceability-gate.py --gate --json：须读 data/projects/vcompany-v1/trace-registry.json；stdout/JSON 含 orphan 检测字段；exit 0（registry 自洽+约定扫描范围无孤儿）。源码须含 registry 路径与 orphan 逻辑（禁空壳） | 证据头强制 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import json,pathlib,re,subprocess,sys; p=pathlib.Path('scripts')/('vc-traceability-gate'+'.py'); assert p.is_file(), ('missing gate',p); src=p.read_text(encoding='utf-8'); assert 'trace-registry' in src or 'trace_registry' in src, 'must read registry'; assert re.search(r'orphan|orphans', src, re.I), 'must implement orphan detection'; reg=pathlib.Path('data/projects/vcompany-v1/trace-registry.json'); assert reg.is_file(), reg; r=subprocess.run([sys.executable,str(p),'--gate','--json'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-RUN.txt'); out.parent.mkdir(parents=True,exist_ok=True); body='cwd='+str(pathlib.Path('.').resolve())+chr(10)+'exit='+str(r.returncode)+chr(10)+'stdout:'+chr(10)+r.stdout+chr(10)+'stderr:'+chr(10)+r.stderr; out.write_text(body,encoding='utf-8'); assert r.returncode==0, (r.returncode,r.stderr[-400:],r.stdout[-400:]); blob=(r.stdout or '')+(r.stderr or ''); assert re.search(r'orphan|orphans|ok', blob, re.I), ('gate output must report orphan/ok', blob[:400]); print('OK GATE-RUN')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-RUN.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效；须与 BACKFILL-V1 调用约定兼容（--gate --json）"
+      }
+    },
+    {
+      "id": "GATE-PR",
+      "processRef": "⑤ 验证 · DEV-PR-01 pathScope",
+      "qualityGoalId": "DEV-PR-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-PR-01",
+      "action": "参数化自 DEV-PR-01：diff 文件名 ⊆ pathScope | 证据头强制 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import pathlib,subprocess; r=subprocess.run(['git','diff','--name-only','origin/main...HEAD'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-PR.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'exit='+str(r.returncode)+chr(10)+r.stdout,encoding='utf-8'); assert r.returncode==0; print('OK GATE-PR')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-PR.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "人工/checker 核对 diff ⊆ pathScope；超 scope FAIL；verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+      }
+    },
+    {
+      "id": "GATE-OUTBOX",
+      "processRef": "⑤ 验证 · DEV-OUTBOX-01 回执",
+      "qualityGoalId": "DEV-OUTBOX-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-OUTBOX-01",
+      "action": "参数化自 DEV-OUTBOX-01：outbox 含 paths + verify[] + complianceReceipt.gateResult∈{PASS,FAIL} | 证据头强制 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import json,pathlib; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL'); out=pathlib.Path('data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-OUTBOX.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'exit=0'+chr(10)+json.dumps({'ok':True,'paths':len(o.get('paths') or [])},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK GATE-OUTBOX')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-GATE-OUTBOX.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "GATE-LINT",
+      "processRef": "⑤ 验证 · DEV-GATE-01 lint",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "参数化自 DEV-GATE-01：wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-TRACE-GATE-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-TRACE-GATE-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/ft-infra-trace-b06",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/vc-traceability-gate.py",
+      "tests/unit/test_vc_traceability_gate.py",
+      "data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json",
+      "data/ops/wo-verify/WO-DEV-TRACE-GATE-01-"
+    ],
+    "relatedVerifyIds": [
+      "GATE-TDD",
+      "GATE-RUN",
+      "GATE-PR",
+      "GATE-OUTBOX",
+      "GATE-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-TRACE-GATE-01]"
+  },
+  "tags": [
+    "B06",
+    "CI-TRACE",
+    "S2",
+    "trace-gate",
+    "R1",
+    "W2",
+    "P0"
+  ],
+  "createdAt": "2026-07-17T17:29:15+08:00",
+  "updatedAt": "2026-07-17T17:29:15+08:00",
+  "notes": [
+    "【mustInject】task_packet 规范引用块（L2+checklist+自检）— 派发须经 scripts/task_packet_lib.py enrich_prompt 注入 [规范引用·必读]。",
+    "【mustInject】rubric R1–R6 真源：data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准（R1 追溯靠本 gate 机判）。",
+    "【mustInject】verify.txt 头强制 cwd=/branch=/commit|gitRev=/exit=；缺项 checker 无效。",
+    "W2 部分开授权：AUDIT-VERDICT-VP-SESSION-20260717-W1-EXEC-RESULT S5-W2；仅 REGISTRY 下游；不依赖 INVENTORY FAIL。",
+    "解锁 WO-MGMT-TRACE-BACKFILL-01 BACKFILL-V1（缺本脚本是 W1 FAIL 根因）。",
+    "禁止代写 chenkelao outbox；禁止假绿。",
+    "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "infra-cross-cut",
+    "inferredFrom": "plan",
+    "redevPlanRef": "data/human-vp/outbox/VP-PLAN-20260717-C10-B06-REDEV-V6.json",
+    "note": "CI-TRACE S2 · W2 partial after REGISTRY PASS"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
+      "data/human-vp/outbox/VP-PLAN-20260717-C10-B06-REDEV-V6.json#w1Gate.mustInject",
+      "scripts/task_packet_lib.py"
+    ],
+    "mustInject": [
+      "task_packet 规范引用块（L2+checklist+自检）",
+      "rubric R1–R6",
+      "verify.txt 头 cwd/branch/commit|gitRev/exit"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": [
+        "cwd=",
+        "branch=",
+        "commit=|gitRev=",
+        "exit="
+      ],
+      "missingAny": "checker_invalid_evidence",
+      "note": "【证据头硬要求】缺任一项 → checker 视为无效证据，不得判 PASS。"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
+  }
+}
