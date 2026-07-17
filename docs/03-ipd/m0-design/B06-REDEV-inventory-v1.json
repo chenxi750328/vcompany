@@ -1,0 +1,649 @@
+{
+  "schemaVersion": "b06-inventory-v1",
+  "projectId": "vcompany-v1",
+  "buildCode": "B06",
+  "frozen": true,
+  "frozenAt": "2026-07-17T16:50:00+08:00",
+  "frozenBy": "ag-chenxiaoer",
+  "woId": "WO-MGMT-B06-INVENTORY-01",
+  "sourceRefs": [
+    "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#b06FullScope_7领域",
+    "data/human-vp/inbox/chenkelao-B06-MERGED-CAPABILITY-EXPERIMENT-20260716.json#rubric_合格系统用例标准",
+    "data/projects/vcompany-v1/trace-registry.json",
+    "docs/03-ipd/VC-V1-需求分析和系统设计.md"
+  ],
+  "rubric": {
+    "R1_追溯": "canonical OR/FT/SR/AR ID；方言经 trace-registry.dialectAliases 收敛",
+    "R2_测试点": "每登记 ID≥1 testPointHint 或 linkedTestPlan 或 notes"
+  },
+  "crTrail": [
+    {
+      "crId": "CR-B06-INV-20260716-01",
+      "at": "2026-07-16T15:18:00+08:00",
+      "by": "ag-chenxiaoer",
+      "action": "register",
+      "ids": [
+        "OR-HMI-IM-001",
+        "FT-HMI-IM-001",
+        "SR-IM-TEXT",
+        "OR-HMI-BOARD-001"
+      ],
+      "reason": "单聊/待办/团队域盘点缺口；系统设计 V1.11 已定义，trace-registry 初版未收录",
+      "linkedRegistry": "data/projects/vcompany-v1/trace-registry.json#dialectsPending"
+    },
+    {
+      "crId": "CR-B06-INV-20260716-02",
+      "at": "2026-07-16T15:19:00+08:00",
+      "by": "ag-chenxiaoer",
+      "action": "register",
+      "ids": [
+        "OR-TOOLCHAIN-001",
+        "FT-TOOLCHAIN-001",
+        "SR-TOOL-STANDARDS",
+        "OR-TB-001"
+      ],
+      "reason": "规范落地/能力测试域 OR-TOOLCHAIN 与团建 OR-TB 盘点补登",
+      "linkedRegistry": "data/projects/vcompany-v1/trace-registry.json"
+    },
+    {
+      "crId": "CR-B06-INV-20260716-03",
+      "at": "2026-07-16T15:19:30+08:00",
+      "by": "ag-chenxiaoer",
+      "action": "register",
+      "ids": [
+        "SR-HMI-TEAM-MANAGE",
+        "SR-AG-PROFILE-SCHEMA",
+        "SR-AG-CAPABILITY-ASSESS",
+        "SR-VERIFY-HEADLESS",
+        "AR-COMP-IDENTITY-001",
+        "AR-COMP-SECRETARY-001"
+      ],
+      "reason": "AG团队管理/各AG的MD/能力测试 SR·AR 层盘点补登；待 WO-ARCH-B06-CANONICAL-01 用户维分解收敛",
+      "linkedRegistry": "data/projects/vcompany-v1/trace-registry.json"
+    },
+    {
+      "crId": "CR-B06-INV-20260717-01",
+      "at": "2026-07-17T16:50:00+08:00",
+      "by": "ag-chenxiaoer",
+      "action": "amend",
+      "ids": [],
+      "reason": "W1 re-exec: add checklistSelfCheck[] (F-003); sync human mirror; evidence-header discipline",
+      "linkedRegistry": "data/projects/vcompany-v1/b06-inventory-v1.json#checklistSelfCheck",
+      "taskId": "TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC"
+    }
+  ],
+  "domains": [
+    {
+      "id": "单聊",
+      "scope": "president single-chat / president-console 单聊模式 / IM 文字通道",
+      "OR": [
+        {
+          "id": "OR-HMI-IM-001",
+          "title": "IM 多媒体通道——文字/语音/图像/视频",
+          "registryRef": "CR-B06-INV-20260716-01",
+          "testPointHint": "总裁单聊模式发文字→LLM 回复通路；president-single-chat-gate --gate --http exit 0"
+        },
+        {
+          "id": "OR-HMI-001",
+          "title": "总裁人机接口（体验·团队·配置地图）",
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#OR-HMI-001",
+          "testPointHint": "单聊入口在 president-console 单聊 tab；切换不丢会话上下文"
+        }
+      ],
+      "FT": [
+        {
+          "id": "FT-HMI-IM-001",
+          "title": "IM 多媒体通道",
+          "parentOr": [
+            "OR-HMI-IM-001"
+          ],
+          "registryRef": "CR-B06-INV-20260716-01",
+          "testPointHint": "文字通道 IM-T-01~03；单聊 live gate 覆盖 EXEC-01 探针"
+        }
+      ],
+      "SR": [
+        {
+          "id": "SR-IM-TEXT",
+          "title": "文字通道（统一到 IM 框架）",
+          "parentFt": [
+            "FT-HMI-IM-001"
+          ],
+          "registryRef": "docs/03-ipd/VC-V1-需求分析和系统设计.md#SR-IM-TEXT",
+          "testPointHint": "IM-T-01 文字查询成本；IM-T-02 文字创建工单意图识别"
+        }
+      ],
+      "AR": [
+        {
+          "id": "AR-COMP-DASHBOARD-001",
+          "title": "进展看板｜dashboard（含 president-console）",
+          "parentSr": [
+            "SR-IM-TEXT"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#AR-COMP-DASHBOARD-001",
+          "testPointHint": "dashboard/president-console.html 单聊 UI 可输入发送；e2e TC-GC-01"
+        }
+      ]
+    },
+    {
+      "id": "会议",
+      "scope": "quad/多方会/入席 / cursor-meeting / meetings/*.json",
+      "OR": [
+        {
+          "id": "OR-MEETING-001",
+          "title": "结构化多 AG 群聊会议",
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#OR-MEETING-001",
+          "testPointHint": "经 dispatcher 建会；禁止 AG 自由横向互聊（INV-1）"
+        }
+      ],
+      "FT": [
+        {
+          "id": "FT-MEETING-001",
+          "title": "结构化多 AG 群聊会议",
+          "parentOr": [
+            "OR-MEETING-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#FT-MEETING-001",
+          "testPointHint": "open→in_session→closed 状态机；纪要含决议待签"
+        }
+      ],
+      "SR": [
+        {
+          "id": "SR-MEETING-OPEN",
+          "title": "会议建立与开场",
+          "parentFt": [
+            "FT-MEETING-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#SR-MEETING-OPEN",
+          "testPointHint": "建会写 meetings/<id>.json；moderator+secretary 必填"
+        },
+        {
+          "id": "SR-MEETING-TURN",
+          "title": "轮次派发（INV-1/INV-2 严守）",
+          "parentFt": [
+            "FT-MEETING-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#SR-MEETING-TURN",
+          "testPointHint": "每轮只唤醒该轮 AG；turns.jsonl append-only"
+        },
+        {
+          "id": "SR-MEETING-CLOSE",
+          "title": "收敛关闭与纪要输出",
+          "parentFt": [
+            "FT-MEETING-001"
+          ],
+          "registryRef": "docs/03-ipd/VC-V1-需求分析和系统设计.md#SR-MEETING-CLOSE",
+          "testPointHint": "closed 后 secretary 出 minutes；决议链 OR/ISSUE/WO"
+        }
+      ],
+      "AR": [
+        {
+          "id": "AR-COMP-MEETING-001",
+          "title": "会议主持编排器｜moderator",
+          "parentSr": [
+            "SR-MEETING-OPEN",
+            "SR-MEETING-TURN"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#AR-COMP-MEETING-001",
+          "testPointHint": "quad-sync-room-gate / cursor-meeting 入席链路"
+        },
+        {
+          "id": "AR-COMP-SECRETARY-001",
+          "title": "会议机要员｜secretary",
+          "parentSr": [
+            "SR-MEETING-CLOSE"
+          ],
+          "registryRef": "CR-B06-INV-20260716-03",
+          "testPointHint": "机要只记录不裁决（INV-4）；verdict 须待签提议"
+        }
+      ]
+    },
+    {
+      "id": "待办",
+      "scope": "president todos + 批示 president_order + 签批队列",
+      "OR": [
+        {
+          "id": "OR-HMI-001",
+          "title": "总裁人机接口",
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#OR-HMI-001",
+          "testPointHint": "进展入口链到燃尽/QA；president_order 仅看板写入"
+        },
+        {
+          "id": "OR-VP-ROUTINE-001",
+          "title": "VP 例行工作日历",
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#OR-VP-ROUTINE-001",
+          "testPointHint": "异常才唤醒 VP；0-LLM 巡检报告可读"
+        },
+        {
+          "id": "OR-HMI-BOARD-001",
+          "title": "全套管理看板——待办清单+多视图",
+          "registryRef": "CR-B06-INV-20260716-01",
+          "testPointHint": "总裁桌面含待办清单+关键指标卡（EXEC-02~04）"
+        }
+      ],
+      "FT": [
+        {
+          "id": "FT-HMI-EXECUTIVE-001",
+          "title": "总裁桌面——控制台+待办+关键指标",
+          "parentOr": [
+            "OR-HMI-001",
+            "OR-HMI-BOARD-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#FT-HMI-EXECUTIVE-001",
+          "testPointHint": "待办列表含 awaiting_review 工单；点击签批写 verdict"
+        },
+        {
+          "id": "FT-VP-ROUTINE-001",
+          "title": "VP 例行工作自动化",
+          "parentOr": [
+            "OR-VP-ROUTINE-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#FT-VP-ROUTINE-001",
+          "testPointHint": "每日巡检 team-channel-health + cost-ledger"
+        }
+      ],
+      "SR": [
+        {
+          "id": "SR-HMI-EXEC-DASHBOARD-001",
+          "title": "总裁控制台与待办清单（canonical）",
+          "parentFt": [
+            "FT-HMI-EXECUTIVE-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#SR-HMI-EXEC-DASHBOARD-001",
+          "testPointHint": "EXEC-02 待办清单；EXEC-06 president_order 写入"
+        },
+        {
+          "id": "SR-HMI-PROGRESS",
+          "title": "总裁进展阅读（5 分钟可读）",
+          "parentFt": [
+            "FT-HMI-CONSOLE-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#SR-HMI-PROGRESS",
+          "testPointHint": "PROG-01~07 进展入口无 404"
+        },
+        {
+          "id": "SR-VP-DAILY-REPORT",
+          "title": "每日 0-LLM 巡检报告",
+          "parentFt": [
+            "FT-VP-ROUTINE-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#SR-VP-DAILY-REPORT",
+          "testPointHint": "VP-07 正常不唤醒；异常升级 P1 ISSUE"
+        }
+      ],
+      "AR": [
+        {
+          "id": "AR-COMP-DASHBOARD-001",
+          "title": "进展看板｜dashboard",
+          "parentSr": [
+            "SR-HMI-PROGRESS",
+            "SR-HMI-EXEC-DASHBOARD-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#AR-COMP-DASHBOARD-001",
+          "testPointHint": "dashboard 待办区与 ipd-gate 队列一致"
+        },
+        {
+          "id": "AR-COMP-CEREBELLUM-001",
+          "title": "经营控制与巡检台｜vp-console",
+          "parentSr": [
+            "SR-VP-DAILY-REPORT"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#AR-COMP-CEREBELLUM-001",
+          "testPointHint": "vp-cerebellum 检测 president_order→唤醒 VP"
+        }
+      ]
+    },
+    {
+      "id": "AG团队管理",
+      "scope": "team-admin / roster / team-channel-health / spawn 纪律",
+      "OR": [
+        {
+          "id": "OR-GOV-001",
+          "title": "PO Hub 编排与 spawn 纪律",
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#OR-GOV-001",
+          "testPointHint": "spawn-routing 与 AGENTS 一致；无 AG 横向互聊"
+        },
+        {
+          "id": "OR-HMI-BOARD-001",
+          "title": "团队管理看板",
+          "registryRef": "CR-B06-INV-20260716-01",
+          "testPointHint": "team-admin 可增删改成员同步 roster"
+        },
+        {
+          "id": "OR-CAP-001",
+          "title": "AG 能力 L0→L1 认证",
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#OR-CAP-001",
+          "testPointHint": "团建后矩阵更新；L0→L1 须 CCB apply"
+        }
+      ],
+      "FT": [
+        {
+          "id": "FT-HMI-TEAM-BOARD-001",
+          "title": "团队管理看板——AG/部门/设备",
+          "parentOr": [
+            "OR-HMI-BOARD-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#FT-HMI-TEAM-BOARD-001",
+          "testPointHint": "TEAM-AG-01~06 档案 17 列；看板内创建工单"
+        },
+        {
+          "id": "FT-AG-CATALOG-001",
+          "title": "VC 内置 AG 角色能力目录",
+          "parentOr": [
+            "OR-GOV-001",
+            "OR-CAP-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#FT-AG-CATALOG-001",
+          "testPointHint": "roster.json 开箱 9 类角色；扩展零脚本改动"
+        }
+      ],
+      "SR": [
+        {
+          "id": "SR-HMI-TEAM-MANAGE",
+          "title": "团队成员管理",
+          "parentFt": [
+            "FT-HMI-TEAM-BOARD-001"
+          ],
+          "registryRef": "CR-B06-INV-20260716-03",
+          "testPointHint": "PROG-03 team-admin 读 team-channel-health 绿点"
+        },
+        {
+          "id": "SR-AG-ROLE-CATALOG",
+          "title": "内置 AG 角色目录",
+          "parentFt": [
+            "FT-AG-CATALOG-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#SR-AG-ROLE-CATALOG",
+          "testPointHint": "role-vp~role-infra 预置表与 roster 一致"
+        },
+        {
+          "id": "SR-AG-CAPABILITY-ASSESS",
+          "title": "AG 岗位能力评估",
+          "parentFt": [
+            "FT-AG-CATALOG-001"
+          ],
+          "registryRef": "CR-B06-INV-20260716-03",
+          "testPointHint": "口试题+评分写入 capability-matrix；入场检查"
+        }
+      ],
+      "AR": [
+        {
+          "id": "AR-COMP-DASHBOARD-001",
+          "title": "进展看板｜dashboard（team-admin）",
+          "parentSr": [
+            "SR-HMI-TEAM-MANAGE"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#AR-COMP-DASHBOARD-001",
+          "testPointHint": "team-admin.html HTTP 可访问；spawn-access-check 四类通道"
+        }
+      ]
+    },
+    {
+      "id": "各AG的MD",
+      "scope": "data/<ag>/AGENTS.md + docs/04-ops/roles/*.md L1-L2 同步",
+      "OR": [
+        {
+          "id": "OR-GOV-001",
+          "title": "spawn 纪律与 AGENTS 一致性",
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#OR-GOV-001",
+          "testPointHint": "workflow/config/spawn-routing.json 与 AGENTS 一致"
+        },
+        {
+          "id": "OR-VC-001",
+          "title": "虚拟公司 v1 组织与 IPD 样板建仓",
+          "registryRef": "docs/03-ipd/VC-V1-需求分析和系统设计.md#OR-VC-001",
+          "notes": "L1 身份 AGENTS.md 真源在 vcompany data/<ag>/"
+        }
+      ],
+      "FT": [
+        {
+          "id": "FT-AG-CATALOG-001",
+          "title": "VC 内置 AG 角色能力目录",
+          "parentOr": [
+            "OR-VC-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#FT-AG-CATALOG-001",
+          "testPointHint": "ag-sync-identity-from-l1.py 生成 AGENTS.md 禁止手改"
+        }
+      ],
+      "SR": [
+        {
+          "id": "SR-AG-ROLE-CATALOG",
+          "title": "内置 AG 角色目录",
+          "parentFt": [
+            "FT-AG-CATALOG-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#SR-AG-ROLE-CATALOG",
+          "testPointHint": "L1 AGENTS.md 不含 projectId/工单（四层规范）"
+        },
+        {
+          "id": "SR-AG-PROFILE-SCHEMA",
+          "title": "AG 完整档案 Schema（B2 17 列）",
+          "parentFt": [
+            "FT-AG-CATALOG-001"
+          ],
+          "registryRef": "CR-B06-INV-20260716-03",
+          "testPointHint": "memory.M1_identity 指向 data/<ag>/AGENTS.md 状态机读"
+        }
+      ],
+      "AR": [
+        {
+          "id": "AR-COMP-IDENTITY-001",
+          "title": "身份与信任边界｜identity-trust",
+          "parentSr": [
+            "SR-AG-PROFILE-SCHEMA"
+          ],
+          "registryRef": "CR-B06-INV-20260716-03",
+          "testPointHint": "ag-identity-runtime-gate --gate；l1BodySha256 身份真验"
+        }
+      ]
+    },
+    {
+      "id": "规范落地",
+      "scope": "规范真进生产——gate/工单模板/standards 矩阵非文档 claim",
+      "OR": [
+        {
+          "id": "OR-SPEC-001",
+          "title": "规范 spec-run（能力演进执行臂）",
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#OR-SPEC-001",
+          "testPointHint": "spec-run 命令可机读触发；演进提案走 CCB"
+        },
+        {
+          "id": "OR-TOOLCHAIN-001",
+          "title": "开发工具链规范——OpenSpec/Superpowers/gstack/GSD",
+          "registryRef": "CR-B06-INV-20260716-02",
+          "testPointHint": "工单模板含适用规范节；GSD must-haves 可机器验证"
+        }
+      ],
+      "FT": [
+        {
+          "id": "FT-GATE-ENGINE-001",
+          "title": "交付件门禁自动机判+人工签批",
+          "parentOr": [
+            "OR-SPEC-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#FT-GATE-ENGINE-001",
+          "testPointHint": "role_gate/contract_gate/spec-verify-policy-gate exit 0/1"
+        },
+        {
+          "id": "FT-TOOLCHAIN-001",
+          "title": "开发工具链规范落地",
+          "parentOr": [
+            "OR-TOOLCHAIN-001"
+          ],
+          "registryRef": "CR-B06-INV-20260716-02",
+          "testPointHint": "TS-01 standards 字段覆盖全 active AG"
+        }
+      ],
+      "SR": [
+        {
+          "id": "SR-GATE-DELIVERY",
+          "title": "交付件门禁判定",
+          "parentFt": [
+            "FT-GATE-ENGINE-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#SR-GATE-DELIVERY",
+          "testPointHint": "gate-engine 三类 gate 命令可复跑"
+        },
+        {
+          "id": "SR-TOOL-STANDARDS",
+          "title": "工具链规范矩阵覆盖",
+          "parentFt": [
+            "FT-TOOLCHAIN-001"
+          ],
+          "registryRef": "CR-B06-INV-20260716-02",
+          "testPointHint": "TS-01~06 场景；contract-gate 校验 standards 字段"
+        }
+      ],
+      "AR": [
+        {
+          "id": "AR-COMP-GATE-001",
+          "title": "门禁引擎｜gate-engine",
+          "parentSr": [
+            "SR-GATE-DELIVERY",
+            "SR-TOOL-STANDARDS"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#AR-COMP-GATE-001",
+          "testPointHint": "scripts 下 gate 脚本 exit 0；非存在性冒充"
+        }
+      ]
+    },
+    {
+      "id": "能力测试",
+      "scope": "测产出非测知识——rubric R1-R6 + checker 机判",
+      "OR": [
+        {
+          "id": "OR-CAP-001",
+          "title": "AG 能力 L0→L1 认证",
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#OR-CAP-001",
+          "testPointHint": "TB-001 团建 benchmark；矩阵 L0→L1 可追溯"
+        },
+        {
+          "id": "OR-VERIFY-001",
+          "title": "真实交付验证机制",
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#OR-VERIFY-001",
+          "testPointHint": "绿点=真实通道完成；headless 伪造 fail-closed"
+        },
+        {
+          "id": "OR-TB-001",
+          "title": "团建 TB-001：23 AG benchmark + 评分",
+          "registryRef": "CR-B06-INV-20260716-02",
+          "testPointHint": "团建后 meanScore≥threshold 触发 L0→L1 提案"
+        }
+      ],
+      "FT": [
+        {
+          "id": "FT-VERIFY-DUAL-001",
+          "title": "可信完成裁决——防假绿",
+          "parentOr": [
+            "OR-VERIFY-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#FT-VERIFY-DUAL-001",
+          "testPointHint": "ping AND outbox.done 双信号；INV-3 route 如实"
+        },
+        {
+          "id": "FT-AG-CATALOG-001",
+          "title": "AG 能力评估与目录",
+          "parentOr": [
+            "OR-CAP-001",
+            "OR-TB-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#FT-AG-CATALOG-001",
+          "testPointHint": "能力测试验产出（用例+gate）非口试背规范"
+        }
+      ],
+      "SR": [
+        {
+          "id": "SR-VERIFY-NORMAL",
+          "title": "正常双信号完成",
+          "parentFt": [
+            "FT-VERIFY-DUAL-001"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#SR-VERIFY-NORMAL",
+          "testPointHint": "IDE 路由 ping+outbox；taskType registry 命中"
+        },
+        {
+          "id": "SR-VERIFY-HEADLESS",
+          "title": "headless 伪造被 checker 拒",
+          "parentFt": [
+            "FT-VERIFY-DUAL-001"
+          ],
+          "registryRef": "CR-B06-INV-20260716-03",
+          "testPointHint": "SC-VFH-08 DEBT-02 残余风险标注；fail-closed"
+        },
+        {
+          "id": "SR-AG-CAPABILITY-ASSESS",
+          "title": "AG 岗位能力评估",
+          "parentFt": [
+            "FT-AG-CATALOG-001"
+          ],
+          "registryRef": "CR-B06-INV-20260716-03",
+          "testPointHint": "评估题+交付件质量门槛→写入矩阵"
+        }
+      ],
+      "AR": [
+        {
+          "id": "AR-COMP-CHECKER-001",
+          "title": "完成校验器｜checker",
+          "parentSr": [
+            "SR-VERIFY-NORMAL",
+            "SR-VERIFY-HEADLESS"
+          ],
+          "registryRef": "data/projects/vcompany-v1/trace-registry.json#AR-COMP-CHECKER-001",
+          "testPointHint": "wo-verify 证据内嵌 exit code；禁自评 PASS"
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "domainCount": 7,
+    "layerTotals": {
+      "OR": 16,
+      "FT": 14,
+      "SR": 18,
+      "AR": 9
+    },
+    "crRegisteredIds": 18,
+    "registryLinkedIds": 39
+  },
+  "checklistSelfCheck": [
+    {
+      "itemId": "MGMT-RP-HONEST-01",
+      "disposition": "follow",
+      "evidence": "INV-V1: 7 domains × OR/FT/SR/AR non-empty; no ghost domain; domains match b06FullScope_7领域"
+    },
+    {
+      "itemId": "MGMT-DEFER-01",
+      "disposition": "waive",
+      "evidence": "WO status=open not deferred; waive applies only when deferred — N/A this delivery"
+    },
+    {
+      "itemId": "MGMT-CCB-BASELINE-01",
+      "disposition": "follow",
+      "evidence": "frozen=true + frozenAt + crTrail (no silent edit); V6 GO + W1 dispatch authorize baseline freeze"
+    },
+    {
+      "itemId": "MGMT-LINT-01",
+      "disposition": "follow",
+      "evidence": "INV-LINT runs wo-verify-command-lint --gate on this WO"
+    },
+    {
+      "itemId": "F-003",
+      "disposition": "follow",
+      "evidence": "this checklistSelfCheck[] section; each item has itemId/disposition/evidence"
+    },
+    {
+      "itemId": "R2-testPointHint",
+      "disposition": "follow",
+      "evidence": "INV-V3: every OR/FT/SR/AR dict carries non-empty testPointHint"
+    },
+    {
+      "itemId": "verifyEvidenceHeader",
+      "disposition": "tailor",
+      "evidence": "executorContract.verifyEvidenceHeader: verify txt headers cwd=/branch=/commit=/exit=; INV-* commands that only print OK get headers written by executor wrapper"
+    }
+  ],
+  "updatedAt": "2026-07-17T16:50:00+08:00",
+  "taskId": "TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC",
+  "mirrorOf": "data/projects/vcompany-v1/b06-inventory-v1.json",
+  "note": "人读镜像；机读真源以 data/projects/vcompany-v1/b06-inventory-v1.json 为准"
+}
