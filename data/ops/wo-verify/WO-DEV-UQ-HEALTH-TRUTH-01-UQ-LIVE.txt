@@ -1,0 +1,25 @@
+cwd=/home/cx/vcompany
+branch=feature/wo-infra-lint-scope-r1r2r3
+commit=7a1c3348d748fa829785c4d897f34ac50ff2d8f0
+gitRev=7a1c3348d748fa829785c4d897f34ac50ff2d8f0
+exit=0
+checkedAt=2026-07-19T11:45:46+08:00
+checker=vc-wo-checker
+executorOutbox=data/chenzhengfei/outbox/WO-DEV-UQ-HEALTH-TRUTH-01.json
+verifyId=UQ-LIVE
+command=python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json --gate
+deliveryCheckout=/home/cx/.cursor/worktrees/integration-m0-runtime
+deliveryBranch=feature/ft-exec-03-president-ui
+deliveryCommit=6016b274ba3bb0f3332aca11ccc2d8185f1e8460
+roundMode=checker-rerun-after-ccb-pathscope
+authRef=ORCHESTRATE-20260719-UQ-PATHSCOPE-CCB-A
+---
+stdout:
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-UQ-HEALTH-TRUTH-01.json": []
+  }
+}
+
+exit=0

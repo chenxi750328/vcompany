@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-07-19T11:45:46+08:00",
+  "results": [
+    {
+      "id": "UQ-TDD",
+      "exit": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-TDD.txt",
+      "cmdExit": 0
+    },
+    {
+      "id": "UQ-PR",
+      "exit": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-PR.txt",
+      "cmdExit": 0,
+      "pathScopeRuling": "PASS",
+      "outliers": []
+    },
+    {
+      "id": "UQ-GATE",
+      "exit": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-GATE.txt",
+      "cmdExit": 0
+    },
+    {
+      "id": "UQ-LIVE",
+      "exit": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-LIVE.txt",
+      "cmdExit": 0
+    },
+    {
+      "id": "UQ-INFRA-NO-EXIST",
+      "exit": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-INFRA-NO-EXIST.txt",
+      "cmdExit": 0
+    }
+  ]
+}

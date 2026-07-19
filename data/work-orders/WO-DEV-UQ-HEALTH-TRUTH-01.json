@@ -2,7 +2,7 @@
   "id": "WO-DEV-UQ-HEALTH-TRUTH-01",
   "kind": "dev",
   "title": "DEV·UQ-1~4 健康真实性（显示↔真源 fail-closed）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -148,13 +148,14 @@
     "P0"
   ],
   "createdAt": "2026-07-16T09:09:41+08:00",
-  "updatedAt": "2026-07-19T11:43:00+08:00",
+  "updatedAt": "2026-07-19T11:45:59+08:00",
   "notes": [
     "verification 参数化自 dev-v1（DEV-TDD-01/PR/GATE/LIVE-FAIL）+ infra-v1（INFRA-NO-EXIST-01）；无独立 Q-HEALTH-* 质量目标——『显示↔真源』机验落在 DEV-TDD-01 的 pytest 断言（见 goal）。若 CCB 后续补专用 verificationRule，再改 verification，禁止执行器自编门禁命令。",
     "checklist 无『健康显示↔真源』专用 qualityGoalId；未标 blocked_on_ccb 因 DEV-TDD-01 可承载机验。",
     "禁止本轮建 CI 可信追溯 M1–M5 施工单。",
     "【证据头硬要求·R2-NOTE/P1脱水】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头（或等价机读行）必须含：cwd=、branch=、commit=（或 gitRev）、exit=。缺任一项 → checker 视为无效证据，不得判 PASS；旧脱水文件保留不翻旧账，关单须按本标准重验。",
-    "[W1 dispatch-check 2026-07-17T16:56:40+08:00] FAIL — UQ-PR FAIL: tip commit includes scripts/president_channel_dispatch.py outside pathScope"
+    "[W1 dispatch-check 2026-07-17T16:56:40+08:00] FAIL — UQ-PR FAIL: tip commit includes scripts/president_channel_dispatch.py outside pathScope",
+    "[DISPATCH-CHECK-20260719-UQ-AFTER-CCB 2026-07-19T11:45:59+08:00] PASS×5 — UQ-TDD/UQ-PR/UQ-GATE/UQ-LIVE/UQ-INFRA-NO-EXIST; status→awaiting_acceptance; roundMode=checker-rerun-after-ccb-pathscope; redispatchedSubAG=false"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -189,5 +190,5 @@
     },
     "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
   },
-  "progressNote": "W1 EXEC verify FAIL: UQ-PR FAIL: tip commit includes scripts/president_channel_dispatch.py outside pathScope"
+  "progressNote": "[DISPATCH-CHECK-20260719-UQ-AFTER-CCB 2026-07-19T11:45:59+08:00] ALL PASS — checker-rerun after CCB-A pathScope expand; UQ-PR tip ⊆ scope (scripts/president_channel_dispatch.py); no SubAG re-dispatch; tip=6016b274"
 }

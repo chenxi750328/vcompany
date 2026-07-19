@@ -1,9 +1,9 @@
 cwd=/home/cx/vcompany
-branch=feature/ft-infra-trace-b06
-commit=c3c6f19a5e2b271d3772f52600e83402ec179010
-gitRev=c3c6f19a5e2b271d3772f52600e83402ec179010
+branch=feature/wo-infra-lint-scope-r1r2r3
+commit=7a1c3348d748fa829785c4d897f34ac50ff2d8f0
+gitRev=7a1c3348d748fa829785c4d897f34ac50ff2d8f0
 exit=0
-checkedAt=2026-07-17T16:56:07+08:00
+checkedAt=2026-07-19T11:45:46+08:00
 checker=vc-wo-checker
 executorOutbox=data/chenzhengfei/outbox/WO-DEV-UQ-HEALTH-TRUTH-01.json
 verifyId=UQ-INFRA-NO-EXIST
@@ -11,6 +11,8 @@ command=python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-U
 deliveryCheckout=/home/cx/.cursor/worktrees/integration-m0-runtime
 deliveryBranch=feature/ft-exec-03-president-ui
 deliveryCommit=6016b274ba3bb0f3332aca11ccc2d8185f1e8460
+roundMode=checker-rerun-after-ccb-pathscope
+authRef=ORCHESTRATE-20260719-UQ-PATHSCOPE-CCB-A
 ---
 stdout:
 {
@@ -19,6 +21,5 @@ stdout:
     "WO-DEV-UQ-HEALTH-TRUTH-01.json": []
   }
 }
-
 
 exit=0

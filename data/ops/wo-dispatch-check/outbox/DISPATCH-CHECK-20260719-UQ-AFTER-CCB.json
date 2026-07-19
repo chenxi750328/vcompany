@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "dispatch-check-outbox-v1",
+  "id": "DISPATCH-CHECK-20260719-UQ-AFTER-CCB",
+  "at": "2026-07-19T11:45:59+08:00",
+  "checker": "vc-wo-checker",
+  "auth": {
+    "ccbId": "CCB-20260717-UQ-HEALTH-PATHSCOPE",
+    "ccbVerdict": "PASS",
+    "decidedOption": "A",
+    "presidentApprovalRef": "data/ops/president-signoff/PRESIDENT-APPROVAL-CCB-20260717-UQ-HEALTH-PATHSCOPE.json",
+    "presidentPassphrase": "同意CCB结论",
+    "orchestrateRef": "data/ops/wo-orchestrate/outbox/ORCHESTRATE-20260719-UQ-PATHSCOPE-CCB-A.json",
+    "onPassActions": [
+      "OPA-2",
+      "OPA-3"
+    ],
+    "note": "重派/重验 UQ（自 UQ-PR）；不 spawn 新 Wave 开发；优先既有正飞 tip 重验"
+  },
+  "preflight": {
+    "l2Gate": "PASS",
+    "lint": {
+      "path": "data/ops/wo-lint/WO-DEV-UQ-HEALTH-TRUTH-01-lint.txt",
+      "exit": 0
+    },
+    "preDispatch": "PASS",
+    "cp1": "data/ops/wo-spotcheck/WO-DEV-UQ-HEALTH-TRUTH-01-cp1.json"
+  },
+  "ok": true,
+  "overall": "PASS",
+  "summary": "WO-DEV-UQ-HEALTH-TRUTH-01 PASS×5 after CCB pathScope expand; awaiting_acceptance; no SubAG redispatch",
+  "workOrders": [
+    {
+      "woId": "WO-DEV-UQ-HEALTH-TRUTH-01",
+      "owner": "ag-chenzhengfei",
+      "subagentType": "chenzhengfei",
+      "redispatchedSubAG": false,
+      "redispatchAgentId": null,
+      "roundMode": "checker-rerun-after-ccb-pathscope",
+      "roundValidReason": "outbox E2/E3 present; tip still contains president_channel_dispatch.py; pathScope expanded by ORCHESTRATE-20260719-UQ-PATHSCOPE-CCB-A; no code change needed",
+      "inbox": null,
+      "outbox": "data/chenzhengfei/outbox/WO-DEV-UQ-HEALTH-TRUTH-01.json",
+      "outboxAt": "2026-07-17T16:54:30+08:00",
+      "outboxTaskId": "TASK-20260717-W1-DEV-UQ-HEALTH-EXEC",
+      "deliveryCheckout": "/home/cx/.cursor/worktrees/integration-m0-runtime",
+      "branch": "feature/ft-exec-03-president-ui",
+      "commit": "6016b274ba3bb0f3332aca11ccc2d8185f1e8460",
+      "tipCommitFiles": [
+        "scripts/operational_health_lib.py",
+        "scripts/president_channel_dispatch.py"
+      ],
+      "tipPathScopeOutliers": [],
+      "overall": "PASS",
+      "statusAfter": "awaiting_acceptance",
+      "verifications": [
+        {
+          "id": "UQ-TDD",
+          "result": "PASS",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-TDD.txt"
+        },
+        {
+          "id": "UQ-PR",
+          "result": "PASS",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-PR.txt"
+        },
+        {
+          "id": "UQ-GATE",
+          "result": "PASS",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-GATE.txt"
+        },
+        {
+          "id": "UQ-LIVE",
+          "result": "PASS",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-LIVE.txt"
+        },
+        {
+          "id": "UQ-INFRA-NO-EXIST",
+          "result": "PASS",
+          "exit": 0,
+          "evidence": "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-INFRA-NO-EXIST.txt"
+        }
+      ]
+    }
+  ],
+  "passCount": 5,
+  "failCount": 0,
+  "notDone": [
+    "未代 VP 关单 / 未跑 vp-acceptance-gate",
+    "未写 chenkelao/outbox",
+    "未改 pathScope/verification",
+    "未宣称签批"
+  ],
+  "artifacts": [
+    "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-TDD.txt",
+    "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-PR.txt",
+    "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-GATE.txt",
+    "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-LIVE.txt",
+    "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-UQ-INFRA-NO-EXIST.txt",
+    "data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json",
+    "data/ops/wo-dispatch-check/outbox/DISPATCH-CHECK-20260719-UQ-AFTER-CCB.json"
+  ]
+}

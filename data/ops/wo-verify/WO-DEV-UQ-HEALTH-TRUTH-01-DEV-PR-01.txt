@@ -2,8 +2,8 @@ cwd=/home/cx/.cursor/worktrees/integration-m0-runtime
 branch=feature/ft-exec-03-president-ui
 commit=6016b274ba3bb0f3332aca11ccc2d8185f1e8460
 gitRev=6016b274ba3bb0f3332aca11ccc2d8185f1e8460
-exit=1
-checkedAt=2026-07-17T16:56:07+08:00
+exit=0
+checkedAt=2026-07-19T11:45:46+08:00
 checker=vc-wo-checker
 executorOutbox=data/chenzhengfei/outbox/WO-DEV-UQ-HEALTH-TRUTH-01.json
 verifyId=UQ-PR
@@ -11,11 +11,14 @@ command=git diff --name-only origin/main...HEAD
 deliveryCheckout=/home/cx/.cursor/worktrees/integration-m0-runtime
 deliveryBranch=feature/ft-exec-03-president-ui
 deliveryCommit=6016b274ba3bb0f3332aca11ccc2d8185f1e8460
+roundMode=checker-rerun-after-ccb-pathscope
+authRef=ORCHESTRATE-20260719-UQ-PATHSCOPE-CCB-A
 tipCommitFiles=["scripts/operational_health_lib.py", "scripts/president_channel_dispatch.py"]
-tipPathScopeOutliers=["scripts/president_channel_dispatch.py"]
+tipPathScopeOutliers=[]
 fullDiffFileCount=172
-note=git command exit 0; tipCommit has scripts/president_channel_dispatch.py outside pathScope → FAIL per expect notes 超scope FAIL
-pathScopeRuling=FAIL
+pathScopeRuling=PASS
+note=git command exit 0; tip ⊆ pathScope after CCB-A expand (president_channel_dispatch.py now in scope)
+pathScope=["dashboard/", "scripts/ag_loop_health_lib.py", "scripts/operational_health_lib.py", "scripts/team-channel-health.py", "scripts/president_channel_dispatch.py", "data/ops/health-snapshot-latest.json", "tests/unit/", "tests/integration/", "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-"]
 ---
 stdout:
 dashboard/bon-role-doc-review.html
@@ -191,5 +194,4 @@ tools/chenfangzhu/bridge_enqueue.py
 tools/chenfangzhu/ds-fallback-exec.py
 tools/chenfangzhu/vp-bridge-router.py
 
-
-exit=1
+exit=0
