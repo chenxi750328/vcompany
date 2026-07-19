@@ -30,7 +30,9 @@
       "data/human-vp/inbox/chenkelao-执行过程审计通知-20260717.json",
       "data/human-vp/outbox/VP-PROGRESS-20260717-MERGED-AUDIT-AND-NOTES.json",
       "data/human-vp/outbox/VP-PLAN-20260716-C10-B06-REDEV-V4.json#w1Preconditions",
-      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260716-MERGED-PLAN-BATCH-R2.json"
+      "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260716-MERGED-PLAN-BATCH-R2.json",
+      "data/ccb-topics/CCB-20260717-UQ-HEALTH-PATHSCOPE.json",
+      "data/ops/president-signoff/PRESIDENT-APPROVAL-CCB-20260717-UQ-HEALTH-PATHSCOPE.json"
     ],
     "auditId": "AUDIT-20260715-USERLEVEL-QUALITY-ASSESSMENT-AND-SYS-CASE-GAPS",
     "assessId": "VP-ASSESS-20260716-TEST-TEMPLATE-QUALITY-ROOTCAUSE",
@@ -120,6 +122,7 @@
       "scripts/ag_loop_health_lib.py",
       "scripts/operational_health_lib.py",
       "scripts/team-channel-health.py",
+      "scripts/president_channel_dispatch.py",
       "data/ops/health-snapshot-latest.json",
       "tests/unit/",
       "tests/integration/",
@@ -145,7 +148,7 @@
     "P0"
   ],
   "createdAt": "2026-07-16T09:09:41+08:00",
-  "updatedAt": "2026-07-17T16:56:40+08:00",
+  "updatedAt": "2026-07-19T11:43:00+08:00",
   "notes": [
     "verification 参数化自 dev-v1（DEV-TDD-01/PR/GATE/LIVE-FAIL）+ infra-v1（INFRA-NO-EXIST-01）；无独立 Q-HEALTH-* 质量目标——『显示↔真源』机验落在 DEV-TDD-01 的 pytest 断言（见 goal）。若 CCB 后续补专用 verificationRule，再改 verification，禁止执行器自编门禁命令。",
     "checklist 无『健康显示↔真源』专用 qualityGoalId；未标 blocked_on_ccb 因 DEV-TDD-01 可承载机验。",

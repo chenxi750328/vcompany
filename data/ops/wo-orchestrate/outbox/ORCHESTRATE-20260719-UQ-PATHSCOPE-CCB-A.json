@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "wo-orchestrate-outbox-v1",
+  "id": "ORCHESTRATE-20260719-UQ-PATHSCOPE-CCB-A",
+  "ts": "2026-07-19T11:44:08+08:00",
+  "actor": "vc-wo-orchestrator",
+  "kind": "pathScope-expand",
+  "woId": "WO-DEV-UQ-HEALTH-TRUTH-01",
+  "upstream": [
+    "data/ccb-topics/CCB-20260717-UQ-HEALTH-PATHSCOPE.json",
+    "data/ops/president-signoff/PRESIDENT-APPROVAL-CCB-20260717-UQ-HEALTH-PATHSCOPE.json"
+  ],
+  "authorization": {
+    "ccbId": "CCB-20260717-UQ-HEALTH-PATHSCOPE",
+    "verdict": "PASS",
+    "decidedOption": "A",
+    "presidentApprovalRef": "data/ops/president-signoff/PRESIDENT-APPROVAL-CCB-20260717-UQ-HEALTH-PATHSCOPE.json",
+    "presidentPassphrase": "同意CCB结论"
+  },
+  "change": {
+    "what": "gitStrategy.pathScope 仅追加 scripts/president_channel_dispatch.py；links.sourceRef 追加 CCB/总裁批准",
+    "pathScopeAdded": [
+      "scripts/president_channel_dispatch.py"
+    ],
+    "pathScopeFinal": [
+      "dashboard/",
+      "scripts/ag_loop_health_lib.py",
+      "scripts/operational_health_lib.py",
+      "scripts/team-channel-health.py",
+      "scripts/president_channel_dispatch.py",
+      "data/ops/health-snapshot-latest.json",
+      "tests/unit/",
+      "tests/integration/",
+      "data/ops/wo-verify/WO-DEV-UQ-HEALTH-TRUTH-01-"
+    ],
+    "verificationSemanticsUnchanged": true,
+    "deliverableTouched": false
+  },
+  "gates": {
+    "roleL2TruthSource": {
+      "command": "python3 scripts/role-l2-truth-source-gate.py --skill vc-wo-orchestrate --gate",
+      "exitCode": 0
+    },
+    "woVerifyCommandLint": {
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-UQ-HEALTH-TRUTH-01-lint.txt",
+      "exitCode": 0
+    },
+    "writeCp1": {
+      "command": "python3 scripts/vp-inflow-process-gate.py --mode write-cp1 --wo WO-DEV-UQ-HEALTH-TRUTH-01",
+      "evidence": "data/ops/wo-spotcheck/WO-DEV-UQ-HEALTH-TRUTH-01-cp1.json",
+      "exitCode": 0
+    }
+  },
+  "artifacts": [
+    "data/work-orders/WO-DEV-UQ-HEALTH-TRUTH-01.json",
+    "data/ops/wo-lint/WO-DEV-UQ-HEALTH-TRUTH-01-lint.txt",
+    "data/ops/wo-spotcheck/WO-DEV-UQ-HEALTH-TRUTH-01-cp1.json",
+    "data/ops/wo-orchestrate/outbox/ORCHESTRATE-20260719-UQ-PATHSCOPE-CCB-A.json"
+  ],
+  "notDone": [
+    "未派发 UQ",
+    "未改 verification 语义",
+    "未写 chenkelao/outbox",
+    "未代 checker 判 PASS / 未关单"
+  ],
+  "suggestedNext": "vc-wo-checker：按 CCB onPassActions OPA-2/OPA-3 重派/重验 UQ（自 UQ-PR）"
+}
