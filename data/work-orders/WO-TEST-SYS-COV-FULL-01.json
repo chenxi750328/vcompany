@@ -1,0 +1,197 @@
+{
+  "id": "WO-TEST-SYS-COV-FULL-01",
+  "kind": "test",
+  "title": "测试·B06系统测全覆盖（七域×OR/FT/SR/AR×正常/异常/DFX）+ 总裁评审硬门",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐",
+    "role": "test",
+    "note": "TE 主笔：撰写测试方案+用例草稿；本单派发前须先过角色REV，角色REV后须过总裁评审checkpoint（PASS/Go）才能真正派发执行"
+  },
+  "goal": "B06 系统测覆盖须按 audit-chenkelao/acceptance/business/BA-B06-BASELINE-20260720.md 的七域业务目标推导（会议能真开成有纪要/单聊有真回复/考试有落盘成绩/编制可查/待办真流转/AG团队管理能派单/规范落地真拦），覆盖 OR/FT/SR/AR 四层×正常/异常/DFX，禁止以 UI 一致性用例或文件存在性用例充数。\n\n关键约束（总裁明确要求要参与、要有一个评审点，见 links.sourceRef 详列，四点缺一不可）：\n1. 陈正齐(TE) 撰写测试方案+测试用例草稿后，先过 vc-test-deliverable-review 角色REV（陈正孤/柱/思/瑟），角色REV须实质判业务场景覆盖与成果达标，不只查格式 trace；\n2. 角色REV 通过后，必须有一个总裁参与的评审会话/检查点，评审对象=测试方案全文+测试用例全文（不是摘要），总裁需明示 PASS/Go 才能派发执行；\n3. 总裁 PASS/Go 须落机读批件到 data/ops/president-signoff/（含引语+conversationId，沿用 UQ-CCB 批件先例 data/ops/president-signoff/PRESIDENT-APPROVAL-CCB-20260717-UQ-HEALTH-PATHSCOPE.json 格式）；\n4. 本 WO 的 verification 含一条：dispatch-check 断言\"缺该总裁批件即 FAIL\"（PRES-SIGNOFF-01，非只是文档约定）。",
+  "deliverables": [
+    "docs/03-ipd/m0-design/b06-systest-测试方案_V1.md — TE 撰写；§1~§9 齐全，§3.3 含七域业务目标可度量 COV/EXEC 目标（对照 交付件_测试方案.md 模版）",
+    "docs/03-ipd/m0-design/b06-systest-测试用例_V1.md — TE 撰写；覆盖七域×OR/FT/SR/AR×正常/异常/DFX，每条 P0 含 OR-Ref/AR-Ref 与可执行步骤（curl/gate/pytest 非 test -f），forbidden/负路径有对应用例",
+    "data/reports/ipd/m0-test-v2-r1/qa-chenzhenggu.{md,json} — 陈正孤角色REV产出（vc-test-deliverable-review skill 路径）",
+    "data/reports/ipd/m0-test-v2-r1/arch-chenfangzhu.{md,json} — 陈方柱角色REV产出",
+    "data/reports/ipd/m0-test-v2-r1/syseng-chenfangsi.{md,json} — 陈方思角色REV产出",
+    "data/ops/president-signoff/PRESIDENT-APPROVAL-B06-SYSTEST-<date>.json — 总裁 PASS/Go 机读批件（woId=WO-TEST-SYS-COV-FULL-01，含引语+conversationId，格式同 PRESIDENT-APPROVAL-CCB-20260717-UQ-HEALTH-PATHSCOPE.json）",
+    "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "【约束1·角色REV先行】data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json#presidentTestReviewGate.correctedFraming — 角色REV（正孤/柱/思/瑟）本就该判业务覆盖/成果达标，非总裁专属；.cursor/skills/vc-test-deliverable-review/SKILL.md 定义评审分工与一票否决项",
+      "【约束2·总裁评审checkpoint】data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json#presidentTestReviewGate.quote — 总裁原话'系统测试方案和系统测试用例需要总裁评审通过'；评审对象=方案+用例全文，非摘要；总裁明示PASS/Go方可派发执行",
+      "【约束3·机读批件】data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json#presidentTestReviewGate.chenkelaoRuling_Q5 — 总裁PASS/Go须落data/ops/president-signoff/机读批件（含引语+conversationId），格式先例见 data/ops/president-signoff/PRESIDENT-APPROVAL-CCB-20260717-UQ-HEALTH-PATHSCOPE.json",
+      "【约束4·dispatch-check硬断言】本WO verification PRES-SIGNOFF-01：dispatch-check 对本单增断言'缺该总裁批件即FAIL'，非仅文档约定",
+      "audit-chenkelao/acceptance/business/BA-B06-BASELINE-20260720.md — 七域业务目标推导源（外部审计仓，只读引用）",
+      "data/chenkelao/outbox/AUDIT-ADDENDUM-20260720-V7-EC-BIZ-BUSINESS-GATE.json#addendum.EC-BIZ_新增硬门",
+      "data/chenkelao/outbox/AUDIT-ADDENDUM-20260720-V7-EC-BIZ-BUSINESS-GATE.json#addendum.W2约束追加",
+      "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json#ecBiz.w2SysTestConstraint",
+      "data/role-standards/checklists/test-v1.json"
+    ],
+    "auditIds": [
+      "AUDIT-ADDENDUM-20260720-V7-EC-BIZ-BUSINESS-GATE"
+    ],
+    "note": "本单是 EC-BIZ 业务顶层出口判据的系统测承接单；W2 用例须自 BA 基线推导，禁以页面一致性/存在性用例充数；总裁评审checkpoint为总裁明确要求，非常设架构层（信任赤字下的补验，见presidentTestReviewGate.correctedFraming）"
+  },
+  "verification": [
+    {
+      "id": "SYS-COV-OR",
+      "processRef": "⑤ 验证 · Q-TST-COV-OR 七域 OR 层覆盖矩阵",
+      "qualityGoalId": "Q-TST-COV-OR",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-OR",
+      "action": "OR 层矩阵行（七域业务目标）各维度正常/异常/DFX 列不得空",
+      "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer OR --artifact docs/03-ipd/m0-design/b06-systest-测试用例_V1.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-SYS-COV-OR.txt",
+      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+    },
+    {
+      "id": "SYS-COV-FT",
+      "processRef": "⑤ 验证 · Q-TST-COV-FT",
+      "qualityGoalId": "Q-TST-COV-FT",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-FT",
+      "action": "FT 层矩阵行各维度正常/异常/DFX 列不得空",
+      "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer FT --artifact docs/03-ipd/m0-design/b06-systest-测试用例_V1.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-SYS-COV-FT.txt",
+      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+    },
+    {
+      "id": "SYS-COV-SR",
+      "processRef": "⑤ 验证 · Q-TST-COV-SR",
+      "qualityGoalId": "Q-TST-COV-SR",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-SR",
+      "action": "SR 层矩阵行各维度正常/异常/DFX 列不得空",
+      "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer SR --artifact docs/03-ipd/m0-design/b06-systest-测试用例_V1.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-SYS-COV-SR.txt",
+      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+    },
+    {
+      "id": "SYS-COV-AR",
+      "processRef": "⑤ 验证 · Q-TST-COV-AR",
+      "qualityGoalId": "Q-TST-COV-AR",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-AR",
+      "action": "AR 层矩阵行各维度正常/异常/DFX 列不得空",
+      "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer AR --artifact docs/03-ipd/m0-design/b06-systest-测试用例_V1.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-SYS-COV-AR.txt",
+      "expect": {"exitCode": 0, "jsonPath": "ok", "equals": true}
+    },
+    {
+      "id": "SYS-REV-INDEP",
+      "processRef": "⑤ 验证 · Q-TST-REV-INDEP 禁止作者自评",
+      "qualityGoalId": "Q-TST-REV-INDEP",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-REV-INDEP",
+      "action": "reviewer 与 author 不得为同一人；角色REV（正孤/柱/思/瑟）不得为 TE 本人",
+      "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --check-rev-indep --artifact docs/03-ipd/m0-design/b06-systest-测试用例_V1.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-SYS-REV-INDEP.txt",
+      "expect": {"exitCode": 0, "jsonPath": "revIndepOk", "equals": true}
+    },
+    {
+      "id": "SYS-BA-DERIVE-01",
+      "processRef": "⑤ 验证 · 用例须自 BA 七域业务目标推导（禁UI一致性/存在性充数）",
+      "qualityGoalId": "TST-TRACE-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-TRACE-01",
+      "action": "测试用例文档须逐域含真实业务动作断言（纪要/落盘成绩/真回复/真流转/可查/派单/真拦），且不得仅以'页面一致性'/'test -f'类措辞覆盖全部域 | 证据头强制 cwd=/branch=/commit=/exit=",
+      "command": "python3 -c \"import pathlib,re,subprocess,sys; p=pathlib.Path('docs/03-ipd/m0-design/b06-systest-测试用例_V1.md'); assert p.is_file(), ('missing case doc', str(p)); txt=p.read_text(encoding='utf-8',errors='ignore'); domains={'会议':'纪要','单聊':'真实回复','待办':'真流转','编制':'可查','能力测试':'落盘成绩','AG团队管理':'派单','规范落地':'真拦'}; missing=[dom for dom,marker in domains.items() if dom not in txt or marker not in txt]; assert not missing, ('BA domain business-action markers missing', missing); uiOnly=len(re.findall(r'页面一致性|UI一致性',txt)); busy=len(re.findall(r'|'.join(list(domains.values())),txt)); assert busy>=len(domains), ('too few business-outcome assertions vs UI-consistency wording', busy, uiOnly); out=pathlib.Path('data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-SYS-BA-DERIVE-01.txt'); out.parent.mkdir(parents=True, exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True).stdout.strip(); co=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True).stdout.strip(); hdr=chr(10).join(['cwd='+str(pathlib.Path.cwd()),'branch='+br,'commit='+co,'exit=0']); out.write_text(hdr+chr(10)+'busy='+str(busy)+' uiOnly='+str(uiOnly), encoding='utf-8'); print('OK SYS-BA-DERIVE-01', busy, uiOnly)\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-SYS-BA-DERIVE-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit=/exit=；缺项无效；七域业务动作用语须覆盖，非仅UI一致性措辞"
+      }
+    },
+    {
+      "id": "SYS-FAIL-NEG",
+      "processRef": "⑤ 验证 · TST-FAIL-01 negative path 覆盖",
+      "qualityGoalId": "TST-FAIL-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-FAIL-01",
+      "action": "forbidden/负路径有对应用例（如会议无席位/单聊无回复/待办批示失败等异常场景）",
+      "command": "rg -n 'forbidden|负路径|NEG|异常' docs/03-ipd/m0-design/b06-systest-测试用例_V1.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-SYS-FAIL-NEG.txt",
+      "expect": {"exitCode": 0, "minMatches": 1}
+    },
+    {
+      "id": "PRES-SIGNOFF-01",
+      "processRef": "⑤ 验证 · 约束2/3/4：总裁PASS/Go机读批件在盘且字段完整（dispatch-check断言缺批件即FAIL）",
+      "qualityGoalId": "TST-LIVE-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-LIVE-01",
+      "action": "data/ops/president-signoff/ 下须有 woId=本单、presidentDecision.verdict=approved、含 oralAuthority.conversationId+quote 的机读批件（格式同 PRESIDENT-APPROVAL-CCB-20260717-UQ-HEALTH-PATHSCOPE.json）；缺批件本条 FAIL，dispatch-check 不得 skip 本条代 PASS | 证据头强制 cwd=/branch=/commit=/exit=",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys; cands=sorted(pathlib.Path('data/ops/president-signoff').glob('PRESIDENT-APPROVAL-*.json')) if pathlib.Path('data/ops/president-signoff').is_dir() else []; hits=[]; [hits.append(str(p)) for p in cands for d in [json.loads(p.read_text(encoding='utf-8'))] if isinstance(d,dict) and d.get('woId')=='WO-TEST-SYS-COV-FULL-01' and (d.get('presidentDecision') or {}).get('verdict')=='approved' and (d.get('oralAuthority') or {}).get('conversationId') and (d.get('oralAuthority') or {}).get('quote')]; assert hits, ('missing president-signoff PASS/Go for WO-TEST-SYS-COV-FULL-01; blocked_until_president_review', [str(c) for c in cands]); out=pathlib.Path('data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-PRES-SIGNOFF-01.txt'); out.parent.mkdir(parents=True, exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True).stdout.strip(); co=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True).stdout.strip(); hdr=chr(10).join(['cwd='+str(pathlib.Path.cwd()),'branch='+br,'commit='+co,'exit=0']); out.write_text(hdr+chr(10)+hits[0], encoding='utf-8'); print('OK PRES-SIGNOFF-01', hits[0])\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-PRES-SIGNOFF-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit=/exit=；缺项无效。dispatch-check 强制断言：本条 FAIL → 全单不得流转派发执行/done，禁止总裁批件缺失时 skip 本条"
+      }
+    },
+    {
+      "id": "SYS-LINT",
+      "processRef": "⑤ 验证 · TST-LIVE-01 建单契约 lint",
+      "qualityGoalId": "TST-LIVE-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-LIVE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-SYS-COV-FULL-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-TEST-SYS-COV-FULL-01-lint.txt",
+      "expect": {"exitCode": 0}
+    }
+  ],
+  "presidentReviewGate": {
+    "required": true,
+    "sequence": "TE撰写 → vc-test-deliverable-review 角色REV(正孤/柱/思/瑟) PASS → 总裁评审checkpoint(方案+用例全文，非摘要) → 总裁PASS/Go落president-signoff批件 → 方可派发执行",
+    "blockingVerificationId": "PRES-SIGNOFF-01",
+    "dispatchCheckAssertion": "缺 data/ops/president-signoff/ 下 woId=WO-TEST-SYS-COV-FULL-01 且 presidentDecision.verdict=approved 的批件 → PRES-SIGNOFF-01 FAIL → 整单不得流转派发执行，禁止 skip",
+    "signoffFormatPrecedent": "data/ops/president-signoff/PRESIDENT-APPROVAL-CCB-20260717-UQ-HEALTH-PATHSCOPE.json"
+  },
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "docs/03-ipd/m0-design/b06-systest-测试方案_V1.md",
+      "docs/03-ipd/m0-design/b06-systest-测试用例_V1.md",
+      "data/reports/ipd/m0-test-v2-r1/",
+      "data/ops/president-signoff/PRESIDENT-APPROVAL-B06-SYSTEST-",
+      "data/ops/wo-verify/WO-TEST-SYS-COV-FULL-01-"
+    ],
+    "relatedVerifyIds": [
+      "SYS-COV-OR", "SYS-COV-FT", "SYS-COV-SR", "SYS-COV-AR",
+      "SYS-REV-INDEP", "SYS-BA-DERIVE-01", "SYS-FAIL-NEG",
+      "PRES-SIGNOFF-01", "SYS-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-TEST-SYS-COV-FULL-01]"
+  },
+  "tags": ["B06", "EC-BIZ", "SYS-TEST", "PRESIDENT-GATE", "P0"],
+  "createdAt": "2026-07-20T17:50:00+08:00",
+  "updatedAt": "2026-07-20T17:50:00+08:00",
+  "notes": [
+    "总裁 2026-07-20 明确要求：系统测方案/用例须总裁参与评审，须有一个评审checkpoint；本单已把角色REV→总裁checkpoint→机读批件→dispatch-check硬断言 四点写入 goal/links.sourceRef/presidentReviewGate，不能只是文档约定。",
+    "总裁评审的定框（VP-PLAN V8 correctedFraming）：角色REV本就该判业务覆盖，总裁加验根因是团队评审反复失效的信任赤字补验，非常设架构层；退出路径（角色REV连续N单零翻案后退坡）N值待总裁/克劳议定，本单不预设。",
+    "EC-BIZ 顶层出口判据要求七域各≥1条BA业务用例真跑绿；本单verification覆盖矩阵门+BA推导检查，但'真跑绿'的实际执行结果验证在派发执行阶段由checker核验，非本单编排阶段的判定范围。",
+    "【证据头硬要求】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头须含 cwd=/branch=/commit=/exit=；缺任一项 checker 视为无效证据。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "milestone-batch",
+    "redevPlanRef": "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/chenkelao/outbox/AUDIT-ADDENDUM-20260720-V7-EC-BIZ-BUSINESS-GATE.json",
+      "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": ["cwd=", "branch=", "commit=|gitRev=", "exit="],
+      "missingAny": "checker_invalid_evidence"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）；PRES-SIGNOFF-01 FAIL → 全单禁止流转派发执行"
+  }
+}

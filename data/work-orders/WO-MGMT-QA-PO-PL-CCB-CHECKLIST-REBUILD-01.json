@@ -1,0 +1,136 @@
+{
+  "id": "WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01",
+  "kind": "mgmt",
+  "title": "管理·QA/PO/PL/CCB checklist 重建（0机器规则补到可机验 verificationRule）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP",
+    "role": "vp",
+    "note": "跨 QA/PO/PL/CCB 四岗规范重建，VP 统筹；四岗具体判据内容须各岗 REV/CCB 认可，禁 VP 单方拍板判据合理性"
+  },
+  "goal": "data/role-standards/checklists/ 下 qa-v1.json、po-v1.json、pl-v1.json、ccb-v1.json 四文件目前整个不存在于盘上（陈克劳 2026-07-16 审计出\"0机器规则\"，现核实已连文件都缺失，与 mgmt-v1/dev-v1/test-v1 现存基线不一致）。须重建四文件，每条 mandatory 项须有真实 verificationRule（仿 test-v1.json 格式：commandTemplate + expect.exitCode + evidencePath，commandTemplate 引用的门禁脚本须真实在盘可执行），尤其 QA 岗（守质量的岗 checklist 无牙最危险，克劳原话）。禁止 0 规则、禁止引用幻影门（不存在的脚本路径）。须配套一个跨四岗的\"牙齿体检\"门禁脚本 + pytest 负样本用例，证明四个 checklist 各自的门真能拦住负样本（非仅 test -f 存在性检查）。",
+  "deliverables": [
+    "data/role-standards/checklists/qa-v1.json — QA 岗重建；每条 mandatory 含 verificationRule（commandTemplate/expect.exitCode/evidencePath），引用脚本须在盘",
+    "data/role-standards/checklists/po-v1.json — PO 岗重建；同上标准",
+    "data/role-standards/checklists/pl-v1.json — PL 岗重建；同上标准",
+    "data/role-standards/checklists/ccb-v1.json — CCB 岗重建；同上标准",
+    "scripts/role-checklist-teeth-gate.py — 跨四岗\"牙齿体检\"门禁：校验 mandatory 项 verificationRule 数>0、引用门脚本全存在、可选 --checklist <role> --gate 单岗校验",
+    "tests/unit/test_role_checklist_teeth_gate.py — pytest：四岗各至少 1 条负样本（人为构造违规样本）能被对应 verificationRule 命令真实拦下（非误杀正样本）",
+    "data/ops/wo-verify/WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/chenkelao/outbox/CORRECTION-20260716-CHECKLIST-EXISTS-BUT-TOOTHLESS.json#proposedFix.F1",
+      "data/chenkelao/outbox/CORRECTION-20260716-CHECKLIST-EXISTS-BUT-TOOTHLESS.json#proposedFix.landingCheck",
+      "data/chenkelao/outbox/AUDIT-ROOTCAUSE-20260716-QUALITY-IS-INSPECTION-NEVER-PRODUCTION.json#evidenceChain.E5",
+      "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json#executeOrder",
+      "data/role-standards/checklists/test-v1.json"
+    ],
+    "auditIds": [
+      "CORRECTION-20260716-CHECKLIST-EXISTS-BUT-TOOTHLESS",
+      "AUDIT-ROOTCAUSE-20260716-QUALITY-IS-INSPECTION-NEVER-PRODUCTION"
+    ],
+    "note": "本单是 F1 提案（CHECKLIST-EXISTS-BUT-TOOTHLESS）的承接单；总裁指令 2026-07-20 因该提案 07-16 提出后长期未转成 WO、被静默漏掉而补建。landingCheck 原话（陈克劳）：'每checklist的verificationRule数>0且引用门全存在真跑；造负样本被拦才算落地'"
+  },
+  "verification": [
+    {
+      "id": "CHK-TEETH-STRUCT",
+      "processRef": "⑤ 验证 · 四岗 checklist 结构与门禁存在性",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "四岗 checklist 各自 mandatory verificationRule 数>0，且 commandTemplate 引用的 scripts|tests 路径须在盘（非幻影门）| 证据头强制 cwd=/branch=/commit=/exit=",
+      "command": "python3 -c \"import json,pathlib,re,subprocess,sys; roles=['qa','po','pl','ccb']; base=pathlib.Path('data/role-standards/checklists'); files={r:(base/(r+'-v1.json')) for r in roles}; missing=[r for r,p in files.items() if not p.is_file()]; assert not missing, ('missing checklist files', missing); data={r:json.loads(p.read_text(encoding='utf-8')) for r,p in files.items()}; badschema=[r for r,d in data.items() if d.get('schemaVersion')!='role-checklist-v1']; assert not badschema, ('bad schemaVersion', badschema); items={r:[it for sec in (d.get('sections') or {}).values() for it in (sec.get('items') or [])] for r,d in data.items()}; mand={r:[it for it in its if it.get('mandatory')] for r,its in items.items()}; ruled={r:[it for it in m if (it.get('verificationRule') or {}).get('commandTemplate') and ((it.get('verificationRule') or {}).get('expect') or {}).get('exitCode') is not None and (it.get('verificationRule') or {}).get('evidencePath')] for r,m in mand.items()}; toothless=[r for r,rl in ruled.items() if not rl]; assert not toothless, ('0 verificationRule (toothless)', toothless); gate_re=re.compile(r'((?:scripts|tests)/[\\w./-]+\\.(?:py|sh))'); missing_gates=[(r,it.get('id'),m.group(1)) for r,rl in ruled.items() for it in rl for m in [gate_re.search(it['verificationRule']['commandTemplate'])] if m and not pathlib.Path(m.group(1)).is_file()]; assert not missing_gates, ('referenced gate scripts missing on disk (phantom gate)', missing_gates); out=pathlib.Path('data/ops/wo-verify/WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01-CHK-TEETH-STRUCT.txt'); out.parent.mkdir(parents=True, exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True).stdout.strip(); co=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True).stdout.strip(); hdr=chr(10).join(['cwd='+str(pathlib.Path.cwd()),'branch='+br,'commit='+co,'exit=0']); out.write_text(hdr+chr(10)+json.dumps({'ruledCounts':{r:len(v) for r,v in ruled.items()}}, ensure_ascii=False), encoding='utf-8'); print('OK CHK-TEETH-STRUCT', {r:len(v) for r,v in ruled.items()})\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01-CHK-TEETH-STRUCT.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit=/exit=；缺项无效。四岗 ruledCounts 须全>0，且引用脚本全在盘"
+      }
+    },
+    {
+      "id": "CHK-TEETH-NEG",
+      "processRef": "⑤ 验证 · 负样本真拦（克劳 landingCheck）",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "pytest test_role_checklist_teeth_gate.py（对照 dev-v1#DEV-TDD-01 TDD 纪律执行）：四岗各构造至少 1 条负样本，断言对应 verificationRule 命令对负样本非 0 退出（真拦）、对正样本 0 退出（不误杀）| 证据头强制 cwd=/branch=/commit=/exit=",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit/test_role_checklist_teeth_gate.py'); assert p.is_file(), ('missing unit tests; deliver with checklist rebuild', str(p)); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01-CHK-TEETH-NEG.txt'); out.parent.mkdir(parents=True, exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True).stdout.strip(); co=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True).stdout.strip(); hdr=chr(10).join(['cwd='+str(pathlib.Path.cwd()),'branch='+br,'commit='+co,'exit='+str(r.returncode)]); out.write_text(hdr, encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK CHK-TEETH-NEG')\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01-CHK-TEETH-NEG.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "CHK-LINT",
+      "processRef": "⑤ 验证 · MGMT-LINT-01 建单契约 lint",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/role-standards/checklists/qa-v1.json",
+      "data/role-standards/checklists/po-v1.json",
+      "data/role-standards/checklists/pl-v1.json",
+      "data/role-standards/checklists/ccb-v1.json",
+      "scripts/role-checklist-teeth-gate.py",
+      "tests/unit/test_role_checklist_teeth_gate.py",
+      "data/ops/wo-verify/WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01-"
+    ],
+    "relatedVerifyIds": [
+      "CHK-TEETH-STRUCT",
+      "CHK-TEETH-NEG",
+      "CHK-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01]"
+  },
+  "tags": [
+    "B06",
+    "AUDIT-FIX",
+    "CHECKLIST-TEETH",
+    "F1",
+    "P0"
+  ],
+  "createdAt": "2026-07-20T17:35:00+08:00",
+  "updatedAt": "2026-07-20T17:35:00+08:00",
+  "notes": [
+    "总裁 2026-07-20 明确要求：陈克劳 07-15/07-16 质量根因整改建议（F1/P1）长期未转成工单、被静默漏掉，须立即建单纳入 B06 重建计划 V9。本单承接 F1。",
+    "禁止编排器/执行器自行判定四岗判据内容合理性（属 CCB/该岗 REV）；本单只要求'有真牙'（可机验、引用门在盘、负样本真拦），判据具体取值须留痕来源（业界规范/该岗 REV 认可）。",
+    "【证据头硬要求】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头须含 cwd=/branch=/commit=/exit=；缺任一项 checker 视为无效证据。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "milestone-batch",
+    "redevPlanRef": "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/chenkelao/outbox/CORRECTION-20260716-CHECKLIST-EXISTS-BUT-TOOTHLESS.json",
+      "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": ["cwd=", "branch=", "commit=|gitRev=", "exit="],
+      "missingAny": "checker_invalid_evidence"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
+  }
+}

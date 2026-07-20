@@ -1,0 +1,134 @@
+{
+  "id": "WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01",
+  "kind": "mgmt",
+  "title": "管理·陈克劳审计 proposedFix/askVp 机读追踪门禁（防再次静默漏单）",
+  "status": "open",
+  "priority": "P1",
+  "projectId": "vcompany-v1",
+  "dependsOn": [
+    "WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01",
+    "WO-DEV-CHECKLIST-INJECT-TASKPACKET-01"
+  ],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP",
+    "role": "vp",
+    "note": "VP 统筹机读追踪门禁；台账首批录入须逐条给出'已建单 WO ref'或'明示暂不做+理由'，不得留空对应"
+  },
+  "goal": "陈克劳审计 outbox（data/chenkelao/outbox/*.json）里的 proposedFix/askVp 字段，此前存在'提了、没人接、悄悄没了'的问题——本次即例证：F1（P1 提案，把质量搬进生产）与 CORRECTION 提案（F1，checklist 补牙）均 2026-07-16 提出，直至 2026-07-20 总裁发现才补建 WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01 / WO-DEV-CHECKLIST-INJECT-TASKPACKET-01。须建一个机读追踪门禁：扫描 data/chenkelao/outbox/*.json 里的 proposedFix/askVp 字段，比对是否有对应 data/work-orders/*.json（links.sourceRef 或 links.auditIds）引用该 auditId；无对应 WO 且无'明示暂不做+理由'记录（落 data/ops/audit-fix-tracking/registry-v1.json）→ gate FAIL。首批落地须把当前盘上已知历史遗留（含本次两条：AUDIT-ROOTCAUSE-20260716-QUALITY-IS-INSPECTION-NEVER-PRODUCTION、CORRECTION-20260716-CHECKLIST-EXISTS-BUT-TOOTHLESS）标记为'已建单'（指向本批 WO01/WO02），避免脚本刚上线就红；其余存量 proposedFix/askVp 须逐条给出 WO ref 或显式 waiver+理由，不得留白。",
+  "deliverables": [
+    "scripts/audit-proposedfix-tracking-gate.py — 扫描 data/chenkelao/outbox/*.json 的 proposedFix/askVp，比对 data/work-orders/*.json 是否引用对应 auditId（或 registry 显式 waiver）；支持 --gate",
+    "data/ops/audit-fix-tracking/registry-v1.json — 机读台账：auditId → {status: linked|waived, woId 或 waiverReason, at}；首批须覆盖存量全部 proposedFix/askVp（不得留白未裁决）",
+    "tests/unit/test_audit_proposedfix_tracking_gate.py — pytest：构造'有WO/无WO无waiver/有waiver'三类样本，断言 gate 分别 PASS/FAIL/PASS",
+    "data/ops/wo-verify/WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/chenkelao/outbox/AUDIT-ROOTCAUSE-20260716-QUALITY-IS-INSPECTION-NEVER-PRODUCTION.json",
+      "data/chenkelao/outbox/CORRECTION-20260716-CHECKLIST-EXISTS-BUT-TOOTHLESS.json",
+      "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json#executeOrder",
+      "data/work-orders/WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01.json",
+      "data/work-orders/WO-DEV-CHECKLIST-INJECT-TASKPACKET-01.json"
+    ],
+    "auditIds": [
+      "AUDIT-ROOTCAUSE-20260716-QUALITY-IS-INSPECTION-NEVER-PRODUCTION",
+      "CORRECTION-20260716-CHECKLIST-EXISTS-BUT-TOOTHLESS"
+    ],
+    "note": "本单直接回应总裁 2026-07-20 指令：F1/P1 提案 07-16 提出、07-20 才发现从未转成 WO——须建防再犯的机读门禁，而非只补两张单了事"
+  },
+  "verification": [
+    {
+      "id": "TRK-V1",
+      "processRef": "⑤ 验证 · DEV-TDD-01 门禁脚本单元测试",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "pytest test_audit_proposedfix_tracking_gate.py 覆盖 有WO/无WO无waiver/有waiver 三类样本正确判定 | 证据头强制 cwd=/branch=/commit=/exit=",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit/test_audit_proposedfix_tracking_gate.py'); assert p.is_file(), ('missing unit tests; deliver with gate script', str(p)); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01-TRK-V1.txt'); out.parent.mkdir(parents=True, exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True).stdout.strip(); co=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True).stdout.strip(); hdr=chr(10).join(['cwd='+str(pathlib.Path.cwd()),'branch='+br,'commit='+co,'exit='+str(r.returncode)]); out.write_text(hdr, encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK TRK-V1')\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01-TRK-V1.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "TRK-V2",
+      "processRef": "⑤ 验证 · 对当前盘上全部审计 outbox 真跑 --gate（首批须绿）",
+      "qualityGoalId": "MGMT-GHOST-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-GHOST-01",
+      "action": "对 data/chenkelao/outbox/*.json 真跑 --gate；本次已知两条遗留（AUDIT-ROOTCAUSE-...-NEVER-PRODUCTION / CORRECTION-...-TOOTHLESS）须已在 registry 标记 linked→WO01/WO02，其余存量须 linked 或 waived，不得留白 FAIL | 证据头强制 cwd=/branch=/commit=/exit=",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('scripts/audit-proposedfix-tracking-gate.py'); assert p.is_file(), ('missing gate script; deliver with registry', str(p)); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01-TRK-V2.txt'); out.parent.mkdir(parents=True, exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True).stdout.strip(); co=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True).stdout.strip(); hdr=chr(10).join(['cwd='+str(pathlib.Path.cwd()),'branch='+br,'commit='+co,'exit='+str(r.returncode)]); out.write_text(hdr+chr(10)+r.stdout[-2000:]+r.stderr[-500:], encoding='utf-8'); assert r.returncode==0, (r.returncode, r.stdout[-500:], r.stderr[-500:]); print('OK TRK-V2')\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01-TRK-V2.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit=/exit=；缺项无效；首批落地须真绿（历史遗留已标记），非刚上线即红"
+      }
+    },
+    {
+      "id": "TRK-LINT",
+      "processRef": "⑤ 验证 · MGMT-LINT-01 建单契约 lint",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/audit-proposedfix-tracking-gate.py",
+      "data/ops/audit-fix-tracking/registry-v1.json",
+      "tests/unit/test_audit_proposedfix_tracking_gate.py",
+      "data/ops/wo-verify/WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01-"
+    ],
+    "relatedVerifyIds": [
+      "TRK-V1",
+      "TRK-V2",
+      "TRK-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01]"
+  },
+  "tags": [
+    "B06",
+    "AUDIT-FIX",
+    "TRACKING-GATE",
+    "ANTI-SILENT-DROP",
+    "P1"
+  ],
+  "createdAt": "2026-07-20T17:45:00+08:00",
+  "updatedAt": "2026-07-20T17:45:00+08:00",
+  "notes": [
+    "总裁 2026-07-20 明确要求：本单即为防止 F1/P1 提案再次'提了没人接悄悄没了'而建的机读门禁，属根因预防，不是一次性补单。",
+    "dependsOn WO01/WO02：TRK-V2 首批真跑绿依赖这两单已在盘且 links.auditIds 覆盖本次两条历史遗留；若 WO01/WO02 尚未 done，registry 仍须显式记 linked+woId（WO 存在即可比对，不要求已关闭）。",
+    "【证据头硬要求】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头须含 cwd=/branch=/commit=/exit=；缺任一项 checker 视为无效证据。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "milestone-batch",
+    "redevPlanRef": "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/chenkelao/outbox/AUDIT-ROOTCAUSE-20260716-QUALITY-IS-INSPECTION-NEVER-PRODUCTION.json",
+      "data/chenkelao/outbox/CORRECTION-20260716-CHECKLIST-EXISTS-BUT-TOOTHLESS.json",
+      "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": ["cwd=", "branch=", "commit=|gitRev=", "exit="],
+      "missingAny": "checker_invalid_evidence"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
+  }
+}

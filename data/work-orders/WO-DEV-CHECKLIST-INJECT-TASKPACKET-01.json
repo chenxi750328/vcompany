@@ -1,0 +1,128 @@
+{
+  "id": "WO-DEV-CHECKLIST-INJECT-TASKPACKET-01",
+  "kind": "dev",
+  "title": "开发·任务包注入 checklist 生产判据（质量搬进生产，非事后检查）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "DEV 主笔：scripts/task_packet_lib.py 加 checklist 注入函数 + pytest；不改 verification 判据合理性（属 CCB）"
+  },
+  "goal": "scripts/task_packet_lib.py 当前只拼装身份摘要（build_l1_identity_brief）+ 项目规范摘要（build_l3_summary），没有任何 checklist 注入逻辑（陈克劳 P1 提案根因：质量判据不在生产 AG 上下文里，AG 蒙眼产出）。须新增函数（如 build_checklist_production_brief(role, kind)）：按目标岗位读 data/role-standards/checklists/<role>-v1.json，抽取与本次任务 kind 相关的 mandatory 判据，改写成生产 how-to（非检查 rubric——具体到\"产出每条用例须含哪些字段/如何造异常/DFX如何取值\"这类可执行指引，而不是\"评审覆盖层级\"这类抽象评分语言），拼入 enrich_prompt/enrich_president_prompt 生成的任务包正文，让 AG 开工时判据已在手上。须覆盖至少 test 岗（对照 test-v1.json 已有 16 条真规则，改写示范）。",
+  "deliverables": [
+    "scripts/task_packet_lib.py — 新增 build_checklist_production_brief(role, kind) + 接入 enrich_prompt（可用 extra.injectChecklist=true 控制，默认对已知 role 开启）",
+    "tests/unit/test_task_packet_checklist_inject.py — pytest：抽测试岗任务包，断言输出含具体质量判据（字段级 how-to，非 rubric 原文）、且引用的生产技能/脚本真实在盘",
+    "data/ops/wo-verify/WO-DEV-CHECKLIST-INJECT-TASKPACKET-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/chenkelao/outbox/AUDIT-ROOTCAUSE-20260716-QUALITY-IS-INSPECTION-NEVER-PRODUCTION.json#proposedFix.P1把质量搬进生产",
+      "data/chenkelao/outbox/AUDIT-ROOTCAUSE-20260716-QUALITY-IS-INSPECTION-NEVER-PRODUCTION.json#proposedFix.P2checklist改写",
+      "data/chenkelao/outbox/AUDIT-ROOTCAUSE-20260716-QUALITY-IS-INSPECTION-NEVER-PRODUCTION.json#proposedFix.landingCheck",
+      "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json#executeOrder",
+      "scripts/task_packet_lib.py",
+      "data/role-standards/checklists/test-v1.json"
+    ],
+    "auditIds": [
+      "AUDIT-ROOTCAUSE-20260716-QUALITY-IS-INSPECTION-NEVER-PRODUCTION"
+    ],
+    "note": "本单是 P1 提案（把质量判据搬进生产上下文）的承接单；总裁指令 2026-07-20 因该提案 07-16 提出后长期未转成 WO、被静默漏掉而补建。landingCheck 原话（陈克劳）：'抽一个测试生产任务，AG任务包里能看到具体质量判据+生产技能真存在+产出带判据要求的字段；不是靠事后gate才发现缺'"
+  },
+  "verification": [
+    {
+      "id": "INJ-V1",
+      "processRef": "⑤ 验证 · DEV-TDD-01 注入函数单元测试",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "pytest test_task_packet_checklist_inject.py 覆盖 build_checklist_production_brief 正/负样本（role 存在/不存在、kind 匹配/不匹配）| 证据头强制 cwd=/branch=/commit=/exit=",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit/test_task_packet_checklist_inject.py'); assert p.is_file(), ('missing unit tests; deliver with injection function', str(p)); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); out=pathlib.Path('data/ops/wo-verify/WO-DEV-CHECKLIST-INJECT-TASKPACKET-01-INJ-V1.txt'); out.parent.mkdir(parents=True, exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True).stdout.strip(); co=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True).stdout.strip(); hdr=chr(10).join(['cwd='+str(pathlib.Path.cwd()),'branch='+br,'commit='+co,'exit='+str(r.returncode)]); out.write_text(hdr, encoding='utf-8'); assert r.returncode==0, r.returncode; print('OK INJ-V1')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-CHECKLIST-INJECT-TASKPACKET-01-INJ-V1.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit=/exit=；缺项无效"
+      }
+    },
+    {
+      "id": "INJ-V2",
+      "processRef": "⑤ 验证 · 端到端：测试岗任务包真含判据（landingCheck）",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "构造 role=test,kind=test 任务包，断言正文含 test-v1.json 派生的具体字段级 how-to（如 OR-Ref/AR-Ref、异常/DFX 取值指引），且不是仅原样粘贴 rubric 标题 | 证据头强制 cwd=/branch=/commit=/exit=",
+      "command": "python3 -c \"import importlib,pathlib,subprocess,sys; sys.path.insert(0,'scripts'); mod=importlib.import_module('task_packet_lib'); fn=getattr(mod,'build_checklist_production_brief',None); assert fn, 'build_checklist_production_brief missing'; brief=fn('test','test'); assert isinstance(brief,str) and len(brief.strip())>0, 'empty brief'; markers=['OR','FT','SR','AR']; hit=[m for m in markers if m in brief]; assert hit, ('brief lacks OR/FT/SR/AR field-level guidance', brief[:200]); assert '评分' not in brief and 'rubric' not in brief.lower(), 'brief still rubric-wording not how-to'; out=pathlib.Path('data/ops/wo-verify/WO-DEV-CHECKLIST-INJECT-TASKPACKET-01-INJ-V2.txt'); out.parent.mkdir(parents=True, exist_ok=True); br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True).stdout.strip(); co=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True).stdout.strip(); hdr=chr(10).join(['cwd='+str(pathlib.Path.cwd()),'branch='+br,'commit='+co,'exit=0']); out.write_text(hdr+chr(10)+brief[:2000], encoding='utf-8'); print('OK INJ-V2', hit)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-CHECKLIST-INJECT-TASKPACKET-01-INJ-V2.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit=/exit=；缺项无效；须能看到具体判据文本，非空/非原样 rubric"
+      }
+    },
+    {
+      "id": "INJ-LINT",
+      "processRef": "⑤ 验证 · DEV-GATE-01 建单契约 lint",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-CHECKLIST-INJECT-TASKPACKET-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-CHECKLIST-INJECT-TASKPACKET-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/task_packet_lib.py",
+      "tests/unit/test_task_packet_checklist_inject.py",
+      "data/ops/wo-verify/WO-DEV-CHECKLIST-INJECT-TASKPACKET-01-"
+    ],
+    "relatedVerifyIds": [
+      "INJ-V1",
+      "INJ-V2",
+      "INJ-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-CHECKLIST-INJECT-TASKPACKET-01]"
+  },
+  "tags": [
+    "B06",
+    "AUDIT-FIX",
+    "P1-PROPOSAL",
+    "TASK-PACKET",
+    "P0"
+  ],
+  "createdAt": "2026-07-20T17:40:00+08:00",
+  "updatedAt": "2026-07-20T17:40:00+08:00",
+  "notes": [
+    "总裁 2026-07-20 明确要求：陈克劳 07-16 P1 提案（质量搬进生产）长期未转成工单、被静默漏掉，须立即建单纳入 B06 重建计划 V9。",
+    "依赖但不强绑定 WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01：本单先以 test-v1.json（已有16条真规则）为改写示范源，不阻塞等 QA/PO/PL/CCB 四岗补齐。",
+    "【证据头硬要求】凡落盘 data/ops/wo-verify/<woId>-*.txt 的 verification，文件头须含 cwd=/branch=/commit=/exit=；缺任一项 checker 视为无效证据。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "milestone-batch",
+    "redevPlanRef": "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/chenkelao/outbox/AUDIT-ROOTCAUSE-20260716-QUALITY-IS-INSPECTION-NEVER-PRODUCTION.json",
+      "data/human-vp/outbox/VP-PLAN-20260720-C10-B06-REDEV-V8.json"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": ["cwd=", "branch=", "commit=|gitRev=", "exit="],
+      "missingAny": "checker_invalid_evidence"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
+  }
+}
