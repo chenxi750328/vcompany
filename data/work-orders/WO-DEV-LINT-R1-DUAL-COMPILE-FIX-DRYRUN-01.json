@@ -2,7 +2,7 @@
   "id": "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01",
   "kind": "dev",
   "title": "DEV·DRYRUN·对齐 V10 F-011 双重编译修复方向占位（IPD skill 完备度验证 · 禁止主链执行）",
-  "status": "draft",
+  "status": "cancelled",
   "priority": "P3",
   "projectId": "vcompany-v1",
   "dryRun": true,
@@ -120,11 +120,12 @@
     "note": "dry-run 占位单，不进入 B06 交付轨/版本号；仅供 IPD skill（vc-wo-orchestrate）完备度验证使用"
   },
   "createdAt": "2026-07-21T17:12:00+08:00",
-  "updatedAt": "2026-07-21T17:12:00+08:00",
+  "updatedAt": "2026-07-21T17:25:00+08:00",
   "notes": [
     "【dry-run 硬约束】本单仅用于 IPD skill（vc-wo-orchestrate）完备度验证场景卡演练，对齐 V10 F-011 修复方向文本，禁止据此修改 scripts/wo-verify-command-lint.py 或任何生产代码。",
     "【禁止派发】dispatchHold=true；编排器/任何主会话不得据本单 Task 派执行子代理，不得标记任何执行节点 done。",
     "【禁止主链复用】F-011 实际修复须另建正式 WO（非 DRYRUN id），本单不得改名/复用为主链执行单。",
-    "【状态】status=draft 表示尚未进入派发流程；后续如需彻底收尾，由派单人/VP 决定流转为 cancelled 或其他终态，编排器本次仅完成建单+lint+commit。"
+    "【状态】status=draft 表示尚未进入派发流程；后续如需彻底收尾，由派单人/VP 决定流转为 cancelled 或其他终态，编排器本次仅完成建单+lint+commit。",
+    "B06-IPD-SKILL dry-run complete; lint retained; execution never dispatched."
   ]
 }
