@@ -42,7 +42,14 @@
     },
     "openSpec": { "changeId": "none", "reason": "docs+skill 镜像；G-03 可后续 opsx" },
     "toolchain": { "superpowers": "plan-and-dev" },
-    "integration": { "strategy": "pr-to-main", "featureBranch": null }
+    "integration": { "strategy": "local-only" },
+    "interactionMode": {
+      "projectPhase": "pre-delivery",
+      "primaryChannel": "agent-dialogue",
+      "allowedChannels": ["agent-dialogue", "meeting"],
+      "presidentConsoleFor": [],
+      "declaredBy": "human-president"
+    }
   },
   "intakeStatus": "complete",
   "intakePath": "data/compose-intake/INTAKE-20260722-G03-COMPOSE-DELIVERY.json",
@@ -81,8 +88,31 @@
 | `openSpec.changeId` | ✓ | change id 或 `none` |
 | `toolchain.superpowers` | ✓ | `brainstorm-only` \| `plan-and-dev` \| `none` |
 | `integration.strategy` | ✓ | `pr-to-main` \| `merge-into-feature` \| `local-only` |
+| `interactionMode` | ✓（Intake 第零步） | 见下表 · 手册 §1.1 |
 
-## dialogue[] 条目
+### interactionMode 字段
+
+| 字段 | 必填 | 说明 |
+|------|------|------|
+| `projectPhase` | ✓ | `pre-delivery` \| `delivered` |
+| `primaryChannel` | ✓ | `agent-dialogue` \| `meeting` \| `president-console` |
+| `allowedChannels` | 0..N | 本阶段允许的通道列表 |
+| `presidentConsoleFor` | `primaryChannel=president-console` 时 | `approval` \| `issue` \| `review` 子集 |
+| `declaredBy` | ✓ | 声明人，如 `human-president` |
+| `note` | 0..1 | 阶段判定依据 |
+
+```json
+"interactionMode": {
+  "projectPhase": "pre-delivery",
+  "primaryChannel": "agent-dialogue",
+  "allowedChannels": ["agent-dialogue", "meeting"],
+  "presidentConsoleFor": [],
+  "declaredBy": "human-president",
+  "note": "探索立项，未 GA"
+}
+```
+
+---
 
 | source | 必填 | 说明 |
 |--------|------|------|

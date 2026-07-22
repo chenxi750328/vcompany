@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "vc-ipd-input-bundle-v2",
+  "recipeId": "R-or-intake",
+  "intakeStatus": "complete",
+  "intakePath": "data/compose-intake/INTAKE-DRYRUN-NEURO-DEMO-2026.json",
+  "ipdEntry": {
+    "id": "A-requirements",
+    "label": "需求讨论 · 入口①",
+    "nextRecipe": "R-plan-charter"
+  },
+  "deliveryContext": {
+    "intentSummary": "NEURO-DEMO-2026 类脑演示新项目立项，会议口头发起，OR 已登记",
+    "workType": "mixed",
+    "planAlignment": {
+      "kind": "out-of-plan-meta",
+      "planRef": null,
+      "acceptanceFixture": "data/ops/ipd-acceptance/RUN-DRYRUN-NEURO-DEMO-2026.json",
+      "traceAnchor": "docs/neuromorphic-computing/NEURO-V1-需求分析和系统设计说明书.md",
+      "note": "③ 追溯：默认对齐 NEURO-V1 索引 + 新建 4R（用户 OK 未另指定）"
+    },
+    "git": {
+      "baseBranch": "origin/main",
+      "workBranch": "feature/neuro-demo-2026",
+      "allowCommitOnCurrentBranch": false
+    },
+    "openSpec": { "changeId": "none", "reason": "探索立项；OR 已登记 tr1-or-list，暂不 opsx" },
+    "toolchain": {
+      "superpowers": "plan-and-dev",
+      "note": "4R/开发阶段可用 writing-plans；见 handbook §1.2"
+    },
+    "integration": { "strategy": "local-only" },
+    "interactionMode": {
+      "projectPhase": "pre-delivery",
+      "primaryChannel": "agent-dialogue",
+      "allowedChannels": ["agent-dialogue", "meeting"],
+      "presidentConsoleFor": [],
+      "declaredBy": "human-president",
+      "note": "NEURO 探索立项未 GA；需求/OR/4R 草案走 Agent/会议，不默认挂总裁台 Charter 待办（§1.1）"
+    }
+  },
+  "documents": [
+    { "path": "docs/04-ops/IPD工作手册_V1.md", "role": "handbook" },
+    { "path": "data/workflows/ipd-tr-workflow-v1.json", "role": "workflow" },
+    { "path": "docs/neuromorphic-computing/NEURO-V1-需求分析和系统设计说明书.md", "role": "traceAnchor" }
+  ],
+  "dialogue": [
+    {
+      "at": "2026-07-22",
+      "question": "交互模式：项目阶段 + 主通道（Intake 第零步）",
+      "answer": "pre-delivery · agent-dialogue（总裁裁定 §1.1）"
+    },
+    {
+      "at": "2026-07-22",
+      "question": "来源：cursor-chat / 会议 / 文档？",
+      "answer": "B · 会议/口头发起"
+    },
+    {
+      "at": "2026-07-22",
+      "question": "产出：OR 草稿 / 核对清单 / 两者？",
+      "answer": "A · OR 草稿（登记前过目）"
+    },
+    {
+      "at": "2026-07-22",
+      "question": "OR 七段式确认",
+      "answer": "OK · 登记 OR-NEURO-DEMO-001"
+    }
+  ],
+  "orRefs": ["OR-NEURO-DEMO-001"],
+  "orDrafts": ["data/compose-intake/or-drafts/OR-NEURO-DEMO-001-draft.json"],
+  "notes": "入口① 完成 · interactionMode=pre-delivery+agent-dialogue；下一步 R-plan-charter（4R 对话确认，非默认总裁台）"
+}

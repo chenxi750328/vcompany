@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "tr1-or-draft-v1",
+  "orId": "OR-NEURO-DEMO-001",
+  "status": "registered",
+  "intakeRef": "data/compose-intake/INTAKE-DRYRUN-NEURO-DEMO-2026.json",
+  "source": {
+    "kind": "meeting",
+    "note": "口头发起 · IPD 真 RUN 入口①；用户选 B（会议）+ A（OR 草稿）"
+  },
+  "title": "类脑演示 NEURO-DEMO-2026 · TR1 立项与可演示闭环",
+  "description": "在 neuromorphic-computing 探索期成果基础上，于 vcompany IPD 主链登记正式 OR，交付可演示的类脑 Phase1–4.1 最小闭环（训练基线 + 边缘单点 + 分布式链路门禁证据），边界 In：MNIST/SNN 可复现、Atlas/FPGA 单点、G-* 规格报告；Out：量产 SoC、未测 E6–E9 对外卖点、陈东实验轨正式验收。",
+  "value": "总裁可在 TR1/REV 看见类脑项目合同级 OR 与验收锚点；VP 可据此扩 4R/WO 而不依赖 CAP-NEURO-* 假 OR；演示轨与 IPD 手册 dry-run 共用 NEURO-DEMO-2026 项目 id。",
+  "customerAndScenarios": "总裁审 Charter/计划、类脑 PL 陈正共维护 neuromorphic 仓；VP 编排 TR1 主链 WO。场景：会议拍板演示目标 → 登记 OR → 4R → 计划评审 → REQ/ARCH REV → 开发/测试关单。",
+  "acceptanceCases": [
+    "OR-NEURO-DEMO-001 九项齐全且 spec-verify-tr1-or.py 通过（登记后）",
+    "VP-4R 含 WO-MGMT/REQ/DESIGN/TR1-REVIEW 主链且 git.workBranch=feature/neuro-demo-2026",
+    "NEURO-DEMO 测试方案/用例 V0 经 TE+QA 评审栏非空",
+    "Phase4.1 G-ACC/G-LAT/G-COMM 机读报告可引用（链路未过关则 gate 预期红，不得刷绿）",
+    "总裁桌面待办可见计划/Charter 审批项且 Agent 未代签"
+  ],
+  "specConstraints": [
+    "探索期诚实前置：SNN 未在 MNIST 精度/训练速度上优于 ANN（见 phase2_snn_vs_ann.md）",
+    "未测 E6–E9 不得对外当卖点（Phase4.1 §8）",
+    "CAP-NEURO-* 为设计标签，登记后 OR 为 vcompany 真源",
+    "B06 交付轨 V10 只读；本 OR 不 supersede VP-PLAN-B06",
+    "Intake 未完成禁止 commit/派生产 WO"
+  ],
+  "submittedBy": "human-vp（会议发起 · 待总裁确认）",
+  "submittedAt": "2026-07-22",
+  "dueAt": "2026-08-15",
+  "priority": "P1",
+  "owner": "vp",
+  "orAnchor": "docs/neuromorphic-computing/NEURO-V1-需求分析和系统设计说明书.md",
+  "acceptance": [
+    "or_nine_fields_registered",
+    "vp_4r_tr1_chain",
+    "test_plan_cases_reviewed",
+    "phase41_gates_evidence",
+    "president_charter_todo_human"
+  ],
+  "traceability": {
+    "pendingQuestion": "入口① 第 3 问：对齐哪份 VP 计划或 WO？",
+    "suggestedRefs": [
+      "docs/neuromorphic-computing/NEURO-V1-需求分析和系统设计说明书.md",
+      "data/workflows/ipd-tr-workflow-v1.json",
+      "out-of-plan-meta（无现成 VP-PLAN 则新建 4R）"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: vc-ipd-compose
-description: Routes vcompany IPD work to atomic skills and named recipes; integrates OpenSpec, Superpowers, gstack, and VC IPD gates. Use for 立项/门径/交付件/问题单/工单, recipe selection, 四工具编排, or when unsure which vc-ipd-* skill to invoke. Global skill — VC workspace /home/cx/vcompany.
+description: Routes vcompany IPD work to atomic skills and named recipes; integrates OpenSpec, Superpowers, gstack, and VC IPD gates. Use for 立项/门径/交付件/问题单/工单, recipe selection, 四工具编排, or when unsure which vc-ipd-* skill to invoke. Start with docs/04-ops/IPD工作手册_V1.md and doctor. Global skill — VC workspace /home/cx/vcompany.
 ---
 
 # VC IPD Compose
@@ -12,14 +12,18 @@ description: Routes vcompany IPD work to atomic skills and named recipes; integr
 
 | 层 | 真源 |
 |----|------|
+| **工作手册（第一步）** | [`docs/04-ops/IPD工作手册_V1.md`](../../docs/04-ops/IPD工作手册_V1.md) |
+| **四工具栈（§1.2）** | [four-tools.md](four-tools.md) — 自研骨架 + OpenSpec/Superpowers/gstack 可选 |
 | Recipe 目录 | [recipes.md](recipes.md) |
 | **运行时参数** | [input-bundle-schema.md](input-bundle-schema.md) |
 | **交付访谈** | [compose-intake.md](compose-intake.md) — **Intake 未完成禁止 plan/dev/commit** |
+| **人闸后推进（断链记录）** | [human-gate-advance.md](human-gate-advance.md) — ISSUE · 方案未裁定前勿改脚本 |
 | 聊天→OR | `vc-ipd-or-from-dialogue` · recipe `R-or-from-dialogue` |
 | 四工具（Agent 维护） | [four-tools.md](four-tools.md) |
 | 工单字段映射 | [wo-mapping.md](wo-mapping.md) |
 | Subagent 矩阵 | [subagent-matrix.md](subagent-matrix.md) |
 | 机读路由 | `python3 /home/cx/vcompany/scripts/vc-ipd-compose.py` |
+| **稳定性自检** | `python3 /home/cx/vcompany/scripts/vc-ipd-compose.py doctor` |
 | **全局安装** | `~/.cursor/skills/vc-ipd-*` · 同步见 `scripts/sync-vc-ipd-skills-to-global.sh` |
 
 ## 四工具在本层的角色
@@ -51,9 +55,11 @@ description: Routes vcompany IPD work to atomic skills and named recipes; integr
 ## 路由流程（主持 Agent）
 
 ```
-- [ ] 0. Compose Intake（见 compose-intake.md）— 一次一问收 deliveryContext
+- [ ] 0. Compose Intake（见 compose-intake.md）— **第零步交互模式** → 一次一问收 deliveryContext
       落盘 data/compose-intake/INTAKE-*.json · intakeStatus=complete
       validate-intake exit 0 · 否则停（不 commit / 不 writing-plans / 不 SDD）
+- [ ] 0b. 人闸续跑（见 human-gate-advance.md）— 若有 runRef / 总裁待办已批：
+      读 manifest + signoff + RUN step · 再 walk 下一步；**禁止**等人口头通知当正式机制
 - [ ] 1. 解析意图：域(①–⑧) · 门径(CDCP/TR/PDCP/GA) · 对象(deliverableId/WO/ISSUE)
 - [ ] 2. 读真源：deliverables-v1.json · active WO · issue JSON（若有关）
 - [ ] 3. 匹配 recipe：recipes.md 表 · 或 compose.py resolve · 用户确认 recipeId

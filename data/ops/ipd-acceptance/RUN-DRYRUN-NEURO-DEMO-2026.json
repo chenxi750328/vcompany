@@ -1,0 +1,224 @@
+{
+  "schemaVersion": "ipd-run-dryrun-v1",
+  "id": "RUN-DRYRUN-NEURO-DEMO-2026",
+  "title": "IPD 全链路 RUN 模拟 · NEURO-DEMO-2026（含人工干预点）",
+  "mode": "dry-run",
+  "note": "验收用；不派生产 WO、不伪造总裁签字。humanAction=simulated 表示本 RUN 用占位 JSON 模拟人闸落盘。",
+  "handbookRef": "docs/04-ops/IPD工作手册_V1.md",
+  "projectId": "NEURO-DEMO-2026",
+  "phases": [
+    {
+      "step": 1,
+      "name": "确定性入口",
+      "actor": "Agent",
+      "channel": "Cursor · vc-ipd-compose skill",
+      "mechanical": ["python3 scripts/vc-ipd-compose.py doctor"],
+      "humanGate": false,
+      "artifacts": ["skills/vc-ipd-compose/SKILL.md", "docs/04-ops/IPD工作手册_V1.md"]
+    },
+    {
+      "step": 2,
+      "name": "需求讨论 · Intake 入口①",
+      "actor": "human-vp + 总裁（可选）",
+      "channel": "Cursor 对话 · compose-intake 一次一问",
+      "humanGate": true,
+      "humanGateKind": "需求确认",
+      "questions": [
+        "来源：cursor-chat / 会议 / 文档？",
+        "产出：OR 草稿 / 核对清单？",
+        "追溯：对齐哪份 VP 计划或 WO？"
+      ],
+      "simulated": {
+        "humanAction": "simulated",
+        "dialogue": "用户确认：NEURO 演示新项目，先登记 OR-NEURO-DEMO-001，入口①",
+        "intake": "data/compose-intake/INTAKE-DRYRUN-NEURO-DEMO-2026.json",
+        "validate": "python3 scripts/vc-ipd-compose.py validate-intake … → ok:true"
+      },
+      "recipe": "R-or-from-dialogue → R-or-intake",
+      "nextSubagent": "chenfangsi（OR 正文）"
+    },
+    {
+      "step": 3,
+      "name": "OR 登记",
+      "actor": "VP 驱动 intake · 系统工程师写正文",
+      "channel": "data/tr1-or-list.json · AG outbox",
+      "humanGate": true,
+      "humanGateKind": "OR 七段式确认",
+      "simulated": {
+        "orId": "OR-NEURO-DEMO-001",
+        "status": "draft",
+        "verify": "python3 scripts/spec-verify-tr1-or.py"
+      },
+      "recipe": "R-or-intake"
+    },
+    {
+      "step": 4,
+      "name": "计划制定 · 4R",
+      "actor": "human-vp",
+      "channel": "Cursor · vc-ipd-plan · data/human-vp/outbox/VP-4R-*.json",
+      "humanGate": false,
+      "recipe": "R-plan-charter",
+      "simulated": {
+        "fourR": "VP-4R-DRYRUN-NEURO-DEMO（见 TC-B 草稿）",
+        "chain": ["WO-MGMT-TR1-PREP", "WO-REQ-TR1-ANALYSIS", "WO-DESIGN-TR1-ARCH", "WO-MGMT-TR1-SUBMIT", "WO-TR1-REVIEW"]
+      }
+    },
+    {
+      "step": 5,
+      "name": "计划评审",
+      "actor": "总裁",
+      "channel": "总裁桌面 president-console.html · president-todos-manifest · VP 日计划批",
+      "humanGate": true,
+      "humanGateKind": "计划/Charter 审批",
+      "uiSurface": {
+        "dashboard": "http://127.0.0.1:18766/dashboard/president-console.html",
+        "manifest": "data/president-todos-manifest.json",
+        "woField": "presidentBrief.yourAction[]"
+      },
+      "simulated": {
+        "humanAction": "simulated",
+        "todoId": "ceo-neuro-demo-charter-approve",
+        "presidentOrder": "GO",
+        "note": "真 RUN：总裁在控制台批示或 oral 批 VP 日计划；无弹窗，靠待办清单"
+      },
+      "blockIfMissing": "VP 未批不得 spawn 高成本 WO（副总裁.md）"
+    },
+    {
+      "step": 6,
+      "name": "TR1 需求分析 + 架构",
+      "actor": "陈方思 · 陈方柱",
+      "channel": "Cursor Subagent · WO outbox · REV",
+      "humanGate": true,
+      "humanGateKind": "同行评审 peerReview",
+      "mechanical": ["role_gate syseng-delivery-gate-v1", "arch gate"],
+      "recipe": "R-author-close → R-rev-round"
+    },
+    {
+      "step": 7,
+      "name": "集成 REV · 需求/设计评审",
+      "actor": "多角色 peer + 陈方瑟 processAudit + 陈正孤 closure",
+      "channel": "dashboard/reviews.html · data/reviews/REV-*.json",
+      "humanGate": true,
+      "humanGateKind": "集成评审",
+      "uiSurface": {
+        "reviews": "dashboard/reviews.html",
+        "convention": "docs/04-ops/文档评审批注约定_V1.md"
+      },
+      "simulated": {
+        "reviewId": "REV-document-NEURO-DEMO-REQ-ARCH",
+        "rounds": "collecting → awaiting_author → closure",
+        "processAudit": "chenfangse outbox",
+        "closure": "chenzhenggu integrationVerdict"
+      },
+      "recipe": "R-rev-round"
+    },
+    {
+      "step": 8,
+      "name": "TR1 门径递交",
+      "actor": "总裁 + VP",
+      "channel": "ipd-gate · gov-console 待签批队列",
+      "humanGate": true,
+      "humanGateKind": "TR1 门径签批",
+      "uiSurface": {
+        "dashboard": "dashboard 门径 pending",
+        "signoff": "data/ops/president-signoff/"
+      },
+      "simulated": {
+        "gateId": "TR1",
+        "verdict": "pending",
+        "note": "真 RUN：机判 PASS 后进入待签批；总裁签字后才 unlock TR2"
+      },
+      "recipe": "R-gate-submit",
+      "workflowRef": "data/workflows/ipd-tr-workflow-v1.json#TR1-REVIEW"
+    },
+    {
+      "step": 9,
+      "name": "测试方案/用例评审",
+      "actor": "陈正孤 + 陈方柱 + 陈方思 + 陈方瑟",
+      "channel": "Cursor Subagent 并行 REV · vc-test-deliverable-review",
+      "humanGate": true,
+      "humanGateKind": "用例/方案评审",
+      "simulated": {
+        "deliverables": ["NEURO-DEMO-测试方案_V0.md", "NEURO-DEMO-测试用例_V0.md"],
+        "subagents": ["qa-chenzhenggu", "chenfangzhu", "chenfangsi", "chenfangse"],
+        "packSubmit": "review-m0-test-v2-pack-submit.py"
+      },
+      "recipe": "R-test-close + R-rev-round",
+      "teAuthor": "chenzhengqi（正文仅 TE 写）"
+    },
+    {
+      "step": 10,
+      "name": "CCB · pathScope 变更",
+      "actor": "陈小七 + 列席 + 总裁（若 requiresPresident）",
+      "channel": "Cursor CURSOR-CCB · data/ccb-topics/*.json",
+      "humanGate": true,
+      "humanGateKind": "CCB 裁决",
+      "mechanical": ["vp-inflow-process-gate.py --mode ccb-baseline"],
+      "simulated": {
+        "topicId": "CCB-DRYRUN-NEURO-DEMO-PATHSCOPE",
+        "verdict": "PENDING",
+        "note": "真 RUN：Cursor 会话内 Subagent 列席；总裁批准写 president-signoff JSON"
+      },
+      "recipe": "R-change"
+    },
+    {
+      "step": 11,
+      "name": "开发 + 派发前审计",
+      "actor": "陈正飞 · vc-wo-checker",
+      "channel": "WO 派发 · pre-dispatch gate",
+      "humanGate": true,
+      "humanGateKind": "VP 高成本审批 / peer 留痕",
+      "mechanical": ["vp-inflow-process-gate.py --mode pre-dispatch", "wo-verify-command-lint"],
+      "simulated": {
+        "woId": "WO-DEV-NEURO-DEMO-01",
+        "preDispatch": "预期红直到 peer outbox + CP-1 落盘"
+      },
+      "recipe": "R-dev-close"
+    },
+    {
+      "step": 12,
+      "name": "WO 关单 · VP 验收",
+      "actor": "human-vp",
+      "channel": "data/reviews/ACCEPT-*.json · vp-acceptance-gate-v1",
+      "humanGate": true,
+      "humanGateKind": "VP 机判问责关单",
+      "simulated": {
+        "acceptance": "ACCEPT-WO-DEV-NEURO-DEMO-01.json",
+        "note": "VP 读 AG 回执+gate，写 verdict；非 Cursor 弹窗"
+      }
+    },
+    {
+      "step": 13,
+      "name": "版本/build 验收 · 待签批",
+      "actor": "总裁",
+      "channel": "总裁桌面 · release-preflight · version-manifest",
+      "humanGate": true,
+      "humanGateKind": "版本验收 / build 放行",
+      "mechanical": ["vp-inflow-process-gate.py --mode release-preflight"],
+      "uiSurface": {
+        "console": "president-console 待签批",
+        "manifest": "data/president-todos-manifest.json"
+      },
+      "simulated": {
+        "buildCode": "NEURO-DEMO",
+        "releasePreflight": "预期红直到系统测 evidence + QA 路径齐",
+        "presidentSignoff": "data/ops/president-signoff/PRESIDENT-APPROVAL-*.json"
+      },
+      "recipe": "R-gate-submit → R-ga-release"
+    }
+  ],
+  "humanGateSummary": {
+    "totalSteps": 13,
+    "humanGateSteps": 10,
+    "pureMechanicalSteps": 3,
+    "noAutoPopup": true,
+    "primaryChannels": [
+      "Cursor 对话 Intake（compose-intake 一问一答）",
+      "总裁桌面 dashboard/president-console.html + president-todos-manifest.json",
+      "REV 看板 dashboard/reviews.html",
+      "Cursor CURSOR-CCB（Subagent 列席，人在会话里看）",
+      "VP 写 ACCEPT / 计划 JSON 中 askPresident",
+      "data/ops/president-signoff/ 书面批准"
+    ]
+  }
+}

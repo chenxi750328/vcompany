@@ -12,6 +12,59 @@
 
 ---
 
+## 第零步：交互模式（必问 · 先于入口 ①–⑦）
+
+> 总裁裁定 2026-07-22 · 手册 `IPD工作手册_V1.md` §1.1
+
+一次一问：
+
+1. **本项目阶段**：**未交付**（建仓/TR/探索/dry-run）还是 **已交付**（GA 运营）？  
+2. **本阶段主通道**（按阶段默认，可显式覆盖）：
+
+| 项目阶段 | 默认 | 可覆盖为 |
+|----------|------|----------|
+| **未交付** | Agent 对话框 · 会议 | 若总裁要求，可指定单项走总裁台 |
+| **已交付** | 可选 **总裁台** 统一处理审批/问题单/评审 | 仍可用 Agent 做 VP 写稿 |
+
+写入 `deliveryContext.interactionMode`：
+
+```json
+"interactionMode": {
+  "projectPhase": "pre-delivery",
+  "primaryChannel": "agent-dialogue",
+  "allowedChannels": ["agent-dialogue", "meeting"],
+  "presidentConsoleFor": [],
+  "declaredBy": "human-president",
+  "note": "NEURO 探索立项，未 GA"
+}
+```
+
+**已交付 + 总裁台模式** 示例：
+
+```json
+"interactionMode": {
+  "projectPhase": "delivered",
+  "primaryChannel": "president-console",
+  "allowedChannels": ["president-console", "agent-dialogue"],
+  "presidentConsoleFor": ["approval", "issue", "review"],
+  "declaredBy": "human-president"
+}
+```
+
+| `primaryChannel` | 含义 |
+|------------------|------|
+| `agent-dialogue` | Cursor Intake / 聊天 |
+| `meeting` | cursor-meeting 或口头发起 + 纪要 |
+| `president-console` | 总裁桌面待办/批示/signoff |
+
+**纪律**：
+
+- `pre-delivery` + 未显式选总裁台 → **禁止**把 OR 草稿、Charter 草案默认挂总裁待办。  
+- `delivered` + `president-console` → 审批/问题单/评审类 **禁止**用 Cursor 口头 OK 代替 manifest/signoff。  
+- 双批四类（成本/流程/看板）见 `work-order-approval-policy.json`，**不受** pre-delivery 豁免。
+
+---
+
 ## 第一步：选 IPD 入口（必问）
 
 | 入口 | 代号 | 典型 recipe / 原子 | 用户说法 |
@@ -121,6 +174,7 @@ python3 /home/cx/vcompany/scripts/vc-ipd-compose.py validate-intake data/compose
 | `allowCommitOnCurrentBranch=false` 且分支不对 | 切 `workBranch` |
 | lint/verification 红 | 停；禁止刷绿；回 orchestrator 或 ISSUE |
 | 与 V10 halt 冲突 | **halt 优先** |
+| **总裁桌面已批但编排未动** | 见 [human-gate-advance.md](human-gate-advance.md) — 已知断链；Agent 应 poll manifest/RUN，勿改脚本 |
 
 ## Superpowers 衔接
 

@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "ipd-tr-workflow-v1",
+  "workflowId": "ipd-tr-workflow-v1",
+  "title": "IPD TR1/TR2/TR3 技术评审工作流",
+  "updatedAt": "2026-07-22",
+  "docRef": "docs/05-arch/工单审批与工作流_V1.md",
+  "projectId": "vcompany-v1",
+  "phases": [
+    {
+      "phaseId": "TR1",
+      "label": "需求分析 + 架构设计",
+      "gateApproval": "vp+president",
+      "steps": [
+        {
+          "stepId": "TR1-PREP",
+          "order": 1,
+          "title": "TR1 准备（日程/资源/成本）",
+          "workOrderPattern": "WO-MGMT-TR1-PREP",
+          "dependsOn": [],
+          "approval": "po",
+          "ownerRole": "PO/PL",
+          "deliverableRef": "docs/templates/交付件_管理产出.md"
+        },
+        {
+          "stepId": "TR1-REQ",
+          "order": 2,
+          "title": "需求分析（OR 七段式 + 系统设计 §1–§8）",
+          "workOrderPattern": "WO-REQ-TR1-ANALYSIS",
+          "dependsOn": ["TR1-PREP"],
+          "approval": "syseng-gate",
+          "ownerRole": "系统工程师",
+          "deliverableRef": "docs/03-ipd/VC-V1-需求分析和系统设计.md",
+          "gateId": "syseng-delivery-gate-v1"
+        },
+        {
+          "stepId": "TR1-ARCH",
+          "order": 3,
+          "title": "架构设计（4+1 + 接口冻结）",
+          "workOrderPattern": "WO-DESIGN-TR1-ARCH",
+          "dependsOn": ["TR1-REQ"],
+          "approval": "arch-gate",
+          "ownerRole": "架构师",
+          "deliverableRef": "docs/03-ipd/VC-V1-架构设计.md"
+        },
+        {
+          "stepId": "TR1-SUBMIT",
+          "order": 4,
+          "title": "TR1 材料包递交",
+          "workOrderPattern": "WO-MGMT-TR1-SUBMIT",
+          "dependsOn": ["TR1-ARCH"],
+          "approval": "vp+president",
+          "ownerRole": "PO/VP"
+        },
+        {
+          "stepId": "TR1-REVIEW",
+          "order": 5,
+          "title": "TR1 集成评审",
+          "workOrderPattern": "WO-TR1-REVIEW",
+          "dependsOn": ["TR1-SUBMIT"],
+          "approval": "rev-round",
+          "ownerRole": "REV"
+        }
+      ]
+    },
+    {
+      "phaseId": "TR2",
+      "label": "OR→FT/SR 分解",
+      "gateApproval": "vp",
+      "steps": [
+        {
+          "stepId": "TR2-DECOMPOSE",
+          "order": 1,
+          "title": "OR→FT/SR 分解 + 追溯矩阵",
+          "workOrderPattern": "WO-REQ-TR2-DECOMPOSE",
+          "dependsOn": ["TR1-REVIEW"],
+          "approval": "syseng-gate",
+          "ownerRole": "系统工程师",
+          "deliverableRef": "docs/03-ipd/VC-TR2-FT-SR分解_V1.md"
+        },
+        {
+          "stepId": "TR2-SR",
+          "order": 2,
+          "title": "SR/接口契约补齐",
+          "workOrderPattern": "WO-DESIGN-TR2-SR-*",
+          "dependsOn": ["TR2-DECOMPOSE"],
+          "approval": "arch-gate",
+          "ownerRole": "架构师"
+        }
+      ]
+    },
+    {
+      "phaseId": "TR3",
+      "label": "AR 分解 + 开发启动",
+      "gateApproval": "vp",
+      "steps": [
+        {
+          "stepId": "TR3-AR",
+          "order": 1,
+          "title": "AR 分解 + SR-AR 追溯",
+          "workOrderPattern": "WO-DESIGN-TR3-AR-*",
+          "dependsOn": ["TR2-SR"],
+          "approval": "syseng+arch",
+          "ownerRole": "系统工程师+架构师会签"
+        },
+        {
+          "stepId": "TR3-DEV",
+          "order": 2,
+          "title": "开发 WO 批量（契约+实现）",
+          "workOrderPattern": "WO-DEV-*",
+          "dependsOn": ["TR3-AR"],
+          "approval": "dev-gate",
+          "ownerRole": "开发",
+          "checklistRef": "data/role-standards/checklists/dev-v1.json"
+        },
+        {
+          "stepId": "TR3-TEST",
+          "order": 3,
+          "title": "测试方案/用例/执行",
+          "workOrderPattern": "WO-TEST-*",
+          "dependsOn": ["TR3-DEV"],
+          "approval": "test-gate",
+          "ownerRole": "测试（TE Subagent）",
+          "checklistRef": "data/role-standards/checklists/test-v1.json"
+        }
+      ]
+    }
+  ],
+  "recipeRefs": {
+    "phaseStart": "R-plan-charter",
+    "req": "R-or-intake",
+    "author": "R-author-close",
+    "devClose": "R-dev-close",
+    "testClose": "R-test-close",
+    "gateSubmit": "R-gate-submit"
+  },
+  "composeRef": "docs/04-ops/IPD工作手册_V1.md"
+}

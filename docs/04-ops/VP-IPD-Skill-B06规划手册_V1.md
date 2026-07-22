@@ -10,6 +10,8 @@
 
 ## 1. 意图 → Recipe 速查（B06 常用）
 
+> **全公司 IPD 工作手册**：[`IPD工作手册_V1.md`](IPD工作手册_V1.md) — 先 `doctor`，再 Intake。
+
 | 你想做的事 | Recipe | 下一原子 |
 |------------|--------|----------|
 | 刷新主链/下一拍规划 | `R-plan-charter` | `vc-ipd-plan` |

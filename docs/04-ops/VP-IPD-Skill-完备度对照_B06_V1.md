@@ -42,7 +42,7 @@
 
 | ID | 现象 | 建议改动 | 优先级 | 证据 |
 |----|------|----------|--------|------|
-| G-02 | compose 未一页写清 VP→orchestrate→dispatch-check 全链路（分散在多个 SKILL.md） | 在 `vc-ipd-compose/SKILL.md` 加交叉链接到手册场景卡 D | 分期 | 手册场景卡 D 已补齐链路（§4）；`vc-ipd-compose/SKILL.md` 尚未链回本手册；两次干跑（规划 P、派活 D）均顺利通过，非阻断项 |
+| G-02 | compose 未一页写清 VP→orchestrate→dispatch-check 全链路 | **已解决**：`IPD工作手册_V1.md` + `wo-mapping.md` + `subagent-matrix.md` + `doctor` | 已关闭 | 2026-07-22 |
 
 ## 5. 验收勾选
 
