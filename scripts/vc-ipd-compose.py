@@ -8,6 +8,7 @@
 避免文档改了脚本没改（或反过来）的漂移。
 
 子命令（与 SKILL.md 示例一致）：
+  doctor
   list-recipes
   resolve "<自然语言意图>"
   walk <recipeId> [--wo <woId>]
@@ -21,11 +22,12 @@ import re
 import sys
 from pathlib import Path
 
+VC = Path("/home/cx/vcompany")
 SKILL_DIR = Path.home() / ".cursor/skills/vc-ipd-compose"
+REPO_SKILL_DIR = VC / "skills" / "vc-ipd-compose"
 RECIPES_MD = SKILL_DIR / "recipes.md"
 WO_MAPPING_MD = SKILL_DIR / "wo-mapping.md"
 COMPOSE_SKILL_MD = SKILL_DIR / "SKILL.md"
-VC = Path("/home/cx/vcompany")
 WORK_ORDERS_DIR = VC / "data/work-orders"
 
 
@@ -308,6 +310,100 @@ def cmd_walk(args: argparse.Namespace) -> None:
         cmd_map_wo(argparse.Namespace(wo_id=args.wo))
 
 
+def cmd_doctor(_args: argparse.Namespace) -> None:
+    """IPD 真源完备性自检（稳定性入口）。"""
+    issues: list[str] = []
+    checked: list[str] = []
+
+    compose_files = [
+        "SKILL.md",
+        "recipes.md",
+        "compose-intake.md",
+        "input-bundle-schema.md",
+        "wo-mapping.md",
+        "subagent-matrix.md",
+        "four-tools.md",
+    ]
+    for name in compose_files:
+        repo_p = REPO_SKILL_DIR / name
+        global_p = SKILL_DIR / name
+        if repo_p.is_file():
+            checked.append(str(repo_p.relative_to(VC)))
+        elif global_p.is_file():
+            checked.append(str(global_p))
+            issues.append(f"REPO_SKILL_MISSING: skills/vc-ipd-compose/{name}（请 sync 仓镜像）")
+        else:
+            issues.append(f"COMPOSE_SKILL_MISSING: {name}")
+
+    index = VC / "docs/04-ops/IPD工作手册_V1.md"
+    if index.is_file():
+        checked.append(str(index.relative_to(VC)))
+    else:
+        issues.append("IPD_HANDBOOK_MISSING: docs/04-ops/IPD工作手册_V1.md")
+
+    wf = VC / "data/workflows/ipd-tr-workflow-v1.json"
+    if wf.is_file():
+        try:
+            json.loads(wf.read_text(encoding="utf-8"))
+            checked.append(str(wf.relative_to(VC)))
+        except json.JSONDecodeError as exc:
+            issues.append(f"IPD_WORKFLOW_INVALID: {exc}")
+    else:
+        issues.append("IPD_WORKFLOW_MISSING: data/workflows/ipd-tr-workflow-v1.json")
+
+    wo_templates = [
+        "docs/templates/工单_需求.md",
+        "docs/templates/工单_设计.md",
+        "docs/templates/工单_开发.md",
+        "docs/templates/工单_管理.md",
+        "docs/templates/工单_问题.md",
+        "docs/templates/工单_GIT策略段_V1.md",
+        "docs/templates/工单_总裁可读段_V1.md",
+    ]
+    for rel in wo_templates:
+        p = VC / rel
+        if p.is_file():
+            checked.append(rel)
+        else:
+            issues.append(f"WO_TEMPLATE_MISSING: {rel}")
+
+    mapping_path = REPO_SKILL_DIR / "wo-mapping.md"
+    if not mapping_path.is_file():
+        mapping_path = WO_MAPPING_MD
+    if mapping_path.is_file():
+        rows = parse_md_table(
+            mapping_path.read_text(encoding="utf-8"), after_heading="## kind → 默认 Recipe"
+        )
+        if not rows:
+            issues.append("WO_MAPPING_EMPTY: kind→recipe 表解析为空")
+        else:
+            checked.append(f"{mapping_path.name}#kind→recipe")
+    else:
+        issues.append("WO_MAPPING_MISSING")
+
+    _scripts = VC / "scripts"
+    if str(_scripts) not in sys.path:
+        sys.path.insert(0, str(_scripts))
+    if str(_scripts / "lib") not in sys.path:
+        sys.path.insert(0, str(_scripts / "lib"))
+    try:
+        from role_l2_truth_source import check as l2_check
+
+        l2 = l2_check(VC, ipd_core=True)
+        if not l2["ok"]:
+            for m in l2["missing"]:
+                issues.append(f"L2_CONTRACT_MISSING: {m}")
+        else:
+            checked.append("L2 ipd-core contracts")
+    except Exception as exc:
+        issues.append(f"L2_GATE_ERROR: {exc}")
+
+    result = {"ok": len(issues) == 0, "issues": issues, "checked": checked}
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if issues:
+        sys.exit(1)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -330,6 +426,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("validate-intake", help="校验 Compose Intake inputBundle")
     sp.add_argument("bundle_path")
     sp.set_defaults(func=cmd_validate_intake)
+
+    sub.add_parser("doctor", help="IPD 真源完备性自检（稳定性）").set_defaults(func=cmd_doctor)
 
     return p
 
