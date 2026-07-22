@@ -221,6 +221,8 @@ def cmd_validate_intake(args: argparse.Namespace) -> None:
     issues: list[str] = []
     if data.get("intakeStatus") != "complete":
         issues.append("intakeStatus 须为 complete")
+    if not data.get("recipeId"):
+        issues.append("recipeId 必填")
 
     dc = data.get("deliveryContext")
     if not isinstance(dc, dict):
@@ -248,9 +250,6 @@ def cmd_validate_intake(args: argparse.Namespace) -> None:
         integ = dc.get("integration")
         if not isinstance(integ, dict) or not integ.get("strategy"):
             issues.append("deliveryContext.integration.strategy 必填")
-
-    if not data.get("recipeId"):
-        issues.append("recipeId 必填")
 
     result = {"ok": len(issues) == 0, "issues": issues, "path": str(path)}
     print(json.dumps(result, ensure_ascii=False, indent=2))
