@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "vp-version-feature-branch-plan-v1",
+  "id": "VP-PLAN-20260722-C10-B06-VERSION-FEATURE-BRANCH",
+  "from": "human-vp",
+  "at": "2026-07-22T15:30:00+08:00",
+  "buildCode": "B06",
+  "planScope": "version+features",
+  "orRefs": ["OR-IPD-VP-B06-001"],
+  "deliveryVersionPlanRef": {
+    "id": "VP-PLAN-20260721-C10-B06-REDEV-V10",
+    "path": "data/human-vp/outbox/VP-PLAN-20260721-C10-B06-REDEV-V10.json",
+    "relationship": "read-only-delivery-track"
+  },
+  "intakeRef": "data/compose-intake/INTAKE-20260722-B06-B2-VERSION-FEATURE.json",
+  "decomposition": {
+    "note": "OR 登记后分解；完整 FT/SR/AR 进 trace-registry 须走 CR（B06 inventory frozen）",
+    "draft": [
+      {
+        "orId": "OR-IPD-VP-B06-001",
+        "ftId": "FT-IPD-VP-B06-001",
+        "title": "VP B06 IPD 端到端工作流（核对→计划→派发→完成）",
+        "srIds": [
+          "SR-IPD-COMPOSE-INTAKE",
+          "SR-IPD-PLAN-VERSION-FEATURE",
+          "SR-IPD-WO-DISPATCH",
+          "SR-IPD-VERIFY-CLOSE"
+        ],
+        "arIds": [
+          "AR-COMP-VC-IPD-COMPOSE",
+          "AR-COMP-VC-IPD-PLAN",
+          "AR-COMP-VC-WO-ORCHESTRATE",
+          "AR-COMP-VC-WO-DISPATCH-CHECK"
+        ],
+        "registryStatus": "draft-in-plan-only"
+      }
+    ]
+  },
+  "features": [
+    {
+      "featureId": "FEAT-IPD-SKILL-HANDBOOK",
+      "title": "VP IPD Skill 手册·完备度·Compose Intake",
+      "orRefs": ["OR-IPD-VP-B06-001"],
+      "track": "process",
+      "branch": {
+        "name": "docs/vp-ipd-skill-b06-handbook",
+        "base": "origin/main",
+        "kind": "docs",
+        "integration": "pr-to-main",
+        "status": "active",
+        "pathScope": [
+          "docs/04-ops/VP-IPD-Skill-*",
+          "docs/superpowers/specs/2026-07-21-ipd-skill-b06-completeness-design.md",
+          "docs/superpowers/plans/2026-07-21-ipd-skill-b06-completeness.md",
+          "skills/vc-ipd-compose/",
+          "scripts/vc-ipd-compose.py",
+          "scripts/sync-vc-ipd-skills-to-global.sh",
+          "data/compose-intake/"
+        ]
+      },
+      "woDag": {
+        "status": "partial",
+        "note": "干跑 DRYRUN 已完成；正式 skill WO 待 B2 扩",
+        "nodes": []
+      },
+      "owners": { "vp": "human-vp", "author": "ag-chenfangsi-or-vp" },
+      "gates": ["validate-intake", "code-doc-consistency"]
+    },
+    {
+      "featureId": "FEAT-B06-AUDITFIX-DELIVERY",
+      "title": "B06 审计修复交付轨（F1/P1/四单/SYS-COV/F-011…）",
+      "orRefs": [],
+      "track": "delivery",
+      "branch": {
+        "name": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+        "base": "origin/main",
+        "kind": "feature",
+        "integration": "pr-to-main-when-green",
+        "status": "active",
+        "pathScope": "见各 WO pathScope；不含 IPD-SKILL 文档轨",
+        "note": "与 FEAT-IPD-SKILL 分离；V10 next 归本特性"
+      },
+      "woDag": {
+        "status": "from-v10",
+        "sourceRef": "VP-PLAN-20260721-C10-B06-REDEV-V10.json#next",
+        "keyWOs": [
+          "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01",
+          "WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01",
+          "WO-TEST-SYS-COV-FULL-01"
+        ]
+      },
+      "owners": { "vp": "human-vp", "orchestrate": "vc-wo-orchestrator" },
+      "gates": ["wo-verify-command-lint", "vp-inflow-pre-dispatch", "V10-halt"]
+    }
+  ],
+  "humanDecisionPoints": [
+    {
+      "id": "HDP-SIGNOFF",
+      "mechanism": "总裁真身签批；PRES-SIGNOFF-01",
+      "ref": "V10 halt.signoff"
+    },
+    {
+      "id": "HDP-F014-N",
+      "mechanism": "askPresident 登记",
+      "ref": "V10 askPresident"
+    },
+    {
+      "id": "HDP-CCB",
+      "mechanism": "R-change + cursor-ccb",
+      "ref": "cursor-ccb SKILL"
+    }
+  ],
+  "branchRules": [
+    "一特性一分支（或 docs 枝）；禁止计划外 meta 工作 commit 到 delivery feature 枝",
+    "git-branch-registry 为机读真源；新特性须登记 branches{}",
+    "复杂版本：Intake features[] 与 registry 对齐"
+  ],
+  "next": "trace-registry CR 纳入 FT/SR/AR 正式 ID；为 FEAT-IPD-SKILL 扩 WO DAG；auditfix 枝 revert 误挂 IPD-SKILL commits",
+  "gaps": [
+    "FT/SR/AR 现为 plan draft，未进 trace-registry（B06 inventory frozen）",
+    "FEAT-IPD-SKILL 的 woDag 未完整",
+    "auditfix 枝仍含早期 IPD-SKILL commits 需 revert"
+  ]
+}

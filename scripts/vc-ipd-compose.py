@@ -238,9 +238,14 @@ def cmd_validate_intake(args: argparse.Namespace) -> None:
         if not isinstance(git, dict):
             issues.append("deliveryContext.git 必填")
         else:
-            for key in ("baseBranch", "workBranch", "allowCommitOnCurrentBranch"):
-                if key not in git:
-                    issues.append(f"deliveryContext.git.{key} 必填")
+            has_branch = "workBranch" in git and git.get("workBranch")
+            has_features = isinstance(git.get("features"), list) and len(git["features"]) > 0
+            if not has_branch and not has_features:
+                issues.append("deliveryContext.git 须含 workBranch 或 features[]（多特性分支）")
+            if "baseBranch" not in git:
+                issues.append("deliveryContext.git.baseBranch 必填")
+            if "allowCommitOnCurrentBranch" not in git:
+                issues.append("deliveryContext.git.allowCommitOnCurrentBranch 必填")
         ospec = dc.get("openSpec")
         if not isinstance(ospec, dict) or not ospec.get("changeId"):
             issues.append("deliveryContext.openSpec.changeId 必填（可 none）")

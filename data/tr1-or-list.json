@@ -396,6 +396,49 @@
       "orAnchor": "docs/03-ipd/TR1-规范注册与执行落地_V1.md",
       "acceptance": ["spec_registry", "spec_run_plan", "publish_manifest", "tr1_design_doc", "plan_live_tr1_demo"],
       "tr1Notes": ["debate-tr1-spec-run-pdcp", "debate-tr1-tr1-demo-plan-live", "debate-tr1-verify-policy-enum"]
+    },
+    {
+      "orId": "OR-IPD-VP-B06-001",
+      "title": "VP 按 IPD 规范完成 B06 需求核对·计划·派发·完成",
+      "description": "陈小五（VP）须借助 vc-ipd-compose 及原子 skill，规范完成 C10 B06 重建：需求核对（OR/FT/SR/AR 追溯）→ 版本/特性/分支规划 → WO+DAG 派发 → 机械验收关单；含 Compose Intake（按 IPD 入口收参）、多特性多分支、人审决策点。In：流程轨 skill/手册/计划/compose-intake。Out：替代 V10 交付轨裁定、代总裁签批、写克劳 outbox verdict。",
+      "value": "VP 可重复、可审计地推进 B06，不假绿、不混分支；复杂版本计划支持 OR→FT/SR/AR→多特性/多分支；与 V10 交付轨双轨并行。",
+      "customerAndScenarios": "陈小五-VP 开窗/compact 后 compose→Intake→plan→派发；PO/编排看 WO DAG；总裁看门径与 askPresident 项。场景：B06 重建中同时有 IPD-Skill 流程改进与 F-011 等交付 WO。",
+      "acceptanceCases": [
+        "OR 登记于 tr1-or-list 且 spec-verify-tr1-or PASS",
+        "版本+特性/分支计划落盘（features[]≥1，每特性含 branch/pathScope/orRefs）",
+        "Compose Intake 按 IPD 入口①～⑦，支持 planScope=version+features",
+        "VP 手册与完备度对照表可独立 PR 至 main（不混 auditfix 交付枝）",
+        "交付轨 V10 next/halt 只读；流程轨不 supersede V10",
+        "WO 建单经 orchestrator+lint；禁止主会话手写 PASS"
+      ],
+      "specConstraints": [
+        "父上下文 buildCode=B06；交付真源 VP-PLAN-20260721-C10-B06-REDEV-V10.json",
+        "V7-R2 SPLIT：质量轨绿≠交付计划放行",
+        "halt：签批仍禁；克劳只 inbox",
+        "git-branch-registry 登记特性分支；禁止整枝 merge deprecated 枝",
+        "FT/SR/AR 分解见 VP-PLAN-20260722-C10-B06-VERSION-FEATURE-BRANCH.json"
+      ],
+      "submittedBy": "陈小五-VP",
+      "submittedAt": "2026-07-22",
+      "dueAt": "2026-08-15",
+      "priority": "P0",
+      "status": "draft",
+      "owner": "human-vp",
+      "buildCode": "B06",
+      "orAnchor": "docs/04-ops/VP-IPD-Skill-B06规划手册_V1.md",
+      "acceptance": [
+        "or_registered",
+        "version_feature_branch_plan",
+        "compose_intake_ipd_entries",
+        "handbook_pr_main",
+        "v10_dual_track",
+        "wo_orchestrate_lint"
+      ],
+      "processRef": {
+        "intake": "data/compose-intake/INTAKE-20260722-B06-B2-VERSION-FEATURE.json",
+        "versionFeaturePlan": "data/human-vp/outbox/VP-PLAN-20260722-C10-B06-VERSION-FEATURE-BRANCH.json",
+        "processTrack4R": "data/human-vp/outbox/VP-4R-20260722-C10-B06-IPD-PROCESS-TRACK.json"
+      }
     }
   ],
   "architectureGoals": [

@@ -16,7 +16,7 @@
 
 | 入口 | 代号 | 典型 recipe / 原子 | 用户说法 |
 |------|------|-------------------|----------|
-| 需求讨论 | **①** | `R-or-from-dialogue` / `R-or-intake` | 聊需求、登记 OR、需求核对 |
+| ① 需求讨论 | **①** | `R-or-intake` / `R-or-from-dialogue` | 聊需求、**登记 OR**、需求核对 |
 | **计划制定** | **②** | `R-plan-charter` / `vc-ipd-plan` | 4R、主链、项目计划 |
 | 建单·派发 | **③** | `vc-wo-orchestrate` → `vc-wo-dispatch-check` | 建 WO、lint、派活 |
 | 执行·关单 | **④** | `R-wo-node` / `R-dev-close` / `R-test-close` | 跑节点、开发/测试关单 |
@@ -40,10 +40,10 @@
 
 ### ② 计划制定
 
-1. 产出档：**B1** 4R · **B2** 完整计划（WO/DAG/分支/验收/人审点）· **B3** 先 B1 再 B2  
+1. 产出档：**B1** 单特性 4R · **B2'** 版本+特性/分支（OR 输入，features[]）· **B3** 先 B1/B2' 再扩 WO DAG  
 2. 与交付计划关系：**V1** 只读 V10+附录 · **V2** 新版 V11 · **V3** 双轨（推荐）  
-3. 分支：`git.workBranch`  
-4. 本会话执行：**P1** 仅 Intake · **P2** 只 4R · **P3** B3 两阶段都做  
+3. 分支：`git.workBranch`（单特性）或 **`git.features[]`**（多特性，每项 featureId+workBranch+integration）  
+4. 本会话执行：**P1** 仅 Intake · **P2** 只 4R · **P3** 完整 B2' · **P4** B2'+WO DAG  
 
 ### ③ 建单·派发
 
