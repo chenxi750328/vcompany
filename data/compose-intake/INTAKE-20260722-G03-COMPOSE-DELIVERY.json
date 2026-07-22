@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "vc-ipd-input-bundle-v2",
+  "recipeId": "R-author-close",
+  "intakeStatus": "complete",
+  "intakePath": "data/compose-intake/INTAKE-20260722-G03-COMPOSE-DELIVERY.json",
+  "deliveryContext": {
+    "intentSummary": "落地 Compose Intake（G-03）；收束 B06-IPD-SKILL 手册轨 PR；skill 进仓镜像+sync",
+    "workType": "mixed",
+    "planAlignment": {
+      "kind": "out-of-plan-meta",
+      "woId": null,
+      "planRef": "data/human-vp/outbox/VP-PLAN-20260721-C10-B06-REDEV-V10.json",
+      "note": "VP 元能力/流程改进；不在 V10 交付轨条目内；参照 B06 场景验证"
+    },
+    "git": {
+      "baseBranch": "origin/main",
+      "workBranch": "docs/vp-ipd-skill-b06-handbook",
+      "allowCommitOnCurrentBranch": true
+    },
+    "openSpec": {
+      "changeId": "none",
+      "reason": "本波为 compose skill+脚本+intake 落盘；可后续 opsx compose-intake 若需独立 change"
+    },
+    "toolchain": {
+      "superpowers": "plan-and-dev",
+      "note": "Intake 完成后写 plan 实施 G-03；手册/A/B 已完成"
+    },
+    "integration": {
+      "strategy": "pr-to-main",
+      "featureBranch": null,
+      "note": "不含 auditfix 业务 WO；auditfix 上 IPD-SKILL 须 revert"
+    }
+  },
+  "documents": [
+    {
+      "path": "docs/superpowers/specs/2026-07-21-ipd-skill-b06-completeness-design.md",
+      "role": "context"
+    },
+    {
+      "path": "docs/04-ops/VP-IPD-Skill-完备度对照_B06_V1.md",
+      "role": "context"
+    },
+    {
+      "path": "skills/vc-ipd-compose/compose-intake.md",
+      "role": "deliverable"
+    }
+  ],
+  "dialogue": [
+    {
+      "source": "cursor-chat",
+      "summary": "用户：compose 应像 brainstorm 收参；非 Gate；本次从 IPD 需求分析试点 Intake；分支应独立 PR main"
+    }
+  ],
+  "orRefs": [],
+  "orDrafts": [],
+  "notes": "试点 Intake；recipe R-author-close 覆盖 skill/docs/脚本交付；后续 atomic: verify + PR"
+}
