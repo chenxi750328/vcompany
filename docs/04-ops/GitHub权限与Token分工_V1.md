@@ -75,7 +75,7 @@ VP 只推分支、开 PR、写材料；总裁 GitHub 网页 Approve + Merge（**
 | 禁直推 main | `scripts/git-hooks/pre-push` | AG 角色推 `main` **失败** |
 | 规范 commit | `scripts/vcompany-commit.sh --as vp -m '[ORG-001] …'` | 自动 `--author` |
 | 分层 push | `scripts/push-github.sh` | 按 `VCOMPANY_PUSH_ROLE` 选 PAT |
-| 白名单真源 | `data/vcompany-git-authors.json` | 建仓期仅 president/vp/pm |
+| 白名单真源 | `data/vcompany-git-authors.json` | 建仓期 president/vp/pm/**syseng** |
 
 安装 hook（每台机器一次）：
 
