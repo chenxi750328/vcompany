@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "ipd-acceptance-catalog-v1",
+  "id": "AC-IPD-v1",
+  "title": "IPD 工作手册 · 验收用例目录（含人工干预点）",
+  "updatedAt": "2026-07-22",
+  "handbookRef": "docs/04-ops/IPD工作手册_V1.md",
+  "entrySkill": "vc-ipd-compose",
+  "doctorCommand": "python3 scripts/vc-ipd-compose.py doctor",
+  "suites": [
+    {
+      "suiteId": "S1-deterministic-entry",
+      "title": "确定性入口与稳定性",
+      "cases": ["TC-A", "TC-C", "TC-D"]
+    },
+    {
+      "suiteId": "S2-plan-lifecycle",
+      "title": "计划制定与评审",
+      "cases": ["TC-B", "TC-E"]
+    },
+    {
+      "suiteId": "S3-human-governance",
+      "title": "人工干预 · CCB · 问题单",
+      "cases": ["TC-F", "TC-G"]
+    },
+    {
+      "suiteId": "S5-full-run",
+      "title": "全链路 RUN 模拟（含人闸）",
+      "cases": ["RUN-DRYRUN-NEURO-DEMO-2026"]
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-A",
+      "title": "确定性入口（新项目）",
+      "recipe": "R-project-bootstrap",
+      "verifyCommands": ["doctor", "resolve 新项目立项", "walk R-project-bootstrap"],
+      "passCriteria": ["doctor ok", "resolve top=R-project-bootstrap", "handbook linked from SKILL"]
+    },
+    {
+      "id": "TC-B",
+      "title": "新项目 TR1 计划合理性",
+      "recipe": "R-plan-charter",
+      "passCriteria": ["4R chain aligns ipd-tr-workflow TR1", "owners match subagent-matrix"]
+    },
+    {
+      "id": "TC-C",
+      "title": "机读命令重复跑一致",
+      "verifyCommands": ["doctor×2", "list-recipes×2", "resolve 登记 OR×2", "map-wo WO-REQ-TR1-ANALYSIS×2"]
+    },
+    {
+      "id": "TC-D",
+      "title": "Intake dry-run 可 validate",
+      "artifact": "data/compose-intake/INTAKE-DRYRUN-NEURO-DEMO-2026.json",
+      "verifyCommands": ["validate-intake"]
+    },
+    {
+      "id": "TC-E",
+      "title": "计划评审（人工干预）",
+      "humanGates": [
+        { "who": "human-vp / 总裁", "what": "4R/Charter 审批；VP 计划批后执行", "skill": "vc-ipd-plan", "recipe": "R-plan-charter" },
+        { "who": "gstack /plan-eng-review", "what": "复杂 C10 多角色计划评审（可选）", "optional": true },
+        { "who": "human-vp", "what": "VP 不代签；halt/askPresident 优先", "ref": "VP-IPD-Skill-B06规划手册 §2" }
+      ],
+      "verifyCommands": ["walk R-plan-charter", "resolve 4R 规划"],
+      "passCriteria": ["recipe 指向 plan 原子", "手册 §7 有人闸表", "VP roles 禁主观放行"]
+    },
+    {
+      "id": "TC-F",
+      "title": "CCB 变更（人工干预）",
+      "humanGates": [
+        { "who": "chenxiaoqi + 列席 Subagent", "what": "CURSOR-CCB 裁决 PASS/FAIL", "skill": "cursor-ccb", "recipe": "R-change" },
+        { "who": "总裁", "what": "requiresPresident 议题须批准或列席", "script": "vp-inflow-process-gate.py --mode ccb-baseline" },
+        { "who": "chenxiaoer", "what": "PO 互审 onPassActions" }
+      ],
+      "fixture": "data/ccb-topics/CCB-20260717-UQ-HEALTH-PATHSCOPE.json",
+      "verifyCommands": ["ccb-baseline gate on fixture", "compose-intake 入口⑤ 三问存在"]
+    },
+    {
+      "id": "TC-G",
+      "title": "问题单与 CCB 升级",
+      "humanGates": [
+        { "who": "PO + syseng", "what": "ISSUE 分诊", "recipe": "R-issue-lifecycle" },
+        { "who": "human-vp", "what": "P0 escalation vp-escalation-queue", "skill": "vc-ipd-submit" },
+        { "who": "CCB", "what": "pathScope/流程变更从 ISSUE 升 CCB 议题", "recipe": "R-change" }
+      ],
+      "verifyCommands": ["walk R-issue-lifecycle", "walk R-change"]
+    },
+    {
+      "id": "TC-H",
+      "title": "计划执行审计与放行",
+      "humanGates": [
+        { "who": "chenfangse (QA)", "what": "processAudit 过程审计，非主审正文", "skill": "R-qa-close" },
+        { "who": "chenzhenggu (QA)", "what": "integrationVerdict / REV closure" },
+        { "who": "vc-wo-checker", "what": "pre-dispatch: peer-declared + cp1-spotcheck", "script": "vp-inflow-process-gate.py --mode pre-dispatch" },
+        { "who": "human-vp", "what": "WO 关单 vp-acceptance-gate；禁手写 PASS", "gate": "vp-acceptance-gate-v1" },
+        { "who": "总裁", "what": "release-preflight 待签批 / build 登记", "script": "vp-inflow-process-gate.py --mode release-preflight" }
+      ],
+      "verifyCommands": ["vp-inflow modes documented", "subagent-matrix QA/TE split", "编排器 §4.1 三层权属"]
+    }
+  ]
+}

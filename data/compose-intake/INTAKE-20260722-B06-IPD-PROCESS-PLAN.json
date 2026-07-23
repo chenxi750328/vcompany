@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "vc-ipd-input-bundle-v2",
+  "recipeId": "R-plan-charter",
+  "intakeStatus": "complete",
+  "intakePath": "data/compose-intake/INTAKE-20260722-B06-IPD-PROCESS-PLAN.json",
+  "ipdEntry": {
+    "id": "B-plan",
+    "label": "计划制定",
+    "planPhase": "B3-P2",
+    "deliveryTrackRelation": "V3-dual-track"
+  },
+  "deliveryContext": {
+    "intentSummary": "改进 IPD 流程 SKILL，使 VP 规范完成 B06 需求核对、计划制定、派发与完成；高质量 IPD 计划含分支/WO/DAG/验收/AG 能力/人审决策机制",
+    "workType": "mixed",
+    "planAlignment": {
+      "kind": "out-of-plan-meta",
+      "woId": null,
+      "planRef": "data/human-vp/outbox/VP-PLAN-20260721-C10-B06-REDEV-V10.json",
+      "processTrackPlanRef": "data/human-vp/outbox/VP-4R-20260722-C10-B06-IPD-PROCESS-TRACK.json",
+      "note": "V3 双轨：V10=交付轨只读；本 bundle=流程轨计划"
+    },
+    "git": {
+      "baseBranch": "origin/main",
+      "workBranch": "docs/vp-ipd-skill-b06-handbook",
+      "allowCommitOnCurrentBranch": true
+    },
+    "openSpec": {
+      "changeId": "none",
+      "reason": "本步仅 4R；完整计划/B2 后再定是否 opsx"
+    },
+    "toolchain": {
+      "superpowers": "none",
+      "note": "本步走 vc-ipd-plan 4R，不走 SDD"
+    },
+    "integration": {
+      "strategy": "pr-to-main",
+      "executionScope": "P2-B3-phase1-4R-only"
+    }
+  },
+  "documents": [
+    {
+      "path": "data/human-vp/outbox/VP-PLAN-20260721-C10-B06-REDEV-V10.json",
+      "role": "delivery-track-readonly"
+    },
+    {
+      "path": "docs/04-ops/VP-IPD-Skill-B06规划手册_V1.md",
+      "role": "context"
+    },
+    {
+      "path": "skills/vc-ipd-compose/compose-intake.md",
+      "role": "context"
+    }
+  ],
+  "dialogue": [
+    {
+      "source": "cursor-chat",
+      "summary": "Intake 入口② B3 V3 G1 P2；Intake 应按 IPD 入口列而非散乱配置项"
+    }
+  ],
+  "orRefs": [],
+  "orDrafts": [],
+  "notes": "Intake 完成；recipe R-plan-charter → vc-ipd-plan 4R 流程轨"
+}

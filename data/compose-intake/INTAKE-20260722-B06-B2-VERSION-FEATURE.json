@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "vc-ipd-input-bundle-v2",
+  "recipeId": "R-plan-charter",
+  "intakeStatus": "complete",
+  "intakePath": "data/compose-intake/INTAKE-20260722-B06-B2-VERSION-FEATURE.json",
+  "ipdEntry": {
+    "id": "B-plan",
+    "label": "计划制定 B2' 版本+特性/分支",
+    "planScope": "version+features",
+    "sequence": ["R-or-intake-OR-first", "R-plan-charter"]
+  },
+  "deliveryContext": {
+    "intentSummary": "OR→FT/SR/AR→版本规划+特性/分支规划；先登记 OR-IPD-VP-B06-001",
+    "workType": "mixed",
+    "planAlignment": {
+      "kind": "in-vp-plan",
+      "orRefs": ["OR-IPD-VP-B06-001"],
+      "planRef": "data/human-vp/outbox/VP-PLAN-20260722-C10-B06-VERSION-FEATURE-BRANCH.json",
+      "deliveryTrackRef": "data/human-vp/outbox/VP-PLAN-20260721-C10-B06-REDEV-V10.json"
+    },
+    "git": {
+      "baseBranch": "origin/main",
+      "features": [
+        {
+          "featureId": "FEAT-IPD-SKILL-HANDBOOK",
+          "workBranch": "docs/vp-ipd-skill-b06-handbook",
+          "integration": "pr-to-main"
+        },
+        {
+          "featureId": "FEAT-B06-AUDITFIX-DELIVERY",
+          "workBranch": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+          "integration": "pr-to-main-when-green"
+        }
+      ],
+      "allowCommitOnCurrentBranch": true,
+      "currentBranch": "docs/vp-ipd-skill-b06-handbook"
+    },
+    "openSpec": { "changeId": "none", "reason": "OR 走 tr1-or-list；后续可 opsx compose-intake-v3" },
+    "toolchain": { "superpowers": "none" },
+    "integration": { "strategy": "multi-pr-by-feature" }
+  },
+  "documents": [
+    { "path": "data/tr1-or-list.json", "role": "or-registry" },
+    { "path": "data/git-branch-registry.json", "role": "branch-registry" }
+  ],
+  "orRefs": ["OR-IPD-VP-B06-001"],
+  "notes": "B2'：多特性多分支；非单 workBranch 简化模式"
+}

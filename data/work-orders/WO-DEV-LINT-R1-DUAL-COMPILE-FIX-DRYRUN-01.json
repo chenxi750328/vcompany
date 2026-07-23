@@ -1,0 +1,131 @@
+{
+  "id": "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01",
+  "kind": "dev",
+  "title": "DEV·DRYRUN·对齐 V10 F-011 双重编译修复方向占位（IPD skill 完备度验证 · 禁止主链执行）",
+  "status": "cancelled",
+  "priority": "P3",
+  "projectId": "vcompany-v1",
+  "dryRun": true,
+  "dispatchHold": true,
+  "tags": [
+    "DRYRUN",
+    "B06-IPD-SKILL"
+  ],
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-cursor-agent",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "登记占位；dryRun=true，本单禁止实际派发执行，不得指派执行子代理"
+  },
+  "goal": "dry-run only —— 对齐 V10 F-011 修复方向（scripts/wo-verify-command-lint.py#_extract_python_c_payloads 禁止无条件 unicode_escape；改为双重编译：先对原始提取文本 compile，成功则合法，仅当原始与 unescape 版均 compile 失败才判真 SyntaxError）建立占位 WO，用于 IPD skill（vc-wo-orchestrate + vc-wo-checker）完备度验证场景卡演练；本单不产出任何代码改动、不修复 F-011 本体，禁止作为主链执行单，禁止据此派发执行子代理或标记任何执行节点为完成。",
+  "deliverables": [
+    "data/work-orders/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01.json — 本 dry-run WO 记录本身（唯一交付物）",
+    "data/ops/wo-lint/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01-lint.txt — 建单质检（G2 反作弊 lint）证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/VP-4R-20260721-B06-IPD-SKILL-DRYRUN.json",
+      "data/human-vp/outbox/VP-PLAN-20260721-C10-B06-REDEV-V10.json#v9Rulings_absorbed.Q3_F011_fixDirection",
+      "data/human-vp/outbox/VP-PLAN-20260721-C10-B06-REDEV-V10.json#qualityGapsToFix[id=F-011]",
+      "scripts/wo-verify-command-lint.py#_extract_python_c_payloads"
+    ],
+    "fixDirectionRef": "V9 SUPPLEMENTAL_RULING dual_compile_before_unescape（本 dry-run 仅占位对齐方向文本，不落地修复实现）",
+    "realFixWoNote": "F-011 实际修复须另建正式（非 DRYRUN）WO 并走真实 dispatch；本单不得被复用/改名为主链执行单"
+  },
+  "verification": [
+    {
+      "id": "GATE-LINT",
+      "processRef": "⑤ 验证 · DEV-GATE-01 建单质检",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "参数化自 DEV-GATE-01：wo-verify-command-lint --gate exit 0 才宣称建单完成",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "GATE-LIVE-FAIL",
+      "processRef": "⑤ 验证 · DEV-LIVE-FAIL live gate 不得 skip/mock",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "参数化自 DEV-LIVE-FAIL：同一 --gate 门禁复检；FAIL 不得 skip/mock 代 PASS，禁 ; true / echo OK 掩蔽",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01.json --gate",
+      "evidence": "data/ops/wo-verify/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01-DEV-LIVE-FAIL.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "GATE-PR",
+      "processRef": "⑤ 验证 · DEV-PR-01 pathScope",
+      "qualityGoalId": "DEV-PR-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-PR-01",
+      "action": "参数化自 DEV-PR-01：diff 文件名 ⊆ gitStrategy.pathScope；本单 pathScope 仅含 WO 记录与 lint 证据两文件",
+      "command": "git diff --name-only origin/main...HEAD",
+      "evidence": "data/ops/wo-verify/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01-DEV-PR-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "人工/checker 核对 diff ⊆ pathScope；超 scope FAIL"
+      }
+    }
+  ],
+  "notApplicable": [
+    {
+      "qualityGoalId": "DEV-TDD-01",
+      "reason": "dryRun=true，无代码/测试交付物；本单不产出实现，TDD 判据不适用（非豁免，是范围外）",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01"
+    },
+    {
+      "qualityGoalId": "DEV-OUTBOX-01",
+      "reason": "dispatchHold=true，本单禁止派发执行，不会产生执行回执 outbox；该判据待真正执行单产生时另行落地",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-OUTBOX-01"
+    },
+    {
+      "qualityGoalId": "DEV-INV-NO-BREAK",
+      "reason": "无实现改动，不涉及 INV-1~5 破坏风险",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-INV-NO-BREAK"
+    },
+    {
+      "qualityGoalId": "DEV-CR-01",
+      "reason": "非 mandatory 项；无代码变更，无 CR 意见对象",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-CR-01"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/work-orders/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01.json",
+      "data/ops/wo-lint/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01-lint.txt"
+    ],
+    "relatedVerifyIds": [
+      "GATE-LINT",
+      "GATE-LIVE-FAIL",
+      "GATE-PR"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-LINT-R1-DUAL-COMPILE-FIX-DRYRUN-01]"
+  },
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "backlog",
+    "deliveryClass": "backlog",
+    "inferredFrom": "manual",
+    "note": "dry-run 占位单，不进入 B06 交付轨/版本号；仅供 IPD skill（vc-wo-orchestrate）完备度验证使用"
+  },
+  "createdAt": "2026-07-21T17:12:00+08:00",
+  "updatedAt": "2026-07-21T17:25:00+08:00",
+  "notes": [
+    "【dry-run 硬约束】本单仅用于 IPD skill（vc-wo-orchestrate）完备度验证场景卡演练，对齐 V10 F-011 修复方向文本，禁止据此修改 scripts/wo-verify-command-lint.py 或任何生产代码。",
+    "【禁止派发】dispatchHold=true；编排器/任何主会话不得据本单 Task 派执行子代理，不得标记任何执行节点 done。",
+    "【禁止主链复用】F-011 实际修复须另建正式 WO（非 DRYRUN id），本单不得改名/复用为主链执行单。",
+    "【状态】status=draft 表示尚未进入派发流程；后续如需彻底收尾，由派单人/VP 决定流转为 cancelled 或其他终态，编排器本次仅完成建单+lint+commit。",
+    "B06-IPD-SKILL dry-run complete; lint retained; execution never dispatched."
+  ]
+}

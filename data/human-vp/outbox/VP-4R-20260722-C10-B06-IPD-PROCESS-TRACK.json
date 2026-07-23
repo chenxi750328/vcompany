@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "vp-4r-process-track-v1",
+  "id": "VP-4R-20260722-C10-B06-IPD-PROCESS-TRACK",
+  "from": "human-vp",
+  "at": "2026-07-22T15:10:00+08:00",
+  "recipe": "R-plan-charter",
+  "skill": "vc-ipd-plan",
+  "track": "process",
+  "deliveryTrackRef": {
+    "id": "VP-PLAN-20260721-C10-B06-REDEV-V10",
+    "path": "data/human-vp/outbox/VP-PLAN-20260721-C10-B06-REDEV-V10.json",
+    "relationship": "read-only-reference",
+    "note": "V3 双轨：不 supersede V10；交付轨 next/halt 仍以 V10 为准"
+  },
+  "intakeRef": "data/compose-intake/INTAKE-20260722-B06-IPD-PROCESS-PLAN.json",
+  "purposeStack": [
+    "P1 使 VP 按 IPD skill 规范走完 B06：需求核对→计划→派发→完成（不混交付轨裁定）",
+    "P2 流程轨产出可验证：分支策略、WO/DAG、任务/目标/责任人/验收、AG 能力、人审决策点",
+    "P3 不浪费 TOKEN/不假绿：compose Intake 先于 plan/dev；机械 gate 与 V10 halt 优先"
+  ],
+  "chain": [
+    {
+      "station": "S0 Compose Intake",
+      "gate": "validate-intake exit 0",
+      "artifact": "data/compose-intake/INTAKE-*.json",
+      "status": "够用需改版：改按 IPD 入口列（需求/计划/CCB…）"
+    },
+    {
+      "station": "S1 需求核对",
+      "gate": "OR/FT 追溯可读；对照 V10 exitCriteria",
+      "artifact": "完备度矩阵 + V10",
+      "recipe": "R-or-intake / 矩阵行"
+    },
+    {
+      "station": "S2 计划制定",
+      "gate": "4R 落盘；B2 完整计划含 WO DAG",
+      "artifact": "本 4R → 待扩 VP-PLAN-PROCESS-TRACK-B2",
+      "recipe": "R-plan-charter"
+    },
+    {
+      "station": "S3 建单派发",
+      "gate": "role-l2-truth + wo-verify-command-lint --gate",
+      "artifact": "WO JSON + lint txt",
+      "recipe": "vc-wo-orchestrate → vc-wo-dispatch-check"
+    },
+    {
+      "station": "S4 执行关单",
+      "gate": "verification[] exit 0；禁止主会话 PASS",
+      "artifact": "executionState + logs",
+      "recipe": "R-wo-node / R-dev-close / R-test-close"
+    },
+    {
+      "station": "S5 人审决策",
+      "gate": "REV/签批/CCB；halt 仍禁 VP 代签",
+      "artifact": "PRES-SIGNOFF / CCB 议题 / 克劳 inbox",
+      "recipe": "R-rev-round / R-change / R-gate-submit"
+    }
+  ],
+  "owners": {
+    "composeIntake": "human-vp（主持）",
+    "plan4R": "human-vp + vc-ipd-plan",
+    "orchestrate": "vc-wo-orchestrator SubAG",
+    "dispatchCheck": "vc-wo-checker SubAG",
+    "devExec": "ag-chenzhengfei 等 role AG",
+    "testExec": "ag-chenzhengqi TE",
+    "ccb": "cursor-ccb + 陈小七/总裁列席",
+    "externalAudit": "陈克劳 inbox（VP 不写 outbox verdict）"
+  },
+  "gates": [
+    "compose validate-intake",
+    "scripts/role-l2-truth-source-gate.py",
+    "scripts/wo-verify-command-lint.py --gate",
+    "scripts/vp-inflow-process-gate.py pre-dispatch",
+    "V10 halt.signoff / halt.noVpPass / halt.deliveryAsB06 SPLIT"
+  ],
+  "gaps": [
+    "G-INTAKE-UX：Intake 须按 IPD 入口重组（用户反馈；见 compose-intake 待修订）",
+    "G-B2-PLAN：完整项目计划（WO 清单+DAG+分支+每单验收+AG 能力+人审点）尚未写 — B3 第二阶段",
+    "G-02：compose 未链回 B06 手册场景卡 D",
+    "G-SKILL-REPO：vc-ipd-* 已进 skills/ 镜像；全链路 WO DAG 未生成",
+    "G-V10-ALIGN：流程轨 next 不得覆盖 V10 交付轨 next（F-011/F-010 等仍归 V10）"
+  ],
+  "humanDecisionPoints": [
+    {
+      "point": "总裁签批 / B06 manifest",
+      "mechanism": "halt 仍禁；PRES-SIGNOFF-01；唯总裁真身",
+      "ref": "V10 halt.signoff"
+    },
+    {
+      "point": "F-014 交付范围 / N=10 抽检",
+      "mechanism": "askPresident 登记；VP 不单方裁定",
+      "ref": "V10 askPresident"
+    },
+    {
+      "point": "CCB pathScope / 验收语义变更",
+      "mechanism": "R-change + cursor-ccb；总裁列席或书面批准",
+      "ref": "cursor-ccb SKILL"
+    },
+    {
+      "point": "克劳审计 verdict",
+      "mechanism": "VP 投 inbox；禁止写 outbox AUDIT-VERDICT",
+      "ref": "VP 红线"
+    }
+  ],
+  "next": "修订 compose-intake 为 IPD 入口模型（①需求…⑦Skill）→ 扩 B2 完整流程轨计划（VP-PLAN-PROCESS-TRACK）含 skill 改进 WO DAG；交付轨继续只读 V10 next",
+  "deliveryTrackNextMirror": "编排器建 F-011 双重编译修复 WO → …（真源 V10，流程轨不抢跑）",
+  "haltHonored": true
+}

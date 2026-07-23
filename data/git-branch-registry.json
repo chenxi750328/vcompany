@@ -53,7 +53,7 @@
         "tests/integration/test_meeting_arch_chain.py"
       ],
       "status": "active",
-      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/6"
+      "prSlice": "https://github.com/chenxi750328ai/vcompany/pull/6",
       "replaces": ["feature/vc-salvage-no-vcloop"]
     },
     "feature/dashboard-pages": {
@@ -98,6 +98,29 @@
         "feature/dashboard-pages",
         "feature/ag-memory-wo-executor"
       ]
+    },
+    "docs/vp-ipd-skill-b06-handbook": {
+      "purpose": "VP IPD Skill 手册·Compose Intake·完备度·skill 仓镜像（流程轨 OR-IPD-VP-B06-001）",
+      "workOrders": [],
+      "orRefs": ["OR-IPD-VP-B06-001"],
+      "pathScope": [
+        "docs/04-ops/VP-IPD-Skill-*",
+        "skills/vc-ipd-compose/",
+        "scripts/vc-ipd-compose.py",
+        "data/compose-intake/"
+      ],
+      "status": "active",
+      "integration": "pr-to-main"
+    },
+    "feature/b06-auditfix-checklist-rebuild-wo01-04": {
+      "purpose": "B06 审计修复交付轨（F1/P1/F-011/SYS-COV；不含 IPD-SKILL 文档）",
+      "workOrders": [
+        "WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01",
+        "WO-TEST-SYS-COV-FULL-01"
+      ],
+      "status": "active",
+      "integration": "pr-to-main-when-green",
+      "note": "V10 delivery track；与 docs/vp-ipd-skill-b06-handbook 分离"
     }
   }
 }
