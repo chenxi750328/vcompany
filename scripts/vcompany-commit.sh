@@ -23,6 +23,8 @@ NAME[vp]="陈小五-VP"
 EMAIL[vp]="vp@vcompany.local"
 NAME[pm]="陈小二-PM-PO"
 EMAIL[pm]="pm@vcompany.local"
+NAME[syseng]="陈方思-SYSENG"
+EMAIL[syseng]="syseng@vcompany.local"
 NAME[dev]="陈正飞-DEV"
 EMAIL[dev]="dev@vcompany.local"
 NAME[qa]="陈正孤-QA"
@@ -31,11 +33,11 @@ NAME[ops]="陈正秋-OPS"
 EMAIL[ops]="ops@vcompany.local"
 
 if [[ -z "$AS" || -z "$MSG" ]]; then
-  echo "用法: $0 --as president|vp|pm|dev|qa|ops -m '[TASK-001] type: 摘要'" >&2
+  echo "用法: $0 --as president|vp|pm|syseng|dev|qa|ops -m '[TASK-001] type: 摘要'" >&2
   exit 2
 fi
 if [[ -z "${NAME[$AS]:-}" ]]; then
-  echo "FAIL: --as 必须是 president|vp|pm|dev|qa|ops" >&2
+  echo "FAIL: --as 必须是 president|vp|pm|syseng|dev|qa|ops" >&2
   exit 2
 fi
 if [[ "$MSG" != \[*\]* ]]; then

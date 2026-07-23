@@ -15,11 +15,13 @@ Git `Author` 必须使用 **公司身份**（**机械校验**：`bash scripts/in
 | 总裁（人类，非 AG） | `陈菩提 <chenxi750328@users.noreply.github.com>` |
 | 副总裁 | `陈小五-VP <vp@vcompany.local>` |
 | PM+PO（main） | `陈小二-PM-PO <pm@vcompany.local>` · 模型 **DeepSeek V4 Pro** |
+| 系统工程师（IDE 桥） | `陈方思-SYSENG <syseng@vcompany.local>` |
 | 研发（将来） | `陈正飞-DEV <dev@vcompany.local>` |
 
 **提交命令**（勿裸 `git commit`）：
 
 ```bash
+scripts/vcompany-commit.sh --as syseng -m '[WO-REQ-001] docs: 摘要'
 scripts/vcompany-commit.sh --as vp -m '[ORG-001] fix: 摘要'
 bash scripts/push-github.sh
 ```
