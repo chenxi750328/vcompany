@@ -1,0 +1,182 @@
+{
+  "id": "WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01",
+  "kind": "dev",
+  "title": "开发·B06 待办写侧批示流转交付（关 P-00 TEST_ONLY_GAP）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "ecIds": [
+    "B06-EC-BA-TODO-01"
+  ],
+  "dependsOn": [
+    "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "B06 待办 域交付主笔；Superpowers TDD；对照 STOCK-TRACE 缺口"
+  },
+  "goal": "交付可满足 B06-EC-BA-TODO-01：读侧与真源一致（含 awaiting_review/gateOk）；写侧至少 1 次批示/签批端到端证据落盘。仅读侧=PARTIAL 不够放行。关闭 P-00 TEST_ONLY_GAP。",
+  "deliverables": [
+    "scripts/president-todo-writepath-gate.py — 域 gate --gate（可复跑；禁存在性冒充）",
+    "tests/unit/test_b06_todo_writepath_delivery.py — TDD 正/负样本",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-*.txt — verification 证据",
+    "data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json — 执行回执 paths+verify+complianceReceipt"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json",
+      "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json",
+      "data/human-vp/outbox/VP-ACK-AUDIT-20260724-C10-B06-B07-B13-P00.json",
+      "data/ops/vc-v1-c10-release-plan-v2.json",
+      "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json",
+      "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json#woDag.nodes[woId=WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01]",
+      "data/ops/vc-v1-c10-release-plan-v2.json#builds[V1R100C10B06].exitCriteria[B06-EC-BA-TODO-01]"
+    ],
+    "ecIds": [
+      "B06-EC-BA-TODO-01"
+    ],
+    "f014Domain": "待办",
+    "gapListRef": "data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json",
+    "closesGap": "P00_TEST_ONLY_GAP"
+  },
+  "verification": [
+    {
+      "id": "DEV-DOM-GATE",
+      "processRef": "⑤ 验证 · 待办 域 gate（DEV-TDD-01 / EC machineCriteria）",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "参数化自 DEV-TDD-01：域 gate 可复跑 exit 0；写侧批示端到端证据",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('president-todo-writepath-gate'+'.py'); assert p.is_file(), ('missing gate script; deliver with this WO', str(p)); r=subprocess.run([sys.executable,str(p),'--gate','--json'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-DOM-GATE.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+chr(10)+r.stdout+chr(10)+r.stderr,encoding='utf-8'); blob=(r.stdout or '')+(r.stderr or ''); j={};\ntry:\n j=json.loads(blob[blob.find('{'):blob.rfind('}')+1]) if '{' in blob else {}\nexcept Exception:\n j={}\nassert r.returncode==0, (r.returncode,blob[-800:]); assert (not j) or (j.get('ok') is True), j; print('OK DEV-DOM-GATE', p)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-DOM-GATE.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-TDD",
+      "processRef": "⑤ 验证 · DEV-TDD-01 pytest",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "参数化自 DEV-TDD-01：pytest tests/unit/test_b06_todo_writepath_delivery.py 绿",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_b06_todo_writepath_delivery'+'.py'); assert p.is_file(), ('missing unit tests; deliver with gate', str(p)); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); assert r.returncode==0, r.returncode; print('OK DEV-TDD')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-TDD-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-PR",
+      "processRef": "⑤ 验证 · DEV-PR-01 pathScope",
+      "qualityGoalId": "DEV-PR-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-PR-01",
+      "action": "参数化自 DEV-PR-01：diff ⊆ pathScope",
+      "command": "git diff --name-only origin/main...HEAD",
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-PR-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "人工/checker 核对 diff ⊆ pathScope；超 scope FAIL"
+      }
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "processRef": "⑤ 验证 · DEV-OUTBOX-01",
+      "qualityGoalId": "DEV-OUTBOX-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-OUTBOX-01",
+      "action": "参数化自 DEV-OUTBOX-01：outbox 含 paths+verify+complianceReceipt.gateResult",
+      "command": "python3 -c \"import json,sys; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-OUTBOX-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "processRef": "⑤ 验证 · DEV-LIVE-FAIL",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "参数化自 DEV-LIVE-FAIL：lint --gate；禁 ; true / echo OK / skip 掩蔽",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json --gate",
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-LIVE-FAIL.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-GATE",
+      "processRef": "⑤ 验证 · DEV-GATE-01",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "参数化自 DEV-GATE-01：建单/收工 lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "notApplicable": [
+    {
+      "qualityGoalId": "DEV-CR-01",
+      "reason": "非 mandatory；CR 在实现 PR 阶段由结对评审产出，建单期不预挂空命令",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-CR-01"
+    },
+    {
+      "qualityGoalId": "DEV-INV-NO-BREAK",
+      "reason": "模板 command 含 test -f 链；本单以 DEV-GATE/LIVE-FAIL + 域 gate 覆盖 INV-3 精神，避免存在性唯一判据踩 lint 红线",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-INV-NO-BREAK"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/c10-release-plan-v2-b06-b07-b13",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/president-todo-writepath-gate.py",
+      "tests/unit/test_b06_todo_writepath_delivery.py",
+      "data/work-orders/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json",
+      "data/ops/wo-lint/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-lint.txt",
+      "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-",
+      "data/ops/wo-spotcheck/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-cp1.json",
+      "data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json"
+    ],
+    "relatedVerifyIds": [
+      "DEV-DOM-GATE",
+      "DEV-TDD",
+      "DEV-PR",
+      "DEV-OUTBOX",
+      "DEV-LIVE-FAIL",
+      "DEV-GATE"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01]"
+  },
+  "tags": [
+    "B06",
+    "DELIVERY",
+    "待办",
+    "V14",
+    "P0",
+    "P00_TEST_ONLY_GAP"
+  ],
+  "createdAt": "2026-07-24T17:21:00+08:00",
+  "updatedAt": "2026-07-24T17:21:00+08:00",
+  "notes": [
+    "V14 F-017：dependsOn=[WO-MGMT-B06-STOCK-TRACE-GAPLIST-01] 与 woDag 逐字一致。",
+    "ecIds=['B06-EC-BA-TODO-01'] · domain=待办",
+    "verification 锚定 dev-v1 verificationRule；域判据按 release-plan v2 machineCriteria 参数化到 DEV-TDD-01。",
+    "closesGap=P00_TEST_ONLY_GAP · P-00：禁只挂 SYS-COV 用例充数。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "milestone-batch",
+    "execPlanRef": "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json",
+    "inferredFrom": "manual",
+    "note": "B06 待办 域交付 · B06-EC-BA-TODO-01"
+  }
+}

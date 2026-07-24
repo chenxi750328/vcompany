@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01",
+  "checkedAt": "2026-07-24T17:25:24+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "DEV-DOM-GATE",
+          "DEV-TDD-01"
+        ],
+        [
+          "DEV-TDD",
+          "DEV-TDD-01"
+        ],
+        [
+          "DEV-PR",
+          "DEV-PR-01"
+        ],
+        [
+          "DEV-OUTBOX",
+          "DEV-OUTBOX-01"
+        ],
+        [
+          "DEV-LIVE-FAIL",
+          "DEV-LIVE-FAIL"
+        ],
+        [
+          "DEV-GATE",
+          "DEV-GATE-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

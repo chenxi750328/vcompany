@@ -1,0 +1,136 @@
+{
+  "id": "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
+  "kind": "mgmt",
+  "title": "管理·B06 存量追溯缺口清单（OR/FT/SR/AR/CI 机读落盘）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "ecIds": [
+    "B06-EC-BIZ-AGG"
+  ],
+  "dependsOn": [],
+  "owner": {
+    "memberId": "human-vp",
+    "displayName": "陈小五-VP",
+    "role": "vp",
+    "note": "VP 主责存量对账；可结对 PO 陈小二；tools=gstack+openspec"
+  },
+  "goal": "产出机读存量追溯缺口清单并钉死落盘路径：data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json。覆盖 OR/FT/SR/AR↔inventory↔用例↔CI 缺口；供七域交付 WO 挂 gap→ISSUE。未落盘不得宣称 STOCK-TRACE 完成。",
+  "deliverables": [
+    "data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json — 机读缺口清单（schemaVersion+gaps[]+domainCoverage；禁口头）",
+    "data/ops/wo-verify/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json",
+      "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json",
+      "data/human-vp/outbox/VP-ACK-AUDIT-20260724-C10-B06-B07-B13-P00.json",
+      "data/ops/vc-v1-c10-release-plan-v2.json",
+      "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json",
+      "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json#woDag.nodes[woId=WO-MGMT-B06-STOCK-TRACE-GAPLIST-01]",
+      "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json#stockTraceWave"
+    ],
+    "gapListPinnedPath": "data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json",
+    "verificationMustPin": "缺口清单落盘绝对路径（禁口头）",
+    "ecIds": [
+      "B06-EC-BIZ-AGG"
+    ]
+  },
+  "verification": [
+    {
+      "id": "STK-GAPLIST-PIN",
+      "processRef": "⑤ 验证 · 缺口清单钉死路径+内容（V14 verificationMustPin）",
+      "qualityGoalId": "MGMT-RP-HONEST-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-RP-HONEST-01",
+      "action": "参数化自 MGMT-RP-HONEST-01 诚实落盘精神：钉死 data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json 可读 JSON；schemaVersion；gaps 为 list；每条含 id+domain|layer；domainCoverage 覆盖七域或显式 waive",
+      "command": "python3 -c \"import json,pathlib,sys; p=pathlib.Path('data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json'); assert p.is_file(), ('GAPLIST missing at pinned path', str(p)); d=json.loads(p.read_text(encoding='utf-8')); assert d.get('schemaVersion'), 'schemaVersion required'; gaps=d.get('gaps'); assert isinstance(gaps, list), ('gaps must be list', type(gaps)); need=['单聊','会议','待办','AG团队管理','各AG的MD','规范落地','能力测试']; cov=d.get('domainCoverage') or d.get('domains') or []; cov_ids=[];\nfor x in cov:\n  if isinstance(x,str): cov_ids.append(x)\n  elif isinstance(x,dict): cov_ids.append(x.get('id') or x.get('name') or x.get('domain') or '')\nwaive=d.get('domainWaive') or d.get('waivedDomains') or []; assert all(n in cov_ids or n in waive for n in need), ('domainCoverage incomplete', cov_ids, waive);\nfor i,g in enumerate(gaps):\n  assert isinstance(g,dict), ('gap not object', i);   assert g.get('id'), ('gap.id required', i);   assert g.get('domain') or g.get('layer') or g.get('ecId'), ('gap domain|layer|ecId', i, g.get('id'));\nout=pathlib.Path('data/ops/wo-verify/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST-PIN.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'ok':True,'pinnedPath':str(p),'gaps':len(gaps),'domainCoverage':cov_ids},ensure_ascii=False)+chr(10),encoding='utf-8'); print('OK STK-GAPLIST-PIN', p, 'gaps', len(gaps))\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST-PIN.txt",
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
+    },
+    {
+      "id": "STK-GHOST",
+      "processRef": "⑤ 验证 · MGMT-GHOST-01",
+      "qualityGoalId": "MGMT-GHOST-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-GHOST-01",
+      "action": "参数化自 MGMT-GHOST-01：dependsOn/sourceRef 内 WO-* 须在盘",
+      "command": "python3 -c \"import json,pathlib,re,sys; wo=json.load(open('data/work-orders/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01.json')); refs=list(wo.get('dependsOn') or []);\nfor s in ((wo.get('links') or {}).get('sourceRef') or []):\n  m=re.search(r'(WO-[A-Z0-9-]+)', str(s));\n  if m: refs.append(m.group(1))\nmiss=[r for r in refs if r.startswith('WO-') and not pathlib.Path(f'data/work-orders/{r}.json').is_file()]; assert not miss, ('MGMT-GHOST-01 幽灵单', miss); print('OK STK-GHOST')\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-MGMT-GHOST-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "STK-DEFER",
+      "processRef": "⑤ 验证 · MGMT-DEFER-01",
+      "qualityGoalId": "MGMT-DEFER-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-DEFER-01",
+      "action": "参数化自 MGMT-DEFER-01：若 deferred 须留痕",
+      "command": "python3 -c \"import json,pathlib,sys; wo=json.load(open('data/work-orders/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01.json')); st=str(wo.get('status') or '');\nif st!='deferred': sys.exit(0)\nok=bool(wo.get('deferTo') or wo.get('deferTrail') or (wo.get('links') or {}).get('debtTrail') or any('defer' in str(x).lower() or '延期' in str(x) for x in (wo.get('notes') or []))); assert ok, 'MGMT-DEFER-01: deferred 须账面延期留痕 (deferTo/notes/debtTrail)'\"",
+      "evidence": "data/ops/wo-verify/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-MGMT-DEFER-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "STK-LINT",
+      "processRef": "⑤ 验证 · MGMT-LINT-01",
+      "qualityGoalId": "MGMT-LINT-01",
+      "checklistRef": "data/role-standards/checklists/mgmt-v1.json#MGMT-LINT-01",
+      "action": "参数化自 MGMT-LINT-01：wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/c10-release-plan-v2-b06-b07-b13",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json",
+      "data/ops/wo-verify/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-",
+      "data/work-orders/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01.json",
+      "data/ops/wo-lint/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-lint.txt",
+      "data/ops/wo-spotcheck/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-cp1.json"
+    ],
+    "relatedVerifyIds": [
+      "STK-GAPLIST-PIN",
+      "STK-GHOST",
+      "STK-DEFER",
+      "STK-LINT"
+    ],
+    "commitPolicy": "commit 首行 [WO-MGMT-B06-STOCK-TRACE-GAPLIST-01]"
+  },
+  "tags": [
+    "B06",
+    "STOCK-TRACE",
+    "GAPLIST",
+    "P0",
+    "V14"
+  ],
+  "createdAt": "2026-07-24T17:21:00+08:00",
+  "updatedAt": "2026-07-24T17:21:00+08:00",
+  "notes": [
+    "V14 F-017：dependsOn=[] 与 woDag 逐字一致。",
+    "verificationMustPin：STK-GAPLIST-PIN 钉死 data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json，禁口头路径。",
+    "MGMT-EC-PRES-01 / MGMT-CCB-BASELINE-01 本单不改 EC 语义，未实例化为 verification（避免假挂 topic/build gate）。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "milestone-batch",
+    "execPlanRef": "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json",
+    "inferredFrom": "manual",
+    "note": "B06 存量追溯缺口清单 · 支撑 EC-BIZ-AGG"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
+  "checkedAt": "2026-07-24T17:25:24+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "STK-GAPLIST-PIN",
+          "MGMT-RP-HONEST-01"
+        ],
+        [
+          "STK-GHOST",
+          "MGMT-GHOST-01"
+        ],
+        [
+          "STK-DEFER",
+          "MGMT-DEFER-01"
+        ],
+        [
+          "STK-LINT",
+          "MGMT-LINT-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}
