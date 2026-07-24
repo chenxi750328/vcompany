@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "president-decision-brief-v1",
+  "id": "CEO-DECISION-C10-RELEASE-PLAN-V2-20260724",
+  "todoId": "ceo-c10-release-plan-v2-approve",
+  "title": "批准 C10 release-plan v2（B06/B07/B13 目标判据刷新）",
+  "from": "human-vp",
+  "to": "human-president",
+  "createdAt": "2026-07-24T14:48:00+08:00",
+  "status": "pending_president",
+  "poCosignRef": "data/chenxiaoer/outbox/PO-COSIGN-RELEASE-PLAN-V2-20260724.json",
+  "poSkeletonRef": "data/chenxiaoer/outbox/PO-RELEASE-PLAN-V2-SKELETON-NOTES-20260724.json",
+  "draftPlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+  "supersedesPlan": "data/ops/vc-v1-c10-release-plan-v1.json",
+  "basis": {
+    "presidentDirectiveRelay": "data/human-vp/inbox/chenkelao-总裁指示-B06B07B13目标与计划刷新-20260724.json",
+    "findings": [
+      "AUDIT-FINDING-20260724-F018-BRANCH-DISCIPLINE-IPD-SKILL-MIXIN",
+      "AUDIT-FINDING-20260724-F019-RCB-TARGET-CHAIN-BROKEN",
+      "AUDIT-FINDING-20260724-F020-RELEASEPLAN-OWNERSHIP-AND-RETRIGGER-GAP"
+    ],
+    "oralQuote": "先刷新目标和plan，我批准后，刷新各版本计划，再审计。可以使用gstack skill自评。"
+  },
+  "decisionAsked": [
+    "批准 data/ops/vc-v1-c10-release-plan-v2.json 作为 C10 机读发布目标真源（status→approved_effective；v1 标 superseded）",
+    "确认 B06 放行主判据=七域 BA（EC-BIZ），旧 gov-console PCBOOT/PCFULL/E2E 仅 supportOnly",
+    "确认 B07 删除『B06 gov-console链已绿』，改为『B06七域BA基线全绿』+ 点名 WO-TEST-SYS-COV-FULL-01",
+    "确认 B13 须独立业务级 GA 判据（编制/会议闭环/能力测试/父MGMT 非 placeholder），不得只继承 B06/B07",
+    "F-014 范围：七域交付缺口是全量入 B06，还是明示 defer 部分域至 B07/B13（须留痕）",
+    "version-manifest 长期停 B04：真实推进登记流程，还是文件内标 deprecated 并指明现用真源=release-plan v2",
+    "授权 PO.md + IPD 手册补『release-plan 维护』职责行与 revoke→resync 最小闸（F-020）"
+  ],
+  "onApprove": {
+    "action": "activate_release_plan_v2",
+    "steps": [
+      "将 vc-v1-c10-release-plan-v2.json status 改为 approved_effective、effective=true",
+      "v1 文件头标注 supersededBy=v2（保留考古）",
+      "release-plan 纳入 git（若尚未）并走 PR 合入约定枝",
+      "解锁 step B：VP 刷新 B06/B07/B13 三版可执行计划（每 WO 标注 ecId）",
+      "step B 完成后 inbox 通知陈克劳联审（此前暂停）"
+    ],
+    "stillHalt": [
+      "未完成 step B 前不得投克劳『新计划联审』完结",
+      "签批 B06/B07 manifest 仍须各自 EC 真绿 + 总裁另批"
+    ]
+  },
+  "onReject": {
+    "action": "return_with_comments",
+    "note": "保持 v2 draft；继续 halt B06 W2/W3 交付派发"
+  },
+  "haltNow": {
+    "noB06W2W3DeliveryWo": true,
+    "noManifestB06Register": true,
+    "noClaimAuditReady": true
+  },
+  "markdownRef": "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.md",
+  "presidentDecision": {
+    "verdict": "pending",
+    "at": null
+  }
+}

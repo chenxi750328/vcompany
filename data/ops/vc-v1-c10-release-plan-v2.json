@@ -1,0 +1,261 @@
+{
+  "schemaVersion": "wo-release-plan-v2",
+  "id": "vc-v1-c10-release-plan-v2",
+  "productLine": "V1",
+  "releaseTrain": "R100",
+  "deliveryMilestone": "C10",
+  "status": "draft_awaiting_president",
+  "effective": false,
+  "supersedes": "data/ops/vc-v1-c10-release-plan-v1.json",
+  "planDocNote": "v1 planDoc 指向的 docs/04-ops/VC-V1-C10-版本与验证计划_V1.md 盘上 MISSING；v2 以本 JSON 为机读真源，母文档待 step B 后补写",
+  "versionManifestRef": "data/version-manifest.json",
+  "versionManifestNote": "current.build 仍停在 B04（久未推进）。复活登记 vs 显式 deprecated+指明真源 → 见 CEO-DECISION askPresident；本草案不改生效态",
+  "scopeTruth": {
+    "B06": "data/projects/vcompany-v1/b06-inventory-v1.json",
+    "baBaselineRef": "audit-chenkelao/acceptance/business/BA-B06-BASELINE-20260720.md",
+    "baBaselineCopyHint": "机读判据以本文件 builds[B06].exitCriteria 为准；BA 基线为 2026-07-20 实测快照，非放行证明"
+  },
+  "authoredBy": {
+    "poDraft": "ag-chenxiaoer",
+    "poSkeletonRef": "data/chenxiaoer/outbox/PO-RELEASE-PLAN-V2-SKELETON-NOTES-20260724.json",
+    "vpReview": "human-vp",
+    "vpReviewAt": "2026-07-24T14:45:00+08:00"
+  },
+  "governance": {
+    "closesFindings": ["F-019", "F-020"],
+    "relatedFindings": ["F-014", "F-015", "F-016", "F-018"],
+    "ownership": "PO 起草 · VP 复核 · 总裁签批（F-020；PO.md 补行另单）",
+    "gitPolicy": "本文件纳入 git；变更走 PR；禁止仅本地改盘不入库",
+    "haltUntilPresidentApprove": [
+      "禁止新建/派发任何 B06 W2/W3 交付类 WO",
+      "禁止改 version-manifest 为 B06 生效登记",
+      "禁止宣称 B06/B07/B13 新执行计划已可联审（须 step B 后再投克劳）"
+    ],
+    "presidentDirectiveRef": "data/human-vp/inbox/chenkelao-总裁指示-B06B07B13目标与计划刷新-20260724.json"
+  },
+  "updatedAt": "2026-07-24T14:45:00+08:00",
+  "builds": [
+    {
+      "id": "V1R100C10B05",
+      "buildCode": "B05",
+      "label": "总裁台 shadow 止血 · JS 重复声明修复（承继 v1）",
+      "status": "deferred",
+      "deliveryClass": "standalone",
+      "note": "B05 债务与 defer 路径承继 v1；本升版不重开 B05 范围争议",
+      "exitCriteria": [
+        {
+          "ecId": "B05-EC-CONSOLE-JS",
+          "text": "WO-DEV-PRESIDENT-CONSOLE-JS-01 verification PCJS-V1~V3 全绿（PCJS-V4 人工签批除外）"
+        },
+        {
+          "ecId": "B05-EC-DISPATCH-DEFER",
+          "text": "WO-DEV-PRESIDENT-DISPATCH-01 已物化并显式 defer 至 B13（须 CCB/总裁留痕）"
+        },
+        {
+          "ecId": "B05-EC-SLICE",
+          "text": "B05-GOV-SLICE-03 slice gate exit 0"
+        }
+      ],
+      "carryFromV1": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B05]"
+    },
+    {
+      "id": "V1R100C10B06",
+      "buildCode": "B06",
+      "label": "七域业务能力可验（打回重建后范围 · 非 gov-console 基建版）",
+      "status": "acceptance_revoked_redev",
+      "deliveryClass": "milestone-batch",
+      "hardGateId": "EC-BIZ",
+      "inventoryRef": "data/projects/vcompany-v1/b06-inventory-v1.json",
+      "baBaselineRef": "audit-chenkelao/acceptance/business/BA-B06-BASELINE-20260720.md",
+      "rule": "七域各≥1 条 BA 用例真跑绿（总裁座位视角）；缺一不得登记 B06。质量基建绿≠业务放行。",
+      "exitCriteria": [
+        {
+          "ecId": "B06-EC-BA-MEETING-01",
+          "domainId": "会议",
+          "businessGoal": "总裁能召集 AG 开会，轮次发言，得到纪要",
+          "machineCriteria": [
+            "存在可复跑会议闭环证据：meetings/<id>.json 状态机 open→in_session→closed",
+            "turns.jsonl 含≥2 轮、≥2 名不同 AG 真实发言（非空壳）",
+            "secretary 产出 minutes；决议链可指向 OR/ISSUE/WO 之一",
+            "gate 建议：python3 scripts/quad-sync-room-gate.py --gate（或等价 cursor-meeting 闭环 gate）exit 0",
+            "BA 层禁止：仅就绪席位统计 / 卡 in_session 无纪要 计绿"
+          ],
+          "inventoryDomain": "会议",
+          "baBaselineAt20260720": "FAIL",
+          "orRefs": ["OR-MEETING-001"]
+        },
+        {
+          "ecId": "B06-EC-BA-AGMD-01",
+          "domainId": "各AG的MD",
+          "businessGoal": "每个编制 AG 有档案，总裁能查『是谁能干啥』",
+          "machineCriteria": [
+            "roster 在册 AG 的 data/<ag>/AGENTS.md 覆盖率=100%（或显式 waive+总裁留痕名单）",
+            "ag-identity-runtime-gate（或等价）--gate exit 0",
+            "L1 不含 projectId/工单（四层规范）可机检"
+          ],
+          "inventoryDomain": "各AG的MD",
+          "baBaselineAt20260720": "FAIL"
+        },
+        {
+          "ecId": "B06-EC-BA-CAPTEST-01",
+          "domainId": "能力测试",
+          "businessGoal": "AG 上岗前考试，成绩落盘可查",
+          "machineCriteria": [
+            "存在考试落盘根且≥1 条完整评分记录",
+            "capability-matrix（或等价）含可追溯条目，关联 OR-CAP-001 / OR-TB-001",
+            "headless 伪造 fail-closed 有证据"
+          ],
+          "inventoryDomain": "能力测试",
+          "baBaselineAt20260720": "FAIL"
+        },
+        {
+          "ecId": "B06-EC-BA-CHAT-01",
+          "domainId": "单聊",
+          "businessGoal": "总裁发消息，AG 真实回复，通路可机验",
+          "machineCriteria": [
+            "president-single-chat-gate.py --gate --http exit 0",
+            "证据含近期运行时间戳 + journal_readable=true；禁止仅『脚本在盘』"
+          ],
+          "inventoryDomain": "单聊",
+          "baBaselineAt20260720": "UNVERIFIED",
+          "note": "真跑有副作用；须总裁允许探针窗口"
+        },
+        {
+          "ecId": "B06-EC-BA-TODO-01",
+          "domainId": "待办",
+          "businessGoal": "总裁能看到待办、批示后真流转",
+          "machineCriteria": [
+            "读侧与真源一致（含 awaiting_review / gateOk）",
+            "写侧至少 1 次批示/签批端到端证据落盘；仅读侧=PARTIAL 不够放行"
+          ],
+          "inventoryDomain": "待办",
+          "baBaselineAt20260720": "PARTIAL"
+        },
+        {
+          "ecId": "B06-EC-BA-TEAM-01",
+          "domainId": "AG团队管理",
+          "businessGoal": "总裁能看清编制并成功派单",
+          "machineCriteria": [
+            "roster/team-admin 读侧与 team-channel-health 一致",
+            "至少 1 次真实派发成功回执（非仅通道健康探针）"
+          ],
+          "inventoryDomain": "AG团队管理",
+          "baBaselineAt20260720": "PARTIAL"
+        },
+        {
+          "ecId": "B06-EC-BA-STANDARDS-01",
+          "domainId": "规范落地",
+          "businessGoal": "规范变成机器门，违规真被拦",
+          "machineCriteria": [
+            "role_gate / contract_gate / wo-verify-command-lint 坏样本真拦可复跑",
+            "已知误报（如 F-011）须闭环或显式 NOTE+豁免期限"
+          ],
+          "inventoryDomain": "规范落地",
+          "baBaselineAt20260720": "PASS_WITH_NOTE"
+        },
+        {
+          "ecId": "B06-EC-BIZ-AGG",
+          "text": "EC-BIZ：上列七域 B06-EC-BA-* 全绿（或总裁逐域 waive 留痕）；并附 BA 重测报告路径。b06-inventory-v1.json frozen=true 且七域非空。"
+        }
+      ],
+      "supportOnlyGates": {
+        "note": "旧 gov-console 分层验证降为支撑，不参与 B06 放行 AND",
+        "items": [
+          "PCBOOT/PCFULL/TC-GC-* / Playwright E2E",
+          "W1 lint/registry/trace-gate alone（F-014：质量轨≠交付）"
+        ],
+        "legacyRef": "data/ops/vc-v1-c10-release-plan-v1.json#builds[V1R100C10B06]"
+      },
+      "explicitNonExitCriteria": [
+        "仅 PCBOOT/PCFULL/TC-GC-*",
+        "仅质量基建 WO 机验绿",
+        "未批本草案前改 version-manifest current=B06"
+      ],
+      "f014Note": "三 FAIL 域（会议/各AG的MD/能力测试）须交付型 WO 承接；全量入 B06 vs defer B07/B13 由总裁在 CEO-DECISION 裁，VP 不代裁"
+    },
+    {
+      "id": "V1R100C10B07",
+      "buildCode": "B07",
+      "label": "C10 集成枝合批 · 系统测诚实收口（依赖新 B06 BA）",
+      "status": "blocked_on_b06_ba_and_sys_cov",
+      "deliveryClass": "milestone-batch",
+      "exitCriteria": [
+        {
+          "ecId": "B07-EC-BA-B06-BASELINE",
+          "text": "B06 七域 BA 基线全绿（引用 B06 EC-BIZ / B06-EC-BA-* 全绿证据）",
+          "mustNotSay": ["B06 gov-console链已绿", "B06 gov-console 链已绿"]
+        },
+        {
+          "ecId": "B07-EC-SYS-DELIVERABLE",
+          "text": "系统测 PASS 必须点名具体交付物，禁止模糊『integration/m0-runtime 系统测 PASS』",
+          "requiredDeliverableIds": [
+            "WO-TEST-SYS-COV-FULL-01"
+          ],
+          "note": "须为 F-015 链条修完后的真实产出；禁止引用已作废的第二遍 restore 产出。交付物若在 step B 更名须同步改本条。"
+        },
+        {
+          "ecId": "B07-EC-SLICE-INTEGRATION",
+          "text": "python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate exit 0（支撑项，不能单独替代 SYS-COV-FULL）"
+        }
+      ],
+      "b13DebtCarry": [
+        "SYS-02/04/05/06/09+M0-TRY-* 用例文档真源（若仍缺口）",
+        "陈正孤岗位常态产出与 review-v1 checklist"
+      ]
+    },
+    {
+      "id": "V1R100C10B13",
+      "buildCode": "B13",
+      "label": "C10 GA 候选 · 独立业务级收口（非纯继承）",
+      "status": "planned",
+      "deliveryClass": "milestone-batch",
+      "exitCriteria": [
+        {
+          "ecId": "B13-EC-UPSTREAM",
+          "text": "B06 EC-BIZ 全绿 + B07 点名系统测交付物全绿（必要但不充分）",
+          "independent": false
+        },
+        {
+          "ecId": "B13-EC-GA-TEAM-ROSTER",
+          "text": "AG 团队编制齐：roster 目标编制与 L1 AGENTS.md / 能力矩阵一致；缺口=0 或总裁 waive 名单",
+          "independent": true
+        },
+        {
+          "ecId": "B13-EC-GA-MEETING-LOOP",
+          "text": "会议可闭环：至少 1 次完整多方会（含纪要+决议待签链）在 GA 窗口内可复现，非 B06 单次偶然绿",
+          "independent": true
+        },
+        {
+          "ecId": "B13-EC-GA-CAPABILITY",
+          "text": "能力测试有落盘：考试/评分/矩阵可查，且与编制上岗门槛挂钩",
+          "independent": true
+        },
+        {
+          "ecId": "B13-EC-GA-STACK-PARENT",
+          "text": "M0 五栈父 MGMT（若仍用 WO-MGMT-M0-STACK-01）须盘上有真实 WO JSON+子 DAG 全 done；禁止 placeholder 冒充",
+          "independent": true
+        },
+        {
+          "ecId": "B13-EC-GA-CANDIDATE-LABEL",
+          "text": "显式满足上述独立条后，方可称 V1R100C10=GA 候选；『C10 GA 候选』四字 alone 不够",
+          "independent": true
+        }
+      ],
+      "forbiddenSoleCriteria": [
+        "仅『B06/B07已绿』",
+        "仅『WO-MGMT-M0-STACK-01子DAG全done』而无业务独立条"
+      ]
+    }
+  ],
+  "stepBReminder": {
+    "afterPresidentApprove": "VP 分别刷新 B06 / B07 / B13 三版可执行计划（executeOrder/WO DAG），每张 WO 显式标注对应本文件哪一条 ecId",
+    "thenAudit": "三版齐后 inbox 通知陈克劳联审；此前克劳暂停对新计划审计"
+  },
+  "blockersCarriedFromV1": [
+    {
+      "id": "BLOCKER-INFRA-CI-WO",
+      "severity": "P2",
+      "description": "WO-INFRA-CI-M0-VERIFY-01 仍可能为占位；属支撑项，不得冒充 B06 EC-BIZ"
+    }
+  ]
+}

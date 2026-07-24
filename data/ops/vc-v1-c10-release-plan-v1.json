@@ -1,0 +1,390 @@
+{
+  "schemaVersion": "wo-release-plan-v1",
+  "id": "vc-v1-c10-release-plan-v1",
+  "productLine": "V1",
+  "releaseTrain": "R100",
+  "deliveryMilestone": "C10",
+  "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+  "versionManifestRef": "data/version-manifest.json",
+  "ftSrRegistryRef": "data/ops/m0-branch-ft-sr-registry-v1.json",
+  "sliceGateScript": "python3 scripts/m0-ft-sr-slice-gate.py --slice {sliceId} --gate",
+  "updatedAt": "2026-07-17T17:05:00+08:00",
+  "auditRemediation": {
+    "verdictRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260713-RELEASE-PLAN-GOV-CONSOLE-B06.json",
+    "remediationRef": "data/human-vp/outbox/vp-audit-remediation-20260713-B06-gov-console.json",
+    "remediatedAt": "2026-07-13T19:25:00+08:00",
+    "by": "human-vp",
+    "items": {
+      "Q1_B06_workOrders": "closed — builds[V1R100C10B06].workOrders 已补录 4 项（JS/BOOT/FULL/INFRA 占位）",
+      "Q4_superseded_executeOrder": "closed — vp-next-wo-plan supersededWorkOrders[] 显式 supersededBy",
+      "Q5_lint_script": "closed — scripts/wo-verify-command-lint.py 已从会话 transcript 恢复并实跑 lint"
+    }
+  },
+  "sourceRef": [
+    "总裁指令 2026-07-13 · F-PRIMARY-960 · gov-console JS/待办/E2E/CI 纳入 C10 整版版本计划",
+    "data/human-vp/inbox/chenkelao-PlaywrightE2E交付+第二JS语法错-20260713.json",
+    "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+    "docs/03-ipd/m0-design/gov-console-测试用例_V3.md"
+  ],
+  "teDeliverables": [
+    "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+    "docs/03-ipd/m0-design/gov-console-测试用例_V3.md",
+    "tests/e2e/",
+    "data/ops/m0-branch-ft-sr-registry-v1.json#ft-exec-03-president-ui.testCaseIds"
+  ],
+  "builds": [
+    {
+      "id": "V1R100C10B05",
+      "buildCode": "B05",
+      "label": "总裁台 shadow 止血 · JS 重复声明修复（DISPATCH + CONSOLE-JS）",
+      "status": "deferred",
+      "deliveryClass": "standalone",
+      "workOrders": [
+        {
+          "woId": "WO-DEV-PRESIDENT-DISPATCH-01",
+          "deliveryClass": "standalone",
+          "sliceId": "ft-exec-03-president-ui",
+          "statusRef": "deferred",
+          "woRef": "data/work-orders/WO-DEV-PRESIDENT-DISPATCH-01.json",
+          "note": "deferTo B13；AP-B05-DEBT 路径 A 已物化幽灵单（materializedBy WO-MGMT-B05-DISPATCH-CLOSEOUT-01）；非假 open"
+        },
+        {
+          "woId": "WO-DEV-PRESIDENT-CONSOLE-JS-01",
+          "deliveryClass": "standalone",
+          "sliceId": "ft-exec-03-president-ui",
+          "statusRef": "done",
+          "woRef": "data/work-orders/WO-DEV-PRESIDENT-CONSOLE-JS-01.json"
+        }
+      ],
+      "verificationGates": [
+        {
+          "id": "B05-GOV-SLICE-03",
+          "layer": "slice",
+          "action": "ft-exec-03-president-ui 切片 gate（INT-GC-03 / TC-GC-05）",
+          "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-exec-03-president-ui --gate",
+          "evidence": "data/ops/wo-verify/B05-GOV-SLICE-03-verify.txt",
+          "expect": "exit 0"
+        },
+        {
+          "id": "B05-PCJS-V1",
+          "layer": "L0-S",
+          "woId": "WO-DEV-PRESIDENT-CONSOLE-JS-01",
+          "verifyId": "PCJS-V1",
+          "command": "python3 -m pytest tests/unit/test_president_console_js.py -q --tb=no",
+          "expect": "exit 0"
+        },
+        {
+          "id": "B05-PCJS-V3",
+          "layer": "live",
+          "woId": "WO-DEV-PRESIDENT-CONSOLE-JS-01",
+          "verifyId": "PCJS-V3",
+          "command": "VCOMPANY_PROFILE=/home/cx/vcompany/data/deploy/profile.integration-local.json python3 scripts/president-single-chat-gate.py --gate --http",
+          "expect": "exit 0；journal_readable=true"
+        }
+      ],
+      "exitCriteria": [
+        "WO-DEV-PRESIDENT-CONSOLE-JS-01 verification PCJS-V1~V3 全绿（PCJS-V4 人工签批除外）",
+        "WO-DEV-PRESIDENT-DISPATCH-01 已物化并显式 defer 至 B13（须 CCB/总裁留痕；todo=ceo-c10-b05-dispatch-defer 待批）",
+        "B05-GOV-SLICE-03 slice gate exit 0",
+        "ISSUE-20260713-PRESIDENT-CONSOLE-JS-DUP 静态层（L0-S）已修复"
+      ]
+    },
+    {
+      "id": "V1R100C10B06",
+      "buildCode": "B06",
+      "label": "总裁台 boot 时序 · gov-console 全分层验证 · E2E/CI 接入",
+      "status": "registered",
+      "deliveryClass": "milestone-batch",
+      "workOrders": [
+        {
+          "woId": "WO-DEV-PRESIDENT-CONSOLE-JS-01",
+          "deliveryClass": "standalone",
+          "sliceId": "ft-exec-03-president-ui",
+          "carryOverFrom": "V1R100C10B05",
+          "note": "B05 未收口时延续；PCJS-V4 人工验"
+        },
+        {
+          "woId": "WO-DEV-PRESIDENT-CONSOLE-BOOT-01",
+          "deliveryClass": "standalone",
+          "sliceId": "ft-exec-02-president-todos",
+          "woRef": "data/work-orders/WO-DEV-PRESIDENT-CONSOLE-BOOT-01.json",
+          "parallelWith": [
+            "WO-DEV-PRESIDENT-CONSOLE-JS-01"
+          ]
+        },
+        {
+          "woId": "WO-TEST-PRESIDENT-CONSOLE-FULL-01",
+          "deliveryClass": "milestone-batch",
+          "sliceId": "ft-exec-03-president-ui",
+          "woRef": "data/work-orders/WO-TEST-PRESIDENT-CONSOLE-FULL-01.json",
+          "dependsOn": [
+            "WO-DEV-PRESIDENT-CONSOLE-BOOT-01",
+            "WO-DEV-PRESIDENT-CONSOLE-JS-01"
+          ]
+        },
+        {
+          "woId": "WO-INFRA-CI-M0-VERIFY-01",
+          "deliveryClass": "infra-cross-cut",
+          "sliceId": null,
+          "statusRef": "placeholder",
+          "note": "盘无 WO JSON · Playwright/pytest 进 CI；占位引用至 B06 manifest"
+        }
+      ],
+      "govConsoleFrontendVerification": {
+        "moduleId": "gov-console",
+        "testPlanRef": "docs/03-ipd/m0-design/gov-console-测试方案_V3.md",
+        "testCasesRef": "docs/03-ipd/m0-design/gov-console-测试用例_V3.md",
+        "e2eRoot": "tests/e2e/",
+        "layers": [
+          {
+            "id": "L0-S",
+            "label": "静态 pytest",
+            "testCaseIds": [
+              "TC-GC-05",
+              "INT-GC-03"
+            ],
+            "command": "python3 -m pytest tests/unit/test_president_console_js.py -q --tb=short",
+            "woVerifyIds": [
+              "PCFULL-TST-01",
+              "PCBOOT-V1",
+              "PCJS-V1"
+            ]
+          },
+          {
+            "id": "L0-D",
+            "label": "Playwright 九页 pageerror",
+            "testCaseIds": [
+              "TC-GC-06"
+            ],
+            "command": "cd tests/e2e && npx playwright test spec/00-health.spec.ts",
+            "expect": "九页 DASHBOARD_PAGES pageerror 为空"
+          },
+          {
+            "id": "L1",
+            "label": "待办 TC-GC-02-D* · TC-GC-07",
+            "testCaseIds": [
+              "TC-GC-02-D1",
+              "TC-GC-02-D2",
+              "TC-GC-07"
+            ],
+            "commands": [
+              "cd tests/e2e && npx playwright test spec/03-todos.spec.ts -g \"TC-GC-02-D\"",
+              "cd tests/e2e && npx playwright test spec/01-president-console.spec.ts -g \"待办\""
+            ],
+            "woVerifyIds": [
+              "PCBOOT-V2",
+              "PCFULL-TST-03"
+            ]
+          },
+          {
+            "id": "L2",
+            "label": "回归",
+            "testCaseIds": [
+              "TC-GC-08"
+            ],
+            "command": "cd tests/e2e && npx playwright test spec/02-regression.spec.ts",
+            "expect": "B-FRONTEND-DOUBLE-DECLARE-01/02 不复发"
+          },
+          {
+            "id": "CI",
+            "label": "E2E 全量 + slice gate 接 CI",
+            "command": "cd tests/e2e && npx playwright test",
+            "infraWoId": "WO-INFRA-CI-M0-VERIFY-01",
+            "note": "WO-INFRA-CI-M0-VERIFY-01 落地后纳入 GitHub Actions / pre-merge"
+          }
+        ],
+        "sliceGate": {
+          "sliceId": "ft-exec-03-president-ui",
+          "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-exec-03-president-ui --gate",
+          "registryRef": "data/ops/m0-branch-ft-sr-registry-v1.json#ft-exec-03-president-ui",
+          "testCaseIds": [
+            "INT-GC-03",
+            "TC-GC-05",
+            "TC-GC-05-S1",
+            "TC-GC-05-S2",
+            "TC-GC-05-D1"
+          ]
+        },
+        "e2eGate": {
+          "id": "B06-GOV-E2E-FULL",
+          "command": "cd tests/e2e && npx playwright test",
+          "evidence": "data/ops/wo-verify/B06-GOV-E2E-FULL-verify.txt",
+          "expect": "exit 0；目标 23 pass / 0 fail（陈克劳 inbox 基线）",
+          "verifyTimeoutSec": 300
+        },
+        "integrationGate": {
+          "id": "B06-GOV-INT-GC03",
+          "command": "python3 -m pytest tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short",
+          "woVerifyId": "PCFULL-TST-02"
+        },
+        "execGate": {
+          "id": "B06-GOV-EXEC",
+          "command": "python3 scripts/m0-test-exec-gate.py --gate",
+          "woVerifyId": "PCFULL-TST-06"
+        }
+      },
+      "verificationGates": [
+        {
+          "id": "B06-GOV-SLICE-03",
+          "layer": "slice",
+          "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice ft-exec-03-president-ui --gate",
+          "expect": "exit 0"
+        },
+        {
+          "id": "B06-GOV-E2E-FULL",
+          "layer": "L0-D+L1+L2",
+          "command": "cd tests/e2e && npx playwright test",
+          "expect": "exit 0"
+        },
+        {
+          "id": "B06-GOV-L0S",
+          "layer": "L0-S",
+          "command": "python3 -m pytest tests/unit/test_president_console_js.py tests/integration/test_m0_gov_int.py::TestIntGc03 -q --tb=short",
+          "expect": "exit 0"
+        },
+        {
+          "id": "B06-GOV-EXEC",
+          "layer": "live",
+          "command": "python3 scripts/m0-test-exec-gate.py --gate",
+          "expect": "exit 0；ok=true"
+        },
+        {
+          "id": "B06-GOV-CI",
+          "layer": "CI",
+          "woId": "WO-INFRA-CI-M0-VERIFY-01",
+          "status": "placeholder",
+          "note": "pytest + Playwright job 定义待 INFRA WO 建单"
+        }
+      ],
+      "exitCriteria": [
+        "WO-DEV-PRESIDENT-CONSOLE-BOOT-01 PCBOOT-V1~V2 全绿",
+        "WO-TEST-PRESIDENT-CONSOLE-FULL-01 PCFULL-TST-01~04 + PCFULL-TST-06 全绿",
+        "govConsoleFrontendVerification L0-S/L0-D/L1/L2 命令 exit 0",
+        "TC-GC-05~08 状态=automated（V3 用例真源）",
+        "B06-GOV-SLICE-03 + B06-GOV-E2E-FULL 双 gate 绿",
+        "version-manifest current.build 可登记 B06（总裁签批后）"
+      ],
+      "executeOrderRef": "data/human-vp/outbox/vp-next-wo-plan-20260713-gov-console-verification.json",
+      "registeredAt": "2026-07-14T17:26:17+08:00",
+      "manifestRef": "data/version-manifest.json#current.build=B06",
+      "acceptanceRef": "data/chenkelao/outbox/USER-ACCEPTANCE-B06-GOV-CONSOLE-20260714-R2.json",
+      "redevStatus": "w1_partial_awaiting_audit",
+      "w1DispatchCheckRef": "data/ops/wo-dispatch-check/outbox/DISPATCH-CHECK-20260717-W1.json",
+      "progressRef": "data/human-vp/outbox/VP-PROGRESS-20260717-W1-DISPATCH-RESULT.json",
+      "updatedAt": "2026-07-17T17:05:00+08:00"
+    },
+    {
+      "id": "V1R100C10B07",
+      "buildCode": "B07",
+      "label": "C10 集成枝合批 · dashboard 余切片",
+      "status": "gates_green_awaiting_release_audit",
+      "deliveryClass": "milestone-batch",
+      "workOrders": [
+        "WO-INFRA-B07-INTEGRATION-ALIGN-01",
+        "WO-TEST-B07-INTEGRATION-SLICE-01",
+        "WO-MGMT-B05-DISPATCH-CLOSEOUT-01",
+        "WO-TEST-B07-SYS-SPEC-01",
+        "WO-DEV-B07-SYS-RESTORE-01",
+        "WO-INFRA-B07-SCRIPT-RESTORE-01",
+        "WO-TEST-B07-SYS-EXEC-01"
+      ],
+      "verificationGates": [
+        {
+          "id": "B07-INTEGRATION",
+          "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate",
+          "expect": "exit 0"
+        }
+      ],
+      "exitCriteria": [
+        "integration/m0-runtime 系统测 PASS",
+        "B06 gov-console 链已绿"
+      ],
+      "b13Debt": [
+        "SYS-02/04/05/06/09+M0-TRY-* 用例文档真源 + tests/system 源码重建入库",
+        "m0-deploy-api-gate.py + m0-runtime-checkout-resolve.py",
+        "陈正孤岗位常态产出与 review-v1 checklist"
+      ],
+      "planRef": "data/human-vp/outbox/vp-next-wo-plan-20260715-c10-b07-sys-test-honest.json",
+      "auditInboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260715-C10-B07-SYS-REPLAN.json",
+      "liveProbe": {
+        "sliceIntegrationGate": "pass",
+        "command": "python3 scripts/m0-ft-sr-slice-gate.py --slice slice-integration --gate",
+        "probedAt": "2026-07-14T18:33:16+08:00",
+        "note": "m0-stack-sched-alignment-test-gate.py on disk; INFRA+TEST WO done"
+      },
+      "execCloseRefs": {
+        "infra": "done · 71a7af6 + wo-close",
+        "test": "done · a8c75ef + wo-close",
+        "mgmtB05": "done · ba481de + wo-close (DISPATCH-01 deferred→B13)"
+      },
+      "s4AuditInboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260714-C10-B07-RELEASE.json",
+      "ecDowngrade": {
+        "attemptedTopic": "CCB-C10-B07-EC1-SEMANTIC-DOWNGRADE-01",
+        "status": "invalidated_no_president",
+        "at": "2026-07-15T11:47:19+08:00",
+        "note": "EC 已回滚为系统测 PASS；降级文案作废"
+      },
+      "updatedAt": "2026-07-15T16:12:14+08:00",
+      "sysReplanRef": "data/human-vp/outbox/vp-next-wo-plan-20260715-c10-b07-sys-test-honest.json",
+      "cp1Ref": "data/chenkelao/outbox/SPOTCHECK-NOTE-20260715-C10-B07-SYS-CP1.json",
+      "sysExec": "7/7 PASS · WO-TEST-B07-SYS-EXEC-01 done"
+    },
+    {
+      "id": "V1R100C10B13",
+      "buildCode": "B13",
+      "label": "M0 五栈父 MGMT · gate 链收口",
+      "status": "planned",
+      "deliveryClass": "milestone-batch",
+      "workOrders": [
+        {
+          "woId": "WO-MGMT-M0-STACK-01",
+          "deliveryClass": "milestone-batch",
+          "statusRef": "placeholder",
+          "note": "父 MGMT gate 链；盘无 WO JSON 时 registry 引用"
+        }
+      ],
+      "verificationGates": [
+        {
+          "id": "B13-M0-STACK",
+          "command": "python3 scripts/m0-stack-sched-alignment-test-gate.py --gate && python3 scripts/m0-deploy-api-gate.py --gate --base http://127.0.0.1:18766",
+          "registryRef": "data/ops/m0-branch-ft-sr-registry-v1.json#integrationGate"
+        }
+      ],
+      "exitCriteria": [
+        "WO-MGMT-M0-STACK-01 子 DAG 全 done",
+        "B06/B07 已绿",
+        "C10 GA 候选（V1R100C10）"
+      ]
+    }
+  ],
+  "supersededWorkOrders": [
+    {
+      "woId": "WO-TEST-PRESIDENT-CONSOLE-JS-01",
+      "supersededBy": "WO-TEST-PRESIDENT-CONSOLE-FULL-01",
+      "note": "保持 status=superseded；不纳入 B06 executeOrder"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "BLOCKER-WO-LINT-SCRIPT",
+      "severity": "P1",
+      "description": "scripts/wo-verify-command-lint.py 盘缺失；新建/改 WO verification 无法跑建单 lint",
+      "action": "DEV 恢复脚本或 CCB 授权临时豁免；编排器不得伪造 lint 证据"
+    },
+    {
+      "id": "BLOCKER-WO-DISPATCH-MISSING",
+      "severity": "P3",
+      "description": "WO-DEV-PRESIDENT-DISPATCH-01.json 已由 WO-MGMT-B05-DISPATCH-CLOSEOUT-01 物化；status=deferred（deferTo B13）；原「盘缺失」已消除",
+      "action": "B13 再取回真实剩余工作；总裁 todo ceo-c10-b05-dispatch-defer 待批（勿假装已批准）",
+      "closedAt": "2026-07-14T18:22:30+08:00",
+      "closedBy": "human-vp",
+      "closeRef": "data/ops/wo-verify/WO-MGMT-B05-DISPATCH-CLOSEOUT-01-debt-trail.json"
+    },
+    {
+      "id": "BLOCKER-INFRA-CI-WO",
+      "severity": "P2",
+      "description": "WO-INFRA-CI-M0-VERIFY-01.json 盘缺失",
+      "action": "B06 manifest 前须 orchestrator 建单 + lint"
+    }
+  ]
+}
