@@ -14,16 +14,17 @@
       "agg": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-exec-verify.txt"
     },
     "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01": {
-      "overall": "FAIL",
+      "overall": "PASS",
       "exits": {
-        "DEV-DOM-GATE": 1,
+        "DEV-DOM-GATE": 0,
         "DEV-TDD": 0,
         "DEV-PR": 0,
         "DEV-OUTBOX": 0,
         "DEV-LIVE-FAIL": 0,
         "DEV-GATE": 0
       },
-      "agg": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-exec-verify.txt"
+      "agg": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-exec-verify.txt",
+      "rework": 1
     },
     "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01": {
       "overall": "PASS",
@@ -73,5 +74,6 @@
       },
       "agg": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-exec-verify.txt"
     }
-  }
+  },
+  "ranAtFinal": "2026-07-24T17:42:07+08:00"
 }

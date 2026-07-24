@@ -2,7 +2,7 @@
   "id": "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01",
   "kind": "dev",
   "title": "开发·B06 各AG的MD 覆盖交付（roster=100% 或 waive 留痕）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "ecIds": [
@@ -158,7 +158,7 @@
     "P0"
   ],
   "createdAt": "2026-07-24T17:21:00+08:00",
-  "updatedAt": "2026-07-24T17:38:48+08:00",
+  "updatedAt": "2026-07-24T17:42:07+08:00",
   "notes": [
     "V14 F-017：dependsOn=[WO-MGMT-B06-STOCK-TRACE-GAPLIST-01] 与 woDag 逐字一致。",
     "ecIds=['B06-EC-BA-AGMD-01'] · domain=各AG的MD",
@@ -176,14 +176,14 @@
     "inferredFrom": "manual",
     "note": "B06 各AG的MD 域交付 · B06-EC-BA-AGMD-01"
   },
-  "progressNote": "checker verify FAIL at 2026-07-24T17:38:48+08:00; DEV-DOM-GATE exit=1 (roster AGENTS.md 2/25); evidence=data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-exec-verify.txt; rework dispatched once to ag-chenzhengfei; inbox=WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-rework-20260724.json",
+  "progressNote": "checker rework-1 verify PASS at 2026-07-24T17:42:07+08:00; exits={'DEV-DOM-GATE': 0, 'DEV-TDD': 0, 'DEV-PR': 0, 'DEV-OUTBOX': 0, 'DEV-LIVE-FAIL': 0, 'DEV-GATE': 0}; evidence=data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-exec-verify.txt; VP 关单走 vp-acceptance-gate",
   "lastVerify": {
     "nodeId": "exec",
-    "ok": false,
-    "ranAt": "2026-07-24T17:38:48+08:00",
+    "ok": true,
+    "ranAt": "2026-07-24T17:42:07+08:00",
     "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-exec-verify.txt",
     "exits": {
-      "DEV-DOM-GATE": 1,
+      "DEV-DOM-GATE": 0,
       "DEV-TDD": 0,
       "DEV-PR": 0,
       "DEV-OUTBOX": 0,
@@ -191,8 +191,6 @@
       "DEV-GATE": 0
     },
     "by": "vc-wo-checker",
-    "failedIds": [
-      "DEV-DOM-GATE"
-    ]
+    "rework": 1
   }
 }

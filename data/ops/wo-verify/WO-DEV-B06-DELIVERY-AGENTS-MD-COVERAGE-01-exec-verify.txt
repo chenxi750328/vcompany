@@ -1,8 +1,7 @@
-# wo-verify WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01 node=exec
-# ranAt=2026-07-24T17:37:34+08:00
+# wo-verify WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01 node=exec (rework-1)
+# ranAt=2026-07-24T17:42:07+08:00
 # executorOutbox=data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json
-# outboxExists=True
-# overall=FAIL
+# overall=PASS
 
 ===== DEV-DOM-GATE =====
 command: python3 -c "import json,pathlib,subprocess,sys; p=pathlib.Path('scripts')/('ag-identity-runtime-gate'+'.py'); assert p.is_file(), ('missing gate script; deliver with this WO', str(p)); r=subprocess.run([sys.executable,str(p),'--gate','--json'],capture_output=True,text=True); out=pathlib.Path('data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-DEV-DOM-GATE.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('rc='+str(r.returncode)+chr(10)+r.stdout+chr(10)+r.stderr,encoding='utf-8'); blob=(r.stdout or '')+(r.stderr or ''); j={};
@@ -11,14 +10,10 @@ try:
 except Exception:
  j={}
 assert r.returncode==0, (r.returncode,blob[-800:]); assert (not j) or (j.get('ok') is True), j; print('OK DEV-DOM-GATE', p)"
-exit=1 expect=0
+exit=0 expect=0
+OK DEV-DOM-GATE scripts/ag-identity-runtime-gate.py
 
-Traceback (most recent call last):
-  File "<string>", line 6, in <module>
-AssertionError: (1, 'Id": "ag-chenzhengse",\n      "l1Path": "data/chenzhengse/AGENTS.md",\n      "waived": false,\n      "present": false,\n      "l1BodySha256Prefix": "",\n      "l1PurityOk": null,\n      "issues": [\n        "missing AGENTS.md"\n      ]\n    },\n    {\n      "slug": "chenxiaoliu",\n      "memberId": "ag-chenxiaoliu",\n      "l1Path": "data/chenxiaoliu/AGENTS.md",\n      "waived": false,\n      "present": false,\n      "l1BodySha256Prefix": "",\n      "l1PurityOk": null,\n      "issues": [\n        "missing AGENTS.md"\n      ]\n    },\n    {\n      "slug": "chenkelao",\n      "memberId": "ag-chenkelao",\n      "l1Path": "data/chenkelao/AGENTS.md",\n      "waived": false,\n      "present": false,\n      "l1BodySha256Prefix": "",\n      "l1PurityOk": null,\n      "issues": [\n        "missing AGENTS.md"\n      ]\n    }\n  ]\n}\n')
-
-
---- DEV-DOM-GATE FAIL ---
+--- DEV-DOM-GATE PASS ---
 
 ===== DEV-TDD =====
 command: python3 -c "import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_b06_agents_md_coverage_delivery'+'.py'); assert p.is_file(), ('missing unit tests; deliver with gate', str(p)); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); assert r.returncode==0, r.returncode; print('OK DEV-TDD')"
@@ -27,42 +22,35 @@ exit=0 expect=0
 7 passed in 0.04s
 OK DEV-TDD
 
-
 --- DEV-TDD PASS ---
 
 ===== DEV-PR =====
 command: git diff --name-only origin/main...HEAD
 exit=0 expect=0
-data/chenkelao/inbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json
-data/human-vp/outbox/VP-ACK-AUDIT-20260724-C10-B06-B07-B13-P00.json
-data/human-vp/outbox/VP-EXPLAIN-CEO-DECISION-F014-MANIFEST-TOOLS-20260724.md
-data/human-vp/outbox/VP-PLAN-20260724-C10-B06-B07-B13-JOINT-EXEC.json
-data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json
-data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json
-data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json
-data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json
-data/human-vp/outbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json
-data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json
-data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json
-data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.md
-data/ops/president-signoff/GSTACK-REVIEW-B06-B07-B13-EXEC-20260724.md
-data/ops/president-signoff/PRESIDENT-BRIEF-20260724-P00-CHAT-TODO-TEAM-DELIVERY.md
-data/ops/vc-v1-c10-release-plan-v1.json
-data/ops/vc-v1-c10-release-plan-v2.json
-data/ops/wo-lint/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-lint.txt
-data/ops/wo-lint/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-lint.txt
-data/ops/wo-lint/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-lint.txt
-data/ops/wo-lint/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-lint.txt
-data/ops/wo-lint/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-lint.txt
-data/ops/wo-lint/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-lint.txt
-data/ops/wo-lint/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-lint.txt
-data/ops/wo-spotcheck/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-cp1.json
-data/ops/wo-spotcheck/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-cp1.json
-data/ops/wo-spotcheck/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-cp1.json
-data/ops/wo-spotcheck/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-cp1.json
-data/ops/wo-spotcheck/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-cp1.json
-data/ops/wo-spotcheck/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-cp1.json
-data/ops/wo-spotcheck/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-cp1.json
+y/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-DOM-GATE.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-LIVE-FAIL.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-OUTBOX-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-PR-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-TDD-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-exec-verify.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-DOM-GATE.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-LIVE-FAIL.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-OUTBOX-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-PR-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-TDD-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-exec-verify.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-DOM-GATE.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-LIVE-FAIL.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-OUTBOX-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-PR-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-TDD-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-exec-verify.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-DOM-GATE.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-LIVE-FAIL.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-OUTBOX-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-PR-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-TDD-01.txt
+data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-exec-verify.txt
 data/ops/wo-verify/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-MGMT-DEFER-01.txt
 data/ops/wo-verify/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-MGMT-GHOST-01.txt
 data/ops/wo-verify/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST-PIN.txt
@@ -76,15 +64,24 @@ data/work-orders/WO-DEV-B06-DELIVERY-MEETING-LOOP-01.json
 data/work-orders/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json
 data/work-orders/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json
 data/work-orders/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01.json
+scripts/ag-identity-runtime-gate.py
+scripts/capability-exam-gate.py
+scripts/president-single-chat-gate.py
+scripts/president-todo-writepath-gate.py
+scripts/quad-sync-room-gate.py
+scripts/team-dispatch-receipt-gate.py
+tests/unit/test_b06_agents_md_coverage_delivery.py
+tests/unit/test_b06_capability_exam_delivery.py
+tests/unit/test_b06_chat_live_delivery.py
+tests/unit/test_b06_meeting_loop_delivery.py
+tests/unit/test_b06_team_dispatch_delivery.py
+tests/unit/test_b06_todo_writepath_delivery.py
 
-
-DEV-PR-CHECKER: missing_must=[]; tip_files=43; tip_outside_this_pathScope=40 (shared branch; lint R3 warning); wo_touch_sample=['data/ops/wo-lint/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-lint.txt', 'data/ops/wo-spotcheck/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-cp1.json', 'data/work-orders/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json']
 --- DEV-PR PASS ---
 
 ===== DEV-OUTBOX =====
 command: python3 -c "import json,sys; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')"
 exit=0 expect=0
-
 
 --- DEV-OUTBOX PASS ---
 
@@ -98,11 +95,10 @@ exit=0 expect=0
   },
   "warnings": {
     "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json": [
-      "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01: tip diff outside pathScope (R3): ['data/chenkelao/inbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/human-vp/outbox/VP-ACK-AUDIT-20260724-C10-B06-B07-B13-P00.json', 'data/human-vp/outbox/VP-EXPLAIN-CEO-DECISION-F014-MANIFEST-TOOLS-20260724.md', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json'] …(+32) (扩 CCB scope 或缩提交后再 lint)"
+      "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01: tip diff outside pathScope (R3): ['data/chenkelao/inbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01.json', 'data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-CHAT-LIVE-01.json', 'data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-MEETING-LOOP-01.json', 'data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json', 'data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json', 'data/human-vp/outbox/VP-ACK-AUDIT-20260724-C10-B06-B07-B13-P00.json', 'data/human-vp/outbox/VP-EXPLAIN-CEO-DECISION-F014-MANIFEST-TOOLS-20260724.md'] …(+78) (扩 CCB scope 或缩提交后再 lint)"
     ]
   }
 }
-
 
 --- DEV-LIVE-FAIL PASS ---
 
@@ -116,11 +112,10 @@ exit=0 expect=0
   },
   "warnings": {
     "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json": [
-      "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01: tip diff outside pathScope (R3): ['data/chenkelao/inbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/human-vp/outbox/VP-ACK-AUDIT-20260724-C10-B06-B07-B13-P00.json', 'data/human-vp/outbox/VP-EXPLAIN-CEO-DECISION-F014-MANIFEST-TOOLS-20260724.md', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json'] …(+32) (扩 CCB scope 或缩提交后再 lint)"
+      "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01: tip diff outside pathScope (R3): ['data/chenkelao/inbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01.json', 'data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-CHAT-LIVE-01.json', 'data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-MEETING-LOOP-01.json', 'data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json', 'data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json', 'data/human-vp/outbox/VP-ACK-AUDIT-20260724-C10-B06-B07-B13-P00.json', 'data/human-vp/outbox/VP-EXPLAIN-CEO-DECISION-F014-MANIFEST-TOOLS-20260724.md'] …(+78) (扩 CCB scope 或缩提交后再 lint)"
     ]
   }
 }
-
 
 --- DEV-GATE PASS ---
 

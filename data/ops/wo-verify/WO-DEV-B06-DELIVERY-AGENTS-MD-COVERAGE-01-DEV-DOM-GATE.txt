@@ -1,5 +1,2 @@
-rc=1
-
-Traceback (most recent call last):
-  File "<string>", line 6, in <module>
-AssertionError: (1, 'Id": "ag-chenzhengse",\n      "l1Path": "data/chenzhengse/AGENTS.md",\n      "waived": false,\n      "present": false,\n      "l1BodySha256Prefix": "",\n      "l1PurityOk": null,\n      "issues": [\n        "missing AGENTS.md"\n      ]\n    },\n    {\n      "slug": "chenxiaoliu",\n      "memberId": "ag-chenxiaoliu",\n      "l1Path": "data/chenxiaoliu/AGENTS.md",\n      "waived": false,\n      "present": false,\n      "l1BodySha256Prefix": "",\n      "l1PurityOk": null,\n      "issues": [\n        "missing AGENTS.md"\n      ]\n    },\n    {\n      "slug": "chenkelao",\n      "memberId": "ag-chenkelao",\n      "l1Path": "data/chenkelao/AGENTS.md",\n      "waived": false,\n      "present": false,\n      "l1BodySha256Prefix": "",\n      "l1PurityOk": null,\n      "issues": [\n        "missing AGENTS.md"\n      ]\n    }\n  ]\n}\n')
+rc=0
+OK DEV-DOM-GATE scripts/ag-identity-runtime-gate.py
