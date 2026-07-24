@@ -1,7 +1,8 @@
 #!/bin/bash
 # vcompany: 禁止 AG Token 直推 main（总裁/显式授权除外）
+# 注意：.git/hooks 共享；目录解析用触发方 worktree 的 show-toplevel（本钩子暂不读仓内文件，仍统一写法防复发）。
 set -euo pipefail
-VC="$(cd "$(dirname "$0")/../.." && pwd)"
+_="$(git rev-parse --show-toplevel)" # 确保在 git 工作区内触发
 while read -r local_ref local_sha remote_ref remote_sha; do
   branch="${remote_ref#refs/heads/}"
   if [[ "$branch" == "main" ]]; then
