@@ -1,0 +1,24 @@
+=== WO VERIFY ===
+woId=WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01
+verifyId=F011-LIVE
+executorOutbox=data/chenzhengfei/outbox/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json
+cwd=/home/cx/.cursor/worktrees/b06-auditfix-f017
+branch=feature/b06-auditfix-checklist-rebuild-wo01-04
+commit=d6fe8cf5eaab39821c07e637c6088b409968df18
+gitRev=d6fe8cf5eaab39821c07e637c6088b409968df18
+command=python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json --gate
+ranAt=2026-07-24T12:17:47+08:00
+=== STDOUT/STDERR ===
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json": []
+  },
+  "warnings": {
+    "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json": [
+      "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01: tip diff outside pathScope (R3): ['data/chenfangzhu/done/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json', 'data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC.json', 'data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json', 'data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json', 'data/chenzhengfei/inbox/TASK-20260717-W1-DEV-UQ-HEALTH-EXEC.json', 'data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json'] …(+126) (扩 CCB scope 或缩提交后再 lint)"
+    ]
+  }
+}
+=== END ===
+exit=0

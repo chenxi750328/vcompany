@@ -1,0 +1,102 @@
+{
+  "taskId": "TASK-20260724-F011-DUAL-COMPILE-FIX-EXEC",
+  "woId": "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01",
+  "type": "wo-exec",
+  "from": "vc-wo-checker",
+  "to": "ag-chenzhengfei",
+  "role": "dev",
+  "createdAt": "2026-07-24T11:59:17+08:00",
+  "workRoot": "/home/cx/.cursor/worktrees/b06-auditfix-f017",
+  "branch": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+  "goal": "按克劳 V9 Q3_F011_fixDirection / V11 F-011+F-017 双重编译方向，修复 scripts/wo-verify-command-lint.py：_extract_python_c_payloads 禁止对提取载荷做无条件 unicode_escape 重解码；改为双重编译——先对原始提取文本 compile，成功则视为合法；仅当原始与 unescape 版均 compile 失败才判真 SyntaxError。同步在 tests/unit/test_wo_verify_command_lint_r123.py（或同目录等价单测）补 1 条负样本：含嵌套引号+换行的合法 python3 -c 命令不得被 R1 误报 SyntaxError。本单为正式执行单（非 DRYRUN），关闭 F-011 假阳缺口，并为 F-017 机读 dependsOn 前置提供可依赖的生产者 WO。",
+  "deliverables": [
+    "scripts/wo-verify-command-lint.py — _extract_python_c_payloads 双重编译；禁无条件 unicode_escape",
+    "tests/unit/test_wo_verify_command_lint_r123.py — 新增 1 条负样本（嵌套引号+换行合法命令，断言 lint 不报 SyntaxError）",
+    "data/chenzhengfei/outbox/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json — 执行回执",
+    "data/ops/wo-verify/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01-*.txt — verification 证据"
+  ],
+  "verification": [
+    {
+      "id": "F011-TDD",
+      "processRef": "⑤ 验证 · DEV-TDD-01 双重编译负样本 pytest",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "参数化自 DEV-TDD-01：pytest tests/unit/test_wo_verify_command_lint_r123.py 须绿，且覆盖「嵌套引号+换行合法 python3 -c」不得被 R1 误报 SyntaxError",
+      "command": "python3 -m pytest tests/unit/test_wo_verify_command_lint_r123.py -q --tb=no",
+      "evidence": "data/ops/wo-verify/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01-DEV-TDD-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "须含双重编译负样本；缺样本或假阳仍 FAIL"
+      }
+    },
+    {
+      "id": "F011-LIVE",
+      "processRef": "⑤ 验证 · DEV-LIVE-FAIL live gate 不得 skip/mock",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "参数化自 DEV-LIVE-FAIL：对本 WO 再跑 wo-verify-command-lint --gate；FAIL 不得 skip/mock 代 PASS",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json --gate",
+      "evidence": "data/ops/wo-verify/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01-DEV-LIVE-FAIL.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "禁 ; true / echo OK / skip 掩蔽"
+      }
+    },
+    {
+      "id": "F011-PR",
+      "processRef": "⑤ 验证 · DEV-PR-01 pathScope",
+      "qualityGoalId": "DEV-PR-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-PR-01",
+      "action": "参数化自 DEV-PR-01：git diff --name-only origin/main...HEAD；人工/checker 核对本单相关变更 ⊆ pathScope",
+      "command": "git diff --name-only origin/main...HEAD",
+      "evidence": "data/ops/wo-verify/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01-DEV-PR-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "人工/checker 核对 diff ⊆ pathScope；超 scope FAIL"
+      }
+    },
+    {
+      "id": "F011-OUTBOX",
+      "processRef": "⑤ 验证 · DEV-OUTBOX-01 回执",
+      "qualityGoalId": "DEV-OUTBOX-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-OUTBOX-01",
+      "action": "参数化自 DEV-OUTBOX-01：outbox 含 paths + verify[] + complianceReceipt.gateResult∈{PASS,FAIL}",
+      "command": "python3 -c \"import json,sys; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01-DEV-OUTBOX-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "F011-GATE",
+      "processRef": "⑤ 验证 · DEV-GATE-01 建单/收工契约 lint",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "参数化自 DEV-GATE-01：对本 WO 跑 wo-verify-command-lint --gate exit 0 才宣称建单/收工完成",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "pathScope": [
+    "scripts/wo-verify-command-lint.py",
+    "tests/unit/test_wo_verify_command_lint_r123.py",
+    "data/work-orders/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json",
+    "data/ops/wo-lint/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01-lint.txt",
+    "data/chenzhengfei/outbox/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json",
+    "data/ops/wo-verify/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01-"
+  ],
+  "outboxPath": "data/chenzhengfei/outbox/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json",
+  "executorContract": "docs/04-ops/roles/执行器.md",
+  "instructions": [
+    "必须在 worktree 工作：VCOMPANY_ROOT=/home/cx/.cursor/worktrees/b06-auditfix-f017",
+    "禁止改 /home/cx/vcompany primary",
+    "修 scripts/wo-verify-command-lint.py#_extract_python_c_payloads：双重编译；禁无条件 unicode_escape",
+    "补 tests/unit/test_wo_verify_command_lint_r123.py 负样本（嵌套引号+换行合法 python3 -c 不得误报）",
+    "写 outbox 含 verify[] + paths + complianceReceipt.gateResult∈{PASS,FAIL}",
+    "预检自跑 verification（红可如实写）",
+    "勿代 checker 写 wo-verify；勿关单"
+  ]
+}

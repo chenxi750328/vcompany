@@ -1,0 +1,15 @@
+=== WO VERIFY ===
+woId=WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01
+verifyId=F011-TDD
+executorOutbox=data/chenzhengfei/outbox/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json
+cwd=/home/cx/.cursor/worktrees/b06-auditfix-f017
+branch=feature/b06-auditfix-checklist-rebuild-wo01-04
+commit=d6fe8cf5eaab39821c07e637c6088b409968df18
+gitRev=d6fe8cf5eaab39821c07e637c6088b409968df18
+command=python3 -m pytest tests/unit/test_wo_verify_command_lint_r123.py -q --tb=no
+ranAt=2026-07-24T12:17:47+08:00
+=== STDOUT/STDERR ===
+...........                                                              [100%]
+11 passed in 0.02s
+=== END ===
+exit=0

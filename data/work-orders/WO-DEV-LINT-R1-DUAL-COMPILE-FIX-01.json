@@ -2,7 +2,7 @@
   "id": "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01",
   "kind": "dev",
   "title": "DEV·F-011 正式修复·wo-verify-command-lint 双重编译（禁无条件 unicode_escape）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -144,12 +144,13 @@
     "P0"
   ],
   "createdAt": "2026-07-24T11:45:00+08:00",
-  "updatedAt": "2026-07-24T11:45:00+08:00",
+  "updatedAt": "2026-07-24T12:18:20+08:00",
   "notes": [
     "【正式单】非 DRYRUN；禁止改名复用 cancelled 的 DRYRUN 占位单。",
     "【F-017】本单建成后，WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01 / WO-DEV-CHECKLIST-INJECT-TASKPACKET-01 / WO-TEST-SYS-COV-FULL-01 须机读 dependsOn 含本 id。",
     "【禁派发由本编排回合】本回合仅建单+lint+dependsOn 对齐；执行派发走 vc-wo-checker。",
-    "verification 全部参数化自 data/role-standards/checklists/dev-v1.json，未自创 command。"
+    "verification 全部参数化自 data/role-standards/checklists/dev-v1.json，未自创 command。",
+    "【dispatch-check 2026-07-24T12:18:20+08:00】vc-wo-checker：执行 outbox 在盘；F011-TDD/LIVE/PR/OUTBOX/GATE 均 tee 至 data/ops/wo-verify/*-verify.txt 且 exit=0；本单相关变更 ⊆ pathScope；流转 awaiting_acceptance（未关单）。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",

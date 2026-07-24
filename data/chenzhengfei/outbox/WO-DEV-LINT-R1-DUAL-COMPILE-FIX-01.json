@@ -1,0 +1,47 @@
+{
+  "taskId": "TASK-20260724-F011-DUAL-COMPILE-FIX-EXEC",
+  "woId": "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "summary": "F-011: _extract_python_c_payloads 禁无条件 unicode_escape；_python_c_payload_compiles 双重编译；补 TDEV-V1 负样本 pytest",
+  "paths": [
+    "scripts/wo-verify-command-lint.py",
+    "tests/unit/test_wo_verify_command_lint_r123.py",
+    "data/chenzhengfei/outbox/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json"
+  ],
+  "verify": [
+    {
+      "id": "F011-TDD",
+      "command": "python3 -m pytest tests/unit/test_wo_verify_command_lint_r123.py -q --tb=no",
+      "exitCode": 0,
+      "stdout": "...........                                                              [100%]\n11 passed in 0.02s\n"
+    },
+    {
+      "id": "F011-LIVE",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json --gate",
+      "exitCode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"issues\": {\n    \"WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json\": []\n  },\n  \"warnings\": {\n    \"WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json\": [\n      \"WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01: tip diff outside pathScope (R3): ['data/chenfangzhu/done/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json', 'data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC.json', 'data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json', 'data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json', 'data/chenzhengfei/inbox/TASK-20260717-W1-DEV-UQ-HEALTH-EXEC.json', 'data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json'] …(+126) (扩 CCB scope 或缩提交后再 lint)\"\n    ]\n  }\n}\n"
+    },
+    {
+      "id": "F011-PR",
+      "command": "git diff --name-only origin/main...HEAD",
+      "exitCode": 0,
+      "stdout": "data/chenfangzhu/done/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json\ndata/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json\ndata/chenxiaoer/inbox/TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC.json\ndata/chenxiaoer/inbox/TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC.json\ndata/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json\ndata/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json\ndata/chenzhengfei/inbox/TASK-20260717-W1-DEV-UQ-HEALTH-EXEC.json\ndata/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json\ndata/chenzhengfei/outbox/WO-DEV-UQ-HEALTH-TRUTH-01.json\ndata/chenzhengqi/inbox/TASK-20260717-W1-TEST-TEMPLATE-DEV-EXEC.json\ndata/chenzhengqi/outbox/WO-TEST-TEMPLATE-DEV-01.json\ndata/ops/trace-backfill/b06-backfill-trail-v1.json\ndata/ops/wo-dispatch-check/outbox/DISPATCH-CHECK-20260717-LINT-R1R2R3.json\ndata/ops/wo-dispatch-check/outbox/DISPATCH-CHECK-20260717-W1-REWORK-INV.json\ndata/ops/wo-dispatch-check/outbox/DISPATCH-CHECK-20260717-W1.json\ndata/ops/wo-dispatch-check/outbox/DISPATCH-CHECK-20260717-W2-PARTIAL.json\ndata/ops/wo-dispatch-check/outbox/DISPATCH-CHECK-20260719-UQ-AFTER-CCB.json\ndata/ops/wo-lint/WO-ARCH-B06-CANONICAL-01-lint.txt\ndata/ops/wo-lint/WO-ARCH-TRACE-REGISTRY-01-lint.txt\ndata/ops/wo-lint/WO-DEV-CHECKLIST-INJECT-TASKPACKET-01-lint.txt\ndata/ops/wo-lint/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01-lint.txt\ndata/ops/wo-lint/WO-DEV-TRACE-GATE-01-lint.txt\ndata/ops/wo-lint/WO-DEV-UQ-HEALTH-TRUTH-01-lint.txt\ndata/ops/wo-lint/WO-INFRA-WO-LINT-SCOPE-R1R2R3-01-lint.txt\ndata/ops/wo-lint/WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01-lint.txt\ndata/ops/wo-lint/WO-MGMT-B06-INVENTORY-01-lint.txt\ndata/ops/wo-lint/WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01-lint.txt\ndata/ops/wo-lint/WO-MGMT-TRACE-BACKFILL-01-lint.txt\ndata/ops/wo-lint/WO-TEST-SYS-COV-FULL-01-lint.txt\ndata/ops/wo-lint/WO-TEST-TEMPLATE-DEV-01-lint.txt\ndata/ops/wo-orchestrate/outbox/ORCHESTRATE-20260717-INV-F003-FIX.json\ndata/ops/wo-orchestrate/outbox/ORCHESTRATE-20260717-LINT-R1R2R3.json\ndata/ops/wo-orchestrate/outbox/ORCHESTRATE-20260717-W2-"
+    },
+    {
+      "id": "F011-GATE",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json --gate",
+      "exitCode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"issues\": {\n    \"WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json\": []\n  },\n  \"warnings\": {\n    \"WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json\": [\n      \"WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01: tip diff outside pathScope (R3): ['data/chenfangzhu/done/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json', 'data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC.json', 'data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json', 'data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json', 'data/chenzhengfei/inbox/TASK-20260717-W1-DEV-UQ-HEALTH-EXEC.json', 'data/chenzhengfei/outbox/WO-DEV-TRACE-GATE-01.json'] …(+126) (扩 CCB scope 或缩提交后再 lint)\"\n    ]\n  }\n}\n"
+    },
+    {
+      "id": "F011-OUTBOX",
+      "command": "python3 -c \"import json,sys; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "exitCode": 0,
+      "stdout": "F011-OUTBOX schema assert ok\n"
+    }
+  ],
+  "complianceReceipt": {
+    "gateResult": "PASS"
+  }
+}

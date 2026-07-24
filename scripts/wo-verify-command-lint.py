@@ -194,27 +194,42 @@ def _extract_python_c_payloads(cmd: str) -> list[str]:
         cmd,
         flags=re.S,
     ):
-        body = m.group("body")
-        # 还原常见转义
-        try:
-            body = bytes(body, "utf-8").decode("unicode_escape")
-        except Exception:
-            body = body.replace("\\n", "\n").replace("\\t", "\t").replace('\\"', '"').replace("\\'", "'")
-        out.append(body)
+        out.append(m.group("body"))
     return out
+
+
+def _unescape_python_c_payload(body: str) -> str:
+    """unicode_escape 还原（仅双重编译 fallback 使用，禁止在 extract 阶段无条件调用）。"""
+    try:
+        return bytes(body, "utf-8").decode("unicode_escape")
+    except Exception:
+        return body.replace("\\n", "\n").replace("\\t", "\t").replace('\\"', '"').replace("\\'", "'")
+
+
+def _python_c_payload_compiles(payload: str) -> tuple[bool, SyntaxError | None]:
+    """双重编译：原始文本 compile 成功即合法；仅当原始与 unescape 均失败才视为语法错。"""
+    last_err: SyntaxError | None = None
+    for candidate in (payload, _unescape_python_c_payload(payload)):
+        try:
+            compile(candidate, "<python-c>", "exec")
+            return True, None
+        except SyntaxError as e:
+            last_err = e
+    return False, last_err
 
 
 def _lint_python_c_syntax(vid: str, cmd: str) -> list[str]:
     """R1：对 python3 -c 载荷做 compile；语法错则建单不可派。"""
     issues: list[str] = []
     for i, payload in enumerate(_extract_python_c_payloads(cmd)):
-        try:
-            compile(payload, f"<{vid}:python-c[{i}]>", "exec")
-        except SyntaxError as e:
-            issues.append(
-                f"{vid}: python3 -c SyntaxError (R1): {e.msg} line={e.lineno} "
-                f"(wo-verify-command-lint; fix command before dispatch)"
-            )
+        ok, err = _python_c_payload_compiles(payload)
+        if ok:
+            continue
+        e = err or SyntaxError("invalid syntax", ("<python-c>", 1, 0, payload))
+        issues.append(
+            f"{vid}: python3 -c SyntaxError (R1): {e.msg} line={e.lineno} "
+            f"(wo-verify-command-lint; fix command before dispatch)"
+        )
     return issues
 
 
