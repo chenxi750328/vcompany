@@ -1,0 +1,78 @@
+{
+  "taskId": "WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-dispatch-20260724",
+  "woId": "WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01",
+  "nodeId": "exec",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "route": "cursor-ide-subagent",
+  "dispatchedAt": "2026-07-24T17:31:14+08:00",
+  "completedAt": "2026-07-24T17:45:00+08:00",
+  "complianceReceipt": {
+    "gateResult": "PASS",
+    "e1WoIdRead": true,
+    "e2EmbeddedOutput": true,
+    "e3PreCheckRan": true,
+    "note": "B06-EC-BA-TEAM-01：bridge 目录键读侧一致；盘上 20 条非健康探针派发回执；registryGaps=ag-chenfangwu* 仅 NOTE"
+  },
+  "summary": "交付 team-dispatch-receipt-gate.py（bridge 目录级读侧与 team-channel-health 一致 + 扫描 member outbox 真实派发回执）；TDD 9/9 绿；DEV verification 预检全绿。",
+  "paths": [
+    "scripts/team-dispatch-receipt-gate.py",
+    "tests/unit/test_b06_team_dispatch_delivery.py",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-DOM-GATE.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-TDD-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-PR-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-OUTBOX-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-LIVE-FAIL.txt",
+    "data/ops/wo-lint/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-lint.txt",
+    "data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json"
+  ],
+  "verify": [
+    {
+      "id": "DEV-DOM-GATE",
+      "command": "python3 scripts/team-dispatch-receipt-gate.py --gate --json",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-DOM-GATE.txt",
+      "outputHead": "rc=0 ok=true readSideConsistency.ok=true dispatchReceipt.count=20 registryGaps=[ag-chenfangwu-ide,ag-chenfangwu]"
+    },
+    {
+      "id": "DEV-TDD",
+      "command": "python3 -m pytest tests/unit/test_b06_team_dispatch_delivery.py -q --tb=short",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-TDD-01.txt",
+      "outputHead": "9 passed in 0.07s"
+    },
+    {
+      "id": "DEV-PR",
+      "command": "git diff --name-only origin/main...HEAD",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-PR-01.txt",
+      "outputHead": "branch tip diff captured; checker 核对 pathScope"
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "command": "python3 -c \"import json; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-OUTBOX-01.txt",
+      "outputHead": "OK DEV-OUTBOX schema"
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json --gate",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-DEV-LIVE-FAIL.txt",
+      "outputHead": "{\"ok\": true, \"issues\": {\"WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json\": []}}"
+    },
+    {
+      "id": "DEV-GATE",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json --gate",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-lint/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-lint.txt",
+      "outputHead": "{\"ok\": true, \"issues\": {\"WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json\": []}}"
+    }
+  ],
+  "unmet": [],
+  "gitStrategy": {
+    "featureBranch": "feature/c10-release-plan-v2-b06-b07-b13",
+    "commitPolicy": "[WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01]"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "taskId": "WO-DEV-B06-DELIVERY-CHAT-LIVE-01-dispatch-20260724",
+  "woId": "WO-DEV-B06-DELIVERY-CHAT-LIVE-01",
+  "nodeId": "exec",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "completedAt": "2026-07-24T17:35:00+08:00",
+  "summary": "增强 president-single-chat-gate：runAt/runAtTag/journal_readable 顶层证据；新增 tests/unit/test_b06_chat_live_delivery.py（13 项正/负样本）；真跑 --gate --http exit 0，journal_readable=true。",
+  "paths": [
+    "scripts/president-single-chat-gate.py",
+    "tests/unit/test_b06_chat_live_delivery.py",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-DOM-GATE.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-TDD-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-PR-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-LIVE-FAIL.txt",
+    "data/ops/wo-lint/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-lint.txt"
+  ],
+  "complianceReceipt": {
+    "gateResult": "PASS",
+    "closesGap": "GAP-CHAT-LIVE-DELIVERY-EXEC",
+    "ecId": "B06-EC-BA-CHAT-01"
+  },
+  "verify": [
+    {
+      "id": "DEV-DOM-GATE",
+      "command": "python3 scripts/president-single-chat-gate.py --gate --http",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-DOM-GATE.txt",
+      "outputSummary": {
+        "runAt": "2026-07-24T17:34:06+08:00",
+        "runAtTag": "20260724-173406",
+        "journal_readable": true,
+        "ok": true,
+        "taskId": "president-chat-order-20260724-173406",
+        "probe": "【E2E探针·20260724-173406】回复一行：president-single-chat-gate-OK"
+      },
+      "embeddedOutput": "rc=0\n{\n  \"gate\": \"president-single-chat-gate\",\n  \"runAt\": \"2026-07-24T17:34:06+08:00\",\n  \"runAtTag\": \"20260724-173406\",\n  \"journal_readable\": true,\n  \"ok\": true,\n  \"checks\": [{\"id\": \"journal_readable\", \"ok\": true}],\n  \"dispatch\": {\"ok\": true, \"mode\": \"president_cursor_proxy\", \"status\": \"completed\", \"taskId\": \"president-chat-order-20260724-173406\"}\n}"
+    },
+    {
+      "id": "DEV-TDD",
+      "command": "python3 -m pytest tests/unit/test_b06_chat_live_delivery.py -q --tb=short",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-TDD-01.txt",
+      "embeddedOutput": "13 passed in 0.03s"
+    },
+    {
+      "id": "DEV-PR",
+      "command": "git diff --name-only origin/main...HEAD",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-PR-01.txt",
+      "notes": "分支含 CCB 规划文件 diff 超 pathScope（warning R3）；本 commit 仅 pathScope 内交付文件"
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "command": "outbox schema assert",
+      "exitCode": 0,
+      "evidence": "data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-CHAT-LIVE-01.json"
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-CHAT-LIVE-01.json --gate",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-DEV-LIVE-FAIL.txt",
+      "embeddedOutput": "{\"ok\": true, \"issues\": {\"WO-DEV-B06-DELIVERY-CHAT-LIVE-01.json\": []}}"
+    },
+    {
+      "id": "DEV-GATE",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-CHAT-LIVE-01.json --gate",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-lint/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-lint.txt",
+      "embeddedOutput": "{\"ok\": true, \"issues\": {\"WO-DEV-B06-DELIVERY-CHAT-LIVE-01.json\": []}}"
+    }
+  ],
+  "unmet": []
+}

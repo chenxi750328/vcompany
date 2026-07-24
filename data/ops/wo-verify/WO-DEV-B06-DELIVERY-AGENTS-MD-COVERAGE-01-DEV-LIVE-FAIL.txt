@@ -1,0 +1,12 @@
+rc=0
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json": []
+  },
+  "warnings": {
+    "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json": [
+      "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01: tip diff outside pathScope (R3): ['data/chenkelao/inbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/human-vp/outbox/VP-ACK-AUDIT-20260724-C10-B06-B07-B13-P00.json', 'data/human-vp/outbox/VP-EXPLAIN-CEO-DECISION-F014-MANIFEST-TOOLS-20260724.md', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json'] …(+32) (扩 CCB scope 或缩提交后再 lint)"
+    ]
+  }
+}

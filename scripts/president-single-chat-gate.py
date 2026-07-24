@@ -86,7 +86,13 @@ def _count_replied(task_id: str) -> int:
 
 def run_gate(*, use_http: bool = False) -> dict:
     failures: list[str] = []
-    report: dict = {"gate": "president-single-chat-gate", "checks": []}
+    run_at = datetime.now().astimezone()
+    report: dict = {
+        "gate": "president-single-chat-gate",
+        "runAt": run_at.isoformat(timespec="seconds"),
+        "runAtTag": run_at.strftime("%Y%m%d-%H%M%S"),
+        "checks": [],
+    }
 
     ok_dash, dash_note = _http_ok(f"{DASHBOARD}/api/president/messages?limit=1")
     report["checks"].append({"id": "dashboard", "ok": ok_dash, "note": dash_note})
@@ -167,10 +173,12 @@ def run_gate(*, use_http: bool = False) -> dict:
         or (r.get("role") not in ("president", "system") and r.get("type") == "message")
     ]
     readable = [r for r in reply_rows if _is_readable_reply(str(r.get("text") or ""))]
+    journal_readable = len(readable) >= 1
     report["journalNewLines"] = len(new_lines)
     report["readableReplies"] = len(readable)
-    report["checks"].append({"id": "journal_readable", "ok": len(readable) >= 1})
-    if not readable:
+    report["journal_readable"] = journal_readable
+    report["checks"].append({"id": "journal_readable", "ok": journal_readable})
+    if not journal_readable:
         failures.append("no readable AG reply in journal after dispatch")
 
     report["ok"] = not failures

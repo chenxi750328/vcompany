@@ -1,0 +1,84 @@
+{
+  "taskId": "WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-dispatch-20260724",
+  "woId": "WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01",
+  "nodeId": "exec",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "route": "cursor-ide-subagent",
+  "dispatchedAt": "2026-07-24T17:31:14+08:00",
+  "completedAt": "2026-07-24T17:45:00+08:00",
+  "summary": "交付 president-todo-writepath-gate.py（读侧 manifest/gateOk 一致 + 写侧 journal 批示链）与 TDD 单测 7 绿；DEV-DOM-GATE/DEV-TDD/DEV-LIVE-FAIL/DEV-GATE 预检 exit 0。",
+  "paths": [
+    "scripts/president-todo-writepath-gate.py",
+    "tests/unit/test_b06_todo_writepath_delivery.py",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-DOM-GATE.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-TDD-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-DEV-LIVE-FAIL.txt",
+    "data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json"
+  ],
+  "verificationRead": [
+    "DEV-DOM-GATE",
+    "DEV-TDD",
+    "DEV-PR",
+    "DEV-OUTBOX",
+    "DEV-LIVE-FAIL",
+    "DEV-GATE"
+  ],
+  "verify": [
+    {
+      "id": "DEV-DOM-GATE",
+      "command": "python3 scripts/president-todo-writepath-gate.py --gate --json",
+      "exitCode": 0,
+      "outputSummary": "ok=true readSide.awaitingReviewCount=5 writeSide.chainCount=3"
+    },
+    {
+      "id": "DEV-TDD",
+      "command": "python3 -m pytest tests/unit/test_b06_todo_writepath_delivery.py -q --tb=short",
+      "exitCode": 0,
+      "outputSummary": "7 passed in 0.02s"
+    },
+    {
+      "id": "DEV-PR",
+      "command": "git diff --name-only origin/main...HEAD",
+      "exitCode": 0,
+      "outputSummary": "本交付新增 scripts/president-todo-writepath-gate.py + tests/unit/test_b06_todo_writepath_delivery.py + outbox/wo-verify；分支含历史 VP 计划文件超 scope（R3 warn，非本节点改动）"
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "command": "python3 -c \"import json,sys; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "exitCode": 0,
+      "outputSummary": "outbox self-check"
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json --gate",
+      "exitCode": 0,
+      "outputSummary": "ok=true issues=[]"
+    },
+    {
+      "id": "DEV-GATE",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json --gate",
+      "exitCode": 0,
+      "outputSummary": "ok=true issues=[]"
+    }
+  ],
+  "complianceReceipt": {
+    "gateResult": "PASS",
+    "executorContract": "docs/04-ops/roles/执行器.md",
+    "e2Embedded": true,
+    "e3PreCheck": true,
+    "closesGap": "GAP-TODO-WRITEPATH-DELIVERY-EXEC",
+    "ecId": "B06-EC-BA-TODO-01"
+  },
+  "notAchieved": [
+    {
+      "item": "commit",
+      "reason": "建仓期 git hook 拒签 陈正飞-DEV（data/vcompany-git-authors.json phase.active_roles 未含 dev）；须总裁扩编 allow_extra_authors 或 VP 代 commit"
+    }
+  ],
+  "preCheckRaw": {
+    "DEV-DOM-GATE": "rc=0 ok=true failures=[]",
+    "DEV-TDD": "7 passed in 0.02s",
+    "DEV-LIVE-FAIL": "wo-verify-command-lint ok=true"
+  }
+}

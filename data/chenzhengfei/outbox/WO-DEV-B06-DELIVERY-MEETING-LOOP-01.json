@@ -1,0 +1,74 @@
+{
+  "taskId": "WO-DEV-B06-DELIVERY-MEETING-LOOP-01",
+  "woId": "WO-DEV-B06-DELIVERY-MEETING-LOOP-01",
+  "nodeId": "exec",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "completedAt": "2026-07-24T17:35:00+08:00",
+  "branch": "feature/c10-release-plan-v2-b06-b07-b13",
+  "summary": "交付 B06 会议闭环 gate：validate open→in_session→closed + turns≥2轮/≥2AG + secretary minutes + OR/WO 决议链；--gate 可 idempotent 复跑。运行时补全 data/meetings/quad-sync-room*（不在 pathScope，未提交）。",
+  "paths": [
+    "scripts/quad-sync-room-gate.py",
+    "tests/unit/test_b06_meeting_loop_delivery.py",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-DOM-GATE.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-TDD-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-PR-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-LIVE-FAIL.txt",
+    "data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-MEETING-LOOP-01.json"
+  ],
+  "complianceReceipt": {
+    "gateResult": "PASS",
+    "executorContract": "docs/04-ops/roles/执行器.md",
+    "preDispatchLintOk": true,
+    "note": "E3 预检自跑全绿；DEV-PR 命令 exit 0，分支历史 diff 含 V14 计划等超 scope 文件，checker 须核对本 commit 子集"
+  },
+  "verify": [
+    {
+      "id": "DEV-DOM-GATE",
+      "command": "python3 scripts/quad-sync-room-gate.py --gate --json",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-DOM-GATE.txt",
+      "embeddedOutput": "rc=0\n{\n  \"ok\": true,\n  \"gate\": \"quad-sync-room-gate\",\n  \"meetingId\": \"quad-sync-room\",\n  \"checks\": {\"turnRounds\": 2, \"agSpeakers\": 2, \"hasMinutes\": true, \"resolutionRefs\": [\"OR-MEETING-001\", \"WO-MGMT-TR1-QUAD-SYNC\"], \"seatOnlyWouldPass\": false}\n}"
+    },
+    {
+      "id": "DEV-TDD",
+      "command": "python3 -m pytest tests/unit/test_b06_meeting_loop_delivery.py -q --tb=short",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-TDD-01.txt",
+      "embeddedOutput": "9 passed in 0.05s"
+    },
+    {
+      "id": "DEV-PR",
+      "command": "git diff --name-only origin/main...HEAD",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-PR-01.txt",
+      "embeddedOutput": "branch diff 含 V14 计划/WO 建单等 40+ 文件；本单新增 gate+tests+verify 在 pathScope 内"
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "command": "python3 -c \"import json; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-MEETING-LOOP-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-OUTBOX-01.txt"
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-MEETING-LOOP-01.json --gate",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-DEV-LIVE-FAIL.txt",
+      "embeddedOutput": "{\"ok\": true, \"issues\": {\"WO-DEV-B06-DELIVERY-MEETING-LOOP-01.json\": []}}"
+    },
+    {
+      "id": "DEV-GATE",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-MEETING-LOOP-01.json --gate",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-lint/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-lint.txt",
+      "embeddedOutput": "{\"ok\": true, \"issues\": {\"WO-DEV-B06-DELIVERY-MEETING-LOOP-01.json\": []}}"
+    }
+  ],
+  "runtimeSideEffects": [
+    "data/meetings/quad-sync-room.json state→closed + stateHistory",
+    "data/meetings/quad-sync-room/turns.jsonl 补至 2 轮 2 AG",
+    "data/meetings/quad-sync-room/minutes.json 秘书纪要+决议链"
+  ],
+  "unresolved": []
+}

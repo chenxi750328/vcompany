@@ -1,0 +1,79 @@
+{
+  "taskId": "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01",
+  "woId": "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01",
+  "nodeId": "exec",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "route": "cursor-ide-dev",
+  "summary": "交付 ag-identity-runtime-gate.py（roster AGENTS.md 覆盖率+L1 纯度+l1BodySha256）与 TDD 单测；盘态 2/25 覆盖，域 gate 红（缺 23 份 L1），pytest 7/7 绿。",
+  "paths": [
+    "scripts/ag-identity-runtime-gate.py",
+    "tests/unit/test_b06_agents_md_coverage_delivery.py",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-DEV-DOM-GATE.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-DEV-TDD-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-DEV-PR-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-DEV-OUTBOX-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-DEV-LIVE-FAIL.txt",
+    "data/ops/wo-lint/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-lint.txt",
+    "data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json"
+  ],
+  "complianceReceipt": {
+    "gateResult": "FAIL",
+    "note": "B06-EC-BA-AGMD-01 未达成：roster 25 仅 2 份 AGENTS.md（chenxiaoqi/chenfangzhu）；无总裁 waive 名单"
+  },
+  "unmet": [
+    {
+      "verifyId": "DEV-DOM-GATE",
+      "reason": "ag-identity-runtime-gate --gate exit 1：present=2/25，missing 23 slugs"
+    },
+    {
+      "ecId": "B06-EC-BA-AGMD-01",
+      "reason": "AGENTS.md 覆盖率 8%（2/25），需补 L1 或总裁 waive+留痕"
+    }
+  ],
+  "verify": [
+    {
+      "id": "DEV-DOM-GATE",
+      "command": "python3 scripts/ag-identity-runtime-gate.py --gate --json",
+      "exitCode": 1,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-DEV-DOM-GATE.txt",
+      "outputHead": "rc=1 ok=false present=2/25 roster=25 missing=23"
+    },
+    {
+      "id": "DEV-TDD",
+      "command": "python3 -m pytest tests/unit/test_b06_agents_md_coverage_delivery.py -q --tb=short",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-DEV-TDD-01.txt",
+      "outputHead": "7 passed in 0.04s"
+    },
+    {
+      "id": "DEV-PR",
+      "command": "git diff --name-only origin/main...HEAD",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-DEV-PR-01.txt",
+      "notes": "分支含 V14 批量 WO/plan 文件；本 WO pathScope 交付仅 gate+test+verify+outbox"
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "command": "python3 -c \"import json; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-DEV-OUTBOX-01.txt"
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json --gate",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-DEV-LIVE-FAIL.txt",
+      "outputHead": "{\"ok\": true, \"issues\": {\"WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json\": []}}"
+    },
+    {
+      "id": "DEV-GATE",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json --gate",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-lint/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-lint.txt",
+      "outputHead": "{\"ok\": true}"
+    }
+  ],
+  "gapListRef": "data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json#GAP-AGMD-COVERAGE-DELIVERY-EXEC",
+  "ecIds": ["B06-EC-BA-AGMD-01"]
+}

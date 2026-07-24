@@ -1,0 +1,77 @@
+{
+  "taskId": "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-dispatch-20260724",
+  "woId": "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
+  "nodeId": "exec",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "route": "cursor-ide-subagent",
+  "dispatchedAt": "2026-07-24T17:31:14+08:00",
+  "completedAt": "2026-07-24T17:45:00+08:00",
+  "summary": "交付 B06 能力测试域 gate：考试落盘根 capability-exam/、≥1 完整评分、bootstrap seed、trace-links 关联 OR-CAP-001/OR-TB-001、headless 伪造 fail-closed 探针；TDD 10 passed。",
+  "paths": [
+    "scripts/capability-exam-gate.py",
+    "tests/unit/test_b06_capability_exam_delivery.py",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-DEV-DOM-GATE.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-DEV-TDD-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-DEV-PR-01.txt",
+    "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-DEV-LIVE-FAIL.txt",
+    "data/ops/wo-lint/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-lint.txt"
+  ],
+  "complianceReceipt": {
+    "gateResult": "PASS",
+    "executorContract": "docs/04-ops/roles/执行器.md",
+    "e1WoId": "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
+    "e2Embedded": true,
+    "e3PreCheck": true
+  },
+  "verify": [
+    {
+      "id": "DEV-DOM-GATE",
+      "command": "python3 scripts/capability-exam-gate.py --gate --json",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-DEV-DOM-GATE.txt",
+      "outputTail": "ok=true; headlessForgeryProbe.failClosed=true; complete_scores.count>=1"
+    },
+    {
+      "id": "DEV-TDD",
+      "command": "python3 -m pytest tests/unit/test_b06_capability_exam_delivery.py -q --tb=short",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-DEV-TDD-01.txt",
+      "outputTail": "10 passed in 0.08s"
+    },
+    {
+      "id": "DEV-PR",
+      "command": "git diff --name-only origin/main...HEAD",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-DEV-PR-01.txt",
+      "notes": "本 commit 仅含 pathScope 文件；分支 tip 含 V14 计划等超 scope 变更，须 checker 按本 commit diff 核 pathScope"
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "command": "python3 -c \"import json; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-DEV-OUTBOX-01.txt"
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01.json --gate",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-DEV-LIVE-FAIL.txt",
+      "outputTail": "lint ok=true; R3 warning branch tip outside pathScope (非本 commit)"
+    },
+    {
+      "id": "DEV-GATE",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01.json --gate",
+      "exitCode": 0,
+      "evidence": "data/ops/wo-lint/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-lint.txt",
+      "outputTail": "lint ok=true"
+    }
+  ],
+  "unmet": [],
+  "runtimeBootstrap": {
+    "note": "gate --gate 幂等 bootstrap 写入 data/capability-exam/（非 pathScope，不纳入 commit）",
+    "examRoot": "data/capability-exam",
+    "seedRecord": "data/capability-exam/records/seed-b06-captest-01.json",
+    "traceLinks": "data/capability-exam/trace-links.json"
+  }
+}

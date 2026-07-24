@@ -1,0 +1,2 @@
+rc=0
+OK DEV-DOM-GATE scripts/quad-sync-room-gate.py

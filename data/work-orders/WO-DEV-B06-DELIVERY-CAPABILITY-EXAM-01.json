@@ -2,7 +2,7 @@
   "id": "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
   "kind": "dev",
   "title": "开发·B06 能力测试域交付（考试落盘+可追溯评分）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "ecIds": [
@@ -158,7 +158,7 @@
     "P0"
   ],
   "createdAt": "2026-07-24T17:21:00+08:00",
-  "updatedAt": "2026-07-24T17:21:00+08:00",
+  "updatedAt": "2026-07-24T17:38:48+08:00",
   "notes": [
     "V14 F-017：dependsOn=[WO-MGMT-B06-STOCK-TRACE-GAPLIST-01] 与 woDag 逐字一致。",
     "ecIds=['B06-EC-BA-CAPTEST-01'] · domain=能力测试",
@@ -175,5 +175,21 @@
     "execPlanRef": "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json",
     "inferredFrom": "manual",
     "note": "B06 能力测试 域交付 · B06-EC-BA-CAPTEST-01"
+  },
+  "progressNote": "checker dispatch-check node=exec PASS at 2026-07-24T17:38:48+08:00; verify=data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-exec-verify.txt; executorOutbox=data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01.json; exits={'DEV-DOM-GATE': 0, 'DEV-TDD': 0, 'DEV-PR': 0, 'DEV-OUTBOX': 0, 'DEV-LIVE-FAIL': 0, 'DEV-GATE': 0}. VP 关单走 vp-acceptance-gate；checker 不代关。",
+  "lastVerify": {
+    "nodeId": "exec",
+    "ok": true,
+    "ranAt": "2026-07-24T17:38:48+08:00",
+    "evidence": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-exec-verify.txt",
+    "exits": {
+      "DEV-DOM-GATE": 0,
+      "DEV-TDD": 0,
+      "DEV-PR": 0,
+      "DEV-OUTBOX": 0,
+      "DEV-LIVE-FAIL": 0,
+      "DEV-GATE": 0
+    },
+    "by": "vc-wo-checker"
   }
 }

@@ -1,0 +1,77 @@
+{
+  "ranAt": "2026-07-24T17:37:34+08:00",
+  "results": {
+    "WO-DEV-B06-DELIVERY-MEETING-LOOP-01": {
+      "overall": "PASS",
+      "exits": {
+        "DEV-DOM-GATE": 0,
+        "DEV-TDD": 0,
+        "DEV-PR": 0,
+        "DEV-OUTBOX": 0,
+        "DEV-LIVE-FAIL": 0,
+        "DEV-GATE": 0
+      },
+      "agg": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-MEETING-LOOP-01-exec-verify.txt"
+    },
+    "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01": {
+      "overall": "FAIL",
+      "exits": {
+        "DEV-DOM-GATE": 1,
+        "DEV-TDD": 0,
+        "DEV-PR": 0,
+        "DEV-OUTBOX": 0,
+        "DEV-LIVE-FAIL": 0,
+        "DEV-GATE": 0
+      },
+      "agg": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01-exec-verify.txt"
+    },
+    "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01": {
+      "overall": "PASS",
+      "exits": {
+        "DEV-DOM-GATE": 0,
+        "DEV-TDD": 0,
+        "DEV-PR": 0,
+        "DEV-OUTBOX": 0,
+        "DEV-LIVE-FAIL": 0,
+        "DEV-GATE": 0
+      },
+      "agg": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-exec-verify.txt"
+    },
+    "WO-DEV-B06-DELIVERY-CHAT-LIVE-01": {
+      "overall": "PASS",
+      "exits": {
+        "DEV-DOM-GATE": 0,
+        "DEV-TDD": 0,
+        "DEV-PR": 0,
+        "DEV-OUTBOX": 0,
+        "DEV-LIVE-FAIL": 0,
+        "DEV-GATE": 0
+      },
+      "agg": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-CHAT-LIVE-01-exec-verify.txt"
+    },
+    "WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01": {
+      "overall": "PASS",
+      "exits": {
+        "DEV-DOM-GATE": 0,
+        "DEV-TDD": 0,
+        "DEV-PR": 0,
+        "DEV-OUTBOX": 0,
+        "DEV-LIVE-FAIL": 0,
+        "DEV-GATE": 0
+      },
+      "agg": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01-exec-verify.txt"
+    },
+    "WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01": {
+      "overall": "PASS",
+      "exits": {
+        "DEV-DOM-GATE": 0,
+        "DEV-TDD": 0,
+        "DEV-PR": 0,
+        "DEV-OUTBOX": 0,
+        "DEV-LIVE-FAIL": 0,
+        "DEV-GATE": 0
+      },
+      "agg": "data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-exec-verify.txt"
+    }
+  }
+}
