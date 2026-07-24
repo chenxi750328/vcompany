@@ -5,7 +5,7 @@
   "status": "open",
   "priority": "P0",
   "projectId": "vcompany-v1",
-  "dependsOn": [],
+  "dependsOn": ["WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01"],
   "owner": {
     "memberId": "ag-chenzhengfei",
     "displayName": "陈正飞",
