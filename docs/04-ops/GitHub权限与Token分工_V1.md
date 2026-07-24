@@ -77,6 +77,10 @@ VP 只推分支、开 PR、写材料；总裁 GitHub 网页 Approve + Merge（**
 | 分层 push | `scripts/push-github.sh` | 按 `VCOMPANY_PUSH_ROLE` 选 PAT |
 | 白名单真源 | `data/vcompany-git-authors.json` | 建仓期 president/vp/pm/**syseng** |
 
+安装 hook（每台机器一次；安装进 **git common dir**，全 worktree 共享）：
+
+> **worktree 注意**：`.git/hooks/` 物理上挂在主检出下、全 worktree 共用。`commit-msg` / `pre-push` **必须**用 `git rev-parse --show-toplevel` 定位触发方工作区，**禁止** `VC="$(cd "$(dirname "$0")/../.." && pwd)"`（`$0` 在 `.git/hooks/` 时永远算出主检出路径）。
+
 安装 hook（每台机器一次）：
 
 ```bash

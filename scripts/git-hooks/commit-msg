@@ -1,5 +1,6 @@
 #!/bin/bash
 # vcompany: 校验 Author + 任务号
+# 注意：.git/hooks 为所有 worktree 共享；不可用 $0 反推工作区根（会永远落主检出）。
 set -euo pipefail
-VC="$(cd "$(dirname "$0")/../.." && pwd)"
-exec python3 "$VC/scripts/vcompany-git-author-check.py" --msg-file "$1"
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+exec python3 "$REPO_ROOT/scripts/vcompany-git-author-check.py" --msg-file "$1"

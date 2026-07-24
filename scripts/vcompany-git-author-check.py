@@ -8,19 +8,34 @@ import subprocess
 import sys
 from pathlib import Path
 
-VC = Path(__file__).resolve().parents[1]
-AUTHORS = VC / "data" / "vcompany-git-authors.json"
+def repo_root() -> Path:
+    """触发 commit 的 worktree 根；勿用 Path(__file__)（hook 可能从主检出 scripts 被调用）。"""
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "--show-toplevel"],
+            text=True,
+        ).strip()
+        if out:
+            return Path(out)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        pass
+    return Path(__file__).resolve().parents[1]
 
 
-def load_cfg() -> dict:
-    return json.loads(AUTHORS.read_text(encoding="utf-8"))
+def authors_path(root: Path | None = None) -> Path:
+    return (root or repo_root()) / "data" / "vcompany-git-authors.json"
 
 
-def git_author_ident() -> str:
+def load_cfg(root: Path | None = None) -> dict:
+    return json.loads(authors_path(root).read_text(encoding="utf-8"))
+
+
+def git_author_ident(root: Path | None = None) -> str:
+    cwd = str(root or repo_root())
     try:
         return subprocess.check_output(
             ["git", "var", "GIT_AUTHOR_IDENT"],
-            cwd=VC,
+            cwd=cwd,
             text=True,
         ).strip()
     except subprocess.CalledProcessError:
@@ -47,8 +62,8 @@ def allowed_names(cfg: dict) -> dict[str, dict]:
     }
 
 
-def check_author(cfg: dict) -> list[str]:
-    ident = git_author_ident()
+def check_author(cfg: dict, root: Path | None = None) -> list[str]:
+    ident = git_author_ident(root)
     if not ident:
         return ["无法读取 GIT_AUTHOR_IDENT"]
     name, email = parse_ident(ident)
@@ -85,12 +100,14 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--msg-file", help="commit-msg hook 传入的文件")
     args = p.parse_args()
-    if not AUTHORS.is_file():
-        print(f"FAIL missing {AUTHORS}", file=sys.stderr)
+    root = repo_root()
+    ap = authors_path(root)
+    if not ap.is_file():
+        print(f"FAIL missing {ap} (repo_root={root})", file=sys.stderr)
         return 1
-    cfg = load_cfg()
+    cfg = load_cfg(root)
     errs: list[str] = []
-    errs.extend(check_author(cfg))
+    errs.extend(check_author(cfg, root))
     if args.msg_file:
         msg = Path(args.msg_file).read_text(encoding="utf-8")
         errs.extend(check_message(cfg, msg))
