@@ -58,7 +58,7 @@ def check_author(cfg: dict) -> list[str]:
         return [
             f"Author 非法: «{name}» <{email}>",
             f"建仓期允许: {hint}",
-            "请用: scripts/vcompany-commit.sh --as vp|pm|president -m '[TASK] type: 摘要'",
+            "请用: scripts/vcompany-commit.sh --as vp|pm|syseng|president -m '[TASK] type: 摘要'",
         ]
     expect = allowed[name].get("email", "")
     if expect and email != expect:

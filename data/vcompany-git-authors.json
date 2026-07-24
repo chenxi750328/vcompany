@@ -19,6 +19,11 @@
       "roles": ["pm"],
       "can_push_main": false
     },
+    "陈方思-SYSENG": {
+      "email": "syseng@vcompany.local",
+      "roles": ["syseng"],
+      "can_push_main": false
+    },
     "陈正飞-DEV": {
       "email": "dev@vcompany.local",
       "roles": ["dev"],
@@ -38,6 +43,6 @@
   "phase": {
     "_comment": "建仓期：仅 president/vp/pm 可 commit；dev/qa/ops 条目预置，设 allow_extra_authors=true 后生效",
     "allow_extra_authors": false,
-    "active_roles": ["president", "vp", "pm"]
+    "active_roles": ["president", "vp", "pm", "syseng"]
   }
 }
