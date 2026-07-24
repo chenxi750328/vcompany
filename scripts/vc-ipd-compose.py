@@ -18,11 +18,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+# 仓根按脚本自身位置算（scripts/vc-ipd-compose.py 的上两级），不写死用户名/路径。
+# 支持 VCOMPANY_ROOT 环境变量覆盖（如需在非标准检出位置运行）。
+VC = Path(os.environ.get("VCOMPANY_ROOT") or Path(__file__).resolve().parent.parent)
 SKILL_DIR = Path.home() / ".cursor/skills/vc-ipd-compose"
 REPO_SKILL_DIR = VC / "skills" / "vc-ipd-compose"
 RECIPES_MD = SKILL_DIR / "recipes.md"

@@ -43,6 +43,7 @@
 | ID | 现象 | 建议改动 | 优先级 | 证据 |
 |----|------|----------|--------|------|
 | G-02 | compose 未一页写清 VP→orchestrate→dispatch-check 全链路 | **已解决**：`IPD工作手册_V1.md` + `wo-mapping.md` + `subagent-matrix.md` + `doctor` | 已关闭 | 2026-07-22 |
+| G-03 | `vc-ipd-compose.py` 的 `VC` 写死 `/home/cx/vcompany`：非该检出（worktree/落后主分支）跑 `doctor` 会读错位置，且 `role_l2_truth_source` import 失败被 `except Exception` 静默降级为一条 `L2_GATE_ERROR`，导致 fail-closed 的 L2 契约逐条检查被整体跳过（陈方思 2026-07-24 独立复测发现，非文档自称） | **已解决**：`VC` 改为 `Path(__file__).resolve().parent.parent`（可选 `VCOMPANY_ROOT` 覆盖）；修后 `doctor` 在任意 cwd/worktree 均能正确解析仓根，L2 检查恢复生效，并**新发现真实缺口**：`docs/04-ops/roles/编排器.md`、`docs/04-ops/roles/执行器.md` 两个岗位契约文件确实不存在（`vc-wo-orchestrate`/`vc-wo-dispatch-check` 声明必需） | 已关闭（路径 bug）；**新缺口待办**（两份角色契约文档） | 2026-07-24 |
 
 ## 5. 验收勾选
 
