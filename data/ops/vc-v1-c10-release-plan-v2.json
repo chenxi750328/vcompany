@@ -4,12 +4,12 @@
   "productLine": "V1",
   "releaseTrain": "R100",
   "deliveryMilestone": "C10",
-  "status": "draft_awaiting_president",
-  "effective": false,
+  "status": "approved_effective",
+  "effective": true,
   "supersedes": "data/ops/vc-v1-c10-release-plan-v1.json",
   "planDocNote": "v1 planDoc 指向的 docs/04-ops/VC-V1-C10-版本与验证计划_V1.md 盘上 MISSING；v2 以本 JSON 为机读真源，母文档待 step B 后补写",
   "versionManifestRef": "data/version-manifest.json",
-  "versionManifestNote": "current.build 仍停在 B04（久未推进）。复活登记 vs 显式 deprecated+指明真源 → 见 CEO-DECISION askPresident；本草案不改生效态",
+  "versionManifestNote": "规矩不变：version-manifest.current.build=B04 为已交付基线；B06 进行中（acceptance_revoked_redev），达标+总裁签批前不得改站牌为 B06。规划过站条件真源=本文件（v2）。禁止表述「B04过期骗人」。",
   "scopeTruth": {
     "B06": "data/projects/vcompany-v1/b06-inventory-v1.json",
     "baBaselineRef": "audit-chenkelao/acceptance/business/BA-B06-BASELINE-20260720.md",
@@ -22,18 +22,26 @@
     "vpReviewAt": "2026-07-24T14:45:00+08:00"
   },
   "governance": {
-    "closesFindings": ["F-019", "F-020"],
-    "relatedFindings": ["F-014", "F-015", "F-016", "F-018"],
+    "closesFindings": [
+      "F-019",
+      "F-020"
+    ],
+    "relatedFindings": [
+      "F-014",
+      "F-015",
+      "F-016",
+      "F-018"
+    ],
     "ownership": "PO 起草 · VP 复核 · 总裁签批（F-020；PO.md 补行另单）",
     "gitPolicy": "本文件纳入 git；变更走 PR；禁止仅本地改盘不入库",
     "haltUntilPresidentApprove": [
-      "禁止新建/派发任何 B06 W2/W3 交付类 WO",
-      "禁止改 version-manifest 为 B06 生效登记",
-      "禁止宣称 B06/B07/B13 新执行计划已可联审（须 step B 后再投克劳）"
+      "B06 未 EC-BIZ 全绿前禁止改 version-manifest current=B06",
+      "未完成 step B 三版执行计划前禁止投克劳联审完结"
     ],
-    "presidentDirectiveRef": "data/human-vp/inbox/chenkelao-总裁指示-B06B07B13目标与计划刷新-20260724.json"
+    "presidentDirectiveRef": "data/human-vp/inbox/chenkelao-总裁指示-B06B07B13目标与计划刷新-20260724.json",
+    "presidentApproved": true
   },
-  "updatedAt": "2026-07-24T14:45:00+08:00",
+  "updatedAt": "2026-07-24T16:36:22+08:00",
   "builds": [
     {
       "id": "V1R100C10B05",
@@ -82,7 +90,9 @@
           ],
           "inventoryDomain": "会议",
           "baBaselineAt20260720": "FAIL",
-          "orRefs": ["OR-MEETING-001"]
+          "orRefs": [
+            "OR-MEETING-001"
+          ]
         },
         {
           "ecId": "B06-EC-BA-AGMD-01",
@@ -183,7 +193,10 @@
         {
           "ecId": "B07-EC-BA-B06-BASELINE",
           "text": "B06 七域 BA 基线全绿（引用 B06 EC-BIZ / B06-EC-BA-* 全绿证据）",
-          "mustNotSay": ["B06 gov-console链已绿", "B06 gov-console 链已绿"]
+          "mustNotSay": [
+            "B06 gov-console链已绿",
+            "B06 gov-console 链已绿"
+          ]
         },
         {
           "ecId": "B07-EC-SYS-DELIVERABLE",
@@ -257,5 +270,33 @@
       "severity": "P2",
       "description": "WO-INFRA-CI-M0-VERIFY-01 仍可能为占位；属支撑项，不得冒充 B06 EC-BIZ"
     }
-  ]
+  ],
+  "approvedAt": "2026-07-24T16:31:18+08:00",
+  "approvedBy": "human-president",
+  "approvalRef": "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json",
+  "f014Ruling": {
+    "verdict": "FULL_INTO_B06",
+    "domains": [
+      "会议",
+      "各AG的MD",
+      "能力测试"
+    ],
+    "at": "2026-07-24T16:31:18+08:00"
+  },
+  "toolsEnablementStepB": {
+    "stockTraceCheck": "gstack review + L0 gates；OpenSpec 可用于一致性修复变更包",
+    "devTestQa": "Superpowers plan-and-dev/TDD 默认；gstack /qa 加强用例完备度",
+    "notReplace": [
+      "wo-lint",
+      "pre-dispatch",
+      "slice-gate",
+      "role_gate"
+    ]
+  },
+  "stepB": {
+    "status": "plans_refreshed_awaiting_joint_audit",
+    "at": "2026-07-24T16:36:22+08:00",
+    "jointPlanRef": "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-B07-B13-JOINT-EXEC.json",
+    "auditInboxRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json"
+  }
 }

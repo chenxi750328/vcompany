@@ -6,7 +6,7 @@
   "from": "human-vp",
   "to": "human-president",
   "createdAt": "2026-07-24T14:48:00+08:00",
-  "status": "pending_president",
+  "status": "approved",
   "poCosignRef": "data/chenxiaoer/outbox/PO-COSIGN-RELEASE-PLAN-V2-20260724.json",
   "poSkeletonRef": "data/chenxiaoer/outbox/PO-RELEASE-PLAN-V2-SKELETON-NOTES-20260724.json",
   "draftPlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
@@ -21,40 +21,56 @@
     "oralQuote": "先刷新目标和plan，我批准后，刷新各版本计划，再审计。可以使用gstack skill自评。"
   },
   "decisionAsked": [
-    "批准 data/ops/vc-v1-c10-release-plan-v2.json 作为 C10 机读发布目标真源（status→approved_effective；v1 标 superseded）",
-    "确认 B06 放行主判据=七域 BA（EC-BIZ），旧 gov-console PCBOOT/PCFULL/E2E 仅 supportOnly",
-    "确认 B07 删除『B06 gov-console链已绿』，改为『B06七域BA基线全绿』+ 点名 WO-TEST-SYS-COV-FULL-01",
-    "确认 B13 须独立业务级 GA 判据（编制/会议闭环/能力测试/父MGMT 非 placeholder），不得只继承 B06/B07",
-    "F-014 范围：七域交付缺口是全量入 B06，还是明示 defer 部分域至 B07/B13（须留痕）",
-    "version-manifest 长期停 B04：真实推进登记流程，还是文件内标 deprecated 并指明现用真源=release-plan v2",
-    "授权 PO.md + IPD 手册补『release-plan 维护』职责行与 revoke→resync 最小闸（F-020）"
+    "批准 release-plan v2 作为 C10 机读发布目标真源",
+    "B06 放行=七域 BA（EC-BIZ）；旧 gov-console 仅 supportOnly",
+    "B07 改写依赖七域 BA + 点名 WO-TEST-SYS-COV-FULL-01",
+    "B13 独立业务级 GA 判据",
+    "F-014：三 FAIL 域交付范围",
+    "version-manifest 与 B04/B06 关系",
+    "F-020 制度补行（可选）"
   ],
+  "presidentDecision": {
+    "verdict": "approved",
+    "at": "2026-07-24T16:30:00+08:00",
+    "via": "cursor_chat",
+    "items": {
+      "1_releasePlanV2": "APPROVED",
+      "2_b06BaEcBiz": "APPROVED",
+      "3_b07Rewrite": "APPROVED",
+      "4_b13IndependentGa": "APPROVED",
+      "5_f014": {
+        "verdict": "FULL_INTO_B06",
+        "quote": "要进B06",
+        "note": "会议/各AG的MD/能力测试三 FAIL 域交付全量纳入 B06，不 defer B07/B13"
+      },
+      "6_versionManifest": {
+        "verdict": "KEEP_RULES_B04_DELIVERED_B06_IN_PROGRESS",
+        "quote": "规矩不变，现在是B04交付，B06进行中",
+        "note": "站牌 current.build=B04 仍为已交付基线；B06 进行中未登记。禁止把 B04 标成假交付/过期骗人；亦禁止未达标抢登 B06。VP 先前『B04过期骗人』表述作废。"
+      },
+      "7_f020RolePatch": "NOT_RULED_THIS_TURN"
+    },
+    "toolsEnablement": {
+      "newOr": "APPROVED_OPENSPEC_OK",
+      "stockAndWoQuality": "ASKED_VP_TO_BIND_TOOLS_INTO_CONSISTENCY_AND_QA — see VP-EXPLAIN addendum",
+      "intent": "存量 OR/FT/SR/AR 一致性 + 开发/测试质量保证要用 OpenSpec/Superpowers/gstack 核查，提高用例完备度；编入 step B"
+    }
+  },
   "onApprove": {
     "action": "activate_release_plan_v2",
     "steps": [
-      "将 vc-v1-c10-release-plan-v2.json status 改为 approved_effective、effective=true",
-      "v1 文件头标注 supersededBy=v2（保留考古）",
-      "release-plan 纳入 git（若尚未）并走 PR 合入约定枝",
-      "解锁 step B：VP 刷新 B06/B07/B13 三版可执行计划（每 WO 标注 ecId）",
-      "step B 完成后 inbox 通知陈克劳联审（此前暂停）"
+      "vc-v1-c10-release-plan-v2.json → approved_effective / effective=true",
+      "v1 标 supersededBy=v2",
+      "version-manifest 保持 current.build=B04（已交付）；仅更新 note 标明 B06 进行中、release-plan 真源=v2",
+      "解锁 step B：刷新 B06/B07/B13 执行计划（每 WO 挂 ecId；三 FAIL 全量进 B06）",
+      "step B 编入工具使能：存量追溯核查 + DEV/TEST WO 质量（见 explain）",
+      "step B 后 inbox 克劳联审"
     ],
     "stillHalt": [
-      "未完成 step B 前不得投克劳『新计划联审』完结",
-      "签批 B06/B07 manifest 仍须各自 EC 真绿 + 总裁另批"
+      "B06 未 EC-BIZ 全绿前不得改 version-manifest current=B06",
+      "未完成 step B 前不得宣称联审完结"
     ]
   },
-  "onReject": {
-    "action": "return_with_comments",
-    "note": "保持 v2 draft；继续 halt B06 W2/W3 交付派发"
-  },
-  "haltNow": {
-    "noB06W2W3DeliveryWo": true,
-    "noManifestB06Register": true,
-    "noClaimAuditReady": true
-  },
   "markdownRef": "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.md",
-  "presidentDecision": {
-    "verdict": "pending",
-    "at": null
-  }
+  "explainRef": "data/human-vp/outbox/VP-EXPLAIN-CEO-DECISION-F014-MANIFEST-TOOLS-20260724.md"
 }

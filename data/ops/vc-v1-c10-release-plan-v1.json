@@ -386,5 +386,8 @@
       "description": "WO-INFRA-CI-M0-VERIFY-01.json 盘缺失",
       "action": "B06 manifest 前须 orchestrator 建单 + lint"
     }
-  ]
+  ],
+  "supersededBy": "data/ops/vc-v1-c10-release-plan-v2.json",
+  "status": "superseded",
+  "supersededAt": "2026-07-24T16:31:18+08:00"
 }

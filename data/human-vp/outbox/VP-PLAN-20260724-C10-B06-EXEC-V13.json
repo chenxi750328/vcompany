@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "vp-exec-plan-v13",
+  "id": "VP-PLAN-20260724-C10-B06-EXEC-V13",
+  "from": "human-vp",
+  "at": "2026-07-24T16:40:00+08:00",
+  "kind": "build_exec_plan",
+  "buildCode": "B06",
+  "supersedes": ["VP-PLAN-20260724-C10-B06-REDEV-V12.json"],
+  "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+  "ceoDecisionRef": "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json",
+  "headline": "B06 执行计划：七域 BA 全绿才登记；三 FAIL 域全量交付入 B06；质量轨+存量追溯+三工具使能；站牌仍 B04",
+  "purposeStack": [
+    "验收过关：B06-EC-BA-* / EC-BIZ 真绿",
+    "不浪费总裁 TOKEN：按 ecId 挂 WO，禁再写无交付的质量空转",
+    "工具补充：存量对账 + DEV/TEST WO 质量（不替代 L0 gate）"
+  ],
+  "versionState": {
+    "manifestCurrent": "B04",
+    "b06Status": "in_progress_not_registered",
+    "rule": "达标+总裁签批前不得改 version-manifest current=B06"
+  },
+  "f014": {
+    "verdict": "FULL_INTO_B06",
+    "domains": ["会议", "各AG的MD", "能力测试"]
+  },
+  "toolsDefault": {
+    "openSpec": "新 OR/一致性修复变更包必开；存量审计可用 propose『B06-stock-trace-remediation』",
+    "superpowers": "DEV/TEST 实施 WO 默认 plan-and-dev + TDD",
+    "gstack": "本计划刷新后 /plan-eng-review；SYS-COV 与交付用例 /qa；不替代 VP-4R/wo-lint"
+  },
+  "stockTraceWave": {
+    "id": "WAVE-STOCK-TRACE-01",
+    "goal": "存量 OR/FT/SR/AR ↔ inventory ↔ 用例 ↔ CI 缺口清单机读可复跑",
+    "ecIdsSupported": ["B06-EC-BIZ-AGG", "B06-EC-BA-STANDARDS-01"],
+    "actions": [
+      "gstack /plan-eng-review 出缺口清单落盘",
+      "L0：trace-registry + b06-inventory + slice-gate/COV 复跑",
+      "缺口→ISSUE→编排器建 WO（每单挂 orRefs + ecId）"
+    ],
+    "owner": "human-vp + ag-chenxiaoer"
+  },
+  "woDag": {
+    "note": "机读 dependsOn 以 WO JSON 为准；本表与盘不一致=复发 F-017",
+    "nodes": [
+      {
+        "woId": "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
+        "status": "to_build",
+        "kind": "mgmt",
+        "ecIds": ["B06-EC-BIZ-AGG"],
+        "closesGap": "stock_OR_FT_SR_AR_CI",
+        "tools": ["gstack", "openspec"],
+        "dependsOn": [],
+        "note": "存量对账缺口清单；未建则 step 先编排器建单"
+      },
+      {
+        "woId": "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01",
+        "status": "awaiting_acceptance_or_done_on_auditfix_branch",
+        "ecIds": ["B06-EC-BA-STANDARDS-01"],
+        "closesGap": "F-011",
+        "branchRef": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+        "dependsOn": []
+      },
+      {
+        "woId": "WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01",
+        "status": "open_on_auditfix_branch",
+        "ecIds": ["B06-EC-BA-STANDARDS-01"],
+        "dependsOn": ["WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01"],
+        "tools": ["superpowers"]
+      },
+      {
+        "woId": "WO-DEV-CHECKLIST-INJECT-TASKPACKET-01",
+        "status": "open_on_auditfix_branch",
+        "ecIds": ["B06-EC-BA-STANDARDS-01"],
+        "dependsOn": ["WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01"],
+        "tools": ["superpowers"]
+      },
+      {
+        "woId": "WO-TEST-SYS-COV-FULL-01",
+        "status": "open_awaiting_pres_signoff_then_exec",
+        "ecIds": [
+          "B06-EC-BA-MEETING-01",
+          "B06-EC-BA-AGMD-01",
+          "B06-EC-BA-CAPTEST-01",
+          "B06-EC-BA-CHAT-01",
+          "B06-EC-BA-TODO-01",
+          "B06-EC-BA-TEAM-01",
+          "B06-EC-BA-STANDARDS-01",
+          "B06-EC-BIZ-AGG"
+        ],
+        "dependsOn": ["WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01"],
+        "humanGate": ["角色REV", "PRES-SIGNOFF-01"],
+        "tools": ["gstack:/qa", "superpowers"],
+        "note": "用例须自七域 BA 推导；禁 UI 一致性充数"
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-MEETING-LOOP-01",
+        "status": "to_build",
+        "kind": "dev",
+        "ecIds": ["B06-EC-BA-MEETING-01"],
+        "f014Domain": "会议",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "tools": ["superpowers", "openspec"]
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01",
+        "status": "to_build",
+        "kind": "dev",
+        "ecIds": ["B06-EC-BA-AGMD-01"],
+        "f014Domain": "各AG的MD",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "tools": ["superpowers"]
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
+        "status": "to_build",
+        "kind": "dev",
+        "ecIds": ["B06-EC-BA-CAPTEST-01"],
+        "f014Domain": "能力测试",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "tools": ["superpowers", "openspec"]
+      },
+      {
+        "woId": "WO-TEST-B06-BA-RETEST-01",
+        "status": "to_build",
+        "kind": "test",
+        "ecIds": ["B06-EC-BIZ-AGG"],
+        "dependsOn": [
+          "WO-DEV-B06-DELIVERY-MEETING-LOOP-01",
+          "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01",
+          "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
+          "WO-TEST-SYS-COV-FULL-01"
+        ],
+        "tools": ["gstack:/qa"],
+        "note": "BA 七域重测报告；登记 B06 前硬门"
+      },
+      {
+        "woId": "WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01",
+        "status": "open_on_auditfix_branch",
+        "ecIds": ["B06-EC-BA-STANDARDS-01"],
+        "dependsOn": [
+          "WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01",
+          "WO-DEV-CHECKLIST-INJECT-TASKPACKET-01"
+        ]
+      }
+    ]
+  },
+  "executeOrder": [
+    {"seq": 0, "name": "吸收 CEO-DECISION + release-plan v2", "gate": "v2 approved_effective"},
+    {"seq": 1, "name": "存量追溯缺口清单", "wo": "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01", "tools": ["gstack", "L0"], "gate": "缺口清单落盘"},
+    {"seq": 2, "name": "质量轨收尾（F-011/checklist/inject/tracking）", "gate": "checker 验真；走 auditfix 枝"},
+    {"seq": 3, "name": "三 FAIL 域交付 WO 建单+派发", "wos": ["MEETING", "AGMD", "CAPTEST"], "gate": "orchestrator lint + checker"},
+    {"seq": 4, "name": "SYS-COV 撰写→REV→PRES-SIGNOFF→执行", "halt": "无 PRES-SIGNOFF 不派执行"},
+    {"seq": 5, "name": "BA 重测 + EC-BIZ", "wo": "WO-TEST-B06-BA-RETEST-01", "gate": "七域 BA 绿"},
+    {"seq": 6, "name": "B06 登记申请", "halt": "唯总裁真身；改 version-manifest→B06"}
+  ],
+  "halt": {
+    "signoff": "仍禁直至 EC-BIZ",
+    "noFakeB06Register": true,
+    "noVpPass": true
+  },
+  "next": "与 B07/B13 计划一并交克劳联审 → GO 后编排器建 to_build 单"
+}

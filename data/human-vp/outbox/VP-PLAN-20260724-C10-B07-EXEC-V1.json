@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "vp-exec-plan-v1",
+  "id": "VP-PLAN-20260724-C10-B07-EXEC-V1",
+  "from": "human-vp",
+  "at": "2026-07-24T16:40:00+08:00",
+  "kind": "build_exec_plan",
+  "buildCode": "B07",
+  "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+  "ceoDecisionRef": "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json",
+  "headline": "B07 执行计划：硬依赖 B06 七域 BA 全绿；系统测点名 WO-TEST-SYS-COV-FULL-01；禁 gov-console 死引用",
+  "purposeStack": [
+    "B07-EC-BA-B06-BASELINE 真绿（非字面 gov-console）",
+    "系统测交付物 ID 钉死 SYS-COV-FULL",
+    "集成切片 gate 为支撑项"
+  ],
+  "precondition": {
+    "hard": "B06 EC-BIZ / B06-EC-BA-* 全绿证据在盘",
+    "blockedUntil": "VP-PLAN-20260724-C10-B06-EXEC-V13 seq5"
+  },
+  "toolsDefault": {
+    "gstack": "计划审 + /qa（系统测用例）",
+    "superpowers": "SYS-COV / 集成修复 DEV-TDD",
+    "openSpec": "若改系统测范围须 propose"
+  },
+  "woDag": {
+    "nodes": [
+      {
+        "woId": "WO-TEST-SYS-COV-FULL-01",
+        "ecIds": ["B07-EC-SYS-DELIVERABLE", "B07-EC-BA-B06-BASELINE"],
+        "note": "与 B06 共用交付物；B07 验收认同一产出，禁止指旧 restore",
+        "status": "shared_with_b06"
+      },
+      {
+        "woId": "WO-INFRA-B07-INTEGRATION-ALIGN-01",
+        "ecIds": ["B07-EC-SLICE-INTEGRATION"],
+        "status": "reuse_or_reopen",
+        "dependsOn": ["WO-TEST-SYS-COV-FULL-01"]
+      },
+      {
+        "woId": "WO-TEST-B07-INTEGRATION-SLICE-01",
+        "ecIds": ["B07-EC-SLICE-INTEGRATION"],
+        "status": "reuse_or_reopen",
+        "dependsOn": ["WO-INFRA-B07-INTEGRATION-ALIGN-01"],
+        "tools": ["superpowers", "gstack:/qa"]
+      },
+      {
+        "woId": "WO-TEST-B07-BA-B06-BASELINE-GATE-01",
+        "status": "to_build",
+        "ecIds": ["B07-EC-BA-B06-BASELINE"],
+        "dependsOn": ["WO-TEST-B06-BA-RETEST-01"],
+        "note": "机读核验 B06 七域 BA 证据指针齐套后再开 B07 签批链"
+      }
+    ]
+  },
+  "executeOrder": [
+    {"seq": 0, "name": "确认 B06 BA 全绿", "gate": "B07-EC-BA-B06-BASELINE"},
+    {"seq": 1, "name": "SYS-COV-FULL 真实产出验收", "gate": "B07-EC-SYS-DELIVERABLE"},
+    {"seq": 2, "name": "integration slice gate", "gate": "B07-EC-SLICE-INTEGRATION"},
+    {"seq": 3, "name": "B07 签批申请", "halt": "总裁真身"}
+  ],
+  "mustNotSay": ["B06 gov-console链已绿", "B06 gov-console 链已绿"],
+  "halt": {
+    "noB07SignoffBeforeB06Ba": true,
+    "noVpPass": true
+  },
+  "next": "与 B06/B13 一并克劳联审"
+}

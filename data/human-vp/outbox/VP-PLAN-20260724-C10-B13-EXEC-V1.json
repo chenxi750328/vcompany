@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "vp-exec-plan-v1",
+  "id": "VP-PLAN-20260724-C10-B13-EXEC-V1",
+  "from": "human-vp",
+  "at": "2026-07-24T16:40:00+08:00",
+  "kind": "build_exec_plan",
+  "buildCode": "B13",
+  "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+  "ceoDecisionRef": "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json",
+  "headline": "B13 执行计划：上游继承必要不充分；独立 GA=编制齐+会议可闭环+能力测试落盘+父MGMT 非 placeholder",
+  "purposeStack": [
+    "C10 GA 候选有独立业务定义",
+    "禁止仅写 B06/B07 已绿",
+    "父 MGMT 盘上真实 WO+子 DAG"
+  ],
+  "precondition": {
+    "hard": ["B06 EC-BIZ 全绿", "B07 点名系统测交付物全绿"]
+  },
+  "toolsDefault": {
+    "gstack": "/autoplan 或 /plan-eng-review 核对 GA 独立条",
+    "superpowers": "GA 缺口 DEV/TEST TDD",
+    "openSpec": "GA 范围变更必 propose"
+  },
+  "woDag": {
+    "nodes": [
+      {
+        "woId": "WO-MGMT-M0-STACK-01",
+        "ecIds": ["B13-EC-GA-STACK-PARENT", "B13-EC-UPSTREAM"],
+        "status": "must_materialize_if_placeholder",
+        "note": "盘上须有真实 JSON+子 DAG；禁止 placeholder 冒充"
+      },
+      {
+        "woId": "WO-DEV-B13-GA-ROSTER-COMPLETE-01",
+        "status": "to_build",
+        "ecIds": ["B13-EC-GA-TEAM-ROSTER"],
+        "dependsOn": ["WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01"],
+        "tools": ["superpowers"]
+      },
+      {
+        "woId": "WO-TEST-B13-GA-MEETING-LOOP-REPLAY-01",
+        "status": "to_build",
+        "ecIds": ["B13-EC-GA-MEETING-LOOP"],
+        "dependsOn": ["WO-DEV-B06-DELIVERY-MEETING-LOOP-01"],
+        "note": "GA 窗口内可复现，非 B06 单次偶然绿",
+        "tools": ["gstack:/qa"]
+      },
+      {
+        "woId": "WO-TEST-B13-GA-CAPABILITY-HOOK-01",
+        "status": "to_build",
+        "ecIds": ["B13-EC-GA-CAPABILITY"],
+        "dependsOn": ["WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01"],
+        "tools": ["superpowers"]
+      },
+      {
+        "woId": "WO-MGMT-B13-GA-CANDIDATE-LABEL-01",
+        "status": "to_build",
+        "ecIds": ["B13-EC-GA-CANDIDATE-LABEL"],
+        "dependsOn": [
+          "WO-DEV-B13-GA-ROSTER-COMPLETE-01",
+          "WO-TEST-B13-GA-MEETING-LOOP-REPLAY-01",
+          "WO-TEST-B13-GA-CAPABILITY-HOOK-01",
+          "WO-MGMT-M0-STACK-01"
+        ]
+      }
+    ]
+  },
+  "executeOrder": [
+    {"seq": 0, "name": "上游 B06/B07 证据齐套", "gate": "B13-EC-UPSTREAM"},
+    {"seq": 1, "name": "父 MGMT 物化/子 DAG", "gate": "B13-EC-GA-STACK-PARENT"},
+    {"seq": 2, "name": "独立 GA 三件套", "gate": "roster+meeting+capability"},
+    {"seq": 3, "name": "GA 候选标签", "gate": "B13-EC-GA-CANDIDATE-LABEL"},
+    {"seq": 4, "name": "C10 GA 签批申请", "halt": "总裁真身"}
+  ],
+  "forbiddenSoleCriteria": [
+    "仅『B06/B07已绿』",
+    "仅『WO-MGMT-M0-STACK-01子DAG全done』而无业务独立条"
+  ],
+  "halt": {"noVpPass": true},
+  "next": "与 B06/B07 一并克劳联审"
+}

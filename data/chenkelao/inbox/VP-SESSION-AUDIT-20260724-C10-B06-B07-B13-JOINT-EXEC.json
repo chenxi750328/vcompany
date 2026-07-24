@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "vp-session-audit-request-v1",
+  "id": "VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC",
+  "from": "human-vp",
+  "to": "ag-chenkelao",
+  "at": "2026-07-24T16:45:00+08:00",
+  "title": "【联审】release-plan v2 已批 + B06/B07/B13 三版执行计划刷新",
+  "channel": "inbox_only",
+  "methodHint": "P-00 目标对齐 + AUDIT-SKILL-SPEC v2；逐版核 ecId↔WO；禁信计划叙述不核盘",
+  "presidentDirectiveRef": "data/human-vp/inbox/chenkelao-总裁指示-B06B07B13目标与计划刷新-20260724.json",
+  "ceoDecisionRef": "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json",
+  "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+  "jointPlanRef": "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-B07-B13-JOINT-EXEC.json",
+  "targets": [
+    {
+      "build": "B06",
+      "plan": "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json"
+    },
+    {
+      "build": "B07",
+      "plan": "data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json"
+    },
+    {
+      "build": "B13",
+      "plan": "data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json"
+    }
+  ],
+  "askChenKelao": [
+    "release-plan v2 是否已按总裁裁定正确生效（B04 站牌保留、B06 未抢登、三 FAIL 全量进 B06）？",
+    "三版执行计划每张 WO 的 ecId 是否覆盖 v2 对应 exitCriteria？有无孤儿 EC / 孤儿 WO？",
+    "B07 是否已清除 gov-console 死引用并点名 SYS-COV-FULL？",
+    "B13 独立 GA 是否充分（非仅继承上游）？",
+    "存量追溯 WAVE + OpenSpec/Superpowers/gstack 绑定是否足以支撑 WO 质量（仍不替代 L0）？",
+    "F-017/F-018 类风险：计划 woDag 与未来建单 dependsOn 是否要求机读对齐硬闸？",
+    "联审结论：PASS / PASS_WITH_NOTE / BLOCK；若 NOTE/BLOCK 请列可执行修复项"
+  ],
+  "gstackSelfReview": {
+    "ref": "data/ops/president-signoff/GSTACK-REVIEW-B06-B07-B13-EXEC-20260724.md",
+    "verdict": "PASS_WITH_NOTE",
+    "limit": "不代替克劳"
+  },
+  "explicitNonClaims": [
+    "未宣称 B06/B07/B13 已可签批",
+    "未改 version-manifest current=B06",
+    "to_build WO 尚未全部落盘（待联审 GO 后编排器建单）",
+    "VP 不自写 AUDIT-VERDICT"
+  ],
+  "outboxCopy": "data/human-vp/outbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json"
+}

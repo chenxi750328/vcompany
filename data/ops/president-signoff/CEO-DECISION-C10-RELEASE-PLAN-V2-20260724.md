@@ -48,3 +48,19 @@
 - [ ] 驳回（请写要改的 EC）
 
 口令或看板 todo `ceo-c10-release-plan-v2-approve` 均可。
+
+---
+
+## 5. 总裁裁定（2026-07-24 16:30 · 已落盘）
+
+| 项 | 裁定 |
+|----|------|
+| 1–4 | **同意**（release-plan v2 目标口径） |
+| 5 F-014 | **三 FAIL 域全量进 B06**（不 defer） |
+| 6 manifest | **规矩不变**：B04=已交付站牌；B06=进行中未登记。VP「B04过期骗人」表述**作废** |
+| 7 制度补行 | 本轮未裁 |
+
+- **release-plan v2**：已标 `approved_effective`（过站条件真源）。  
+- **version-manifest**：仍 `current.build=B04`；B06 达标签批前不得改站牌。  
+- **工具**：新 OR 开 OpenSpec 无异议；**存量追溯一致性 + DEV/TEST WO 质量**须把三工具编入 step B（见 explain 补记）。  
+- **下一步**：step B 刷新 B06/B07/B13 执行计划（含全量交付 + 工具核查配方）。

@@ -3,13 +3,13 @@
   "releaseTrain": "R100",
   "fullName": "V1R100",
   "projectId": "vcompany-v1",
-  "updated": "2026-05-29T09:00:00+08:00",
+  "updated": "2026-07-24T16:31:18+08:00",
   "current": {
     "deliveryMilestone": "C10",
     "build": "B04",
     "versionString": "V1R100C10B04",
     "phase": "tr1_review",
-    "note": "TR1 预审轮次中；未 GA"
+    "note": "已交付基线 B04；B06 进行中（打回重建，未登记）。过站条件真源=data/ops/vc-v1-c10-release-plan-v2.json。勿将 B04 叙述为假交付。"
   },
   "milestones": [
     {
@@ -45,5 +45,6 @@
       "date": "2026-05-28",
       "note": "TR1 材料索引页；VP 通道 §3.1；互搏 reverify 池"
     }
-  ]
+  ],
+  "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v2.json"
 }
