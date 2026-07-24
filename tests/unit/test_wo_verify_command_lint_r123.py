@@ -54,6 +54,28 @@ class TestR1Syntax:
         finally:
             path.unlink(missing_ok=True)
 
+    def test_nested_quotes_newline_legal_python_c_no_false_syntax_error(self, lint_mod):
+        """F-011 负样本：含嵌套引号+\\n 的合法 TDEV-V1 命令不得被 R1 误报 SyntaxError。"""
+        tdev_wo = VC / "data/work-orders/WO-TEST-TEMPLATE-DEV-01.json"
+        cmd = json.loads(tdev_wo.read_text(encoding="utf-8"))["verification"][0]["command"]
+        issues = lint_mod._lint_python_c_syntax("TDEV-V1", cmd)
+        assert issues == []
+        path = FIXTURES / "_tmp_r1_tdev_v1.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "id": "WO-FIXTURE-R1-TDEV-V1",
+                    "verification": [{"id": "TDEV-V1", "command": cmd}],
+                }
+            ),
+            encoding="utf-8",
+        )
+        try:
+            errors, _ = lint_mod.lint_wo(path)
+            assert not any("SyntaxError" in e for e in errors)
+        finally:
+            path.unlink(missing_ok=True)
+
 
 class TestR2FileExist:
     def test_missing_script_fails_without_exempt(self, lint_mod):
