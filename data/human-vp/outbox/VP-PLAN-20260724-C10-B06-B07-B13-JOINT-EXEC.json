@@ -2,32 +2,47 @@
   "schemaVersion": "vp-joint-exec-plan-v1",
   "id": "VP-PLAN-20260724-C10-B06-B07-B13-JOINT-EXEC",
   "from": "human-vp",
-  "at": "2026-07-24T16:42:00+08:00",
-  "headline": "step B：B06/B07/B13 三版执行计划已刷新，挂 release-plan v2 ecId；交克劳联审",
+  "at": "2026-07-24T17:55:00+08:00",
+  "headline": "吸收克劳联审 PASS_WITH_NOTE + P-00 补正：B06→V14（七域补交付）；B07/B13 仍 V1，并行盘点",
   "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
   "ceoDecisionRef": "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json",
+  "auditAbsorbed": {
+    "joint": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260724-C10-B06-B07-B13-JOINT-EXEC.json",
+    "p00": "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json",
+    "ack": "data/human-vp/outbox/VP-ACK-AUDIT-20260724-C10-B06-B07-B13-P00.json"
+  },
   "plans": [
     {
       "build": "B06",
-      "ref": "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json"
+      "ref": "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json",
+      "note": "supersedes V13；CHAT/TODO/TEAM 交付 WO；SYS-COV 收窄 GO"
     },
     {
       "build": "B07",
-      "ref": "data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json"
+      "ref": "data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json",
+      "pendingAuditAsk": "reuse_or_reopen inventory"
     },
     {
       "build": "B13",
-      "ref": "data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json"
+      "ref": "data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json",
+      "pendingAuditAsk": "materialize WO-MGMT-M0-STACK-01"
     }
   ],
   "bindingRules": [
     "每张 WO 须标注对应 release-plan v2 的 ecId（防 F-014 三账不一致）",
-    "机读 dependsOn 以 WO JSON 为准（防 F-017）",
+    "机读 dependsOn 以 WO JSON 为准且必须=执行计划 woDag（防 F-017）",
     "version-manifest 保持 B04；B06 登记另批",
-    "三 FAIL 域全量进 B06",
+    "七域均须有交付 WO；禁 SYS-COV 对无交付域用例充数（P-00）",
     "OpenSpec/Superpowers/gstack 编入默认工具配方，不替代 L0 gate"
   ],
-  "gstackSelfReviewRef": "data/ops/president-signoff/GSTACK-REVIEW-B06-B07-B13-EXEC-20260724.md",
-  "askChenKelaoRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json",
-  "next": "克劳联审 GO → 编排器建 to_build WO → checker 派发"
+  "goNow": [
+    "建三 FAIL + CHAT/TODO/TEAM 交付 WO + STOCK-TRACE",
+    "质量轨 auditfix 收尾",
+    "B07/B13 骨架单（不挡 B06 本波）"
+  ],
+  "haltUntil": [
+    "六域交付 WO 存在前禁 SYS-COV 宣称覆盖该域",
+    "B06 登记须总裁真身"
+  ],
+  "next": "编排器建 to_build → checker 派发；并行 B07 reuse 盘点与 M0-STACK 物化"
 }
