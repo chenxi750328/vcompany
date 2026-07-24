@@ -1,0 +1,392 @@
+{
+  "schemaVersion": "b06-stock-trace-gaplist-v1",
+  "id": "B06-STOCK-TRACE-GAPLIST-20260724",
+  "projectId": "vcompany-v1",
+  "buildCode": "B06",
+  "woId": "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
+  "nodeId": "STK-GAPLIST",
+  "producedAt": "2026-07-24T17:28:33+08:00",
+  "producedBy": "human-vp",
+  "roleAs": "执行器",
+  "purpose": "存量 OR/FT/SR/AR ↔ inventory ↔ 用例 ↔ CI 机读缺口清单；供七域交付 WO 挂 gap→ISSUE；本波不派交付单",
+  "sourceRefs": [
+    "data/projects/vcompany-v1/b06-inventory-v1.json",
+    "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json#goalGapMatrix",
+    "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json#stockTraceWave",
+    "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json",
+    "data/ops/vc-v1-c10-release-plan-v2.json"
+  ],
+  "method": {
+    "L0": [
+      "pathlib exists: data/projects/vcompany-v1/trace-registry.json → MISSING",
+      "pathlib exists: scripts/m0-ft-sr-slice-gate.py → MISSING",
+      "pathlib exists: data/work-orders/WO-TEST-SYS-COV-FULL-01.json → MISSING",
+      "inventory parentFt orphan scan → FT-HMI-CONSOLE-001",
+      "inventory registryRef path scan → 35 ids point to missing trace-registry.json",
+      "P00 goalGapMatrix seven domains + V14 woDag disk reconcile (六域交付 WO 已落盘 open；SYS-COV/BA-RETEST 未建)"
+    ],
+    "note": "本清单为 STOCK-TRACE 对账产物；不改 SYS-COV/VERDICT/version-manifest；不派六域交付"
+  },
+  "domainCoverage": [
+    {
+      "id": "单聊",
+      "baBaseline": "UNVERIFIED",
+      "planLayerAtP00": "TEST_ONLY_GAP",
+      "diskNow": "delivery_wo_open"
+    },
+    {
+      "id": "会议",
+      "baBaseline": "FAIL",
+      "planLayerAtP00": "COVERED",
+      "diskNow": "delivery_wo_open"
+    },
+    {
+      "id": "待办",
+      "baBaseline": "PARTIAL",
+      "planLayerAtP00": "TEST_ONLY_GAP",
+      "diskNow": "delivery_wo_open"
+    },
+    {
+      "id": "AG团队管理",
+      "baBaseline": "PARTIAL",
+      "planLayerAtP00": "TEST_ONLY_GAP",
+      "diskNow": "delivery_wo_open"
+    },
+    {
+      "id": "各AG的MD",
+      "baBaseline": "FAIL",
+      "planLayerAtP00": "COVERED",
+      "diskNow": "delivery_wo_open"
+    },
+    {
+      "id": "规范落地",
+      "baBaseline": "PASS_WITH_NOTE",
+      "planLayerAtP00": "COVERED_AS_STANDARDS_DOMAIN",
+      "diskNow": "quality_track_wos"
+    },
+    {
+      "id": "能力测试",
+      "baBaseline": "FAIL",
+      "planLayerAtP00": "COVERED",
+      "diskNow": "delivery_wo_open"
+    }
+  ],
+  "domainWaive": [],
+  "chainSummary": {
+    "inventory": "b06-inventory-v1.json frozen；七域 OR/FT/SR/AR 非空",
+    "traceRegistry": "MISSING at data/projects/vcompany-v1/trace-registry.json — R1 方言收敛断链",
+    "cases": "WO-TEST-SYS-COV-FULL-01 未落盘；BA-RETEST 未落盘",
+    "ci": "release-plan 引用 m0-ft-sr-slice-gate.py --slice slice-integration --gate，脚本不在盘",
+    "delivery": "V14 六域交付 WO 均已 JSON 落盘且 status=open，执行未完成；本节点仅列 gap 不派工"
+  },
+  "gaps": [
+    {
+      "id": "GAP-TRACE-REGISTRY-MISSING",
+      "domain": "规范落地",
+      "layer": "inventory",
+      "ecId": "B06-EC-BA-STANDARDS-01",
+      "kind": "inventory",
+      "severity": "P0",
+      "summary": "盘上不存在 data/projects/vcompany-v1/trace-registry.json；inventory.sourceRefs 与 35 条 registryRef 指向该路径，OR/FT/SR/AR↔registry 机读对账无法闭合；dialectAliases 收敛无真源。",
+      "evidenceRefs": [
+        "data/projects/vcompany-v1/b06-inventory-v1.json#sourceRefs",
+        "pathlib: data/projects/vcompany-v1/trace-registry.json → not is_file()",
+        "glob **/trace-registry*.json → 0 hits under /home/cx/vcompany"
+      ],
+      "affectedIdsSample": [
+        "OR-HMI-001",
+        "OR-MEETING-001",
+        "SR-IM-TEXT",
+        "AR-COMP-DASHBOARD-001"
+      ],
+      "suggestedIssueOrWo": "ISSUE→WO-ARCH-TRACE-REGISTRY（或重开既有 TRACE-REGISTRY 节点）；先落 schemaVersion+entities+dialectAliases"
+    },
+    {
+      "id": "GAP-INV-PARENTFT-ORPHAN-CONSOLE",
+      "domain": "待办",
+      "layer": "ft",
+      "ecId": "B06-EC-BA-TODO-01",
+      "kind": "ft",
+      "severity": "P1",
+      "summary": "inventory 待办域 SR-HMI-PROGRESS.parentFt 引用 FT-HMI-CONSOLE-001，但七域 inventory 未登记该 FT（孤儿父链）。",
+      "evidenceRefs": [
+        "data/projects/vcompany-v1/b06-inventory-v1.json#domains[待办].SR[SR-HMI-PROGRESS]",
+        "inventory FT id set 扫描：FT-HMI-CONSOLE-001 ∉ inventory"
+      ],
+      "suggestedIssueOrWo": "ISSUE→WO-MGMT-B06-INVENTORY amend 或 WO-ARCH-B06-CANONICAL 补登 FT-HMI-CONSOLE-001 / 改 parentFt"
+    },
+    {
+      "id": "GAP-CHAT-LIVE-DELIVERY-EXEC",
+      "domain": "单聊",
+      "layer": "delivery",
+      "ecId": "B06-EC-BA-CHAT-01",
+      "kind": "delivery",
+      "severity": "P0",
+      "summary": "P00 记 TEST_ONLY_GAP（baBaseline=UNVERIFIED）。V14 已建 WO-DEV-B06-DELIVERY-CHAT-LIVE-01（open），但交付未执行：须真跑 president-single-chat-gate --gate --http + 证据时间戳/journal_readable，禁止仅脚本在盘。",
+      "evidenceRefs": [
+        "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json#goalGapMatrix.B06.rows[单聊]",
+        "data/work-orders/WO-DEV-B06-DELIVERY-CHAT-LIVE-01.json",
+        "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json#woDag.nodes[CHAT-LIVE]"
+      ],
+      "orFtSrArHints": [
+        "OR-HMI-IM-001",
+        "FT-HMI-IM-001",
+        "SR-IM-TEXT",
+        "AR-COMP-DASHBOARD-001"
+      ],
+      "suggestedIssueOrWo": "派发 WO-DEV-B06-DELIVERY-CHAT-LIVE-01（dependsOn 本 STOCK-TRACE）"
+    },
+    {
+      "id": "GAP-TODO-WRITEPATH-DELIVERY-EXEC",
+      "domain": "待办",
+      "layer": "delivery",
+      "ecId": "B06-EC-BA-TODO-01",
+      "kind": "delivery",
+      "severity": "P0",
+      "summary": "P00：PARTIAL + TEST_ONLY_GAP——BA 要求写侧批示流转，仅测不能补。V14 已建 WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01（open），执行缺口仍在（写侧端到端未交）。",
+      "evidenceRefs": [
+        "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json#goalGapMatrix.B06.rows[待办]",
+        "data/work-orders/WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01.json",
+        "data/projects/vcompany-v1/b06-inventory-v1.json#domains[待办]"
+      ],
+      "orFtSrArHints": [
+        "OR-HMI-BOARD-001",
+        "FT-HMI-EXECUTIVE-001",
+        "SR-HMI-EXEC-DASHBOARD-001",
+        "AR-COMP-DASHBOARD-001"
+      ],
+      "suggestedIssueOrWo": "派发 WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01"
+    },
+    {
+      "id": "GAP-TEAM-DISPATCH-DELIVERY-EXEC",
+      "domain": "AG团队管理",
+      "layer": "delivery",
+      "ecId": "B06-EC-BA-TEAM-01",
+      "kind": "delivery",
+      "severity": "P0",
+      "summary": "P00：PARTIAL + TEST_ONLY_GAP——BA 要求真实派发成功。V14 已建 WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01（open），执行缺口：须真实派发成功回执，非仅通道健康。",
+      "evidenceRefs": [
+        "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json#goalGapMatrix.B06.rows[AG团队管理]",
+        "data/work-orders/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json",
+        "data/projects/vcompany-v1/b06-inventory-v1.json#domains[AG团队管理]"
+      ],
+      "orFtSrArHints": [
+        "OR-GOV-001",
+        "FT-HMI-TEAM-BOARD-001",
+        "SR-HMI-TEAM-MANAGE",
+        "AR-COMP-DASHBOARD-001"
+      ],
+      "suggestedIssueOrWo": "派发 WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01"
+    },
+    {
+      "id": "GAP-MEETING-LOOP-DELIVERY-EXEC",
+      "domain": "会议",
+      "layer": "delivery",
+      "ecId": "B06-EC-BA-MEETING-01",
+      "kind": "delivery",
+      "severity": "P0",
+      "summary": "baBaseline=FAIL；计划层有交付 WO，盘上 WO-DEV-B06-DELIVERY-MEETING-LOOP-01 status=open 未执行——会议开→轮→关/机要链路仍为存量交付缺口。",
+      "evidenceRefs": [
+        "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json#goalGapMatrix.B06.rows[会议]",
+        "data/work-orders/WO-DEV-B06-DELIVERY-MEETING-LOOP-01.json",
+        "data/projects/vcompany-v1/b06-inventory-v1.json#domains[会议]"
+      ],
+      "orFtSrArHints": [
+        "OR-MEETING-001",
+        "FT-MEETING-001",
+        "SR-MEETING-OPEN",
+        "SR-MEETING-TURN",
+        "SR-MEETING-CLOSE",
+        "AR-COMP-MEETING-001",
+        "AR-COMP-SECRETARY-001"
+      ],
+      "suggestedIssueOrWo": "派发 WO-DEV-B06-DELIVERY-MEETING-LOOP-01"
+    },
+    {
+      "id": "GAP-AGMD-COVERAGE-DELIVERY-EXEC",
+      "domain": "各AG的MD",
+      "layer": "delivery",
+      "ecId": "B06-EC-BA-AGMD-01",
+      "kind": "delivery",
+      "severity": "P0",
+      "summary": "baBaseline=FAIL；WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01 open 未执行——L1 AGENTS.md / identity-trust / 档案 Schema 覆盖未闭环。",
+      "evidenceRefs": [
+        "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json#goalGapMatrix.B06.rows[各AG的MD]",
+        "data/work-orders/WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01.json",
+        "data/projects/vcompany-v1/b06-inventory-v1.json#domains[各AG的MD]"
+      ],
+      "orFtSrArHints": [
+        "OR-GOV-001",
+        "OR-VC-001",
+        "FT-AG-CATALOG-001",
+        "SR-AG-PROFILE-SCHEMA",
+        "AR-COMP-IDENTITY-001"
+      ],
+      "suggestedIssueOrWo": "派发 WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01"
+    },
+    {
+      "id": "GAP-CAPTEST-EXAM-DELIVERY-EXEC",
+      "domain": "能力测试",
+      "layer": "delivery",
+      "ecId": "B06-EC-BA-CAPTEST-01",
+      "kind": "delivery",
+      "severity": "P0",
+      "summary": "baBaseline=FAIL；WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01 open 未执行——须验产出（用例+gate/rubric）非口试背规范；团建/能力矩阵链路未交。",
+      "evidenceRefs": [
+        "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json#goalGapMatrix.B06.rows[能力测试]",
+        "data/work-orders/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01.json",
+        "data/projects/vcompany-v1/b06-inventory-v1.json#domains[能力测试]"
+      ],
+      "orFtSrArHints": [
+        "OR-CAP-001",
+        "OR-TB-001",
+        "OR-VERIFY-001",
+        "FT-VERIFY-DUAL-001",
+        "SR-AG-CAPABILITY-ASSESS",
+        "AR-COMP-CHECKER-001"
+      ],
+      "suggestedIssueOrWo": "派发 WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01"
+    },
+    {
+      "id": "GAP-STANDARDS-QUALITY-TRACK-OPEN",
+      "domain": "规范落地",
+      "layer": "delivery",
+      "ecId": "B06-EC-BA-STANDARDS-01",
+      "kind": "delivery",
+      "severity": "P1",
+      "summary": "P00 质量域 COVERED_AS_STANDARDS_DOMAIN；V14 质量轨仍挂 open_on_auditfix_branch / awaiting_acceptance（F-011 lint、checklist rebuild、inject、tracking）。规范真进生产未收口。",
+      "evidenceRefs": [
+        "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json#goalGapMatrix.B06.rows[规范落地]",
+        "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json#woDag.nodes[LINT/CHECKLIST/INJECT/TRACKING]",
+        "data/projects/vcompany-v1/b06-inventory-v1.json#domains[规范落地]"
+      ],
+      "orFtSrArHints": [
+        "OR-SPEC-001",
+        "OR-TOOLCHAIN-001",
+        "FT-GATE-ENGINE-001",
+        "SR-TOOL-STANDARDS",
+        "AR-COMP-GATE-001"
+      ],
+      "suggestedIssueOrWo": "收尾 WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01 → checklist/inject/tracking（auditfix 枝）"
+    },
+    {
+      "id": "GAP-SYS-COV-WO-MISSING",
+      "domain": "能力测试",
+      "layer": "case",
+      "ecId": "B06-EC-BIZ-AGG",
+      "kind": "case",
+      "severity": "P0",
+      "summary": "WO-TEST-SYS-COV-FULL-01 盘上无 JSON。V14 状态 open_blocked_until_seven_domain_delivery_wos——六域交付未完成前禁止撰写宣称覆盖的 SYS-COV 用例充数；用例层相对 inventory/testPointHint 为零资产。",
+      "evidenceRefs": [
+        "pathlib: data/work-orders/WO-TEST-SYS-COV-FULL-01.json → missing",
+        "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json#woDag.nodes[WO-TEST-SYS-COV-FULL-01]",
+        "data/ops/vc-v1-c10-release-plan-v2.json (B07/B06 点名 SYS-COV-FULL)"
+      ],
+      "appliesDomains": [
+        "单聊",
+        "会议",
+        "待办",
+        "AG团队管理",
+        "各AG的MD",
+        "规范落地",
+        "能力测试"
+      ],
+      "suggestedIssueOrWo": "六域交付 lint/存在后由编排器建 WO-TEST-SYS-COV-FULL-01；TE 用例自七域 BA/inventory 推导"
+    },
+    {
+      "id": "GAP-BA-RETEST-WO-MISSING",
+      "domain": "能力测试",
+      "layer": "case",
+      "ecId": "B06-EC-BIZ-AGG",
+      "kind": "case",
+      "severity": "P1",
+      "summary": "WO-TEST-B06-BA-RETEST-01 未落盘（V14 to_build）；七域 BA 重测/EC-BIZ-AGG 无执行资产。",
+      "evidenceRefs": [
+        "pathlib: data/work-orders/WO-TEST-B06-BA-RETEST-01.json → missing",
+        "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json#executeOrder.seq5"
+      ],
+      "suggestedIssueOrWo": "SYS-COV 后编排器建 WO-TEST-B06-BA-RETEST-01"
+    },
+    {
+      "id": "GAP-SLICE-GATE-SCRIPT-MISSING",
+      "domain": "规范落地",
+      "layer": "ci",
+      "ecId": "B06-EC-BIZ-AGG",
+      "kind": "ci",
+      "severity": "P0",
+      "summary": "release-plan / stockTraceWave L0 要求复跑 slice-gate/COV；scripts/m0-ft-sr-slice-gate.py 不在盘，CI 硬门命令不可复跑（B07 slice-integration 支撑项同断）。",
+      "evidenceRefs": [
+        "data/ops/vc-v1-c10-release-plan-v2.json (m0-ft-sr-slice-gate.py --slice slice-integration --gate)",
+        "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json#stockTraceWave.actions[L0]",
+        "pathlib: scripts/m0-ft-sr-slice-gate.py → missing"
+      ],
+      "suggestedIssueOrWo": "ISSUE→恢复/迁入 m0-ft-sr-slice-gate.py 或改 release-plan 真源命令并留痕"
+    },
+    {
+      "id": "GAP-INV-REGISTRYREF-BROKEN-35",
+      "domain": "规范落地",
+      "layer": "or",
+      "ecId": "B06-EC-BA-STANDARDS-01",
+      "kind": "or",
+      "severity": "P0",
+      "summary": "inventory 内至少 35 条 OR/FT/SR/AR 的 registryRef 指向缺失的 trace-registry.json（含跨七域）。即便 inventory 本体 frozen，R1 追溯机判仍红。",
+      "evidenceRefs": [
+        "data/projects/vcompany-v1/b06-inventory-v1.json",
+        "runtime scan 2026-07-24: broken registryRef path count=35"
+      ],
+      "appliesDomains": [
+        "单聊",
+        "会议",
+        "待办",
+        "AG团队管理",
+        "各AG的MD",
+        "规范落地",
+        "能力测试"
+      ],
+      "suggestedIssueOrWo": "依赖 GAP-TRACE-REGISTRY-MISSING 闭合后重跑 registry↔inventory 对账"
+    },
+    {
+      "id": "GAP-CROSS-OR-FT-SR-AR-TO-CASE-CI",
+      "domain": "单聊",
+      "layer": "case",
+      "ecId": "B06-EC-BIZ-AGG",
+      "kind": "ci",
+      "severity": "P0",
+      "summary": "端到端主链断点：inventory（有）→ trace-registry（无）→ 六域交付执行（WO 在盘未交）→ SYS-COV 用例（WO 无）→ slice-gate/CI（脚本无）。七域 BA 全绿结构性不可达，直至本清单 gaps 按 V14 executeOrder 闭合。",
+      "evidenceRefs": [
+        "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json#stockTraceWave",
+        "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json#executeOrder",
+        "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json#goalGapMatrix.B06.summary"
+      ],
+      "appliesDomains": [
+        "单聊",
+        "会议",
+        "待办",
+        "AG团队管理",
+        "各AG的MD",
+        "规范落地",
+        "能力测试"
+      ],
+      "suggestedIssueOrWo": "按 V14 seq：本 gaplist → 质量轨 → 六域交付派发 → SYS-COV → BA-RETEST；禁止跳步用用例冒充交付"
+    }
+  ],
+  "stats": {
+    "gapCount": 14,
+    "domainCoverageCount": 7,
+    "byKind": {
+      "inventory": 1,
+      "ft": 1,
+      "or": 1,
+      "delivery": 7,
+      "case": 2,
+      "ci": 2
+    },
+    "notes": "delivery=7 含六业务域执行缺口+规范质量轨；case 含 SYS-COV 与 BA-RETEST；ci 含 slice-gate 与跨链汇总"
+  },
+  "constraintsHonored": [
+    "未改 WO status/verification/goal",
+    "未写 VERDICT / 未改 version-manifest / 未动 SYS-COV",
+    "未派六域交付单（仅列 suggestedIssueOrWo）",
+    "dependsOn=[] 未触碰"
+  ]
+}

@@ -1,0 +1,4 @@
+{"ok": true, "pinnedPath": "data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json", "gaps": 14, "domainCoverage": ["单聊", "会议", "待办", "AG团队管理", "各AG的MD", "规范落地", "能力测试"]}
+OK STK-GAPLIST-PIN data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json gaps 14
+exit=0
+

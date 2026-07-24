@@ -1,0 +1,44 @@
+=== WO verify aggregate ===
+woId=WO-MGMT-B06-STOCK-TRACE-GAPLIST-01
+nodeId=STK-GAPLIST
+executorOutbox=data/human-vp/outbox/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST.json
+ranAt=2026-07-24T17:29:17+08:00
+branch=feature/c10-release-plan-v2-b06-b07-b13
+
+======== STK-GAPLIST-PIN ========
+executorOutbox=data/human-vp/outbox/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST.json
+command: (from WO.verification[STK-GAPLIST-PIN])
+--- stdout/stderr ---
+OK STK-GAPLIST-PIN data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json gaps 14
+exit=0
+
+======== STK-GHOST ========
+executorOutbox=data/human-vp/outbox/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST.json
+command: (from WO.verification[STK-GHOST])
+--- stdout/stderr ---
+OK STK-GHOST
+exit=0
+
+======== STK-DEFER ========
+executorOutbox=data/human-vp/outbox/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST.json
+command: (from WO.verification[STK-DEFER])
+--- stdout/stderr ---
+exit=0
+
+======== STK-LINT ========
+executorOutbox=data/human-vp/outbox/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST.json
+command: (from WO.verification[STK-LINT])
+--- stdout/stderr ---
+{
+  "ok": true,
+  "issues": {
+    "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01.json": []
+  },
+  "warnings": {
+    "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01.json": [
+      "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01: tip diff outside pathScope (R3): ['data/chenkelao/inbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/human-vp/outbox/VP-EXPLAIN-CEO-DECISION-F014-MANIFEST-TOOLS-20260724.md', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json', 'data/human-vp/outbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json'] …(+23) (扩 CCB scope 或缩提交后再 lint)"
+    ]
+  }
+}
+exit=0
+

@@ -1,0 +1,6 @@
+======== STK-DEFER ========
+executorOutbox=data/human-vp/outbox/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST.json
+command: (from WO.verification[STK-DEFER])
+--- stdout/stderr ---
+exit=0
+

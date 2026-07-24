@@ -2,7 +2,7 @@
   "id": "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
   "kind": "mgmt",
   "title": "管理·B06 存量追溯缺口清单（OR/FT/SR/AR/CI 机读落盘）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "vcompany-v1",
   "ecIds": [
@@ -115,11 +115,12 @@
     "V14"
   ],
   "createdAt": "2026-07-24T17:21:00+08:00",
-  "updatedAt": "2026-07-24T17:21:00+08:00",
+  "updatedAt": "2026-07-24T17:29:27+08:00",
   "notes": [
     "V14 F-017：dependsOn=[] 与 woDag 逐字一致。",
     "verificationMustPin：STK-GAPLIST-PIN 钉死 data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json，禁口头路径。",
-    "MGMT-EC-PRES-01 / MGMT-CCB-BASELINE-01 本单不改 EC 语义，未实例化为 verification（避免假挂 topic/build gate）。"
+    "MGMT-EC-PRES-01 / MGMT-CCB-BASELINE-01 本单不改 EC 语义，未实例化为 verification（避免假挂 topic/build gate）。",
+    "dispatch-check 2026-07-24T17:29:27+08:00: node STK-GAPLIST PASS — executorOutbox=data/human-vp/outbox/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST.json; verify=data/ops/wo-verify/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST-verify.txt; gaplist=data/ops/audit-rebuild/B06-STOCK-TRACE-GAPLIST-20260724.json; STK-GAPLIST-PIN/GHOST/DEFER/LINT exit=0. VP 走 vp-acceptance-gate 关单。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -132,5 +133,18 @@
     "execPlanRef": "data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V14.json",
     "inferredFrom": "manual",
     "note": "B06 存量追溯缺口清单 · 支撑 EC-BIZ-AGG"
+  },
+  "dispatchCheck": {
+    "nodeId": "STK-GAPLIST",
+    "result": "PASS",
+    "at": "2026-07-24T17:29:27+08:00",
+    "executorOutbox": "data/human-vp/outbox/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST.json",
+    "verifyAggregate": "data/ops/wo-verify/WO-MGMT-B06-STOCK-TRACE-GAPLIST-01-STK-GAPLIST-verify.txt",
+    "verificationExits": {
+      "STK-GAPLIST-PIN": 0,
+      "STK-GHOST": 0,
+      "STK-DEFER": 0,
+      "STK-LINT": 0
+    }
   }
 }
