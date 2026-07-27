@@ -50,3 +50,15 @@
 - Superpowers **不替代** 编排器建单
 - OpenSpec **不替代** `tr1-or-list.json` 机读 OR 真源（登记仍写 IPD data）
 - gstack **不替代** VP 4R 落盘路径 `data/human-vp/outbox/VP-4R-*.json`
+
+---
+
+## 落地状态（机检，非阅读推断 · 2026-07-27 陈方思核实）
+
+| 工具 | 版本/commit | 落地位置 | 覆盖 | 备注 |
+|------|-------------|----------|------|------|
+| **OpenSpec** | CLI 1.6.0（`openspec update` 确认最新） | `openspec/` + `.cursor/commands/opsx-*.md` | 全 | 无需刷新 |
+| **Superpowers** | v6.2.0（`3dcbd5c`，2026-07-27 从 `github.com/obra/superpowers` 重新同步） | `~/.cursor/skills/superpowers-*`（14 个） | 全 14 技能 | 此前本机缓存为 ~5 月版本，已过期；本次内容级刷新，非仅目录名对齐（如 `test-driven-development` 的 `testing-anti-patterns.md` 已被上游重构为 `writing-good-tests.md`） |
+| **gstack** | `a325940`（与 2026-07-21 装机时一致，**上游未变**） | `~/.cursor/skills/gstack-*`（51 个，2026-07-27 从 6 个扩容） | **物理已装 51 个，本文档只正式挂钩 2 个**（`/autoplan` `/plan-eng-review`） | 扩容后的 45 个均已带「VC 落地注记」（禁自动 commit CLAUDE.md）；**未在本文档登记正式挂钩**，视为已装未启用，需 recipe 显式引用才走 |
+
+**刷新纪律**：Superpowers/gstack 无 npm 版本号，不能只查目录名判断"有没有新增补"——目录名不变不代表内容没变（本次即实例）；须定期用 `git ls-remote` 对比 pinned commit，或直接内容 diff。
