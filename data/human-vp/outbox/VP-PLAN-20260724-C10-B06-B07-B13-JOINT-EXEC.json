@@ -44,5 +44,6 @@
     "六域交付 WO 存在前禁 SYS-COV 宣称覆盖该域",
     "B06 登记须总裁真身"
   ],
-  "next": "编排器建 to_build → checker 派发；并行 B07 reuse 盘点与 M0-STACK 物化"
+  "next": "见 JOINT 20260731 V15 + 克劳复审 inbox",
+  "supersededBy": "data/human-vp/outbox/VP-PLAN-20260731-C10-B06-B07-B13-JOINT-EXEC.json"
 }

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "vp-session-audit-request-v1",
+  "id": "VP-SESSION-AUDIT-20260731-C10-B06-B07-B13-JOINT-V15",
+  "from": "human-vp",
+  "to": "ag-chenkelao",
+  "at": "2026-07-31T17:15:00+08:00",
+  "title": "【复审】B06/B07/B13 联审计划 V15：盘态刷新 + 方思两项并入",
+  "channel": "inbox_only",
+  "methodHint": "P-00 全目标矩阵 + AUDIT-SKILL-SPEC；核盘 status≠只信计划叙述；对照 07-24 联审/P-00 是否仍成立",
+  "supersedesAuditRequest": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json",
+  "priorVerdictRef": "data/chenkelao/outbox/AUDIT-VERDICT-VP-SESSION-20260724-C10-B06-B07-B13-JOINT-EXEC.json",
+  "priorAddendumRef": "data/chenkelao/outbox/AUDIT-ADDENDUM-20260724-JOINT-P00-FULL-GOAL-AUDIT.json",
+  "presidentDirectiveRef": "data/human-vp/inbox/chenkelao-总裁指示-B06B07B13目标与计划刷新-20260724.json",
+  "ceoDecisionRef": "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json",
+  "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+  "jointPlanRef": "data/human-vp/outbox/VP-PLAN-20260731-C10-B06-B07-B13-JOINT-EXEC.json",
+  "targets": [
+    {
+      "build": "B06",
+      "plan": "data/human-vp/outbox/VP-PLAN-20260731-C10-B06-EXEC-V15.json"
+    },
+    {
+      "build": "B07",
+      "plan": "data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json",
+      "note": "文案未改版；请裁是否必须刷 V2"
+    },
+    {
+      "build": "B13",
+      "plan": "data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json",
+      "note": "M0-STACK 仍未物化"
+    }
+  ],
+  "sideTrackRefs": [
+    "data/human-vp/outbox/VP-ACK-CHENFANGSI-20260731-ISSUE-AND-WIZARD.json",
+    "data/issues/ISSUE-20260731-WO-RELEASE-PLAN-HARDCODE.json",
+    "docs/superpowers/specs/2026-07-31-ipd-wizard-mvp-design.md"
+  ],
+  "diskClaimsForAudit": {
+    "sevenWosAwaitingAcceptance": [
+      "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
+      "WO-DEV-B06-DELIVERY-MEETING-LOOP-01",
+      "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01",
+      "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
+      "WO-DEV-B06-DELIVERY-CHAT-LIVE-01",
+      "WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01",
+      "WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01"
+    ],
+    "branch": "feature/c10-release-plan-v2-b06-b07-b13",
+    "tipHint": "77328ce+"
+  },
+  "askChenKelao": [
+    "相对 07-24 PASS_WITH_NOTE+P-00：V15 是否正确吸收（七域交付待关单、SYS-COV 仍 halt、站牌 B04）？",
+    "计划叙述 status 与盘上 WO.status 是否一致？有无假绿/叙事超前？",
+    "方思 ISSUE 硬编码并入 lint 后续 + Wizard 并入手册 OR：是否污染 B06 主链或可接受并行？",
+    "B07/B13 仍挂 V1 文案是否构成 BLOCK，或允许 NOTE 后先推 acceptance？",
+    "F-017：V15 woDag 与已落盘七张 dependsOn 是否仍对齐？",
+    "下一断点是否同意锁定为「acceptance-gate 七张」？",
+    "联审结论：PASS / PASS_WITH_NOTE / BLOCK；NOTE/BLOCK 请列可执行修复项"
+  ],
+  "explicitNonClaims": [
+    "未宣称七张已关单 / BA 已绿 / 可签批",
+    "未改 version-manifest→B06",
+    "未写 AUDIT-VERDICT（仅 inbox 请求）",
+    "未代消费类脑 wake"
+  ],
+  "outboxCopy": "data/human-vp/outbox/VP-SESSION-AUDIT-20260731-C10-B06-B07-B13-JOINT-V15.json"
+}
