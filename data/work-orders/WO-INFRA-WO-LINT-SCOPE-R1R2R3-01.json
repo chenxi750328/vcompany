@@ -37,7 +37,9 @@
       "WO-MGMT-TRACE-BACKFILL-01 verification",
       "WO-MGMT-B06-INVENTORY-01 verification（另单已修 INV-F003）",
       "WO-DEV-UQ-HEALTH-TRUTH-01 pathScope/verification"
-    ]
+    ],
+    "followOnIssue": "data/issues/ISSUE-20260731-WO-RELEASE-PLAN-HARDCODE.json",
+    "vpAck": "data/human-vp/outbox/VP-ACK-CHENFANGSI-20260731-ISSUE-AND-WIZARD.json"
   },
   "verification": [
     {
@@ -184,5 +186,6 @@
       "missingAny": "checker_invalid_evidence"
     },
     "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
-  }
+  },
+  "progressNote": "[2026-07-31 VP] 采纳 ISSUE-20260731-WO-RELEASE-PLAN-HARDCODE：本单验收关单后，同枝跟进 release-plan-active 指针化（见 VP-ACK-CHENFANGSI-20260731）。勿在本单未验范围外直接改。"
 }
