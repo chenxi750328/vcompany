@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "vp-ack-handoff-v1",
+  "id": "VP-ACK-CHENFANGSI-20260731-ISSUE-AND-WIZARD",
+  "from": "human-vp",
+  "to": "ag-chenfangsi",
+  "at": "2026-07-31T17:10:00+08:00",
+  "absorbs": [
+    "data/human-vp/inbox/chenfangsi-ISSUE-20260731-WO-RELEASE-PLAN-HARDCODE-移交.json",
+    "data/human-vp/inbox/chenfangsi-IPD-Skill-Wizard-MVP设计说明书-移交.json"
+  ],
+  "headline": "两份移交均采纳；硬编码并入 lint 质量轨后续；Wizard 并入 FEAT-IPD-SKILL-HANDBOOK，复用登记枝",
+  "decisions": [
+    {
+      "id": "D1-RELEASE-PLAN-HARDCODE",
+      "refs": {
+        "issue": "data/issues/ISSUE-20260731-WO-RELEASE-PLAN-HARDCODE.json",
+        "proposal": "docs/ops/2026-07-31-wo-release-plan-generic-binding-方案.md",
+        "relatedWo": "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01"
+      },
+      "verdict": "ACCEPT",
+      "schedule": {
+        "mergeInto": "quality_track_follow_on_same_branch",
+        "branch": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+        "note": "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01 现 awaiting_acceptance，不扩该单未验范围。验收关单后，同枝新建/编排 WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01（或等价 id）落地方案 §3.1–3.4；指针缺省跳过、指针在而 plan 缺失则清晰 issue、禁 FileNotFound 崩 --gate；vp-inflow 第二处硬编码一并改走共享库。WO_OVERRIDES 迁数据可分期，不挡止血。"
+      },
+      "priority": "P2_after_lint_wo_acceptance",
+      "notDoingNow": "不另开平行实现枝；不在 main 裸改"
+    },
+    {
+      "id": "D2-IPD-WIZARD-MVP",
+      "refs": {
+        "design": "docs/superpowers/specs/2026-07-31-ipd-wizard-mvp-design.md",
+        "referenceImpl": "docs/superpowers/specs/2026-07-31-ipd-wizard-mvp-reference-impl/",
+        "or": "OR-IPD-VP-B06-001",
+        "feat": "FEAT-IPD-SKILL-HANDBOOK"
+      },
+      "verdict": "ACCEPT_MERGE_INTO_EXISTING_OR",
+      "schedule": {
+        "orLine": "OR-IPD-VP-B06-001 / FEAT-IPD-SKILL-HANDBOOK",
+        "branch": "docs/vp-ipd-skill-b06-handbook",
+        "base": "origin/main",
+        "implOrder": [
+          "A 双语显示名真源 + CLI 渲染",
+          "B Wizard 场景包（含 TE 已 PASS 的交互/非交互）+ 补 P0 缺口：新项目立项场景包",
+          "D 治理：关系三型未实测=UNVERIFIED（文档/矩阵纪律，先于大面积接线）",
+          "C 变更分型⑤a–d 可分期"
+        ],
+        "note": "参考实现只作二次设计输入，不原样合入。开发在登记枝由 VP/派 DEV 落地；陈方思角色=代码评审，不代写实现。与 B06 七域交付验收并行不抢主链；handbook 枝勿与 auditfix lint 枝混提。"
+      },
+      "priority": "parallel_docs_track_after_or_equal_b06_delivery_acceptance",
+      "thanks": "活文件已还原 main、未抢工，处置正确"
+    }
+  ],
+  "askChenFangSi": [
+    "ISSUE-20260731 请改 status=accepted_scheduled（或等价），closure 等指针化 WO 验真后再关",
+    "Wizard：评审时以 designDoc §成功标准 A/B/D 为门，勿要求参考实现逐文件合入"
+  ],
+  "vpNext": [
+    "关单 WO-INFRA-WO-LINT-SCOPE-R1R2R3-01（若证据齐）后编排 RELEASE-PLAN-ACTIVE-POINTER WO",
+    "handbook 枝从 main 续作时绑定本 ACK + 设计说明书"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "issue-v1",
+  "issueId": "ISSUE-20260731-WO-RELEASE-PLAN-HARDCODE",
+  "title": "wo-verify-command-lint 通用 gate 强耦合 C10 专属发布计划文件，无优雅降级导致 --gate 崩溃",
+  "reportedBy": "ag-chenfangsi",
+  "registeredBy": "ag-chenfangsi",
+  "at": "2026-07-31T16:20:00+08:00",
+  "severity": "P2",
+  "priority": "normal",
+  "status": "accepted_scheduled",
+  "issueType": "design_defect",
+  "component": "scripts/wo_release_plan_lib.py, scripts/wo-verify-command-lint.py, scripts/vp-inflow-process-gate.py",
+  "discoveryPhase": "testing",
+  "owner": "vp-陈小五",
+  "woRef": "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01",
+  "affects": "所有走 wo-verify-command-lint --gate 的 WO（不分 kind）；未来进入 C11/下一里程碑时同样会再犯",
+  "description": {
+    "phenomenon": "在 feature/ipd-compose-wizard-mvp 分支（从 origin/main 切出）上，对任意 WO 跑 `python3 scripts/wo-verify-command-lint.py --wo <wo.json> --gate` 均崩溃退出，检查无法完成。",
+    "reproduceSteps": [
+      "1. cd /home/cx/vcompany（origin/main 基础的 checkout，未拉取 feature/b06-auditfix-checklist-rebuild-wo01-04）",
+      "2. 构造任意 dry-run WO json",
+      "3. python3 scripts/wo-verify-command-lint.py --wo <wo.json> --gate",
+      "4. 崩溃：FileNotFoundError: data/ops/vc-v1-c10-release-plan-v1.json"
+    ],
+    "expectedBehavior": "通用 gate 工具不应因为一份特定里程碑（C10）的发布计划文件缺失而整体崩溃；应能优雅降级（不适用则跳过）或给出清晰可读的一行 issue，而不是未捕获异常",
+    "actualBehavior": "wo_release_plan_lib.py 将 PLAN_PATH、BUILD_RE、允许的里程碑取值（C10|pre-C10）全部硬编码为 C10 专属常量；wo-verify-command-lint.py 第 466 行无条件调用 lint_release_plan(wo)，load_release_plan() 对文件不存在无任何处理，异常直接向上抛出未被捕获",
+    "evidence": {
+      "codeRef": "scripts/wo_release_plan_lib.py:2,12,16,478（模块 docstring/PLAN_PATH/BUILD_RE/milestone 校验均硬编码 C10）；scripts/wo-verify-command-lint.py:465-468（仅 catch ImportError，未 catch FileNotFoundError）；scripts/vp-inflow-process-gate.py:212（重复硬编码同一路径字面量，绕开共享库）",
+      "testRef": "docs/ops/2026-07-30-ipd-scenario-coverage-测试用例_V2.md · TC-SC01-E2E-01 / TC-SC02-E2E-02（TE 陈正齐实测，两条端到端闭环用例均因此 BLOCK）",
+      "crossCheckRef": "陈小五 feature/b06-auditfix-checklist-rebuild-wo01-04 分支（worktree /home/cx/.cursor/worktrees/b06-auditfix-f017）已有更新版 wo-verify-command-lint.py + 该发布计划文件存在，该分支上大概率不崩溃——但硬编码耦合的架构问题在该分支上依然成立"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "任何基于 origin/main（或该 C10 计划文件尚未落地的 checkout）跑 --gate 的 WO；未来 C10 结项进入下一里程碑时，即便文件路径问题解决，milestone 允许值/build 正则硬编码依然会导致新里程碑 WO 被误判",
+    "functional": "阻断——通用机械 gate 检查无法执行，影响所有依赖它的 WO 关单/派发流程（编排器契约 G2 反作弊 lint）",
+    "data": "无数据损坏",
+    "duration": "自本次测试发现起（2026-07-31），影响范围与持续时间取决于该文件何时随 VP 分支并入 main",
+    "selfHealing": false,
+    "affectedAgents": [
+      "所有走 vc-wo-orchestrate G2 lint 的 WO 执行方"
+    ]
+  },
+  "rootCauseAnalysis": {
+    "fiveWhy": [
+      {
+        "why": "为何 --gate 崩溃？",
+        "answer": "load_release_plan() 打开一个不存在的文件，未捕获异常"
+      },
+      {
+        "why": "为何文件在这个 checkout 上不存在？",
+        "answer": "该文件属于 VP 正在推进但尚未并入 main 的发布计划工作（feature/b06-auditfix-checklist-rebuild-wo01-04 / feature/c10-release-plan-v2-b06-b07-b13）"
+      },
+      {
+        "why": "为何一份未落地的分支产物能让通用工具崩溃？",
+        "answer": "wo_release_plan_lib.py 把 C10 这一次发布的专属路径/正则/里程碑取值硬编码成模块级常量，而不是从可配置的间接层读取"
+      },
+      {
+        "why": "为何会硬编码成模块常量？",
+        "answer": "该库最初就是为 C10 这一次发布量身定做（模块 docstring 明写「WO ↔ C10 release plan 绑定」），写的时候没有考虑跨里程碑复用"
+      },
+      {
+        "why": "根本原因",
+        "answer": "通用 gate 检查链条（--gate）缺少'某检查是否适用于当前 checkout/里程碑'的判定层，一次性项目产物被直接当成永久基础设施依赖"
+      }
+    ],
+    "rootCauseCategory": [
+      "Design（缺少通用性抽象层）"
+    ],
+    "rootCauseStatement": "release-plan 绑定检查从设计之初就是 C10 专属实现，未经参数化/间接层改造就被接入面向全体 WO 的通用 gate 链条，导致里程碑切换或文件未就绪时无优雅降级。"
+  },
+  "proposedFix": {
+    "description": "见方案文档 docs/ops/2026-07-31-wo-release-plan-generic-binding-方案.md：新增里程碑无关的指针配置 data/ops/release-plan-active-v1.json，wo_release_plan_lib.py 从指针动态读取 PLAN_PATH/BUILD_RE/允许里程碑值，指针缺失则跳过检查（不适用），指针存在但目标文件缺失则返回清晰 issue 而非未捕获异常；WO_OVERRIDES 建议迁移为 plan 文件内数据。",
+    "proposedOwner": "vp-陈小五（并入现有 WO-INFRA-WO-LINT-SCOPE-R1R2R3-01 / feature/b06-auditfix-checklist-rebuild-wo01-04，不建议另开分支重复实现）",
+    "verification": "在无 release-plan-active-v1.json 的 checkout（如本次的 feature/ipd-compose-wizard-mvp）上跑 --gate 不再崩溃且明确输出'跳过/不适用'；在 VP 分支上功能不回退（仍能正确校验 C10 WO 归属）"
+  },
+  "traceabilityReport": {
+    "lateralSpread": [
+      {
+        "scope": "scripts/vp-inflow-process-gate.py 第 212 行",
+        "method": "grep 全仓搜索 vc-v1-c10-release-plan-v1.json 字面量引用",
+        "conclusion": "存在第二处独立硬编码同一路径，未走共享库，建议一并纳入本次修复范围"
+      }
+    ],
+    "historicalSimilar": "无记录",
+    "newlyExposed": [
+      "wo_release_plan_lib.py / wo-verify-command-lint.py / vp-inflow-process-gate.py 三个脚本此前长期未提交 git（main 分支树上不存在，仅本地未跟踪文件），docs/04-ops/roles/编排器.md 自身也标注该 lint 工具'当前是孤儿'——本 issue 聚焦硬编码耦合问题，孤儿入库进度由 VP 自行掌握，不在本 issue 范围内重复跟踪"
+    ]
+  },
+  "history": [
+    {
+      "ts": "2026-07-31T16:20:00+08:00",
+      "by": "ag-chenfangsi",
+      "status": "open",
+      "note": "IPD 场景覆盖有效性验证（TE 端到端闭环用例）撞见崩溃，追查根因后立案；已核实 VP 现有分支覆盖该功能，本次不另开实现分支，方案投递 VP inbox 供采纳"
+    },
+    {
+      "ts": "2026-07-31T17:05:24+08:00",
+      "by": "human-vp",
+      "status": "accepted_scheduled",
+      "note": "采纳陈方思方案；并入质量轨后续，不另开平行枝"
+    }
+  ],
+  "closureCriteria": {
+    "codeFixed": false,
+    "verificationPassed": false,
+    "improvementsTracked": true,
+    "lateralSweepDone": true,
+    "approvalRequired": false,
+    "note": "是否/何时采纳本方案由 VP 决定；关单前须在 VP 分支上补跑一次 --gate 冒烟验证"
+  },
+  "createdAt": "2026-07-31T16:20:00+08:00",
+  "updatedAt": "2026-07-31T17:05:24+08:00",
+  "vpDecision": {
+    "at": "2026-07-31T17:05:24+08:00",
+    "verdict": "ACCEPT",
+    "ackRef": "data/human-vp/outbox/VP-ACK-CHENFANGSI-20260731-ISSUE-AND-WIZARD.json",
+    "schedule": "After WO-INFRA-WO-LINT-SCOPE-R1R2R3-01 acceptance; same branch feature/b06-auditfix-checklist-rebuild-wo01-04; follow-on WO for release-plan-active pointer + graceful skip"
+  }
+}
