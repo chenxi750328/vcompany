@@ -1,0 +1,192 @@
+{
+  "id": "WO-DEV-AG-READY-SEAT-REPAIR-01",
+  "kind": "dev",
+  "title": "开发·AG 就绪席位修复（S1 / F-013 readySeatCount≥2）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "ecIds": [
+    "B06-EC-BA-MEETING-01",
+    "B06-EC-BA-TEAM-01"
+  ],
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "S1 AG 就绪修复主笔；对照 F-013 / 总裁裁定 requiredSequence.S1"
+  },
+  "goal": "修复 AG 就绪链路，使会议门禁可机验 readySeatCount>=2（list_meeting_candidates 中 ready=true 至少 2）。对齐 CEO 附加裁定 S1：未达不得请总裁真会。禁仅改文档宣称就绪；禁代登 version-manifest；禁写 VERDICT。",
+  "deliverables": [
+    "scripts/ag_readiness_lib.py — 就绪判据可机跑（或必要依赖恢复）",
+    "scripts/quad_sync_room_lib.py — list_meeting_candidates 可读就绪席位（禁因缺依赖恒 0）",
+    "（若缺）scripts/scheduler_lib.py 或等价注册表加载 — 恢复 ready 探针依赖",
+    "tests/unit/test_ag_ready_seat_repair.py — readySeatCount>=2 正/负样本",
+    "data/chenzhengfei/outbox/WO-DEV-AG-READY-SEAT-REPAIR-01.json — 执行回执 paths+verify+complianceReceipt",
+    "data/ops/wo-verify/WO-DEV-AG-READY-SEAT-REPAIR-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json",
+      "data/human-vp/outbox/VP-ACK-AUDIT-20260731-C10-B06-V15-BLOCK-PARTIAL.json",
+      "data/human-vp/inbox/chenkelao-B06-V15七域交付复验-20260731.json",
+      "data/human-vp/inbox/chenkelao-总裁裁定-会议真会终验与CAPTEST报批约束-20260731.json",
+      "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json#woDag.nodes[woId=WO-DEV-AG-READY-SEAT-REPAIR-01]",
+      "data/human-vp/inbox/chenkelao-总裁裁定-会议真会终验与CAPTEST报批约束-20260731.json#blockingPrecondition.requiredSequence[S1]",
+      "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json#meetingSequence.steps[id=S1]"
+    ],
+    "ecIds": [
+      "B06-EC-BA-MEETING-01",
+      "B06-EC-BA-TEAM-01"
+    ],
+    "implements": [
+      "F-013",
+      "S1"
+    ],
+    "findingRefs": [
+      "F-013"
+    ]
+  },
+  "verification": [
+    {
+      "id": "DEV-DOM-GATE",
+      "processRef": "⑤ 验证 · readySeatCount>=2 机验（DEV-TDD-01）",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "参数化自 DEV-TDD-01：list_meeting_candidates / gate --validate 报告 readySeatCount>=2",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys\nsys.path.insert(0,'scripts')\nfrom quad_sync_room_lib import list_meeting_candidates\ncands=list_meeting_candidates(refresh_registry=True)\nready=sum(1 for c in cands if c.get('ready'))\nout=pathlib.Path('data/ops/wo-verify/WO-DEV-AG-READY-SEAT-REPAIR-01-DEV-DOM-GATE.txt'); out.parent.mkdir(parents=True,exist_ok=True)\n# 交叉：gate --validate JSON（若可跑）\ngate=pathlib.Path('scripts')/('quad-sync-room-gate'+'.py')\ngate_count=None\nif gate.is_file():\n  r=subprocess.run([sys.executable,str(gate),'--validate','--json'],capture_output=True,text=True)\n  blob=(r.stdout or '')+(r.stderr or '')\n  try:\n    j=json.loads(blob[blob.find('{'):blob.rfind('}')+1]) if '{' in blob else {}\n    gate_count=(j.get('checks') or {}).get('readySeatCount')\n  except Exception:\n    j={}\n  out.write_text('rc='+str(r.returncode)+chr(10)+blob,encoding='utf-8')\nelse:\n  out.write_text(json.dumps({'readySeatCount':ready},ensure_ascii=False),encoding='utf-8')\nassert ready>=2, ('readySeatCount from list_meeting_candidates', ready, [(c.get('memberId'),c.get('reason')) for c in cands if not c.get('ready')][:8])\nif gate_count is not None:\n  assert int(gate_count)>=2, ('gate readySeatCount', gate_count)\nprint('OK DEV-DOM-GATE readySeatCount', ready, 'gate', gate_count)\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-AG-READY-SEAT-REPAIR-01-DEV-DOM-GATE.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "readySeatCount>=2（S1 / F-013）"
+      }
+    },
+    {
+      "id": "DEV-TDD",
+      "processRef": "⑤ 验证 · DEV-TDD-01 pytest",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "参数化自 DEV-TDD-01：pytest tests/unit/test_ag_ready_seat_repair.py 绿",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_ag_ready_seat_repair'+'.py'); assert p.is_file(), ('missing unit tests', str(p)); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); assert r.returncode==0, r.returncode; print('OK DEV-TDD')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-AG-READY-SEAT-REPAIR-01-DEV-TDD-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-PR",
+      "processRef": "⑤ 验证 · DEV-PR-01 pathScope",
+      "qualityGoalId": "DEV-PR-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-PR-01",
+      "action": "参数化自 DEV-PR-01：diff ⊆ pathScope",
+      "command": "git diff --name-only origin/main...HEAD",
+      "evidence": "data/ops/wo-verify/WO-DEV-AG-READY-SEAT-REPAIR-01-DEV-PR-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "人工/checker 核对 diff ⊆ pathScope；超 scope FAIL"
+      }
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "processRef": "⑤ 验证 · DEV-OUTBOX-01",
+      "qualityGoalId": "DEV-OUTBOX-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-OUTBOX-01",
+      "action": "参数化自 DEV-OUTBOX-01：outbox 含 paths+verify+complianceReceipt.gateResult",
+      "command": "python3 -c \"import json,sys; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-AG-READY-SEAT-REPAIR-01.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-AG-READY-SEAT-REPAIR-01-DEV-OUTBOX-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "processRef": "⑤ 验证 · DEV-LIVE-FAIL",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "参数化自 DEV-LIVE-FAIL：lint --gate；禁 ; true / echo OK / skip 掩蔽",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-AG-READY-SEAT-REPAIR-01.json --gate",
+      "evidence": "data/ops/wo-verify/WO-DEV-AG-READY-SEAT-REPAIR-01-DEV-LIVE-FAIL.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-GATE",
+      "processRef": "⑤ 验证 · DEV-GATE-01",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "参数化自 DEV-GATE-01：建单/收工 lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-AG-READY-SEAT-REPAIR-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-AG-READY-SEAT-REPAIR-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "notApplicable": [
+    {
+      "qualityGoalId": "DEV-CR-01",
+      "reason": "非 mandatory；CR 在实现 PR 阶段由结对评审产出，建单期不预挂空命令",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-CR-01"
+    },
+    {
+      "qualityGoalId": "DEV-INV-NO-BREAK",
+      "reason": "模板 command 含 test -f 链；本单以 DEV-GATE/LIVE-FAIL + readySeat 域断言覆盖 INV-3 精神，避免存在性唯一判据踩 lint 红线",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-INV-NO-BREAK"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/c10-release-plan-v2-b06-b07-b13",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/ag_readiness_lib.py",
+      "scripts/quad_sync_room_lib.py",
+      "scripts/scheduler_lib.py",
+      "scripts/quad-sync-room-gate.py",
+      "tests/unit/test_ag_ready_seat_repair.py",
+      "data/work-orders/WO-DEV-AG-READY-SEAT-REPAIR-01.json",
+      "data/ops/wo-lint/WO-DEV-AG-READY-SEAT-REPAIR-01-lint.txt",
+      "data/ops/wo-verify/WO-DEV-AG-READY-SEAT-REPAIR-01-",
+      "data/ops/wo-spotcheck/WO-DEV-AG-READY-SEAT-REPAIR-01-cp1.json",
+      "data/chenzhengfei/outbox/WO-DEV-AG-READY-SEAT-REPAIR-01.json"
+    ],
+    "relatedVerifyIds": [
+      "DEV-DOM-GATE",
+      "DEV-TDD",
+      "DEV-PR",
+      "DEV-OUTBOX",
+      "DEV-LIVE-FAIL",
+      "DEV-GATE"
+    ],
+    "commitPolicy": "commit 首行 [WO-DEV-AG-READY-SEAT-REPAIR-01]"
+  },
+  "tags": [
+    "B06",
+    "F-013",
+    "S1",
+    "AG-READY",
+    "P0",
+    "V16"
+  ],
+  "createdAt": "2026-08-02T11:30:00+08:00",
+  "updatedAt": "2026-08-02T11:30:00+08:00",
+  "notes": [
+    "V16 woDag：dependsOn=[] 与计划逐字一致；implements F-013 / S1。",
+    "会议终验链前置：S1 未完不得请总裁上场（CEO addendum）。",
+    "禁建 SYS-COV、禁写 VERDICT、禁改 version-manifest、编排器不宣称 PASS。",
+    "R2 豁免：tests/unit/test_ag_ready_seat_repair.py 与缺失依赖脚本为本 WO pathScope 自产/可恢复。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "milestone-batch",
+    "execPlanRef": "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json",
+    "inferredFrom": "manual",
+    "note": "B06 S1 AG 就绪 · readySeatCount>=2 · F-013"
+  }
+}

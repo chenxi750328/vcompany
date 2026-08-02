@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01",
+  "checkedAt": "2026-08-02T11:26:23+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "INFRA-R1-SPLIT",
+          "INFRA-SCRIPT-01"
+        ],
+        [
+          "INFRA-R2-PROVENANCE",
+          "INFRA-REGISTRY-01"
+        ],
+        [
+          "INFRA-R4-MEETING-AUTH",
+          "INFRA-NO-EXIST-01"
+        ],
+        [
+          "INFRA-R5-DUAL-SRC",
+          "INFRA-SCRIPT-01"
+        ],
+        [
+          "INFRA-F022-LIVE-FAIL",
+          "INFRA-NO-EXIST-01"
+        ],
+        [
+          "INFRA-TDD",
+          "INFRA-SCRIPT-01"
+        ],
+        [
+          "INFRA-OUTBOX",
+          "INFRA-PEER-OUTBOX-01"
+        ],
+        [
+          "INFRA-GATE",
+          "INFRA-GATE-01"
+        ],
+        [
+          "INFRA-MANIFEST",
+          "INFRA-MANIFEST-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

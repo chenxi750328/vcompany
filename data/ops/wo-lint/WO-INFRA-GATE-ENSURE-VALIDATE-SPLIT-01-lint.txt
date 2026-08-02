@@ -1,0 +1,13 @@
+/home/cx/vcompany/scripts/wo-verify-command-lint.py:200: DeprecationWarning: invalid escape sequence '\s'
+  body = bytes(body, "utf-8").decode("unicode_escape")
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01.json": []
+  },
+  "warnings": {
+    "WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01.json": [
+      "WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01: tip diff outside pathScope (R3): ['data/chenfangduan/AGENTS.md', 'data/chenfangjin/AGENTS.md', 'data/chenfangse/AGENTS.md', 'data/chenfangsi/AGENTS.md', 'data/chenfangwu/AGENTS.md', 'data/chenfangxian/AGENTS.md', 'data/chenfangzhu/AGENTS.md', 'data/chenkelao/AGENTS.md'] …(+127) (扩 CCB scope 或缩提交后再 lint)"
+    ]
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "id": "WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01",
+  "kind": "infra",
+  "title": "INFRA·域门禁造验分离（F-021 R1/R2/R4/R5 + F-022 部分）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "vcompany-v1",
+  "ecIds": [
+    "B06-EC-BA-STANDARDS-01"
+  ],
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "L3 无独立 infra 岗；门禁脚本属 DEV pathScope。结对可审运维陈正秋。"
+  },
+  "goal": "实现 F-021 R1/R2/R4/R5 与 F-022 部分：域门禁造验分离（ensure/bootstrap 移出 --gate，独立 --seed）；seed 产物带 provenance{seededBy,seededAt,syntheticTrue} 且 synthetic 不计覆盖；会议真实性判据（纪要语义相关/禁同微秒批量/readySeatCount>0）；双真源收敛（meetings/<id>.json 与 meetings/<id>/ 同源）；LIVE-FAIL 真负例或如实撤声明。禁代登 version-manifest；禁写 VERDICT；禁开 SYS-COV。",
+  "deliverables": [
+    "scripts/quad-sync-room-gate.py — --gate/--validate 验收态禁 ensure；独立 --seed；R4 真实性 + R5 双真源",
+    "scripts/capability-exam-gate.py — --gate 默认禁 bootstrap；独立 --seed；provenance 遇 synthetic 降级判红",
+    "tests/unit/test_gate_ensure_validate_split.py — R1/R2/R4/R5 正负样本",
+    "tests/unit/test_gate_live_fail_negative.py — F-022 真负例（坏样本→判红）或 outbox 记录撤声明路径",
+    "（可选）scripts/wo-verify-command-lint.py — 同 WO 内不同 verifyId command 逐字相同告警（F-022 建议 R4）",
+    "data/chenzhengfei/outbox/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01.json — 执行回执 paths+verify+complianceReceipt",
+    "data/ops/wo-verify/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json",
+      "data/human-vp/outbox/VP-ACK-AUDIT-20260731-C10-B06-V15-BLOCK-PARTIAL.json",
+      "data/human-vp/inbox/chenkelao-B06-V15七域交付复验-20260731.json",
+      "data/human-vp/inbox/chenkelao-总裁裁定-会议真会终验与CAPTEST报批约束-20260731.json",
+      "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json#woDag.nodes[woId=WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01]",
+      "data/human-vp/inbox/chenkelao-B06-V15七域交付复验-20260731.json#newFindings[id=F-021]",
+      "data/human-vp/inbox/chenkelao-B06-V15七域交付复验-20260731.json#newFindings[id=F-022]"
+    ],
+    "ecIds": [
+      "B06-EC-BA-STANDARDS-01"
+    ],
+    "implements": [
+      "F-021-R1",
+      "F-021-R2",
+      "F-021-R4",
+      "F-021-R5",
+      "F-022-partial"
+    ],
+    "findingRefs": [
+      "F-021",
+      "F-022"
+    ]
+  },
+  "verification": [
+    {
+      "id": "INFRA-R1-SPLIT",
+      "processRef": "⑤ 验证 · F-021 R1 造验分离（INFRA-SCRIPT-01）",
+      "qualityGoalId": "INFRA-SCRIPT-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-SCRIPT-01",
+      "action": "参数化自 INFRA-SCRIPT-01：quad-sync-room-gate / capability-exam-gate 须有独立 --seed；--gate 验收路径不得默认 ensure/bootstrap",
+      "command": "python3 -c \"import ast,pathlib,sys\n\ndef has_seed_arg(src: str) -> bool:\n  return ('--seed' in src) and ('add_argument' in src)\n\ndef gate_calls_ensure(tree: ast.AST) -> bool:\n  # --gate 主路径若仍调用 ensure_meeting_loop / bootstrap_minimal_delivery → FAIL\n  bad=set()\n  for n in ast.walk(tree):\n    if isinstance(n, ast.Call):\n      f=n.func\n      name=''\n      if isinstance(f, ast.Name): name=f.id\n      elif isinstance(f, ast.Attribute): name=f.attr\n      if name in ('ensure_meeting_loop','bootstrap_minimal_delivery'):\n        bad.add(name)\n  return bool(bad)\n\nfor name in ('quad-sync-room-gate','capability-exam-gate'):\n  p=pathlib.Path('scripts')/(name+'.py'); assert p.is_file(), ('missing', str(p))\n  src=p.read_text(encoding='utf-8'); assert has_seed_arg(src), (name,'missing --seed')\n  tree=ast.parse(src)\n  # 定位 run_gate / main 中 --gate 不得再 ensure：要求源码出现 validate-only 契约字样且 run_gate 不再调用 ensure*\n  if name=='quad-sync-room-gate':\n    assert 'ensure_meeting_loop' in src\n    # run_gate 函数体不得调用 ensure_meeting_loop\n    for n in tree.body:\n      if isinstance(n, ast.FunctionDef) and n.name=='run_gate':\n        body_src=ast.get_source_segment(src, n) or ''\n        assert 'ensure_meeting_loop' not in body_src, (name,'run_gate still ensures')\n  if name=='capability-exam-gate':\n    for n in tree.body:\n      if isinstance(n, ast.FunctionDef) and n.name=='run_gate':\n        # 默认 bootstrap 须为 False，或 --gate 路径显式 bootstrap=False\n        defs=list(zip(n.args.args[-len(n.args.defaults):], n.args.defaults)) if n.args.defaults else []\n        boot=[]\n        for a,d in defs:\n          if a.arg=='bootstrap':\n            boot.append(getattr(d,'value',None) if isinstance(d,ast.Constant) else None)\n        assert boot==[False] or ('bootstrap=False' in (ast.get_source_segment(src,n) or '')), (name,'run_gate bootstrap default must be False')\nprint('OK INFRA-R1-SPLIT')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-INFRA-R1-SPLIT.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "INFRA-R2-PROVENANCE",
+      "processRef": "⑤ 验证 · F-021 R2 造件溯源（INFRA-REGISTRY-01）",
+      "qualityGoalId": "INFRA-REGISTRY-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-REGISTRY-01",
+      "action": "参数化自 INFRA-REGISTRY-01：seed 路径写 provenance.syntheticTrue；门禁遇 synthetic 不计覆盖并降级判红（源码契约可机验）",
+      "command": "python3 -c \"import pathlib,re,sys\nneed=['provenance','syntheticTrue','seededBy','seededAt']\nfor name in ('quad-sync-room-gate','capability-exam-gate'):\n  src=(pathlib.Path('scripts')/(name+'.py')).read_text(encoding='utf-8')\n  miss=[k for k in need if k not in src]\n  assert not miss, (name,'provenance keys missing', miss)\n  assert re.search(r'synthetic', src) and (re.search(r'不计|not.?count|exclude|skip.*synthetic|synthetic.*红|ok\\s*=\\s*False', src, re.I) or 'syntheticTrue' in src), (name,'synthetic must degrade gate')\nprint('OK INFRA-R2-PROVENANCE')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-INFRA-R2-PROVENANCE.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "INFRA-R4-MEETING-AUTH",
+      "processRef": "⑤ 验证 · F-021 R4 会议真实性（INFRA-NO-EXIST-01）",
+      "qualityGoalId": "INFRA-NO-EXIST-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-NO-EXIST-01",
+      "action": "参数化自 INFRA-NO-EXIST-01：validate 含纪要语义相关/禁同微秒批量/readySeatCount>0 真实性判据（非仅存在性）",
+      "command": "python3 -c \"import pathlib,re,sys\nsrc=pathlib.Path('scripts')/('quad-sync-room-gate'+'.py').read_text(encoding='utf-8')\nchecks=[\n  (r'readySeatCount\\s*[>=].*0|ready_count\\s*[>=]\\s*1|readySeatCount.*>\\s*0|ready_count\\s*<\\s*1', 'readySeatCount>0'),\n  (r'micro|同微秒|timestamp|ts_discrete|batch', 'timestamp discreteness'),\n  (r'template|模板|语义|semantic|minutes.*summary|summary.*turn', 'semantic/minutes authenticity'),\n]\nmiss=[]\nfor pat,label in checks:\n  if not re.search(pat, src, re.I):\n    miss.append(label)\nassert not miss, ('R4 authenticity criteria missing', miss)\n# 验收态须可 --validate\nassert '--validate' in src\nprint('OK INFRA-R4-MEETING-AUTH')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-INFRA-R4-MEETING-AUTH.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "INFRA-R5-DUAL-SRC",
+      "processRef": "⑤ 验证 · F-021 R5 双真源收敛（INFRA-SCRIPT-01）",
+      "qualityGoalId": "INFRA-SCRIPT-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-SCRIPT-01",
+      "action": "参数化自 INFRA-SCRIPT-01：统一 meetings/<id>.json 与 meetings/<id>/ 读取真源（同源或显式 sync 断言）",
+      "command": "python3 -c \"import pathlib,re,sys\nsrc=pathlib.Path('scripts')/('quad-sync-room-gate'+'.py').read_text(encoding='utf-8')\n# 须出现双真源收敛逻辑：json 与 dir 交叉核对 / sync / singleSource\nok=bool(re.search(r'dual|双真源|single.?source|sync.*meeting|meeting_json.*turns|canonical', src, re.I))\nassert ok, 'R5 dual-source convergence logic missing in quad-sync-room-gate'\nprint('OK INFRA-R5-DUAL-SRC')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-INFRA-R5-DUAL-SRC.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "INFRA-F022-LIVE-FAIL",
+      "processRef": "⑤ 验证 · F-022 LIVE-FAIL 真负例或撤声明（INFRA-NO-EXIST-01）",
+      "qualityGoalId": "INFRA-NO-EXIST-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-NO-EXIST-01",
+      "action": "参数化自 INFRA-NO-EXIST-01：须有坏样本真负例 pytest 绿，或 outbox 明示撤 DEV-LIVE-FAIL 声明（不许留名不留实）",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys\nneg=pathlib.Path('tests/unit')/('test_gate_live_fail_negative'+'.py')\noutbox=pathlib.Path('data/chenzhengfei/outbox')/('WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01'+'.json')\nif neg.is_file():\n  r=subprocess.run([sys.executable,'-m','pytest',str(neg),'-q','--tb=short']); assert r.returncode==0, r.returncode\n  print('OK INFRA-F022 via true-negative', neg)\nelif outbox.is_file():\n  o=json.loads(outbox.read_text(encoding='utf-8')); blob=json.dumps(o,ensure_ascii=False)\n  assert ('withdraw' in blob.lower() or '撤' in blob or 'DEV-LIVE-FAIL' in blob) and ('F-022' in blob or 'live fail' in blob.lower() or '撤声明' in blob), 'outbox must document LIVE-FAIL withdraw'\n  print('OK INFRA-F022 via withdraw claim')\nelse:\n  raise SystemExit('deliver tests/unit/test_gate_live_fail_negative.py OR outbox withdraw note')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-INFRA-F022-LIVE-FAIL.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "INFRA-TDD",
+      "processRef": "⑤ 验证 · 单元测试绿（INFRA-SCRIPT-01）",
+      "qualityGoalId": "INFRA-SCRIPT-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-SCRIPT-01",
+      "action": "参数化自 INFRA-SCRIPT-01：pytest tests/unit/test_gate_ensure_validate_split.py 绿",
+      "command": "python3 -c \"import pathlib,subprocess,sys; p=pathlib.Path('tests/unit')/('test_gate_ensure_validate_split'+'.py'); assert p.is_file(), ('missing unit tests', str(p)); r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short']); assert r.returncode==0, r.returncode; print('OK INFRA-TDD')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-INFRA-TDD.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "INFRA-OUTBOX",
+      "processRef": "⑤ 验证 · peer/outbox 可兑（INFRA-PEER-OUTBOX-01）",
+      "qualityGoalId": "INFRA-PEER-OUTBOX-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-PEER-OUTBOX-01",
+      "action": "参数化自 INFRA-PEER-OUTBOX-01：outbox 含 paths+verify+complianceReceipt.gateResult",
+      "command": "python3 -c \"import json,sys; o=json.load(open('data/chenzhengfei/outbox/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01.json')); assert o.get('verify') and o.get('paths'); cr=o.get('complianceReceipt',{}); assert cr.get('gateResult') in ('PASS','FAIL'); assert all(v.get('exitCode') is not None for v in o.get('verify',[])), 'peer/outbox verify exitCode 可兑'\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-INFRA-PEER-OUTBOX-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "INFRA-GATE",
+      "processRef": "⑤ 验证 · 建单/收工 lint（INFRA-GATE-01）",
+      "qualityGoalId": "INFRA-GATE-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-GATE-01",
+      "action": "参数化自 INFRA-GATE-01：wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "INFRA-MANIFEST",
+      "processRef": "⑤ 验证 · 禁代登 version-manifest（INFRA-MANIFEST-01）",
+      "qualityGoalId": "INFRA-MANIFEST-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-MANIFEST-01",
+      "action": "参数化自 INFRA-MANIFEST-01：工作区 diff 不得触碰 version-manifest",
+      "command": "python3 -c \"import subprocess,sys; d=subprocess.check_output(['git','diff','--name-only','HEAD'],text=True); assert 'version-manifest' not in d.lower(), 'touched version-manifest'; print('OK INFRA-MANIFEST')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-INFRA-MANIFEST-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "notApplicable": [
+    {
+      "qualityGoalId": "INFRA-ROLLBACK-01",
+      "reason": "非 mandatory；本单非脚本恢复类",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-ROLLBACK-01"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/c10-release-plan-v2-b06-b07-b13",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/quad-sync-room-gate.py",
+      "scripts/capability-exam-gate.py",
+      "scripts/wo-verify-command-lint.py",
+      "tests/unit/test_gate_ensure_validate_split.py",
+      "tests/unit/test_gate_live_fail_negative.py",
+      "data/role-standards/checklists/infra-v1.json",
+      "data/work-orders/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01.json",
+      "data/ops/wo-lint/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-lint.txt",
+      "data/ops/wo-verify/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-",
+      "data/ops/wo-spotcheck/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01-cp1.json",
+      "data/chenzhengfei/outbox/WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01.json"
+    ],
+    "relatedVerifyIds": [
+      "INFRA-R1-SPLIT",
+      "INFRA-R2-PROVENANCE",
+      "INFRA-R4-MEETING-AUTH",
+      "INFRA-R5-DUAL-SRC",
+      "INFRA-F022-LIVE-FAIL",
+      "INFRA-TDD",
+      "INFRA-OUTBOX",
+      "INFRA-GATE",
+      "INFRA-MANIFEST"
+    ],
+    "commitPolicy": "commit 首行 [WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01]"
+  },
+  "tags": [
+    "B06",
+    "F-021",
+    "F-022",
+    "GATE-SPLIT",
+    "P0",
+    "V16"
+  ],
+  "createdAt": "2026-08-02T11:30:00+08:00",
+  "updatedAt": "2026-08-02T11:30:00+08:00",
+  "notes": [
+    "V16 woDag：dependsOn=[] 与计划逐字一致；implements F-021-R1/R2/R4/R5 + F-022-partial。",
+    "checklist 锚定 infra-v1（本枝自 27b648f 恢复落盘，供 G3/kind-map）。",
+    "禁建 SYS-COV、禁写 VERDICT、禁改 version-manifest、编排器不宣称 PASS。",
+    "R2 豁免：tests/unit/test_gate_* 为本 WO pathScope 自产，建单时尚未物化。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "infra-cross-cut",
+    "execPlanRef": "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json",
+    "inferredFrom": "manual",
+    "note": "B06 造验分离门禁改造 · B06-EC-BA-STANDARDS-01 · F-021/F-022"
+  }
+}
