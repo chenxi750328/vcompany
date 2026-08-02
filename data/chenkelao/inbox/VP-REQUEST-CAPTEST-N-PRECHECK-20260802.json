@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "vp-request-precheck-v1",
+  "id": "VP-REQUEST-CAPTEST-N-PRECHECK-20260802",
+  "from": "human-vp",
+  "to": "ag-chenkelao",
+  "at": "2026-08-02T11:30:00+08:00",
+  "subject": "请对 CAPTEST N 方案做 C1–C7 pre-check（报总裁前）",
+  "briefRef": "data/ops/president-signoff/PRESIDENT-BRIEF-20260802-CAPTEST-N-PROPOSAL.md",
+  "ackRef": "data/human-vp/outbox/VP-ACK-AUDIT-20260731-C10-B06-V15-BLOCK-PARTIAL.json",
+  "ask": "只核 C1–C7 合规性，不替总裁定 N；结论请 inbox 回 VP",
+  "proposedN": 8
+}
