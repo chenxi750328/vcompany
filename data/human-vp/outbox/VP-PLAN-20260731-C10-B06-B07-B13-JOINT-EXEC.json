@@ -3,7 +3,9 @@
   "id": "VP-PLAN-20260731-C10-B06-B07-B13-JOINT-EXEC",
   "from": "human-vp",
   "at": "2026-07-31T17:15:00+08:00",
-  "supersedes": ["VP-PLAN-20260724-C10-B06-B07-B13-JOINT-EXEC.json"],
+  "supersedes": [
+    "VP-PLAN-20260724-C10-B06-B07-B13-JOINT-EXEC.json"
+  ],
   "headline": "V15 联审包：盘上七域交付待关单；方思硬编码/Wizard 已裁定并入；请克劳复审主链是否仍齐",
   "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
   "ceoDecisionRef": "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json",
@@ -25,12 +27,17 @@
     {
       "build": "B07",
       "ref": "data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json",
-      "pending": ["reuse_or_reopen inventory", "仍 blocked_on B06 BA + SYS-COV"]
+      "pending": [
+        "reuse_or_reopen inventory",
+        "仍 blocked_on B06 BA + SYS-COV"
+      ]
     },
     {
       "build": "B13",
       "ref": "data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json",
-      "pending": ["materialize WO-MGMT-M0-STACK-01"]
+      "pending": [
+        "materialize WO-MGMT-M0-STACK-01"
+      ]
     }
   ],
   "sideTracksBound": [
@@ -68,6 +75,7 @@
     "B07/B13 计划未因盘态改版（仍 V1）——请克劳裁是否须同步刷 B07/B13 文案",
     "双枝（release-plan vs auditfix）未合"
   ],
-  "next": "克劳复审 → GO 后只推进 acceptance 七张为下一断点",
-  "askChenKelaoRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260731-C10-B06-B07-B13-JOINT-V15.json"
+  "next": "已吸收克劳 BLOCK_PARTIAL → 见 V16 / ACK-20260731",
+  "askChenKelaoRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260731-C10-B06-B07-B13-JOINT-V15.json",
+  "supersededBy": "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-B07-B13-JOINT-EXEC.json"
 }

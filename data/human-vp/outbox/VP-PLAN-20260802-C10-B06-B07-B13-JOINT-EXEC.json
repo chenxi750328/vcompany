@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "vp-joint-exec-plan-v3",
+  "id": "VP-PLAN-20260802-C10-B06-B07-B13-JOINT-EXEC",
+  "from": "human-vp",
+  "at": "2026-08-02T11:25:00+08:00",
+  "supersedes": ["VP-PLAN-20260731-C10-B06-B07-B13-JOINT-EXEC.json"],
+  "headline": "吸收克劳 V15 BLOCK_PARTIAL + 总裁会议/CAPTEST 裁定；B06→V16；B07/B13 仍等双域复审",
+  "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+  "auditAbsorbed": {
+    "v15": "BLOCK_PARTIAL",
+    "ack": "data/human-vp/outbox/VP-ACK-AUDIT-20260731-C10-B06-V15-BLOCK-PARTIAL.json"
+  },
+  "plans": [
+    {
+      "build": "B06",
+      "ref": "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json"
+    },
+    {
+      "build": "B07",
+      "ref": "data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json",
+      "halt": "仍等 B06 会议+CAPTEST+SYS-COV"
+    },
+    {
+      "build": "B13",
+      "ref": "data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json",
+      "pending": "M0-STACK 物化；会议终验前勿宣称 GA"
+    }
+  ],
+  "goNow": [
+    "质量轨收尾",
+    "建 GATE-SPLIT + AG-READY",
+    "五张允许关单",
+    "CAPTEST N BRIEF → 克劳 pre-check"
+  ],
+  "haltUntil": [
+    "MEETING/CAPTEST 复审 PASS 前禁 SYS-COV",
+    "S1–S4 前禁请总裁真会",
+    "禁登记 B06"
+  ],
+  "next": "编排器建 to_build 返工单；勿整批关七张"
+}

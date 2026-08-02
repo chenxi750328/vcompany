@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "vp-ack-audit-v1",
+  "id": "VP-ACK-AUDIT-20260731-C10-B06-V15-BLOCK-PARTIAL",
+  "from": "human-vp",
+  "to": ["ag-chenkelao", "president"],
+  "at": "2026-08-02T11:25:00+08:00",
+  "absorbs": [
+    "data/human-vp/inbox/chenkelao-B06-V15七域交付复验-20260731.json",
+    "data/human-vp/inbox/chenkelao-总裁裁定-会议真会终验与CAPTEST报批约束-20260731.json",
+    "data/chenkelao/outbox/chenkelao-B06-V15七域交付复验-20260731.json",
+    "data/chenkelao/outbox/chenkelao-总裁裁定-会议真会终验与CAPTEST报批约束-20260731.json"
+  ],
+  "replyTo": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260731-C10-B06-B07-B13-JOINT-V15.json",
+  "verdictRead": "BLOCK_PARTIAL",
+  "apology": "投审后未及时 ACK/改计划，造成『意见没回应』；本 ACK + V16 为补正。",
+  "accept": {
+    "headline": "承认 V15『七域已验真待关单』超范围；会议/能力测打回；SYS-COV/登记仍停",
+    "creditWhereDueAcknowledged": true,
+    "findings": ["F-021", "F-022", "F-013复现", "F-016延续"],
+    "ceoRulings": {
+      "meetingFinal": "PRESIDENT_LIVE_HOSTED — 总裁真身主持真会终验，克劳旁证；S1–S4 未完不得请总裁上场",
+      "captestN": "VP_PROPOSE_WITH_CRITERIA — 方案见 PRESIDENT-BRIEF-CAPTEST-N"
+    }
+  },
+  "actionsTaken": [
+    {
+      "action": "rewrite_exec_plan",
+      "ref": "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json"
+    },
+    {
+      "action": "refresh_joint",
+      "ref": "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-B07-B13-JOINT-EXEC.json"
+    },
+    {
+      "action": "captest_n_proposal",
+      "ref": "data/ops/president-signoff/PRESIDENT-BRIEF-20260802-CAPTEST-N-PROPOSAL.md"
+    },
+    {
+      "action": "notify_chenkelao",
+      "ref": "data/chenkelao/inbox/VP-ACK-AUDIT-20260731-C10-B06-V15-BLOCK-PARTIAL.json"
+    }
+  ],
+  "reworkOrder": [
+    "P0a 质量轨 auditfix 收尾（F-016）",
+    "P0b F-021 R1/R2/R4/R5 门禁改造（造验分离+provenance+会议真实性+双真源）",
+    "P0c S1 AG 就绪 readySeatCount>=2（F-013）",
+    "P0d MEETING 返工 → 克劳核验可开会 → 总裁真会终验",
+    "P0e CAPTEST：删/标 seed → 按已批 N 真考 → 禁自考",
+    "P1 五张可关单（AGMD/TODO/TEAM/CHAT/STOCK）关单时附 note 回执",
+    "P1 F-022 DEV-LIVE-FAIL 真负例或撤声明",
+    "halt SYS-COV / B06 登记直至会议+CAPTEST 复审 PASS"
+  ],
+  "explicitNonClaims": [
+    "未宣称会议/CAPTEST 已达标",
+    "未请总裁上场开会（S1–S4 未完）",
+    "未开 SYS-COV",
+    "未改站牌 B06",
+    "未写克劳 VERDICT"
+  ]
+}

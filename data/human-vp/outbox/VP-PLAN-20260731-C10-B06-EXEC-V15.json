@@ -52,79 +52,132 @@
       {
         "woId": "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
         "status": "awaiting_acceptance",
-        "ecIds": ["B06-EC-BIZ-AGG"],
+        "ecIds": [
+          "B06-EC-BIZ-AGG"
+        ],
         "dependsOn": [],
-        "evidenceCommits": ["e59c618"]
+        "evidenceCommits": [
+          "e59c618"
+        ]
       },
       {
         "woId": "WO-DEV-B06-DELIVERY-MEETING-LOOP-01",
         "status": "awaiting_acceptance",
-        "ecIds": ["B06-EC-BA-MEETING-01"],
-        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
-        "evidenceCommits": ["8f00100"]
+        "ecIds": [
+          "B06-EC-BA-MEETING-01"
+        ],
+        "dependsOn": [
+          "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"
+        ],
+        "evidenceCommits": [
+          "8f00100"
+        ]
       },
       {
         "woId": "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01",
         "status": "awaiting_acceptance",
-        "ecIds": ["B06-EC-BA-AGMD-01"],
-        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
-        "evidenceCommits": ["8f00100", "1934e97"],
+        "ecIds": [
+          "B06-EC-BA-AGMD-01"
+        ],
+        "dependsOn": [
+          "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"
+        ],
+        "evidenceCommits": [
+          "8f00100",
+          "1934e97"
+        ],
         "note": "首轮 DEV-DOM-GATE 红，返工后绿"
       },
       {
         "woId": "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
         "status": "awaiting_acceptance",
-        "ecIds": ["B06-EC-BA-CAPTEST-01"],
-        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
-        "evidenceCommits": ["8f00100"]
+        "ecIds": [
+          "B06-EC-BA-CAPTEST-01"
+        ],
+        "dependsOn": [
+          "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"
+        ],
+        "evidenceCommits": [
+          "8f00100"
+        ]
       },
       {
         "woId": "WO-DEV-B06-DELIVERY-CHAT-LIVE-01",
         "status": "awaiting_acceptance",
-        "ecIds": ["B06-EC-BA-CHAT-01"],
-        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
-        "evidenceCommits": ["8f00100"],
+        "ecIds": [
+          "B06-EC-BA-CHAT-01"
+        ],
+        "dependsOn": [
+          "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"
+        ],
+        "evidenceCommits": [
+          "8f00100"
+        ],
         "closesGap": "P00_TEST_ONLY_GAP"
       },
       {
         "woId": "WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01",
         "status": "awaiting_acceptance",
-        "ecIds": ["B06-EC-BA-TODO-01"],
-        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
-        "evidenceCommits": ["8f00100"],
+        "ecIds": [
+          "B06-EC-BA-TODO-01"
+        ],
+        "dependsOn": [
+          "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"
+        ],
+        "evidenceCommits": [
+          "8f00100"
+        ],
         "closesGap": "P00_TEST_ONLY_GAP"
       },
       {
         "woId": "WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01",
         "status": "awaiting_acceptance",
-        "ecIds": ["B06-EC-BA-TEAM-01"],
-        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
-        "evidenceCommits": ["8f00100"],
+        "ecIds": [
+          "B06-EC-BA-TEAM-01"
+        ],
+        "dependsOn": [
+          "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"
+        ],
+        "evidenceCommits": [
+          "8f00100"
+        ],
         "closesGap": "P00_TEST_ONLY_GAP"
       },
       {
         "woId": "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01",
         "status": "awaiting_acceptance_on_auditfix_branch",
-        "ecIds": ["B06-EC-BA-STANDARDS-01"],
+        "ecIds": [
+          "B06-EC-BA-STANDARDS-01"
+        ],
         "dependsOn": [],
         "branchRef": "feature/b06-auditfix-checklist-rebuild-wo01-04"
       },
       {
         "woId": "WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01",
         "status": "open_on_auditfix_branch",
-        "ecIds": ["B06-EC-BA-STANDARDS-01"],
-        "dependsOn": ["WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01"]
+        "ecIds": [
+          "B06-EC-BA-STANDARDS-01"
+        ],
+        "dependsOn": [
+          "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01"
+        ]
       },
       {
         "woId": "WO-DEV-CHECKLIST-INJECT-TASKPACKET-01",
         "status": "open_on_auditfix_branch",
-        "ecIds": ["B06-EC-BA-STANDARDS-01"],
-        "dependsOn": ["WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01"]
+        "ecIds": [
+          "B06-EC-BA-STANDARDS-01"
+        ],
+        "dependsOn": [
+          "WO-DEV-LINT-R1-DUAL-COMPILE-FIX-01"
+        ]
       },
       {
         "woId": "WO-MGMT-AUDIT-PROPOSEDFIX-TRACKING-GATE-01",
         "status": "open_on_auditfix_branch",
-        "ecIds": ["B06-EC-BA-STANDARDS-01"],
+        "ecIds": [
+          "B06-EC-BA-STANDARDS-01"
+        ],
         "dependsOn": [
           "WO-MGMT-QA-PO-PL-CCB-CHECKLIST-REBUILD-01",
           "WO-DEV-CHECKLIST-INJECT-TASKPACKET-01"
@@ -133,7 +186,9 @@
       {
         "woId": "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01",
         "status": "awaiting_acceptance_on_auditfix_branch",
-        "ecIds": ["B06-EC-BA-STANDARDS-01"],
+        "ecIds": [
+          "B06-EC-BA-STANDARDS-01"
+        ],
         "dependsOn": [],
         "branchRef": "feature/b06-auditfix-checklist-rebuild-wo01-04",
         "followOnAccepted": "ISSUE-20260731-WO-RELEASE-PLAN-HARDCODE → 验收后同枝建指针化 WO"
@@ -141,8 +196,12 @@
       {
         "woId": "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01",
         "status": "to_build_after_lint_scope_acceptance",
-        "ecIds": ["B06-EC-BA-STANDARDS-01"],
-        "dependsOn": ["WO-INFRA-WO-LINT-SCOPE-R1R2R3-01"],
+        "ecIds": [
+          "B06-EC-BA-STANDARDS-01"
+        ],
+        "dependsOn": [
+          "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01"
+        ],
         "issueRef": "data/issues/ISSUE-20260731-WO-RELEASE-PLAN-HARDCODE.json",
         "goal": "release-plan-active 指针 + --gate 优雅跳过；禁 FileNotFound 崩链"
       },
@@ -173,8 +232,12 @@
       {
         "woId": "WO-TEST-B06-BA-RETEST-01",
         "status": "to_build",
-        "ecIds": ["B06-EC-BIZ-AGG"],
-        "dependsOn": ["WO-TEST-SYS-COV-FULL-01"]
+        "ecIds": [
+          "B06-EC-BIZ-AGG"
+        ],
+        "dependsOn": [
+          "WO-TEST-SYS-COV-FULL-01"
+        ]
       }
     ]
   },
@@ -185,19 +248,62 @@
       "branch": "docs/vp-ipd-skill-b06-handbook",
       "designRef": "docs/superpowers/specs/2026-07-31-ipd-wizard-mvp-design.md",
       "vpAck": "ACCEPT_MERGE_INTO_EXISTING_OR",
-      "order": ["A 双语名", "B Wizard 场景包", "D 三型 UNVERIFIED 纪律", "C 变更分型分期"],
+      "order": [
+        "A 双语名",
+        "B Wizard 场景包",
+        "D 三型 UNVERIFIED 纪律",
+        "C 变更分型分期"
+      ],
       "halt": "不与七域 acceptance / SYS-COV 抢主链 TOKEN"
     }
   },
   "executeOrder": [
-    {"seq": 0, "name": "V15 刷新+投克劳复审", "gate": "本版+AUDIT inbox"},
-    {"seq": 1, "name": "acceptance-gate 七张（STOCK+六域）", "gate": "vp-acceptance / 提单人确认"},
-    {"seq": 2, "name": "质量轨 auditfix 收尾", "wos": ["F-011", "checklist", "inject", "tracking", "LINT-SCOPE"]},
-    {"seq": 3, "name": "编排 RELEASE-PLAN-ACTIVE-POINTER（方思 ISSUE）", "precondition": "LINT-SCOPE 已验收"},
-    {"seq": 4, "name": "SYS-COV 撰写→REV→PRES-SIGNOFF→执行", "halt": "交付未关单或无签批不派"},
-    {"seq": 5, "name": "BA 重测", "wo": "WO-TEST-B06-BA-RETEST-01"},
-    {"seq": 6, "name": "B06 登记申请", "halt": "总裁真身；改站牌→B06"},
-    {"seq": 7, "name": "并行 handbook/Wizard（不挡 1–6）", "track": "ipdHandbookWizard"}
+    {
+      "seq": 0,
+      "name": "V15 刷新+投克劳复审",
+      "gate": "本版+AUDIT inbox"
+    },
+    {
+      "seq": 1,
+      "name": "acceptance-gate 七张（STOCK+六域）",
+      "gate": "vp-acceptance / 提单人确认"
+    },
+    {
+      "seq": 2,
+      "name": "质量轨 auditfix 收尾",
+      "wos": [
+        "F-011",
+        "checklist",
+        "inject",
+        "tracking",
+        "LINT-SCOPE"
+      ]
+    },
+    {
+      "seq": 3,
+      "name": "编排 RELEASE-PLAN-ACTIVE-POINTER（方思 ISSUE）",
+      "precondition": "LINT-SCOPE 已验收"
+    },
+    {
+      "seq": 4,
+      "name": "SYS-COV 撰写→REV→PRES-SIGNOFF→执行",
+      "halt": "交付未关单或无签批不派"
+    },
+    {
+      "seq": 5,
+      "name": "BA 重测",
+      "wo": "WO-TEST-B06-BA-RETEST-01"
+    },
+    {
+      "seq": 6,
+      "name": "B06 登记申请",
+      "halt": "总裁真身；改站牌→B06"
+    },
+    {
+      "seq": 7,
+      "name": "并行 handbook/Wizard（不挡 1–6）",
+      "track": "ipdHandbookWizard"
+    }
   ],
   "halt": {
     "sysCovFillWithoutDelivery": true,
@@ -225,5 +331,7 @@
     "计划枝与 auditfix 枝尚未合并；汇报时勿混 checkout",
     "M0-STACK / B07 reuse 仍未物化（见联审计划）"
   ],
-  "next": "克劳复审 GO → acceptance 七张；勿跳 SYS-COV"
+  "next": "克劳复审 GO → acceptance 七张；勿跳 SYS-COV",
+  "supersededBy": "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json",
+  "correction": "V15 七域已验真声明被克劳 BLOCK_PARTIAL 否定；以 V16 为准"
 }

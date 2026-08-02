@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "vp-exec-plan-v16",
+  "id": "VP-PLAN-20260802-C10-B06-EXEC-V16",
+  "from": "human-vp",
+  "at": "2026-08-02T11:25:00+08:00",
+  "kind": "build_exec_plan",
+  "buildCode": "B06",
+  "supersedes": ["VP-PLAN-20260731-C10-B06-EXEC-V15.json"],
+  "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
+  "ceoDecisionRef": "data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json",
+  "auditAbsorbed": {
+    "v15Reply": "data/human-vp/inbox/chenkelao-B06-V15七域交付复验-20260731.json",
+    "ceoAddendum": "data/human-vp/inbox/chenkelao-总裁裁定-会议真会终验与CAPTEST报批约束-20260731.json",
+    "verdict": "BLOCK_PARTIAL",
+    "vpAck": "data/human-vp/outbox/VP-ACK-AUDIT-20260731-C10-B06-V15-BLOCK-PARTIAL.json"
+  },
+  "headline": "V16 吸收克劳 BLOCK_PARTIAL：会议/CAPTEST 打回返工；五张可关；SYS-COV 仍禁；造验分离 F-021 优先",
+  "versionState": {
+    "manifestCurrent": "B04",
+    "b06Status": "in_progress_not_registered"
+  },
+  "purposeStack": [
+    "验收过关（真交付非造件）> 不浪费总裁上场时间 > TOKEN",
+    "S1–S4 未完不得请总裁真会"
+  ],
+  "domainMatrix": {
+    "AGENTS_MD": {"status": "accept_ok", "note": "25/25 克劳认"},
+    "TODO": {"status": "accept_ok_with_note", "note": "读写真数据"},
+    "TEAM": {"status": "accept_ok_with_note", "fix": "registryGaps 须补齐或改判红"},
+    "CHAT": {"status": "accept_ok_with_note", "fix": "补 dashboard 常驻/自愈判据"},
+    "STOCK_TRACE": {"status": "accept_ok", "wo": "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"},
+    "MEETING": {
+      "status": "REJECT_REWORK",
+      "finding": "F-021",
+      "wo": "WO-DEV-B06-DELIVERY-MEETING-LOOP-01",
+      "finalExam": "PRESIDENT_LIVE_HOSTED"
+    },
+    "CAPTEST": {
+      "status": "REJECT_REWORK",
+      "finding": "F-021",
+      "wo": "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
+      "nProposal": "data/ops/president-signoff/PRESIDENT-BRIEF-20260802-CAPTEST-N-PROPOSAL.md"
+    },
+    "STANDARDS": {"status": "blocked_by_quality_track", "note": "F-016 质量轨优先"}
+  },
+  "woDag": {
+    "note": "dependsOn=WO JSON=本表；被打回单不得冒充 awaiting_acceptance 可关",
+    "nodes": [
+      {
+        "woId": "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
+        "status": "awaiting_acceptance_allowed",
+        "dependsOn": [],
+        "ecIds": ["B06-EC-BIZ-AGG"]
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01",
+        "status": "awaiting_acceptance_allowed",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "ecIds": ["B06-EC-BA-AGMD-01"]
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01",
+        "status": "awaiting_acceptance_allowed_with_note",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "ecIds": ["B06-EC-BA-TODO-01"]
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01",
+        "status": "awaiting_acceptance_allowed_with_note",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "ecIds": ["B06-EC-BA-TEAM-01"],
+        "noteFix": "registryGaps 补齐或门禁改判红"
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-CHAT-LIVE-01",
+        "status": "awaiting_acceptance_allowed_with_note",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "ecIds": ["B06-EC-BA-CHAT-01"],
+        "noteFix": "dashboard 常驻/自愈判据"
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-MEETING-LOOP-01",
+        "status": "rework_rejected",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "ecIds": ["B06-EC-BA-MEETING-01"],
+        "blockedUntil": ["S1", "S2", "S3", "S4", "S5_president_live", "S6_chenkelao_final"]
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
+        "status": "rework_rejected",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "ecIds": ["B06-EC-BA-CAPTEST-01"],
+        "blockedUntil": ["captest_n_president_approve", "seed_purge", "real_exams_min_N"]
+      },
+      {
+        "woId": "WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01",
+        "status": "to_build",
+        "ecIds": ["B06-EC-BA-STANDARDS-01"],
+        "dependsOn": [],
+        "implements": ["F-021-R1", "F-021-R2", "F-021-R4", "F-021-R5", "F-022-partial"],
+        "goal": "造验分离；provenance；会议真实性；双真源；LIVE-FAIL 真负例或撤声明"
+      },
+      {
+        "woId": "WO-DEV-AG-READY-SEAT-REPAIR-01",
+        "status": "to_build",
+        "ecIds": ["B06-EC-BA-MEETING-01", "B06-EC-BA-TEAM-01"],
+        "dependsOn": [],
+        "implements": ["F-013", "S1"],
+        "goal": "readySeatCount>=2 可机验"
+      },
+      {
+        "woId": "WO-TEST-SYS-COV-FULL-01",
+        "status": "halted",
+        "dependsOn": [
+          "WO-DEV-B06-DELIVERY-MEETING-LOOP-01",
+          "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
+          "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01",
+          "WO-DEV-B06-DELIVERY-CHAT-LIVE-01",
+          "WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01",
+          "WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01"
+        ],
+        "halt": "会议+CAPTEST 复审 PASS 前禁止撰写/派发"
+      },
+      {
+        "woId": "WO-TEST-B06-BA-RETEST-01",
+        "status": "to_build",
+        "dependsOn": ["WO-TEST-SYS-COV-FULL-01"],
+        "ecIds": ["B06-EC-BIZ-AGG"]
+      },
+      {
+        "woId": "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01",
+        "status": "awaiting_acceptance_on_auditfix_branch",
+        "followOn": "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01 after acceptance"
+      }
+    ]
+  },
+  "meetingSequence": {
+    "source": "ceoAddendum requiredSequence",
+    "steps": [
+      {"id": "S1", "name": "AG 就绪 readySeatCount>=2"},
+      {"id": "S2", "name": "双真源统一 meetings json vs dir"},
+      {"id": "S3", "name": "F-021 R1/R2/R4 门禁改造 + 克劳核验"},
+      {"id": "S4", "name": "克劳出可开会确认 + 新 meetingId"},
+      {"id": "S5", "name": "总裁真身主持真会（克劳旁证）"},
+      {"id": "S6", "name": "克劳会议域终验结论"}
+    ],
+    "halt": "S1–S4 未完成不得请总裁上场"
+  },
+  "executeOrder": [
+    {"seq": 0, "name": "ACK V15 BLOCK_PARTIAL（本版）"},
+    {"seq": 1, "name": "质量轨 auditfix 优先收尾", "why": "F-016 + 克劳 allowed"},
+    {"seq": 2, "name": "编排/派发 GATE-SPLIT + AG-READY", "wos": ["WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01", "WO-DEV-AG-READY-SEAT-REPAIR-01"]},
+    {"seq": 3, "name": "五张允许关单（附 note 回执）"},
+    {"seq": 4, "name": "CAPTEST N 报批（BRIEF）→ 克劳 pre-check → 总裁勾选"},
+    {"seq": 5, "name": "MEETING/CAPTEST 返工 → 复审"},
+    {"seq": 6, "name": "会议 S1–S6 终验链"},
+    {"seq": 7, "name": "SYS-COV（仅双域复审 PASS 后）", "halt": true},
+    {"seq": 8, "name": "BA → 登记申请", "halt": "总裁真身"}
+  ],
+  "halt": {
+    "sysCov": true,
+    "presidentMeetingBeforeS4": true,
+    "b06Register": true,
+    "noVpPass": true
+  },
+  "next": "编排器建 GATE-SPLIT + AG-READY；并行质量轨；CAPTEST BRIEF 投克劳 pre-check"
+}
