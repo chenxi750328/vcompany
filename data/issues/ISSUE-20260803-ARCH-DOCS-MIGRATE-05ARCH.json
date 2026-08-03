@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "issue-v1",
+  "issueId": "ISSUE-20260803-ARCH-DOCS-MIGRATE-05ARCH",
+  "id": "ISSUE-20260803-ARCH-DOCS-MIGRATE-05ARCH",
+  "kind": "issue_ticket",
+  "title": "【文档治理】公司级架构设计正文统一迁入 docs/05-arch/（V1 主文仍滞留 03-ipd）",
+  "reportedBy": "ag-chenfangzhu",
+  "registeredBy": "ag-chenfangzhu",
+  "reporter": "ag-chenfangzhu",
+  "at": "2026-08-03T19:44:00+08:00",
+  "createdAt": "2026-08-03T19:44:00+08:00",
+  "updatedAt": "2026-08-03T19:44:00+08:00",
+  "discoveredAt": "2026-08-03T19:40:00+08:00",
+  "severity": "P2",
+  "priority": "normal",
+  "status": "open",
+  "issueType": "process_debt",
+  "component": "docs/03-ipd/, docs/05-arch/",
+  "discoveryPhase": "architecture_authoring",
+  "owner": "vp-陈小五",
+  "assignee_hint": "human-vp",
+  "affects": "全仓对 VC-V1 架构正文的引用路径；架构师/系统工程交付件目录纪律；看板 md-viewer 书签",
+  "description": {
+    "phenomenon": "公司级《架构设计》与详设/演进专文分属两目录：V1 架构权威正文仍在 docs/03-ipd/，而 L5 详设、演进架构、分工、词典及新建 VC-V2 已在 docs/05-arch/。总裁/架构师裁定：架构设计应在 ARCH（05-arch），不应放 IPD（03-ipd）。",
+    "reproduceSteps": [
+      "1. ls docs/03-ipd/VC-V1-架构设计.md → 存在（公司级权威）",
+      "2. ls docs/05-arch/VC-V1-运行基座层与AG内部架构详设.md → 存在（从属详设）",
+      "3. ls docs/05-arch/VC-V2-架构设计.md → 已归位（V2 新稿）",
+      "4. rg -l 'VC-V1-架构设计\\.md' docs data | wc -l → 约 40 处引用仍指向 03-ipd"
+    ],
+    "expectedBehavior": "公司级架构设计说明书及其附录/BON/归档统一落在 docs/05-arch/；03-ipd 仅保留需求/系统设计/IPD 过程件；全仓引用改链；可选在 03-ipd 留 MOVED 指针防书签迷路。",
+    "actualBehavior": "V1 主文+附录+BON 仍在 03-ipd；V2 已迁 05-arch，形成「V1 在 IPD、V2 在 ARCH」双真源目录分裂。",
+    "evidence": {
+      "misplacedNow": [
+        "docs/03-ipd/VC-V1-架构设计.md",
+        "docs/03-ipd/VC-V1-架构设计-附录A-运行时与Adapter.md",
+        "docs/03-ipd/VC-V1-架构设计_fable5.md",
+        "docs/03-ipd/VC-V1-架构设计_bestofN对比建议.md",
+        "docs/03-ipd/_archive/VC-V1-架构设计-旧版-20260616.md",
+        "docs/03-ipd/_archive/_archive-VC-V1-架构设计-opus-20260615.md"
+      ],
+      "alreadyCorrect": [
+        "docs/05-arch/VC-V2-架构设计.md（及评审 html/pdf/pptx）",
+        "docs/05-arch/VC-V1-运行基座层与AG内部架构详设.md",
+        "docs/05-arch/AG能力自我演进架构_V1.md",
+        "docs/05-arch/L1-L5运行时分层词典_V1.md",
+        "docs/05-arch/系统设计与架构设计分工_V1.md"
+      ],
+      "keepInIpd": [
+        "docs/03-ipd/VC-V1-需求分析和系统设计.md（需求+系统设计，非架构 4+1）"
+      ],
+      "greyZone": [
+        "docs/03-ipd/TR1-领域架构与运行时_V1.md（建议改为从属指针或随迁，由 VP 裁定）"
+      ],
+      "inboundRefCount": "~40 files under docs/ + data/ reference VC-V1-架构设计.md"
+    }
+  },
+  "impactAnalysis": {
+    "scope": "文档目录纪律与引用链；不影响运行时代码路径",
+    "functional": "评审/新人找架构真源易走错目录；V1/V2 分目录加剧「双真源」观感",
+    "data": "无业务数据损坏；迁移须原子改链避免断链",
+    "selfHealing": false,
+    "affectedAgents": [
+      "ag-chenfangzhu",
+      "ag-chenfangsi",
+      "ag-chenxiaoer",
+      "human-vp"
+    ]
+  },
+  "rootCauseAnalysis": {
+    "rootCauseCategory": ["Process", "Documentation governance"],
+    "rootCauseStatement": "TR1 期公司级架构说明书随 IPD 交付件落在 03-ipd，而后续架构专文逐步归入 05-arch，未做统一迁仓与引用重写，目录权威与「系统设计 vs 架构设计」分工文档不一致。"
+  },
+  "proposedFix": {
+    "description": "由 VP 统一编排迁移（勿由架构师局部 silent move）：(1) git mv V1 主文/附录/BON/归档 → docs/05-arch/（归档可进 docs/05-arch/_archive/）；(2) 全仓 rg 改链至新路径；(3) 03-ipd 留 MOVED 指针；(4) 更新 arch README / 模版 PROMPT / WO 相关 pathScope；(5) CI 或脚本扫描禁止新增「架构设计说明书」落入 03-ipd；(6) 可选 CCB 记一笔目录权威裁定。",
+    "proposedOwner": "vp-陈小五（统一迁移；架构师配合改链清单与验收）",
+    "verification": [
+      "docs/03-ipd/ 下无 VC-V1-架构设计*.md 正文（仅允许 *-MOVED 指针）",
+      "docs/05-arch/VC-V1-架构设计.md 存在且可预览",
+      "rg '03-ipd/VC-V1-架构设计' docs data → 0（指针文件除外）",
+      "看板/md-viewer 打开新路径无 404"
+    ]
+  },
+  "relatedDocs": [
+    "docs/05-arch/VC-V2-架构设计.md",
+    "docs/05-arch/系统设计与架构设计分工_V1.md",
+    "docs/03-ipd/VC-V1-架构设计.md",
+    "docs/03-ipd/VC-V2-架构设计-MOVED.md"
+  ],
+  "history": [
+    {
+      "ts": "2026-08-03T19:44:00+08:00",
+      "by": "ag-chenfangzhu",
+      "status": "open",
+      "action": "opened",
+      "note": "撰写 VC-V2 时误落 03-ipd，已迁 05-arch 并 commit；总裁指出架构应在 ARCH。立案请 VP 统一迁移仍滞留 IPD 的 V1 架构正文及全仓引用。"
+    }
+  ],
+  "closureCriteria": {
+    "codeFixed": false,
+    "verificationPassed": false,
+    "improvementsTracked": true,
+    "lateralSweepDone": false,
+    "approvalRequired": true,
+    "note": "须 VP 排期 WO；关单条件见 proposedFix.verification"
+  }
+}
