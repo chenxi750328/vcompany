@@ -1,11 +1,8 @@
-executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json
-verifyId=DEV-LIVE-FAIL
-cwd=/home/cx/vcompany
-exit=0
----
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PL-FC.json --gate
 {
   "ok": true,
   "issues": {
     "WO-DEV-NEURO-F7-PL-FC.json": []
   }
 }
+exit=0

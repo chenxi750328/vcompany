@@ -1,5 +1,3 @@
-executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json
-verifyId=DEV-OUTBOX
-cwd=/home/cx/vcompany
+command: python3 -c assert outbox...
+OK DEV-OUTBOX gateResult= PASS commit= f2be5ed
 exit=0
----

@@ -1,8 +1,5 @@
-executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json
-verifyId=DEV-F7-GATE
-cwd=/home/cx/vcompany
-exit=1
----
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-AssertionError: (1, '{"verdict": "FAIL_f7_pl_fc", "board_match_rate": 0.0, "pl_model_match_rate": 1.0, "fc_on_pl": true, "blockers": ["board: board_run_failed", "overlay missing linear_mac_0 — need Vivado rebuild with MAC IP"]}\nwrote /home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json\n')
+cwd=/home/cx/neuromorphic-computing
+rc=1
+{"verdict": "FAIL_f7_pl_fc", "board_match_rate": 0.0, "pl_model_match_rate": 1.0, "fc_on_pl": true, "blockers": ["board: board_run_failed"]}
+wrote /home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json
+
