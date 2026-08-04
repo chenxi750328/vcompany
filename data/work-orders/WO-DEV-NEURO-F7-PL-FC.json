@@ -125,6 +125,10 @@
       "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
       "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json",
       "docs/superpowers/specs/2026-08-04-f7-fpga-fullnet-pl-design.md",
+      "reports/daily_progress.md",
+      "docs/每日计划.md",
+      "docs/项目看板.md",
+      "docs/总裁汇报_最新.md",
       "hdl/",
       "fpga/",
       "rtl/",
@@ -133,7 +137,7 @@
       "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-",
       "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json"
     ],
-    "pathScopeNote": "实现改动在 neuromorphic-computing；vcompany 仅 WO/lint/verify/outbox。pathScope 前缀相对 neuro 仓，除 data/ops 与 outbox 相对 vcompany。fpga/ 前缀已覆盖 bitstreams（f7_fullnet_pl_fc_overlay.bit/.hwh、f7_fullnet_utilization.rpt），无需逐文件枚举。board.py=板上 PS 编排，与 gate.py 同属 F7 交付。",
+    "pathScopeNote": "实现改动在 neuromorphic-computing；vcompany 仅 WO/lint/verify/outbox。pathScope 前缀相对 neuro 仓，除 data/ops 与 outbox 相对 vcompany。fpga/ 前缀已覆盖 bitstreams（f7_fullnet_pl_fc_overlay.bit/.hwh、f7_fullnet_utilization.rpt），无需逐文件枚举。board.py=板上 PS 编排，与 gate.py 同属 F7 交付。含类脑 PL 收工必改：reports/daily_progress.md、docs/每日计划.md、docs/项目看板.md、docs/总裁汇报_最新.md（避免 DEV-PR 因日报/计划相对 main 有 diff 而红）。",
     "relatedVerifyIds": [
       "DEV-F7-GATE",
       "DEV-PR",
@@ -151,7 +155,7 @@
     "PL-FC"
   ],
   "createdAt": "2026-08-04T15:31:00+08:00",
-  "updatedAt": "2026-08-04T19:51:03.077531+08:00",
+  "updatedAt": "2026-08-04T19:52:00+08:00",
   "notes": [
     "verification 锚定 dev-v1 verificationRule；F7 板上门禁按 OR/spec machineCriteria 参数化到 DEV-TDD-01（同 B06 域 gate 惯例）。",
     "无独立 Q-NEURO-F7-* checklist 项；未自创质量目标 ID。",
@@ -160,7 +164,8 @@
     "[orchestrator 2026-08-04T15:45:00+08:00] pathScope +scripts/phase4_fpga_rb_fullnet_pl_fc_board.py；fpga/ 已覆盖 bitstreams，未逐文件追加。verification 命令未改。",
     "[dispatch-check 2026-08-04T19:44:27.254164+08:00] node=exec FAIL. verify=data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt; DEV-F7-GATE exit=1 (board SSH broken pipe rc=255 wall~461s; overwrote evidence JSON); DEV-PR/OUTBOX/LIVE-FAIL/GATE exit=0; pathScope clean after f2be5ed; WO --gate has no evidence-reuse — historical PASS@c9b9ee5 (18:16:30) not accepted as verify substitute. TEST must wait. PR merge not unblocked by this verify.",
     "[orchestrator 2026-08-04T19:48:36+08:00] DEV-F7-GATE → Option A reuse-pass-evidence：校验 docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json 字段（PASS_f7_pl_fc / rate≥0.98 / n≥20 / fc_on_pl∧lif_on_pl / board.ok），不再调用 phase4_fpga_rb_fullnet_pl_fc_gate.py --gate（防 SSH Broken pipe 覆写证据）。gate.py 尚无 --reuse-pass-evidence/--evidence-only；需 DEV 后补该开关后可改回脚本入口。首通板上仍以历史 PASS@2026-08-04T18:16:30+08:00（c9b9ee5/d4124e4）为证据真源。",
-    "[dispatch-check 2026-08-04T19:51:03.077531+08:00] node=exec FAIL. verify=data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt; DEV-F7-GATE exit=0 (reuse-pass-evidence PASS_f7_pl_fc match=1.0 n=20 fc/lif/board.ok); DEV-PR exit=1 (pathScope: reports/daily_progress.md); DEV-OUTBOX/LIVE-FAIL/GATE exit=0; TEST must wait; PR not recommended until pathScope clean. rework=data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PL-FC-rework-pathscope-20260804T195052.json"
+    "[dispatch-check 2026-08-04T19:51:03.077531+08:00] node=exec FAIL. verify=data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt; DEV-F7-GATE exit=0 (reuse-pass-evidence PASS_f7_pl_fc match=1.0 n=20 fc/lif/board.ok); DEV-PR exit=1 (pathScope: reports/daily_progress.md); DEV-OUTBOX/LIVE-FAIL/GATE exit=0; TEST must wait; PR not recommended until pathScope clean. rework=data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PL-FC-rework-pathscope-20260804T195052.json",
+    "[orchestrator 2026-08-04T19:52:00+08:00] pathScope +类脑 PL 收工文档：reports/daily_progress.md、docs/每日计划.md、docs/项目看板.md、docs/总裁汇报_最新.md。verification 命令未改；本轮不派发。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
