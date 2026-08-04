@@ -1,0 +1,11 @@
+executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json
+verifyId=DEV-LIVE-FAIL
+cwd=/home/cx/vcompany
+exit=0
+---
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-NEURO-F7-PL-FC.json": []
+  }
+}

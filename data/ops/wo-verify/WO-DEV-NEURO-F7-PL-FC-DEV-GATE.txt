@@ -1,0 +1,15 @@
+executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json
+verifyId=DEV-GATE
+exit=0
+---
+executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json
+verifyId=DEV-GATE
+cwd=/home/cx/vcompany
+exit=0
+---
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-NEURO-F7-PL-FC.json": []
+  }
+}

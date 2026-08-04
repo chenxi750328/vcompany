@@ -150,11 +150,12 @@
     "PL-FC"
   ],
   "createdAt": "2026-08-04T15:31:00+08:00",
-  "updatedAt": "2026-08-04T15:31:00+08:00",
+  "updatedAt": "2026-08-04T15:43:36+08:00",
   "notes": [
     "verification 锚定 dev-v1 verificationRule；F7 板上门禁按 OR/spec machineCriteria 参数化到 DEV-TDD-01（同 B06 域 gate 惯例）。",
     "无独立 Q-NEURO-F7-* checklist 项；未自创质量目标 ID。",
-    "govern CCB skipped 继承 OR.processRef.govern（pre-delivery / frozen_scope=B）。"
+    "govern CCB skipped 继承 OR.processRef.govern（pre-delivery / frozen_scope=B）。",
+    "[dispatch-check 2026-08-04T15:43:36+08:00] node=exec FAIL. verify=data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt; DEV-F7-GATE exit=1 (overlay missing linear_mac_0); DEV-PR pathScope: board.py out of scope; outbox=data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json gateResult=FAIL. TEST must wait."
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",

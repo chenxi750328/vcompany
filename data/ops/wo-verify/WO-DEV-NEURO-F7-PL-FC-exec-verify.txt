@@ -1,0 +1,96 @@
+=== WO-DEV-NEURO-F7-PL-FC node=exec checker run ===
+ranAt=2026-08-04T15:42:36+08:00
+executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json
+checker=vc-wo-checker
+
+======== VERIFY DEV-F7-GATE ========
+cwd=/home/cx/vcompany
+command=python3 -c "import os,pathlib,subprocess,sys; os.chdir('/home/cx/neuromorphic-computing'); p=pathlib.Path('scripts')/('phase4_fpga_rb_fullnet_pl_fc_gate'+'.py'); assert p.is_file(), ('missing F7 gate; deliver with this WO', str(p)); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('/home/cx/vcompany/data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-F7-GATE.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('cwd='+os.getcwd()+chr(10)+'rc='+str(r.returncode)+chr(10)+(r.stdout or '')+chr(10)+(r.stderr or ''),encoding='utf-8'); assert r.returncode==0, (r.returncode,((r.stdout or '')+(r.stderr or ''))[-1200:]); print('OK DEV-F7-GATE')"
+--- begin output ---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AssertionError: (1, '{"verdict": "FAIL_f7_pl_fc", "board_match_rate": 0.0, "pl_model_match_rate": 1.0, "fc_on_pl": true, "blockers": ["board: board_run_failed", "overlay missing linear_mac_0 — need Vivado rebuild with MAC IP"]}\nwrote /home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json\n')
+--- end output ---
+exit=1
+
+======== VERIFY DEV-PR ========
+cwd=/home/cx/vcompany
+command=bash -lc 'cd /home/cx/neuromorphic-computing && git diff --name-only origin/main...HEAD'
+--- begin output ---
+docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json
+docs/superpowers/specs/2026-08-04-f7-fpga-fullnet-pl-design.md
+fpga/rtl/linear_mac.v
+fpga/rtl/linear_mac_axi_lite.v
+fpga/sim/tb_fullnet_pl_fc.cpp
+fpga/vivado/create_fullnet_pl_fc_overlay.tcl
+scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
+scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py
+tests/test_f7_pl_fc_gate.py
+--- end output ---
+exit=0
+
+======== DEV-PR pathScope check ========
+docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json
+docs/superpowers/specs/2026-08-04-f7-fpga-fullnet-pl-design.md
+fpga/rtl/linear_mac.v
+fpga/rtl/linear_mac_axi_lite.v
+fpga/sim/tb_fullnet_pl_fc.cpp
+fpga/vivado/create_fullnet_pl_fc_overlay.tcl
+scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
+scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py
+tests/test_f7_pl_fc_gate.py
+diff_files= 9
+out_of_scope= ['scripts/phase4_fpga_rb_fullnet_pl_fc_board.py']
+pathScope_ok= False
+
+======== VERIFY DEV-OUTBOX ========
+cwd=/home/cx/vcompany
+command=python3 -c "import json; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')"
+--- begin output ---
+--- end output ---
+exit=0
+
+======== VERIFY DEV-LIVE-FAIL ========
+cwd=/home/cx/vcompany
+command=python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PL-FC.json --gate
+--- begin output ---
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-NEURO-F7-PL-FC.json": []
+  }
+}
+--- end output ---
+exit=0
+
+======== VERIFY DEV-GATE ========
+cwd=/home/cx/vcompany
+command=python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PL-FC.json --gate
+--- begin output ---
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-NEURO-F7-PL-FC.json": []
+  }
+}
+--- end output ---
+exit=0
+
+======== SUMMARY ========
+DEV-F7-GATE=1
+DEV-PR=0
+DEV-OUTBOX=0
+DEV-LIVE-FAIL=0
+DEV-GATE=0
+nodeVerdict=FAIL
+blocking=DEV-F7-GATE (and any non-zero above)
+
+======== CHECKER RULING ========
+DEV-F7-GATE command exit=1 → FAIL (board missing linear_mac_0)
+DEV-PR command exit=0 BUT pathScope check FAIL: scripts/phase4_fpga_rb_fullnet_pl_fc_board.py not in gitStrategy.pathScope
+DEV-OUTBOX=0 PASS
+DEV-LIVE-FAIL=0 PASS
+DEV-GATE=0 PASS
+nodeVerdict=FAIL
+mayAdvance=false
+reworkRequired=true

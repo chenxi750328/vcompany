@@ -1,0 +1,14 @@
+executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json
+verifyId=DEV-PR
+cwd=/home/cx/vcompany
+exit=0
+---
+docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json
+docs/superpowers/specs/2026-08-04-f7-fpga-fullnet-pl-design.md
+fpga/rtl/linear_mac.v
+fpga/rtl/linear_mac_axi_lite.v
+fpga/sim/tb_fullnet_pl_fc.cpp
+fpga/vivado/create_fullnet_pl_fc_overlay.tcl
+scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
+scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py
+tests/test_f7_pl_fc_gate.py

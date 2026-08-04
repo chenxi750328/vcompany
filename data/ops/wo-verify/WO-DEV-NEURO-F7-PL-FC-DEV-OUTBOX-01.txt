@@ -1,0 +1,5 @@
+executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json
+verifyId=DEV-OUTBOX
+cwd=/home/cx/vcompany
+exit=0
+---
