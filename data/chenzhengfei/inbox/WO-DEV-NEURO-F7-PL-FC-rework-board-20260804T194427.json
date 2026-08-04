@@ -1,0 +1,18 @@
+{
+  "taskId": "WO-DEV-NEURO-F7-PL-FC-rework-board-20260804T194427",
+  "woId": "WO-DEV-NEURO-F7-PL-FC",
+  "nodeId": "exec",
+  "memberId": "ag-chenzhengfei",
+  "kind": "rework",
+  "createdAt": "2026-08-04T19:44:27.258571+08:00",
+  "prompt": "【陈正飞·dev】返工 WO-DEV-NEURO-F7-PL-FC：DEV-F7-GATE 复验 FAIL",
+  "failEvidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-F7-GATE.txt",
+  "aggregateVerify": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt",
+  "rootCause": "python3 scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py --gate 重跑板上时 SSH Broken pipe (returncode=255, wall_ms≈461155)；覆写了 c9b9ee5 真实 PASS 证据",
+  "actions": [
+    "恢复证据：git checkout c9b9ee5 -- docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json（或保留 FAIL 现场供排查后重跑）",
+    "排查板侧 SSH 稳定性后重跑 --gate 直至 exit 0",
+    "更新 outbox gateResult 与 verify 内嵌本轮真实输出",
+    "勿改 WO.verification；证据复用须经编排器改判据后方可"
+  ]
+}

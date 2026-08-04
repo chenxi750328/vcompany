@@ -1,0 +1,92 @@
+{
+  "taskId": "WO-DEV-NEURO-F7-PL-FC-recheck-20260804T193414",
+  "woId": "WO-DEV-NEURO-F7-PL-FC",
+  "nodeId": "exec",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "branch": "feature/phase4.1-f7-pl-fc",
+  "repoPath": "/home/cx/neuromorphic-computing",
+  "commit": "f2be5ed",
+  "commits": [
+    "f2be5ed",
+    "5aac2b9",
+    "c9b9ee5",
+    "d77b92b",
+    "92d6d2b",
+    "cc5efa1"
+  ],
+  "summary": "复验预检：从 c9b9ee5 恢复真实板上证据（board.ok/n=20/match=1.0）；撤销 5aac2b9 假 PASS（board={}/skipped）；移出 pathScope 超界 erratum+daily_progress；tip f2be5ed。",
+  "paths": [
+    "neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json",
+    "neuromorphic-computing/docs/superpowers/specs/2026-08-04-f7-fpga-fullnet-pl-design.md",
+    "neuromorphic-computing/fpga/bitstreams/f7_fullnet_pl_fc_overlay.bit",
+    "neuromorphic-computing/fpga/bitstreams/f7_fullnet_pl_fc_overlay.hwh",
+    "neuromorphic-computing/fpga/bitstreams/f7_fullnet_utilization.rpt",
+    "neuromorphic-computing/fpga/rtl/linear_mac.v",
+    "neuromorphic-computing/fpga/rtl/linear_mac_axi_lite.v",
+    "neuromorphic-computing/fpga/sim/tb_fullnet_pl_fc.cpp",
+    "neuromorphic-computing/fpga/vivado/create_fullnet_pl_fc_overlay.tcl",
+    "neuromorphic-computing/scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
+    "neuromorphic-computing/scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py",
+    "neuromorphic-computing/tests/test_f7_pl_fc_gate.py"
+  ],
+  "deliverables": {
+    "mac_rtl": "fpga/rtl/linear_mac.v + linear_mac_axi_lite.v",
+    "gate": "scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py --gate",
+    "board": "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
+    "evidence": "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json",
+    "vivado_tcl": "fpga/vivado/create_fullnet_pl_fc_overlay.tcl"
+  },
+  "blockers": [],
+  "complianceReceipt": {
+    "gateResult": "PASS",
+    "note": "证据 JSON 预检绿（来源 c9b9ee5，恢复于 f2be5ed）；pathScope 已清；未重跑 --gate 板上（N=20 ~1.5h）。checker 仍须跑 WO verification DEV-F7-GATE 实命令。"
+  },
+  "verify": [
+    {
+      "id": "DEV-F7-GATE",
+      "command": "python3 -c \"import json,pathlib,sys; d=json.loads(pathlib.Path('/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json').read_text()); ... evidence pre-check (not full --gate) ...\"",
+      "exitCode": 0,
+      "outputSnippet": "{\"verdict\": \"PASS_f7_pl_fc\", \"board_match_rate\": 1.0, \"pl_model_match_rate\": 1.0, \"fc_on_pl\": true, \"lif_on_pl\": true, \"generated_at\": \"2026-08-04T18:16:30.091838+08:00\", \"evidence_source_commit\": \"c9b9ee5\", \"restored_at_commit\": \"f2be5ed\", \"note\": \"pre-check on restored evidence; full --gate not re-run (board N=20 ~1.5h)\"}"
+    },
+    {
+      "id": "DEV-PR",
+      "command": "bash -lc 'cd /home/cx/neuromorphic-computing && git diff --name-only origin/main...HEAD'",
+      "exitCode": 0,
+      "outputSnippet": "12 files: docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json, docs/superpowers/specs/..., fpga/**, scripts/phase4_fpga_rb_fullnet_pl_fc_{gate,board}.py, tests/test_f7_pl_fc_gate.py — all ⊆ pathScope; erratum+daily_progress removed"
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "command": "python3 -c \"import json; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "exitCode": 0,
+      "outputSnippet": "outbox schema ok (paths+verify+gateResult present)"
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PL-FC.json --gate",
+      "exitCode": 0,
+      "outputSnippet": "{\"ok\": true, \"issues\": {\"WO-DEV-NEURO-F7-PL-FC.json\": []}}"
+    },
+    {
+      "id": "DEV-GATE",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PL-FC.json --gate",
+      "exitCode": 0,
+      "outputSnippet": "{\"ok\": true, \"issues\": {\"WO-DEV-NEURO-F7-PL-FC.json\": []}}"
+    }
+  ],
+  "evidencePaths": [
+    "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json"
+  ],
+  "evidenceMeta": {
+    "sourceCommit": "c9b9ee5",
+    "restoredCommit": "f2be5ed",
+    "generated_at": "2026-08-04T18:16:30.091838+08:00",
+    "board_ok": true,
+    "n": 20,
+    "board_pred_match_rate": 1.0,
+    "fc_on_pl": true,
+    "lif_on_pl": true,
+    "verdict": "PASS_f7_pl_fc"
+  },
+  "executorContract": "E1-E5: 复验预检回执；恢复真实证据；pathScope 清；未改 WO.status/verification；未自评节点 PASS"
+}

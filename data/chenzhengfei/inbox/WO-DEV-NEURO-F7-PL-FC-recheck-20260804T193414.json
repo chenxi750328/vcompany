@@ -1,0 +1,65 @@
+{
+  "taskId": "WO-DEV-NEURO-F7-PL-FC-recheck-20260804T193414",
+  "woId": "WO-DEV-NEURO-F7-PL-FC",
+  "nodeId": "exec",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "role": "dev",
+  "kind": "rework-outbox-evidence",
+  "priority": "P0",
+  "createdAt": "2026-08-04T19:34:14.565018+08:00",
+  "prompt": "【陈正飞·dev】按 roles/执行器.md 契约执行 WO=WO-DEV-NEURO-F7-PL-FC 节点=exec（复验预检回执）",
+  "goal": "核盘新证据并更新 outbox 预检回执；勿改 WO.status/verification",
+  "context": {
+    "branch": "feature/phase4.1-f7-pl-fc",
+    "repoPath": "/home/cx/neuromorphic-computing",
+    "evidenceCommittedPass": "c9b9ee5 docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json (generated_at≈2026-08-04T18:16:30+08:00, board.ok, board_pred_match_rate=1.0, n=20)",
+    "tipProblem": "5aac2b9 工作树/ tip 证据被覆写为 board={} + board_ssh.skipped=true 的假 PASS；--gate 要求真板上",
+    "commits": [
+      "d77b92b",
+      "92d6d2b",
+      "c9b9ee5",
+      "5aac2b9"
+    ],
+    "pathScopeOutliers": [
+      "docs/phase4_poc_evidence/fpga_resource_wall_erratum_20260804.md",
+      "reports/daily_progress.md"
+    ]
+  },
+  "actions": [
+    "恢复或重产 docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json：须含 board.ok=true、n>=20、board_pred_match_rate>=0.98、fc_on_pl/lif_on_pl=true（优先 git checkout c9b9ee5 -- 该文件；若需可重跑 python3 scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py --gate）",
+    "处理 pathScope 超界两文件：从本分支 tip 移出/回退，或明确列入 blockers 并 gateResult=FAIL",
+    "更新 data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json：paths+verify[]内嵌真实输出+complianceReceipt.gateResult；commit tip 更新为含证据的 tip；E2/E3 预检如实"
+  ],
+  "verificationPreview": [
+    {
+      "id": "DEV-F7-GATE",
+      "command": "phase4_fpga_rb_fullnet_pl_fc_gate.py --gate"
+    },
+    {
+      "id": "DEV-PR",
+      "expect": "diff ⊆ pathScope"
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "expect": "outbox paths+verify+gateResult"
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "command": "wo-verify-command-lint --gate"
+    },
+    {
+      "id": "DEV-GATE",
+      "command": "wo-verify-command-lint --gate"
+    }
+  ],
+  "deliverablePaths": [
+    "/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json",
+    "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json"
+  ],
+  "constraints": [
+    "禁改 WO.status/verification/goal",
+    "禁自评代证据",
+    "红着交付合法"
+  ]
+}
