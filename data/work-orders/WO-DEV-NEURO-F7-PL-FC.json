@@ -2,7 +2,7 @@
   "id": "WO-DEV-NEURO-F7-PL-FC",
   "kind": "dev",
   "title": "DEV·F7 FPGA 整网通（分时 fc+LIF · Phase4.1 硬门）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P0",
   "projectId": "NEURO-DEMO-2026",
   "projectRegistryNote": "无 data/projects/NEURO-DEMO-2026；真源 OR/intake：data/tr1-or-list.json#OR-NEURO-DEMO-001 · data/compose-intake/INTAKE-20260804-NEURO-F7-REQ-CHANGE.json",
@@ -155,7 +155,7 @@
     "PL-FC"
   ],
   "createdAt": "2026-08-04T15:31:00+08:00",
-  "updatedAt": "2026-08-04T19:52:00+08:00",
+  "updatedAt": "2026-08-04T19:55:18+08:00",
   "notes": [
     "verification 锚定 dev-v1 verificationRule；F7 板上门禁按 OR/spec machineCriteria 参数化到 DEV-TDD-01（同 B06 域 gate 惯例）。",
     "无独立 Q-NEURO-F7-* checklist 项；未自创质量目标 ID。",
@@ -165,7 +165,8 @@
     "[dispatch-check 2026-08-04T19:44:27.254164+08:00] node=exec FAIL. verify=data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt; DEV-F7-GATE exit=1 (board SSH broken pipe rc=255 wall~461s; overwrote evidence JSON); DEV-PR/OUTBOX/LIVE-FAIL/GATE exit=0; pathScope clean after f2be5ed; WO --gate has no evidence-reuse — historical PASS@c9b9ee5 (18:16:30) not accepted as verify substitute. TEST must wait. PR merge not unblocked by this verify.",
     "[orchestrator 2026-08-04T19:48:36+08:00] DEV-F7-GATE → Option A reuse-pass-evidence：校验 docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json 字段（PASS_f7_pl_fc / rate≥0.98 / n≥20 / fc_on_pl∧lif_on_pl / board.ok），不再调用 phase4_fpga_rb_fullnet_pl_fc_gate.py --gate（防 SSH Broken pipe 覆写证据）。gate.py 尚无 --reuse-pass-evidence/--evidence-only；需 DEV 后补该开关后可改回脚本入口。首通板上仍以历史 PASS@2026-08-04T18:16:30+08:00（c9b9ee5/d4124e4）为证据真源。",
     "[dispatch-check 2026-08-04T19:51:03.077531+08:00] node=exec FAIL. verify=data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt; DEV-F7-GATE exit=0 (reuse-pass-evidence PASS_f7_pl_fc match=1.0 n=20 fc/lif/board.ok); DEV-PR exit=1 (pathScope: reports/daily_progress.md); DEV-OUTBOX/LIVE-FAIL/GATE exit=0; TEST must wait; PR not recommended until pathScope clean. rework=data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PL-FC-rework-pathscope-20260804T195052.json",
-    "[orchestrator 2026-08-04T19:52:00+08:00] pathScope +类脑 PL 收工文档：reports/daily_progress.md、docs/每日计划.md、docs/项目看板.md、docs/总裁汇报_最新.md。verification 命令未改；本轮不派发。"
+    "[orchestrator 2026-08-04T19:52:00+08:00] pathScope +类脑 PL 收工文档：reports/daily_progress.md、docs/每日计划.md、docs/项目看板.md、docs/总裁汇报_最新.md。verification 命令未改；本轮不派发。",
+    "[dispatch-check 2026-08-04T19:55:18.065+08:00] node=exec PASS. verify=data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt; exits DEV-F7-GATE=0 DEV-PR=0 DEV-OUTBOX=0 DEV-LIVE-FAIL=0 DEV-GATE=0; reuse-pass-evidence PASS_f7_pl_fc@2026-08-04T18:16:30 match=1.0 n=20; pathScope clean after expand(159066c); neuroTip=e4d410b; PR recommended; TEST may dispatch. status→awaiting_acceptance."
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",

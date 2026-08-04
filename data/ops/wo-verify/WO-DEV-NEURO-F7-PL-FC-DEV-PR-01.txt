@@ -1,5 +1,8 @@
+diff:
 docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json
 docs/superpowers/specs/2026-08-04-f7-fpga-fullnet-pl-design.md
+docs/总裁汇报_最新.md
+docs/项目看板.md
 fpga/bitstreams/f7_fullnet_pl_fc_overlay.bit
 fpga/bitstreams/f7_fullnet_pl_fc_overlay.hwh
 fpga/bitstreams/f7_fullnet_utilization.rpt
@@ -11,6 +14,4 @@ reports/daily_progress.md
 scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
 scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py
 tests/test_f7_pl_fc_gate.py
-pathScope_outliers: ['reports/daily_progress.md']
-pathScope_ok: False
-exit=1
+exit_cmd=0 pathScope_check_exit=0 exit=0

@@ -1,1 +1,7 @@
-OK DEV-OUTBOX PASS f2be5ed
+{
+  "ok": true,
+  "gateResult": "PASS",
+  "paths": 12,
+  "verify": 5,
+  "exit": 0
+}

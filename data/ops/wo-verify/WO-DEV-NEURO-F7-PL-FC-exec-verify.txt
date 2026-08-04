@@ -1,9 +1,9 @@
 === WO-DEV-NEURO-F7-PL-FC node=exec dispatch-check ===
-ranAt=2026-08-04T19:50:52+08:00
+ranAt=2026-08-04T19:55:10+08:00
 executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json
-inbox=data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PL-FC-dispatch-check-reuse-20260804T194950.json
-neuroTip=d4124e4
-mode=reuse-pass-evidence (orchestrator 7cd8a21); no board --gate rerun
+inbox=data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PL-FC-dispatch-check-pathscope-20260804T195420.json
+neuroTip=e4d410b
+mode=reuse-pass-evidence + pathScope expand (159066c); no board --gate rerun
 
 ===== DEV-F7-GATE =====
 command: WO verification reuse-pass-evidence
@@ -11,9 +11,11 @@ OK DEV-F7-GATE reuse-pass-evidence
 exit=0
 
 ===== DEV-PR =====
-command: bash -lc 'cd /home/cx/neuromorphic-computing && git diff --name-only origin/main...HEAD'
+command: bash -lc 'cd /home/cx/neuromorphic-computing && git -c core.quotepath=false diff --name-only origin/main...HEAD'
 docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json
 docs/superpowers/specs/2026-08-04-f7-fpga-fullnet-pl-design.md
+docs/总裁汇报_最新.md
+docs/项目看板.md
 fpga/bitstreams/f7_fullnet_pl_fc_overlay.bit
 fpga/bitstreams/f7_fullnet_pl_fc_overlay.hwh
 fpga/bitstreams/f7_fullnet_utilization.rpt
@@ -25,15 +27,15 @@ reports/daily_progress.md
 scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
 scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py
 tests/test_f7_pl_fc_gate.py
-pathScope_outliers: ['reports/daily_progress.md']
-pathScope_ok: False
+pathScope_outliers: []
+pathScope_ok: True
 exit_cmd=0
-pathScope_check_exit=1
-exit=1
-DEV-PR_RESULT=FAIL
+pathScope_check_exit=0
+exit=0
+DEV-PR_RESULT=PASS
 
 ===== DEV-OUTBOX =====
-OK DEV-OUTBOX PASS f2be5ed
+OK DEV-OUTBOX PASS
 exit=0
 
 ===== DEV-LIVE-FAIL =====
@@ -54,28 +56,26 @@ exit=0
 }
 exit=0
 
-
 ===== SUMMARY =====
 {
   "woId": "WO-DEV-NEURO-F7-PL-FC",
   "nodeId": "exec",
-  "nodeVerdict": "FAIL",
+  "nodeVerdict": "PASS",
   "exits": {
     "DEV-F7-GATE": 0,
-    "DEV-PR": 1,
+    "DEV-PR": 0,
     "DEV-OUTBOX": 0,
     "DEV-LIVE-FAIL": 0,
     "DEV-GATE": 0
   },
-  "canFlow": false,
-  "testDispatchOk": false,
-  "prRecommend": false,
-  "prRecommendNote": "pathScope 未净前不建议开 PR；DEV-F7-GATE reuse 已绿",
-  "blockers": [
-    "DEV-PR pathScope outlier: reports/daily_progress.md (cea1b2a reintroduced after f2be5ed cleanup)"
-  ],
-  "ranAt": "2026-08-04T19:50:52.817460+08:00",
+  "canFlow": true,
+  "testDispatchOk": true,
+  "prRecommend": true,
+  "prRecommendNote": "verification 全绿；可开 PR（mergePolicy=pr-only）；TEST 可派",
+  "blockers": [],
+  "ranAt": "2026-08-04T19:55:10+08:00",
   "executorOutbox": "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json",
+  "inbox": "data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PL-FC-dispatch-check-pathscope-20260804T195420.json",
   "verifyAggregate": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt",
   "evidence": {
     "verdict": "PASS_f7_pl_fc",
@@ -84,7 +84,9 @@ exit=0
     "fc_on_pl": true,
     "lif_on_pl": true,
     "board_ok": true,
-    "neuroTip": "d4124e4",
-    "sourceNote": "c9b9ee5/d4124e4 restored PASS"
+    "generated_at": "2026-08-04T18:16:30.091838+08:00",
+    "neuroTip": "e4d410b",
+    "mode": "reuse-pass-evidence"
   }
 }
+FINAL nodeVerdict=PASS exits {'DEV-F7-GATE': 0, 'DEV-PR': 0, 'DEV-OUTBOX': 0, 'DEV-LIVE-FAIL': 0, 'DEV-GATE': 0}
