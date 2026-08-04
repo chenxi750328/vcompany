@@ -1,0 +1,169 @@
+{
+  "id": "WO-DEV-NEURO-F7-PL-FC",
+  "kind": "dev",
+  "title": "DEV·F7 FPGA 整网通（分时 fc+LIF · Phase4.1 硬门）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "NEURO-DEMO-2026",
+  "projectRegistryNote": "无 data/projects/NEURO-DEMO-2026；真源 OR/intake：data/tr1-or-list.json#OR-NEURO-DEMO-001 · data/compose-intake/INTAKE-20260804-NEURO-F7-REQ-CHANGE.json",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "DEV 岗（L3 roster m0Ok）；类脑 FPGA 实现结对陈正共（neuromorphic-computing / F7 spec 负责人）"
+  },
+  "goal": "实现 F7——在 FPGA 上分时完成 fc*+LIF 整网前向；板上 pred≡FixedPointSNN 金标；门禁 phase4_fpga_rb_fullnet_pl_fc_gate.py --gate exit 0。PS 上 fc / 旧 PASS_rb_tmd 不算过关（总裁方案3）。",
+  "deliverables": [
+    "neuromorphic-computing：MAC/RTL + 分时调度挂 lif_step（仿真 pred≡金标可先小 N）",
+    "neuromorphic-computing：Vivado overlay bit（优先；openXC7 不阻塞 F7 首绿）",
+    "scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py — F7 板上门禁 --gate（仓根 neuromorphic-computing）",
+    "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json — 证据 JSON（fc_on_pl/lif_on_pl/ps_role）",
+    "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-*.txt — verification 证据",
+    "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json — 执行回执 paths+verify+complianceReceipt"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/compose-intake/INTAKE-20260804-NEURO-F7-REQ-CHANGE.json",
+      "data/tr1-or-list.json#OR-NEURO-DEMO-001",
+      "data/compose-intake/or-drafts/OR-NEURO-DEMO-001-f7-rev-20260804.json",
+      "neuromorphic-computing/docs/superpowers/specs/2026-08-04-f7-fpga-fullnet-pl-design.md",
+      "neuromorphic-computing/docs/Phase4.1_FPGA双路线平台可用性_总裁裁决.md"
+    ],
+    "orId": "OR-NEURO-DEMO-001",
+    "intakeId": "INTAKE-20260804-NEURO-F7-REQ-CHANGE",
+    "govern": {
+      "ccb": "skipped",
+      "reason": "pre-delivery；收紧 Phase4.1 过关（F7）；frozen_scope=B；见 OR.processRef.govern",
+      "at": "2026-08-04T15:27:10.161598+08:00"
+    }
+  },
+  "templateRef": "docs/templates/工单_开发.md",
+  "verification": [
+    {
+      "id": "DEV-F7-GATE",
+      "processRef": "⑤ 验证 · F7 域 gate（DEV-TDD-01 参数化 · OR acceptance F7）",
+      "qualityGoalId": "DEV-TDD-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
+      "action": "参数化自 DEV-TDD-01：neuromorphic-computing 上 phase4_fpga_rb_fullnet_pl_fc_gate.py --gate exit 0（N≥20 pred≡金标≥98%；fc_on_pl+lif_on_pl；禁旧 TMD）",
+      "command": "python3 -c \"import os,pathlib,subprocess,sys; os.chdir('/home/cx/neuromorphic-computing'); p=pathlib.Path('scripts')/('phase4_fpga_rb_fullnet_pl_fc_gate'+'.py'); assert p.is_file(), ('missing F7 gate; deliver with this WO', str(p)); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('/home/cx/vcompany/data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-F7-GATE.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('cwd='+os.getcwd()+chr(10)+'rc='+str(r.returncode)+chr(10)+(r.stdout or '')+chr(10)+(r.stderr or ''),encoding='utf-8'); assert r.returncode==0, (r.returncode,((r.stdout or '')+(r.stderr or ''))[-1200:]); print('OK DEV-F7-GATE')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-F7-GATE.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-PR",
+      "processRef": "⑤ 验证 · DEV-PR-01 pathScope",
+      "qualityGoalId": "DEV-PR-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-PR-01",
+      "action": "参数化自 DEV-PR-01：neuromorphic-computing feature/phase4.1-f7-pl-fc tip diff ⊆ pathScope（相对 main）",
+      "command": "bash -lc 'cd /home/cx/neuromorphic-computing && git diff --name-only origin/main...HEAD'",
+      "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-PR-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "人工/checker 核对 diff ⊆ gitStrategy.pathScope；超 scope FAIL"
+      }
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "processRef": "⑤ 验证 · DEV-OUTBOX-01",
+      "qualityGoalId": "DEV-OUTBOX-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-OUTBOX-01",
+      "action": "参数化自 DEV-OUTBOX-01：outbox 含 paths+verify+complianceReceipt.gateResult",
+      "command": "python3 -c \"import json; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-OUTBOX-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "processRef": "⑤ 验证 · DEV-LIVE-FAIL",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-LIVE-FAIL",
+      "action": "参数化自 DEV-LIVE-FAIL：lint --gate；禁 ; true / echo OK / skip 掩蔽",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PL-FC.json --gate",
+      "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-LIVE-FAIL.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-GATE",
+      "processRef": "⑤ 验证 · DEV-GATE-01",
+      "qualityGoalId": "DEV-GATE-01",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-GATE-01",
+      "action": "参数化自 DEV-GATE-01：建单/收工 lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PL-FC.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-NEURO-F7-PL-FC-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "notApplicable": [
+    {
+      "qualityGoalId": "DEV-CR-01",
+      "reason": "非 mandatory；CR 在实现 PR 阶段由结对评审产出，建单期不预挂空命令",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-CR-01"
+    },
+    {
+      "qualityGoalId": "DEV-INV-NO-BREAK",
+      "reason": "模板 command 含 test -f 链；本单以 DEV-GATE/LIVE-FAIL + F7 域 gate 覆盖 INV-3 精神，避免存在性唯一判据踩 lint 红线",
+      "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-INV-NO-BREAK"
+    }
+  ],
+  "gitStrategy": {
+    "repo": "neuromorphic-computing",
+    "repoPath": "/home/cx/neuromorphic-computing",
+    "baseBranch": "main",
+    "featureBranch": "feature/phase4.1-f7-pl-fc",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py",
+      "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json",
+      "docs/superpowers/specs/2026-08-04-f7-fpga-fullnet-pl-design.md",
+      "hdl/",
+      "fpga/",
+      "rtl/",
+      "overlays/",
+      "tests/",
+      "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-",
+      "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json"
+    ],
+    "pathScopeNote": "实现改动在 neuromorphic-computing；vcompany 仅 WO/lint/verify/outbox。pathScope 前缀相对 neuro 仓，除 data/ops 与 outbox 相对 vcompany。",
+    "relatedVerifyIds": [
+      "DEV-F7-GATE",
+      "DEV-PR",
+      "DEV-OUTBOX",
+      "DEV-LIVE-FAIL",
+      "DEV-GATE"
+    ],
+    "commitPolicy": "commit 须含 陈正共|ChenZhengGong 或 DEV 身份；首行可挂 [WO-DEV-NEURO-F7-PL-FC]"
+  },
+  "tags": [
+    "NEURO",
+    "F7",
+    "Phase4.1",
+    "FPGA",
+    "PL-FC"
+  ],
+  "createdAt": "2026-08-04T15:31:00+08:00",
+  "updatedAt": "2026-08-04T15:31:00+08:00",
+  "notes": [
+    "verification 锚定 dev-v1 verificationRule；F7 板上门禁按 OR/spec machineCriteria 参数化到 DEV-TDD-01（同 B06 域 gate 惯例）。",
+    "无独立 Q-NEURO-F7-* checklist 项；未自创质量目标 ID。",
+    "govern CCB skipped 继承 OR.processRef.govern（pre-delivery / frozen_scope=B）。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "pre-C10",
+    "targetBuild": "backlog",
+    "deliveryClass": "backlog",
+    "inferredFrom": "manual",
+    "note": "NEURO-DEMO-2026 F7 · 非 C10 B0x；挂 backlog"
+  }
+}
