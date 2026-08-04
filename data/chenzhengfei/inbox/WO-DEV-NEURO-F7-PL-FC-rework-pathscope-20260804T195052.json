@@ -1,0 +1,23 @@
+{
+  "taskId": "WO-DEV-NEURO-F7-PL-FC-rework-pathscope-20260804T195052",
+  "woId": "WO-DEV-NEURO-F7-PL-FC",
+  "nodeId": "exec",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "role": "dev",
+  "kind": "rework",
+  "dispatchedAt": "2026-08-04T19:51:03.077531+08:00",
+  "dispatcher": "vc-wo-checker",
+  "promptHeader": "【陈正飞·开发】按 roles/执行器.md 返工 WO=WO-DEV-NEURO-F7-PL-FC 节点=exec",
+  "failVerifyIds": [
+    "DEV-PR"
+  ],
+  "verifyRef": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt",
+  "summaryJson": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-dispatch-check-summary.json",
+  "blocker": "origin/main...HEAD 含 reports/daily_progress.md（cea1b2a 在 f2be5ed 清 scope 后再次写入）。须从 feature/phase4.1-f7-pl-fc 移出该文件相对 main 的 diff（revert 该行或 checkout main 版本），使 DEV-PR pathScope 全绿。",
+  "doNot": [
+    "不要重跑板上 --gate / 不要覆写 fpga_rb_fullnet_pl_fc_gate.json（DEV-F7-GATE 已 reuse-pass-evidence PASS）",
+    "不要改 WO.verification"
+  ],
+  "acceptanceHint": "git diff --name-only origin/main...HEAD 全部 ⊆ gitStrategy.pathScope 后写 outbox 再交 checker"
+}

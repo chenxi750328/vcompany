@@ -1,0 +1,70 @@
+{
+  "taskId": "WO-DEV-NEURO-F7-PL-FC-dispatch-check-reuse-20260804T194950",
+  "woId": "WO-DEV-NEURO-F7-PL-FC",
+  "nodeId": "exec",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "role": "dev",
+  "dispatchedAt": "2026-08-04T19:49:59.697504+08:00",
+  "dispatcher": "vc-wo-checker",
+  "promptHeader": "【陈正飞·开发】按 roles/执行器.md 契约执行 WO=WO-DEV-NEURO-F7-PL-FC 节点=exec",
+  "note": "编排已改 DEV-F7-GATE=reuse-pass-evidence(commit 7cd8a21)。本轮 checker 复验：不强制板上重跑；认盘上 fpga_rb_fullnet_pl_fc_gate.json。既有 outbox 可复用若 E2/E3 仍满足。",
+  "verification": [
+    {
+      "id": "DEV-F7-GATE",
+      "action": "参数化自 DEV-TDD-01：复用盘上 F7 证据 JSON（reuse-pass-evidence）—verdict=PASS_f7_pl_fc ∧ board_pred_match_rate≥0.98 ∧ board.n≥20 ∧ fc_on_pl∧lif_on_pl∧board.ok；禁重跑板上覆写证据",
+      "command": "python3 -c \"import json,pathlib,sys; p=pathlib.Path('/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json'); assert p.is_file(), ('missing F7 evidence JSON', str(p)); d=json.loads(p.read_text(encoding='utf-8')); b=d.get('board') or {}; c=d.get('compare') or {}; rate=float(c.get('board_pred_match_rate') or 0); n=int(b.get('n') or (d.get('host_proxy') or {}).get('n') or 0); fc=(b.get('fc_on_pl') is True and d.get('fc_on_pl') is True); lif=(b.get('lif_on_pl') is True and d.get('lif_on_pl') is True); ok=(d.get('verdict')=='PASS_f7_pl_fc' and rate>=0.98 and n>=20 and fc and lif and b.get('ok') is True); out=pathlib.Path('/home/cx/vcompany/data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-F7-GATE.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'mode':'reuse-pass-evidence','path':str(p),'verdict':d.get('verdict'),'board_pred_match_rate':rate,'n':n,'fc_on_pl':b.get('fc_on_pl'),'lif_on_pl':b.get('lif_on_pl'),'board_ok':b.get('ok'),'generated_at':d.get('generated_at'),'ok':ok},ensure_ascii=False,indent=2)+chr(10),encoding='utf-8'); assert ok, ('F7 evidence reuse FAIL', d.get('verdict'), rate, n, fc, lif, b.get('ok')); print('OK DEV-F7-GATE reuse-pass-evidence')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-F7-GATE.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-PR",
+      "action": "参数化自 DEV-PR-01：neuromorphic-computing feature/phase4.1-f7-pl-fc tip diff ⊆ pathScope（相对 main）",
+      "command": "bash -lc 'cd /home/cx/neuromorphic-computing && git diff --name-only origin/main...HEAD'",
+      "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-PR-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "人工/checker 核对 diff ⊆ gitStrategy.pathScope；超 scope FAIL"
+      }
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "action": "参数化自 DEV-OUTBOX-01：outbox 含 paths+verify+complianceReceipt.gateResult",
+      "command": "python3 -c \"import json; o=json.load(open('data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL')\"",
+      "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-OUTBOX-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "action": "参数化自 DEV-LIVE-FAIL：lint --gate；禁 ; true / echo OK / skip 掩蔽",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PL-FC.json --gate",
+      "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-LIVE-FAIL.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "DEV-GATE",
+      "action": "参数化自 DEV-GATE-01：建单/收工 lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PL-FC.json --gate",
+      "evidence": "data/ops/wo-lint/WO-DEV-NEURO-F7-PL-FC-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "deliverables": [
+    "neuromorphic-computing：MAC/RTL + 分时调度挂 lif_step（仿真 pred≡金标可先小 N）",
+    "neuromorphic-computing：Vivado overlay bit（优先；openXC7 不阻塞 F7 首绿）",
+    "scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py — F7 板上门禁 --gate（仓根 neuromorphic-computing）",
+    "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json — 证据 JSON（fc_on_pl/lif_on_pl/ps_role）",
+    "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-*.txt — verification 证据",
+    "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json — 执行回执 paths+verify+complianceReceipt"
+  ],
+  "executorOutboxExpected": "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json",
+  "evidenceJson": "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json"
+}

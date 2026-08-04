@@ -1,3 +1,1 @@
-command: python3 -c assert outbox...
-OK DEV-OUTBOX gateResult= PASS commit= f2be5ed
-exit=0
+OK DEV-OUTBOX PASS f2be5ed

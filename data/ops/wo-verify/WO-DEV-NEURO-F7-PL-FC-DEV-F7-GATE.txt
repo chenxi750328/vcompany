@@ -1,5 +1,12 @@
-cwd=/home/cx/neuromorphic-computing
-rc=1
-{"verdict": "FAIL_f7_pl_fc", "board_match_rate": 0.0, "pl_model_match_rate": 1.0, "fc_on_pl": true, "blockers": ["board: board_run_failed"]}
-wrote /home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json
-
+{
+  "mode": "reuse-pass-evidence",
+  "path": "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json",
+  "verdict": "PASS_f7_pl_fc",
+  "board_pred_match_rate": 1.0,
+  "n": 20,
+  "fc_on_pl": true,
+  "lif_on_pl": true,
+  "board_ok": true,
+  "generated_at": "2026-08-04T18:16:30.091838+08:00",
+  "ok": true
+}

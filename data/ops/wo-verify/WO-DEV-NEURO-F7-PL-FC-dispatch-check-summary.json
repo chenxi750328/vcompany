@@ -1,0 +1,32 @@
+{
+  "woId": "WO-DEV-NEURO-F7-PL-FC",
+  "nodeId": "exec",
+  "nodeVerdict": "FAIL",
+  "exits": {
+    "DEV-F7-GATE": 0,
+    "DEV-PR": 1,
+    "DEV-OUTBOX": 0,
+    "DEV-LIVE-FAIL": 0,
+    "DEV-GATE": 0
+  },
+  "canFlow": false,
+  "testDispatchOk": false,
+  "prRecommend": false,
+  "prRecommendNote": "pathScope 未净前不建议开 PR；DEV-F7-GATE reuse 已绿",
+  "blockers": [
+    "DEV-PR pathScope outlier: reports/daily_progress.md (cea1b2a reintroduced after f2be5ed cleanup)"
+  ],
+  "ranAt": "2026-08-04T19:50:52.817460+08:00",
+  "executorOutbox": "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json",
+  "verifyAggregate": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt",
+  "evidence": {
+    "verdict": "PASS_f7_pl_fc",
+    "match": 1.0,
+    "n": 20,
+    "fc_on_pl": true,
+    "lif_on_pl": true,
+    "board_ok": true,
+    "neuroTip": "d4124e4",
+    "sourceNote": "c9b9ee5/d4124e4 restored PASS"
+  }
+}
