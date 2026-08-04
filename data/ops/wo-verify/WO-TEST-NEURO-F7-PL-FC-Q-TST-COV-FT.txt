@@ -1,0 +1,69 @@
+id=TST-COV-FT
+exit=1
+command=python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer FT --artifact docs/neuromorphic-computing/NEURO-F7-覆盖矩阵_V0.md
+ranAt=2026-08-04T20:01:15+08:00
+---
+{
+  "ok": false,
+  "revIndepOk": true,
+  "gate": "m0-test-coverage-matrix-gate",
+  "templates": [
+    "docs/templates/交付件_测试用例.md",
+    "docs/templates/交付件_测试方案.md"
+  ],
+  "artifact": "docs/neuromorphic-computing/NEURO-F7-覆盖矩阵_V0.md",
+  "layer": "FT",
+  "checks": [
+    {
+      "id": "template_交付件_测试用例.md",
+      "ok": false,
+      "failures": [
+        "docs/templates/交付件_测试用例.md: missing keyword '正常'",
+        "docs/templates/交付件_测试用例.md: missing keyword '异常'",
+        "docs/templates/交付件_测试用例.md: missing keyword 'DFX'",
+        "docs/templates/交付件_测试用例.md: missing coverage matrix section (覆盖矩阵 or 层×维度)"
+      ]
+    },
+    {
+      "id": "template_交付件_测试方案.md",
+      "ok": false,
+      "failures": [
+        "docs/templates/交付件_测试方案.md: missing keyword '正常'",
+        "docs/templates/交付件_测试方案.md: missing keyword '异常'",
+        "docs/templates/交付件_测试方案.md: missing keyword 'DFX'",
+        "docs/templates/交付件_测试方案.md: missing coverage matrix section (覆盖矩阵 or 层×维度)"
+      ]
+    },
+    {
+      "id": "artifact_keywords",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "layer_FT",
+      "ok": false,
+      "registeredIds": [
+        "FT-F7-PL-FC"
+      ],
+      "failures": [
+        "artifact: FT-F7-PL-FC dimension '正常' is empty",
+        "artifact: FT-F7-PL-FC dimension '异常' is empty",
+        "artifact: FT-F7-PL-FC dimension 'DFX' is empty"
+      ]
+    }
+  ],
+  "failures": [
+    "docs/templates/交付件_测试用例.md: missing keyword '正常'",
+    "docs/templates/交付件_测试用例.md: missing keyword '异常'",
+    "docs/templates/交付件_测试用例.md: missing keyword 'DFX'",
+    "docs/templates/交付件_测试用例.md: missing coverage matrix section (覆盖矩阵 or 层×维度)",
+    "docs/templates/交付件_测试方案.md: missing keyword '正常'",
+    "docs/templates/交付件_测试方案.md: missing keyword '异常'",
+    "docs/templates/交付件_测试方案.md: missing keyword 'DFX'",
+    "docs/templates/交付件_测试方案.md: missing coverage matrix section (覆盖矩阵 or 层×维度)",
+    "artifact: FT-F7-PL-FC dimension '正常' is empty",
+    "artifact: FT-F7-PL-FC dimension '异常' is empty",
+    "artifact: FT-F7-PL-FC dimension 'DFX' is empty"
+  ],
+  "evidence": "scripts/m0-test-coverage-matrix-gate.py"
+}

@@ -1,0 +1,25 @@
+id=TST-TRACE
+exit=0
+command=rg -n 'OR-Ref|AR-Ref' docs/neuromorphic-computing/NEURO-F7-测试用例_V0.md
+ranAt=2026-08-04T20:01:15+08:00
+---
+46:| **OR-Ref** | OR-NEURO-DEMO-001 · acceptanceCases F7 硬门 |
+49:| **AR-Ref** | `scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py` |
+68:| **OR-Ref** | OR-NEURO-DEMO-001 |
+71:| **AR-Ref** | `scripts/phase4_fpga_snn_fixedpoint.py` · FixedPointSNN |
+89:| **OR-Ref** | OR-NEURO-DEMO-001 |
+92:| **AR-Ref** | `docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json` |
+110:| **OR-Ref** | OR-NEURO-DEMO-001 |
+113:| **AR-Ref** | `tests/test_f7_pl_fc_gate.py` |
+131:| **OR-Ref** | OR-NEURO-DEMO-001 · specConstraints F7 |
+134:| **AR-Ref** | `docs/phase4_poc_evidence/fpga_rb_fullnet_runthrough_gate.json`（旧） |
+152:| **OR-Ref** | OR-NEURO-DEMO-001 · Out: PS-fc 冒充 |
+155:| **AR-Ref** | `scripts/phase4_fpga_rb_fullnet_pl_fc_board.py` |
+173:| **OR-Ref** | OR-NEURO-DEMO-001 |
+176:| **AR-Ref** | legacy `fpga_rb_fullnet_runthrough_gate.json` |
+192:| **OR-Ref** | OR-NEURO-DEMO-001 |
+195:| **AR-Ref** | TST-LIVE-01 · wo-verify-command-lint |
+212:| **OR-Ref** | OR-NEURO-DEMO-001 |
+215:| **AR-Ref** | evidence JSON `board.wall_ms` |
+232:| **OR-Ref** | OR-NEURO-DEMO-001 |
+235:| **AR-Ref** | evidence `board_ssh.stdout_tail` |

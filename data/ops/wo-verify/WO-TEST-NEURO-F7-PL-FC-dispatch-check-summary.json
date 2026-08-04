@@ -1,0 +1,55 @@
+{
+  "woId": "WO-TEST-NEURO-F7-PL-FC",
+  "nodeId": "EXEC",
+  "nodeVerdict": "FAIL",
+  "exits": {
+    "TST-PLAN": 1,
+    "TST-CASE": 1,
+    "TST-EXEC": 1,
+    "TST-TRACE": 0,
+    "TST-FAIL-NEG": 0,
+    "TST-COV-OR": 1,
+    "TST-COV-FT": 1,
+    "TST-COV-SR": 1,
+    "TST-COV-AR": 1,
+    "TST-REV-INDEP": 1,
+    "TST-LIVE": 0
+  },
+  "canFlow": false,
+  "blockers": [
+    "docs/templates/交付件_测试{方案,用例}.md 缺 673b2df 层×维度关键词 → m0-test-plan/case/cov/revIndep template 段红（artifact 段已绿）",
+    "TST-EXEC live --gate：board scp_failed → FAIL_f7_pl_fc；已 checkout HEAD 恢复 neuro PASS_f7_pl_fc 证据 JSON（防覆写残留）"
+  ],
+  "green": [
+    "TST-TRACE",
+    "TST-FAIL-NEG",
+    "TST-LIVE"
+  ],
+  "red": [
+    "TST-PLAN",
+    "TST-CASE",
+    "TST-EXEC",
+    "TST-COV-OR",
+    "TST-COV-FT",
+    "TST-COV-SR",
+    "TST-COV-AR",
+    "TST-REV-INDEP"
+  ],
+  "ranAt": "2026-08-04T20:02:17+08:00",
+  "executorOutbox": "data/chenzhengqi/outbox/WO-TEST-NEURO-F7-PL-FC.json",
+  "inbox": "data/chenzhengqi/inbox/WO-TEST-NEURO-F7-PL-FC-EXEC-dispatch-20260804T195638.json",
+  "verifyAggregate": "data/ops/wo-verify/WO-TEST-NEURO-F7-PL-FC-EXEC-verify.txt",
+  "evidenceRestore": {
+    "path": "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json",
+    "action": "git checkout HEAD -- ... after TST-EXEC scp_failed overwrite",
+    "restoredVerdict": "PASS_f7_pl_fc",
+    "n": 20,
+    "match": 1.0
+  },
+  "upstreamDev": {
+    "woId": "WO-DEV-NEURO-F7-PL-FC",
+    "status": "awaiting_acceptance",
+    "priorVerdict": "PASS_f7_pl_fc"
+  },
+  "reworkRequired": true
+}

@@ -1,6 +1,16 @@
+id=TST-LIVE
+exit=0
+command=python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-NEURO-F7-PL-FC.json --gate
+ranAt=2026-08-04T20:01:15+08:00
+---
 {
   "ok": true,
   "issues": {
     "WO-TEST-NEURO-F7-PL-FC.json": []
+  },
+  "warnings": {
+    "WO-TEST-NEURO-F7-PL-FC.json": [
+      "WO-TEST-NEURO-F7-PL-FC: tip diff outside pathScope (R3): ['data/chenfangduan/AGENTS.md', 'data/chenfangjin/AGENTS.md', 'data/chenfangse/AGENTS.md', 'data/chenfangsi/AGENTS.md', 'data/chenfangwu/AGENTS.md', 'data/chenfangxian/AGENTS.md', 'data/chenfangzhu/AGENTS.md', 'data/chenkelao/AGENTS.md'] …(+159) (扩 CCB scope 或缩提交后再 lint)"
+    ]
   }
 }

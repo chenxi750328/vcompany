@@ -257,12 +257,13 @@
     "TEST"
   ],
   "createdAt": "2026-08-04T15:31:00+08:00",
-  "updatedAt": "2026-08-04T15:31:00+08:00",
+  "updatedAt": "2026-08-04T20:02:17+08:00",
   "notes": [
     "verification 全部锚定 test-v1 verificationRule；F7 live 复跑参数化到 Q-TST-003。",
     "dependsOn WO-TEST-TEMPLATE-DEV-01：R2 豁免 m0-test-*-gate.py（本枝可能未检出脚本；生产者 deliverables 明示）。",
     "INV-1~5 对 NEURO F7 标 notApplicable（非 VC 主链不变式测试）；未自创 Q。",
-    "无独立 Q-NEURO-F7-*；域判据来自 OR/spec，经既有 Q-TST-* 参数化。"
+    "无独立 Q-NEURO-F7-*；域判据来自 OR/spec，经既有 Q-TST-* 参数化。",
+    "dispatch-check 2026-08-04T20:02:17+08:00: nodeId=EXEC nodeVerdict=FAIL exits={'TST-PLAN': 1, 'TST-CASE': 1, 'TST-EXEC': 1, 'TST-TRACE': 0, 'TST-FAIL-NEG': 0, 'TST-COV-OR': 1, 'TST-COV-FT': 1, 'TST-COV-SR': 1, 'TST-COV-AR': 1, 'TST-REV-INDEP': 1, 'TST-LIVE': 0}; rework: merge templates@673b2df + board reachability for TST-EXEC; evidence JSON restored after scp_failed overwrite"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
