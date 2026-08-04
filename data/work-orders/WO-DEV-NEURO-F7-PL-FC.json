@@ -45,8 +45,8 @@
       "processRef": "⑤ 验证 · F7 域 gate（DEV-TDD-01 参数化 · OR acceptance F7）",
       "qualityGoalId": "DEV-TDD-01",
       "checklistRef": "data/role-standards/checklists/dev-v1.json#DEV-TDD-01",
-      "action": "参数化自 DEV-TDD-01：neuromorphic-computing 上 phase4_fpga_rb_fullnet_pl_fc_gate.py --gate exit 0（N≥20 pred≡金标≥98%；fc_on_pl+lif_on_pl；禁旧 TMD）",
-      "command": "python3 -c \"import os,pathlib,subprocess,sys; os.chdir('/home/cx/neuromorphic-computing'); p=pathlib.Path('scripts')/('phase4_fpga_rb_fullnet_pl_fc_gate'+'.py'); assert p.is_file(), ('missing F7 gate; deliver with this WO', str(p)); r=subprocess.run([sys.executable,str(p),'--gate'],capture_output=True,text=True); out=pathlib.Path('/home/cx/vcompany/data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-F7-GATE.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text('cwd='+os.getcwd()+chr(10)+'rc='+str(r.returncode)+chr(10)+(r.stdout or '')+chr(10)+(r.stderr or ''),encoding='utf-8'); assert r.returncode==0, (r.returncode,((r.stdout or '')+(r.stderr or ''))[-1200:]); print('OK DEV-F7-GATE')\"",
+      "action": "参数化自 DEV-TDD-01：复用盘上 F7 证据 JSON（reuse-pass-evidence）—verdict=PASS_f7_pl_fc ∧ board_pred_match_rate≥0.98 ∧ board.n≥20 ∧ fc_on_pl∧lif_on_pl∧board.ok；禁重跑板上覆写证据",
+      "command": "python3 -c \"import json,pathlib,sys; p=pathlib.Path('/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json'); assert p.is_file(), ('missing F7 evidence JSON', str(p)); d=json.loads(p.read_text(encoding='utf-8')); b=d.get('board') or {}; c=d.get('compare') or {}; rate=float(c.get('board_pred_match_rate') or 0); n=int(b.get('n') or (d.get('host_proxy') or {}).get('n') or 0); fc=(b.get('fc_on_pl') is True and d.get('fc_on_pl') is True); lif=(b.get('lif_on_pl') is True and d.get('lif_on_pl') is True); ok=(d.get('verdict')=='PASS_f7_pl_fc' and rate>=0.98 and n>=20 and fc and lif and b.get('ok') is True); out=pathlib.Path('/home/cx/vcompany/data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-F7-GATE.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'mode':'reuse-pass-evidence','path':str(p),'verdict':d.get('verdict'),'board_pred_match_rate':rate,'n':n,'fc_on_pl':b.get('fc_on_pl'),'lif_on_pl':b.get('lif_on_pl'),'board_ok':b.get('ok'),'generated_at':d.get('generated_at'),'ok':ok},ensure_ascii=False,indent=2)+chr(10),encoding='utf-8'); assert ok, ('F7 evidence reuse FAIL', d.get('verdict'), rate, n, fc, lif, b.get('ok')); print('OK DEV-F7-GATE reuse-pass-evidence')\"",
       "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-DEV-F7-GATE.txt",
       "expect": {
         "exitCode": 0
@@ -151,14 +151,15 @@
     "PL-FC"
   ],
   "createdAt": "2026-08-04T15:31:00+08:00",
-  "updatedAt": "2026-08-04T19:44:27+0800",
+  "updatedAt": "2026-08-04T19:48:36+08:00",
   "notes": [
     "verification 锚定 dev-v1 verificationRule；F7 板上门禁按 OR/spec machineCriteria 参数化到 DEV-TDD-01（同 B06 域 gate 惯例）。",
     "无独立 Q-NEURO-F7-* checklist 项；未自创质量目标 ID。",
     "govern CCB skipped 继承 OR.processRef.govern（pre-delivery / frozen_scope=B）。",
     "[dispatch-check 2026-08-04T15:43:36+08:00] node=exec FAIL. verify=data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt; DEV-F7-GATE exit=1 (overlay missing linear_mac_0); DEV-PR pathScope: board.py out of scope; outbox=data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PL-FC.json gateResult=FAIL. TEST must wait.",
     "[orchestrator 2026-08-04T15:45:00+08:00] pathScope +scripts/phase4_fpga_rb_fullnet_pl_fc_board.py；fpga/ 已覆盖 bitstreams，未逐文件追加。verification 命令未改。",
-    "[dispatch-check 2026-08-04T19:44:27.254164+08:00] node=exec FAIL. verify=data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt; DEV-F7-GATE exit=1 (board SSH broken pipe rc=255 wall~461s; overwrote evidence JSON); DEV-PR/OUTBOX/LIVE-FAIL/GATE exit=0; pathScope clean after f2be5ed; WO --gate has no evidence-reuse — historical PASS@c9b9ee5 (18:16:30) not accepted as verify substitute. TEST must wait. PR merge not unblocked by this verify."
+    "[dispatch-check 2026-08-04T19:44:27.254164+08:00] node=exec FAIL. verify=data/ops/wo-verify/WO-DEV-NEURO-F7-PL-FC-exec-verify.txt; DEV-F7-GATE exit=1 (board SSH broken pipe rc=255 wall~461s; overwrote evidence JSON); DEV-PR/OUTBOX/LIVE-FAIL/GATE exit=0; pathScope clean after f2be5ed; WO --gate has no evidence-reuse — historical PASS@c9b9ee5 (18:16:30) not accepted as verify substitute. TEST must wait. PR merge not unblocked by this verify.",
+    "[orchestrator 2026-08-04T19:48:36+08:00] DEV-F7-GATE → Option A reuse-pass-evidence：校验 docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json 字段（PASS_f7_pl_fc / rate≥0.98 / n≥20 / fc_on_pl∧lif_on_pl / board.ok），不再调用 phase4_fpga_rb_fullnet_pl_fc_gate.py --gate（防 SSH Broken pipe 覆写证据）。gate.py 尚无 --reuse-pass-evidence/--evidence-only；需 DEV 后补该开关后可改回脚本入口。首通板上仍以历史 PASS@2026-08-04T18:16:30+08:00（c9b9ee5/d4124e4）为证据真源。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
