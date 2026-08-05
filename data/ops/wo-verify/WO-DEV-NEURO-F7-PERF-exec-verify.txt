@@ -1,14 +1,11 @@
-=== WO-DEV-NEURO-F7-PERF node=exec dispatch-check ===
-ranAt=2026-08-05T16:27:08+08:00
-executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
-checker=vc-wo-checker
+=== WO-DEV-NEURO-F7-PERF node=exec verify ===
+ranAt: 2026-08-05T16:37:36+08:00
+checker: vc-wo-checker
+executorOutbox: data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
+neuroTip: 74a79c1 74a79c1453214469ddf5732fabb8f86b2aae93bd
+inboxTask: data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PERF-rework-20260805T1633.json
 
 ===== DEV-F7-PERF-LAT =====
-exit=1
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-AssertionError: ('P4.2-LAT/ACC FAIL', 306201.30545, 1.0, 20, True, True)
---- LAT artifact ---
 {
   "mode": "perf-json-assert",
   "path": "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
@@ -20,102 +17,66 @@ AssertionError: ('P4.2-LAT/ACC FAIL', 306201.30545, 1.0, 20, True, True)
   "threshold_ms": 100,
   "ok": false
 }
+exit=1
 
 ===== DEV-PR =====
-exit_cmd=0
-"docs/Phase4.2_FPGA\346\225\264\347\275\221\346\200\247\350\203\275_\344\270\216STALL\347\231\273\350\256\260_V0.md"
-"docs/phase4_poc_evidence/F7_\346\225\264\347\275\221\345\273\266\350\277\237\344\270\216\346\200\247\350\203\275_\344\270\200\351\241\265_20260805.md"
-docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json
-docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md
-fpga/rtl/fullnet_tick_scheduler.v
-scripts/phase4_fpga_f7_mmio_fast.py
-scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
-scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py
-tests/test_f7_perf_gate.py
+command: bash -lc 'cd /home/cx/neuromorphic-computing && git diff --name-only origin/main...HEAD'
+command_exit=0
+pathScope_check (quotepath=false):
 {
   "mode": "pathScope-check",
-  "branch_tip_files": [
-    "\"docs/Phase4.2_FPGA\\346\\225\\264\\347\\275\\221\\346\\200\\247\\350\\203\\275_\\344\\270\\216STALL\\347\\231\\273\\350\\256\\260_V0.md\"",
-    "\"docs/phase4_poc_evidence/F7_\\346\\225\\264\\347\\275\\221\\345\\273\\266\\350\\277\\237\\344\\270\\216\\346\\200\\247\\350\\203\\275_\\344\\270\\200\\351\\241\\265_20260805.md\"",
-    "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
-    "docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md",
-    "fpga/rtl/fullnet_tick_scheduler.v",
-    "scripts/phase4_fpga_f7_mmio_fast.py",
-    "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
-    "scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
-    "tests/test_f7_perf_gate.py"
-  ],
-  "out_of_scope": [
-    "\"docs/Phase4.2_FPGA\\346\\225\\264\\347\\275\\221\\346\\200\\247\\350\\203\\275_\\344\\270\\216STALL\\347\\231\\273\\350\\256\\260_V0.md\"",
-    "\"docs/phase4_poc_evidence/F7_\\346\\225\\264\\347\\275\\221\\345\\273\\266\\350\\277\\237\\344\\270\\216\\346\\200\\247\\350\\203\\275_\\344\\270\\200\\351\\241\\265_20260805.md\"",
-    "scripts/phase4_fpga_f7_mmio_fast.py"
-  ],
-  "ok": false,
-  "exit_cmd": 0
-}
-PATHSCOPE_FAIL
-exit_pathScope=0
-
-===== DEV-OUTBOX =====
-exit=0
-OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
-
-===== DEV-LIVE-FAIL =====
-exit=0
-{
-  "ok": true,
-  "issues": {
-    "WO-DEV-NEURO-F7-PERF.json": []
-  }
-}
-
-===== DEV-GATE =====
-exit=0
-{
-  "ok": true,
-  "issues": {
-    "WO-DEV-NEURO-F7-PERF.json": []
-  }
-}
-
-===== SUMMARY =====
-DEV-F7-PERF-LAT=1
-DEV-PR_cmd=0 pathScope=0
-DEV-OUTBOX=0
-DEV-LIVE-FAIL=0
-DEV-GATE=0
-nodeVerdict=FAIL
-
-===== DEV-PR (recheck quotepath=false) =====
-exit_pathScope=1
-{
-  "mode": "pathScope-check",
-  "exit_cmd": 0,
-  "branch_tip_files": [
+  "command": "git -c core.quotepath=false diff --name-only origin/main...HEAD",
+  "diff_cmd_exit": 0,
+  "diff": [
     "docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
     "docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md",
     "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
     "docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md",
     "fpga/rtl/fullnet_tick_scheduler.v",
+    "fpga/sim/Makefile.tick_scheduler",
+    "fpga/sim/tb_fullnet_tick_scheduler.cpp",
+    "fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl",
+    "overlays/README_f7_overlay_v2.md",
     "scripts/phase4_fpga_f7_mmio_fast.py",
     "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
     "scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
-    "tests/test_f7_perf_gate.py"
+    "tests/test_f7_perf_gate.py",
+    "tests/test_f7_tick_scheduler_sim.py"
   ],
-  "out_of_scope": [
-    "scripts/phase4_fpga_f7_mmio_fast.py"
-  ],
-  "ok": false,
-  "notes": "checker 核对 diff ⊆ gitStrategy.pathScope；scripts/phase4_fpga_f7_mmio_fast.py 不在 rb_fullnet_ 前缀/显式名单内 → OOB"
+  "oob": [],
+  "ok": true,
+  "note": "WO DEV-PR command exits 0; checker pathScope ⊆ after quotepath=false"
 }
+exit=0  # official WO command + pathScope ⊆
 
-===== SUMMARY (final) =====
+===== DEV-OUTBOX =====
+OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
+exit=0
+
+===== DEV-LIVE-FAIL =====
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-NEURO-F7-PERF.json": []
+  }
+}
+exit=0
+
+===== DEV-GATE =====
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-NEURO-F7-PERF.json": []
+  }
+}
+exit=0
+
+===== SUMMARY =====
 DEV-F7-PERF-LAT=1
-DEV-PR=1
+DEV-PR=0
 DEV-OUTBOX=0
 DEV-LIVE-FAIL=0
 DEV-GATE=0
 nodeVerdict=FAIL
-reason=LAT red (≈306201ms>>100) + DEV-PR pathScope OOB scripts/phase4_fpga_f7_mmio_fast.py
-canAdvance=false
-statusKeep=open (rework)
+blockers: P4.2-LAT per_sample_ms≈306201>>100; board 192.168.137.3 unreachable; STALL keep
+note: offline rework delivered (tick RTL+Verilator+overlay v2 TCL); LAT red expected/honest

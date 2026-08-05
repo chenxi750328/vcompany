@@ -1,5 +1,5 @@
 {
-  "taskId": "WO-DEV-NEURO-F7-PERF-dispatch-20260805T1622",
+  "taskId": "WO-DEV-NEURO-F7-PERF-rework-20260805T1633",
   "woId": "WO-DEV-NEURO-F7-PERF",
   "nodeId": "exec",
   "memberId": "ag-chenzhengfei",
@@ -7,20 +7,28 @@
   "pairNote": "类脑 FPGA 结对陈正共；本回执由 DEV 岗落盘",
   "repoPath": "/home/cx/neuromorphic-computing",
   "branch": "feature/phase4.2-f7-perf-lat100",
-  "commit": "4fee667",
+  "commit": "74a79c1",
+  "commitFull": "74a79c1453214469ddf5732fabb8f86b2aae93bd",
   "complianceReceipt": {
     "gateResult": "FAIL",
-    "reason": "DEV-F7-PERF-LAT red: per_sample_ms≈306201 >> 100ms threshold; P4.2-LAT 未达标，STALL 保持"
+    "reason": "DEV-F7-PERF-LAT red: per_sample_ms≈306201 >> 100ms; board 192.168.137.3 unreachable; STALL keep; E3 红着交付合法"
   },
-  "summary": "Phase4.2 exec 首轮：建分支 feature/phase4.2-f7-perf-lat100；落 perf 采集脚本、fast-MMIO 板侧优化、fullnet_tick_scheduler RTL 草案、perf JSON（红）与延迟/STALL 文档回写。板 192.168.137.3 不可达，延迟引用 4.1 基线。未宣称加速。",
+  "summary": "Phase4.2 exec rework（离线工程·板 DOWN）：充实 fullnet_tick_scheduler.v FSM（fc1/lif1/fc2/lif2×25 tick）；Verilator pred≡golden 骨架（make run 绿）；overlay v2 TCL 草案 + 集成笔记；perf JSON 标 board.status=unreachable + STALL；延迟仍引用 4.1 基线，未伪造 lat≤100。",
+  "boardStatus": {
+    "host": "192.168.137.3",
+    "status": "DOWN",
+    "probe": "device-lab-20260805-163231",
+    "forbidSkipBoardFakeGreen": true
+  },
+  "stallKeep": true,
   "verificationRecap": [
     {
       "id": "DEV-F7-PERF-LAT",
-      "action": "fpga_rb_fullnet_pl_fc_perf.json: lat≤100 ∧ rate≥1.0 ∧ n≥20 ∧ fc_on_pl∧lif_on_pl"
+      "action": "fpga_rb_fullnet_pl_fc_perf.json: lat≤100 ∧ rate≥1.0 ∧ n≥20 ∧ fc_on_pl∧lif_on_pl — 预期红（板 unreachable）"
     },
     {
       "id": "DEV-PR",
-      "action": "origin/main...HEAD diff ⊆ pathScope"
+      "action": "origin/main...HEAD diff ⊆ pathScope（编排器已扩 scope）"
     },
     {
       "id": "DEV-OUTBOX",
@@ -36,11 +44,12 @@
     }
   ],
   "paths": [
-    "neuromorphic-computing/scripts/phase4_fpga_f7_mmio_fast.py",
-    "neuromorphic-computing/scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
-    "neuromorphic-computing/scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
     "neuromorphic-computing/fpga/rtl/fullnet_tick_scheduler.v",
-    "neuromorphic-computing/tests/test_f7_perf_gate.py",
+    "neuromorphic-computing/fpga/sim/tb_fullnet_tick_scheduler.cpp",
+    "neuromorphic-computing/fpga/sim/Makefile.tick_scheduler",
+    "neuromorphic-computing/fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl",
+    "neuromorphic-computing/overlays/README_f7_overlay_v2.md",
+    "neuromorphic-computing/tests/test_f7_tick_scheduler_sim.py",
     "neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
     "neuromorphic-computing/docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md",
     "neuromorphic-computing/docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
@@ -53,47 +62,53 @@
     "n": 20,
     "fc_on_pl": true,
     "lif_on_pl": true,
-    "source": "baseline_gate_json"
+    "source": "baseline_gate_json",
+    "board_status": "unreachable"
   },
   "blockers": [
-    "PYNQ 板 ping 192.168.137.3 不可达 — 未复测 fast-MMIO 实际墙钟",
-    "根因仍是 MMIO 细粒度 kick（6650 次/张）；软件轮询优化无法数量级降延迟",
-    "需 Vivado overlay v2：fullnet_tick_scheduler + AXI HP DMA + 新 bitstream 上板",
-    "306s→100ms 需 ~3000×；单轮 exec 无法闭环 P4.2-LAT"
+    "PYNQ 192.168.137.3 DOWN — ping/SSH/ARP 全挂（device-lab-20260805-163231）",
+    "P4.2-LAT 未达标：per_sample_ms≈306201 >> 100ms",
+    "需 overlay v2 bitstream 合成 + 板可达后无 --skip-board 复测"
   ],
   "nextSlice": [
-    "P0: 集成 fullnet_tick_scheduler 到 Vivado BD + DMA 权值流",
-    "P1: 板可达后跑 phase4_fpga_rb_fullnet_pl_fc_perf.py 无 --skip-board",
-    "P2: Verilator tick 调度仿真 pred≡golden 后再上板"
+    "P0: 完成 v2 TCL TODO（AXI DMA + tick→mac/lif 握手）并生成 bitstream",
+    "P1: 板可达后 phase4_fpga_rb_fullnet_pl_fc_perf.py 真实采集",
+    "P2: Verilator 整网 pred≡golden 对齐后再上板"
   ],
   "verify": [
     {
       "id": "DEV-F7-PERF-LAT",
-      "command": "python3 -c \"...perf JSON assert...\"",
+      "command": "python3 -c \"import json,pathlib; p=pathlib.Path('/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json'); ...\"",
       "exitCode": 1,
       "outputSummary": "AssertionError: ('P4.2-LAT/ACC FAIL', 306201.30545, 1.0, 20, True, True)",
-      "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PERF-DEV-F7-PERF-LAT.txt"
+      "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PERF-DEV-F7-PERF-LAT.txt",
+      "note": "预期红；perf JSON board.status=unreachable；未伪造 lat≤100"
     },
     {
       "id": "DEV-PR",
       "command": "bash -lc 'cd /home/cx/neuromorphic-computing && git diff --name-only origin/main...HEAD'",
       "exitCode": 0,
-      "outputSummary": "9 files: scripts/phase4_fpga_* perf+fast, fpga/rtl/fullnet_tick_scheduler.v, docs/phase4_poc_evidence/*, tests/test_f7_perf_gate.py — all ⊆ pathScope",
+      "outputSummary": "14 files all ⊆ pathScope: fpga/rtl, fpga/sim, fpga/vivado, overlays, scripts/phase4_fpga_*, docs/phase4_poc_evidence, tests/test_f7_*",
       "diffFiles": [
         "docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
         "docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md",
         "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
         "docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md",
         "fpga/rtl/fullnet_tick_scheduler.v",
+        "fpga/sim/Makefile.tick_scheduler",
+        "fpga/sim/tb_fullnet_tick_scheduler.cpp",
+        "fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl",
+        "overlays/README_f7_overlay_v2.md",
         "scripts/phase4_fpga_f7_mmio_fast.py",
         "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
         "scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
-        "tests/test_f7_perf_gate.py"
+        "tests/test_f7_perf_gate.py",
+        "tests/test_f7_tick_scheduler_sim.py"
       ]
     },
     {
       "id": "DEV-OUTBOX",
-      "command": "python3 -c \"...outbox assert...\"",
+      "command": "python3 -c \"import json,pathlib; paths=[pathlib.Path('data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json'),...]; ...\"",
       "exitCode": 0,
       "outputSummary": "OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json",
       "note": "自写 outbox 后由 checker 复验"
@@ -113,17 +128,16 @@
       "cwd": "/home/cx/vcompany"
     },
     {
-      "id": "pytest-f7-perf-gate",
-      "command": "cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_f7_perf_gate.py -q",
+      "id": "verilator-tick-sched",
+      "command": "cd /home/cx/neuromorphic-computing/fpga/sim && make -f Makefile.tick_scheduler run",
       "exitCode": 0,
-      "outputSummary": "2 passed in 0.01s"
+      "outputSummary": "TICK_SCHED_SIM ok ticks=25 neurons_per_tick=532 dma_beats_last=6650"
     },
     {
-      "id": "perf-collect",
-      "command": "python3 scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py --use-baseline --skip-board",
+      "id": "pytest-f7-offline",
+      "command": "cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_f7_tick_scheduler_sim.py tests/test_f7_perf_gate.py -q",
       "exitCode": 0,
-      "outputSummary": "{\"verdict\": \"FAIL_p4.2_lat\", \"per_sample_ms\": 306201.30545, \"board_pred_match_rate\": 1.0, \"n\": 20, \"fc_on_pl\": true, \"lif_on_pl\": true, \"source\": \"baseline_gate_json\"}",
-      "cwd": "/home/cx/neuromorphic-computing"
+      "outputSummary": "4 passed in 0.01s"
     }
   ]
 }
