@@ -5,7 +5,7 @@
   },
   "warnings": {
     "WO-DEV-B06-DELIVERY-MEETING-LOOP-01.json": [
-      "WO-DEV-B06-DELIVERY-MEETING-LOOP-01: tip diff outside pathScope (R3): ['data/chenkelao/inbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/human-vp/outbox/VP-EXPLAIN-CEO-DECISION-F014-MANIFEST-TOOLS-20260724.md', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B06-EXEC-V13.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B07-EXEC-V1.json', 'data/human-vp/outbox/VP-PLAN-20260724-C10-B13-EXEC-V1.json', 'data/human-vp/outbox/VP-SESSION-AUDIT-20260724-C10-B06-B07-B13-JOINT-EXEC.json', 'data/ops/president-signoff/CEO-DECISION-C10-RELEASE-PLAN-V2-20260724.json'] …(+5) (扩 CCB scope 或缩提交后再 lint)"
+      "WO-DEV-B06-DELIVERY-MEETING-LOOP-01: tip diff outside pathScope (R3): ['data/chenfangduan/AGENTS.md', 'data/chenfangjin/AGENTS.md', 'data/chenfangse/AGENTS.md', 'data/chenfangsi/AGENTS.md', 'data/chenfangwu/AGENTS.md', 'data/chenfangxian/AGENTS.md', 'data/chenfangzhu/AGENTS.md', 'data/chenkelao/AGENTS.md'] …(+158) (扩 CCB scope 或缩提交后再 lint)"
     ]
   }
 }

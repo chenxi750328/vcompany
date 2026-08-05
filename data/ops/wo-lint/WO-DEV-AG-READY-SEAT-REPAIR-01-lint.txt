@@ -5,7 +5,7 @@
   },
   "warnings": {
     "WO-DEV-AG-READY-SEAT-REPAIR-01.json": [
-      "WO-DEV-AG-READY-SEAT-REPAIR-01: tip diff outside pathScope (R3): ['data/chenfangduan/AGENTS.md', 'data/chenfangjin/AGENTS.md', 'data/chenfangse/AGENTS.md', 'data/chenfangsi/AGENTS.md', 'data/chenfangwu/AGENTS.md', 'data/chenfangxian/AGENTS.md', 'data/chenfangzhu/AGENTS.md', 'data/chenkelao/AGENTS.md'] …(+128) (扩 CCB scope 或缩提交后再 lint)"
+      "WO-DEV-AG-READY-SEAT-REPAIR-01: tip diff outside pathScope (R3): ['data/chenfangduan/AGENTS.md', 'data/chenfangjin/AGENTS.md', 'data/chenfangse/AGENTS.md', 'data/chenfangsi/AGENTS.md', 'data/chenfangwu/AGENTS.md', 'data/chenfangxian/AGENTS.md', 'data/chenfangzhu/AGENTS.md', 'data/chenkelao/AGENTS.md'] …(+166) (扩 CCB scope 或缩提交后再 lint)"
     ]
   }
 }
