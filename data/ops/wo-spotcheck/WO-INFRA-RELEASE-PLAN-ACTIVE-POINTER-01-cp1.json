@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01",
+  "checkedAt": "2026-08-05T10:27:03+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "PTR-SKIP-NO-CRASH",
+          "INFRA-NO-EXIST-01"
+        ],
+        [
+          "PTR-ACTIVE-BEHAVIOR",
+          "INFRA-REGISTRY-01"
+        ],
+        [
+          "PTR-LIB-PARAM",
+          "INFRA-SCRIPT-01"
+        ],
+        [
+          "PTR-LINT-DEFENSE",
+          "INFRA-NO-EXIST-01"
+        ],
+        [
+          "PTR-INFLOW-DEDUP",
+          "INFRA-SCRIPT-01"
+        ],
+        [
+          "PTR-TDD",
+          "INFRA-SCRIPT-01"
+        ],
+        [
+          "INFRA-OUTBOX",
+          "INFRA-PEER-OUTBOX-01"
+        ],
+        [
+          "INFRA-GATE",
+          "INFRA-GATE-01"
+        ],
+        [
+          "INFRA-MANIFEST",
+          "INFRA-MANIFEST-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

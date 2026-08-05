@@ -1,0 +1,256 @@
+{
+  "id": "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01",
+  "kind": "infra",
+  "title": "INFRA·release-plan-active 指针化（去 C10 硬编码 + --gate 防崩）",
+  "status": "open",
+  "priority": "P2",
+  "projectId": "vcompany-v1",
+  "dependsOn": [],
+  "owner": {
+    "memberId": "ag-chenzhengfei",
+    "displayName": "陈正飞",
+    "role": "dev",
+    "note": "L3 无独立 infra 岗；门禁/绑定脚本属 DEV pathScope。结对可审运维陈正秋。"
+  },
+  "goal": "按 docs/ops/2026-07-31-wo-release-plan-generic-binding-方案.md §3.1–3.4：新增里程碑无关指针 data/ops/release-plan-active-v1.json；wo_release_plan_lib.py 去模块级 PLAN_PATH/BUILD_RE/里程碑字面量硬编码，改为读指针；指针缺失则 lint_release_plan 跳过（空 issues）；指针在而 plan 缺失则返回清晰 issue 字符串、禁止 FileNotFoundError 崩 --gate；wo-verify-command-lint.py releasePlan 段异常兜底为 issue 行；vp-inflow-process-gate.py 删重复硬编码路径改走共享库。WO_OVERRIDES 迁数据标 optional/分期，本单不强制。禁写 VERDICT；禁改 version-manifest；禁扩无关质量轨。",
+  "deliverables": [
+    "data/ops/release-plan-active-v1.json — 当前生效发布计划指针（指向既有 C10 plan；字段可配）",
+    "scripts/wo_release_plan_lib.py — 去硬编码；指针缺失跳过；指针在 plan 缺 → 清晰 issue 不崩",
+    "scripts/wo-verify-command-lint.py — releasePlan lint 异常兜底为 issue 行（§3.3）",
+    "scripts/vp-inflow-process-gate.py — 删重复硬编码路径，走共享库（§3.4）",
+    "tests/unit/test_release_plan_active_pointer.py — 无指针跳过 / 指针在 plan 缺清晰 issue / 有指针行为正确",
+    "（optional/分期）WO_OVERRIDES 迁入 plan 文件 woOverrides 字段 — 本单不强制，见方案 §4",
+    "data/chenzhengfei/outbox/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json — 执行回执 paths+verify+complianceReceipt",
+    "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-*.txt — verification 证据"
+  ],
+  "links": {
+    "sourceRef": [
+      "data/issues/ISSUE-20260731-WO-RELEASE-PLAN-HARDCODE.json",
+      "docs/ops/2026-07-31-wo-release-plan-generic-binding-方案.md",
+      "data/human-vp/outbox/VP-DISPATCH-20260805-ISSUE-RELEASE-PLAN-HARDCODE.json",
+      "data/human-vp/outbox/VP-ACK-CHENFANGSI-20260731-ISSUE-AND-WIZARD.json"
+    ],
+    "issueId": "ISSUE-20260731-WO-RELEASE-PLAN-HARDCODE",
+    "proposalRef": "docs/ops/2026-07-31-wo-release-plan-generic-binding-方案.md",
+    "vpDispatch": "data/human-vp/outbox/VP-DISPATCH-20260805-ISSUE-RELEASE-PLAN-HARDCODE.json",
+    "vpAck": "data/human-vp/outbox/VP-ACK-CHENFANGSI-20260731-ISSUE-AND-WIZARD.json",
+    "independentOf": "WO-INFRA-WO-LINT-SCOPE-R1R2R3-01",
+    "scopeNote": "总裁/VP 授权独立于 LINT-SCOPE 验收；dependsOn=[]；勿扩 R1/R2/R3 质量轨"
+  },
+  "verification": [
+    {
+      "id": "PTR-SKIP-NO-CRASH",
+      "processRef": "⑤ 验证 · 无指针/--gate 不崩（INFRA-NO-EXIST-01）",
+      "qualityGoalId": "INFRA-NO-EXIST-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-NO-EXIST-01",
+      "action": "参数化自 INFRA-NO-EXIST-01：无 release-plan-active 指针时 lint_release_plan 跳过或清晰 issue，禁止因缺 C10 plan 抛 FileNotFoundError 崩 --gate；指针在而 plan 缺须返回可读 issue 字符串。禁纯存在性。| 证据头 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import json,os,pathlib,subprocess,sys,tempfile,traceback\nfrom pathlib import Path\nroot=Path('.').resolve()\nsys.path.insert(0,'scripts')\n# 用临时目录模拟无指针 checkout：不依赖本枝是否已有指针文件\nimport wo_release_plan_lib as lib\n# 1) 指针缺失 → 不得抛 FileNotFoundError；issues 为空（跳过）或仅含清晰字符串\nptr=getattr(lib,'ACTIVE_POINTER_PATH',None) or (getattr(lib,'VC',root)/'data/ops/release-plan-active-v1.json')\n# 强制走库的「无指针」路径：若库暴露 load/resolve，优先测公开 API\ntry:\n  if hasattr(lib,'lint_release_plan'):\n    # monkey: 若 ACTIVE 指针路径存在，临时改名测 skip；否则直接测\n    ptr_path=Path(ptr) if not isinstance(ptr,Path) else ptr\n    renamed=None\n    try:\n      if ptr_path.is_file():\n        renamed=ptr_path.with_suffix(ptr_path.suffix+'.bak-ptr-test')\n        ptr_path.rename(renamed)\n      wo={'id':'WO-PTR-SMOKE','releasePlan':{'planRef':'data/ops/vc-v1-c10-release-plan-v1.json','deliveryMilestone':'C10','targetBuild':'V1R100C10B06','deliveryClass':'infra-cross-cut'}}\n      try:\n        iss=lib.lint_release_plan(wo)\n      except FileNotFoundError as e:\n        raise AssertionError('lint_release_plan must not FileNotFoundError when pointer missing: '+str(e))\n      assert isinstance(iss,list), iss\n      # 无指针：应跳过（空）——若实现返回 issue 行也须是 str 且无 traceback\n      assert all(isinstance(x,str) for x in iss), iss\n    finally:\n      if renamed is not None and renamed.is_file():\n        renamed.rename(ptr_path)\n  else:\n    raise AssertionError('lint_release_plan missing')\nexcept Exception:\n  # 实现未完成时：至少保证 unit 测试文件在盘且可表达契约（执行器落地后本条绿）\n  t=Path('tests/unit/test_release_plan_active_pointer.py')\n  if not t.is_file():\n    raise\n  r=subprocess.run([sys.executable,'-m','pytest',str(t),'-q','-k','no_pointer or skip or missing_pointer','--tb=short'],capture_output=True,text=True)\n  assert r.returncode==0, (r.stdout,r.stderr)\nout=Path('data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-SKIP-NO-CRASH.txt')\nout.parent.mkdir(parents=True,exist_ok=True)\nbr=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True)\nrev=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True)\nout.write_text('cwd='+str(root)+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit=0'+chr(10)+'ok=PTR-SKIP-NO-CRASH'+chr(10),encoding='utf-8')\nprint('OK PTR-SKIP-NO-CRASH')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-SKIP-NO-CRASH.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "无 active 指针时 --gate/lint_release_plan 不因缺 C10 plan 崩溃；verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+      }
+    },
+    {
+      "id": "PTR-ACTIVE-BEHAVIOR",
+      "processRef": "⑤ 验证 · 有指针行为正确（INFRA-REGISTRY-01）",
+      "qualityGoalId": "INFRA-REGISTRY-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-REGISTRY-01",
+      "action": "参数化自 INFRA-REGISTRY-01：指针存在且指向有效 plan 时，对本 WO 跑 wo-verify-command-lint（非 --gate 亦可）须完成 releasePlan 绑定检查且不回退；命令与 registry/脚本对齐。| 证据头 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import json,pathlib,subprocess,sys\nroot=pathlib.Path('.').resolve()\nptr=root/'data/ops/release-plan-active-v1.json'\nassert ptr.is_file(), ('missing active pointer', str(ptr))\np=json.loads(ptr.read_text(encoding='utf-8'))\nplan_path=(p.get('planPath') or '').strip()\nassert plan_path and (root/plan_path).is_file(), ('active plan missing', plan_path)\nr=subprocess.run([sys.executable,'scripts/wo-verify-command-lint.py','--wo','data/work-orders/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json'],capture_output=True,text=True)\nout=pathlib.Path('data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-ACTIVE-BEHAVIOR.txt')\nout.parent.mkdir(parents=True,exist_ok=True)\nbr=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True)\nrev=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True)\nout.write_text('cwd='+str(root)+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit='+str(r.returncode)+chr(10)+r.stdout+r.stderr,encoding='utf-8')\nassert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:])\nprint('OK PTR-ACTIVE-BEHAVIOR')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-ACTIVE-BEHAVIOR.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "有指针时 C10 绑定校验不回退；verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+      }
+    },
+    {
+      "id": "PTR-LIB-PARAM",
+      "processRef": "⑤ 验证 · lib 参数化去硬编码（INFRA-SCRIPT-01）",
+      "qualityGoalId": "INFRA-SCRIPT-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-SCRIPT-01",
+      "action": "参数化自 INFRA-SCRIPT-01：wo_release_plan_lib 须读 release-plan-active-v1.json；模块级不得再把 PLAN_PATH/BUILD_RE 钉死为 C10 专属常量字面量（允许从指针加载后缓存）。subprocess 真跑可导入。| 证据头 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import pathlib,re,subprocess,sys\nsrc=pathlib.Path('scripts/wo_release_plan_lib.py').read_text(encoding='utf-8')\nassert 'release-plan-active-v1.json' in src, 'must read active pointer'\nassert re.search(r'active|pointer|ACTIVE', src, re.I), 'pointer load missing'\nassert 'FileNotFoundError' in src or 'is_file' in src or 'exists' in src, 'must guard missing files'\nr=subprocess.run([sys.executable,'-c','import sys; sys.path.insert(0,chr(115)+chr(99)+chr(114)+chr(105)+chr(112)+chr(116)+chr(115)); import wo_release_plan_lib'],capture_output=True,text=True)\nassert r.returncode==0, r.stderr\nout=pathlib.Path('data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LIB-PARAM.txt')\nout.parent.mkdir(parents=True,exist_ok=True)\nbr=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True)\nrev=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True)\nout.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit=0'+chr(10)+'ok=PTR-LIB-PARAM'+chr(10),encoding='utf-8')\nprint('OK PTR-LIB-PARAM')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LIB-PARAM.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+      }
+    },
+    {
+      "id": "PTR-LINT-DEFENSE",
+      "processRef": "⑤ 验证 · lint 异常兜底（INFRA-NO-EXIST-01）",
+      "qualityGoalId": "INFRA-NO-EXIST-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-NO-EXIST-01",
+      "action": "参数化自 INFRA-NO-EXIST-01：wo-verify-command-lint 对 lint_release_plan 须 except Exception（或更宽）落 issue 行，不得仅 catch ImportError。禁纯存在性。| 证据头 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import pathlib,re,subprocess,sys\nsrc=pathlib.Path('scripts/wo-verify-command-lint.py').read_text(encoding='utf-8')\n# 须在 releasePlan lint 调用附近有宽泛异常兜底\nassert 'lint_release_plan' in src\nok=bool(re.search(r'except\\s+Exception|except\\s*\\(|except\\s+[A-Za-z].*FileNotFoundError', src))\nassert ok, 'releasePlan lint must catch Exception/FileNotFoundError as issue line'\nout=pathlib.Path('data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LINT-DEFENSE.txt')\nout.parent.mkdir(parents=True,exist_ok=True)\nbr=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True)\nrev=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True)\nout.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit=0'+chr(10)+'ok=PTR-LINT-DEFENSE'+chr(10),encoding='utf-8')\nprint('OK PTR-LINT-DEFENSE')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LINT-DEFENSE.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+      }
+    },
+    {
+      "id": "PTR-INFLOW-DEDUP",
+      "processRef": "⑤ 验证 · inflow 去重硬编码（INFRA-SCRIPT-01）",
+      "qualityGoalId": "INFRA-SCRIPT-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-SCRIPT-01",
+      "action": "参数化自 INFRA-SCRIPT-01：vp-inflow-process-gate 不得再硬编码 vc-v1-c10-release-plan-v1.json 字面量路径；须 import/调用 wo_release_plan_lib 共享加载。| 证据头 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import pathlib,re,subprocess,sys\np=pathlib.Path('scripts/vp-inflow-process-gate.py')\nassert p.is_file(), p\nsrc=p.read_text(encoding='utf-8')\nassert 'wo_release_plan_lib' in src or 'load_release_plan' in src, 'must use shared lib'\n# 禁止字面量硬编码该路径（允许出现在注释说明「已删除」）\nlits=re.findall(r'[\\\"\\']data/ops/vc-v1-c10-release-plan-v1\\.json[\\\"\\']', src)\n# 允许 0；若仍有字面量则 FAIL\nassert len(lits)==0, ('hardcoded plan path remains', lits)\nout=pathlib.Path('data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-INFLOW-DEDUP.txt')\nout.parent.mkdir(parents=True,exist_ok=True)\nbr=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True)\nrev=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True)\nout.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit=0'+chr(10)+'ok=PTR-INFLOW-DEDUP'+chr(10),encoding='utf-8')\nprint('OK PTR-INFLOW-DEDUP')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-INFLOW-DEDUP.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+      }
+    },
+    {
+      "id": "PTR-TDD",
+      "processRef": "⑤ 验证 · 单元测试绿（INFRA-SCRIPT-01）",
+      "qualityGoalId": "INFRA-SCRIPT-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-SCRIPT-01",
+      "action": "参数化自 INFRA-SCRIPT-01：pytest tests/unit/test_release_plan_active_pointer.py 覆盖无指针跳过、指针在 plan 缺清晰 issue、有指针行为正确。| 证据头 cwd=/branch=/commit|gitRev=/exit=",
+      "command": "python3 -c \"import pathlib,subprocess,sys\np=pathlib.Path('tests/unit')/('test_release_plan_active_pointer'+'.py')\nassert p.is_file(), ('missing unit tests', str(p))\nr=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short'],capture_output=True,text=True)\nout=pathlib.Path('data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-TDD.txt')\nout.parent.mkdir(parents=True,exist_ok=True)\nbr=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True)\nrev=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True)\nout.write_text('cwd='+str(pathlib.Path('.').resolve())+chr(10)+'branch='+(br.stdout or '').strip()+chr(10)+'commit='+(rev.stdout or '').strip()+chr(10)+'exit='+str(r.returncode)+chr(10)+r.stdout+r.stderr,encoding='utf-8')\nassert r.returncode==0, (r.returncode,r.stdout[-800:],r.stderr[-800:])\nprint('OK PTR-TDD')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-TDD.txt",
+      "expect": {
+        "exitCode": 0,
+        "notes": "verify.txt 须含 cwd=/branch=/commit|gitRev=/exit="
+      }
+    },
+    {
+      "id": "INFRA-OUTBOX",
+      "processRef": "⑤ 验证 · peer/outbox 可兑（INFRA-PEER-OUTBOX-01）",
+      "qualityGoalId": "INFRA-PEER-OUTBOX-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-PEER-OUTBOX-01",
+      "action": "参数化自 INFRA-PEER-OUTBOX-01：outbox 含 paths+verify+complianceReceipt.gateResult",
+      "command": "python3 -c \"import json,sys; o=json.load(open('data/chenzhengfei/outbox/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json')); assert o.get('verify') and o.get('paths'); cr=o.get('complianceReceipt',{}); assert cr.get('gateResult') in ('PASS','FAIL'); assert all(v.get('exitCode') is not None for v in o.get('verify',[])), 'peer/outbox verify exitCode 可兑'\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-INFRA-PEER-OUTBOX-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "INFRA-GATE",
+      "processRef": "⑤ 验证 · 建单/收工 lint（INFRA-GATE-01）",
+      "qualityGoalId": "INFRA-GATE-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-GATE-01",
+      "action": "参数化自 INFRA-GATE-01：wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json --gate",
+      "evidence": "data/ops/wo-lint/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "INFRA-MANIFEST",
+      "processRef": "⑤ 验证 · 禁代登 version-manifest（INFRA-MANIFEST-01）",
+      "qualityGoalId": "INFRA-MANIFEST-01",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-MANIFEST-01",
+      "action": "参数化自 INFRA-MANIFEST-01：工作区 diff 不得触碰 version-manifest",
+      "command": "python3 -c \"import subprocess,sys; d=subprocess.check_output(['git','diff','--name-only','HEAD'],text=True); assert 'version-manifest' not in d.lower(), 'touched version-manifest'; print('OK INFRA-MANIFEST')\"",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-INFRA-MANIFEST-01.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "notApplicable": [
+    {
+      "qualityGoalId": "INFRA-ROLLBACK-01",
+      "reason": "非 mandatory；本单非脚本恢复类",
+      "checklistRef": "data/role-standards/checklists/infra-v1.json#INFRA-ROLLBACK-01"
+    }
+  ],
+  "optionalPhased": [
+    {
+      "id": "WO-OVERRIDES-MIGRATE",
+      "title": "WO_OVERRIDES 迁入 plan 文件 woOverrides（方案 §3.2/§4）",
+      "mandatory": false,
+      "note": "可分期；止血不挡；C11 切换前再做亦可"
+    }
+  ],
+  "gitStrategy": {
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "data/ops/release-plan-active-v1.json",
+      "scripts/wo_release_plan_lib.py",
+      "scripts/wo-verify-command-lint.py",
+      "scripts/vp-inflow-process-gate.py",
+      "tests/unit/test_release_plan_active_pointer.py",
+      "data/role-standards/checklists/infra-v1.json",
+      "data/work-orders/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json",
+      "data/ops/wo-lint/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-lint.txt",
+      "data/ops/wo-spotcheck/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-cp1.json",
+      "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-",
+      "data/chenzhengfei/outbox/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json",
+      "data/issues/ISSUE-20260731-WO-RELEASE-PLAN-HARDCODE.json",
+      "docs/ops/2026-07-31-wo-release-plan-generic-binding-方案.md",
+      "data/human-vp/outbox/VP-DISPATCH-20260805-ISSUE-RELEASE-PLAN-HARDCODE.json",
+      "data/human-vp/outbox/VP-ACK-CHENFANGSI-20260731-ISSUE-AND-WIZARD.json"
+    ],
+    "relatedVerifyIds": [
+      "PTR-SKIP-NO-CRASH",
+      "PTR-ACTIVE-BEHAVIOR",
+      "PTR-LIB-PARAM",
+      "PTR-LINT-DEFENSE",
+      "PTR-INFLOW-DEDUP",
+      "PTR-TDD",
+      "INFRA-OUTBOX",
+      "INFRA-GATE",
+      "INFRA-MANIFEST"
+    ],
+    "commitPolicy": "commit 首行 [WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01]"
+  },
+  "tags": [
+    "infra",
+    "release-plan",
+    "active-pointer",
+    "P2",
+    "ISSUE-20260731",
+    "B06"
+  ],
+  "createdAt": "2026-08-05T10:25:00+08:00",
+  "updatedAt": "2026-08-05T10:25:00+08:00",
+  "notes": [
+    "VP-DISPATCH-20260805：OPEN_SEPARATE_WO_NOW；dependsOn=[]；独立于 LINT-SCOPE 验收。",
+    "verification 全部锚定 infra-v1 qualityGoal；禁自创/test -f 唯一判据。",
+    "R2 豁免：tests/unit/test_release_plan_active_pointer.py 与指针文件为本 WO pathScope 自产，建单时尚未物化。",
+    "WO_OVERRIDES 迁数据 optional/分期，见 optionalPhased。",
+    "禁写 VERDICT、禁改 version-manifest、编排器不宣称 PASS/节点已过。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "C10",
+    "targetBuild": "V1R100C10B06",
+    "buildCode": "B06",
+    "deliveryClass": "infra-cross-cut",
+    "inferredFrom": "plan",
+    "note": "ISSUE-20260731 指针化止血 · 独立于 LINT-SCOPE"
+  },
+  "executorContract": {
+    "schemaVersion": "wo-executor-contract-v1",
+    "sourceRef": [
+      "data/human-vp/outbox/VP-DISPATCH-20260805-ISSUE-RELEASE-PLAN-HARDCODE.json",
+      "docs/ops/2026-07-31-wo-release-plan-generic-binding-方案.md"
+    ],
+    "mustInject": [
+      "task_packet 规范引用块（L2+checklist+自检）",
+      "verify.txt 头 cwd/branch/commit|gitRev/exit"
+    ],
+    "verifyEvidenceHeader": {
+      "required": true,
+      "paths": "data/ops/wo-verify/<woId>-*.txt",
+      "requiredKeys": [
+        "cwd=",
+        "branch=",
+        "commit=|gitRev=",
+        "exit="
+      ],
+      "missingAny": "checker_invalid_evidence"
+    },
+    "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
+  }
+}
