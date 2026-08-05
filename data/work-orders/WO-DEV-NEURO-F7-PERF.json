@@ -141,9 +141,15 @@
       "tests/",
       "data/ops/wo-verify/WO-DEV-NEURO-F7-PERF-",
       "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json",
-      "data/chenzhenggong/outbox/WO-DEV-NEURO-F7-PERF.json"
+      "data/chenzhenggong/outbox/WO-DEV-NEURO-F7-PERF.json",
+      "scripts/phase4_fpga_f7_mmio_fast.py",
+      "scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
+      "fpga/rtl/fullnet_tick_scheduler.v",
+      "fpga/rtl/",
+      "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
+      "docs/phase4_poc_evidence/F7_整网延迟与性能_一页_"
     ],
-    "pathScopeNote": "实现改动在 neuromorphic-computing；vcompany 仅 WO/lint/verify/outbox。scripts/phase4_fpga_rb_fullnet_ 前缀覆盖 perf 采集/门禁脚本；docs/phase4_poc_evidence/ 含 gate.json 基线与 *_perf.json。含类脑 PL 收工必改日报/计划/看板/汇报。",
+    "pathScopeNote": "实现改动在 neuromorphic-computing；vcompany 仅 WO/lint/verify/outbox。scripts/phase4_fpga_rb_fullnet_ 前缀 + 显式 phase4_fpga_rb_fullnet_pl_fc_perf.py / phase4_fpga_f7_mmio_fast.py（少 MMIO 探针，优先扩 scope 不改名）。fpga/rtl/ 含 fullnet_tick_scheduler.v；docs/phase4_poc_evidence/ 含 fpga_rb_fullnet_pl_fc_perf.json 与 F7_整网延迟与性能_一页_*。含类脑 PL 收工必改日报/计划/看板/汇报。",
     "relatedVerifyIds": [
       "DEV-F7-PERF-LAT",
       "DEV-PR",
@@ -162,14 +168,15 @@
     "P4.2-LAT"
   ],
   "createdAt": "2026-08-05T16:10:00+08:00",
-  "updatedAt": "2026-08-05T16:27:51+08:00",
+  "updatedAt": "2026-08-05T16:29:56+08:00",
   "notes": [
     "verification 锚定 dev-v1 verificationRule；P4.2-LAT≤100ms + ACC 功能不回退参数化到 DEV-TDD-01（同 F7 域 gate 惯例）。",
     "无独立 Q-NEURO-F7-PERF-* checklist 项；未自创质量目标 ID。",
     "总裁裁定 2026-08-05：Phase4.1 仅功能可用；4.2 与 Phase5 并行；STALL 在 4.2 完成前不得验收；其它业务指标单独定标。",
     "基线证据 fpga_rb_fullnet_pl_fc_gate.json：功能 PASS，延迟未达标（≈306s/张）。",
     "perf JSON 契约最低字段：n、board_pred_match_rate、fc_on_pl、lif_on_pl，以及 per_sample_ms 或 p50_ms（缺则用 wall_ms/n）。",
-    "dispatch-check 2026-08-05T16:27:51+08:00: node=exec FAIL · LAT=1 PR=1 OUTBOX=0 LIVE=0 GATE=0 · STALL 保持 · 返工包 inbox/WO-DEV-NEURO-F7-PERF-rework-20260805T1627.json"
+    "dispatch-check 2026-08-05T16:27:51+08:00: node=exec FAIL · LAT=1 PR=1 OUTBOX=0 LIVE=0 GATE=0 · STALL 保持 · 返工包 inbox/WO-DEV-NEURO-F7-PERF-rework-20260805T1627.json",
+    "编排器改单 2026-08-05：扩 pathScope 纳入 scripts/phase4_fpga_f7_mmio_fast.py、scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py、fpga/rtl/fullnet_tick_scheduler.v、docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json 与延迟一页前缀；不改 LAT 阈值（仍 ≤100ms）。因 DEV-PR FAIL OOB。"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
