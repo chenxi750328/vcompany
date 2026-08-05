@@ -178,7 +178,7 @@
     "inferredFrom": "manual",
     "note": "B06 能力测试 域交付 · B06-EC-BA-CAPTEST-01"
   },
-  "progressNote": "checker dispatch-check node=exec PASS at 2026-07-24T17:38:48+08:00; verify=data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-exec-verify.txt; executorOutbox=data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01.json; exits={'DEV-DOM-GATE': 0, 'DEV-TDD': 0, 'DEV-PR': 0, 'DEV-OUTBOX': 0, 'DEV-LIVE-FAIL': 0, 'DEV-GATE': 0}. VP 关单走 vp-acceptance-gate；checker 不代关。\n[2026-08-05 V17] absorb 克劳 N-01/N-02/N-05 plan patch",
+  "progressNote": "checker dispatch-check node=exec PASS at 2026-07-24T17:38:48+08:00; verify=data/ops/wo-verify/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01-exec-verify.txt; executorOutbox=data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01.json; exits={'DEV-DOM-GATE': 0, 'DEV-TDD': 0, 'DEV-PR': 0, 'DEV-OUTBOX': 0, 'DEV-LIVE-FAIL': 0, 'DEV-GATE': 0}. VP 关单走 vp-acceptance-gate；checker 不代关。\n[2026-08-05 V17] absorb 克劳 N-01/N-02/N-05 plan patch\n[2026-08-05 V17] absorb 克劳 N-01/N-02/N-05 plan patch",
   "lastVerify": {
     "nodeId": "exec",
     "ok": true,
