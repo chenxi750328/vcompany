@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "wo-executor-inbox-v1",
+  "taskId": "WO-DEV-NEURO-F7-PERF-rework-20260805T1627",
+  "woId": "WO-DEV-NEURO-F7-PERF",
+  "nodeId": "exec",
+  "kind": "rework",
+  "owner": "ag-chenzhengfei",
+  "dispatchedAt": "2026-08-05T16:27:51+08:00",
+  "dispatchedBy": "vc-wo-checker",
+  "priorOutbox": "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json",
+  "priorVerify": "data/ops/wo-verify/WO-DEV-NEURO-F7-PERF-exec-verify.txt",
+  "nodeVerdict": "FAIL",
+  "redItems": [
+    {
+      "id": "DEV-F7-PERF-LAT",
+      "exit": 1,
+      "detail": "per_sample_ms=306201.30545 >> 100; ACC/PL flags ok; board skipped",
+      "fix": "板上无 --skip-board 复测；overlay v2（DMA + fullnet_tick_scheduler bitstream）把墙钟打到 ≤100ms"
+    },
+    {
+      "id": "DEV-PR",
+      "exit": 1,
+      "detail": "out_of_scope: scripts/phase4_fpga_f7_mmio_fast.py",
+      "fix": "rename/move 到 scripts/phase4_fpga_rb_fullnet_* 前缀，或经编排器扩 pathScope 后重建 lint"
+    }
+  ],
+  "greenItems": [
+    "DEV-OUTBOX",
+    "DEV-LIVE-FAIL",
+    "DEV-GATE"
+  ],
+  "nextSlice": [
+    "P0: Vivado BD 集成 tick 调度器 + AXI HP DMA + 新 bit",
+    "P1: 板可达后 phase4_fpga_rb_fullnet_pl_fc_perf.py（禁 --skip-board 交验收）",
+    "P2: 修 pathScope（mmio_fast 改名/并入 rb_fullnet_ 前缀）",
+    "P3: Verilator tick 仿真 pred≡golden 再上板"
+  ],
+  "stallKeep": true,
+  "promptFirstLine": "【陈正飞·开发】按 roles/执行器.md 契约返工 WO=WO-DEV-NEURO-F7-PERF 节点=exec（对照 verify 红项）"
+}

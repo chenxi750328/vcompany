@@ -1,0 +1,20 @@
+{
+  "mode": "pathScope-check",
+  "exit_cmd": 0,
+  "branch_tip_files": [
+    "docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
+    "docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md",
+    "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
+    "docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md",
+    "fpga/rtl/fullnet_tick_scheduler.v",
+    "scripts/phase4_fpga_f7_mmio_fast.py",
+    "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
+    "scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
+    "tests/test_f7_perf_gate.py"
+  ],
+  "out_of_scope": [
+    "scripts/phase4_fpga_f7_mmio_fast.py"
+  ],
+  "ok": false,
+  "notes": "checker 核对 diff ⊆ gitStrategy.pathScope；scripts/phase4_fpga_f7_mmio_fast.py 不在 rb_fullnet_ 前缀/显式名单内 → OOB"
+}

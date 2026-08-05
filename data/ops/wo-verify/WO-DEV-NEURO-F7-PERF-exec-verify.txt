@@ -1,0 +1,121 @@
+=== WO-DEV-NEURO-F7-PERF node=exec dispatch-check ===
+ranAt=2026-08-05T16:27:08+08:00
+executorOutbox=/home/cx/vcompany/data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
+checker=vc-wo-checker
+
+===== DEV-F7-PERF-LAT =====
+exit=1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AssertionError: ('P4.2-LAT/ACC FAIL', 306201.30545, 1.0, 20, True, True)
+--- LAT artifact ---
+{
+  "mode": "perf-json-assert",
+  "path": "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
+  "per_sample_or_p50_ms": 306201.30545,
+  "board_pred_match_rate": 1.0,
+  "n": 20,
+  "fc_on_pl": true,
+  "lif_on_pl": true,
+  "threshold_ms": 100,
+  "ok": false
+}
+
+===== DEV-PR =====
+exit_cmd=0
+"docs/Phase4.2_FPGA\346\225\264\347\275\221\346\200\247\350\203\275_\344\270\216STALL\347\231\273\350\256\260_V0.md"
+"docs/phase4_poc_evidence/F7_\346\225\264\347\275\221\345\273\266\350\277\237\344\270\216\346\200\247\350\203\275_\344\270\200\351\241\265_20260805.md"
+docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json
+docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md
+fpga/rtl/fullnet_tick_scheduler.v
+scripts/phase4_fpga_f7_mmio_fast.py
+scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
+scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py
+tests/test_f7_perf_gate.py
+{
+  "mode": "pathScope-check",
+  "branch_tip_files": [
+    "\"docs/Phase4.2_FPGA\\346\\225\\264\\347\\275\\221\\346\\200\\247\\350\\203\\275_\\344\\270\\216STALL\\347\\231\\273\\350\\256\\260_V0.md\"",
+    "\"docs/phase4_poc_evidence/F7_\\346\\225\\264\\347\\275\\221\\345\\273\\266\\350\\277\\237\\344\\270\\216\\346\\200\\247\\350\\203\\275_\\344\\270\\200\\351\\241\\265_20260805.md\"",
+    "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
+    "docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md",
+    "fpga/rtl/fullnet_tick_scheduler.v",
+    "scripts/phase4_fpga_f7_mmio_fast.py",
+    "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
+    "scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
+    "tests/test_f7_perf_gate.py"
+  ],
+  "out_of_scope": [
+    "\"docs/Phase4.2_FPGA\\346\\225\\264\\347\\275\\221\\346\\200\\247\\350\\203\\275_\\344\\270\\216STALL\\347\\231\\273\\350\\256\\260_V0.md\"",
+    "\"docs/phase4_poc_evidence/F7_\\346\\225\\264\\347\\275\\221\\345\\273\\266\\350\\277\\237\\344\\270\\216\\346\\200\\247\\350\\203\\275_\\344\\270\\200\\351\\241\\265_20260805.md\"",
+    "scripts/phase4_fpga_f7_mmio_fast.py"
+  ],
+  "ok": false,
+  "exit_cmd": 0
+}
+PATHSCOPE_FAIL
+exit_pathScope=0
+
+===== DEV-OUTBOX =====
+exit=0
+OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
+
+===== DEV-LIVE-FAIL =====
+exit=0
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-NEURO-F7-PERF.json": []
+  }
+}
+
+===== DEV-GATE =====
+exit=0
+{
+  "ok": true,
+  "issues": {
+    "WO-DEV-NEURO-F7-PERF.json": []
+  }
+}
+
+===== SUMMARY =====
+DEV-F7-PERF-LAT=1
+DEV-PR_cmd=0 pathScope=0
+DEV-OUTBOX=0
+DEV-LIVE-FAIL=0
+DEV-GATE=0
+nodeVerdict=FAIL
+
+===== DEV-PR (recheck quotepath=false) =====
+exit_pathScope=1
+{
+  "mode": "pathScope-check",
+  "exit_cmd": 0,
+  "branch_tip_files": [
+    "docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
+    "docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md",
+    "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
+    "docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md",
+    "fpga/rtl/fullnet_tick_scheduler.v",
+    "scripts/phase4_fpga_f7_mmio_fast.py",
+    "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
+    "scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
+    "tests/test_f7_perf_gate.py"
+  ],
+  "out_of_scope": [
+    "scripts/phase4_fpga_f7_mmio_fast.py"
+  ],
+  "ok": false,
+  "notes": "checker 核对 diff ⊆ gitStrategy.pathScope；scripts/phase4_fpga_f7_mmio_fast.py 不在 rb_fullnet_ 前缀/显式名单内 → OOB"
+}
+
+===== SUMMARY (final) =====
+DEV-F7-PERF-LAT=1
+DEV-PR=1
+DEV-OUTBOX=0
+DEV-LIVE-FAIL=0
+DEV-GATE=0
+nodeVerdict=FAIL
+reason=LAT red (≈306201ms>>100) + DEV-PR pathScope OOB scripts/phase4_fpga_f7_mmio_fast.py
+canAdvance=false
+statusKeep=open (rework)

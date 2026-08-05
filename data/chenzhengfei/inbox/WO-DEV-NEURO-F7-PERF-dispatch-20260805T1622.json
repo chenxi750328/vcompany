@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "wo-executor-inbox-v1",
+  "taskId": "WO-DEV-NEURO-F7-PERF-dispatch-20260805T1622",
+  "woId": "WO-DEV-NEURO-F7-PERF",
+  "nodeId": "exec",
+  "owner": "ag-chenzhengfei",
+  "pairNote": "类脑 FPGA 性能实现结对陈正共（ag-chenzhenggong / neuromorphic-computing）；WO 允许类脑 PL 直接改 fpga/scripts/docs/phase4_poc_evidence；回执可落 chenzhengfei/outbox 或 chenzhenggong/outbox（须注明）",
+  "dispatchedAt": "2026-08-05T16:22:30+08:00",
+  "dispatchedBy": "vc-wo-checker",
+  "phase": "Phase4.2",
+  "goal": "Phase4.2：把 F7 整网单张 e2e 墙钟从 ≈306s/张打到 ≤100ms/张（同 F7 网/板上口径），且 board_pred_match_rate=1.0（N≥20）；产出机读 perf JSON + 更新延迟一页。工程方向：DMA/少 MMIO/PL 内调度。STALL：未达 100ms 前禁止宣称加速、禁止解 P7-2/3。",
+  "title": "DEV·F7 FPGA 整网性能（Phase4.2 · P4.2-LAT≤100ms/张）",
+  "branch": "feature/phase4.2-f7-perf-lat100",
+  "repoPath": "/home/cx/neuromorphic-computing",
+  "vcRoot": "/home/cx/vcompany",
+  "dependsOn": ["WO-DEV-NEURO-F7-PL-FC"],
+  "specRef": "/home/cx/neuromorphic-computing/docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
+  "baselineEvidence": "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json",
+  "latencyPage": "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md",
+  "orId": "OR-NEURO-DEMO-001",
+  "pathScope": [
+    "scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py",
+    "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
+    "scripts/phase4_fpga_rb_fullnet_",
+    "docs/phase4_poc_evidence/",
+    "docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
+    "docs/superpowers/specs/",
+    "reports/daily_progress.md",
+    "docs/每日计划.md",
+    "docs/项目看板.md",
+    "docs/总裁汇报_最新.md",
+    "hdl/",
+    "fpga/",
+    "rtl/",
+    "overlays/",
+    "tests/",
+    "data/ops/wo-verify/WO-DEV-NEURO-F7-PERF-",
+    "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json",
+    "data/chenzhenggong/outbox/WO-DEV-NEURO-F7-PERF.json"
+  ],
+  "deliverables": [
+    "neuromorphic-computing：DMA/少 MMIO / PL 内调度等实现，使单张 e2e ≤100ms（同 F7 切分口径）",
+    "scripts/phase4_fpga_rb_fullnet_*_perf*.py — 机读性能门禁/采集（仓根 neuromorphic-computing）",
+    "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json — 机读 perf（含 per_sample_ms 或 p50_ms、n、board_pred_match_rate、fc_on_pl、lif_on_pl）",
+    "docs/phase4_poc_evidence/F7_整网延迟与性能_一页_*.md — 延迟一页更新（对照 ≤100ms）",
+    "docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md — P4.2-LAT/ACC/BENCH 状态回写（完成时）",
+    "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json — 执行回执 paths+verify+complianceReceipt（或 chenzhenggong/outbox）"
+  ],
+  "verification": [
+    {
+      "id": "DEV-F7-PERF-LAT",
+      "qualityGoalId": "DEV-TDD-01",
+      "action": "读 fpga_rb_fullnet_pl_fc_perf.json — (per_sample_ms|p50_ms|wall_ms/n)≤100 ∧ board_pred_match_rate≥1.0 ∧ n≥20 ∧ fc_on_pl∧lif_on_pl",
+      "command": "python3 -c \"import json,pathlib; p=pathlib.Path('/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json'); assert p.is_file(), ('missing perf JSON', str(p)); d=json.loads(p.read_text(encoding='utf-8')); n=int(d.get('n') or (d.get('board') or {}).get('n') or 0); c=d.get('compare') if isinstance(d.get('compare'), dict) else {}; rate=float(d.get('board_pred_match_rate') or c.get('board_pred_match_rate') or (d.get('board') or {}).get('board_pred_match_rate') or 0); lat=d.get('per_sample_ms'); lat=d.get('p50_ms') if lat is None else lat; b=d.get('board') if isinstance(d.get('board'), dict) else {}; wall=float(d.get('wall_ms') or b.get('wall_ms') or 0); lat=(wall/n) if (lat is None and n) else lat; assert lat is not None, 'missing per_sample_ms|p50_ms|wall_ms'; lat=float(lat); fc=d.get('fc_on_pl'); fc=b.get('fc_on_pl') if fc is None else fc; lif=d.get('lif_on_pl'); lif=b.get('lif_on_pl') if lif is None else lif; ok=(lat<=100.0 and rate>=1.0 and n>=20 and fc is True and lif is True); out=pathlib.Path('/home/cx/vcompany/data/ops/wo-verify/WO-DEV-NEURO-F7-PERF-DEV-F7-PERF-LAT.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'mode':'perf-json-assert','path':str(p),'per_sample_or_p50_ms':lat,'board_pred_match_rate':rate,'n':n,'fc_on_pl':fc,'lif_on_pl':lif,'threshold_ms':100,'ok':ok},ensure_ascii=False,indent=2)+chr(10),encoding='utf-8'); assert ok, ('P4.2-LAT/ACC FAIL', lat, rate, n, fc, lif); print('OK DEV-F7-PERF-LAT')\"",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "DEV-PR",
+      "qualityGoalId": "DEV-PR-01",
+      "action": "feature/phase4.2-f7-perf-lat100 tip diff ⊆ pathScope（相对 origin/main）",
+      "command": "bash -lc 'cd /home/cx/neuromorphic-computing && git diff --name-only origin/main...HEAD'",
+      "expect": {"exitCode": 0, "notes": "checker 核对 diff ⊆ pathScope"}
+    },
+    {
+      "id": "DEV-OUTBOX",
+      "qualityGoalId": "DEV-OUTBOX-01",
+      "action": "outbox 含 paths+verify+complianceReceipt.gateResult",
+      "command": "python3 -c \"import json,pathlib; paths=[pathlib.Path('data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json'),pathlib.Path('data/chenzhenggong/outbox/WO-DEV-NEURO-F7-PERF.json')]; p=next((x for x in paths if x.is_file()), None); assert p is not None, ('missing outbox', [str(x) for x in paths]); o=json.loads(p.read_text(encoding='utf-8')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL'); print('OK DEV-OUTBOX', str(p))\"",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "DEV-LIVE-FAIL",
+      "qualityGoalId": "DEV-LIVE-FAIL",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PERF.json --gate",
+      "expect": {"exitCode": 0}
+    },
+    {
+      "id": "DEV-GATE",
+      "qualityGoalId": "DEV-GATE-01",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PERF.json --gate",
+      "expect": {"exitCode": 0}
+    }
+  ],
+  "executorContract": {
+    "E1": "回执含 woId + 已读 verification 复述",
+    "E2": "paths + verify 内嵌真实运行输出（预检命令原始摘要/exit）",
+    "E3": "每条 verification 预检自跑；红就写红——红着交付合法，瞒红违法",
+    "outboxPath": "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json",
+    "altOutboxPath": "data/chenzhenggong/outbox/WO-DEV-NEURO-F7-PERF.json"
+  },
+  "roundPolicy": {
+    "ifLatNotMet": "须落盘真实进展（分支/部分优化/测量）+ outbox 预检红可接受；禁止假绿；禁止宣称加速；STALL 保持",
+    "stallUntil100ms": ["STALL-P7-2", "STALL-P7-3", "STALL-P8-EN", "STALL-DEMO-FPGA", "STALL-4CLOSE-PERF"],
+    "commitPolicy": "commit 须含 陈正共|ChenZhengGong 或 DEV 身份；首行可挂 [WO-DEV-NEURO-F7-PERF]"
+  },
+  "promptFirstLine": "【陈正飞·开发】按 roles/执行器.md 契约执行 WO=WO-DEV-NEURO-F7-PERF 节点=exec"
+}

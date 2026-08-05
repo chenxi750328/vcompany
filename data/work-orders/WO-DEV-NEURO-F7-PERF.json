@@ -162,13 +162,14 @@
     "P4.2-LAT"
   ],
   "createdAt": "2026-08-05T16:10:00+08:00",
-  "updatedAt": "2026-08-05T16:10:00+08:00",
+  "updatedAt": "2026-08-05T16:27:51+08:00",
   "notes": [
     "verification 锚定 dev-v1 verificationRule；P4.2-LAT≤100ms + ACC 功能不回退参数化到 DEV-TDD-01（同 F7 域 gate 惯例）。",
     "无独立 Q-NEURO-F7-PERF-* checklist 项；未自创质量目标 ID。",
     "总裁裁定 2026-08-05：Phase4.1 仅功能可用；4.2 与 Phase5 并行；STALL 在 4.2 完成前不得验收；其它业务指标单独定标。",
     "基线证据 fpga_rb_fullnet_pl_fc_gate.json：功能 PASS，延迟未达标（≈306s/张）。",
-    "perf JSON 契约最低字段：n、board_pred_match_rate、fc_on_pl、lif_on_pl，以及 per_sample_ms 或 p50_ms（缺则用 wall_ms/n）。"
+    "perf JSON 契约最低字段：n、board_pred_match_rate、fc_on_pl、lif_on_pl，以及 per_sample_ms 或 p50_ms（缺则用 wall_ms/n）。",
+    "dispatch-check 2026-08-05T16:27:51+08:00: node=exec FAIL · LAT=1 PR=1 OUTBOX=0 LIVE=0 GATE=0 · STALL 保持 · 返工包 inbox/WO-DEV-NEURO-F7-PERF-rework-20260805T1627.json"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -179,5 +180,28 @@
     "deliveryClass": "backlog",
     "inferredFrom": "manual",
     "note": "NEURO-DEMO-2026 F7 Phase4.2 PERF · 非 C10 B0x；挂 backlog"
+  },
+  "lastDispatchCheck": {
+    "at": "2026-08-05T16:27:51+08:00",
+    "nodeId": "exec",
+    "nodeVerdict": "FAIL",
+    "checker": "vc-wo-checker",
+    "executorOutbox": "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json",
+    "verifyCombined": "data/ops/wo-verify/WO-DEV-NEURO-F7-PERF-exec-verify.txt",
+    "exits": {
+      "DEV-F7-PERF-LAT": 1,
+      "DEV-PR": 1,
+      "DEV-OUTBOX": 0,
+      "DEV-LIVE-FAIL": 0,
+      "DEV-GATE": 0
+    },
+    "blockers": [
+      "P4.2-LAT: per_sample_ms≈306201 >> 100 (board unreachable; baseline cited)",
+      "DEV-PR pathScope OOB: scripts/phase4_fpga_f7_mmio_fast.py",
+      "MMIO fine-grain kick root cause; need overlay v2 DMA+tick scheduler bitstream"
+    ],
+    "canAdvance": false,
+    "neuroBranch": "feature/phase4.2-f7-perf-lat100",
+    "neuroCommit": "4fee667"
   }
 }

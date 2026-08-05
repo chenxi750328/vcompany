@@ -4,3 +4,4 @@
     "WO-DEV-NEURO-F7-PERF.json": []
   }
 }
+exit=0
