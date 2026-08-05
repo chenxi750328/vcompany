@@ -479,8 +479,8 @@ def lint_wo(
             issues.extend(_lint_script_paths_exist(f"dag.{nid}", cmd, r2_exempt))
     try:
         issues.extend(lint_release_plan(wo))
-    except ImportError as e:
-        issues.append(f"{wo.get('id') or '?'}: releasePlan lint unavailable: {e}")
+    except Exception as e:
+        issues.append(f"{wo.get('id') or '?'}: releasePlan lint error: {e}")
 
     issues.extend(_lint_kind_checklist_map(wo))
     issues.extend(_lint_test_coverage_matrix(wo))

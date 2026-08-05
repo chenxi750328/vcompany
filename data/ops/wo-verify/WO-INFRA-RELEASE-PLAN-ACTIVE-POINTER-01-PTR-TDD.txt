@@ -1,0 +1,6 @@
+cwd=/home/cx/.cursor/worktrees/b06-auditfix-f017
+branch=feature/b06-auditfix-checklist-rebuild-wo01-04
+commit=e6cf7389adac3e6c5fdada7bacf91c353c41658e
+exit=0
+......                                                                   [100%]
+6 passed in 0.01s

@@ -2,7 +2,7 @@
   "id": "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01",
   "kind": "infra",
   "title": "INFRA·release-plan-active 指针化（去 C10 硬编码 + --gate 防崩）",
-  "status": "open",
+  "status": "awaiting_acceptance",
   "priority": "P2",
   "projectId": "vcompany-v1",
   "dependsOn": [],
@@ -211,13 +211,14 @@
     "B06"
   ],
   "createdAt": "2026-08-05T10:25:00+08:00",
-  "updatedAt": "2026-08-05T10:25:00+08:00",
+  "updatedAt": "2026-08-05T10:33:03+08:00",
   "notes": [
     "VP-DISPATCH-20260805：OPEN_SEPARATE_WO_NOW；dependsOn=[]；独立于 LINT-SCOPE 验收。",
     "verification 全部锚定 infra-v1 qualityGoal；禁自创/test -f 唯一判据。",
     "R2 豁免：tests/unit/test_release_plan_active_pointer.py 与指针文件为本 WO pathScope 自产，建单时尚未物化。",
     "WO_OVERRIDES 迁数据 optional/分期，见 optionalPhased。",
-    "禁写 VERDICT、禁改 version-manifest、编排器不宣称 PASS/节点已过。"
+    "禁写 VERDICT、禁改 version-manifest、编排器不宣称 PASS/节点已过。",
+    "dispatch-check EXEC 2026-08-05T10:33:03+08:00: verification 9/9 exit 0; executorOutbox=data/chenzhengfei/outbox/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json; aggregate=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-EXEC-verify.txt; 待 VP acceptance（勿代关）"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -252,5 +253,23 @@
       "missingAny": "checker_invalid_evidence"
     },
     "checkerRule": "缺 cwd=/branch=/commit|gitRev=/exit= 任一项 → 该条 verification 无效（非 PASS）"
+  },
+  "lastVerify": {
+    "nodeId": "EXEC",
+    "ranAt": "2026-08-05T10:33:03+08:00",
+    "ok": true,
+    "exits": {
+      "PTR-SKIP-NO-CRASH": 0,
+      "PTR-ACTIVE-BEHAVIOR": 0,
+      "PTR-LIB-PARAM": 0,
+      "PTR-LINT-DEFENSE": 0,
+      "PTR-INFLOW-DEDUP": 0,
+      "PTR-TDD": 0,
+      "INFRA-OUTBOX": 0,
+      "INFRA-GATE": 0,
+      "INFRA-MANIFEST": 0
+    },
+    "aggregate": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-EXEC-verify.txt",
+    "executorOutbox": "data/chenzhengfei/outbox/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json"
   }
 }

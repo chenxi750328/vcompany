@@ -1,0 +1,96 @@
+{
+  "taskId": "TASK-20260805-WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-EXEC",
+  "woId": "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01",
+  "nodeId": "EXEC",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "cwd": "/home/cx/.cursor/worktrees/b06-auditfix-f017",
+  "branch": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+  "commit": "e6cf7389adac3e6c5fdada7bacf91c353c41658e",
+  "summary": "release-plan-active 指针化：新增 data/ops/release-plan-active-v1.json；wo_release_plan_lib 去 C10 硬编码改读指针（无指针跳过/有指针 plan 缺清晰 issue）；wo-verify-command-lint releasePlan 段 except Exception 兜底；vp-inflow-process-gate 改走共享库；新增单元测试 6 例全绿。",
+  "paths": [
+    "data/ops/release-plan-active-v1.json",
+    "scripts/wo_release_plan_lib.py",
+    "scripts/wo-verify-command-lint.py",
+    "scripts/vp-inflow-process-gate.py",
+    "tests/unit/test_release_plan_active_pointer.py"
+  ],
+  "verify": [
+    {
+      "id": "PTR-SKIP-NO-CRASH",
+      "command": "python3 -c \"…lint_release_plan 无指针不崩…\"",
+      "exitCode": 0,
+      "stdoutSummary": "OK PTR-SKIP-NO-CRASH",
+      "stderrSummary": "",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-SKIP-NO-CRASH.txt"
+    },
+    {
+      "id": "PTR-ACTIVE-BEHAVIOR",
+      "command": "python3 -c \"…wo-verify-command-lint --wo WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json…\"",
+      "exitCode": 0,
+      "stdoutSummary": "OK PTR-ACTIVE-BEHAVIOR",
+      "stderrSummary": "",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-ACTIVE-BEHAVIOR.txt"
+    },
+    {
+      "id": "PTR-LIB-PARAM",
+      "command": "python3 -c \"…wo_release_plan_lib 读 release-plan-active-v1.json…\"",
+      "exitCode": 0,
+      "stdoutSummary": "OK PTR-LIB-PARAM",
+      "stderrSummary": "",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LIB-PARAM.txt"
+    },
+    {
+      "id": "PTR-LINT-DEFENSE",
+      "command": "python3 -c \"…wo-verify-command-lint except Exception…\"",
+      "exitCode": 0,
+      "stdoutSummary": "OK PTR-LINT-DEFENSE",
+      "stderrSummary": "",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LINT-DEFENSE.txt"
+    },
+    {
+      "id": "PTR-INFLOW-DEDUP",
+      "command": "python3 -c \"…vp-inflow-process-gate 无 vc-v1-c10 字面量…\"",
+      "exitCode": 0,
+      "stdoutSummary": "OK PTR-INFLOW-DEDUP",
+      "stderrSummary": "",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-INFLOW-DEDUP.txt"
+    },
+    {
+      "id": "PTR-TDD",
+      "command": "python3 -m pytest tests/unit/test_release_plan_active_pointer.py -q --tb=short",
+      "exitCode": 0,
+      "stdoutSummary": "6 passed in 0.03s",
+      "stderrSummary": "",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-TDD.txt"
+    },
+    {
+      "id": "INFRA-OUTBOX",
+      "command": "python3 -c \"…outbox paths+verify+complianceReceipt…\"",
+      "exitCode": 0,
+      "stdoutSummary": "OK INFRA-OUTBOX",
+      "stderrSummary": "",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-INFRA-PEER-OUTBOX-01.txt"
+    },
+    {
+      "id": "INFRA-GATE",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json --gate",
+      "exitCode": 0,
+      "stdoutSummary": "{\"ok\": true, \"issues\": {\"WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json\": []}}",
+      "stderrSummary": "DeprecationWarning: invalid escape sequence (pre-existing wo-verify-command-lint.py:204)",
+      "evidence": "data/ops/wo-lint/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-lint.txt"
+    },
+    {
+      "id": "INFRA-MANIFEST",
+      "command": "python3 -c \"git diff --name-only HEAD | version-manifest not in diff\"",
+      "exitCode": 0,
+      "stdoutSummary": "OK INFRA-MANIFEST",
+      "stderrSummary": "",
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-INFRA-MANIFEST-01.txt"
+    }
+  ],
+  "complianceReceipt": {
+    "gateResult": "PASS",
+    "note": "EXEC 预检自跑 9/9 exit 0；待 checker 节点验收"
+  }
+}

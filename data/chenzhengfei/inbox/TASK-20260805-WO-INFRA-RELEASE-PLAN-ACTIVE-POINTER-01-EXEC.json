@@ -1,0 +1,95 @@
+{
+  "taskId": "TASK-20260805-WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-EXEC",
+  "woId": "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01",
+  "nodeId": "EXEC",
+  "memberId": "ag-chenzhengfei",
+  "displayName": "陈正飞",
+  "role": "dev",
+  "dispatchedAt": "2026-08-05T10:30:00+08:00",
+  "dispatchedBy": "vc-wo-checker",
+  "cwd": "/home/cx/.cursor/worktrees/b06-auditfix-f017",
+  "branch": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+  "goal": "按 docs/ops/2026-07-31-wo-release-plan-generic-binding-方案.md §3.1–3.4 落地 release-plan-active 指针化：无指针不崩；有指针功能不回退。WO_OVERRIDES 迁数据本单不强制。",
+  "contractRef": [
+    "docs/04-ops/roles/执行器.md",
+    "data/role-standards/checklists/infra-v1.json",
+    "docs/ops/2026-07-31-wo-release-plan-generic-binding-方案.md"
+  ],
+  "deliverables": [
+    "data/ops/release-plan-active-v1.json",
+    "scripts/wo_release_plan_lib.py",
+    "scripts/wo-verify-command-lint.py",
+    "scripts/vp-inflow-process-gate.py",
+    "tests/unit/test_release_plan_active_pointer.py",
+    "data/chenzhengfei/outbox/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json"
+  ],
+  "forbidden": [
+    "写 VERDICT",
+    "改 version-manifest",
+    "改 SYS-COV",
+    "自改 WO status/verification",
+    "代 VP 关单"
+  ],
+  "verification": [
+    {
+      "id": "PTR-SKIP-NO-CRASH",
+      "expect": {"exitCode": 0},
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-SKIP-NO-CRASH.txt"
+    },
+    {
+      "id": "PTR-ACTIVE-BEHAVIOR",
+      "expect": {"exitCode": 0},
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-ACTIVE-BEHAVIOR.txt"
+    },
+    {
+      "id": "PTR-LIB-PARAM",
+      "expect": {"exitCode": 0},
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LIB-PARAM.txt"
+    },
+    {
+      "id": "PTR-LINT-DEFENSE",
+      "expect": {"exitCode": 0},
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LINT-DEFENSE.txt"
+    },
+    {
+      "id": "PTR-INFLOW-DEDUP",
+      "expect": {"exitCode": 0},
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-INFLOW-DEDUP.txt"
+    },
+    {
+      "id": "PTR-TDD",
+      "expect": {"exitCode": 0},
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-TDD.txt"
+    },
+    {
+      "id": "INFRA-OUTBOX",
+      "expect": {"exitCode": 0},
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-INFRA-PEER-OUTBOX-01.txt"
+    },
+    {
+      "id": "INFRA-GATE",
+      "expect": {"exitCode": 0},
+      "evidence": "data/ops/wo-lint/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-lint.txt"
+    },
+    {
+      "id": "INFRA-MANIFEST",
+      "expect": {"exitCode": 0},
+      "evidence": "data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-INFRA-MANIFEST-01.txt"
+    }
+  ],
+  "outboxPath": "data/chenzhengfei/outbox/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json",
+  "executorRequirements": {
+    "E1": "回执含 woId + verification 复述",
+    "E2": "verify[] 内嵌真实运行输出",
+    "E3": "预检自跑每条 verification，红如实写红",
+    "verifyEvidenceHeader": ["cwd=", "branch=", "commit=|gitRev=", "exit="]
+  },
+  "implementationHints": {
+    "§3.1": "新增 data/ops/release-plan-active-v1.json 指针（指向既有 C10 plan）",
+    "§3.2": "wo_release_plan_lib：去模块级 PLAN_PATH/BUILD_RE/里程碑字面量硬编码；指针缺失→lint 空 issues；指针在 plan 缺→清晰 issue 字符串禁 FileNotFoundError",
+    "§3.3": "wo-verify-command-lint releasePlan 段 except Exception 兜底为 issue 行",
+    "§3.4": "vp-inflow-process-gate 删 vc-v1-c10-release-plan-v1.json 字面量，改走 wo_release_plan_lib",
+    "optional": "WO_OVERRIDES 迁数据本单不强制"
+  },
+  "promptFirstLine": "【陈正飞·DEV】按 roles/执行器.md 契约执行 WO=WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01 节点=EXEC"
+}

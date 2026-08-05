@@ -1,3 +1,7 @@
+/home/cx/.cursor/worktrees/b06-auditfix-f017/scripts/wo-verify-command-lint.py:204: DeprecationWarning: invalid escape sequence '\s'
+  return bytes(body, "utf-8").decode("unicode_escape")
+/home/cx/.cursor/worktrees/b06-auditfix-f017/scripts/wo-verify-command-lint.py:204: DeprecationWarning: invalid escape sequence '\.'
+  return bytes(body, "utf-8").decode("unicode_escape")
 {
   "ok": true,
   "issues": {
@@ -5,7 +9,7 @@
   },
   "warnings": {
     "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json": [
-      "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01: tip diff outside pathScope (R3): ['data/chenfangzhu/done/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json', 'data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC.json', 'data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json', 'data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json', 'data/chenzhengfei/inbox/TASK-20260717-W1-DEV-UQ-HEALTH-EXEC.json', 'data/chenzhengfei/inbox/TASK-20260724-F011-DUAL-COMPILE-FIX-EXEC.json'] …(+137) (扩 CCB scope 或缩提交后再 lint)"
+      "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01: tip diff outside pathScope (R3): ['data/chenfangzhu/done/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json', 'data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC.json', 'data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json', 'data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json', 'data/chenzhengfei/inbox/TASK-20260717-W1-DEV-UQ-HEALTH-EXEC.json', 'data/chenzhengfei/inbox/TASK-20260724-F011-DUAL-COMPILE-FIX-EXEC.json'] …(+138) (扩 CCB scope 或缩提交后再 lint)"
     ]
   }
 }

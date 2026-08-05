@@ -1,0 +1,144 @@
+=== checker verification aggregate ===
+woId=WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01
+nodeId=EXEC
+executorOutbox=data/chenzhengfei/outbox/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json
+ranAt=2026-08-05T10:32:06+08:00
+cwd=/home/cx/.cursor/worktrees/b06-auditfix-f017
+branch=feature/b06-auditfix-checklist-rebuild-wo01-04
+commit=e6cf7389adac3e6c5fdada7bacf91c353c41658e
+
+
+===== PTR-SKIP-NO-CRASH =====
+command:
+python3 -c "import json,os,pathlib,subprocess,sys,tempfile,traceback
+from pathlib import Path
+root=Path('.').resolve()
+sys.path.insert(0,'scripts')
+# 用临时目录模拟无指针 checkout：不依赖本枝是否已有指针文件
+import wo_release_plan_lib as lib
+# 1) 指针缺失 → 不得抛 FileNotFoundError；issues 为空（跳过）或仅含清晰字符串
+ptr=getattr(lib,'ACTIVE_POINTER_PATH',None) or (getattr(lib,'VC',root)/'data/ops/release-plan-active-v1.json')
+# 强制走库的「无指针」路径：若库暴露 load/resolve，优先测公开 API
+try:
+  if hasattr(lib,'lint_release_plan'):
+    # monkey: 若 ACTIVE 指针路径存...
+evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-SKIP-NO-CRASH.txt
+OK PTR-SKIP-NO-CRASH
+exit=0
+
+===== PTR-ACTIVE-BEHAVIOR =====
+command:
+python3 -c "import json,pathlib,subprocess,sys
+root=pathlib.Path('.').resolve()
+ptr=root/'data/ops/release-plan-active-v1.json'
+assert ptr.is_file(), ('missing active pointer', str(ptr))
+p=json.loads(ptr.read_text(encoding='utf-8'))
+plan_path=(p.get('planPath') or '').strip()
+assert plan_path and (root/plan_path).is_file(), ('active plan missing', plan_path)
+r=subprocess.run([sys.executable,'scripts/wo-verify-command-lint.py','--wo','data/work-orders/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json'...
+evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-ACTIVE-BEHAVIOR.txt
+OK PTR-ACTIVE-BEHAVIOR
+exit=0
+
+===== PTR-LIB-PARAM =====
+command:
+python3 -c "import pathlib,re,subprocess,sys
+src=pathlib.Path('scripts/wo_release_plan_lib.py').read_text(encoding='utf-8')
+assert 'release-plan-active-v1.json' in src, 'must read active pointer'
+assert re.search(r'active|pointer|ACTIVE', src, re.I), 'pointer load missing'
+assert 'FileNotFoundError' in src or 'is_file' in src or 'exists' in src, 'must guard missing files'
+r=subprocess.run([sys.executable,'-c','import sys; sys.path.insert(0,chr(115)+chr(99)+chr(114)+chr(105)+chr(112)+chr(116)+chr...
+evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LIB-PARAM.txt
+OK PTR-LIB-PARAM
+exit=0
+
+===== PTR-LINT-DEFENSE =====
+command:
+python3 -c "import pathlib,re,subprocess,sys
+src=pathlib.Path('scripts/wo-verify-command-lint.py').read_text(encoding='utf-8')
+# 须在 releasePlan lint 调用附近有宽泛异常兜底
+assert 'lint_release_plan' in src
+ok=bool(re.search(r'except\s+Exception|except\s*\(|except\s+[A-Za-z].*FileNotFoundError', src))
+assert ok, 'releasePlan lint must catch Exception/FileNotFoundError as issue line'
+out=pathlib.Path('data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LINT-DEFENSE.txt')
+out.parent.mkdir(parents=T...
+evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LINT-DEFENSE.txt
+OK PTR-LINT-DEFENSE
+exit=0
+
+===== PTR-INFLOW-DEDUP =====
+command:
+python3 -c "import pathlib,re,subprocess,sys
+p=pathlib.Path('scripts/vp-inflow-process-gate.py')
+assert p.is_file(), p
+src=p.read_text(encoding='utf-8')
+assert 'wo_release_plan_lib' in src or 'load_release_plan' in src, 'must use shared lib'
+# 禁止字面量硬编码该路径（允许出现在注释说明「已删除」）
+lits=re.findall(r'[\"\']data/ops/vc-v1-c10-release-plan-v1\.json[\"\']', src)
+# 允许 0；若仍有字面量则 FAIL
+assert len(lits)==0, ('hardcoded plan path remains', lits)
+out=pathlib.Path('data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINT...
+evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-INFLOW-DEDUP.txt
+OK PTR-INFLOW-DEDUP
+exit=0
+
+===== PTR-TDD =====
+command:
+python3 -c "import pathlib,subprocess,sys
+p=pathlib.Path('tests/unit')/('test_release_plan_active_pointer'+'.py')
+assert p.is_file(), ('missing unit tests', str(p))
+r=subprocess.run([sys.executable,'-m','pytest',str(p),'-q','--tb=short'],capture_output=True,text=True)
+out=pathlib.Path('data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-TDD.txt')
+out.parent.mkdir(parents=True,exist_ok=True)
+br=subprocess.run(['git','rev-parse','--abbrev-ref','HEAD'],capture_output=True,text=True)
+rev=...
+evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-TDD.txt
+OK PTR-TDD
+exit=0
+
+===== INFRA-OUTBOX =====
+command:
+python3 -c "import json,sys; o=json.load(open('data/chenzhengfei/outbox/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json')); assert o.get('verify') and o.get('paths'); cr=o.get('complianceReceipt',{}); assert cr.get('gateResult') in ('PASS','FAIL'); assert all(v.get('exitCode') is not None for v in o.get('verify',[])), 'peer/outbox verify exitCode 可兑'"
+evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-INFRA-PEER-OUTBOX-01.txt
+
+exit=0
+
+===== INFRA-GATE =====
+command:
+python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json --gate
+evidence=data/ops/wo-lint/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-lint.txt
+{
+  "ok": true,
+  "issues": {
+    "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json": []
+  },
+  "warnings": {
+    "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01.json": [
+      "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01: tip diff outside pathScope (R3): ['data/chenfangzhu/done/TASK-20260717-W1-ARCH-TRACE-REGISTRY-EXEC.json', 'data/chenfangzhu/outbox/WO-ARCH-TRACE-REGISTRY-01.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-B06-INVENTORY-EXEC.json', 'data/chenxiaoer/inbox/TASK-20260717-W1-MGMT-TRACE-BACKFILL-EXEC.json', 'data/chenxiaoer/outbox/WO-MGMT-B06-INVENTORY-01.json', 'data/chenxiaoer/outbox/WO-MGMT-TRACE-BACKFILL-01.json', 'data/chenzhengfei/inbox/TASK-20260717-W1-DEV-UQ-HEALTH-EXEC.json', 'data/chenzhengfei/inbox/TASK-20260724-F011-DUAL-COMPILE-FIX-EXEC.json'] …(+138) (扩 CCB scope 或缩提交后再 lint)"
+    ]
+  }
+}
+/home/cx/.cursor/worktrees/b06-auditfix-f017/scripts/wo-verify-command-lint.py:204: DeprecationWarning: invalid escape sequence '\s'
+  return bytes(body, "utf-8").decode("unicode_escape")
+/home/cx/.cursor/worktrees/b06-auditfix-f017/scripts/wo-verify-command-lint.py:204: DeprecationWarning: invalid escape sequence '\.'
+  return bytes(body, "utf-8").decode("unicode_escape")
+exit=0
+
+===== INFRA-MANIFEST =====
+command:
+python3 -c "import subprocess,sys; d=subprocess.check_output(['git','diff','--name-only','HEAD'],text=True); assert 'version-manifest' not in d.lower(), 'touched version-manifest'; print('OK INFRA-MANIFEST')"
+evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-INFRA-MANIFEST-01.txt
+OK INFRA-MANIFEST
+exit=0
+
+===== SUMMARY =====
+PTR-SKIP-NO-CRASH	exit=0	evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-SKIP-NO-CRASH.txt
+PTR-ACTIVE-BEHAVIOR	exit=0	evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-ACTIVE-BEHAVIOR.txt
+PTR-LIB-PARAM	exit=0	evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LIB-PARAM.txt
+PTR-LINT-DEFENSE	exit=0	evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-LINT-DEFENSE.txt
+PTR-INFLOW-DEDUP	exit=0	evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-INFLOW-DEDUP.txt
+PTR-TDD	exit=0	evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-PTR-TDD.txt
+INFRA-OUTBOX	exit=0	evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-INFRA-PEER-OUTBOX-01.txt
+INFRA-GATE	exit=0	evidence=data/ops/wo-lint/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-lint.txt
+INFRA-MANIFEST	exit=0	evidence=data/ops/wo-verify/WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01-INFRA-MANIFEST-01.txt
+all_ok=True

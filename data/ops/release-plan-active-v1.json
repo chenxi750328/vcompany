@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "release-plan-active-pointer-v1",
+  "activeMilestone": "C10",
+  "allowedMilestoneValues": ["C10", "pre-C10"],
+  "planPath": "data/ops/vc-v1-c10-release-plan-v1.json",
+  "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+  "buildPattern": "^V1R100C10(B\\d{2}|)$",
+  "overridesRef": "data/ops/vc-v1-c10-release-plan-v1.json#woOverrides"
+}
