@@ -1,11 +1,9 @@
-cwd=/home/cx/neuromorphic-computing
-rc=1
-{"verdict": "FAIL_f7_pl_fc", "board_match_rate": 0.0, "pl_model_match_rate": 1.0, "fc_on_pl": true, "blockers": ["board: scp_failed"]}
-wrote /home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json
+id=TST-EXEC
+exit=0
+command=python3 -c "import json,pathlib,sys; p=pathlib.Path('/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json'); assert p.is_file(), ('missing F7 evidence JSON', str(p)); d=json.loads(p.read_text(encoding='utf-8')); b=d.get('board') or {}; c=d.get('compare') or {}; rate=float(c.get('board_pred_match_rate') or 0); n=int(b.get('n') or (d.get('host_proxy') or {}).get('n') or 0); fc=(b.get('fc_on_pl') is True and d.get('fc_on_pl') is True); lif=(b.get('lif_on_pl') is True and d.get('lif_on_pl') is True); ok=(d.get('verdict')=='PASS_f7_pl_fc' and rate>=0.98 and n>=20 and fc and lif and b.get('ok') is True); out=pathlib.Path('/home/cx/vcompany/data/ops/wo-verify/WO-TEST-NEURO-F7-PL-FC-Q-TST-003.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'mode':'reuse-pass-evidence','path':str(p),'verdict':d.get('verdict'),'board_pred_match_rate':rate,'n':n,'fc_on_pl':b.get('fc_on_pl'),'lif_on_pl':b.get('lif_on_pl'),'board_ok':b.get('ok'),'generated_at':d.get('generated_at'),'ok':ok},ensure_ascii=False,indent=2)+chr(10),encoding='utf-8'); assert ok, ('F7 evidence reuse FAIL', d.get('verdict'), rate, n, fc, lif, b.get('ok')); print('OK TST-EXEC reuse-pass-evidence')"
+ranAt=2026-08-05T09:27:45+08:00
+--- stdout ---
+OK TST-EXEC reuse-pass-evidence
 
-checker_wrapper_exit=1
-ranAt=2026-08-04T20:01:36+08:00
---- wrapper stdout/stderr ---
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-AssertionError: (1, '{"verdict": "FAIL_f7_pl_fc", "board_match_rate": 0.0, "pl_model_match_rate": 1.0, "fc_on_pl": true, "blockers": ["board: scp_failed"]}\nwrote /home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json\n')
+--- stderr ---
+

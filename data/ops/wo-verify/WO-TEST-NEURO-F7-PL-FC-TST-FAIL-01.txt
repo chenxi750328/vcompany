@@ -1,8 +1,8 @@
 id=TST-FAIL-NEG
 exit=0
 command=rg -n 'forbidden|负路径|NEG|PASS_rb_tmd|ps.?fc|旧.*TMD' docs/neuromorphic-computing/NEURO-F7-测试用例_V0.md
-ranAt=2026-08-04T20:01:15+08:00
----
+ranAt=2026-08-05T09:27:45+08:00
+--- stdout ---
 21:| forbidden | PASS_rb_tmd · PS-fc · 旧 runthrough **不得**当 F7 PASS |
 124:### TC-F7-NEG-01 · forbidden PASS_rb_tmd（负路径 · NEG）
 128:| 标题 | **forbidden** · 旧 PASS_rb_tmd 不得当 F7 |
@@ -26,3 +26,6 @@ ranAt=2026-08-04T20:01:15+08:00
 265:| TC-F7-NEG-01 | OR-NEURO-DEMO-001 | — | — | runthrough | §6.1 |
 266:| TC-F7-NEG-02 | OR-NEURO-DEMO-001 | FT-F7-PL-FC | — | board.py | §6.1 |
 267:| TC-F7-NEG-03 | OR-NEURO-DEMO-001 | FT-F7-PL-FC | — | legacy JSON | §6.1 |
+
+--- stderr ---
+

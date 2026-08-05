@@ -1,7 +1,7 @@
 {
   "schemaVersion": "wo-cp1-spotcheck-v1",
   "woId": "WO-TEST-NEURO-F7-PL-FC",
-  "checkedAt": "2026-08-04T15:32:04+08:00",
+  "checkedAt": "2026-08-05T09:23:46+08:00",
   "checker": "human-vp",
   "findings": [
     {

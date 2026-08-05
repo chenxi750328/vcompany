@@ -1,10 +1,10 @@
 id=TST-COV-AR
-exit=1
+exit=0
 command=python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer AR --artifact docs/neuromorphic-computing/NEURO-F7-覆盖矩阵_V0.md
-ranAt=2026-08-04T20:01:15+08:00
----
+ranAt=2026-08-05T09:27:45+08:00
+--- stdout ---
 {
-  "ok": false,
+  "ok": true,
   "revIndepOk": true,
   "gate": "m0-test-coverage-matrix-gate",
   "templates": [
@@ -16,23 +16,13 @@ ranAt=2026-08-04T20:01:15+08:00
   "checks": [
     {
       "id": "template_交付件_测试用例.md",
-      "ok": false,
-      "failures": [
-        "docs/templates/交付件_测试用例.md: missing keyword '正常'",
-        "docs/templates/交付件_测试用例.md: missing keyword '异常'",
-        "docs/templates/交付件_测试用例.md: missing keyword 'DFX'",
-        "docs/templates/交付件_测试用例.md: missing coverage matrix section (覆盖矩阵 or 层×维度)"
-      ]
+      "ok": true,
+      "failures": []
     },
     {
       "id": "template_交付件_测试方案.md",
-      "ok": false,
-      "failures": [
-        "docs/templates/交付件_测试方案.md: missing keyword '正常'",
-        "docs/templates/交付件_测试方案.md: missing keyword '异常'",
-        "docs/templates/交付件_测试方案.md: missing keyword 'DFX'",
-        "docs/templates/交付件_测试方案.md: missing coverage matrix section (覆盖矩阵 or 层×维度)"
-      ]
+      "ok": true,
+      "failures": []
     },
     {
       "id": "artifact_keywords",
@@ -41,43 +31,18 @@ ranAt=2026-08-04T20:01:15+08:00
     },
     {
       "id": "layer_AR",
-      "ok": false,
+      "ok": true,
       "registeredIds": [
         "AR-F7-GATE-SCRIPT",
         "AR-F7-MAC-RTL",
         "AR-F7-LIF-RTL"
       ],
-      "failures": [
-        "artifact: AR-F7-GATE-SCRIPT dimension '正常' is empty",
-        "artifact: AR-F7-GATE-SCRIPT dimension '异常' is empty",
-        "artifact: AR-F7-GATE-SCRIPT dimension 'DFX' is empty",
-        "artifact: AR-F7-LIF-RTL dimension '正常' is empty",
-        "artifact: AR-F7-LIF-RTL dimension '异常' is empty",
-        "artifact: AR-F7-LIF-RTL dimension 'DFX' is empty",
-        "artifact: AR-F7-MAC-RTL dimension '正常' is empty",
-        "artifact: AR-F7-MAC-RTL dimension '异常' is empty",
-        "artifact: AR-F7-MAC-RTL dimension 'DFX' is empty"
-      ]
+      "failures": []
     }
   ],
-  "failures": [
-    "docs/templates/交付件_测试用例.md: missing keyword '正常'",
-    "docs/templates/交付件_测试用例.md: missing keyword '异常'",
-    "docs/templates/交付件_测试用例.md: missing keyword 'DFX'",
-    "docs/templates/交付件_测试用例.md: missing coverage matrix section (覆盖矩阵 or 层×维度)",
-    "docs/templates/交付件_测试方案.md: missing keyword '正常'",
-    "docs/templates/交付件_测试方案.md: missing keyword '异常'",
-    "docs/templates/交付件_测试方案.md: missing keyword 'DFX'",
-    "docs/templates/交付件_测试方案.md: missing coverage matrix section (覆盖矩阵 or 层×维度)",
-    "artifact: AR-F7-GATE-SCRIPT dimension '正常' is empty",
-    "artifact: AR-F7-GATE-SCRIPT dimension '异常' is empty",
-    "artifact: AR-F7-GATE-SCRIPT dimension 'DFX' is empty",
-    "artifact: AR-F7-LIF-RTL dimension '正常' is empty",
-    "artifact: AR-F7-LIF-RTL dimension '异常' is empty",
-    "artifact: AR-F7-LIF-RTL dimension 'DFX' is empty",
-    "artifact: AR-F7-MAC-RTL dimension '正常' is empty",
-    "artifact: AR-F7-MAC-RTL dimension '异常' is empty",
-    "artifact: AR-F7-MAC-RTL dimension 'DFX' is empty"
-  ],
+  "failures": [],
   "evidence": "scripts/m0-test-coverage-matrix-gate.py"
 }
+
+--- stderr ---
+
