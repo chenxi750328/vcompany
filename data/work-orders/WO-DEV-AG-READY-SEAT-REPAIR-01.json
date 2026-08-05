@@ -170,7 +170,7 @@
     "V16"
   ],
   "createdAt": "2026-08-02T11:30:00+08:00",
-  "updatedAt": "2026-08-02T11:30:00+08:00",
+  "updatedAt": "2026-08-05T10:45:00+08:00",
   "notes": [
     "V16 woDag：dependsOn=[] 与计划逐字一致；implements F-013 / S1。",
     "会议终验链前置：S1 未完不得请总裁上场（CEO addendum）。",
@@ -187,6 +187,11 @@
     "deliveryClass": "milestone-batch",
     "execPlanRef": "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json",
     "inferredFrom": "manual",
-    "note": "B06 S1 AG 就绪 · readySeatCount>=2 · F-013"
-  }
+    "note": "B06 S1 AG 就绪 · readySeatCount>=2 · F-013",
+    "ecIds": [
+      "B06-EC-BA-MEETING-01",
+      "B06-EC-BA-TEAM-01"
+    ]
+  },
+  "progressNote": "[2026-08-05 V17] absorb 克劳 N-01/N-02/N-05 plan patch"
 }

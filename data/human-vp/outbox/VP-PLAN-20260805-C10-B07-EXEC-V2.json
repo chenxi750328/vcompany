@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "vp-exec-plan-b07-v2",
+  "id": "VP-PLAN-20260805-C10-B07-EXEC-V2",
+  "from": "human-vp",
+  "at": "2026-08-05T10:45:00+08:00",
+  "buildCode": "B07",
+  "supersedes": ["VP-PLAN-20260724-C10-B07-EXEC-V1.json"],
+  "headline": "B07 V2 诚实版：EC 名义覆盖作废；实体近零；halt 至 B06 会议+CAPTEST+SYS-COV",
+  "auditAbsorbed": "chenkelao-V16 SPLIT · B07=BLOCK",
+  "honesty": {
+    "ecCoverageNominal": "revoked_as_misleading",
+    "ecCoverageEntity": "near_zero",
+    "ghostWos": [
+      "WO-TEST-B07-BA-B06-BASELINE-GATE-01",
+      "WO-INFRA-B07-INTEGRATION-ALIGN-01",
+      "WO-TEST-B07-INTEGRATION-SLICE-01"
+    ],
+    "sysCov": "halted_to_build_on_auditfix_or_missing — 不计 B07 实体覆盖直至存在且非 halt"
+  },
+  "woDag": {
+    "nodes": [
+      {
+        "woId": "WO-INFRA-B07-INTEGRATION-ALIGN-01",
+        "status": "to_build",
+        "was": "reuse_or_reopen",
+        "note": "0724 核可复用性未回；盘上不存在 → 改为 to_build，非可复用旧单",
+        "countsTowardEcCoverage": false,
+        "dependsOn": ["WO-TEST-SYS-COV-FULL-01"]
+      },
+      {
+        "woId": "WO-TEST-B07-INTEGRATION-SLICE-01",
+        "status": "to_build",
+        "was": "reuse_or_reopen",
+        "countsTowardEcCoverage": false,
+        "dependsOn": ["WO-INFRA-B07-INTEGRATION-ALIGN-01"]
+      },
+      {
+        "woId": "WO-TEST-B07-BA-B06-BASELINE-GATE-01",
+        "status": "to_build",
+        "countsTowardEcCoverage": false,
+        "dependsOn": ["WO-TEST-B06-BA-RETEST-01"]
+      },
+      {
+        "woId": "WO-TEST-SYS-COV-FULL-01",
+        "status": "shared_halted_with_b06",
+        "countsTowardEcCoverage": false
+      }
+    ]
+  },
+  "haltUntil": [
+    "B06 会议+CAPTEST 复审 PASS",
+    "SYS-COV 非 halt 且在盘",
+    "本计划三张 to_build 物化"
+  ],
+  "next": "B06 主链优先；B07 不宣称可交付"
+}

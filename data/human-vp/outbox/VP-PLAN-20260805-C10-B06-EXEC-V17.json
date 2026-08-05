@@ -1,0 +1,157 @@
+{
+  "schemaVersion": "vp-exec-plan-v17",
+  "id": "VP-PLAN-20260805-C10-B06-EXEC-V17",
+  "from": "human-vp",
+  "at": "2026-08-05T10:45:00+08:00",
+  "kind": "build_exec_plan",
+  "buildCode": "B06",
+  "supersedes": ["VP-PLAN-20260802-C10-B06-EXEC-V16.json"],
+  "auditAbsorbed": {
+    "v16Split": "data/human-vp/inbox/chenkelao-V16联审裁决与CAPTEST预核-20260802.json",
+    "vpAck": "data/human-vp/outbox/VP-ACK-AUDIT-20260802-C10-B06-V16-SPLIT.json",
+    "verdict": "PASS_WITH_NOTE for B06 rework plan"
+  },
+  "headline": "V17：吸收克劳 SPLIT——dependsOn 机器化(N-01)；消幽灵；B07/B13 诚实占位；CAPTEST N 可报总裁",
+  "versionState": {"manifestCurrent": "B04", "b06Status": "in_progress_not_registered"},
+  "correctionsFromN": {
+    "N-01": "MEETING/CAPTEST dependsOn 写入 GATE-SPLIT + AG-READY 实体 WO id（禁只靠 blockedUntil 散文）",
+    "N-02": "GATE-SPLIT/AG-READY 须回填 releasePlan.ecIds（编排器补丁）",
+    "N-03": "POINTER 已在 auditfix 物化 awaiting_acceptance；BA-RETEST 标 to_build 不计覆盖直至落盘",
+    "N-04": "GATE-SPLIT 完成后交克劳重跑六域+坏样本（VP 不自证 F-021 闭环）",
+    "N-05": "含副作用 verification 须 sideEffects + 只读复验路径（GATE-SPLIT/CHAT 等）",
+    "N-06": "pathScope 随 LINT-SCOPE 补"
+  },
+  "captestN": {
+    "brief": "data/ops/president-signoff/PRESIDENT-BRIEF-20260802-CAPTEST-N-PROPOSAL.md",
+    "precheck": "COMPLIANT_PASS C1-C7",
+    "status": "awaiting_president_checkbox",
+    "caveat": "N 批后复验仍须 GATE-SPLIT 落地"
+  },
+  "woDag": {
+    "note": "机读 dependsOn=WO JSON=本表（F-017 硬闸）；blockedUntil 仅注释",
+    "nodes": [
+      {
+        "woId": "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
+        "status": "awaiting_acceptance_allowed",
+        "dependsOn": [],
+        "ecIds": ["B06-EC-BIZ-AGG"]
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01",
+        "status": "awaiting_acceptance_allowed",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "ecIds": ["B06-EC-BA-AGMD-01"]
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01",
+        "status": "awaiting_acceptance_allowed_with_note",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "ecIds": ["B06-EC-BA-TODO-01"]
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01",
+        "status": "awaiting_acceptance_allowed_with_note",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01", "WO-DEV-AG-READY-SEAT-REPAIR-01"],
+        "ecIds": ["B06-EC-BA-TEAM-01"],
+        "noteFix": "registryGaps"
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-CHAT-LIVE-01",
+        "status": "awaiting_acceptance_allowed_with_note",
+        "dependsOn": ["WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"],
+        "ecIds": ["B06-EC-BA-CHAT-01"],
+        "sideEffectsRequired": true,
+        "noteFix": "dashboard 常驻；verification 须 sideEffects+只读复验"
+      },
+      {
+        "woId": "WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01",
+        "status": "open",
+        "dependsOn": [],
+        "ecIds": ["B06-EC-BA-STANDARDS-01"],
+        "implements": ["F-021", "N-05-sideEffects"]
+      },
+      {
+        "woId": "WO-DEV-AG-READY-SEAT-REPAIR-01",
+        "status": "open",
+        "dependsOn": [],
+        "ecIds": ["B06-EC-BA-MEETING-01", "B06-EC-BA-TEAM-01"],
+        "implements": ["F-013", "S1"]
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-MEETING-LOOP-01",
+        "status": "rework_rejected",
+        "dependsOn": [
+          "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
+          "WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01",
+          "WO-DEV-AG-READY-SEAT-REPAIR-01"
+        ],
+        "ecIds": ["B06-EC-BA-MEETING-01"],
+        "commentBlockedUntil": "S4 克劳可开会 → S5 总裁真会 → S6 终验（终验步骤非 WO dependsOn）"
+      },
+      {
+        "woId": "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
+        "status": "rework_rejected",
+        "dependsOn": [
+          "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
+          "WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01",
+          "WO-DEV-AG-READY-SEAT-REPAIR-01"
+        ],
+        "ecIds": ["B06-EC-BA-CAPTEST-01"],
+        "machineGates": {
+          "nApproveRef": "data/ops/president-signoff/PRESIDENT-BRIEF-20260802-CAPTEST-N-PROPOSAL.md#checkbox",
+          "seedPurgeVerifyId": "CAPTEST-SEED-PURGE",
+          "coverageGate": "capability-exam-gate --validate --min-coverage-n <N>"
+        },
+        "comment": "总裁批 N 前不得宣称域达标；机验命令在 GATE-SPLIT 落地后生效"
+      },
+      {
+        "woId": "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01",
+        "status": "awaiting_acceptance",
+        "branchRef": "feature/b06-auditfix-checklist-rebuild-wo01-04",
+        "dependsOn": [],
+        "ecIds": ["B06-EC-BA-STANDARDS-01"],
+        "note": "N-03 已消幽灵（2026-08-05 落地）"
+      },
+      {
+        "woId": "WO-TEST-B06-BA-RETEST-01",
+        "status": "to_build",
+        "placeholderUntilBuilt": true,
+        "countsTowardEcCoverage": false,
+        "dependsOn": ["WO-TEST-SYS-COV-FULL-01"],
+        "ecIds": ["B06-EC-BIZ-AGG"]
+      },
+      {
+        "woId": "WO-TEST-SYS-COV-FULL-01",
+        "status": "halted_to_build",
+        "placeholderUntilBuilt": true,
+        "countsTowardEcCoverage": false,
+        "dependsOn": [
+          "WO-DEV-B06-DELIVERY-MEETING-LOOP-01",
+          "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01",
+          "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01",
+          "WO-DEV-B06-DELIVERY-CHAT-LIVE-01",
+          "WO-DEV-B06-DELIVERY-TODO-WRITEPATH-01",
+          "WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01"
+        ],
+        "halt": "会议+CAPTEST 复审 PASS 前禁撰写派发"
+      }
+    ]
+  },
+  "executeOrder": [
+    {"seq": 0, "name": "ACK V16 SPLIT + V17 落盘 + 投复审"},
+    {"seq": 1, "name": "编排器补丁：MEETING/CAPTEST dependsOn + 两新单 ecIds + sideEffects 字段"},
+    {"seq": 2, "name": "派发 GATE-SPLIT + AG-READY"},
+    {"seq": 3, "name": "五张允许关单（附 note）"},
+    {"seq": 4, "name": "总裁勾选 CAPTEST N（BRIEF 已 pre-check 绿）"},
+    {"seq": 5, "name": "MEETING/CAPTEST 返工 → 克劳复验/真会链"},
+    {"seq": 6, "name": "SYS-COV（双域复审后）", "halt": true},
+    {"seq": 7, "name": "物化 BA-RETEST 后 BA → 登记"}
+  ],
+  "halt": {
+    "sysCov": true,
+    "presidentMeetingBeforeS4": true,
+    "b06Register": true,
+    "countGhostTowardEc": true
+  },
+  "next": "投克劳 V17 复审；并行派发 GATE-SPLIT/AG-READY"
+}

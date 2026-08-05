@@ -3,7 +3,9 @@
   "id": "VP-PLAN-20260802-C10-B06-B07-B13-JOINT-EXEC",
   "from": "human-vp",
   "at": "2026-08-02T11:25:00+08:00",
-  "supersedes": ["VP-PLAN-20260731-C10-B06-B07-B13-JOINT-EXEC.json"],
+  "supersedes": [
+    "VP-PLAN-20260731-C10-B06-B07-B13-JOINT-EXEC.json"
+  ],
   "headline": "吸收克劳 V15 BLOCK_PARTIAL + 总裁会议/CAPTEST 裁定；B06→V16；B07/B13 仍等双域复审",
   "releasePlanRef": "data/ops/vc-v1-c10-release-plan-v2.json",
   "auditAbsorbed": {
@@ -37,5 +39,6 @@
     "S1–S4 前禁请总裁真会",
     "禁登记 B06"
   ],
-  "next": "编排器建 to_build 返工单；勿整批关七张"
+  "next": "编排器建 to_build 返工单；勿整批关七张",
+  "supersededBy": "data/human-vp/outbox/VP-PLAN-20260805-C10-B06-B07-B13-JOINT-EXEC.json"
 }

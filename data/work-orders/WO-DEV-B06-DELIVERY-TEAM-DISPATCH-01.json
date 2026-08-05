@@ -9,7 +9,8 @@
     "B06-EC-BA-TEAM-01"
   ],
   "dependsOn": [
-    "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01"
+    "WO-MGMT-B06-STOCK-TRACE-GAPLIST-01",
+    "WO-DEV-AG-READY-SEAT-REPAIR-01"
   ],
   "owner": {
     "memberId": "ag-chenzhengfei",
@@ -160,7 +161,7 @@
     "P00_TEST_ONLY_GAP"
   ],
   "createdAt": "2026-07-24T17:21:00+08:00",
-  "updatedAt": "2026-07-24T17:38:48+08:00",
+  "updatedAt": "2026-08-05T10:45:00+08:00",
   "notes": [
     "V14 F-017：dependsOn=[WO-MGMT-B06-STOCK-TRACE-GAPLIST-01] 与 woDag 逐字一致。",
     "ecIds=['B06-EC-BA-TEAM-01'] · domain=AG团队管理",
@@ -179,7 +180,7 @@
     "inferredFrom": "manual",
     "note": "B06 AG团队管理 域交付 · B06-EC-BA-TEAM-01"
   },
-  "progressNote": "checker dispatch-check node=exec PASS at 2026-07-24T17:38:48+08:00; verify=data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-exec-verify.txt; executorOutbox=data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json; exits={'DEV-DOM-GATE': 0, 'DEV-TDD': 0, 'DEV-PR': 0, 'DEV-OUTBOX': 0, 'DEV-LIVE-FAIL': 0, 'DEV-GATE': 0}. VP 关单走 vp-acceptance-gate；checker 不代关。",
+  "progressNote": "checker dispatch-check node=exec PASS at 2026-07-24T17:38:48+08:00; verify=data/ops/wo-verify/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01-exec-verify.txt; executorOutbox=data/chenzhengfei/outbox/WO-DEV-B06-DELIVERY-TEAM-DISPATCH-01.json; exits={'DEV-DOM-GATE': 0, 'DEV-TDD': 0, 'DEV-PR': 0, 'DEV-OUTBOX': 0, 'DEV-LIVE-FAIL': 0, 'DEV-GATE': 0}. VP 关单走 vp-acceptance-gate；checker 不代关。\n[2026-08-05 V17] absorb 克劳 N-01/N-02/N-05 plan patch",
   "lastVerify": {
     "nodeId": "exec",
     "ok": true,

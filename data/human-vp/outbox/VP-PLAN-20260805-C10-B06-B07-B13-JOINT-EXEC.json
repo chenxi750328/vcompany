@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "vp-joint-exec-plan-v4",
+  "id": "VP-PLAN-20260805-C10-B06-B07-B13-JOINT-EXEC",
+  "from": "human-vp",
+  "at": "2026-08-05T10:45:00+08:00",
+  "supersedes": ["VP-PLAN-20260802-C10-B06-B07-B13-JOINT-EXEC.json"],
+  "headline": "吸收克劳 08-02 SPLIT：B06→V17；B07/B13→诚实 V2；再投复审",
+  "auditAbsorbed": {
+    "ref": "data/human-vp/inbox/chenkelao-V16联审裁决与CAPTEST预核-20260802.json",
+    "ack": "data/human-vp/outbox/VP-ACK-AUDIT-20260802-C10-B06-V16-SPLIT.json"
+  },
+  "plans": [
+    {"build": "B06", "ref": "data/human-vp/outbox/VP-PLAN-20260805-C10-B06-EXEC-V17.json"},
+    {"build": "B07", "ref": "data/human-vp/outbox/VP-PLAN-20260805-C10-B07-EXEC-V2.json"},
+    {"build": "B13", "ref": "data/human-vp/outbox/VP-PLAN-20260805-C10-B13-EXEC-V2.json"}
+  ],
+  "purposeStack": [
+    "机器可拦前置(F-017) > 诚实覆盖 > 派发速度",
+    "站牌 B04；禁幽灵计 EC"
+  ],
+  "goNow": [
+    "N-01/N-02 WO 补丁",
+    "派发 GATE-SPLIT + AG-READY",
+    "POINTER 验收；五张可关单",
+    "总裁勾选 CAPTEST N"
+  ],
+  "haltUntil": [
+    "SYS-COV / B06 登记",
+    "B07/B13 实体物化前不计交付覆盖"
+  ],
+  "askChenKelaoRef": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260805-C10-B06-B07-B13-JOINT-V17.json",
+  "next": "克劳复审 V17 是否消 N-01/幽灵诚实问题"
+}

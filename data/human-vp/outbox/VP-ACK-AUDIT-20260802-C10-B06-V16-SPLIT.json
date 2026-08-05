@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "vp-ack-audit-v1",
+  "id": "VP-ACK-AUDIT-20260802-C10-B06-V16-SPLIT",
+  "from": "human-vp",
+  "to": ["ag-chenkelao", "president"],
+  "at": "2026-08-05T10:45:00+08:00",
+  "absorbs": [
+    "data/human-vp/inbox/chenkelao-V16联审裁决与CAPTEST预核-20260802.json"
+  ],
+  "verdictRead": "SPLIT",
+  "apology": "该裁决 08-02 16:40 落入 inbox 后未及时 ACK/改计划；本 ACK+V17 为补正。",
+  "accept": {
+    "B06_V16": "PASS_WITH_NOTE — 吸收 N-01~N-06",
+    "CAPTEST_precheck": "COMPLIANT_PASS — 可报总裁勾选 N；判据落地仍挂 GATE-SPLIT",
+    "B07": "BLOCK — 承认幽灵覆盖；计划改标占位不计覆盖 / 物化",
+    "B13": "BLOCK — 承认 0/6；M0-STACK 必须物化"
+  },
+  "notesAbsorbed": ["N-01", "N-02", "N-03", "N-04", "N-05", "N-06"],
+  "progressSinceAudit": {
+    "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01": "已物化并 awaiting_acceptance（auditfix 枝 fb85d10）— 消除 N-03 之一幽灵",
+    "GATE-SPLIT_AG-READY": "仍 open，待派发执行"
+  },
+  "actionsTaken": [
+    {
+      "action": "rewrite_exec_plan",
+      "ref": "data/human-vp/outbox/VP-PLAN-20260805-C10-B06-EXEC-V17.json"
+    },
+    {
+      "action": "refresh_b07_b13_honesty",
+      "refs": [
+        "data/human-vp/outbox/VP-PLAN-20260805-C10-B07-EXEC-V2.json",
+        "data/human-vp/outbox/VP-PLAN-20260805-C10-B13-EXEC-V2.json"
+      ]
+    },
+    {
+      "action": "joint_v17",
+      "ref": "data/human-vp/outbox/VP-PLAN-20260805-C10-B06-B07-B13-JOINT-EXEC.json"
+    },
+    {
+      "action": "re_audit_request",
+      "ref": "data/chenkelao/inbox/VP-SESSION-AUDIT-20260805-C10-B06-B07-B13-JOINT-V17.json"
+    }
+  ],
+  "explicitNonClaims": [
+    "未宣称 GATE-SPLIT/AG-READY 已完成",
+    "未开 SYS-COV",
+    "未请总裁真会",
+    "未代总裁勾选 N",
+    "未写 VERDICT"
+  ]
+}

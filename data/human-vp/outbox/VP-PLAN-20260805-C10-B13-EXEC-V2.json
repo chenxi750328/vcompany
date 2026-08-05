@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "vp-exec-plan-b13-v2",
+  "id": "VP-PLAN-20260805-C10-B13-EXEC-V2",
+  "from": "human-vp",
+  "at": "2026-08-05T10:45:00+08:00",
+  "buildCode": "B13",
+  "supersedes": ["VP-PLAN-20260724-C10-B13-EXEC-V1.json"],
+  "headline": "B13 V2 诚实版：六 EC 实体覆盖 0/6；禁止 placeholder 冒充；先物化 M0-STACK",
+  "auditAbsorbed": "chenkelao-V16 SPLIT · B13=BLOCK",
+  "honesty": {
+    "ecCoverageEntity": "0/6",
+    "ghostWos": [
+      "WO-MGMT-M0-STACK-01",
+      "WO-DEV-B13-GA-ROSTER-COMPLETE-01",
+      "WO-TEST-B13-GA-MEETING-LOOP-REPLAY-01",
+      "WO-TEST-B13-GA-CAPABILITY-HOOK-01",
+      "WO-MGMT-B13-GA-CANDIDATE-LABEL-01"
+    ],
+    "gaClaim": "forbidden_until_entities_on_disk"
+  },
+  "woDag": {
+    "nodes": [
+      {
+        "woId": "WO-MGMT-M0-STACK-01",
+        "status": "to_build_must_materialize",
+        "countsTowardEcCoverage": false,
+        "dependsOn": [],
+        "goal": "真实 JSON + 子 DAG；禁 cursor-active 空指针",
+        "hardGate": "B13-EC-GA-STACK-PARENT 禁止 placeholder"
+      },
+      {
+        "woId": "WO-DEV-B13-GA-ROSTER-COMPLETE-01",
+        "status": "to_build",
+        "countsTowardEcCoverage": false,
+        "dependsOn": ["WO-MGMT-M0-STACK-01", "WO-DEV-B06-DELIVERY-AGENTS-MD-COVERAGE-01"]
+      },
+      {
+        "woId": "WO-TEST-B13-GA-MEETING-LOOP-REPLAY-01",
+        "status": "to_build",
+        "countsTowardEcCoverage": false,
+        "dependsOn": ["WO-MGMT-M0-STACK-01", "WO-DEV-B06-DELIVERY-MEETING-LOOP-01"]
+      },
+      {
+        "woId": "WO-TEST-B13-GA-CAPABILITY-HOOK-01",
+        "status": "to_build",
+        "countsTowardEcCoverage": false,
+        "dependsOn": ["WO-MGMT-M0-STACK-01", "WO-DEV-B06-DELIVERY-CAPABILITY-EXAM-01"]
+      },
+      {
+        "woId": "WO-MGMT-B13-GA-CANDIDATE-LABEL-01",
+        "status": "to_build",
+        "countsTowardEcCoverage": false,
+        "dependsOn": [
+          "WO-DEV-B13-GA-ROSTER-COMPLETE-01",
+          "WO-TEST-B13-GA-MEETING-LOOP-REPLAY-01",
+          "WO-TEST-B13-GA-CAPABILITY-HOOK-01",
+          "WO-MGMT-M0-STACK-01"
+        ]
+      }
+    ]
+  },
+  "executeOrder": [
+    {"seq": 1, "name": "编排器物化 WO-MGMT-M0-STACK-01"},
+    {"seq": 2, "name": "其余 GA WO 在 M0-STACK + B06 对应域复审后建"}
+  ],
+  "haltUntil": ["M0-STACK 在盘且非 placeholder", "B06 会议终验相关前置"],
+  "next": "优先物化 M0-STACK；不宣称 GA"
+}

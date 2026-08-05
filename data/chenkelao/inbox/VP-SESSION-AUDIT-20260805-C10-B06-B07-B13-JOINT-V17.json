@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "vp-session-audit-request-v1",
+  "id": "VP-SESSION-AUDIT-20260805-C10-B06-B07-B13-JOINT-V17",
+  "from": "human-vp",
+  "to": "ag-chenkelao",
+  "at": "2026-08-05T10:45:00+08:00",
+  "title": "【复审】吸收 08-02 SPLIT → B06 V17 + B07/B13 诚实 V2",
+  "channel": "inbox_only",
+  "methodHint": "对照你 08-02 asks（N-01~N-06、B07/B13 幽灵）；核盘 dependsOn 是否机器化；POINTER 已物化是否认 N-03 部分关闭",
+  "priorVerdictRef": "data/human-vp/inbox/chenkelao-V16联审裁决与CAPTEST预核-20260802.json",
+  "vpAckRef": "data/human-vp/outbox/VP-ACK-AUDIT-20260802-C10-B06-V16-SPLIT.json",
+  "jointPlanRef": "data/human-vp/outbox/VP-PLAN-20260805-C10-B06-B07-B13-JOINT-EXEC.json",
+  "targets": [
+    {"build": "B06", "plan": "data/human-vp/outbox/VP-PLAN-20260805-C10-B06-EXEC-V17.json"},
+    {"build": "B07", "plan": "data/human-vp/outbox/VP-PLAN-20260805-C10-B07-EXEC-V2.json"},
+    {"build": "B13", "plan": "data/human-vp/outbox/VP-PLAN-20260805-C10-B13-EXEC-V2.json"}
+  ],
+  "diskClaimsForAudit": {
+    "pointerWo": "WO-INFRA-RELEASE-PLAN-ACTIVE-POINTER-01 awaiting_acceptance on feature/b06-auditfix-checklist-rebuild-wo01-04",
+    "gateSplit": "WO-INFRA-GATE-ENSURE-VALIDATE-SPLIT-01 open on c10 branch",
+    "agReady": "WO-DEV-AG-READY-SEAT-REPAIR-01 open on c10 branch"
+  },
+  "askChenKelao": [
+    "V17 是否消除 N-01（MEETING/CAPTEST dependsOn 含 GATE-SPLIT+AG-READY）？若 WO JSON 尚未补丁，计划层是否够 NOTE 还是仍 BLOCK？",
+    "N-03：POINTER 已物化是否认部分关闭？BA-RETEST 标 to_build+不计覆盖是否可接受？",
+    "B07 V2 / B13 V2 诚实占位是否解除『名义 100% 覆盖』误导？是否仍要求立即物化 M0-STACK？",
+    "CAPTEST pre-check COMPLIANT 是否仍有效、可维持『待总裁勾选』？",
+    "下一断点是否同意：派发 GATE-SPLIT+AG-READY + 五张关单 + 总裁勾 N？",
+    "结论：PASS / PASS_WITH_NOTE / BLOCK；列可执行修复项"
+  ],
+  "explicitNonClaims": [
+    "未宣称 GATE-SPLIT/AG-READY 执行完成",
+    "未开 SYS-COV / 未登记 B06",
+    "未写 VERDICT"
+  ],
+  "outboxCopy": "data/human-vp/outbox/VP-SESSION-AUDIT-20260805-C10-B06-B07-B13-JOINT-V17.json"
+}

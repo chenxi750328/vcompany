@@ -206,7 +206,7 @@
     "V16"
   ],
   "createdAt": "2026-08-02T11:30:00+08:00",
-  "updatedAt": "2026-08-02T11:30:00+08:00",
+  "updatedAt": "2026-08-05T10:45:00+08:00",
   "notes": [
     "V16 woDag：dependsOn=[] 与计划逐字一致；implements F-021-R1/R2/R4/R5 + F-022-partial。",
     "checklist 锚定 infra-v1（本枝自 27b648f 恢复落盘，供 G3/kind-map）。",
@@ -223,6 +223,10 @@
     "deliveryClass": "infra-cross-cut",
     "execPlanRef": "data/human-vp/outbox/VP-PLAN-20260802-C10-B06-EXEC-V16.json",
     "inferredFrom": "manual",
-    "note": "B06 造验分离门禁改造 · B06-EC-BA-STANDARDS-01 · F-021/F-022"
-  }
+    "note": "B06 造验分离门禁改造 · B06-EC-BA-STANDARDS-01 · F-021/F-022",
+    "ecIds": [
+      "B06-EC-BA-STANDARDS-01"
+    ]
+  },
+  "progressNote": "[2026-08-05 V17] absorb 克劳 N-01/N-02/N-05 plan patch"
 }
