@@ -1,0 +1,281 @@
+{
+  "id": "WO-TEST-NEURO-F7-PERF",
+  "kind": "test",
+  "title": "TEST·F7 FPGA 整网性能 Phase4.2 测试方案/用例/报告（LAT≤100ms）",
+  "status": "open",
+  "priority": "P0",
+  "projectId": "NEURO-DEMO-2026",
+  "projectRegistryNote": "无 data/projects/NEURO-DEMO-2026；真源：Phase4.2_FPGA整网性能_与STALL登记_V0.md · OR-NEURO-DEMO-001",
+  "dependsOn": [
+    "WO-DEV-NEURO-F7-PERF",
+    "WO-TEST-TEMPLATE-DEV-01"
+  ],
+  "owner": {
+    "memberId": "ag-chenzhengqi",
+    "displayName": "陈正齐",
+    "role": "test",
+    "note": "TE；L3 roster m0Ok"
+  },
+  "goal": "测试方案/用例/报告覆盖 Phase4.2：P4.2-LAT 单张 e2e ≤100ms（同 F7 口径）+ 功能不回退 board_pred_match_rate=1.0（N≥20）+ 机读 perf JSON；负路径禁把 Phase4.1 功能 PASS 冒充性能过关、禁 >100ms 宣称加速。",
+  "deliverables": [
+    "docs/neuromorphic-computing/NEURO-F7-PERF-测试方案_V0.md — 含 unit/int/sys 策略与 P4.2-LAT/ACC 退出准则",
+    "docs/neuromorphic-computing/NEURO-F7-PERF-测试用例_V0.md — OR-Ref/AR-Ref；含 LAT 超阈/4.1冒充性能 负路径",
+    "docs/neuromorphic-computing/NEURO-F7-PERF-测试报告_V0.md — 挂 perf JSON 与判定",
+    "docs/neuromorphic-computing/NEURO-F7-PERF-覆盖矩阵_V0.md — OR/FT/SR/AR × 正常/异常/DFX（含性能 DFX）",
+    "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-*.txt — verification 证据",
+    "data/chenzhengqi/outbox/WO-TEST-NEURO-F7-PERF.json — 执行回执"
+  ],
+  "links": {
+    "sourceRef": [
+      "/home/cx/neuromorphic-computing/docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
+      "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md",
+      "neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json",
+      "data/tr1-or-list.json#OR-NEURO-DEMO-001",
+      "data/work-orders/WO-DEV-NEURO-F7-PERF.json"
+    ],
+    "orId": "OR-NEURO-DEMO-001",
+    "govern": {
+      "ccb": "skipped",
+      "reason": "总裁 2026-08-05 裁定 Phase4.2 LAT≤100ms；pre-delivery / frozen_scope=B 继承 F7",
+      "at": "2026-08-05T16:10:00+08:00"
+    }
+  },
+  "templateRef": "docs/templates/交付件_测试方案.md",
+  "verification": [
+    {
+      "id": "TST-PLAN",
+      "processRef": "⑤ 验证 · Q-TST-001 测试方案门禁",
+      "qualityGoalId": "Q-TST-001",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-001",
+      "action": "参数化自 Q-TST-001：m0-test-plan-gate --gate（artifact=NEURO-F7-PERF 测试方案；须声明 unit/int/sys 与 P4.2-LAT≤100ms 退出准则）",
+      "command": "python3 scripts/m0-test-plan-gate.py --gate --artifact docs/neuromorphic-computing/NEURO-F7-PERF-测试方案_V0.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-Q-TST-001.txt",
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
+    },
+    {
+      "id": "TST-CASE",
+      "processRef": "⑤ 验证 · Q-TST-002 用例追溯门禁",
+      "qualityGoalId": "Q-TST-002",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-002",
+      "action": "参数化自 Q-TST-002：m0-test-case-gate --gate（用例含 OR-Ref/AR-Ref；挂 OR-NEURO-DEMO-001 / P4.2-LAT）",
+      "command": "python3 scripts/m0-test-case-gate.py --gate --artifact docs/neuromorphic-computing/NEURO-F7-PERF-测试用例_V0.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-Q-TST-002.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "TST-EXEC",
+      "processRef": "⑤ 验证 · Q-TST-003 live exec（P4.2-LAT/ACC 硬门）",
+      "qualityGoalId": "Q-TST-003",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-003",
+      "action": "参数化自 Q-TST-003：断言 fpga_rb_fullnet_pl_fc_perf.json — (per_sample_ms|p50_ms|wall_ms/n)≤100 ∧ board_pred_match_rate≥1.0 ∧ n≥20 ∧ fc_on_pl∧lif_on_pl",
+      "command": "python3 -c \"import json,pathlib; p=pathlib.Path('/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json'); assert p.is_file(), ('missing perf JSON', str(p)); d=json.loads(p.read_text(encoding='utf-8')); n=int(d.get('n') or (d.get('board') or {}).get('n') or 0); c=d.get('compare') if isinstance(d.get('compare'), dict) else {}; rate=float(d.get('board_pred_match_rate') or c.get('board_pred_match_rate') or (d.get('board') or {}).get('board_pred_match_rate') or 0); lat=d.get('per_sample_ms'); lat=d.get('p50_ms') if lat is None else lat; b=d.get('board') if isinstance(d.get('board'), dict) else {}; wall=float(d.get('wall_ms') or b.get('wall_ms') or 0); lat=(wall/n) if (lat is None and n) else lat; assert lat is not None, 'missing per_sample_ms|p50_ms|wall_ms'; lat=float(lat); fc=d.get('fc_on_pl'); fc=b.get('fc_on_pl') if fc is None else fc; lif=d.get('lif_on_pl'); lif=b.get('lif_on_pl') if lif is None else lif; ok=(lat<=100.0 and rate>=1.0 and n>=20 and fc is True and lif is True); out=pathlib.Path('/home/cx/vcompany/data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-Q-TST-003.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'mode':'perf-json-assert','path':str(p),'per_sample_or_p50_ms':lat,'board_pred_match_rate':rate,'n':n,'fc_on_pl':fc,'lif_on_pl':lif,'threshold_ms':100,'ok':ok},ensure_ascii=False,indent=2)+chr(10),encoding='utf-8'); assert ok, ('P4.2-LAT/ACC FAIL', lat, rate, n, fc, lif); print('OK TST-EXEC P4.2-LAT/ACC')\"",
+      "evidence": "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-Q-TST-003.txt",
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
+    },
+    {
+      "id": "TST-TRACE",
+      "processRef": "⑤ 验证 · TST-TRACE-01 OR/AR-Ref",
+      "qualityGoalId": "TST-TRACE-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-TRACE-01",
+      "action": "参数化自 TST-TRACE-01：用例含 OR-Ref|AR-Ref（module→NEURO-F7-PERF）",
+      "command": "rg -n 'OR-Ref|AR-Ref' docs/neuromorphic-computing/NEURO-F7-PERF-测试用例_V0.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-TST-TRACE-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "minMatches": 1
+      }
+    },
+    {
+      "id": "TST-FAIL-NEG",
+      "processRef": "⑤ 验证 · TST-FAIL-01 负路径（禁4.1冒充性能/>100ms宣称加速）",
+      "qualityGoalId": "TST-FAIL-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-FAIL-01",
+      "action": "参数化自 TST-FAIL-01：用例含 forbidden/负路径/NEG（Phase4.1冒充性能、LAT>100、STALL未解除宣称加速）",
+      "command": "rg -n 'forbidden|负路径|NEG|Phase4\\.1|冒充|STALL|>\\s*100|加速' docs/neuromorphic-computing/NEURO-F7-PERF-测试用例_V0.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-TST-FAIL-01.txt",
+      "expect": {
+        "exitCode": 0,
+        "minMatches": 1
+      }
+    },
+    {
+      "id": "TST-COV-OR",
+      "processRef": "⑤ 验证 · Q-TST-COV-OR coverage-matrix",
+      "qualityGoalId": "Q-TST-COV-OR",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-OR",
+      "action": "参数化自 Q-TST-COV-OR：coverage-matrix --layer OR",
+      "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer OR --artifact docs/neuromorphic-computing/NEURO-F7-PERF-覆盖矩阵_V0.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-Q-TST-COV-OR.txt",
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
+    },
+    {
+      "id": "TST-COV-FT",
+      "processRef": "⑤ 验证 · Q-TST-COV-FT coverage-matrix",
+      "qualityGoalId": "Q-TST-COV-FT",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-FT",
+      "action": "参数化自 Q-TST-COV-FT：coverage-matrix --layer FT",
+      "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer FT --artifact docs/neuromorphic-computing/NEURO-F7-PERF-覆盖矩阵_V0.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-Q-TST-COV-FT.txt",
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
+    },
+    {
+      "id": "TST-COV-SR",
+      "processRef": "⑤ 验证 · Q-TST-COV-SR coverage-matrix",
+      "qualityGoalId": "Q-TST-COV-SR",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-SR",
+      "action": "参数化自 Q-TST-COV-SR：coverage-matrix --layer SR",
+      "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer SR --artifact docs/neuromorphic-computing/NEURO-F7-PERF-覆盖矩阵_V0.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-Q-TST-COV-SR.txt",
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
+    },
+    {
+      "id": "TST-COV-AR",
+      "processRef": "⑤ 验证 · Q-TST-COV-AR coverage-matrix",
+      "qualityGoalId": "Q-TST-COV-AR",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-COV-AR",
+      "action": "参数化自 Q-TST-COV-AR：coverage-matrix --layer AR",
+      "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer AR --artifact docs/neuromorphic-computing/NEURO-F7-PERF-覆盖矩阵_V0.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-Q-TST-COV-AR.txt",
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "ok",
+        "equals": true
+      }
+    },
+    {
+      "id": "TST-REV-INDEP",
+      "processRef": "⑤ 验证 · Q-TST-REV-INDEP 独立评审",
+      "qualityGoalId": "Q-TST-REV-INDEP",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#Q-TST-REV-INDEP",
+      "action": "参数化自 Q-TST-REV-INDEP：coverage-matrix --check-rev-indep",
+      "command": "python3 scripts/m0-test-coverage-matrix-gate.py --gate --check-rev-indep --artifact docs/neuromorphic-computing/NEURO-F7-PERF-测试方案_V0.md",
+      "evidence": "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-Q-TST-REV-INDEP.txt",
+      "expect": {
+        "exitCode": 0,
+        "jsonPath": "revIndepOk",
+        "equals": true
+      }
+    },
+    {
+      "id": "TST-LIVE",
+      "processRef": "⑤ 验证 · TST-LIVE-01 建单契约 lint",
+      "qualityGoalId": "TST-LIVE-01",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#TST-LIVE-01",
+      "action": "参数化自 TST-LIVE-01：对本 WO 跑 wo-verify-command-lint --gate",
+      "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-TEST-NEURO-F7-PERF.json --gate",
+      "evidence": "data/ops/wo-lint/WO-TEST-NEURO-F7-PERF-lint.txt",
+      "expect": {
+        "exitCode": 0
+      }
+    }
+  ],
+  "notApplicable": [
+    {
+      "qualityGoalId": "INV-1-NEG",
+      "reason": "本单为 NEURO-DEMO FPGA F7 Phase4.2 性能测试，不覆盖 VC-V1 INV-1 派发门面；outOfScope+未扩 pathScope（govern CCB skipped / frozen_scope=B）。",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#INV-1-NEG"
+    },
+    {
+      "qualityGoalId": "INV-2-NEG",
+      "reason": "同上 · NEURO F7-PERF 范围外（INV-2 cost-ledger）",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#INV-2-NEG"
+    },
+    {
+      "qualityGoalId": "INV-3-NEG",
+      "reason": "同上 · NEURO F7-PERF 范围外（INV-3）；假绿防护由 P4.2 LAT 域 gate + TST-FAIL 负路径覆盖",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#INV-3-NEG"
+    },
+    {
+      "qualityGoalId": "INV-4-NEG",
+      "reason": "同上 · NEURO F7-PERF 范围外（INV-4）",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#INV-4-NEG"
+    },
+    {
+      "qualityGoalId": "INV-5-NEG",
+      "reason": "同上 · NEURO F7-PERF 范围外（INV-5）",
+      "checklistRef": "data/role-standards/checklists/test-v1.json#INV-5-NEG"
+    }
+  ],
+  "gitStrategy": {
+    "repo": "vcompany",
+    "baseBranch": "origin/main",
+    "featureBranch": "feature/phase4.2-f7-perf-lat100",
+    "mergePolicy": "pr-only",
+    "pathScope": [
+      "docs/neuromorphic-computing/NEURO-F7-PERF-测试方案_V0.md",
+      "docs/neuromorphic-computing/NEURO-F7-PERF-测试用例_V0.md",
+      "docs/neuromorphic-computing/NEURO-F7-PERF-测试报告_V0.md",
+      "docs/neuromorphic-computing/NEURO-F7-PERF-覆盖矩阵_V0.md",
+      "docs/templates/交付件_测试方案.md",
+      "docs/templates/交付件_测试用例.md",
+      "data/work-orders/WO-TEST-NEURO-F7-PERF.json",
+      "data/ops/wo-lint/WO-TEST-NEURO-F7-PERF-lint.txt",
+      "data/ops/wo-verify/WO-TEST-NEURO-F7-PERF-",
+      "data/ops/wo-spotcheck/WO-TEST-NEURO-F7-PERF-cp1.json",
+      "data/chenzhengqi/outbox/WO-TEST-NEURO-F7-PERF.json"
+    ],
+    "pathScopeNote": "TE 若本枝缺 m0-test-* gate/模板关键词，须依赖 WO-TEST-TEMPLATE-DEV-01 产物或 cherry-pick 模板关键词（同 F7 PL-FC 惯例）。",
+    "relatedVerifyIds": [
+      "TST-PLAN",
+      "TST-CASE",
+      "TST-EXEC",
+      "TST-TRACE",
+      "TST-FAIL-NEG",
+      "TST-COV-OR",
+      "TST-COV-FT",
+      "TST-COV-SR",
+      "TST-COV-AR",
+      "TST-REV-INDEP",
+      "TST-LIVE"
+    ],
+    "commitPolicy": "commit 首行 [WO-TEST-NEURO-F7-PERF]"
+  },
+  "tags": [
+    "NEURO",
+    "F7",
+    "Phase4.2",
+    "TEST",
+    "PERF",
+    "P4.2-LAT"
+  ],
+  "createdAt": "2026-08-05T16:10:00+08:00",
+  "updatedAt": "2026-08-05T16:10:00+08:00",
+  "notes": [
+    "verification 全部锚定 test-v1 verificationRule；P4.2-LAT/ACC live 断言参数化到 Q-TST-003。",
+    "dependsOn WO-TEST-TEMPLATE-DEV-01：R2 豁免 m0-test-*-gate.py（生产者 deliverables 明示）。",
+    "INV-1~5 对 NEURO F7-PERF 标 notApplicable（非 VC 主链不变式测试）；未自创 Q。",
+    "无独立 Q-NEURO-F7-PERF-*；域判据来自总裁裁定/Phase4.2 文档，经既有 Q-TST-* 参数化。"
+  ],
+  "releasePlan": {
+    "schemaVersion": "wo-release-plan-v1",
+    "planRef": "data/ops/vc-v1-c10-release-plan-v1.json",
+    "planDoc": "docs/04-ops/VC-V1-C10-版本与验证计划_V1.md",
+    "deliveryMilestone": "pre-C10",
+    "targetBuild": "backlog",
+    "deliveryClass": "backlog",
+    "inferredFrom": "manual",
+    "note": "NEURO-DEMO-2026 F7-PERF TEST · 非 C10 B0x；挂 backlog"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-DEV-NEURO-F7-PERF",
+  "checkedAt": "2026-08-05T16:12:47+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "DEV-F7-PERF-LAT",
+          "DEV-TDD-01"
+        ],
+        [
+          "DEV-PR",
+          "DEV-PR-01"
+        ],
+        [
+          "DEV-OUTBOX",
+          "DEV-OUTBOX-01"
+        ],
+        [
+          "DEV-LIVE-FAIL",
+          "DEV-LIVE-FAIL"
+        ],
+        [
+          "DEV-GATE",
+          "DEV-GATE-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

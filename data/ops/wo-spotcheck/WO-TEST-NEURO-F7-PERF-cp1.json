@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "wo-cp1-spotcheck-v1",
+  "woId": "WO-TEST-NEURO-F7-PERF",
+  "checkedAt": "2026-08-05T16:12:47+08:00",
+  "checker": "human-vp",
+  "findings": [
+    {
+      "id": "V-QUALITY-GOALS",
+      "observed": [
+        [
+          "TST-PLAN",
+          "Q-TST-001"
+        ],
+        [
+          "TST-CASE",
+          "Q-TST-002"
+        ],
+        [
+          "TST-EXEC",
+          "Q-TST-003"
+        ],
+        [
+          "TST-TRACE",
+          "TST-TRACE-01"
+        ],
+        [
+          "TST-FAIL-NEG",
+          "TST-FAIL-01"
+        ],
+        [
+          "TST-COV-OR",
+          "Q-TST-COV-OR"
+        ],
+        [
+          "TST-COV-FT",
+          "Q-TST-COV-FT"
+        ],
+        [
+          "TST-COV-SR",
+          "Q-TST-COV-SR"
+        ],
+        [
+          "TST-COV-AR",
+          "Q-TST-COV-AR"
+        ],
+        [
+          "TST-REV-INDEP",
+          "Q-TST-REV-INDEP"
+        ],
+        [
+          "TST-LIVE",
+          "TST-LIVE-01"
+        ]
+      ]
+    }
+  ],
+  "ruling": "SPOTCHECKED — 非验收 PASS；仅证明派发前扫过完备性"
+}

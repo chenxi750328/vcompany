@@ -1,0 +1,30 @@
+id=TST-PLAN
+exit=0
+command=python3 scripts/m0-test-plan-gate.py --gate --artifact docs/neuromorphic-computing/NEURO-F7-测试方案_V0.md
+ranAt=2026-08-05T09:27:45+08:00
+--- stdout ---
+{
+  "ok": true,
+  "gate": "m0-test-plan-gate",
+  "template": "docs/templates/交付件_测试方案.md",
+  "artifact": "docs/neuromorphic-computing/NEURO-F7-测试方案_V0.md",
+  "checks": [
+    {
+      "id": "template_plan",
+      "path": "docs/templates/交付件_测试方案.md",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "artifact",
+      "path": "/home/cx/vcompany/docs/neuromorphic-computing/NEURO-F7-测试方案_V0.md",
+      "ok": true,
+      "failures": []
+    }
+  ],
+  "failures": [],
+  "evidence": "scripts/m0-test-plan-gate.py"
+}
+
+--- stderr ---
+

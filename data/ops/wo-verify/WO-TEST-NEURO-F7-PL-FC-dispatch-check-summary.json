@@ -1,0 +1,45 @@
+{
+  "woId": "WO-TEST-NEURO-F7-PL-FC",
+  "nodeId": "EXEC",
+  "nodeVerdict": "PASS",
+  "exits": {
+    "TST-PLAN": 0,
+    "TST-CASE": 0,
+    "TST-EXEC": 0,
+    "TST-TRACE": 0,
+    "TST-FAIL-NEG": 0,
+    "TST-COV-OR": 0,
+    "TST-COV-FT": 0,
+    "TST-COV-SR": 0,
+    "TST-COV-AR": 0,
+    "TST-REV-INDEP": 0,
+    "TST-LIVE": 0
+  },
+  "canFlow": true,
+  "blockers": [],
+  "green": [
+    "TST-PLAN",
+    "TST-CASE",
+    "TST-EXEC",
+    "TST-TRACE",
+    "TST-FAIL-NEG",
+    "TST-COV-OR",
+    "TST-COV-FT",
+    "TST-COV-SR",
+    "TST-COV-AR",
+    "TST-REV-INDEP",
+    "TST-LIVE"
+  ],
+  "red": [],
+  "ranAt": "2026-08-05T09:27:45+08:00",
+  "executorOutbox": "data/chenzhengqi/outbox/WO-TEST-NEURO-F7-PL-FC.json",
+  "inbox": "data/chenzhengqi/inbox/WO-TEST-NEURO-F7-PL-FC-EXEC-rework-20260805T092452.json",
+  "verifyAggregate": "data/ops/wo-verify/WO-TEST-NEURO-F7-PL-FC-EXEC-verify.txt",
+  "evidenceIntegrity": {
+    "preSha256": "1d666fed465e963aa2dfae83a93faa5874cd109d84e920aa8e6332ccac19a4e6",
+    "postSha256": "1d666fed465e963aa2dfae83a93faa5874cd109d84e920aa8e6332ccac19a4e6",
+    "unchanged": true,
+    "verdict": "PASS_f7_pl_fc"
+  },
+  "reworkRequired": false
+}

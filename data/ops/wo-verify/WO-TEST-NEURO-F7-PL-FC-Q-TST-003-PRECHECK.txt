@@ -1,0 +1,9 @@
+NOTE: structural pre-check on DEV evidence; full --gate NOT re-run (board N=20 ~1.5h)
+gate_script=/home/cx/neuromorphic-computing/scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py
+checks:
+  verdict: True (PASS_f7_pl_fc)
+  board.n>=20: True (20)
+  match>=0.98: True (1.0)
+  fc_on_pl: True (True)
+  lif_on_pl: True (True)
+overall_structural_ok=True

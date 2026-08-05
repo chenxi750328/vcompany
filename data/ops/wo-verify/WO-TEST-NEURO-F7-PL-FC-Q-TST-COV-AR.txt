@@ -1,0 +1,48 @@
+id=TST-COV-AR
+exit=0
+command=python3 scripts/m0-test-coverage-matrix-gate.py --gate --layer AR --artifact docs/neuromorphic-computing/NEURO-F7-覆盖矩阵_V0.md
+ranAt=2026-08-05T09:27:45+08:00
+--- stdout ---
+{
+  "ok": true,
+  "revIndepOk": true,
+  "gate": "m0-test-coverage-matrix-gate",
+  "templates": [
+    "docs/templates/交付件_测试用例.md",
+    "docs/templates/交付件_测试方案.md"
+  ],
+  "artifact": "docs/neuromorphic-computing/NEURO-F7-覆盖矩阵_V0.md",
+  "layer": "AR",
+  "checks": [
+    {
+      "id": "template_交付件_测试用例.md",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "template_交付件_测试方案.md",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "artifact_keywords",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "id": "layer_AR",
+      "ok": true,
+      "registeredIds": [
+        "AR-F7-GATE-SCRIPT",
+        "AR-F7-MAC-RTL",
+        "AR-F7-LIF-RTL"
+      ],
+      "failures": []
+    }
+  ],
+  "failures": [],
+  "evidence": "scripts/m0-test-coverage-matrix-gate.py"
+}
+
+--- stderr ---
+
