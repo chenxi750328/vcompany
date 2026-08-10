@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "wo-executor-inbox-v1",
+  "taskId": "WO-DEV-NEURO-F7-PERF-rework-20260810T1729",
+  "woId": "WO-DEV-NEURO-F7-PERF",
+  "nodeId": "exec",
+  "kind": "rework",
+  "owner": "ag-chenzhengfei",
+  "dispatchedAt": "2026-08-10T17:29:42+08:00",
+  "dispatchedBy": "vc-wo-checker",
+  "priorOutbox": "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json",
+  "priorVerify": "data/ops/wo-verify/WO-DEV-NEURO-F7-PERF-exec-verify.txt",
+  "nodeVerdictPrior": "FAIL",
+  "redItems": [
+    {
+      "id": "DEV-F7-PERF-LAT",
+      "exit": 1,
+      "note": "per_sample_ms=null; rate=0.0; N=20 incomplete. Restore PYNQ USB eth / WSL route; rerun with nohup_poll; deploy overlay v2 for ≤100ms shot. Honest FAIL OK; forbid --skip-board / fake green."
+    }
+  ],
+  "greenItems": [
+    "DEV-PR",
+    "DEV-OUTBOX",
+    "DEV-LIVE-FAIL",
+    "DEV-GATE"
+  ],
+  "priorityThisRound": [
+    "Restore host route to 192.168.137.3 (WSL USB ethernet)",
+    "Confirm PYNQ UP + SSH; rerun phase4_fpga_rb_fullnet_pl_fc_perf.py N≥20 via nohup_poll",
+    "Write live per_sample_ms into fpga_rb_fullnet_pl_fc_perf.json",
+    "overlay v2 bitstream deploy when ready (else honest LAT still >>100)"
+  ],
+  "neuroBranch": "feature/phase4.2-f7-perf-lat100",
+  "neuroTip": "e9c2cfc",
+  "worktree": "/home/cx/neuromorphic-computing-wt-f7-perf",
+  "sshHint": "sshpass -p xilinx ssh -o StrictHostKeyChecking=no xilinx@192.168.137.3",
+  "forbidSkipBoard": true,
+  "stallKeep": true,
+  "deliverableOutbox": "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json",
+  "promptFirstLine": "【陈正飞·开发】按 roles/执行器.md 契约返工 WO=WO-DEV-NEURO-F7-PERF 节点=exec（恢复路由后 nohup_poll N=20；禁 --skip-board）"
+}
