@@ -1,11 +1,16 @@
 {
   "mode": "perf-json-assert",
   "path": "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
-  "per_sample_or_p50_ms": 306201.30545,
-  "board_pred_match_rate": 1.0,
+  "per_sample_or_p50_ms": 0.0,
+  "raw_per_sample_ms": null,
+  "raw_p50_ms": null,
+  "raw_wall_ms": null,
+  "board_pred_match_rate": 0.0,
   "n": 20,
   "fc_on_pl": true,
   "lif_on_pl": true,
   "threshold_ms": 100,
-  "ok": false
+  "source": "board_live_fast_mmio_incomplete",
+  "ok": false,
+  "fail_note": "incomplete live run; LAT null/0 coerced; rate=0"
 }

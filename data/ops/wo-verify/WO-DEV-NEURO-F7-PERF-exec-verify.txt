@@ -1,56 +1,81 @@
 === WO-DEV-NEURO-F7-PERF node=exec verify ===
-ranAt: 2026-08-05T16:37:36+08:00
-checker: vc-wo-checker
+at: 2026-08-10T17:29:00+08:00
 executorOutbox: data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
-neuroTip: 74a79c1 74a79c1453214469ddf5732fabb8f86b2aae93bd
-inboxTask: data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PERF-rework-20260805T1633.json
+executorTaskId: WO-DEV-NEURO-F7-PERF-dispatch-20260810T1651
+neuroCommit: e9c2cfc @ feature/phase4.2-f7-perf-lat100 (worktree neuromorphic-computing-wt-f7-perf)
+inbox: data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PERF-dispatch-20260810T1651.json
 
 ===== DEV-F7-PERF-LAT =====
+exit=1
 {
   "mode": "perf-json-assert",
   "path": "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
-  "per_sample_or_p50_ms": 306201.30545,
-  "board_pred_match_rate": 1.0,
+  "per_sample_or_p50_ms": 0.0,
+  "raw_per_sample_ms": null,
+  "raw_p50_ms": null,
+  "raw_wall_ms": null,
+  "board_pred_match_rate": 0.0,
   "n": 20,
   "fc_on_pl": true,
   "lif_on_pl": true,
   "threshold_ms": 100,
-  "ok": false
+  "source": "board_live_fast_mmio_incomplete",
+  "ok": false,
+  "fail_note": "incomplete live run; LAT null/0 coerced; rate=0"
 }
-exit=1
 
 ===== DEV-PR =====
-command: bash -lc 'cd /home/cx/neuromorphic-computing && git diff --name-only origin/main...HEAD'
+"docs/Phase4.2_FPGA\346\225\264\347\275\221\346\200\247\350\203\275_\344\270\216STALL\347\231\273\350\256\260_V0.md"
+"docs/phase4_poc_evidence/F7_\346\225\264\347\275\221\345\273\266\350\277\237\344\270\216\346\200\247\350\203\275_\344\270\200\351\241\265_20260805.md"
+"docs/phase4_poc_evidence/F7_\346\225\264\347\275\221\345\273\266\350\277\237\344\270\216\346\200\247\350\203\275_\344\270\200\351\241\265_20260810.md"
+docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json
+docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md
+"docs/\346\200\273\350\243\201\346\261\207\346\212\245_\346\234\200\346\226\260.md"
+"docs/\346\257\217\346\227\245\350\256\241\345\210\222.md"
+"docs/\351\241\271\347\233\256\347\234\213\346\235\277.md"
+fpga/rtl/fullnet_tick_scheduler.v
+fpga/sim/Makefile.tick_scheduler
+fpga/sim/tb_fullnet_tick_scheduler.cpp
+fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl
+overlays/README_f7_overlay_v2.md
+reports/daily_progress.md
+scripts/phase4_fpga_f7_mmio_fast.py
+scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
+scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py
+tests/test_f7_perf_gate.py
+tests/test_f7_tick_scheduler_sim.py
+exit=0
+cwd=/home/cx/neuromorphic-computing-wt-f7-perf
+branch=feature/phase4.2-f7-perf-lat100
+commit=e9c2cfc
+note=checker uses worktree tip (main tree on phase5 — WO literal cwd would mix OOB phase5)
+diff:
+docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md
+docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md
+docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260810.md
+docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json
+docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md
+docs/总裁汇报_最新.md
+docs/每日计划.md
+docs/项目看板.md
+fpga/rtl/fullnet_tick_scheduler.v
+fpga/sim/Makefile.tick_scheduler
+fpga/sim/tb_fullnet_tick_scheduler.cpp
+fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl
+overlays/README_f7_overlay_v2.md
+reports/daily_progress.md
+scripts/phase4_fpga_f7_mmio_fast.py
+scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
+scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py
+tests/test_f7_perf_gate.py
+tests/test_f7_tick_scheduler_sim.py
+oob=[]
+pathScopePass=True
 command_exit=0
-pathScope_check (quotepath=false):
-{
-  "mode": "pathScope-check",
-  "command": "git -c core.quotepath=false diff --name-only origin/main...HEAD",
-  "diff_cmd_exit": 0,
-  "diff": [
-    "docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
-    "docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md",
-    "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
-    "docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md",
-    "fpga/rtl/fullnet_tick_scheduler.v",
-    "fpga/sim/Makefile.tick_scheduler",
-    "fpga/sim/tb_fullnet_tick_scheduler.cpp",
-    "fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl",
-    "overlays/README_f7_overlay_v2.md",
-    "scripts/phase4_fpga_f7_mmio_fast.py",
-    "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
-    "scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
-    "tests/test_f7_perf_gate.py",
-    "tests/test_f7_tick_scheduler_sim.py"
-  ],
-  "oob": [],
-  "ok": true,
-  "note": "WO DEV-PR command exits 0; checker pathScope ⊆ after quotepath=false"
-}
-exit=0  # official WO command + pathScope ⊆
+pathScope: PASS (oob=[]) on worktree tip
 
 ===== DEV-OUTBOX =====
-OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
+OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json taskId WO-DEV-NEURO-F7-PERF-dispatch-20260810T1651
 exit=0
 
 ===== DEV-LIVE-FAIL =====
@@ -72,11 +97,7 @@ exit=0
 exit=0
 
 ===== SUMMARY =====
-DEV-F7-PERF-LAT=1
-DEV-PR=0
-DEV-OUTBOX=0
-DEV-LIVE-FAIL=0
-DEV-GATE=0
+DEV-F7-PERF-LAT=1 DEV-PR=0 DEV-OUTBOX=0 DEV-LIVE-FAIL=0 DEV-GATE=0
 nodeVerdict=FAIL
-blockers: P4.2-LAT per_sample_ms≈306201>>100; board 192.168.137.3 unreachable; STALL keep
-note: offline rework delivered (tick RTL+Verilator+overlay v2 TCL); LAT red expected/honest
+measuredLAT=null (N=20 incomplete; SSH broken pipe ~337s; WSL route lost)
+stallKeep=true

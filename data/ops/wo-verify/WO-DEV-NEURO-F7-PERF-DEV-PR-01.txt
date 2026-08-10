@@ -1,24 +1,27 @@
-{
-  "mode": "pathScope-check",
-  "command": "git -c core.quotepath=false diff --name-only origin/main...HEAD",
-  "diff_cmd_exit": 0,
-  "diff": [
-    "docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
-    "docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md",
-    "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
-    "docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md",
-    "fpga/rtl/fullnet_tick_scheduler.v",
-    "fpga/sim/Makefile.tick_scheduler",
-    "fpga/sim/tb_fullnet_tick_scheduler.cpp",
-    "fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl",
-    "overlays/README_f7_overlay_v2.md",
-    "scripts/phase4_fpga_f7_mmio_fast.py",
-    "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
-    "scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
-    "tests/test_f7_perf_gate.py",
-    "tests/test_f7_tick_scheduler_sim.py"
-  ],
-  "oob": [],
-  "ok": true,
-  "note": "WO DEV-PR command exits 0; checker pathScope ⊆ after quotepath=false"
-}
+cwd=/home/cx/neuromorphic-computing-wt-f7-perf
+branch=feature/phase4.2-f7-perf-lat100
+commit=e9c2cfc
+note=checker uses worktree tip (main tree on phase5 — WO literal cwd would mix OOB phase5)
+diff:
+docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md
+docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md
+docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260810.md
+docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json
+docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md
+docs/总裁汇报_最新.md
+docs/每日计划.md
+docs/项目看板.md
+fpga/rtl/fullnet_tick_scheduler.v
+fpga/sim/Makefile.tick_scheduler
+fpga/sim/tb_fullnet_tick_scheduler.cpp
+fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl
+overlays/README_f7_overlay_v2.md
+reports/daily_progress.md
+scripts/phase4_fpga_f7_mmio_fast.py
+scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
+scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py
+tests/test_f7_perf_gate.py
+tests/test_f7_tick_scheduler_sim.py
+oob=[]
+pathScopePass=True
+command_exit=0

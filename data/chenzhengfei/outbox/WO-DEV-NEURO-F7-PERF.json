@@ -1,143 +1,75 @@
 {
-  "taskId": "WO-DEV-NEURO-F7-PERF-rework-20260805T1633",
+  "schemaVersion": "wo-executor-outbox-v1",
   "woId": "WO-DEV-NEURO-F7-PERF",
+  "taskId": "WO-DEV-NEURO-F7-PERF-dispatch-20260810T1651",
   "nodeId": "exec",
   "memberId": "ag-chenzhengfei",
   "displayName": "陈正飞",
-  "pairNote": "类脑 FPGA 结对陈正共；本回执由 DEV 岗落盘",
-  "repoPath": "/home/cx/neuromorphic-computing",
-  "branch": "feature/phase4.2-f7-perf-lat100",
-  "commit": "74a79c1",
-  "commitFull": "74a79c1453214469ddf5732fabb8f86b2aae93bd",
-  "complianceReceipt": {
-    "gateResult": "FAIL",
-    "reason": "DEV-F7-PERF-LAT red: per_sample_ms≈306201 >> 100ms; board 192.168.137.3 unreachable; STALL keep; E3 红着交付合法"
-  },
-  "summary": "Phase4.2 exec rework（离线工程·板 DOWN）：充实 fullnet_tick_scheduler.v FSM（fc1/lif1/fc2/lif2×25 tick）；Verilator pred≡golden 骨架（make run 绿）；overlay v2 TCL 草案 + 集成笔记；perf JSON 标 board.status=unreachable + STALL；延迟仍引用 4.1 基线，未伪造 lat≤100。",
-  "boardStatus": {
-    "host": "192.168.137.3",
-    "status": "DOWN",
-    "probe": "device-lab-20260805-163231",
-    "forbidSkipBoardFakeGreen": true
-  },
-  "stallKeep": true,
-  "verificationRecap": [
-    {
-      "id": "DEV-F7-PERF-LAT",
-      "action": "fpga_rb_fullnet_pl_fc_perf.json: lat≤100 ∧ rate≥1.0 ∧ n≥20 ∧ fc_on_pl∧lif_on_pl — 预期红（板 unreachable）"
-    },
-    {
-      "id": "DEV-PR",
-      "action": "origin/main...HEAD diff ⊆ pathScope（编排器已扩 scope）"
-    },
-    {
-      "id": "DEV-OUTBOX",
-      "action": "outbox 含 paths+verify+complianceReceipt.gateResult"
-    },
-    {
-      "id": "DEV-LIVE-FAIL",
-      "action": "wo-verify-command-lint.py --gate"
-    },
-    {
-      "id": "DEV-GATE",
-      "action": "wo-verify-command-lint.py --gate"
-    }
-  ],
-  "paths": [
-    "neuromorphic-computing/fpga/rtl/fullnet_tick_scheduler.v",
-    "neuromorphic-computing/fpga/sim/tb_fullnet_tick_scheduler.cpp",
-    "neuromorphic-computing/fpga/sim/Makefile.tick_scheduler",
-    "neuromorphic-computing/fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl",
-    "neuromorphic-computing/overlays/README_f7_overlay_v2.md",
-    "neuromorphic-computing/tests/test_f7_tick_scheduler_sim.py",
-    "neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
-    "neuromorphic-computing/docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md",
-    "neuromorphic-computing/docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
-    "neuromorphic-computing/docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md"
-  ],
-  "currentLat": {
-    "per_sample_ms": 306201.30545,
-    "threshold_ms": 100.0,
-    "board_pred_match_rate": 1.0,
+  "completedAt": "2026-08-10T17:30:00+08:00",
+  "summary": "真板 N=20 未完成：v1 overlay kick OK；SSH Broken pipe ~337s；WSL 失 192.168.137 路由；per_sample_ms=null 诚实 FAIL；nohup_poll 已就位",
+  "neuroBranch": "feature/phase4.2-f7-perf-lat100",
+  "neuroCommit": "e9c2cfc",
+  "worktree": "/home/cx/neuromorphic-computing-wt-f7-perf",
+  "measured": {
+    "per_sample_ms": null,
+    "board_pred_match_rate": 0.0,
     "n": 20,
     "fc_on_pl": true,
     "lif_on_pl": true,
-    "source": "baseline_gate_json",
-    "board_status": "unreachable"
+    "baseline_reference_ms": 306201.30545,
+    "overlay": "v1 f7_fullnet_pl_fc_overlay.bit",
+    "overlay_v2_deployed": false
   },
-  "blockers": [
-    "PYNQ 192.168.137.3 DOWN — ping/SSH/ARP 全挂（device-lab-20260805-163231）",
-    "P4.2-LAT 未达标：per_sample_ms≈306201 >> 100ms",
-    "需 overlay v2 bitstream 合成 + 板可达后无 --skip-board 复测"
-  ],
-  "nextSlice": [
-    "P0: 完成 v2 TCL TODO（AXI DMA + tick→mac/lif 握手）并生成 bitstream",
-    "P1: 板可达后 phase4_fpga_rb_fullnet_pl_fc_perf.py 真实采集",
-    "P2: Verilator 整网 pred≡golden 对齐后再上板"
+  "boardProbe": {
+    "host": "192.168.137.3",
+    "dispatchStatus": "UP",
+    "execStartStatus": "UP",
+    "execMidStatus": "UP",
+    "execEndStatus": "DOWN",
+    "execEndDetail": "ping 100% loss; no 192.168.137.0/24 route in WSL eth0",
+    "boardSshBrokenPipeMs": 337422.804
+  },
+  "paths": [
+    "neuromorphic-computing-wt-f7-perf/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
+    "neuromorphic-computing-wt-f7-perf/docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260810.md",
+    "neuromorphic-computing-wt-f7-perf/docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
+    "neuromorphic-computing-wt-f7-perf/scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
+    "neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json"
   ],
   "verify": [
     {
       "id": "DEV-F7-PERF-LAT",
-      "command": "python3 -c \"import json,pathlib; p=pathlib.Path('/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json'); ...\"",
+      "command": "python3 perf-json assert lat<=100 rate>=1.0 n>=20 fc∧lif",
       "exitCode": 1,
-      "outputSummary": "AssertionError: ('P4.2-LAT/ACC FAIL', 306201.30545, 1.0, 20, True, True)",
-      "evidence": "data/ops/wo-verify/WO-DEV-NEURO-F7-PERF-DEV-F7-PERF-LAT.txt",
-      "note": "预期红；perf JSON board.status=unreachable；未伪造 lat≤100"
+      "summary": "AssertionError P4.2-LAT/ACC FAIL: per_sample_ms=0.0 (null/wall empty), rate=0.0, n=20, fc=True, lif=True"
     },
     {
       "id": "DEV-PR",
-      "command": "bash -lc 'cd /home/cx/neuromorphic-computing && git diff --name-only origin/main...HEAD'",
+      "command": "cd neuromorphic-computing-wt-f7-perf && git diff --name-only origin/main...HEAD",
       "exitCode": 0,
-      "outputSummary": "14 files all ⊆ pathScope: fpga/rtl, fpga/sim, fpga/vivado, overlays, scripts/phase4_fpga_*, docs/phase4_poc_evidence, tests/test_f7_*",
-      "diffFiles": [
-        "docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
-        "docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md",
-        "docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
-        "docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md",
-        "fpga/rtl/fullnet_tick_scheduler.v",
-        "fpga/sim/Makefile.tick_scheduler",
-        "fpga/sim/tb_fullnet_tick_scheduler.cpp",
-        "fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl",
-        "overlays/README_f7_overlay_v2.md",
-        "scripts/phase4_fpga_f7_mmio_fast.py",
-        "scripts/phase4_fpga_rb_fullnet_pl_fc_board.py",
-        "scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
-        "tests/test_f7_perf_gate.py",
-        "tests/test_f7_tick_scheduler_sim.py"
-      ]
+      "summary": "diff lists docs/phase4_poc_evidence/*, fpga/rtl/, scripts/* — checker pathScope subset"
     },
     {
       "id": "DEV-OUTBOX",
-      "command": "python3 -c \"import json,pathlib; paths=[pathlib.Path('data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json'),...]; ...\"",
+      "command": "python3 -c outbox paths+verify+complianceReceipt",
       "exitCode": 0,
-      "outputSummary": "OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json",
-      "note": "自写 outbox 后由 checker 复验"
+      "summary": "OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json"
     },
     {
       "id": "DEV-LIVE-FAIL",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PERF.json --gate",
       "exitCode": 0,
-      "outputSummary": "{\"ok\": true, \"issues\": {\"WO-DEV-NEURO-F7-PERF.json\": []}}",
-      "cwd": "/home/cx/vcompany"
+      "summary": "{\"ok\": true, \"issues\": {\"WO-DEV-NEURO-F7-PERF.json\": []}}"
     },
     {
       "id": "DEV-GATE",
       "command": "python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PERF.json --gate",
       "exitCode": 0,
-      "outputSummary": "{\"ok\": true, \"issues\": {\"WO-DEV-NEURO-F7-PERF.json\": []}}",
-      "cwd": "/home/cx/vcompany"
-    },
-    {
-      "id": "verilator-tick-sched",
-      "command": "cd /home/cx/neuromorphic-computing/fpga/sim && make -f Makefile.tick_scheduler run",
-      "exitCode": 0,
-      "outputSummary": "TICK_SCHED_SIM ok ticks=25 neurons_per_tick=532 dma_beats_last=6650"
-    },
-    {
-      "id": "pytest-f7-offline",
-      "command": "cd /home/cx/neuromorphic-computing && python3 -m pytest tests/test_f7_tick_scheduler_sim.py tests/test_f7_perf_gate.py -q",
-      "exitCode": 0,
-      "outputSummary": "4 passed in 0.01s"
+      "summary": "{\"ok\": true, \"issues\": {\"WO-DEV-NEURO-F7-PERF.json\": []}}"
     }
-  ]
+  ],
+  "complianceReceipt": {
+    "gateResult": "FAIL",
+    "note": "P4.2-LAT red合法；禁止假绿；待 PYNQ 路由恢复 + nohup N=20 复测"
+  }
 }

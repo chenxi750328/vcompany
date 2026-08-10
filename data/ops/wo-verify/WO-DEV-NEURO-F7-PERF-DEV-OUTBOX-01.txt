@@ -1,1 +1,18 @@
-OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
+{
+  "path": "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json",
+  "taskId": "WO-DEV-NEURO-F7-PERF-dispatch-20260810T1651",
+  "completedAt": "2026-08-10T17:30:00+08:00",
+  "gateResult": "FAIL",
+  "neuroCommit": "e9c2cfc",
+  "measured": {
+    "per_sample_ms": null,
+    "board_pred_match_rate": 0.0,
+    "n": 20,
+    "fc_on_pl": true,
+    "lif_on_pl": true,
+    "baseline_reference_ms": 306201.30545,
+    "overlay": "v1 f7_fullnet_pl_fc_overlay.bit",
+    "overlay_v2_deployed": false
+  },
+  "ok": true
+}
