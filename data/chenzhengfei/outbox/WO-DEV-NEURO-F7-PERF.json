@@ -1,59 +1,37 @@
 {
   "schemaVersion": "wo-executor-outbox-v1",
   "woId": "WO-DEV-NEURO-F7-PERF",
-  "taskId": "WO-DEV-NEURO-F7-PERF-dispatch-20260810T1651",
+  "taskId": "WO-DEV-NEURO-F7-PERF-dispatch-20260812T1000",
   "nodeId": "exec",
   "memberId": "ag-chenzhengfei",
   "displayName": "陈正飞",
-  "completedAt": "2026-08-10T17:30:00+08:00",
-  "summary": "真板 N=20 未完成：v1 overlay kick OK；SSH Broken pipe ~337s；WSL 失 192.168.137 路由；per_sample_ms=null 诚实 FAIL；nohup_poll 已就位",
-  "neuroBranch": "feature/phase4.2-f7-perf-lat100",
-  "neuroCommit": "e9c2cfc",
-  "worktree": "/home/cx/neuromorphic-computing-wt-f7-perf",
-  "measured": {
-    "per_sample_ms": null,
-    "board_pred_match_rate": 0.0,
-    "n": 20,
-    "fc_on_pl": true,
-    "lif_on_pl": true,
-    "baseline_reference_ms": 306201.30545,
-    "overlay": "v1 f7_fullnet_pl_fc_overlay.bit",
-    "overlay_v2_deployed": false
-  },
-  "boardProbe": {
-    "host": "192.168.137.3",
-    "dispatchStatus": "UP",
-    "execStartStatus": "UP",
-    "execMidStatus": "UP",
-    "execEndStatus": "DOWN",
-    "execEndDetail": "ping 100% loss; no 192.168.137.0/24 route in WSL eth0",
-    "boardSshBrokenPipeMs": 337422.804
-  },
+  "completedAt": "2026-08-12T10:10:00+08:00",
+  "summary": "exec 20260812：PYNQ dispatch UP → remote kick 脚本补丁（修 pkill 自杀 + poll /proc/$pid）→ nohup kick OK（pid 7517）→ N=20 未完成 → 板 unreachable（Windows+WSL ping 100% loss）→ per_sample_ms=null · P4.2-LAT FAIL · STALL 保持",
   "paths": [
-    "neuromorphic-computing-wt-f7-perf/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
-    "neuromorphic-computing-wt-f7-perf/docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260810.md",
-    "neuromorphic-computing-wt-f7-perf/docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
     "neuromorphic-computing-wt-f7-perf/scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py",
+    "neuromorphic-computing-wt-f7-perf/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
+    "neuromorphic-computing-wt-f7-perf/docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260812.md",
+    "neuromorphic-computing-wt-f7-perf/docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md",
     "neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json"
   ],
   "verify": [
     {
       "id": "DEV-F7-PERF-LAT",
-      "command": "python3 perf-json assert lat<=100 rate>=1.0 n>=20 fc∧lif",
+      "command": "python3 -c \"import json,pathlib; p=pathlib.Path('/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json'); ...\"",
       "exitCode": 1,
-      "summary": "AssertionError P4.2-LAT/ACC FAIL: per_sample_ms=0.0 (null/wall empty), rate=0.0, n=20, fc=True, lif=True"
+      "summary": "AssertionError P4.2-LAT/ACC FAIL: per_sample_or_p50_ms=0.0 (null→wall/n fallback 0), rate=0.0, n=20, fc=True, lif=True — missing live per_sample_ms"
     },
     {
       "id": "DEV-PR",
-      "command": "cd neuromorphic-computing-wt-f7-perf && git diff --name-only origin/main...HEAD",
+      "command": "bash -lc 'cd /home/cx/neuromorphic-computing-wt-f7-perf && git diff --name-only origin/main...HEAD'",
       "exitCode": 0,
-      "summary": "diff lists docs/phase4_poc_evidence/*, fpga/rtl/, scripts/* — checker pathScope subset"
+      "summary": "19 files diff; all within gitStrategy.pathScope (scripts/phase4_fpga_rb_fullnet_*, docs/phase4_poc_evidence/, fpga/rtl/, tests/, reports/daily_progress.md, docs/每日计划.md, docs/项目看板.md, docs/总裁汇报_最新.md)"
     },
     {
       "id": "DEV-OUTBOX",
-      "command": "python3 -c outbox paths+verify+complianceReceipt",
+      "command": "python3 -c \"import json,pathlib; paths=[pathlib.Path('data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json'),...]; ...\"",
       "exitCode": 0,
-      "summary": "OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json"
+      "summary": "OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json (self-check after write)"
     },
     {
       "id": "DEV-LIVE-FAIL",
@@ -70,6 +48,25 @@
   ],
   "complianceReceipt": {
     "gateResult": "FAIL",
-    "note": "P4.2-LAT red合法；禁止假绿；待 PYNQ 路由恢复 + nohup N=20 复测"
+    "note": "DEV-F7-PERF-LAT exit 1: per_sample_ms=null, board_pred_match_rate=0.0; board kick OK but N=20 incomplete + PYNQ unreachable at exec end; STALL keep; no fake green"
+  },
+  "measured": {
+    "per_sample_ms": null,
+    "board_pred_match_rate": 0.0,
+    "n": 20,
+    "fc_on_pl": true,
+    "lif_on_pl": true
+  },
+  "boardProbe": {
+    "host": "192.168.137.3",
+    "dispatchStatus": "UP",
+    "execEndStatus": "DOWN",
+    "watchdogAtDispatch": "active",
+    "remotePidObserved": 7517,
+    "kickOk": true,
+    "windowsPingAtEnd": false,
+    "wslPingAtEnd": false,
+    "neuroBranch": "feature/phase4.2-f7-perf-lat100",
+    "neuroCommit": "524e161"
   }
 }

@@ -168,7 +168,7 @@
     "P4.2-LAT"
   ],
   "createdAt": "2026-08-05T16:10:00+08:00",
-  "updatedAt": "2026-08-10T17:29:42+08:00",
+  "updatedAt": "2026-08-12T10:12:08+08:00",
   "notes": [
     "verification 锚定 dev-v1 verificationRule；P4.2-LAT≤100ms + ACC 功能不回退参数化到 DEV-TDD-01（同 F7 域 gate 惯例）。",
     "无独立 Q-NEURO-F7-PERF-* checklist 项；未自创质量目标 ID。",
@@ -178,7 +178,8 @@
     "dispatch-check 2026-08-05T16:27:51+08:00: node=exec FAIL · LAT=1 PR=1 OUTBOX=0 LIVE=0 GATE=0 · STALL 保持 · 返工包 inbox/WO-DEV-NEURO-F7-PERF-rework-20260805T1627.json",
     "编排器改单 2026-08-05：扩 pathScope 纳入 scripts/phase4_fpga_f7_mmio_fast.py、scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py、fpga/rtl/fullnet_tick_scheduler.v、docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json 与延迟一页前缀；不改 LAT 阈值（仍 ≤100ms）。因 DEV-PR FAIL OOB。",
     "dispatch-check 2026-08-05T16:37:57+08:00: node=exec FAIL · LAT=1 PR=0 OUTBOX=0 LIVE=0 GATE=0 · 离线工程已交付(tick RTL+Verilator+overlay v2) · STALL 保持 · 返工包 inbox/WO-DEV-NEURO-F7-PERF-rework-20260805T1637.json",
-    "dispatch-check 2026-08-10T17:29:42+08:00: node=exec FAIL · LAT=1 PR=0 OUTBOX=0 LIVE=0 GATE=0 · measuredLAT=null (N=20 incomplete; SSH~337s broken pipe + WSL route lost) · STALL keep · rework inbox/WO-DEV-NEURO-F7-PERF-rework-20260810T1729.json · neuro e9c2cfc"
+    "dispatch-check 2026-08-10T17:29:42+08:00: node=exec FAIL · LAT=1 PR=0 OUTBOX=0 LIVE=0 GATE=0 · measuredLAT=null (N=20 incomplete; SSH~337s broken pipe + WSL route lost) · STALL keep · rework inbox/WO-DEV-NEURO-F7-PERF-rework-20260810T1729.json · neuro e9c2cfc",
+    "dispatch-check 2026-08-12T10:12:08+08:00: node=exec FAIL · LAT=1 PR=0 OUTBOX=0 LIVE=0 GATE=0 · measuredLAT=null (kick OK pid7517 then PYNQ DOWN) · STALL keep · rework inbox/WO-DEV-NEURO-F7-PERF-rework-20260812T1011.json · neuro 524e161 · outbox 20260812T1010"
   ],
   "releasePlan": {
     "schemaVersion": "wo-release-plan-v1",
@@ -191,13 +192,13 @@
     "note": "NEURO-DEMO-2026 F7 Phase4.2 PERF · 非 C10 B0x；挂 backlog"
   },
   "lastDispatchCheck": {
-    "at": "2026-08-10T17:29:42+08:00",
+    "at": "2026-08-12T10:12:08+08:00",
     "nodeId": "exec",
     "nodeVerdict": "FAIL",
     "checker": "vc-wo-checker",
     "executorOutbox": "data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json",
-    "executorInbox": "data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PERF-dispatch-20260810T1651.json",
-    "reworkInbox": "data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PERF-rework-20260810T1729.json",
+    "executorInbox": "data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PERF-dispatch-20260812T1000.json",
+    "reworkInbox": "data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PERF-rework-20260812T1011.json",
     "verifyCombined": "data/ops/wo-verify/WO-DEV-NEURO-F7-PERF-exec-verify.txt",
     "exits": {
       "DEV-F7-PERF-LAT": 1,
@@ -210,19 +211,20 @@
     "board_pred_match_rate": 0.0,
     "n": 20,
     "blockers": [
-      "P4.2-LAT: per_sample_ms=null (N=20 incomplete); rate=0.0",
-      "SSH Broken pipe ~337s during board run; WSL lost 192.168.137.0/24 route at end",
-      "overlay v2 not deployed — v1 kick only"
+      "P4.2-LAT: per_sample_ms=null (N=20 incomplete); rate=0.0; assert saw lat=0.0 via empty wall",
+      "PYNQ DOWN at exec end / verify time (Windows+WSL ping 100% loss) after kick pid 7517",
+      "overlay v2 bitstream still not deployed (v1 path)"
     ],
     "progress": [
-      "PYNQ was UP at dispatch; v1 overlay SCP+load kick OK",
-      "nohup_poll landed in tip e9c2cfc",
-      "honest FAIL — no fake lat≤100",
-      "DEV-PR pathScope PASS on wt-f7-perf tip"
+      "Fresh outbox completedAt=2026-08-12T10:10:00+08:00 (not 2026-08-10)",
+      "nohup kick OK; scripts fixed remote pkill suicide + /proc pid poll (neuro 524e161)",
+      "honest FAIL — STALL keep; no fake lat≤100",
+      "DEV-PR/OUTBOX/LIVE/GATE command exit 0"
     ],
     "canAdvance": false,
     "stallKeep": true,
     "neuroBranch": "feature/phase4.2-f7-perf-lat100",
-    "neuroCommit": "e9c2cfc"
+    "neuroCommit": "524e161",
+    "boardAtVerify": "DOWN"
   }
 }

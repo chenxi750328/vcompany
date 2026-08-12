@@ -1,0 +1,7 @@
+executorOutbox: data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
+id: DEV-F7-PERF-LAT
+exit=1
+-----
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AssertionError: ('P4.2-LAT/ACC FAIL', 0.0, 0.0, 20, True, True)

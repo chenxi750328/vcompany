@@ -1,103 +1,67 @@
-=== WO-DEV-NEURO-F7-PERF node=exec verify ===
-at: 2026-08-10T17:29:00+08:00
+===== WO-DEV-NEURO-F7-PERF node=exec dispatch-check =====
+at: 2026-08-12T10:11:47+08:00
+checker: vc-wo-checker
 executorOutbox: data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
-executorTaskId: WO-DEV-NEURO-F7-PERF-dispatch-20260810T1651
-neuroCommit: e9c2cfc @ feature/phase4.2-f7-perf-lat100 (worktree neuromorphic-computing-wt-f7-perf)
-inbox: data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PERF-dispatch-20260810T1651.json
+executorInbox: data/chenzhengfei/inbox/WO-DEV-NEURO-F7-PERF-dispatch-20260812T1000.json
+board_at_verify: DOWN
 
-===== DEV-F7-PERF-LAT =====
+======== DEV-F7-PERF-LAT ========
+command: python3 -c "import json,pathlib; p=pathlib.Path('/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json'); assert p.is_file(), ('missing perf JSON', str(p)); d=json.loads(p.read_text(encoding='utf-8')); n=int(d.get('n') or (d.get('board') or {}).get('n') or 0); c=d.get('compare') if isinstance(d.get('compare'), dict) else {}; rate=float(d.get('board_pred_match_rate') or c.get('board_pred_match_rate') or (d.get('board') or {}).get('board_pred_match_rate') or 0); lat=d.get('per_sample_ms'); lat=d.get('p50_ms') if lat is None else lat; b=d.get('board') if isinstance(d.get('board'), dict) else {}; wall=float(d.get('wall_ms') or b.get('wall_ms') or 0); lat=(wall/n) if (lat is None and n) else lat; assert lat is not None, 'missing per_sample_ms|p50_ms|wall_ms'; lat=float(lat); fc=d.get('fc_on_pl'); fc=b.get('fc_on_pl') if fc is None else fc; lif=d.get('lif_on_pl'); lif=b.get('lif_on_pl') if lif is None else lif; ok=(lat<=100.0 and rate>=1.0 and n>=20 and fc is True and lif is True); out=pathlib.Path('/home/cx/vcompany/data/ops/wo-verify/WO-DEV-NEURO-F7-PERF-DEV-F7-PERF-LAT.txt'); out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps({'mode':'perf-json-assert','path':str(p),'per_sample_or_p50_ms':lat,'board_pred_match_rate':rate,'n':n,'fc_on_pl':fc,'lif_on_pl':lif,'threshold_ms':100,'ok':ok},ensure_ascii=False,indent=2)+chr(10),encoding='utf-8'); assert ok, ('P4.2-LAT/ACC FAIL', lat, rate, n, fc, lif); print('OK DEV-F7-PERF-LAT')"
 exit=1
-{
-  "mode": "perf-json-assert",
-  "path": "/home/cx/neuromorphic-computing/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json",
-  "per_sample_or_p50_ms": 0.0,
-  "raw_per_sample_ms": null,
-  "raw_p50_ms": null,
-  "raw_wall_ms": null,
-  "board_pred_match_rate": 0.0,
-  "n": 20,
-  "fc_on_pl": true,
-  "lif_on_pl": true,
-  "threshold_ms": 100,
-  "source": "board_live_fast_mmio_incomplete",
-  "ok": false,
-  "fail_note": "incomplete live run; LAT null/0 coerced; rate=0"
-}
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AssertionError: ('P4.2-LAT/ACC FAIL', 0.0, 0.0, 20, True, True)
 
-===== DEV-PR =====
-"docs/Phase4.2_FPGA\346\225\264\347\275\221\346\200\247\350\203\275_\344\270\216STALL\347\231\273\350\256\260_V0.md"
-"docs/phase4_poc_evidence/F7_\346\225\264\347\275\221\345\273\266\350\277\237\344\270\216\346\200\247\350\203\275_\344\270\200\351\241\265_20260805.md"
-"docs/phase4_poc_evidence/F7_\346\225\264\347\275\221\345\273\266\350\277\237\344\270\216\346\200\247\350\203\275_\344\270\200\351\241\265_20260810.md"
-docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json
-docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md
+======== DEV-PR ========
+command: bash -lc 'cd /home/cx/neuromorphic-computing && git diff --name-only origin/main...HEAD'
+exit=0
+"docs/PYNQ_Z2_\351\205\215\347\275\256\344\270\216\350\277\236\346\216\245\347\212\266\346\200\201.md"
+"docs/PYNQ_\346\216\211\347\272\277\345\275\222\345\233\240\344\270\216\345\217\257\351\235\240\346\200\247_V0.md"
+"docs/Phase5_\344\270\216Phase1\350\204\211\345\206\262\347\274\226\347\240\201\345\267\256\345\274\202\350\257\264\346\230\216_V0.md"
+"docs/ops/\350\277\233\345\261\225\346\261\207\346\212\245_\347\211\271\346\200\247\344\270\211\347\272\247\350\256\241\345\210\222_V0.md"
 "docs/\346\200\273\350\243\201\346\261\207\346\212\245_\346\234\200\346\226\260.md"
+"docs/\346\201\242\345\244\215\350\256\260\345\277\206_\351\231\210\346\255\243\345\205\261.md"
 "docs/\346\257\217\346\227\245\350\256\241\345\210\222.md"
+"docs/\347\247\221\346\231\256/renders/snn_lif_run.mp4"
+"docs/\347\247\221\346\231\256/renders/snn_lif_run_still.png"
+"docs/\347\247\221\346\231\256/renders/stdp_\345\275\242\350\261\241.mp4"
+"docs/\347\247\221\346\231\256/renders/stdp_\345\275\242\350\261\241_still.png"
+"docs/\347\247\221\346\231\256/\346\210\220\347\211\207\345\267\245\345\205\267\344\270\216SNN\345\212\250\347\224\273\350\257\264\346\230\216_V0.md"
 "docs/\351\241\271\347\233\256\347\234\213\346\235\277.md"
-fpga/rtl/fullnet_tick_scheduler.v
-fpga/sim/Makefile.tick_scheduler
-fpga/sim/tb_fullnet_tick_scheduler.cpp
-fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl
-overlays/README_f7_overlay_v2.md
 reports/daily_progress.md
-scripts/phase4_fpga_f7_mmio_fast.py
-scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
-scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py
-tests/test_f7_perf_gate.py
-tests/test_f7_tick_scheduler_sim.py
-exit=0
-cwd=/home/cx/neuromorphic-computing-wt-f7-perf
-branch=feature/phase4.2-f7-perf-lat100
-commit=e9c2cfc
-note=checker uses worktree tip (main tree on phase5 — WO literal cwd would mix OOB phase5)
-diff:
-docs/Phase4.2_FPGA整网性能_与STALL登记_V0.md
-docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260805.md
-docs/phase4_poc_evidence/F7_整网延迟与性能_一页_20260810.md
-docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_perf.json
-docs/superpowers/specs/2026-08-05-f7-phase42-perf-lat100.md
-docs/总裁汇报_最新.md
-docs/每日计划.md
-docs/项目看板.md
-fpga/rtl/fullnet_tick_scheduler.v
-fpga/sim/Makefile.tick_scheduler
-fpga/sim/tb_fullnet_tick_scheduler.cpp
-fpga/vivado/create_fullnet_pl_fc_overlay_v2.tcl
-overlays/README_f7_overlay_v2.md
-reports/daily_progress.md
-scripts/phase4_fpga_f7_mmio_fast.py
-scripts/phase4_fpga_rb_fullnet_pl_fc_board.py
-scripts/phase4_fpga_rb_fullnet_pl_fc_perf.py
-tests/test_f7_perf_gate.py
-tests/test_f7_tick_scheduler_sim.py
-oob=[]
-pathScopePass=True
-command_exit=0
-pathScope: PASS (oob=[]) on worktree tip
+scripts/fpga_pynq_enable_net_watchdog.sh
+scripts/neuro_pynq_health_loop.py
+"scripts/\347\247\221\346\231\256_snn_lif_animation.py"
+"scripts/\347\247\221\346\231\256_stdp_\345\275\242\350\261\241\345\212\250\347\224\273.py"
 
-===== DEV-OUTBOX =====
-OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json taskId WO-DEV-NEURO-F7-PERF-dispatch-20260810T1651
+======== DEV-OUTBOX ========
+command: python3 -c "import json,pathlib; paths=[pathlib.Path('data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json'),pathlib.Path('data/chenzhenggong/outbox/WO-DEV-NEURO-F7-PERF.json')]; p=next((x for x in paths if x.is_file()), None); assert p is not None, ('missing outbox', [str(x) for x in paths]); o=json.loads(p.read_text(encoding='utf-8')); assert o.get('verify') and o.get('paths'); assert o.get('complianceReceipt',{}).get('gateResult') in ('PASS','FAIL'); print('OK DEV-OUTBOX', str(p))"
 exit=0
+OK DEV-OUTBOX data/chenzhengfei/outbox/WO-DEV-NEURO-F7-PERF.json
 
-===== DEV-LIVE-FAIL =====
+======== DEV-LIVE-FAIL ========
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PERF.json --gate
+exit=0
 {
   "ok": true,
   "issues": {
     "WO-DEV-NEURO-F7-PERF.json": []
   }
 }
-exit=0
 
-===== DEV-GATE =====
+======== DEV-GATE ========
+command: python3 scripts/wo-verify-command-lint.py --wo data/work-orders/WO-DEV-NEURO-F7-PERF.json --gate
+exit=0
 {
   "ok": true,
   "issues": {
     "WO-DEV-NEURO-F7-PERF.json": []
   }
 }
-exit=0
 
-===== SUMMARY =====
-DEV-F7-PERF-LAT=1 DEV-PR=0 DEV-OUTBOX=0 DEV-LIVE-FAIL=0 DEV-GATE=0
-nodeVerdict=FAIL
-measuredLAT=null (N=20 incomplete; SSH broken pipe ~337s; WSL route lost)
-stallKeep=true
+===== EXIT SUMMARY =====
+DEV-F7-PERF-LAT=1
+DEV-PR=0
+DEV-OUTBOX=0
+DEV-LIVE-FAIL=0
+DEV-GATE=0
