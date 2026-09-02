@@ -7,10 +7,12 @@ cd "$VC"
 AS=""
 MSG=""
 TASK=""
+REPO="$VC"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --as) AS="$2"; shift 2 ;;
     --task) TASK="$2"; shift 2 ;;
+    --repo) REPO="$2"; shift 2 ;;
     -m) MSG="$2"; shift 2 ;;
     *) echo "未知参数: $1" >&2; exit 2 ;;
   esac
@@ -31,13 +33,15 @@ NAME[qa]="陈正孤-QA"
 EMAIL[qa]="qa@vcompany.local"
 NAME[ops]="陈正秋-OPS"
 EMAIL[ops]="ops@vcompany.local"
+NAME[chenxiaojiu]="陈小九"
+EMAIL[chenxiaojiu]="chenxiaojiu@vcompany.local"
 
 if [[ -z "$AS" || -z "$MSG" ]]; then
-  echo "用法: $0 --as president|vp|pm|syseng|dev|qa|ops -m '[TASK-001] type: 摘要'" >&2
+  echo "用法: $0 --as president|vp|pm|syseng|dev|qa|ops|chenxiaojiu [--repo <path>] -m '[TASK-001] type: 摘要'" >&2
   exit 2
 fi
 if [[ -z "${NAME[$AS]:-}" ]]; then
-  echo "FAIL: --as 必须是 president|vp|pm|syseng|dev|qa|ops" >&2
+  echo "FAIL: --as 必须是 president|vp|pm|syseng|dev|qa|ops|chenxiaojiu" >&2
   exit 2
 fi
 if [[ "$MSG" != \[*\]* ]]; then
@@ -48,6 +52,11 @@ if [[ "$MSG" != \[*\]* ]]; then
     exit 2
   fi
 fi
+if [[ ! -d "$REPO/.git" ]]; then
+  echo "FAIL: --repo 不是 git 仓库根: $REPO" >&2
+  exit 2
+fi
+cd "$REPO"
 
 export VCOMPANY_COMMIT_AS="$AS"
 git commit --author="${NAME[$AS]} <${EMAIL[$AS]}>" -m "$MSG"
