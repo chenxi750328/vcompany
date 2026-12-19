@@ -9,7 +9,12 @@ import sys
 from pathlib import Path
 
 VC = Path(__file__).resolve().parents[1]
-AUTHORS = VC / "data" / "vcompany-git-authors.json"
+# TSK-DEL-0976 AC③: old data/ left the software tree. Whitelist lives with L4 templates.
+_AUTHOR_CANDIDATES = (
+    VC / "L4-能力资源" / "config" / "vcompany-git-authors.json",
+    VC / "data" / "vcompany-git-authors.json",
+)
+AUTHORS = next((p for p in _AUTHOR_CANDIDATES if p.is_file()), _AUTHOR_CANDIDATES[0])
 
 
 def load_cfg() -> dict:

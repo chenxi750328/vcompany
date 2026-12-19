@@ -1,0 +1,209 @@
+{
+  "_comment": "commit Author 白名单 — hook 真源；扩编时只改此文件",
+  "require_task_id": true,
+  "task_id_pattern": "^\\[[A-Z0-9][A-Z0-9._-]*\\]",
+  "authors": {
+    "陈菩提": {
+      "email": "chenxi750328@users.noreply.github.com",
+      "roles": [
+        "president"
+      ],
+      "can_push_main": true
+    },
+    "陈小五-VP": {
+      "email": "vp@vcompany.local",
+      "roles": [
+        "vp"
+      ],
+      "can_push_main": false,
+      "can_merge_when_delegated": true
+    },
+    "陈小二-PM-PO": {
+      "email": "pm@vcompany.local",
+      "roles": [
+        "pm"
+      ],
+      "can_push_main": false
+    },
+    "陈方思-SYSENG": {
+      "email": "syseng@vcompany.local",
+      "roles": [
+        "syseng"
+      ],
+      "can_push_main": false
+    },
+    "陈正飞-DEV": {
+      "email": "dev@vcompany.local",
+      "roles": [
+        "dev"
+      ],
+      "can_push_main": false
+    },
+    "陈正孤-QA": {
+      "email": "qa@vcompany.local",
+      "roles": [
+        "qa"
+      ],
+      "can_push_main": false
+    },
+    "陈正秋-OPS": {
+      "email": "ops@vcompany.local",
+      "roles": [
+        "ops"
+      ],
+      "can_push_main": false
+    },
+    "陈小九": {
+      "email": "chenxiaojiu@vcompany.local",
+      "roles": [
+        "syseng"
+      ],
+      "can_push_main": false
+    },
+    "陈小七": {
+      "email": "chenxiaoqi@vcompany.local",
+      "roles": [
+        "general"
+      ],
+      "can_push_main": false
+    },
+    "陈方无-QA": {
+      "email": "chenfangwu@vcompany.local",
+      "roles": [
+        "qa"
+      ],
+      "can_push_main": false
+    },
+    "陈方端-REQ": {
+      "email": "chenfangduan@vcompany.local",
+      "roles": [
+        "req"
+      ],
+      "can_push_main": false
+    },
+    "陈方弦-ARCH": {
+      "email": "chenfangxian@vcompany.local",
+      "roles": [
+        "arch"
+      ],
+      "can_push_main": false
+    },
+    "陈方锦-DEV": {
+      "email": "chenfangjin@vcompany.local",
+      "roles": [
+        "dev"
+      ],
+      "can_push_main": false
+    },
+    "陈方筑-QA": {
+      "email": "chenfangzhu@vcompany.local",
+      "roles": [
+        "qa"
+      ],
+      "can_push_main": false
+    },
+    "陈方瑟-QA": {
+      "email": "chenfangse@vcompany.local",
+      "roles": [
+        "qa"
+      ],
+      "can_push_main": false
+    },
+    "陈正齐-TEST": {
+      "email": "chenzhengqi@vcompany.local",
+      "roles": [
+        "test"
+      ],
+      "can_push_main": false
+    },
+    "陈正落-REQ": {
+      "email": "chenzhengluo@vcompany.local",
+      "roles": [
+        "req"
+      ],
+      "can_push_main": false
+    },
+    "陈正水-QA": {
+      "email": "chenzhengshui@vcompany.local",
+      "roles": [
+        "qa"
+      ],
+      "can_push_main": false
+    },
+    "陈正霞-QA": {
+      "email": "chenzhengxia@vcompany.local",
+      "roles": [
+        "qa"
+      ],
+      "can_push_main": false
+    },
+    "陈正共-GEN": {
+      "email": "chenzhenggong@vcompany.local",
+      "roles": [
+        "general"
+      ],
+      "can_push_main": false
+    },
+    "陈正与-QA": {
+      "email": "chenzhengyu@vcompany.local",
+      "roles": [
+        "qa"
+      ],
+      "can_push_main": false
+    },
+    "陈正长-QA": {
+      "email": "chenzhengchang@vcompany.local",
+      "roles": [
+        "qa"
+      ],
+      "can_push_main": false
+    },
+    "陈正天-PROBE": {
+      "email": "chenzhengtian@vcompany.local",
+      "roles": [
+        "probe"
+      ],
+      "can_push_main": false
+    },
+    "陈正一-QA": {
+      "email": "chenzhengyi@vcompany.local",
+      "roles": [
+        "qa"
+      ],
+      "can_push_main": false
+    },
+    "陈正秋-FLASH": {
+      "email": "chenzhengqiu-flash@vcompany.local",
+      "roles": [
+        "general"
+      ],
+      "can_push_main": false
+    },
+    "陈正色-MKT": {
+      "email": "chenzhengse@vcompany.local",
+      "roles": [
+        "mkt"
+      ],
+      "can_push_main": false
+    }
+  },
+  "phase": {
+    "_comment": "建仓期已结束（总裁 2026-10-12 裁定：编制席位均可提交）。白名单即 authors 键；hook 只读 authors，不读 active_roles。dev/qa/ops/req/arch/test/mkt/probe/general 全部生效。",
+    "allow_extra_authors": true,
+    "active_roles": [
+      "president",
+      "vp",
+      "pm",
+      "syseng",
+      "dev",
+      "qa",
+      "ops",
+      "req",
+      "arch",
+      "test",
+      "mkt",
+      "probe",
+      "general"
+    ]
+  }
+}

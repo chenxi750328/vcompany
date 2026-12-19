@@ -81,3 +81,6 @@ data/*/outbox/
 !data/reports/
 !data/reports/**
 data/reports/meeting-arch-test/coverage-html/
+
+# TSK-DEL-0976 AC③: old ledger data lives in vcompany-ledger, not this software tree
+data/
