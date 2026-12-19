@@ -41,8 +41,18 @@ import json
 import os
 import re
 
-ROOT = "/home/cx/dptest"
-DATA = os.path.join(ROOT, "reviews-site/data")
+# TSK-DEL-0976 AC⑥：仓根禁止字面量。软件根优先 VCOMPANY_SW_ROOT，否则由本文件位置上溯；
+# 台账根优先 VCOMPANY_LEDGER_ROOT。本机两根同为仓根；克隆时 env 可分开注入。
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_PARENT = os.path.dirname(_HERE)
+if os.path.basename(_PARENT).startswith("L1-"):
+    _DETECT_SW = os.path.dirname(_PARENT)
+else:
+    _DETECT_SW = _PARENT
+SW_ROOT = os.environ.get("VCOMPANY_SW_ROOT") or _DETECT_SW
+LEDGER_ROOT = os.environ.get("VCOMPANY_LEDGER_ROOT") or SW_ROOT
+ROOT = SW_ROOT
+DATA = os.path.join(LEDGER_ROOT, "reviews-site/data")
 
 SOURCES = {
     "sag": "/home/cx/smartag/submission/tr1-or-list.json",

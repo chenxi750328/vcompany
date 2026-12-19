@@ -15,17 +15,26 @@
   说明：全部走 API（Ollama + 插件进程内通道），不依赖 GUI（GUI 仅控制面）。
 """
 import json
+import os
 import subprocess
 import sys
 import threading
 import time
 import urllib.request
 
-BASE = "/home/cx/dptest"
-CLAIMS = f"{BASE}/reports/claims.jsonl"
-LAUNCH = f"{BASE}/tools/subagent-launch.py"
-HARNESS = f"{BASE}/tools/cog-tr3/run-req2-req5.mjs"
-GOLDEN = f"{BASE}/tools/cog-tr3/run-golden-tr3.mjs"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_PARENT = os.path.dirname(_HERE)
+if os.path.basename(_PARENT) == "L2-经营管理":
+    _DETECT_SW = os.path.dirname(_PARENT)
+else:
+    _DETECT_SW = _PARENT
+SW_ROOT = os.environ.get("VCOMPANY_SW_ROOT") or _DETECT_SW
+LEDGER_ROOT = os.environ.get("VCOMPANY_LEDGER_ROOT") or SW_ROOT
+BASE = SW_ROOT
+CLAIMS = f"{LEDGER_ROOT}/reports/claims.jsonl"
+LAUNCH = f"{SW_ROOT}/tools/subagent-launch.py"
+HARNESS = f"{SW_ROOT}/tools/cog-tr3/run-req2-req5.mjs"
+GOLDEN = f"{SW_ROOT}/tools/cog-tr3/run-golden-tr3.mjs"
 OLLAMA = "http://127.0.0.1:11434"
 
 _CACHE = {}
@@ -259,7 +268,7 @@ def main():
            "version": version, "vp": "chenxiaojiu",
            "cases": cases, "fail": len(fails), "only": only or None}
     # TSK-DEL-0471：--only 单跑**不得覆盖**全量结果件（否则看板读到只剩一条用例的记录）
-    out_path = (f"{BASE}/reports/cog-acceptance-result.json" if not only
+    out_path = (f"{LEDGER_ROOT}/reports/cog-acceptance-result.json" if not only
                 else f"{BASE}/reports/cog-acceptance-result.only-{only.replace(',', '+')}.json")
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")

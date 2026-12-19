@@ -36,18 +36,26 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from closes_test_flag import is_test_row
 import ledger_meta                       # 账本元信息契约（首行 _ledger）；TSK-DEL-0462
 
-BASE = "/home/cx/dptest"
-LEDGER = os.path.join(BASE, "reports/calibration-ledger.jsonl")
-CLOSES = os.path.join(BASE, "reviews-site/data/closes.jsonl")
-GATE_LIVE_PILOT = os.path.join(BASE, "reports/gate-live-pilot.jsonl")
-BASELINE = os.path.join(BASE, "reports/baseline.json")
-BASELINE_CHECKS = os.path.join(BASE, "data/baselines/V100R001C12.json")
-PINS = os.path.join(BASE, "data/governance/metric-pins.json")
-RULING_SIGNS = os.path.join(BASE, "reviews-site/data/ruling-signs.jsonl")
-IMPROVEMENT_DOC = os.path.join(BASE, "reports/VP-pilot-COG-process-improvement.md")
-BASELINE_PLAN = os.path.join(BASE, "docs/03-ipd/TR2/流程基线化方案_V100R001Cxx.md")
-ROSTER = os.path.join(BASE, "config/dispatch/roster.json")
-FIXTURE_ROOT = os.path.join(BASE, "data/chenkelao/audit-tools/fixtures")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_PARENT = os.path.dirname(_HERE)
+if os.path.basename(_PARENT) == "L2-经营管理":
+    _DETECT_SW = os.path.dirname(_PARENT)
+else:
+    _DETECT_SW = _PARENT
+SW_ROOT = os.environ.get("VCOMPANY_SW_ROOT") or _DETECT_SW
+LEDGER_ROOT = os.environ.get("VCOMPANY_LEDGER_ROOT") or SW_ROOT
+BASE = SW_ROOT
+LEDGER = os.path.join(LEDGER_ROOT, "reports/calibration-ledger.jsonl")
+CLOSES = os.path.join(LEDGER_ROOT, "reviews-site/data/closes.jsonl")
+GATE_LIVE_PILOT = os.path.join(LEDGER_ROOT, "reports/gate-live-pilot.jsonl")
+BASELINE = os.path.join(LEDGER_ROOT, "reports/baseline.json")
+BASELINE_CHECKS = os.path.join(LEDGER_ROOT, "data/baselines/V100R001C12.json")
+PINS = os.path.join(LEDGER_ROOT, "data/governance/metric-pins.json")
+RULING_SIGNS = os.path.join(LEDGER_ROOT, "reviews-site/data/ruling-signs.jsonl")
+IMPROVEMENT_DOC = os.path.join(LEDGER_ROOT, "reports/VP-pilot-COG-process-improvement.md")
+BASELINE_PLAN = os.path.join(SW_ROOT, "L2-经营管理/docs/03-ipd/TR2/流程基线化方案_V100R001Cxx.md") if os.path.isfile(os.path.join(SW_ROOT, "L2-经营管理/docs/03-ipd/TR2/流程基线化方案_V100R001Cxx.md")) else os.path.join(SW_ROOT, "docs/03-ipd/TR2/流程基线化方案_V100R001Cxx.md")
+ROSTER = os.path.join(LEDGER_ROOT, "config/dispatch/roster.json")
+FIXTURE_ROOT = os.path.join(LEDGER_ROOT, "data/chenkelao/audit-tools/fixtures")
 
 # 2026-11-22（E 项）：签名判据的**分类与签者**只认单一真源 tools/ruling_signature.py
 # （与门禁 C3、总裁台面同一套口径）。本文件只保留 CAL-04 特有的两件事：ts 严格大于、pin id 整词命中。

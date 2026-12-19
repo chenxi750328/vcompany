@@ -32,7 +32,7 @@ echo "=== CI $(date '+%F %T') ==="
 echo "[1] 静态检查（语法）"
 run "Python 语法（tools/*.py）" bash -c 'for f in tools/*.py; do python3 -c "import ast,sys;ast.parse(open(sys.argv[1]).read())" "$f" || exit 1; done'
 run "四区机检（zones-check）" python3 tools/zones-check.py --policy tools/git-policy.json
-run "生产版本文件（prod-version-check）" python3 tools/prod-version-check.py --policy tools/git-policy.json
+run "生产版本文件（prod-version-check）" python3 tools/prod-version-check.py --policy tools/git-policy.json --evidence-root "$VCOMPANY_LEDGER_ROOT/reports/evidence"
 run "JS/MJS 语法（tools/**/*.mjs|js）" bash -c 'n=0; while IFS= read -r f; do n=$((n+1)); node --check "$f" || exit 1; done < <(find tools -type d -name node_modules -prune -o -type f \( -name "*.mjs" -o -name "*.js" \) -print); echo "checked=$n"'
 run "DSH 插件语法（bundle lib/ + profile plugins/，node --check）" bash -c 'n=0; bad=0; for f in $(find "$VCOMPANY_SW_ROOT"/*-bundle/lib "$VCOMPANY_SW_ROOT"/browserctl-plugin/lib /home/cx/.dsh-02/profiles/web/plugins -maxdepth 1 \( -name "*.js" -o -name "*.mjs" \) 2>/dev/null); do n=$((n+1)); node --check "$f" || { echo "$f"; bad=$((bad+1)); }; done; echo "checked=$n bad=$bad"; [ "$bad" = 0 ]'
 run "Shell 语法（tools/*.sh）" bash -c 'for f in tools/*.sh; do bash -n "$f" || exit 1; done'
