@@ -83,4 +83,5 @@ data/*/outbox/
 data/reports/meeting-arch-test/coverage-html/
 
 # TSK-DEL-0976 AC③: old ledger data lives in vcompany-ledger, not this software tree
-data/
+# Leading slash: only ignore repo-root data/, not sim/ledger/data/
+/data/
