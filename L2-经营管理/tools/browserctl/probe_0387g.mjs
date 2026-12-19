@@ -1,0 +1,17 @@
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+const DSH = fs.readFileSync("/home/cx/.dsh-02/url.txt","utf8").trim();
+const b = await chromium.launch({ executablePath: "/home/cx/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome", headless: true, args:["--no-sandbox"] });
+const p = await (await b.newContext()).newPage();
+const ev=[];
+p.on("request", r=>{ if(r.url().includes("8300")) ev.push("REQ "+r.method()+" "+r.url()); });
+p.on("requestfailed", r=>{ if(r.url().includes("8300")) ev.push("FAIL "+r.url()+" "+r.failure()?.errorText); });
+p.on("response", r=>{ if(r.url().includes("8300")) ev.push("RES "+r.status()+" "+r.url()); });
+p.on("console", m=>ev.push("CON "+m.type()+": "+m.text().slice(0,200)));
+p.on("pageerror", e=>ev.push("ERR "+e.message.slice(0,300)));
+await p.goto(DSH,{waitUntil:"domcontentloaded"}); await p.waitForTimeout(2500);
+await p.locator("text=总裁工作台").first().click(); await p.waitForTimeout(3500);
+console.log(ev.filter(x=>!x.includes("Password field")).slice(-25).join("\n"));
+const txt = await p.evaluate(()=>{ const els=Array.from(document.querySelectorAll("*")).filter(e=>e.children.length===0 && /仅总裁|裁决|通过|驳回/.test(e.textContent||"")); return els.slice(0,15).map(e=>e.tagName+":"+(e.textContent||"").trim().slice(0,60)); });
+console.log("TEXT_NODES:", JSON.stringify(txt));
+await b.close();

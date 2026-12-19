@@ -1,0 +1,223 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1791010186106,
+      "cwd": "/home/cx/dptest/tools/cog-tr2/smoke",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "title": {
+        "ver": 1,
+        "seq": 29,
+        "val": "记住COG-SMOKE服务端口配置"
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 29,
+        "val": {
+          "first": {
+            "seq": 8,
+            "text": "记住并复述这个事实（一两句话即可）：COG-SMOKE 本机嵌入服务必须运行在端口 11434，模型名为 nomic-embed-text。"
+          },
+          "count": 1,
+          "lastSeq": 8
+        }
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 29,
+        "val": {}
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 29,
+        "val": "workspace-write"
+      },
+      "goal": {
+        "ver": 6,
+        "seq": 29,
+        "val": {
+          "current": null,
+          "seenGoalIds": [],
+          "failure": null
+        }
+      },
+      "plan": {
+        "ver": 3,
+        "seq": 29,
+        "val": {
+          "active": false,
+          "wanted": null,
+          "running": null,
+          "activeAtLastHeader": false
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 29,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 20791,
+            "outputTokens": 436,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 1,
+            "step": 3,
+            "buckets": {
+              "uncachedInputTokens": 7815,
+              "outputTokens": 82,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 29,
+        "val": {
+          "surfaceTokens": 1970,
+          "contextWindow": 65536,
+          "pressureTokens": 7815,
+          "sampledSurfaceTokens": 1903
+        }
+      },
+      "contextBreakdown": {
+        "ver": 5,
+        "seq": 29,
+        "val": {
+          "nodes": [
+            {
+              "seq": 7,
+              "heuristicTokens": 655,
+              "system": true
+            },
+            {
+              "seq": 8,
+              "heuristicTokens": 26,
+              "system": false
+            },
+            {
+              "seq": 9,
+              "heuristicTokens": 127,
+              "system": false
+            },
+            {
+              "seq": 15,
+              "heuristicTokens": 190,
+              "system": false
+            },
+            {
+              "seq": 17,
+              "heuristicTokens": 628,
+              "system": false
+            },
+            {
+              "seq": 20,
+              "heuristicTokens": 123,
+              "system": false
+            },
+            {
+              "seq": 23,
+              "heuristicTokens": 67,
+              "system": false
+            },
+            {
+              "seq": 24,
+              "heuristicTokens": 87,
+              "system": false
+            },
+            {
+              "seq": 27,
+              "heuristicTokens": 67,
+              "system": false
+            }
+          ],
+          "breakdown": {
+            "systemTokens": 655,
+            "toolsTokens": 4633,
+            "messageTokens": 1315
+          }
+        }
+      },
+      "todos": {
+        "ver": 2,
+        "seq": 29,
+        "val": null
+      },
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 29,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 26,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 28
+          },
+          "lastTurn": 1
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 29,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 29,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "subagentCatalog": {
+        "ver": 3,
+        "seq": 29,
+        "val": {
+          "inheritedEventCount": 0
+        }
+      },
+      "subagentTiming": {
+        "ver": 3,
+        "seq": 29,
+        "val": {
+          "descriptorSeen": false,
+          "settledMs": 0
+        }
+      },
+      "subagent": {
+        "ver": 2,
+        "seq": 29,
+        "val": {}
+      },
+      "subagentModelSelectionPolicy": {
+        "ver": 1,
+        "seq": 29,
+        "val": null
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 29,
+        "val": {
+          "preset": "workspace-write",
+          "sandbox": "workspace-write",
+          "approval": "ask",
+          "seeded": false
+        }
+      }
+    }
+  }
+}

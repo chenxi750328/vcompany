@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>📋 流程规范 · 治理看板 - vcompany</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#09090b;color:#e4e4e7;font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.header{padding:24px 32px 12px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:20px;font-weight:500}
+.count{color:#71717a;font-size:13px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;padding:0 32px 6px}
+.nav a{color:#a1a1aa;text-decoration:none;font-size:12px;border:1px solid #27272a;border-radius:8px;padding:3px 10px}
+.nav a:hover{background:#18181b;color:#e4e4e7}
+.nav a.cur{color:#3b82f6;border-color:#3b82f6}
+.section{padding:14px 32px 4px}
+.section h2{font-size:15px;font-weight:500;margin-bottom:10px;color:#a1a1aa}
+.card{margin-bottom:8px;border:1px solid #27272a;border-radius:12px;padding:12px 16px;background:#111113}
+.card:hover{background:#18181b}
+.card-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.card-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rule-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#3b82f6;font-weight:600}
+.rule-name{font-weight:500;font-size:15px}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-active{background:#166534;color:#4ade80}
+.badge-partial{background:#78350f;color:#fbbf24}
+.badge-missing{background:#7f1d1d;color:#f87171}
+.badge-open{background:#27272a;color:#a1a1aa}
+.meta{color:#71717a;font-size:12px;margin-top:6px;word-break:break-word}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:#18181b;border:1px solid #27272a;border-radius:4px;padding:0 5px;color:#a1a1aa}
+.stats{display:flex;gap:16px;padding:10px 32px;flex-wrap:wrap}
+.stat{background:#18181b;border:1px solid #27272a;border-radius:8px;padding:12px 20px;min-width:130px}
+.stat .num{font-size:22px;font-weight:600}
+.stat .label{color:#71717a;font-size:12px;margin-top:2px}
+.stat.ok .num{color:#22c55e}
+.stat.warn .num{color:#f59e0b}
+.stat.bad .num{color:#ef4444}
+.stat.info .num{color:#3b82f6}
+/* 头部摘要（authority / 设计原则 / 版本） */
+.summary{margin:0 32px 8px;border:1px solid #27272a;border-radius:12px;padding:14px 18px;background:#111113}
+.summary .authority{font-size:14px;font-weight:500;color:#e4e4e7}
+.summary .principle{font-size:13px;color:#a1a1aa;margin-top:6px}
+/* 最后审计卡片 */
+.audit{border:1px solid #3f3f46;border-radius:12px;padding:14px 18px;background:#141419}
+.audit.alert{border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.05)}
+.audit.pass{border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.05)}
+.audit-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.audit-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#a1a1aa;word-break:break-all}
+.audit-concl{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.chips .clabel{color:#71717a;font-size:12px;margin-right:2px}
+.chip{display:inline-block;padding:2px 9px;border-radius:4px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.chip-ok{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.35)}
+.chip-pend{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.35)}
+/* 预防层 / 检测层 */
+.layers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:860px){.layers{grid-template-columns:1fr}}
+.layer-box{border:1px solid #27272a;border-radius:10px;padding:10px 12px;background:#0c0c0f}
+.layer-box.p{border-top:2px solid #3b82f6}
+.layer-box.d{border-top:2px solid #fde047}
+.layer-tag{display:inline-block;font-size:12px;font-weight:600;margin-bottom:8px;padding:1px 8px;border-radius:4px}
+.layer-tag.p{background:#1e3a5f;color:#93c5fd}
+.layer-tag.d{background:#3b2f10;color:#fde047}
+.kv{display:grid;grid-template-columns:64px 1fr;gap:3px 10px;font-size:12px}
+.kv .k{color:#71717a}
+.kv .v{color:#e4e4e7;word-break:break-word}
+.gap{margin-top:8px;padding:8px 10px;border-left:3px solid #f59e0b;background:rgba(245,158,11,.08);border-radius:0 6px 6px 0;font-size:12px;color:#fcd34d;word-break:break-word}
+/* 违规记录 */
+.vio{border-left:3px solid #ef4444}
+.vio-ts{color:#71717a;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.sev-high{background:rgba(239,68,68,.14);color:#ef4444}
+.sev-medium{background:rgba(245,158,11,.14);color:#f59e0b}
+.sev-low{background:#27272a;color:#a1a1aa}
+.vio-detail{font-size:13px;margin-top:6px;color:#e4e4e7;word-break:break-word}
+.vio-more{color:#71717a;font-size:12px;margin-top:4px}
+/* 治理机制 */
+.mech{display:grid;grid-template-columns:96px 1fr;gap:4px 12px;font-size:13px;margin-bottom:6px}
+.mech .k{color:#71717a}
+.mech .v{color:#e4e4e7;word-break:break-word}
+.mech .chips{margin-top:0}
+/* 状态 */
+.empty{text-align:center;color:#71717a;padding:36px 20px;background:#111113;border:1px dashed #27272a;border-radius:12px}
+.loading{text-align:center;color:#71717a;padding:36px 20px}
+.error{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.35);border-radius:10px;color:#e4e4e7;padding:12px 16px;font-size:13px;word-break:break-word}
+.footer{padding:18px 32px 32px;color:#52525b;font-size:12px}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>📋 流程规范 · 治理看板</h1>
+  <span class="count" id="ts">加载中…</span>
+</div>
+<div class="nav">
+  <a class="cur" href="govboard.html">流程规范</a>
+  <a href="statusboard.html">状态看板</a>
+  <a href="reqboard.html">需求看板</a>
+  <a href="governance.html">流程规范(旧)</a>
+</div>
+
+<div class="section"><div class="summary" id="summary"><div class="loading">加载中…</div></div></div>
+<div class="stats" id="stats"></div>
+
+<div class="section"><h2>最后独立审计</h2><div id="audit"><div class="loading">加载中…</div></div></div>
+<div class="section"><h2>治理规则（<span id="rulecount">—</span> 条）</h2><div id="rules"><div class="loading">加载中…</div></div></div>
+<div class="section"><h2>当前违规记录</h2><div id="violations"><div class="loading">加载中…</div></div></div>
+<div class="section"><h2>治理机制</h2><div id="meta"><div class="loading">加载中…</div></div></div>
+
+<div class="footer" id="foot"></div>
+
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function esc(v){
+  return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmtTs(ts){
+  if (!ts) return "";
+  var d = new Date(ts);
+  return isNaN(d.getTime()) ? String(ts) : d.toLocaleString("zh-CN", {hour12:false});
+}
+function layerBadge(text){
+  var t = String(text || "");
+  if (!t) return '<span class="badge badge-missing">未定义</span>';
+  if (/已实现|已存在|已生效/.test(t)) return '<span class="badge badge-active">'+esc(t)+' ✓</span>';
+  if (/部分/.test(t)) return '<span class="badge badge-partial">'+esc(t)+' ◐</span>';
+  return '<span class="badge badge-open">'+esc(t)+'</span>';
+}
+function conclBadge(c){
+  var t = String(c || "");
+  if (!t) return '<span class="badge badge-open">未记录</span>';
+  if (/不合规|不合格|不通过|fail/i.test(t)) return '<span class="badge badge-missing">❌ '+esc(t)+'</span>';
+  if (/部分/.test(t)) return '<span class="badge badge-partial">⚠ '+esc(t)+'</span>';
+  if (/合规|合格|通过|pass/i.test(t)) return '<span class="badge badge-active">✅ '+esc(t)+'</span>';
+  return '<span class="badge badge-open">'+esc(t)+'</span>';
+}
+function sevBadge(s){
+  var t = String(s || "").toLowerCase();
+  var cls = "sev-low", label = String(s || "一般");
+  if (t === "high" || t === "critical" || s === "高" || s === "严重") { cls = "sev-high"; label = {high:"高",critical:"严重"}[t] || "高"; }
+  else if (t === "medium" || s === "中") { cls = "sev-medium"; label = "中"; }
+  else if (t === "low") label = "低";
+  return '<span class="badge '+cls+'">'+esc(label)+'</span>';
+}
+
+/* ── 渲染：头部摘要 ── */
+function renderSummary(g){
+  var el = $("summary");
+  if (!el) return;
+  var h = "";
+  if (g.authority) h += '<div class="authority">⚖ '+esc(g.authority)+'</div>';
+  if (g.design_principle) h += '<div class="principle">设计原则：'+esc(g.design_principle)+'</div>';
+  var ver = [];
+  if (g.version) ver.push("版本 "+esc(g.version));
+  if (g.updated) ver.push("更新 "+esc(fmtTs(g.updated)));
+  if (ver.length) h += '<div class="meta">'+ver.join(" ｜ ")+'</div>';
+  el.innerHTML = h || '<div class="meta">无摘要信息</div>';
+  $("ts").textContent = ver.join(" ｜ ") || "流程规范 · 治理看板";
+}
+
+/* ── 渲染：统计条 ── */
+function renderStats(g, vio24h){
+  var el = $("stats");
+  if (!el) return;
+  var rules = (g.rules || []);
+  var active = rules.filter(function(r){ return r && r.status === "active"; }).length;
+  var la = g.last_audit || {};
+  var concl = String(la.conclusion || "");
+  var ccls = /不合规|不合格|不通过|fail/i.test(concl) ? "bad" : (/部分/.test(concl) ? "warn" : (/合规|合格|通过|pass/i.test(concl) ? "ok" : ""));
+  var v = (vio24h == null) ? "—" : String(vio24h);
+  el.innerHTML =
+    '<div class="stat info"><div class="num">'+active+'/'+rules.length+'</div><div class="label">规则生效</div></div>'
+    +'<div class="stat '+(vio24h ? "bad" : "ok")+'"><div class="num">'+esc(v)+'</div><div class="label">近 24h 违规</div></div>'
+    +'<div class="stat '+ccls+'"><div class="num">'+(concl || "—")+'</div><div class="label">最后审计结论</div></div>'
+    +'<div class="stat ok"><div class="num">*/5</div><div class="label">检测扫描频率</div></div>';
+}
+
+/* ── 渲染：最后审计卡片 ── */
+function renderAudit(la){
+  var el = $("audit");
+  if (!el) return;
+  if (!la || (typeof la !== "object")) {
+    el.innerHTML = '<div class="empty">暂无最后审计记录（governance-board.json 缺少 last_audit 字段）</div>';
+    return;
+  }
+  var cls = "audit";
+  var concl = String(la.conclusion || "");
+  if (/不合规|不合格|不通过|fail/i.test(concl)) cls += " alert";
+  else if (/合规|合格|通过|pass/i.test(concl) && !/不/.test(concl)) cls += " pass";
+  var adopted = (la.remediation_adopted || []).map(function(x){ return '<span class="chip chip-ok">'+esc(x)+'</span>'; }).join("");
+  var pending = (la.remediation_pending || []).map(function(x){ return '<span class="chip chip-pend">'+esc(x)+'</span>'; }).join("");
+  var h = '<div class="'+cls+'">'
+    +'<div class="audit-row">'
+      +'<div><div class="audit-id">'+esc(la.id || "（无审计编号）")+'</div>'
+      +'<div class="meta">审计时间：'+esc(fmtTs(la.ts) || la.ts || "—")+'</div></div>'
+      +'<div class="audit-concl">'+conclBadge(concl)+' <span class="badge badge-open">'+esc(la.findings != null ? la.findings : "—")+' 项发现</span></div>'
+    +'</div>';
+  if (adopted) h += '<div class="chips"><span class="clabel">整改已采纳：</span>'+adopted+'</div>';
+  if (pending) h += '<div class="chips"><span class="clabel">整改待落实：</span>'+pending+'</div>';
+  if (!adopted && !pending) h += '<div class="chips"><span class="clabel">无整改项记录</span></div>';
+  h += "</div>";
+  el.innerHTML = h;
+}
+
+/* ── 渲染：单条规则卡片 ── */
+function ruleCard(r){
+  if (!r || typeof r !== "object") return "";
+  var scope = r.scope || {};
+  var p = r.prevention || {};
+  var d = r.detection || {};
+  var applies = (scope.applies_to || []).join("、");
+  var excluded = (scope.excluded || []).join("、");
+  var gap = p.gap ? '<div class="gap">⚠ 预防缺口：'+esc(p.gap)+'</div>' : "";
+  var ref = r.reference ? ' ｜ 参考：<span class="code">'+esc(r.reference)+'</span>' : "";
+  var note = r.note ? " ｜ 备注："+esc(r.note) : "";
+  var ruleActive = r.status === "active" ? "badge-active" : "badge-open";
+  return '<div class="card">'
+    +'<div class="card-row">'
+      +'<div class="card-title"><span class="rule-id">'+esc(r.id || "—")+'</span> <span class="rule-name">'+esc(r.name || "")+'</span></div>'
+      +'<div>'+layerBadge(p.status)+' '+layerBadge(d.status)+' <span class="badge '+ruleActive+'">规则：'+esc(r.status || "active")+'</span></div>'
+    +'</div>'
+    +'<div class="meta">适用：'+(esc(applies) || "—")+' ｜ 触发：'+esc(scope.trigger_event || "—")+' ｜ 时限：'+esc(scope.deadline || "—")+(excluded ? " ｜ 排除："+esc(excluded) : "")+'</div>'
+    +'<div class="layers">'
+      +'<div class="layer-box p">'
+        +'<span class="layer-tag p">🛡 预防层 · 强制拦截</span>'
+        +'<div class="kv">'
+          +'<span class="k">机制</span><span class="v">'+esc(p.mechanism || "—")+'</span>'
+          +'<span class="k">拦截点</span><span class="v">'+esc(p.enforcement_point || "—")+'</span>'
+          +'<span class="k">拦截什么</span><span class="v">'+esc(p.blocks_what || "—")+'</span>'
+        +'</div>'+gap
+      +'</div>'
+      +'<div class="layer-box d">'
+        +'<span class="layer-tag d">🔍 检测层 · 审计兜底</span>'
+        +'<div class="kv">'
+          +'<span class="k">机制</span><span class="v">'+esc(d.mechanism || "—")+'</span>'
+          +'<span class="k">频率</span><span class="v">'+esc(d.schedule || "—")+'</span>'
+          +'<span class="k">兜底</span><span class="v">'+esc(d.blocks_what || "—")+'</span>'
+        +'</div>'
+      +'</div>'
+    +'</div>'
+    +'<div class="meta">例外通道：'+esc(r.exception_path || "无例外")+ref+note+'</div>'
+  +'</div>';
+}
+
+/* ── 渲染：违规记录 ── */
+function vioCard(v, idx){
+  if (!v || typeof v !== "object") return "";
+  var id = v.id || v.violation_id || v.rule || ("记录 #"+(idx+1));
+  var detail = v.detail || v.desc || v.description || v.message || "";
+  return '<div class="card vio">'
+    +'<div class="card-row">'
+      +'<div class="card-title"><span class="rule-id">'+esc(id)+'</span> '+sevBadge(v.severity)+'</div>'
+      +'<span class="vio-ts">'+esc(fmtTs(v.ts || v.time) || v.ts || v.time || "—")+'</span>'
+    +'</div>'
+    +(detail ? '<div class="vio-detail">'+esc(detail)+'</div>' : "")
+    +'<div class="meta">'+(v.ag ? "涉及："+esc(v.ag)+" ｜ " : "")+"处置："+esc(v.action || v.status || "待处置")+'</div>'
+  +'</div>';
+}
+
+function renderViolations(vio){
+  var el = $("violations");
+  if (!el) return;
+  if (!vio || !vio.rows || !vio.rows.length){
+    el.innerHTML = '<div class="empty">✅ 暂无违规记录<br><span class="meta">台账：reports/governance-violations.jsonl（当前未提供数据）</span></div>';
+    return;
+  }
+  var h = "";
+  if (vio.total != null && vio.rows.length < vio.total){
+    var totalLabel = vio.kind === "ledger" ? "台账共 " : "近 24h 违规 ";
+    h += '<div class="vio-more">'+totalLabel+esc(vio.total)+' 条，展示最近 '+vio.rows.length+' 条（来源：'+esc(vio.source || "")+'）</div>';
+  } else if (vio.source){
+    h += '<div class="vio-more">来源：'+esc(vio.source)+'</div>';
+  }
+  h += vio.rows.map(vioCard).join("");
+  el.innerHTML = h;
+}
+
+/* ── 渲染：治理机制 ── */
+function renderMeta(md){
+  var el = $("meta");
+  if (!el) return;
+  if (!md || typeof md !== "object"){
+    el.innerHTML = '<div class="empty">无治理机制信息</div>';
+    return;
+  }
+  var engines = (md.prevention_engines || []).map(function(x){ return '<span class="chip">'+esc(x)+'</span>'; }).join(" ");
+  function row(k, vHtml){ return '<div class="mech"><span class="k">'+esc(k)+'</span><span class="v">'+vHtml+'</span></div>'; }
+  var h = "";
+  h += row("规则新增", esc(md.who_can_add_rules || "—"));
+  h += row("规则修改", esc(md.who_can_modify_rules || "—"));
+  h += row("执法引擎", '<span class="code">'+esc(md.enforcement_engine || "—")+'</span>');
+  h += row("预防引擎", engines || "—");
+  h += row("检测引擎", '<span class="code">'+esc(md.detection_engine || "—")+'</span>');
+  h += row("审计台账", '<span class="code">'+esc(md.audit_trail || "—")+'</span>');
+  h += row("更新协议", esc(md.update_protocol || "—"));
+  el.innerHTML = h;
+}
+
+/* ── 数据获取（全部 try/catch，失败渲染空态不抛错） ── */
+async function fetchBoard(){
+  var r = await fetch("data/governance-board.json", {cache:"no-store"});
+  if (!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+
+async function fetchViolations(){
+  // ① 优先：VP 建议的相对路径（台账镜像若存在则直读全量，展示最近 50 条）
+  try{
+    var r = await fetch("data/governance-violations.jsonl", {cache:"no-store"});
+    if (r.ok){
+      var txt = await r.text();
+      var rows = txt.split("\n").map(function(l){ l = l.trim(); if (!l) return null; try { return JSON.parse(l); } catch(e){ return null; } }).filter(Boolean);
+      if (rows.length){
+        rows.sort(function(a,b){ return String(a.ts||"").localeCompare(String(b.ts||"")); });
+        var total = rows.length;
+        var recent = rows.slice(-50).reverse();
+        var cutoff = Date.now() - 24*3600*1000;
+        var v24 = rows.filter(function(x){ var t = Date.parse(x.ts); return !isNaN(t) && t >= cutoff; }).length;
+        return {rows: recent, total: total, v24: v24, kind: "ledger", source: "data/governance-violations.jsonl（台账镜像）"};
+      }
+    }
+  }catch(e){ /* 继续降级 */ }
+  // ② 降级：serve.py /api/statusboard（服务端读 reports/governance-violations.jsonl，近 24h 最近 5 条）
+  try{
+    var r2 = await fetch("/api/statusboard", {cache:"no-store"});
+    if (r2.ok){
+      var d = await r2.json();
+      var g = d.governance || {};
+      var vs = g.recent_violations || [];
+      if (vs.length){
+        return {rows: vs, total: g.violations_24h != null ? g.violations_24h : vs.length, v24: g.violations_24h, kind: "api", source: "/api/statusboard（台账近 24h）"};
+      }
+    }
+  }catch(e){ /* 继续降级 */ }
+  // ③ 无数据：空态
+  return null;
+}
+
+async function load(){
+  var board = null, vio = null;
+  try{ board = await fetchBoard(); }
+  catch(e){
+    renderSummary({});
+    $("audit").innerHTML = '<div class="error">加载失败：data/governance-board.json（'+esc(e.message)+'）</div>';
+    $("rules").innerHTML = '<div class="error">加载失败：'+esc(e.message)+'</div>';
+    $("violations").innerHTML = '<div class="empty">✅ 暂无违规记录<br><span class="meta">台账：reports/governance-violations.jsonl</span></div>';
+    $("meta").innerHTML = '<div class="empty">无治理机制信息</div>';
+    $("stats").innerHTML = "";
+    $("rulecount").textContent = "—";
+    $("ts").textContent = "数据加载失败";
+    $("foot").textContent = "govboard.html ｜ 数据源 data/governance-board.json（加载失败）";
+    return;
+  }
+  try{ vio = await fetchViolations(); }catch(e){ vio = null; }
+
+  renderSummary(board || {});
+  renderStats(board || {}, vio ? vio.v24 : null);
+  renderAudit((board || {}).last_audit);
+
+  var rules = ((board || {}).rules || []).filter(function(r){ return r && typeof r === "object"; });
+  $("rulecount").textContent = String(rules.length);
+  $("rules").innerHTML = rules.length ? rules.map(ruleCard).join("") : '<div class="empty">暂无规则</div>';
+
+  renderViolations(vio);
+  renderMeta((board || {}).metadata);
+  $("foot").textContent = "govboard.html ｜ 数据源：data/governance-board.json"+(board && board.metadata && board.metadata.audit_trail ? " ｜ 违规台账："+board.metadata.audit_trail : "")+" ｜ 每 30 秒自动刷新";
+}
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>

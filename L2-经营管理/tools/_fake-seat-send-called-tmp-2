@@ -1,0 +1,2 @@
+["--resolve", "chenfangse"]
+["--to", "chenfangse", "--text", "【未声明来意】   \n\n【发件人：陈小九-CTO（DP·CTO）｜ag=chenxiaojiu｜chat=chat-20261201-051913-467b74｜回执：python3 tools/ag-chat.py send --to chenxiaojiu --text \"基于：chat-20261201-051913-467b74 …\"】", "--wait", "0"]

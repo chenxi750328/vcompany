@@ -1,0 +1,15 @@
+{
+  "name": "dsh-session-mail",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Session-to-session durable mailbox for DeepSeek Harness: session_send / session_inbox / session_list, delivered with the engine's native agent.followup().",
+  "exports": { ".": "./lib/index.js" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/dsh": "*",
+    "@deepseek-ai/dsh-tools": "*",
+    "@deepseek-ai/dsh-llm": "*"
+  }
+}

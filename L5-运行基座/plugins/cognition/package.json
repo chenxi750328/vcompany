@@ -1,0 +1,16 @@
+{
+  "name": "@vcompany/cognition",
+  "version": "0.2.0-tr2",
+  "private": true,
+  "type": "module",
+  "description": "COG 认知层 TR2 正式插件（D1-a/D2-a/D3-a 基线；host 挂点 agent/pre-step；零依赖）",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "dsh": {
+    "plugin": {
+      "name": "cognition"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+[Unit]
+Description=WSL stability daily digest (files + Windows toast; no chat session needed)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/wsl-stability-watch.py --daily-digest --publish
+Nice=10

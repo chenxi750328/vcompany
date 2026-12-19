@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>browserctl 复算页</title></head>
+<body>
+  <h2>browserctl 复算页</h2>
+  <input id="q" name="q" placeholder="搜索">
+  <button id="go">提交</button>
+  <div id="out">未提交</div>
+  <script>
+    console.log("page loaded");
+    document.getElementById("go").addEventListener("click", () => {
+      document.getElementById("out").textContent = "已提交: " + document.getElementById("q").value;
+      console.log("submit clicked");
+    });
+  </script>
+</body>
+</html>

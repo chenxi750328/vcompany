@@ -1,0 +1,159 @@
+{
+ "note": "role code → 中文 的单一真源。收敛自 tools/gen-l1.py / tools/kb-digest.py / tools/kb-rebuild.py 三份不一致副本（2026-11-30，VP 授权纯重构，不改编制）。★ 本表只做翻译，不含席位、不含编制 —— 加席位/改编制仍走 roster（需总裁裁定）。 ★ 每张表带 `_required`（应当存在的 code 全集）：加载时校验 set(表)==set(_required)，删任何一个 code 都会在加载时报错，不必等它被查到。",
+ "schema_version": 1,
+ "converged_at": "2026-11-30T06:25:00+0800",
+ "converged_by": "陈方弦-ARCH",
+ "authorized_by": "陈小九-VP chat-20261130-053159-b41fce §六（纯重构，不改编制）",
+ "tables": {
+  "role_zh": {
+   "_doc": "席位职务名（指人）。gen-l1.py 的 ROLE_NAME 语义，是本表的主来源。",
+   "arch": "架构师",
+   "syseng": "系统工程师",
+   "req": "系统工程师",
+   "dev": "开发",
+   "test": "测试",
+   "qa": "QA",
+   "audit": "独立审计",
+   "ccb": "CCB",
+   "ccb_chair": "CCB 主席",
+   "pl": "PL",
+   "po": "PO",
+   "pm_po": "PM/PO",
+   "vp": "副总裁",
+   "market": "市场",
+   "ops": "环境维护",
+   "probe": "运维探针",
+   "review": "代码评审",
+   "general": "执行器",
+   "other": "执行器",
+   "_required": [
+    "arch",
+    "audit",
+    "ccb",
+    "ccb_chair",
+    "dev",
+    "general",
+    "market",
+    "ops",
+    "other",
+    "pl",
+    "pm_po",
+    "po",
+    "probe",
+    "qa",
+    "req",
+    "review",
+    "syseng",
+    "test",
+    "vp"
+   ]
+  },
+  "function_zh": {
+   "_doc": "职能/分组标签（指事，不指人）。kb-digest.py / kb-rebuild.py 的语义 —— 与 role_zh 是两张表，不是副本。",
+   "dev": "开发",
+   "arch": "架构师",
+   "syseng": "系统工程师",
+   "test": "测试",
+   "qa": "QA",
+   "pl": "PL（项目负责人）",
+   "ops": "运维",
+   "market": "市场",
+   "audit": "审计",
+   "ccb_chair": "CCB 主席",
+   "pm_po": "PO",
+   "req": "需求",
+   "probe": "探针",
+   "vp": "VP",
+   "_required": [
+    "arch",
+    "audit",
+    "ccb_chair",
+    "dev",
+    "market",
+    "ops",
+    "pl",
+    "pm_po",
+    "probe",
+    "qa",
+    "req",
+    "syseng",
+    "test",
+    "vp"
+   ]
+  }
+ },
+ "decisions": {
+  "_doc": "三份副本的 7 处冲突逐条裁定留痕。改口必须留痕：原值 / 现判 / 依据。",
+  "req": {
+   "conflict": "gen-l1.py='系统工程师'（人） vs kb-digest.py/kb-rebuild.py='需求'（物）",
+   "verdict": "**一名两量，不是一个错字**",
+   "how": "拆成两张表：role_zh.req='系统工程师'（指人，与 syseng 同义）；function_zh.req='需求'（指事）。两张表并存，不合并。",
+   "why": "同一个 code 在两个消费方被当作不同种类的量 ⇒ 按 §9.506，正解是命名分开，不是裁定谁对。"
+  },
+  "audit": {
+   "conflict": "gen-l1.py='独立审计' vs kb-digest.py='审计'",
+   "verdict": "两表各自保留",
+   "how": "role_zh='独立审计'（席位职务）；function_zh='审计'（职能标签）",
+   "why": "'独立审计'是岗位名（含独立性要求），'审计'是职能分类。两者在不同表里各自正确。"
+  },
+  "pl": {
+   "conflict": "gen-l1.py='PL' vs kb-digest.py/kb-rebuild.py='PL（项目负责人）'",
+   "verdict": "两表各自保留",
+   "how": "role_zh='PL'；function_zh='PL（项目负责人）'",
+   "why": "职务名用缩写，职能标签带解释 —— 展示场景不同，不是矛盾。"
+  },
+  "pm_po": {
+   "conflict": "gen-l1.py='PM/PO' vs kb-digest.py='PO'",
+   "verdict": "两表各自保留",
+   "how": "role_zh='PM/PO'；function_zh='PO'",
+   "why": "同上：职务名与职能标签的粒度不同。"
+  },
+  "vp": {
+   "conflict": "gen-l1.py='副总裁' vs kb-digest.py='VP'",
+   "verdict": "两表各自保留",
+   "how": "role_zh='副总裁'；function_zh='VP'",
+   "why": "职务名用中文全称，职能标签用缩写。"
+  },
+  "ops": {
+   "conflict": "gen-l1.py='环境维护' vs kb-digest.py='运维'",
+   "verdict": "两表各自保留",
+   "how": "role_zh='环境维护'；function_zh='运维'",
+   "why": "同上。若将来要统一，需 CCB 裁定，不在本次纯重构范围。"
+  },
+  "probe": {
+   "conflict": "gen-l1.py='运维探针' vs kb-digest.py='探针'",
+   "verdict": "两表各自保留",
+   "how": "role_zh='运维探针'；function_zh='探针'",
+   "why": "同上。"
+  }
+ },
+ "only_in": {
+  "_doc": "只在 gen-l1.py 出现的 code —— 收敛时最容易漏掉的那部分。",
+  "role_zh": [
+   "ccb",
+   "po",
+   "review",
+   "general",
+   "other"
+  ],
+  "note": "kb-digest.py / kb-rebuild.py 从来没有这 5 个 code；若把三份简单取并集，这 5 个会静默丢失。"
+ },
+ "consumers": {
+  "_doc": "谁在读本文件。改本文件前先看这里。",
+  "tools/gen-l1.py": {
+   "table": "role_zh",
+   "was": "ROLE_NAME（硬编码 19 条）",
+   "at": "2026-11-30"
+  },
+  "tools/kb-digest.py": {
+   "table": "function_zh",
+   "was": "ROLE_ZH（硬编码 14 条）",
+   "at": "2026-11-30"
+  },
+  "tools/kb-rebuild.py": {
+   "table": "function_zh",
+   "was": "ROLE（硬编码 14 条）",
+   "at": "2026-11-30"
+  }
+ }
+}

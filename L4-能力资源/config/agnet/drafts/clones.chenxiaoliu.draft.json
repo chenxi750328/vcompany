@@ -1,0 +1,174 @@
+{
+  "_comment": "陈小六分身草稿：拟作为独立 parent_ag=chenxiaoliu 的 clones 文件，或合并进 dptest/config/agnet/clones.json 时改 parent。未合入真源。",
+  "version": "0.1-draft",
+  "updated_at": "2026-10-22T17:55:00+08:00",
+  "parent_ag": "chenxiaoliu",
+  "identity_source": "drafts/chenxiaoliu.agnet.draft.yaml (L2)",
+  "memory_roots": {
+    "L0_claims": "待建：建议 /home/cx/vcompany/data/chenxiaoliu/reports/claims.jsonl 或并入 SmartAG reports/claims.jsonl（跨 AG 共享设备事实）",
+    "L1_ag": "C:/Users/chenx/.ecs-proxy/brain/memory/（恢复记忆.md / 近期记忆.md / 老问题索引.md）",
+    "L2_clone_views": "待建：reports/memory-views/chenxiaoliu-<clone>.md（由 memory-render 按 scope 派生，不手写）",
+    "L3_project": "/home/cx/vcompany/data/projects/<id>/memory.json（按需）",
+    "L4_tasks": "/home/cx/vcompany/data/chenxiaoliu/{inbox,outbox,done}/",
+    "pending_merge": "D:/work/AI PROGRAME/CURSORT1/.cursor/personal-memory/MEMORY.md（现行名义=陈正秋；含本地部署/硬盘管理硬资料；待总裁裁定并入方式）"
+  },
+  "clones": [
+    {
+      "clone_id": "main",
+      "role": "设备维护主席 / 整机+链路+板卡总览",
+      "backend_policy": "DSH native pwsh 优先；WSL bash 次之；禁止依赖卡住的 WSL→powershell.exe",
+      "scope": ["device", "host", "wsl", "proxy", "ecs-probe", "device-lab", "toolchain"],
+      "context_budget": {
+        "max_injected_memory_lines": 200,
+        "rationale": "开局读恢复记忆+近期记忆前200行+老问题索引；需要时再查 CURSORT1 只读"
+      },
+      "ledger_actor": "chenxiaoliu",
+      "can_self_verdict": false,
+      "l4_tasks": [
+        {
+          "id": "L4-CXL-MAIN-1",
+          "trigger": "开局 / 点名设备状态",
+          "tool": "实测探针",
+          "acceptance": "全设备表 + 时间戳 + 证据"
+        },
+        {
+          "id": "L4-CXL-MAIN-2",
+          "trigger": "收尾或「记一下」",
+          "tool": "写近期记忆.md",
+          "acceptance": "新条目在最上方"
+        }
+      ],
+      "sid_current": null,
+      "sid_history": [
+        {
+          "sid": "d470b164-76af-429e-b859-f56edb56bf68",
+          "channel": "Cursor/CURSOR2",
+          "note": "陈小六主会话（恢复记忆）"
+        },
+        {
+          "sid": "7cafacab-e427-490f-97bb-ab34600bc517",
+          "channel": "Cursor/CURSOR2",
+          "note": "门禁相关短会话"
+        },
+        {
+          "sid": "1444cb03",
+          "channel": "Cursor/WSL-home-cx",
+          "note": "2026-06~07 旧主会话"
+        }
+      ],
+      "memory_injection_policy": {
+        "base": ["身份(L2)", "恢复记忆读序", "近期记忆前200行", "老问题索引", "本分身 L4"],
+        "optional_readonly": ["CURSORT1 personal-memory（未并入前只读）"],
+        "ceiling_tokens": 8000,
+        "escalation": "超预算只留现行口径+本 scope claims"
+      },
+      "type": "persistent",
+      "seat": "chenxiaoliu",
+      "instance_of": "chenxiaoliu",
+      "status": "draft",
+      "dsh_title": "陈小六-设备维护",
+      "cursor_workspace": "CURSOR2",
+      "note": "DSH preset 已写入 cordis.patch.yml；AGNET 尚未合入"
+    },
+    {
+      "clone_id": "LOCAL-DEPLOY",
+      "role": "本地部署（GPU/Strata/本机模型/显存互斥）",
+      "backend_policy": "只读诊断优先；变更须批准",
+      "scope": ["gpu", "strata", "local-model", "vram", "llm-switch"],
+      "context_budget": {
+        "max_injected_memory_lines": 120,
+        "rationale": "只注入 gpu/strata 相关事实，不灌全量设备叙事"
+      },
+      "ledger_actor": "chenxiaoliu/LOCAL-DEPLOY",
+      "can_self_verdict": false,
+      "l4_tasks": [
+        {
+          "id": "L4-CXL-LD-1",
+          "trigger": "显存/Strata/本地模型异常",
+          "tool": "nvidia-smi + 端口探针 + 进程清单",
+          "acceptance": "占卡进程与配置对齐说明；不擅自切换互斥"
+        },
+        {
+          "id": "L4-CXL-LD-2",
+          "trigger": "部署参数变更需求",
+          "tool": "待批工单",
+          "acceptance": "变更点+回滚+批准栏齐全"
+        }
+      ],
+      "sid_current": "2dfd6963",
+      "sid_history": [
+        {
+          "sid": "2dfd6963",
+          "channel": "Cursor/CURSORT1",
+          "title": "本地部署",
+          "since": "2026-09-01",
+          "note": "会话标题本地部署；工作区规则现名义=陈正秋；待裁定改挂"
+        }
+      ],
+      "memory_injection_policy": {
+        "base": ["身份(L2)·本地部署分身", "L1 中 gpu/strata 节选", "本分身 L4"],
+        "legacy_until_merge": "D:/work/AI PROGRAME/CURSORT1/.cursor/personal-memory/MEMORY.md（只读）",
+        "ceiling_tokens": 6000
+      },
+      "type": "persistent",
+      "seat": "chenxiaoliu",
+      "instance_of": "chenxiaoliu",
+      "status": "draft_pending_identity_ruling",
+      "dsh_title": "陈小六-本地部署",
+      "cursor_workspace": "CURSORT1"
+    },
+    {
+      "clone_id": "DISK-MGMT",
+      "role": "硬盘管理（C/E/F/H/NAS/USB/页面文件/WSL swap）",
+      "backend_policy": "破坏性操作（格式化/chkdsk 写/RAID）必须批准",
+      "scope": ["disk", "nas", "pagefile", "wsl-swap", "cleanup"],
+      "context_budget": {
+        "max_injected_memory_lines": 100,
+        "rationale": "磁盘事实密集，控制注入行数，按任务再检索"
+      },
+      "ledger_actor": "chenxiaoliu/DISK-MGMT",
+      "can_self_verdict": false,
+      "l4_tasks": [
+        {
+          "id": "L4-CXL-DISK-1",
+          "trigger": "空间告警 / 清理需求",
+          "tool": "盘符水位 + 大目录定位",
+          "acceptance": "P0/P1 清单 + 可回滚说明"
+        },
+        {
+          "id": "L4-CXL-DISK-2",
+          "trigger": "NAS/USB/坏道嫌疑",
+          "tool": "只读扫描优先；写操作待批",
+          "acceptance": "证据落格；不静默修盘"
+        }
+      ],
+      "sid_current": "8571f311",
+      "sid_history": [
+        {
+          "sid": "8571f311",
+          "channel": "Cursor/CURSORT1",
+          "title": "硬盘管理",
+          "since": "2026-08-31",
+          "note": "用户口称磁盘管理；实际标题硬盘管理；名义现=陈正秋"
+        }
+      ],
+      "memory_injection_policy": {
+        "base": ["身份(L2)·硬盘管理分身", "L1 中 disk/nas 节选", "本分身 L4"],
+        "legacy_until_merge": "D:/work/AI PROGRAME/CURSORT1/.cursor/personal-memory/MEMORY.md（只读）",
+        "ceiling_tokens": 6000
+      },
+      "type": "persistent",
+      "seat": "chenxiaoliu",
+      "instance_of": "chenxiaoliu",
+      "status": "draft_pending_identity_ruling",
+      "dsh_title": "陈小六-硬盘管理",
+      "cursor_workspace": "CURSORT1"
+    }
+  ],
+  "open_questions_for_president": [
+    "CURSORT1 两个会话继续挂陈正秋，还是改挂陈小六·LOCAL-DEPLOY / DISK-MGMT？",
+    "L1 真源是否迁出 .ecs-proxy 到 vcompany/data/chenxiaoliu/memory/（SmartAG 对齐），.ecs-proxy 只留符号链接？",
+    "设备共享事实进独立 L0，还是写入 SmartAG reports/claims.jsonl？",
+    "与陈小九 LocalModelOps / DP 分身的职责边界：显存互斥归谁主笔？"
+  ]
+}

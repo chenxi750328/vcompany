@@ -1,0 +1,8 @@
+[
+ {
+  "seat_id": "sim-seat",
+  "name": "模拟席位",
+  "role": "dev",
+  "active": true
+ }
+]

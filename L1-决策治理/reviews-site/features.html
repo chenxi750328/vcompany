@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="rv-float" content="off">
+<title>功能库 · FT / SR / AR</title>
+<style>
+  :root{--ink:#1c2733;--mut:#5a6b7a;--line:#c9d6e2;--bg:#f4f7fa;--nav:#12304a;--acc:#2c5f8a}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+  header{padding:14px 18px;background:var(--nav);color:#fff}
+  header h1{margin:0;font-size:18px}
+  header small{color:#9fb6c9;display:block;margin-top:4px;line-height:1.6}
+  .wrap{padding:14px 18px;max-width:1180px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+  select,input{font:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  button{font:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer}
+  button.on{background:var(--nav);color:#fff;border-color:var(--nav)}
+  .cards{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+  .pcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:170px}
+  .pcard b{display:block;font-size:13px;margin-bottom:6px}
+  .pcard .num{font-size:12px;color:var(--mut)}
+  .pcard .num i{font-style:normal;color:var(--acc);font-weight:700}
+  .pcard.zero{background:#fff8f0;border-color:#e5cdb0}
+  .row{background:#fff;border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+  .row>summary{cursor:pointer;padding:10px 12px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .id{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#eaf1f8;color:var(--acc);border-radius:4px;padding:1px 6px}
+  .ttl{font-size:13px;flex:1;min-width:220px}
+  .tag{font-size:11px;border-radius:4px;padding:1px 6px;background:#eef3f8;color:var(--mut)}
+  .tag.proj{background:#e6f4ea;color:#1c7a43}
+  .tag.unreg{background:#fde8e8;color:#b02020}
+  .tag.st-delivered{background:#e6f4ea;color:#1c7a43}
+  .tag.st-proposed{background:#eef3f8;color:#5a6b7a}
+  .tag.st-in_progress{background:#fff3e0;color:#a35f00}
+  .body{padding:0 12px 12px;font-size:13px;line-height:1.65;border-top:1px solid #e8eef4}
+  .body dt{font-weight:700;color:var(--nav);margin-top:8px;font-size:12px}
+  .body dd{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
+  .note{font-size:12px;color:var(--mut);line-height:1.6}
+  .bad{color:#b02020}
+  a{color:var(--acc)}
+</style>
+<script src="auth-fetch.js?v=20261204b"></script>
+<script>if (location.search.indexOf("embed=1") >= 0) document.documentElement.classList.add("embed-hide");</script>
+</head>
+<body>
+<style>html.embed-hide body>header{display:none!important}</style>
+<header>
+  <h1>功能库 · FT / SR / AR</h1>
+  <small>功能库 = 功能项(FT) + 需求规格(SR) + 质量属性(AR)。真源：docs/ipd/TR2/or-ft-sr-index.json + requirement-board 树 + 四份 OR 提交件（装配器 reviews-site/reqinv.py，只读可复算）。</small>
+</header>
+<div class="wrap">
+  <div id="sum" class="note">加载中…</div>
+  <div class="cards" id="projcards"></div>
+  <div class="bar">
+    <span class="seg" id="kinds"></span>
+    <select id="proj"><option value="">全部项目</option></select>
+    <select id="st"><option value="">全部状态</option></select>
+    <input id="q" placeholder="搜编号 / 标题 / 验收标准…" style="min-width:260px">
+    <span class="note" id="cnt"></span>
+    <a class="note" href="featuremap.html" style="margin-left:auto">→ 去映射看板（OR↔FT↔SR/AR 树）</a>
+  </div>
+  <div id="list"></div>
+  <div class="note" style="margin-top:14px">
+    判据：本页每一条都能回指真源文件（点开看「来源」）。<b>没有的就不显示</b>——
+    FT 有 SR 的 <span id="ft-with-sr">–</span> 条、没有 SR 的 <span id="ft-no-sr">–</span> 条会分开数，不合并成一个「已覆盖」。
+  </div>
+</div>
+<script>
+(function(){
+  var D=null, kind="ft", rows=[];
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function $(id){return document.getElementById(id);}
+  function stTag(s){var st=String(s||"").trim(); if(!st) return '<span class="tag">无状态</span>';
+    return '<span class="tag st-'+esc(st)+'">'+esc(st)+'</span>';}
+  function projTag(p){ p=p||{}; if(p.kind==="unregistered") return '<span class="tag unreg">未登记项目</span>';
+    return '<span class="tag proj">'+esc(p.name||p.id||"—")+'</span>'; }
+
+  function init(){
+    var qs=new URLSearchParams(location.search); if(qs.get("kind")) kind=qs.get("kind");
+    var fu = (window.authFetch||fetch);
+    fu("/api/req-inventory",{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
+      D=d;
+      var c=d.counts||{};
+      $("sum").innerHTML = "共 <b>"+c.or+"</b> 条 OR（需求）· <b>"+c.ft+"</b> 条 FT（功能项）· <b>"+c.sr+"</b> 条 SR（需求规格）· <b>"+c.ar+"</b> 条 AR（质量属性）"
+        + "　|　装配时间 "+esc(d.generated||"")+"　|　源：" + (d.sources||[]).map(function(s){return esc(s.tag)+" "+s.rows+" 行";}).join(" · ");
+      // 项目卡
+      $("projcards").innerHTML = (d.projects||[]).map(function(p){
+        var zero = !(p.or||p.ft||p.sr||p.ar);
+        return '<div class="pcard'+(zero?' zero':'')+'" data-proj="'+esc(p.id)+'"><b>'+esc(p.name)+'</b>'
+          +'<div class="num">OR <i>'+p.or+'</i> · FT <i>'+p.ft+'</i> · SR <i>'+p.sr+'</i> · AR <i>'+p.ar+'</i></div>'
+          +(zero?'<div class="num bad" style="margin-top:4px">未登记任何需求/功能</div>':'')
+          +'</div>';
+      }).join("");
+      var projs=(d.projects||[]);
+      $("proj").innerHTML = '<option value="">全部项目</option>' + projs.map(function(p){
+        return '<option value="'+esc(p.id)+'">'+esc(p.name)+'（OR '+(p.or||0)+'）</option>';}).join("");
+      // 状态集合
+      var sts={};
+      ["fts","srs","ars"].forEach(function(k){(d[k]||[]).forEach(function(x){ if(x.status) sts[x.status]=1; });});
+      $("st").innerHTML = '<option value="">全部状态</option>' + Object.keys(sts).sort().map(function(s){
+        return '<option value="'+esc(s)+'">'+esc(s)+'</option>';}).join("");
+      renderKinds(); render();
+    }).catch(function(e){ $("sum").innerHTML='<span class="bad">读取失败：'+esc(e.message)+'</span>'; });
+  }
+  function renderKinds(){
+    var c=D.counts||{};
+    var ks=[["ft","FT 功能项",c.ft],["sr","SR 需求规格",c.sr],["ar","AR 质量属性",c.ar],["or","OR 需求",c.or]];
+    $("kinds").innerHTML = ks.map(function(k){
+      return '<button data-k="'+k[0]+'" class="'+(kind===k[0]?"on":"")+'">'+k[1]+' '+k[2]+'</button>';}).join("");
+  }
+  function pick(){
+    var coll = {ft:"fts",sr:"srs",ar:"ars",or:"ors"}[kind];
+    rows = (D[coll]||[]).slice();
+    var p=$("proj").value, s=$("st").value, q=$("q").value.trim().toLowerCase();
+    if(p) rows = rows.filter(function(x){ return (x.proj||{}).id===p; });
+    if(s) rows = rows.filter(function(x){ return String(x.status||"")===s; });
+    if(q) rows = rows.filter(function(x){
+      return (String(x.id||"")+" "+String(x.title||"")+" "+String(x.acceptance||"")+" "+String(x.value||"")).toLowerCase().indexOf(q)>=0; });
+  }
+  function detail(x){
+    var h='<dl>';
+    if(kind==="or"){
+      if(x.desc) h+='<dt>需求描述</dt><dd>'+esc(x.desc)+'</dd>';
+      if(x.value) h+='<dt>价值</dt><dd>'+esc(x.value)+'</dd>';
+      if(x.scenario) h+='<dt>客户与场景</dt><dd>'+esc(x.scenario)+'</dd>';
+      if((x.acceptance||[]).length) h+='<dt>验收用例</dt><dd>'+x.acceptance.map(esc).join("\n")+'</dd>';
+      h+='<dt>功能项（FT）</dt><dd>'+((x.ft_refs||[]).length?x.ft_refs.map(function(f){
+        return '<a href="features.html?kind=ft&q='+encodeURIComponent(f)+'">'+esc(f)+'</a>';}).join("、"):'<span class="bad">无 FT 锚（此 OR 未进 TR2）</span>')+'</dd>';
+      h+='<dt>项目归属依据</dt><dd>'+esc(x.proj&&x.proj.basis||"—")+'</dd>';
+      if(x.submitter) h+='<dt>提交人</dt><dd>'+esc(x.submitter)+'</dd>';
+    } else if(kind==="ft"){
+      h+='<dt>所属 OR</dt><dd>'+((x.or_refs||[]).length?x.or_refs.map(esc).join("、"):'<span class="bad">未挂 OR</span>')+'</dd>';
+      h+='<dt>SR 规格</dt><dd>'+((x.sr_refs||[]).length?x.sr_refs.map(function(s){
+        return '<a href="features.html?kind=sr&q='+encodeURIComponent(s)+'">'+esc(s)+'</a>';}).join("、"):(x.disposition==='waived'
+            ?'<span class="tag">已降级为非功能约束</span> <span class="muted">'+esc(x.waived||'')+'</span>'
+            :x.disposition==='merged'?'<span class="tag">已合并→'+esc(x.merged_into||'SR')+'</span>'
+            :'<span class="bad">未拆 SR（0 条）</span>'))+'</dd>';
+      if((x.also_affects||[]).length) h+='<dt>另涉项目</dt><dd>'+x.also_affects.map(esc).join("、")+'</dd>';
+      h+='<dt>AR</dt><dd>'+((x.ar_refs||[]).length?x.ar_refs.map(esc).join("、"):'—')+'</dd>';
+      if(x.title_from) h+='<dt>标题来源</dt><dd>'+esc(x.title_from)+'</dd>';
+      h+='<dt>登记处</dt><dd>'+esc(x.source==="index"?"TR2 索引":x.source==="board"?"需求看板树":x.source==="or-ref"?"OR 提交件引用":"索引+看板")+'</dd>';
+    } else {
+      h+='<dt>所属功能项</dt><dd>'+(x.ft?'<a href="features.html?kind=ft&q='+encodeURIComponent(x.ft)+'">'+esc(x.ft)+'</a>':'<span class="bad">未挂 FT</span>')+'</dd>';
+      if(x.acceptance){ var a=x.acceptance; h+='<dt>验收标准</dt><dd>'+esc(Array.isArray(a)?a.join("\n"):a)+'</dd>'; }
+      if(x.target) h+='<dt>目标件</dt><dd>'+esc(x.target)+'</dd>';
+      if(x.type) h+='<dt>类型</dt><dd>'+esc(x.type)+'</dd>';
+    }
+    h+='<dt>来源</dt><dd>'+esc(x.src||"—")+'</dd></dl>';
+    return h;
+  }
+  function render(){
+    pick();
+    $("cnt").textContent = "显示 "+rows.length+" 条";
+    var withSr=(D.fts||[]).filter(function(f){return (f.sr_refs||[]).length;}).length;
+    $("ft-with-sr").textContent = withSr; $("ft-no-sr").textContent = (D.fts||[]).length-withSr;
+    if(!rows.length){ $("list").innerHTML='<div class="note">没有匹配的条目（不是加载失败：按当前筛选条件 0 条）。</div>'; return; }
+    $("list").innerHTML = rows.map(function(x,i){
+      var t = x.title || (kind==="or"?"（该 OR 只有编号，标题在提交件正文里）":"（无标题）");
+      var extra = kind==="ft" ? ((x.sr_refs||[]).length+' SR') : (kind==="or" ? ((x.ft_refs||[]).length+' FT') : (x.type||""));
+      return '<details class="row"><summary>'
+        +'<span class="id">'+esc(x.id)+'</span>'
+        +'<span class="ttl">'+esc(t)+'</span>'
+        +projTag(x.proj)+stTag(x.status)
+        +(extra?'<span class="tag">'+esc(extra)+'</span>':'')
+        +'</summary><div class="body">'+detail(x)+'</div></details>';
+    }).join("");
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-k]"); if(b){ kind=b.dataset.k; renderKinds(); render(); return; }
+    var c=e.target.closest(".pcard"); if(c){ var pid=c.dataset.proj;
+      $("proj").value = ($("proj").value===pid)?"":pid; render(); }
+  });
+  ["proj","st"].forEach(function(id){ $(id).addEventListener("change",render); });
+  $("q").addEventListener("input",function(){ clearTimeout(window.__t); window.__t=setTimeout(render,200); });
+  init();
+})();
+</script>
+<script src="/shared/live-reload.js?v=1" defer></script>
+</body>
+</html>

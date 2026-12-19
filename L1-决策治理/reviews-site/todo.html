@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>总裁待办 · 可处理</title>
+<style>
+  body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f7fa;color:#1c2733}
+  header{padding:14px 18px;background:#12304a;color:#fff}
+  header h1{margin:0;font-size:18px}
+  header small{color:#9fb6c9}
+  .wrap{padding:16px 18px;max-width:1100px}
+  .card{background:#fff;border:1px solid #c9d6e2;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+  .card h3{margin:0 0 6px;font-size:14px}
+  .meta{font-size:12px;color:#5a6b7a;margin-bottom:8px}
+  .hi{background:#fde3e3}.mid{background:#fff3e0}.lo{background:#eef3f8}
+  textarea{width:100%;min-height:70px;font:12px/1.5 sans-serif;border:1px solid #c9d6e2;border-radius:6px;padding:8px}
+  button{padding:6px 12px;border:1px solid #c9d6e2;border-radius:6px;background:#e8f2fb;font:12px;cursor:pointer}
+  button.go{background:#e6f4ea;border-color:#b6d8c2}
+  a{color:#2c5f8a}
+  .note{font-size:11px;color:#5a6b7a;margin-top:8px}
+  .r5{border:1px solid #d7e2ec;border-radius:8px;margin:8px 0;font-size:13px;line-height:1.6;background:#fbfdfe}
+  .r5 .blk{padding:8px 12px;border-top:1px solid #e8eef4;white-space:pre-wrap;word-break:break-word}
+  .r5 .blk:first-child{border-top:none}
+  .r5 .lbl{display:inline-block;font-weight:700;color:#12304a;background:#e8f2fb;border-radius:4px;padding:0 6px;margin-right:6px}
+  .r5 .opt{padding:6px 12px;border-top:1px solid #e8eef4}
+  .r5 .badge{display:inline-block;min-width:20px;font-weight:700;color:#fff;background:#2c5f8a;border-radius:4px;text-align:center;margin-right:8px;padding:1px 5px}
+  .r5 .rec{background:#f0f7f1}
+  .ok{color:#1c7a43}.bad{color:#b02020}
+  select{font:12px;padding:5px 8px;border:1px solid #c9d6e2;border-radius:6px}
+  .sec{margin:18px 0 8px;font-size:14px;color:#8a3333}
+  /* 2026-12-04 总裁：「待裁决项按项目和虚拟项目分个类显示」 */
+  .ptoolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+  .ptoolbar .seg{border:1px solid #c9d6e2;border-radius:999px;overflow:hidden;display:flex}
+  .ptoolbar .seg button{border:none;border-radius:0;background:#fff;padding:5px 12px}
+  .ptoolbar .seg button.on{background:#12304a;color:#fff}
+  .pgroup{background:#fff;border:1px solid #c9d6e2;border-radius:10px;margin:0 0 10px;overflow:hidden}
+  .pgroup>summary{cursor:pointer;padding:10px 14px;font-size:13px;font-weight:700;color:#12304a;background:#eef4fa;display:flex;gap:8px;align-items:center}
+  .pgroup[data-kind="virtual"]>summary{background:#f6f1ea}
+  .pgroup>summary .cnt{margin-left:auto;font-weight:400;color:#5a6b7a;font-size:12px}
+  .pgroup>summary .kindtag{font-size:11px;font-weight:400;border-radius:4px;padding:1px 6px;background:#dbe8f4;color:#2c5f8a}
+  .pgroup[data-kind="virtual"]>summary .kindtag{background:#efe2cf;color:#8a5a1a}
+  .pgroup .pbody{padding:10px 12px 2px}
+  .pgroup .plegend{font-size:11px;color:#5a6b7a;padding:0 14px 8px}
+  /* 批量处置（2026-12-04 总裁批准 C 项） */
+  .batchbtn{font-size:11px;border:1px solid #b9c9d8;background:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;color:#12304a}
+  .batchbtn:hover{border-color:#2c5f8a;color:#2c5f8a}
+  .batchpanel{margin:8px 12px 10px;border:1px solid #d7c7a8;background:#fffdf6;border-radius:8px;padding:10px 12px}
+  .batchpanel .bhead{font-size:13px;font-weight:700;color:#7a4a1c}
+  .batchpanel .bhint{font-size:11px;color:#6b5a44;margin:2px 0 8px;line-height:1.6}
+  .batchpanel .brow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:12px}
+  .batchpanel .brow label{color:#5a6b7a}
+  .batchpanel select,.batchpanel input{border:1px solid #cfd8e0;border-radius:6px;padding:3px 6px;font:inherit;font-size:12px}
+  .batchpanel button{font:inherit;font-size:12px;padding:4px 12px;border-radius:6px;border:1px solid #2c5f8a;background:#2c5f8a;color:#fff;cursor:pointer}
+  .batchpanel button[disabled]{opacity:.45;cursor:not-allowed}
+  .batchpanel .bdry{background:#fff;color:#2c5f8a}
+  .batchpanel .bstat{font-size:12px;color:#7a4a1c}
+  .bprevbox{font-size:12px;color:#3a4a58;background:#f7fbff;border:1px solid #dbe8f4;border-radius:6px;padding:6px 8px;line-height:1.7;margin-top:6px}
+  .bprevbox.bad{background:#fff4f4;border-color:#e8bcbc;color:#8a2020}
+  .mono{font-family:ui-monospace,monospace}
+</style>
+<script type="module" src="shared/ruling-card.js"></script>
+<script src="shared/board-sections.js"></script>
+<script src="auth-fetch.js?v=20261204b"></script>
+</head>
+<style>
+/* 2026-12-03：被决策台 iframe 内嵌（?embed=1）时压掉自身页头，避免标题重复 */
+html.embed-hide body > h1, html.embed-hide body > .hdr, html.embed-hide body > header { display:none !important; }
+</style>
+<script>if (location.search.indexOf("embed=1") >= 0) document.documentElement.classList.add("embed-hide");</script>
+<body>
+<header>
+  <h1>总裁待办 · 可处理</h1>
+  <small>每条待办都有处置控件：签裁决 / 答复并闭环 / 复跑门禁。真源 reports/ccb · reviews-site/data/*.jsonl · smartag/scripts/closure-stats.py（复跑）</small>
+  <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class=go id="bulk-close">批量确认闭环（仅已有作者答复的批注）</button>
+    <button class=go id="set-token" title="粘贴 ~/.config/cog/web-token 的内容；本机 DSH 侧栏点开时一般已设过">🔑 设置令牌</button>
+    <span id="token-msg" class="note"></span>
+    <span id="bulk-msg" class="note"></span>
+  </div>
+</header>
+<div class="wrap">
+  <div id="box">加载中…</div>
+  <div class="note">验证命令：<code>curl -s http://127.0.0.1:8300/api/president-todo</code>；签裁决落痕：<code>cat reports/ccb/&lt;id&gt;.json</code>（signed_by / signed_at）。</div>
+</div>
+<script>
+(async function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+  function normSeat(s){
+    s=String(s==null?"":s).trim().toLowerCase();
+    s=s.replace(/[（(][^）)]*[）)]/g,"");
+    s=s.replace(/^(主线|主干|支线|独立席|席)\s*[·.]\s*/,"");
+    s=s.replace(/-/g,"").replace(/ /g,"").trim();
+    s=s.replace(/(qa|dev|ops|syseng|pm|po|vp|eng|te|flash)$/,"");
+    var a={"陈小九":"chenxiaojiu","qachenzhenggu":"chenzhenggu","chenzhengqite":"chenzhengqi",
+           "陈正孤":"chenzhenggu","陈方瑟":"chenfangse","陈正飞":"chenzhengfei",
+           "陈正秋":"chenzhengqiu","陈正齐":"chenzhengqi","陈方源":"chenzhengluo"};
+    return a[s]||s;
+  }
+  var box=document.getElementById("box");
+  var d;
+  try{ d=await fetch("/api/president-todo?lite=1",{cache:"no-store"}).then(r=>r.json()); }
+  catch(e){ box.innerHTML="<p class=bad>读取失败："+esc(e.message)+"</p>"; return; }
+  var SEATS=[];
+  try{ SEATS=(await fetch("/api/seats",{cache:"no-store"}).then(r=>r.json())).seats||[]; }catch(e){}
+
+  function card(it){
+    var el=document.createElement("div");
+    el.className="card"; el.id="t-"+it.id;
+    var sev=it.severity==="高"?"hi":(it.severity==="中"?"mid":"lo");
+    var html="<h3>"+esc(it.kind)+" · "+esc(it.id)+" <span class="+sev+">["+esc(it.severity)+"]</span></h3>";
+    html+="<div class=meta>"+esc(it.title)+"</div>";
+    html+="<div class=meta>状态 "+esc(it.status)+" · 责任 "+esc(it.owner||"—")+" · 原文 <a href='"+esc(it.doc_link||"/summary.html")+"' target=_blank>打开 ↗</a> · <button data-ro=\""+esc(it.id)+"\" data-doc=\""+esc(it.doc||"")+"\">只读浏览</button></div>";
+    // 总裁 2026-11-21：「待裁决项没有提交人，想问详细情况都不知道找谁问；裁决之后执行人也不知道是谁」
+    // ⇒ 卡面必须直答这两问：谁提交的（可问细节）、裁完谁执行（可跟踪）。
+    // 渲染实现只有一份：/shared/board-sections.js（本文件不拼字符串）
+    if(window.BoardSections) html+=window.BoardSections.accountabilityHtml(it);
+    // 五段结构（背景→选项A/B/C→影响→建议）：待裁决项直接展开成可读短块，不依赖旧 note 字段。
+    function optText(o){ return typeof o==="string"?o:((o.label||o.id||"")+((o.detail||o.text)?(" — "+(o.detail||o.text)):"")); }
+    // ★★ 2026-12-05 13:0x（总裁实拍）：带 A/B/C 选项的裁决卡，界面上**只有「同意」一个按钮**。
+    //   根因：这里只认「A：」「A.」「A．」这种**带标点**的写法；而上台时选项标签常写成「A 加字段…」
+    //   （字母 + 空格），正则不命中 ⇒ letters 为空 ⇒ 退化成单个「同意」按钮（点下去固定投 A）。
+    //   后果比"少两个按钮"严重：**总裁无法表达"选 B"**，而卡片上明明写着三个选项 ⇒ 机制假承诺。
+    //   修法两层，缺一不可：
+    //     ① 认得出更多写法（：:．.、)）以及「字母 + 空格」）
+    //     ② 认不出时**按位置补字母**（A/B/C…），而不是退化成"同意"
+    function optLetter(o, i){
+      var t=optText(o).trim();
+      var m=/^([A-Z])\s*(?:[：:．.、)）]|$)/.exec(t) || /^([A-Z])\s+\S/.exec(t);
+      if(m) return m[1];
+      return (typeof i==="number") ? ("ABCDEFGHIJ"[i]||"") : "";
+    }
+    function optShort(o){ var t=optText(o).replace(/^[A-Z]\s*[：:．.、)）]?\s*/,""); return t.length>14?(t.slice(0,14)+"…"):t; }
+    // 卡面正文统一交给 <ruling-card>（唯一渲染源；本文件不再拼背景/选项/影响/建议）
+    html+='<div class=rc-slot></div>';
+    if(it.action==="sign_verdict"){
+      var _opts=(it.options||[]);
+      var letters=_opts.map(optLetter).filter(function(x){return x;});
+      // 总裁格式：选项 + 同意 / 批注 + 驳回
+      var optBtns='';
+      if(letters.length){
+        _opts.forEach(function(o,i){
+          var L=optLetter(o,i); if(!L) return;
+          var full=optText(o), short=optShort(o);
+          optBtns+='<button class=optbtn data-pick="'+esc(it.id)+'-'+L+'" title="'+esc(full)+'" style="padding:6px 14px;font-size:13px;cursor:pointer;border:2px solid #4a90d9;border-radius:8px;background:#fff;color:#4a90d9;font-weight:bold">'+esc(L)+'：'+esc(short)+'</button>';
+        });
+      } else {
+        optBtns='<button class=optbtn data-pick="'+esc(it.id)+'-A" style="padding:6px 16px;font-size:13px;cursor:pointer;border:2px solid #4a90d9;border-radius:8px;background:#fff;color:#4a90d9;font-weight:bold">同意</button>';
+      }
+      html+='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:10px;background:#f5f8fc;border-radius:8px">'
+        +'<span style="font-size:13px;color:#666;font-weight:bold">裁决：</span>'
+        +optBtns
+        +'<span style="font-size:13px;color:#666;margin-left:8px">或</span>'
+        +'<input id="rej-'+it.id+'" placeholder="批注驳回（写原因）" style="flex:1 1 200px;font:12px;padding:6px;border:1px solid #c9d6e2;border-radius:6px">'
+        +'<button class=go data-reject="'+esc(it.id)+'" style="padding:6px 16px;font-size:13px;background:#d94a4a;color:#fff;border:none;border-radius:8px;font-weight:bold">驳回</button>'
+        +'</div>';
+    } else if(it.action==="reply_close"){
+      html+='<textarea id="r-'+it.seq+'" placeholder="答复内容（总裁答复，不是作者代答）"></textarea>'
+        +'<div style="margin-top:6px"><button class=go data-close="'+it.seq+'" data-doc="'+esc(it.doc)+'">答复并闭环</button></div>';
+    } else if(it.action==="confirm_close"){
+      var dg=it.digest||{};
+      html+='<div class=note>重新验证摘要（作者 '+esc(it.reply_author||"—")+'）：'+esc(dg.conclusion||"")+'</div>';
+      if(dg.evidence&&dg.evidence.length) html+='<div class=meta>验证证据 token：'+esc(dg.evidence.join(", "))+'</div>';
+      if(it.draft_judgement){
+        html+='<details open><summary>拟答复草稿（独立答复席，不代签） · WO '+esc(it.wo||"—")+'</summary>'
+          +'<div class=note style="white-space:pre-wrap">'+esc(it.draft_judgement.slice(0,1200))+'</div></details>';
+      }
+      if(it.pending_confirmations&&it.pending_confirmations.length){
+        html+='<div class=meta>待你确认 '+it.pending_confirmations.length+' 项：'+esc(it.pending_confirmations.slice(0,3).join(" ｜ "))+'</div>';
+      }
+      // 总裁裁决（2026-10-12）：闭环主体 = 提出人确认 + 独立席复核 + 总裁审计。
+      // 复核席不能是答复作者本人（§15：不能自我质检）。
+      // 重新验证：席位署名三套并存（chenxiaojiu / 主线·陈小九（作者席） / 陈小九），
+      // 直接字符串比较会漏掉「同一人不同写法」⇒ 用服务端归一化后的 norm 比较。
+      var rv=SEATS.filter(s=>normSeat(s)!=(it.reply_author_norm||normSeat(it.reply_author||"")));
+      var ir=it.independent_review||{};
+      if(ir.verdict){
+        html+='<div class=meta>独立复核（'+esc(ir.reviewer_seat||"—")+'）：'+esc(ir.verdict)
+          +((ir.missing&&ir.missing.length)?' · 缺口：'+esc(ir.missing.join("; ")):'')+'</div>';
+      } else {
+        html+='<div class=bad>无独立复核证据：按新口径不能闭环（须复核席先留证据）</div>';
+      }
+      html+='<div class=meta style="margin-top:6px">提出人 '+esc(it.proposer||"未登记")
+        +' · 独立复核席 <select id="rv-'+it.seq+'">'
+        +rv.slice(0,12).map(s=>'<option>'+esc(s)+'</option>').join("")+'</select></div>';
+      if(!dg.readable){
+        html+='<div class=bad>重新验证判定：不可闭环 — 缺 '+esc((dg.missing||[]).join("; '")||"验证证据")+'。建议打回作者席重答，不催总裁。</div>';
+        html+='<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">'
+          +'<button data-bounce="'+it.seq+'" data-doc="'+esc(it.doc)+'">打回作者席重答</button>'
+          +'<button class=go data-confirmclose="'+it.seq+'" data-doc="'+esc(it.doc)+'">仍确认闭环</button></div>';
+      } else {
+        html+='<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">'
+          +'<button class=go data-confirmclose="'+it.seq+'" data-doc="'+esc(it.doc)+'">确认闭环</button>'
+          +'<button data-reopen="'+it.seq+'" data-doc="'+esc(it.doc)+'">退回作者重答</button></div>';
+      }
+    } else if(it.action==="rerun_gate"){
+      html+='<button data-rerun="'+esc(it.id)+'">复跑门禁（不读旧账本）</button>'
+        +'<pre id="g-'+esc(it.id)+'" class=note></pre>';
+    } else if(it.action==="confirm_time"){
+      // 2026-11-04 总裁指令：不让总裁填时间，预填建议时段，一键确认即建会
+      var sug = (it.suggested_time || "今晚 20:00");
+      html+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">'
+        +'<span style="font:12px;color:#555">建议：'+esc(sug)+'</span>'
+        +'<input id="s-'+it.id+'" value="'+esc(it.suggested_time_full || "")+'" placeholder="2026-11-04 20:00" style="flex:1 1 180px;font:12px;padding:6px;border:1px solid #c9d6e2;border-radius:6px">'
+        +'<button class=go data-confirm="'+esc(it.id)+'">确认并建会</button></div>';
+    } else {
+      html+='<button data-wo="1">列出 open 工单</button><pre id="wo-list" class=note></pre>';
+    }
+    el.innerHTML=html;
+    var slot=el.querySelector(".rc-slot");
+    if(slot){ var rc=document.createElement("ruling-card"); rc.setAttribute("headless",""); rc.data=it; slot.appendChild(rc); }
+    return el;
+  }
+
+  // 待裁决项（RUL/GAP/TR2 五段结构）置顶：总裁打开页面第一眼就是可签的裁决，而不是会议与批注长文。
+  function isRuling(it){ return /^(RUL|GAP|TR2)/.test(String(it.id||"")) || it.action==="sign_verdict"; }
+  var pres=(d.president_items||[]);
+  var rulings=pres.filter(isRuling), rest=pres.filter(function(it){return !isRuling(it);});
+
+  var archN=d.archive_count||0;
+  var archHint=archN?(" · 已归档 "+archN+" 项"):"";
+  var h="<div class=sec>需总裁处理（"+(d.president_count||0)+" 项"+archHint+"）</div>";
+  box.innerHTML=h;
+
+  // 2026-12-04 总裁：「总裁待裁决项，按照项目和虚拟项目分个类显示」。
+  // 归类由服务端 projmap.py 判定（每卡带 proj.basis，凭什么归到这里可核），本文件只负责呈现。
+  var byProj=(d.by_proj||[]);
+  var grouped={};
+  pres.forEach(function(it){ var p=it.proj||{}; var k=p.id||"p-unknown"; (grouped[k]=grouped[k]||[]).push(it); });
+
+  var bar=document.createElement("div"); bar.className="ptoolbar";
+  bar.innerHTML='<span class="note" style="margin:0">视图</span>'
+    +'<span class="seg"><button data-view="proj" class="on">按项目 / 虚拟项目</button>'
+    +'<button data-view="flat">平铺（裁决优先）</button></span>'
+    +'<button data-expand="1">全部展开</button><button data-expand="0">全部收起</button>'
+    +'<span class="note" style="margin:0">共 '+byProj.length+' 组 · 卡里写明了归类依据（点组头展开）</span>';
+  box.appendChild(bar);
+
+  var flatWrap=document.createElement("div");
+  var projWrap=document.createElement("div");
+
+  function projectSection(kind, list){
+    if(!list.length) return;
+    var w=document.createElement("div");
+    w.innerHTML='<div class="sec">'+(kind==="project"?"◆ 项目":"◆ 虚拟项目")+'</div>';
+    w.firstChild.style.margin="14px 0 6px";
+    projWrap.appendChild(w);
+    list.forEach(function(b){
+      var items=grouped[b.id]||[];
+      if(!items.length) return;
+      var det=document.createElement("details"); det.className="pgroup"; det.dataset.kind=b.kind;
+      det.open = b.kind==="project" || b.count>=40;   // 默认：真项目全开；虚拟项目只开大的
+      var sum=document.createElement("summary");
+      sum.innerHTML='<span>'+esc(b.name)+'</span>'
+        +'<span class="kindtag">'+(b.kind==="project"?"项目":"虚拟项目")+'</span>'
+        +(b.note?'<span class="note" style="margin:0;color:#8a5a1a">'+esc(b.note)+'</span>':'')
+        +'<button class="batchbtn" data-batch="'+esc(b.id)+'" data-bname="'+esc(b.name)+'" data-bkind="'+esc(b.kind)+'">批量处置</button>'
+        +'<span class="cnt">'+items.length+' 项</span>';
+      det.appendChild(sum);
+      var body=document.createElement("div"); body.className="pbody";
+      det.dataset.gid=b.id;      // 批量面板靠它取本组条目
+      // 组内仍按「裁决优先」排：同组里能签的排前面
+      items.slice().sort(function(a,b2){ return (isRuling(b2)?1:0)-(isRuling(a)?1:0); })
+           .forEach(function(it){ body.appendChild(card(it)); });
+      det.appendChild(body);
+      projWrap.appendChild(det);
+    });
+  }
+  projectSection("project", byProj.filter(function(b){return b.kind==="project";}));
+  projectSection("virtual", byProj.filter(function(b){return b.kind!=="project";}));
+
+  // 平铺视图（旧行为，一份数据两种看法，随时可切回）
+  if(rulings.length){
+    var t=document.createElement("div"); t.className="sec";
+    t.textContent="待裁决项（背景→选项A/B/C→影响→建议）· "+rulings.length+" 项";
+    flatWrap.appendChild(t);
+    rulings.forEach(function(it){ flatWrap.appendChild(card(it)); });
+  }
+  rest.forEach(function(it){ flatWrap.appendChild(card(it)); });
+
+  box.appendChild(projWrap); box.appendChild(flatWrap);
+  flatWrap.style.display="none";
+
+  bar.addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.view){
+      var proj = b.dataset.view==="proj";
+      projWrap.style.display = proj?"":"none";
+      flatWrap.style.display = proj?"none":"";
+      bar.querySelectorAll("[data-view]").forEach(function(x){ x.classList.toggle("on", x===b); });
+    } else if(b.dataset.expand){
+      var open = b.dataset.expand==="1";
+      projWrap.querySelectorAll("details.pgroup").forEach(function(x){ x.open=open; });
+    }
+  });
+  // 不合规项（RUL-ITEM/v1 校验未过）：不上总裁处理区，单列可查，附原因
+  var inc=d.incomplete_items||[];
+  if(inc.length){
+    var wrap=document.createElement("details"); wrap.className="sec";
+    wrap.innerHTML='<summary>⚠ 填写不合规，未计入「需总裁处理」 · '+inc.length+' 项（点开查看原因，需填写方补全）</summary>';
+    inc.forEach(function(it){
+      var row=document.createElement("div"); row.className="card";
+      row.id="i-"+it.id;   // 不合规项也要有 DOM 锚点：否则页面级验收无法证明它渲染了（只能靠被截断的文本猜）
+      row.innerHTML='<h3>'+esc(it.kind||"待办")+' · '+esc(it.id||"")+'</h3>'
+        +'<div class="meta">'+esc(it.title||"")+'</div>'
+        +'<div class="meta" style="color:#b26a00">不合规原因：'+esc(it.incomplete_reason||"—")+'</div>';
+      wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+  }
+  // 已裁未闭环：渲染实现只有一份 /shared/board-sections.js（8300 与 DSH 同一份）
+  var aw=d.awaiting_closure_items||[];
+  if(aw.length && window.BoardSections){
+    var wc=document.createElement("div");
+    wc.innerHTML=window.BoardSections.awaitingClosureDetailsHtml(aw);   // 标题/分组只在共享模块里
+    if(wc.firstChild) box.appendChild(wc.firstChild);
+  }
+  var sec=document.createElement("div"); sec.className="sec"; sec.textContent="不需总裁处理（"+(d.other_count||0)+" 项，各席自行闭环）";
+  box.appendChild(sec);
+  (d.other_items||[]).forEach(it=>box.appendChild(card(it)));
+
+  // 2026-12-04 逐条锚点：/todo.html#TSK-DEC-0858 直达那张待裁卡（飞书推送链接用）
+  (function(){
+    var hid=(location.hash||"").replace(/^#/,"");
+    if(!hid) return;
+    var el=document.getElementById("t-"+hid) || document.getElementById("i-"+hid);
+    if(!el) return;
+    el.style.outline="3px solid #cf222e"; el.style.outlineOffset="3px"; el.style.borderRadius="10px";
+    el.scrollIntoView({block:"center"});
+  })();
+
+  /* 2026-12-04 总裁：「怎么裁决功能都出问题了」——按钮当时显示「失败：API不可用」，
+     其实服务端好好的，是浏览器里没令牌。把真实原因说清楚，并给一键设置入口。 */
+  function friendly(r){
+    var e=(r&&r.error)||{}, code=e.code||"";
+    if(code==="TOKEN_MISSING") return "缺总裁令牌（点右侧「设置令牌」，粘 ~/.config/cog/web-token）";
+    if(code==="TOKEN_INVALID") return "总裁令牌无效（点右侧「设置令牌」重新粘贴）";
+    if(code==="PRESIDENT_ONLY") return "只有总裁令牌能签（当前不是总裁身份）";
+    if(code==="ACTOR_MISMATCH") return "身份与凭据不一致（body.by 与令牌不匹配）";
+    if(e.message) return e.message;
+    if(typeof r.error==="string") return r.error;
+    return "未成功（" + JSON.stringify(r).slice(0,120) + "）";
+  }
+
+  // 令牌状态 + 一键设置（2026-12-04：裁决按钮报「API不可用」的真因就是没令牌）
+  (function(){
+    var btn=document.getElementById("set-token"), msg=document.getElementById("token-msg");
+    if(!btn) return;
+    function paint(){
+      var t = (window.localStorage && localStorage.getItem("cog_token")) || "";
+      msg.textContent = t ? ("令牌已设置（" + t.slice(0,4) + "…，长度 " + t.length + "）") : "令牌未设置：签裁决会失败";
+      msg.style.color = t ? "#1a7f37" : "#cf222e";
+    }
+    btn.addEventListener("click", function(){
+      if(window.cogTokenPrompt){ window.cogTokenPrompt(); }
+      else { window.alert("页面没加载 auth-fetch.js，无法设置令牌"); }
+      paint();
+    });
+    paint();
+  })();
+
+  // ── 按组批量处置（总裁 2026-12-04 批准 C 项）──────────────────────
+  // 口径：**不新增服务端批量写路径**。批量 = 循环调用单条已验过的 /api/rulings/choice，
+  // 每条各写自己的 ruling-signs 行与审计行 ⇒ 台账仍是"一条一签"，不存在"批量签一次抵 N 条"。
+  // 先预演（不写），再执行；失败的逐条列出，不静默跳过。
+  function wantChoice(v){ return v; }
+  async function batchRun(ids, choice, note, onStep){
+    var ok=0, fail=[];
+    for(var i=0;i<ids.length;i++){
+      var id=ids[i];
+      try{
+        var r=await fetch("/api/rulings/choice",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({id:id,choice:choice,by:"总裁",note:note})}).then(function(x){return x.json();});
+        if(r&&r.ok){ ok++; } else { fail.push([id, (r&&(r.error||r.code))||"未知错误"]); }
+      }catch(e){ fail.push([id,"请求没发出去："+((e&&e.message)||e)]); }
+      if(onStep) onStep(ok, fail.length, i+1, ids.length);
+    }
+    return {ok:ok, fail:fail};
+  }
+
+  document.addEventListener("click", async function(e){
+    var bb=e.target.closest(".batchbtn");
+    if(bb){
+      e.preventDefault();
+      var det=bb.closest("details.pgroup"); if(!det) return;
+      var old=det.querySelector(".batchpanel"); if(old){ old.remove(); return; }
+      var items=Array.prototype.slice.call(det.querySelectorAll(".pbody > .card")).map(function(c){
+        return c.id.replace(/^t-/,"");
+      });
+      var box=document.createElement("div"); box.className="batchpanel";
+      box.innerHTML='<div class="bhead">批量处置 · '+esc(bb.dataset.bname)+' · '+items.length+' 条</div>'
+        +'<div class="bhint">每条仍各签一行台账（不是「批一次抵 N 条」）；先预演再执行，失败逐条列出。</div>'
+        +'<div class="brow"><label>选择</label>'
+        +'<select class="bchoice"><option value="A">A：同意</option><option value="B">B：驳回</option>'
+        +'<option value="C">C：先不裁</option><option value="驳回">驳回（同 B，落驳回理由）</option></select>'
+        +'<label>条数上限</label><input class="blimit" type="number" min="1" value="'+items.length+'" style="width:80px"/>'
+        +'</div>'
+        +'<div class="brow"><label>备注</label><input class="bnote" placeholder="可选：这一组的统一裁决理由（会写进每条的 note）" style="flex:1"/></div>'
+        +'<div class="brow"><button class="bdry">预演（不写）</button><button class="brun" disabled>确认执行</button>'
+        +'<span class="bstat"></span></div>'
+        +'<div class="bprev"></div>';
+      det.insertBefore(box, det.querySelector(".pbody"));
+      var sel=box.querySelector(".bchoice"), lim=box.querySelector(".blimit"),
+          note=box.querySelector(".bnote"), stat=box.querySelector(".bstat"),
+          prev=box.querySelector(".bprev"), runb=box.querySelector(".brun");
+      box.querySelector(".bdry").onclick=function(){
+        var n=Math.min(items.length, Math.max(1, parseInt(lim.value||items.length,10)));
+        var pick=items.slice(0,n);
+        prev.innerHTML='<div class="bprevbox"><b>预演</b>：将对 '+pick.length+' 条签 ' + esc(sel.value)
+          + '，清单前 20 条 —— <span class="mono">' + pick.slice(0,20).map(esc).join(" · ")
+          + (pick.length>20?' …共 '+pick.length+' 条':'') + '</span></div>';
+        runb.disabled=false;
+        runb.dataset.ids=JSON.stringify(pick);
+        stat.textContent="";
+      };
+      runb.onclick=async function(){
+        var ids=JSON.parse(runb.dataset.ids||"[]");
+        if(!ids.length) return;
+        if(!confirm("确认对 "+ids.length+" 条逐条签「"+sel.value+"」？每条各写一行台账，不能批量撤销。")) return;
+        runb.disabled=true;
+        var res=await batchRun(ids, sel.value, note.value.trim(), function(ok,bad,i,tot){
+          stat.textContent="进行中 "+i+"/"+tot+"（成功 "+ok+" · 失败 "+bad+"）";
+        });
+        stat.textContent="完成：成功 "+res.ok+" · 失败 "+res.fail.length;
+        if(res.fail.length){
+          prev.innerHTML='<div class="bprevbox bad"><b>失败清单</b>（未签，可逐条重试）：<br/>'
+            + res.fail.slice(0,40).map(function(f){return '<span class="mono">'+esc(f[0])+'</span> ← '+esc(f[1]);}).join("<br/>")
+            + (res.fail.length>40?'<br/>…共 '+res.fail.length+' 条':'') + '</div>';
+        }
+      };
+      return;
+    }
+  });
+
+  box.addEventListener("click",async function(e){
+    var b=e.target;
+    if(b.dataset.pick){
+      var parts=b.dataset.pick.split("-");
+      var id=parts.slice(0,-1).join("-");
+      var choice=parts[parts.length-1];
+      b.textContent="已签 "+choice;
+      b.className="ok";
+      var r=await fetch("/api/rulings/choice",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({id:id,choice:choice,by:"总裁",note:""})}).then(x=>x.json()).catch(function(e){return {ok:false,error:"请求没发出去："+((e&&e.message)||e)};});
+      if(!r.ok){b.textContent="失败："+friendly(r);b.className="bad";b.title="点这里重试；若提示缺令牌，先点右侧「设置令牌」";}
+    } else if(b.dataset.reject){
+      var id=b.dataset.reject;
+      var note=document.getElementById("rej-"+id)?document.getElementById("rej-"+id).value.trim():"";
+      b.textContent="已驳回";
+      b.className="ok";
+      var r=await fetch("/api/rulings/choice",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({id:id,choice:"驳回",by:"总裁",note:note})}).then(x=>x.json()).catch(function(e){return {ok:false,error:"请求没发出去："+((e&&e.message)||e)};});
+      if(!r.ok){b.textContent="失败："+friendly(r);b.className="bad";}
+    } else if(b.dataset.close){
+      var seq=b.dataset.close, doc=b.dataset.doc;
+      var txt=document.getElementById("r-"+seq).value.trim();
+      if(!txt){b.textContent="答复内容必填";return;}
+      var a=await fetch("/api/replies",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({doc:doc,target:seq,author:"总裁",text:txt})}).then(x=>x.json());
+      var c=await fetch("/api/closes",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({doc:doc,target:seq,action:"close",by:"总裁"})}).then(x=>x.json());
+      b.textContent=(a.ok&&c.ok)?"已答复并闭环":("失败："+(a.error||c.error||""));
+      b.className=(a.ok&&c.ok)?"ok":"bad";
+    } else if(b.dataset.confirmclose){
+      var seq=b.dataset.confirmclose, doc=b.dataset.doc;
+      var rvsel=document.getElementById("rv-"+seq);
+      var c=await fetch("/api/closes",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({doc:doc,target:seq,action:"close",by:"总裁",
+          reviewed_by:rvsel?rvsel.value:"总裁"})}).then(x=>x.json());
+      b.textContent=c.ok?"总裁确认闭环":("失败："+(c.error||""));
+      b.className=c.ok?"ok":"bad";
+    } else if(b.dataset.bounce){
+      var seq3=b.dataset.bounce, doc3=b.dataset.doc;
+      var c3=await fetch("/api/closes",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({doc:doc3,target:seq3,action:"reopen",by:"总裁",
+          reason:"重新验证判定不可闭环：缺验证证据/结论句，打回作者席重答"})}).then(x=>x.json());
+      b.textContent=c3.ok?"已打回作者席":("失败："+(c3.error||""));
+      b.className=c3.ok?"ok":"bad";
+    } else if(b.dataset.reopen){
+      var seq2=b.dataset.reopen, doc2=b.dataset.doc;
+      var c2=await fetch("/api/closes",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({doc:doc2,target:seq2,action:"reopen",by:"总裁"})}).then(x=>x.json());
+      b.textContent=c2.ok?"已退回作者重答":("失败："+(c2.error||""));
+      b.className=c2.ok?"ok":"bad";
+    } else if(b.dataset.rerun){
+      var r=await fetch("/api/gates/rerun",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}).then(x=>x.json());
+      document.getElementById("g-"+b.dataset.rerun).textContent="rc="+r.rc+"\n"+r.stdout;
+      b.textContent=r.rc===0?"复跑：PASS":"复跑：FAIL rc="+r.rc;
+    } else if(b.dataset.approve){
+      var r=await fetch("/api/ccb/approval",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({id:b.dataset.approve})}).then(x=>x.json());
+      b.textContent=r.ok?("审批已发起 "+(r.result.instance_code||"")):("发起失败："+(r.result.msg||r.stderr||""));
+      b.className=r.ok?"ok":"bad";
+    } else if(b.dataset.confirm){
+      var id=b.dataset.confirm;
+      var r=await fetch("/api/meetings/confirm-time",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({id:id,start_at:document.getElementById("s-"+id).value.trim(),
+                            duration_min:60,by:"总裁"})}).then(x=>x.json());
+      if(!r.ok){b.textContent="失败："+r.error;b.className="bad";return;}
+      var steps=(r.steps||[]).join(" | ");
+      b.textContent=(r.meeting&&r.meeting.status==="created")?("✅ 已建会："+steps):("⚠️ 时间已记录，建会部分失败："+steps);
+      b.className=(r.meeting&&r.meeting.status==="created")?"ok":"bad";
+    } else if(b.dataset.ro){
+      var r=await fetch("/api/doc/token",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({doc:b.dataset.doc||b.dataset.ro,ttl_min:240})}).then(x=>x.json());
+      if(r.ok){window.open(r.url,"_blank");b.textContent="已生成只读链接";}
+      else{b.textContent="生成失败："+(r.error||"");}
+    } else if(b.dataset.wo){
+      var w=await fetch("/api/wo",{cache:"no-store"}).then(x=>x.json());
+      document.getElementById("wo-list").textContent=(w.filter(x=>x.status==="open").map(x=>x.id+" | "+(x.title||x.summary||"")).join("\n")||"无");
+    }
+  });
+  document.getElementById("bulk-close").onclick=async function(){
+    var r=await fetch("/api/closes/bulk",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({by:"总裁"})}).then(x=>x.json());
+    document.getElementById("bulk-msg").textContent=r.ok?("已确认闭环 "+r.closed+" 条（重新验证：仅已有作者答复的批注）"):("失败："+(r.error||""));
+    if(r.ok) location.reload();
+  };
+})();
+</script>
+<script src="/shared/live-reload.js?v=1" defer></script>
+</body>
+</html>

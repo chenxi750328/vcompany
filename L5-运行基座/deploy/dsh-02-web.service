@@ -1,0 +1,23 @@
+[Unit]
+# 不限重启次数：0 = 不限制（2026-10-03 修正：原本误写在 [Service]，systemd 会忽略并告警）
+StartLimitIntervalSec=0
+StartLimitBurst=0
+Description=DeepSeek Harness 0.2.0-rc.2 (parallel instance, port 3081)
+Documentation=file:///home/cx/dptest/reports/DSH_MIGRATION_RUNBOOK.md
+After=network.target
+
+[Service]
+Type=simple
+# 与生产完全隔离：自己的 DSH_HOME（生产是 /home/cx/.dsh）
+Environment=DSH_HOME=/home/cx/.dsh-02
+Environment=PATH=/home/cx/.local/bin:/usr/bin:/bin
+# --no-open：不要自动弹浏览器标签页
+# 走包装脚本：顺带把「带 token 的访问 URL」写进 ~/.dsh-02/url.txt
+ExecStart=/home/cx/.local/bin/dsh-02-web.sh
+KillMode=control-group
+# 干净退出也要重启：2026-10-01 实测发生过"静默退出且不重启"
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

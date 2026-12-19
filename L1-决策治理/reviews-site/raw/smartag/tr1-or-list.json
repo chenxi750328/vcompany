@@ -1,0 +1,176 @@
+{
+  "schema": "tr1-or-list/v1",
+  "projectId": "smartag",
+  "submittedBy": "陈小九",
+  "submittedAt": "2026-10-05",
+  "note": "撰写者不自签（§15）。verdict 留空待 VP/QA。每条 OR 附 FT 行为锚（§14.0 禁止只加 OR 不补 FT）。",
+  "ors": [
+    {
+      "orId": "OR-SAG-001",
+      "title": "agent loop 内确定性推理路径",
+      "description": "在 agent loop 内提供确定性推理：约束求解、条数/字数校验、结构检查。边界 In：纯函数验证；Out：语义理解、生成。交付物：src/engine/verifier.py + 测试。",
+      "value": "结论可复现、可审计、可回归测试。实测：LLM 裁判一致率 7.7%，确定性引擎 100%。",
+      "customerAndScenarios": "VP 验收 WO；QA 判定交付；总裁看返工率。典型路径：执行 → verify → verdict → 返工率。",
+      "acceptanceCases": [
+        "同一输入跑 5 次，结果集合大小 = 1",
+        "「≥3 条」与「≤3 条」均被正确解析",
+        "推理 trace 与交付物分离：含「句子：」标记的输出提取层为 answer-marker",
+        "无约束任务返回 inconclusive，不返回 fail",
+        "verify() 返回对象含 rules/measured/extractor 三键；tests/test_engine.py 断言 all('measured' in r for r in result['rules'])"
+      ],
+      "specConstraints": "INV-3 真源版本化机读；INV-5 fail-closed；checker 必须是纯函数无 IO（§6.2 A4）；依赖 OR-SAG-004 的验收标准写入。",
+      "submittedBy": "陈小九",
+      "submittedAt": "2026-10-05",
+      "dueAt": "TR2",
+      "status": "in_review",
+      "ft": [
+        "FT-VERIFY-DET-001 同一输入恒等结论",
+        "FT-VERIFY-FAILCLOSED-001 无约束→inconclusive 不判绿"
+      ]
+    },
+    {
+      "orId": "OR-SAG-002",
+      "title": "SmartAG 消费 COG 记忆接口（不重复实现）",
+      "description": "撤销原「智能记忆」自建需求。SmartAG 贡献决策记忆与结果记忆作为 COG 领域数据源；检索架构由 COG 决定。边界 In：emit 记录；Out：记忆存取、预算、遗忘。",
+      "value": "避免两套记忆系统；COG 已到 TR2，重复实现是浪费。",
+      "customerAndScenarios": "COG 项目；VP 看合并边界。典型路径：SmartAG emit → COG ingest。",
+      "acceptanceCases": [
+        "grep -rnE 'faiss|chromadb|annoy|sklearn\\.neighbors' src/ | wc -l = 0",
+        "python3 scripts/verify-usage-event.py 退出码 0；字段 eventId/business/actor/channel/estimatedCostCny/dfx/traceId 齐套（当前未实现 → 标 undelivered）",
+        "docs/09-shared-cognition-architecture.md 中 grep -c 'In:' >= 1 且 grep -c 'Out:' >= 1"
+      ],
+      "specConstraints": "vcompany 四篇架构文档未定义记忆接口 → 需 CCB 定义；F-COG-06 配置与职责分工是合并接口所在；F-COG-07 并发写安全必须遵守。",
+      "submittedBy": "陈小九",
+      "submittedAt": "2026-10-05",
+      "dueAt": "TR2",
+      "status": "in_review",
+      "ft": [
+        "FT-MEM-CONSUME-001 SmartAG emit 记录，不自行存取"
+      ]
+    },
+    {
+      "orId": "OR-SAG-003",
+      "title": "低成本高效路由（最便宜够用）",
+      "description": "任务按档位路由到最便宜够用后端。边界 In：分档与路由；Out：模型训练、模型评测。交付物：网关 + 经验校准表。",
+      "value": "实测 30 任务 × 3 后端：local 9.6 s / flash 2.68 s / pro 7.05 s；可判定结论中 local 33% / flash 62% / pro 62% 通过率。",
+      "customerAndScenarios": "PO 派发；执行 AG。典型路径：建单带 tier → 网关按 model id 路由 → 决策落账本。",
+      "acceptanceCases": [
+        "未知 model id 被拒绝（400），不回退默认后端",
+        "jq -e 'has(\"wo_id\") and has(\"route\") and has(\"tier\") and has(\"latency_s\") and has(\"tokens\")' data/routing-decisions.jsonl 每行退出码 0",
+        "经验校准表可生成且 ≥30 条",
+        "python3 src/metrics/wo-audit.py --json | jq -e '.escalation_rate != null and .rework_rate != null' 退出码 0"
+      ],
+      "specConstraints": "INV-5 fail-closed；INV-2 贵资源事件门控（不得请求即唤醒）；L5 对上白名单仅 invoke/capabilities/outbox/health，「model id = 路由」是第 5 个接口须 CCB 登记。",
+      "submittedBy": "陈小九",
+      "submittedAt": "2026-10-05",
+      "dueAt": "TR2",
+      "status": "in_review",
+      "ft": [
+        "FT-ROUTE-FAILCLOSED-001 未知路由默认拒",
+        "FT-ROUTE-COST-001 决策可归因到 wo_id"
+      ]
+    },
+    {
+      "orId": "OR-SAG-004",
+      "title": "建单强制验收标准",
+      "description": "非 draft 的 WO 必须有 verification 且含 command + expect。边界 In：审计与拒绝；Out：vcompany 建单流程实现。",
+      "value": "没有验收标准，质量无从度量；实测 45 个 WO 中 12 个缺 verification。",
+      "customerAndScenarios": "编排器建单；VP 评审；QA。典型路径：建单 → 审计 → 缺标准则拒绝。",
+      "acceptanceCases": [
+        "审计工具只读，写操作计数 = 0",
+        "python3 src/metrics/wo-audit.py --missing-verification | wc -l >= 1；建单脚本对空 acceptance_criteria 返回 status=rejected（实测 data/wo-registry.jsonl 中 1 条 rejected）",
+        "python3 -c 'from src.engine.verifier import parse_criteria; print(parse_criteria(\"≥3 条\")[\"op\"])' 输出 >="
+      ],
+      "specConstraints": "INV-3 绿点必须可信不可手改；实现须由 vcompany 侧成员完成，SmartAG 只能提供只读审计与规格。",
+      "submittedBy": "陈小九",
+      "submittedAt": "2026-10-05",
+      "dueAt": "TR2",
+      "status": "in_review",
+      "ft": [
+        "FT-ACCEPT-READONLY-001 审计不写被度量项目"
+      ]
+    },
+    {
+      "orId": "OR-SAG-005",
+      "title": "便宜执行 + 触发式升级 + 可执行审计",
+      "description": "便宜后端执行；机械验收失败时升级重跑；不可测时高级模型介入但产出必须是可执行验证。边界 In：升级触发与审计门禁；Out：自由文本评价。",
+      "value": "实测单裁判不可靠（一致率 7.7%），审计必须是可复现验证而非评价。",
+      "customerAndScenarios": "执行 AG；质检 AG。典型路径：执行 → 机械验收 → 失败 → 升级 → 重跑 → 记录 escalation。",
+      "acceptanceCases": [
+        "grep -c '\"event\": \"escalation\"' data/routing-decisions.jsonl >= 1（当前 0 → 标 undelivered，见 WO-TR2-SR-026）",
+        "jq -e '.tests | type == \"array\"' data/artifact-registry.json 退出码 0",
+        "grep -c 'hypothesis' src/metrics/cog-judge.py >= 1",
+        "python3 src/metrics/wo-audit.py --json | jq -e '.escalation_rate != null and .rework_rate != null' 退出码 0"
+      ],
+      "specConstraints": "INV-1 升级必须走 dispatch（PO），不得横向调用；INV-2 事件门控；INV-4 演进须人控。",
+      "submittedBy": "陈小九",
+      "submittedAt": "2026-10-05",
+      "dueAt": "TR2",
+      "status": "in_review",
+      "ft": [
+        "FT-ESCALATE-001 验收失败自动升级并记录",
+        "FT-AUDIT-EXEC-001 审计产出可执行"
+      ]
+    },
+    {
+      "orId": "OR-SAG-006",
+      "title": "推理引擎自我更新（未验证不加载）",
+      "description": "LLM 生成候选程序 → 测试 → shadow → apply(approver) → active。边界 In：注册与执行门禁；Out：模型权重更新。",
+      "value": "agent 能力扩展而不改模型；可审计、可回滚。",
+      "customerAndScenarios": "VP/CCB 审批；执行 AG 加载已验证程序。典型路径：shadow → apply → active → run。",
+      "acceptanceCases": [
+        "python3 -c 'from src.engine.registry import can_run; print(can_run(\"shadow\"))' 输出 False",
+        "approvedBy == source 被拒绝",
+        "python3 -c 'from src.engine.registry import apply; print(apply({\"id\":\"x\",\"tests\":[]}))' 返回拒绝；tests/test_registry.py::TestApplyGate 断言",
+        "同一 artifact 跑 3 次输出恒等"
+      ],
+      "specConstraints": "INV-4 AI 提案不自升级，apply 须 VP/CEO；禁直写 active，默认 shadow（§5.3 online_propose）。",
+      "submittedBy": "陈小九",
+      "submittedAt": "2026-10-05",
+      "dueAt": "TR2",
+      "status": "in_review",
+      "ft": [
+        "FT-EVOL-HUMAN-001 自审批被拒",
+        "FT-EVOL-SHADOW-001 默认 shadow 不可执行"
+      ]
+    },
+    {
+      "orId": "OR-SAG-007",
+      "title": "类脑自学习接口（与陈东项目边界）",
+      "description": "SmartAG 产出已验证推理轨迹数据集作为交接物；模型级自学习归陈东项目。边界 In：轨迹导出；Out：模型训练。",
+      "value": "没有确定性验证，微调数据不可信。",
+      "customerAndScenarios": "陈东类脑项目；VP 看边界。典型路径：verify → trace → export JSONL。",
+      "acceptanceCases": [
+        "jq -e 'has(\"input\") and has(\"program\") and has(\"output\") and has(\"verdict\")' data/neuro-trace.jsonl 每行退出码 0（当前文件不存在 → 标 undelivered）",
+        "grep -c 'SmartAG 负责' docs/09-shared-cognition-architecture.md >= 1 且 grep -c '陈东负责' >= 1 且 grep -c '交接物' >= 1"
+      ],
+      "specConstraints": "接口尚未定义，需 CCB 定义；§5.3 model_propose/model_apply 须审批，禁直写 active。",
+      "submittedBy": "陈小九",
+      "submittedAt": "2026-10-05",
+      "dueAt": "TR2",
+      "status": "in_review",
+      "ft": [
+        "FT-TRACE-EXPORT-001 轨迹可导出且含验证结果"
+      ]
+    },
+    {
+      "orId": "OR-SAG-008",
+      "title": "SmartAG 自身作为演进实验田",
+      "description": "本项目任务走自身路由，产生自身决策账本与 verdict，策略表由自身数据更新。边界 In：dogfooding 闭环；Out：生产业务。",
+      "value": "度量闭环有真实数据，不是空壳。",
+      "customerAndScenarios": "SmartAG 自身；VP 看演进证据。典型路径：任务 → 路由 → 决策 → verdict → 策略更新。",
+      "acceptanceCases": [
+        "grep -c '\"wo_id\": \"R-SAG' data/gateway-log.jsonl >= 1（当前 0 → 标 undelivered，见 WO-TR2-SR-030）",
+        "cheapest-sufficient.json 更新时间晚于最近一次校准"
+      ],
+      "specConstraints": "INV-1 不得横向 spawn；实验田不得绕过 WO 直接写看板绿（§10.3）。",
+      "submittedBy": "陈小九",
+      "submittedAt": "2026-10-05",
+      "dueAt": "TR2",
+      "status": "in_review",
+      "ft": [
+        "FT-DOGFOOD-001 自有任务产生自有决策记录"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>评审总表 · 状态一览</title></head>
+<body><style>
+body{max-width:900px;margin:40px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-size:1.02em;line-height:1.7}
+h2{border-left:4px solid #2c5f8a;padding-left:10px}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95em}
+th,td{border:1px solid #d8e2ec;padding:7px 10px;text-align:left}
+th{background:#eef3f8}
+.st{display:inline-block;border-radius:8px;padding:2px 9px;font-size:.85em}
+.st.open{background:#f4f6f8;color:#556}
+.st.reviewing{background:#fff3e0;color:#8a6100}
+.st.closed{background:#e8f5e9;color:#25653a}
+.st.released{background:#d4e6f7;color:#1a4b73}
+small{color:#888}
+.warn{color:#8a6100;background:#fff6f0;border:1px solid #e6d3c2;border-radius:8px;padding:8px 12px;margin:10px 0}
+code{background:#f4f6f8;padding:2px 6px;border-radius:4px}
+</style>
+<h2>评审总表</h2>
+<small>状态模型可复算：open（无批注/材料未齐）→ reviewing（批注未全部闭环）→ closed（批注全部闭环）→ released（门禁全 pass + 裁决签字 + 无 open 项）</small>
+
+<div id="meta"></div>
+<table id="tbl"><thead><tr><th>篇目</th><th>批注</th><th>未闭环</th><th>严重度</th><th>状态</th></tr></thead><tbody></tbody></table>
+
+<h3>IPD 章节索引</h3>
+<table id="chapters"><thead><tr><th>章节</th><th>名称</th><th>交付件</th><th>批注</th><th>未闭环</th><th>状态</th></tr></thead><tbody></tbody></table>
+
+<h3>门禁</h3>
+<div id="gates"></div>
+
+<h3>工作单 / CCB</h3>
+<div id="wo"></div>
+
+<p><small>真源：reviews-site/data/{annotations,closes,verdicts.log}.jsonl · smartag/data/{gate-results,wo-registry}.jsonl · reports/ccb/*.json<br>复算：<code>curl -s http://127.0.0.1:8300/api/summary</code></small></p>
+
+<script>
+fetch("/api/summary",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  document.getElementById("meta").innerHTML =
+    "<p><small>生成 "+d.generated+" · 篇目 "+d.docs.length+" · 门禁 "+d.gates.total+"（FAIL "+d.gates.fail+"） · WO open "+(d.work_orders.open||0)+"/closed "+(d.work_orders.closed||0)+" · CCB "+d.ccb.length+"</small></p>";
+  document.querySelector("#tbl tbody").innerHTML = d.docs.map(x=>
+    "<tr><td>"+x.doc+"</td><td>"+x.annotations+"</td><td>"+x.annotations_open+"</td><td>"+(x.severities.join(", ")||"—")+"</td><td><span class='st "+x.status+"'>"+x.status+"</span></td></tr>").join("");
+  if (d.chapters) document.querySelector("#chapters tbody").innerHTML = d.chapters.map(c=>
+    "<tr><td>"+c.chapter+"</td><td>"+c.label+"</td><td>"+c.docs.join(", ")+"</td><td>"+c.annotations+"</td><td>"+c.annotations_open+"</td><td><span class='st "+c.status+"'>"+c.status+"</span></td></tr>").join("");
+  document.getElementById("gates").innerHTML = d.gates.fail_list.length
+    ? "<div class='warn'>FAIL "+d.gates.fail+" 条："+d.gates.fail_list.map(g=>g.gate+"（"+(g.ts||"").slice(0,10)+"，跑者 "+(g.run_by||"?")+"）").join(" · ")+"</div>"
+    : "<p><small>全部门禁 pass ✓</small></p>";
+  document.getElementById("wo").innerHTML = "<p>"+
+    "WO：open "+(d.work_orders.open||0)+" / closed "+(d.work_orders.closed||0)+" / rejected "+(d.work_orders.rejected||0)+"<br>"+
+    "CCB："+(d.ccb.map(c=>c.id+" ["+c.status+"，立场 "+c.stances+"，verdict "+(c.verdict||"待签")+"]").join(" · ")||"无")+"</p>";
+}).catch(e=>{document.getElementById("meta").innerHTML="<div class='warn'>/api/summary 不可达："+e.message+"</div>";});
+</script>
+<script src="/shared/live-reload.js?v=1" defer></script>
+</body></html>

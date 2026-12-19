@@ -1,0 +1,19 @@
+{
+  "name": "@vcompany/run-layer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RUN 层（0 层）工具集：run_start / run_wait / run_status / run_result / run_reap —— 调度器问'这次执行怎么样'的唯一入口",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    }
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

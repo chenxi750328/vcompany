@@ -1,0 +1,88 @@
+=== 0. 采样时间 ===
+2026-10-09 14:14:35 CST
+
+=== 1. GPU 总量 / 已用 / 空闲（Strata 服务中的稳态） ===
+NVIDIA GeForce RTX 4090, 24564 MiB, 19966 MiB, 4173 MiB, 76 %
+NVIDIA GeForce RTX 4090, 24564 MiB, 19966 MiB, 4173 MiB, 23 %
+NVIDIA GeForce RTX 4090, 24564 MiB, 19966 MiB, 4173 MiB, 27 %
+NVIDIA GeForce RTX 4090, 24564 MiB, 19966 MiB, 4173 MiB, 21 %
+NVIDIA GeForce RTX 4090, 24564 MiB, 19966 MiB, 4173 MiB, 76 %
+
+=== 2. 嵌入模型显存占用复算（nomic 0.32GB 说法的来源） ===
+-- 磁盘体积（/api/tags 的 size 字段） --
+bge-m3:latest: 1157672605 B = 1104.0 MiB = 1.158 GB
+nomic-embed-text:latest: 274302450 B = 261.6 MiB = 0.274 GB
+-- 常驻显存（/api/ps 的 size_vram） --
+nomic-embed-text:latest: size_vram=323150151 B = 308.2 MiB = 0.323 GB
+   GPU 快照（加载后）: 20718, 3421 MiB
+   GPU 快照（卸载后）: 20718, 3421 MiB
+bge-m3:latest: size_vram=664000265 B = 633.2 MiB = 0.664 GB
+nomic-embed-text:latest: size_vram=323150151 B = 308.2 MiB = 0.323 GB
+   GPU 快照（加载后）: 21780, 2359 MiB
+   GPU 快照（卸载后）: 21780, 2359 MiB
+
+=== 3. 互斥算术复算（Strata 常驻 vs 27B 需求） ===
+GPU total=24564 MiB  used=21780 MiB  free=2359 MiB
+qwen3.8:27b-96k 权重 = 17741871955 B = 16920.0 MiB = 17.74 GB
+27B 上卡所需 > free ?  16920.0 > 2359  => True
+Strata 常驻 + 27B 权重 = 38700.0 MiB  vs total 24564 MiB  => 溢出 14136.0 MiB
+nomic 占整卡比例 = 308.2 MiB / 24564 MiB = 1.25%
+若 27B@96k 需 18.57 GB（原批注值），余量 = 5994 MiB，远大于 nomic 的 308 MiB => 容量上不可能挤出
+
+=== 4. 变体切换（换载真实来源）复算 ===
+-- journal 覆盖窗口（起点=最早一条 ollama 记录） --
+Oct 03 15:38:03 CXS1 oll
+Oct 09 14:15:09 CXS1 oll
+-- 各上下文档位 worker 启动次数（全 journal） --
+     47 -c 98304
+     41 -c 65536
+     16 -c 32768
+     12 -c 8192
+     12 -c 4096
+      9 -c 2048
+      8 -c 16384
+      4 -c 131072
+-- 27B 相关加载行（近 7 天） --
+37
+-- cudaMalloc failed 次数（全 journal） --
+171
+
+=== 5. 互斥强制器实际动作（嵌入模型能否常驻） ===
+{"ts": "2026-10-09T13:06:36.285628", "models": ["bge-m3:latest"], "strata_serving": true, "unloaded": true, "killed_pids": [110524], "policy": "strata-first-hard"}
+{"ts": "2026-10-09T13:22:37.346961", "models": ["nomic-embed-text:latest"], "strata_serving": true, "unloaded": true, "killed_pids": [128927], "policy": "strata-first-hard"}
+{"ts": "2026-10-09T13:32:21.991961", "models": ["bge-m3:latest", "nomic-embed-text:latest"], "strata_serving": true, "unloaded": true, "killed_pids": [140184, 140323], "policy": "strata-first-hard"}
+{"ts": "2026-10-09T13:33:25.864818", "models": ["bge-m3:latest"], "strata_serving": true, "unloaded": true, "killed_pids": [140766], "policy": "strata-first-hard"}
+{"ts": "2026-10-09T13:47:56.090252", "models": ["bge-m3:latest"], "strata_serving": true, "unloaded": true, "killed_pids": [157798], "policy": "strata-first-hard"}
+{"ts": "2026-10-09T13:59:37.617871", "models": ["nomic-embed-text:latest"], "strata_serving": true, "unloaded": true, "killed_pids": [171768], "policy": "strata-first-hard"}
+
+=== 6. 嵌入调用延迟复算（冷 vs 热） ===
+cold embed = 40 ms
+warm embed = 35 ms
+
+=== 7. 当前瓶颈：单步成本（Strata /metrics 实时窗口） ===
+Traceback (most recent call last):
+  File "<string>", line 13, in <module>
+IndexError: list index out of range
+engine: {'model': 'qwen3.8-flash-next-q2_0', 'max_context': 262144, 'kv': 'int8', 'kv_resident': 32768, 'expert_slots': 9890, 'expert_cache_mib': 13038, 'vram_free_mib': 2691, 'arena_mib': 23294, 'conversation_cache_mib': 16384}
+n=12
+prompt_tokens p50=61865.5  prompt_read p50=4376.0  reused p50=47874.5
+prefill_ms p50=15532.5  decode_ms p50=6788.3  output p50=153.0  step_wall_s p50=21.1
+冷 prefill 单价 = 2219.602 ms / 1000 read token  => 每 10K token ≈ 22196.0 s
+
+=== 8. 单步成本（Strata 引擎日志，近 3 小时，逐请求解析） ===
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+
+=== 9. thresholdRatio 现状复算（0.8 是否仍是生效值） ===
+     30                   thresholdRatio: 0.8
+ratio 0.8 -> threshold = 209715 tokens
+ratio 0.6 -> threshold = 157286 tokens
+0.8 与 0.6 阈值差 = 52429 tokens
+按 6.9 s/10K token 冷 prefill 单价，每步节省 ≈ 36.2 s
+
+=== 10. 门禁现状（闭环统计） ===
+annotations=43 replies=15 closed=11 open=32
+FAIL 高severity 未闭环: [5, 12, 30, 31]
+-- 本工作项在 registry 中的状态 --
+"wo_id": "WO-REV-瓶颈归因复算", "title": "瓶颈归因复算", "source_ccb": null, "origin": "评审意见（总裁批注）", "owner": "chenxiaojiu", "acceptance_criteria": ["复算显存/嵌入模型归因，给出当前瓶颈定案与复算命令"], "annotation_seqs": [15], "status": "open", "created_at": "2026-10-09T11:47:34.640345"

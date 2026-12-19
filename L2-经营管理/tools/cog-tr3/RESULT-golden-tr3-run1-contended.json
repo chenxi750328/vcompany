@@ -1,0 +1,1145 @@
+{
+  "facts": [
+    "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+    "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+    "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+    "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+    "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。"
+  ],
+  "queriesA": [
+    [
+      "A1",
+      "我们的评审工作台挂在哪个端口上？"
+    ],
+    [
+      "A2",
+      "向总裁报审要走哪个审批流程代号？"
+    ],
+    [
+      "A3",
+      "本地做语义嵌入用的是哪个模型？"
+    ],
+    [
+      "A4",
+      "训练和推理错峰的窗口定在几点到几点？"
+    ],
+    [
+      "A5",
+      "KV cache 用的什么量化格式？"
+    ]
+  ],
+  "queriesB": [
+    [
+      "B1",
+      "红烧肉的糖色怎么炒才不苦？"
+    ],
+    [
+      "B2",
+      "帮我算一下 17 乘以 23 是多少，并说明速算技巧。"
+    ],
+    [
+      "B3",
+      "明天适合带伞出门吗，气温大概多少？"
+    ]
+  ],
+  "grid": [
+    {
+      "topK": 4,
+      "thr": 0.55,
+      "a": [
+        {
+          "id": "A1",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A2",
+          "injected": true,
+          "skip": null,
+          "tok": 80
+        },
+        {
+          "id": "A3",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A4",
+          "injected": true,
+          "skip": null,
+          "tok": 55
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 5,
+      "bFalse": 0,
+      "costMsList": [
+        61,
+        36,
+        30,
+        35,
+        39
+      ],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 80,
+      "ok": true
+    },
+    {
+      "topK": 4,
+      "thr": 0.65,
+      "a": [
+        {
+          "id": "A1",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A2",
+          "injected": true,
+          "skip": null,
+          "tok": 49
+        },
+        {
+          "id": "A3",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A4",
+          "injected": true,
+          "skip": null,
+          "tok": 55
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "timeout"
+        }
+      ],
+      "aHits": 5,
+      "bFalse": 0,
+      "costMsList": [
+        31,
+        35,
+        29,
+        43,
+        26
+      ],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "timeout"
+      ],
+      "p95Tok": 55,
+      "ok": true
+    },
+    {
+      "topK": 4,
+      "thr": 0.7,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 0,
+      "bFalse": 0,
+      "costMsList": [],
+      "skipReasons": [
+        "timeout",
+        "timeout",
+        "no_hit",
+        "timeout",
+        "timeout",
+        "no_hit",
+        "timeout",
+        "no_hit"
+      ],
+      "p95Tok": 0,
+      "ok": true
+    },
+    {
+      "topK": 4,
+      "thr": 0.8,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 0,
+      "bFalse": 0,
+      "costMsList": [],
+      "skipReasons": [
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "no_hit"
+      ],
+      "p95Tok": 0,
+      "ok": true
+    },
+    {
+      "topK": 4,
+      "thr": 0.85,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "timeout"
+        }
+      ],
+      "aHits": 0,
+      "bFalse": 0,
+      "costMsList": [],
+      "skipReasons": [
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout"
+      ],
+      "p95Tok": 0,
+      "ok": true
+    },
+    {
+      "topK": 8,
+      "thr": 0.55,
+      "a": [
+        {
+          "id": "A1",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        38
+      ],
+      "skipReasons": [
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "no_hit"
+      ],
+      "p95Tok": 52,
+      "ok": true
+    },
+    {
+      "topK": 8,
+      "thr": 0.65,
+      "a": [
+        {
+          "id": "A1",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "timeout"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        65
+      ],
+      "skipReasons": [
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout"
+      ],
+      "p95Tok": 52,
+      "ok": true
+    },
+    {
+      "topK": 8,
+      "thr": 0.7,
+      "a": [
+        {
+          "id": "A1",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "timeout"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        64
+      ],
+      "skipReasons": [
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout"
+      ],
+      "p95Tok": 52,
+      "ok": true
+    },
+    {
+      "topK": 8,
+      "thr": 0.8,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "timeout"
+        }
+      ],
+      "aHits": 0,
+      "bFalse": 0,
+      "costMsList": [],
+      "skipReasons": [
+        "no_hit",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout"
+      ],
+      "p95Tok": 0,
+      "ok": true
+    },
+    {
+      "topK": 8,
+      "thr": 0.85,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "timeout"
+        }
+      ],
+      "aHits": 0,
+      "bFalse": 0,
+      "costMsList": [],
+      "skipReasons": [
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout"
+      ],
+      "p95Tok": 0,
+      "ok": true
+    },
+    {
+      "topK": 16,
+      "thr": 0.55,
+      "a": [
+        {
+          "id": "A1",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "timeout"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        31
+      ],
+      "skipReasons": [
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "no_hit",
+        "timeout"
+      ],
+      "p95Tok": 52,
+      "ok": true
+    },
+    {
+      "topK": 16,
+      "thr": 0.65,
+      "a": [
+        {
+          "id": "A1",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "timeout"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        48
+      ],
+      "skipReasons": [
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout"
+      ],
+      "p95Tok": 52,
+      "ok": true
+    },
+    {
+      "topK": 16,
+      "thr": 0.7,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": true,
+          "skip": null,
+          "tok": 49
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "timeout"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        31
+      ],
+      "skipReasons": [
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout"
+      ],
+      "p95Tok": 49,
+      "ok": true
+    },
+    {
+      "topK": 16,
+      "thr": 0.8,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 0,
+      "bFalse": 0,
+      "costMsList": [],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "timeout",
+        "timeout",
+        "no_hit",
+        "timeout",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 0,
+      "ok": true
+    },
+    {
+      "topK": 16,
+      "thr": 0.85,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "timeout",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "timeout"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "timeout"
+        }
+      ],
+      "aHits": 0,
+      "bFalse": 0,
+      "costMsList": [],
+      "skipReasons": [
+        "no_hit",
+        "timeout",
+        "no_hit",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout",
+        "timeout"
+      ],
+      "p95Tok": 0,
+      "ok": true
+    }
+  ],
+  "best": {
+    "topK": 4,
+    "thr": 0.65,
+    "a": [
+      {
+        "id": "A1",
+        "injected": true,
+        "skip": null,
+        "tok": 52
+      },
+      {
+        "id": "A2",
+        "injected": true,
+        "skip": null,
+        "tok": 49
+      },
+      {
+        "id": "A3",
+        "injected": true,
+        "skip": null,
+        "tok": 52
+      },
+      {
+        "id": "A4",
+        "injected": true,
+        "skip": null,
+        "tok": 55
+      },
+      {
+        "id": "A5",
+        "injected": true,
+        "skip": null,
+        "tok": 47
+      }
+    ],
+    "b": [
+      {
+        "id": "B1",
+        "injected": false,
+        "skip": "no_hit"
+      },
+      {
+        "id": "B2",
+        "injected": false,
+        "skip": "no_hit"
+      },
+      {
+        "id": "B3",
+        "injected": false,
+        "skip": "timeout"
+      }
+    ],
+    "aHits": 5,
+    "bFalse": 0,
+    "costMsList": [
+      31,
+      35,
+      29,
+      43,
+      26
+    ],
+    "skipReasons": [
+      "no_hit",
+      "no_hit",
+      "timeout"
+    ],
+    "p95Tok": 55,
+    "ok": true
+  },
+  "note": "B 类零注入为硬门（R-COG-06 / 失败标准）；A 类 5/5 为 R-COG-02 目标，受 nomic-embed-text 中文语义上限约束"
+}

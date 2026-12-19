@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "injectBudgetTokens": 4096,
+  "budgetProfile": "baseline",
+  "topK": 8,
+  "scoreThreshold": 0.7,
+  "embedEndpoint": "http://127.0.0.1:11888",
+  "embedModel": "nomic-embed-text",
+  "retrieveTimeoutMs": 200,
+  "evictionPolicy": { "highWater": 64, "lowWater": 48, "quoteBoost": 0.3, "boostHalfLifeH": 6 },
+  "storePath": "$DSH_HOME/data/cognition.jsonl",
+  "tracePath": "$DSH_HOME/logs/cognition"
+}

@@ -1,0 +1,76 @@
+# TR1 BOM 与契约 · SmartAG
+
+> 撰写者：陈小九。verdict 留空。
+> 目的：补齐「无 BOM / 无契约 YAML」缺口（评审议题 #5）。
+
+## 1. BOM（物料清单）
+
+| 组件 | 版本 | 来源 | 状态 | 成本口径 |
+|---|---|---|---|---|
+| `src/engine/verifier.py` | 未标 | SmartAG | delivered | 本地，无 API 成本 |
+| `src/gateway/gateway.py` | 未标 | SmartAG | delivered | 本地 |
+| `src/router/` | 未标 | SmartAG | delivered | 路由决策本身无成本 |
+| `subagent-route-bundle` | 0.1 | dptest | delivered | 依赖 `@deepseek-ai/dsh-tools` 0.2.0-rc.2 |
+| `dsh-mobile` | 0.5.5 | 社区（saya-ch, Apache-2.0） | installed | 第三方二进制已移除，仅 UI 适配 |
+| Strata | 0.1.38 | 本地 | 运行中 | 本地推理，RAM 31GiB/35GiB |
+| OLLAMA | serve 11434 | 本地 | 运行中 | 本地 |
+| COG 记忆接口 | 未定义 | COG 项目 | **缺失** | 阻塞 OR-SAG-002 |
+| UsageEvent schema | 未实现 | SmartAG | **缺失** | 阻塞成本审计 |
+
+**缺口如实列**：COG 记忆接口、UsageEvent schema、`attempt`/`dfx` 字段。
+
+## 2. 契约 YAML（L5 runtime-adapter invoke）
+
+```yaml
+contract: runtime-invoke/v1
+schemaRef: submission/runtime-invoke-v1.schema.json
+status: draft          # 待 CCB 批准，不得标 active（INV-4）
+
+invoke:
+  mode: async          # 异步入队，payload → outboxRef
+  required: [taskId, traceId, business, task, actor]
+  idempotency:
+    key: taskId
+    semantics: outbox 以 taskId 幂等
+  traceId:
+    producer: 编排层
+    adapter: 原样附带，不得推断（DFX §3.1）
+  woId:
+    producer: 编排层传入
+    note: 当前由适配器推断，违反 DFX §3.1 → 待改
+
+interfaces_upstream:
+  count: 5
+  whitelist: 4
+  status: 超出白名单，须 CCB 登记
+
+invariants:
+  INV-1: 单一派发
+  INV-2: 贵资源事件门控
+  INV-3: 真源即版本化机读制品，状态不可手改
+  INV-4: 演进须人控（shadow → active，禁直写 active）
+  INV-5: fail-closed
+
+gates:
+  - qa-baseline-run.py --tier ci
+  - qa-delivery-scope-check.py
+  - spec-verify-tr1-or.py
+  - spec-run.py plan --write
+  - spec-plan-gate.py --require-planned
+```
+
+## 3. 一致性检查
+
+| 项 | 期望 | 实际 | 结论 |
+|---|---|---|---|
+| schema 合法 JSON Schema | draft-07 | 是 | 待机读校验 |
+| `additionalProperties` 显式 | 必须 | `false` | 符合 |
+| delivery-scope 与 OR 一致 | 一致 | 待校验 | 校验 AG 产出 |
+| BOM 组件与代码一致 | 一致 | 待校验 | 同上 |
+
+## 4. verdict（留空）
+
+| 项 | verdict | 签字 |
+|---|---|---|
+| BOM 齐套 | ☐ Go ☐ No-Go | ______ |
+| 契约可批准 | ☐ Go ☐ No-Go | ______ |

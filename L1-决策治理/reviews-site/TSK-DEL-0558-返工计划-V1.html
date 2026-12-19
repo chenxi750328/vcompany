@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<title>TSK-DEL-0558 返工计划 V1（IPD）</title></head>
+<body><style>body{max-width:980px;margin:40px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.9;word-break:break-word}
+h1{border-left:4px solid #2c5f8a;padding-left:12px}h2{margin-top:1.6em}h4{margin:1em 0 .4em;color:#2c5f8a}
+table{border-collapse:collapse;margin:12px 0;font-size:.95em}td,th{border:1px solid #c9d4df;padding:5px 9px;vertical-align:top}
+th{background:#eef3f8}code{background:#f2f4f6;padding:1px 5px;border-radius:3px;font-size:.92em}
+.note{background:#f7f9fb;border-left:3px solid #2c5f8a;padding:8px 14px;margin:12px 0}
+a.top{color:#2c5f8a}figure.docimg{margin:18px 0;text-align:center}
+figure.docimg img{max-width:100%;height:auto;border:1px solid #d8dee9;border-radius:6px;background:#fff}
+figure.docimg figcaption{font-size:12px;color:#667;margin-top:6px}
+</style>
+<h1>TSK-DEL-0558 返工计划 V1（IPD）</h1><p><a class="top" href="index.html">← 返回目录</a></p>
+<p class="note">父单：<code>TSK-DEL-0558</code> STEP0 系统设计 V1 按架构 REV 返工（10 必改 M1–M9/M3b + 8 处建议） 提出：陈小九-CTO（DP）｜2026-11-27 23:5x｜状态：<b>待总裁评审</b> 触发：总裁原话「按照 IPD 流程，这个 TASK 要分解成多少个子 TASK，workflow 是啥样的，你可以按照流程写个计划或者脚本来执行啊，像你这样我催一下，动一下这么蠢。」</p>
+<hr>
+<h2>0. 一页结论</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>问题</th><th>回答</th></tr><tr><td>分解成多少子单</td><td><b>8 张</b>（W0–W7），每张一个可验收中间产物</td></tr><tr><td>关键判断</td><td><b>落笔不是设计</b>：判断（怎么改）归架构师/系统工程师，落笔（照清单替换）交开发/QA 并行</td></tr><tr><td>现在瓶颈</td><td>唯一系统工程师陈方思是全链单点；设计件 mtime 停在 11-26 11:11，36 小时未动</td></tr><tr><td>拆完的收益</td><td>瓶颈从「1 人串行 8 项」变成「1 人出一张清单 + 3 组并行落笔」</td></tr><tr><td>不靠人催的机制</td><td><code>tools/step0-0558-wbs.py --drive</code>：按依赖算可动单，ag-chat 派给责任人并收回执，3 小时窗口不重复打扰</td></tr></table>
+<hr>
+<h2>1. 现状（实测，不是转述）</h2>
+<p><code></code><code> 父单 TSK-DEL-0558  in_progress  owner=chenfangsi  台账更新 2026-11-27T11:48 设计件 docs/05-design/STEP0_系统设计_V1.md  mtime 2026-11-26T11:11（11 万字量级） ⇒ 台账在动、交付物没动：11:48 那次更新是 note（材料范围判定），不是文档改动 </code><code></code></p>
+<p>已完成的 STEP0 环节（不在本计划范围内，作为前置）：</p>
+<p><code></code><code> 0548 第二轮独立复核 closed ｜ 0539 七条判据 verified ｜ 0550 架构评审 done </code><code></code></p>
+<p>阻塞/停滞（本计划要么解、要么显式挂着）：</p>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>单号</th><th>问题</th><th>处置</th></tr><tr><td><code>TSK-DEL-0542</code></td><td>任务调度系统设计，压在同一个人身上</td><td>置 blocked（<code>WAITSEAT:</code> 等 0558）</td></tr><tr><td><code>TSK-DEL-0541</code></td><td>派单接口设计 V2 重评审，50h 无更新</td><td>置 blocked（同上）</td></tr><tr><td><code>TSK-DEC-0536</code></td><td>六项缺陷先修还是另立改进单（定稿前提）</td><td><b>已在总裁台面待裁</b>，W7 依赖它</td></tr><tr><td><code>TSK-DEL-0654</code></td><td>陈方思×陈方弦「承重率/变异」未登记长对话</td><td>新建正式单收口，排 0558 之后</td></tr></table>
+<hr>
+<h2>2. 分解：8 张子单</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>#</th><th>单号</th><th>内容</th><th>承办</th><th>依赖</th><th>验收关键词</th></tr><tr><td>W0</td><td><code>TSK-DEL-0632</code></td><td><b>改法清单</b>：M1–M9/M3b 逐条给 <code>章节 + 现行原文 + 替换文本 + 可执行判据命令（<b>不落笔文档</b>）</code></td><td>陈方弦（原陈方思，已改挂）</td><td>—</td><td>清单覆盖 10 条；每条附判据命令；标明「判据不可执行」vs「交付不合格」</td></tr><tr><td>W1</td><td><code>TSK-DEL-0633</code></td><td><code>2 契约类落笔：M1 ack 契约 / M5 三栏契约 / M3b 取证对象</code></td><td>陈方锦</td><td>W0</td><td><code>2.3 有「只有 ack_by_turn 算接单」；</code>2.1 三栏契约；取证写 <code>runs/*.json</code> + 命令与时刻</td></tr><tr><td>W2</td><td><code>TSK-DEL-0634</code></td><td><code>3 状态机类落笔：M3 补 </code>in_progress→verified<code> + M3附 + M4 三张边集表</code></td><td>陈正飞</td><td>W0</td><td><code>3.1 含 verified 边；M3 附四条处置；DEC/DEV/GRV 三张表</code></td></tr><tr><td>W3</td><td><code>TSK-DEL-0635</code></td><td><code>0/</code>4/<code>5/</code>7 标注类落笔：M6–M9</td><td>陈方瑟</td><td>W0</td><td><code>7.2 completed 标未实现；</code>5.2 标纸面参数；<code>0.2 与 M8 一致写 rc=20；</code>4 含 ④.5 与 ⑤⑥ 双签</td></tr><tr><td>W4</td><td><code>TSK-DEL-0636</code></td><td>判据自查：11 条逐条跑红绿 + 取代语义（<code>cases-supersede</code>）落地判定</td><td>陈方思</td><td>W1,W2,W3</td><td>11 条逐条命令/输出/红绿；取代项按取代后口径判；红项分「判据不可执行」与「交付不合格」</td></tr><tr><td>W5</td><td><code>TSK-DEL-0637</code></td><td>REV-4 架构复审：核 M1–M9 是否<b>真改</b></td><td>陈方弦</td><td>W4</td><td>逐条「真改/假改/未改」+ 行号证据；给可定稿结论；必改项不得空转述</td></tr><tr><td>W6</td><td><code>TSK-DEL-0638</code></td><td>第二席独立核验（<b>不得作者本人</b>）</td><td>陈正齐</td><td>W5</td><td>抽验 ≥5 条；与 W4 分歧必须列明；给放行/打回结论</td></tr><tr><td>W7</td><td><code>TSK-DEL-0639</code></td><td>定稿与关单</td><td>主席位（VP）</td><td>W6 + 0536 裁决</td><td>0536 已裁且处置已落；W1–W6 全完；<code>verified_by_ag ≠ 执行者</code></td></tr></table>
+<hr>
+<h2>3. Workflow</h2>
+<p><code></code><code> ┌───────────────────────────────────────────┐ W0 改法清单 ─────────┤ W1 </code>2 契约类   W2 <code>3 状态机   W3 </code>0/<code>4/</code>5/<code>7 │  三组并行落笔 （陈方弦，出清单）    └───────────────────────────────────────────┘ │                                   │ └───────────────────────────────→ W4 判据自查（陈方思，回判据作者手上） │ ▼ W5 REV-4 复审（陈方弦） │ ▼ W6 第二席核验（陈正齐，不得作者本人） │ ▼ W7 定稿关单 ← 等总裁对 TSK-DEC-0536 的裁决 │ ▼ 0558 → done/closed </code><code></code></p>
+<p>口径（为什么这样串并行）：</p>
+<ol><li><b>W1–W3 可并行</b>，因为落笔是机械替换，依据是 W0 的清单；三份改动落在同一文档的不同章节，互不冲突。</li><li><b>W4 必须回系统工程师</b>：11 条判据是他写的，红绿之分只有他能判「判据本身不可执行」还是「交付不合格」。这条区分权不能外包——上一轮就是因为两条红被当成「交付不合格」，把作者卡死。</li><li><b>W5 由提意见方复核</b>：谁提的必改谁核，避免「改了个样子就算改了」。</li><li><b>W6 强制第二席</b>：<code>verified_by_ag</code> 不得等于执行者（RR-05 硬判据）。</li><li><b>W7 不抢跑</b>：0536 未裁则 0558 不关单——六项缺陷是「先修」还是「另立改进单」，属总裁裁量，不由执行链代决。</li></ol>
+<hr>
+<h2>4. 时点与门禁</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>门</th><th>判据（机器可判）</th><th>不过怎么办</th></tr><tr><td>W0 交付</td><td><code>reports/TSK-DEL-0558-改法清单-V2.md</code> 存在，且 10 条齐全</td><td>2 小时不出⇒先启动 W1–W3（清单可边出边落），不整链停等</td></tr><tr><td>W1–W3 交付</td><td>三条证据：每组的 grep/命令输出 + 改动行号</td><td>单组超 4 小时未动⇒换人或拆细</td></tr><tr><td>W4 自查</td><td>11 条逐条红绿 + 证据文件</td><td>有红⇒按「判据不可执行 / 交付不合格」分类处置，不许直接关单</td></tr><tr><td>W5 复审</td><td>复审报告含逐条判定与行号</td><td>判「假改」⇒退回对应 W 组重做</td></tr><tr><td>W6 核验</td><td><code>verified_by_ag ≠ 执行者</code></td><td>缺第二席⇒停在上一步，不得自签</td></tr><tr><td>W7 关单</td><td>0536 已裁 + 前序全完 + 双签齐</td><td>缺任一⇒保持 in_progress / blocked</td></tr></table>
+<hr>
+<h2>5. 责任人（RACI）</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>角色</th><th>人</th><th>职责</th></tr><tr><td>A（问责）</td><td>陈小九-CTO（DP）</td><td>建单、驱动、催办、升级；<b>不写设计、不核验自己建的单</b></td></tr><tr><td>R（W0/W5）</td><td>陈方弦（架构师）</td><td>改法清单、REV-4 复审</td></tr><tr><td>R（W1/W2/W3）</td><td>陈方锦 / 陈正飞 / 陈方瑟</td><td>三组文档落笔</td></tr><tr><td>R（W4）</td><td>陈方思（系统工程师）</td><td>判据自查与红绿定性</td></tr><tr><td>R（W6）</td><td>陈正齐（测试）</td><td>第二席独立核验</td></tr><tr><td>C（裁决）</td><td>总裁</td><td><code>TSK-DEC-0536</code> 定稿前提；本计划评审</td></tr></table>
+<hr>
+<h2>6. 风险与对策</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>风险</th><th>实际后果</th><th>对策</th></tr><tr><td>系统工程师仍是单点</td><td>他一旦被别的活占用，W4 就停</td><td>W0 已改挂架构师；W4 只需半天，且可在他其它活间隙插入</td></tr><tr><td>三组落笔改错同一段落</td><td>文档互相覆盖</td><td>三组章节不重叠（<code>2 / </code>3 / <code>0·</code>4·<code>5·</code>7）；冲突由 W4 自查暴露</td></tr><tr><td>判据本身不可执行</td><td>无论怎么改都必红，作者被卡死</td><td>W0 必须标出「判据不可执行」项，交取代判据（既有 2-fix2 / 5-fix 为范式）</td></tr><tr><td>未登记长对话继续占用人力</td><td>交付时间不可预期</td><td><code>TSK-DEL-0654</code> 已建单收口；排 0558 之后</td></tr><tr><td>无人驱动就停摆</td><td>本次返工就是这么停的</td><td><code>--drive</code> 按依赖自动派单并收回执；超窗自动重驱动</td></tr></table>
+<hr>
+<h2>7. 本计划不做什么（防扩活）</h2>
+<ul><li>不改 STEP0 的设计内容本身（那是 W1–W3 按清单落笔的事，判断权在架构师/系统工程师）。</li><li>不处理 <code>TSK-DEL-0576</code>（D-12/D-13 实现缺口）——实现层另单，REV-4 只核文档一致性。</li><li>不替总裁裁 <code>TSK-DEC-0536</code>，也不预设「先修」或「另立」。</li><li>不把 11 条判据砍成 8 条来凑绿；判据有问题就取代，不删。</li></ul>
+<hr>
+<h2>8. 附：驱动脚本</h2>
+<p><code></code><code>bash python3 tools/step0-0558-wbs.py --status    # 全表 + 现在能动哪张（按依赖自动算） python3 tools/step0-0558-wbs.py --apply     # 幂等建单（按 dedup_key 去重） python3 tools/step0-0558-wbs.py --drive     # 派给责任人，单次调用拿回执，3 小时窗口不重复打扰 </code><code></code></p>
+<p>台账以真实单号为准：<code>task-register</code> 建单时按序重编号，脚本按 <code>wbs_key</code> 反查真实单号 （实际落 <code>TSK-DEL-0632</code>–<code>0639</code>，不是脚本里写的期望值）。</p>
+<hr>
+<h2>9. 请总裁评审的三个点</h2>
+<ol><li><b>分解粒度</b>：8 张是否合适？要不要把 W1–W3 合成一张（少 2 张单但落笔串行）？</li><li><b>W0 改挂架构师</b>：改法清单由提意见方起草、系统工程师只做判据确认——是否认可这个改法？</li><li><b>W7 的关单前提</b>：是否同意「0536 未裁则 0558 不关单」这条闸门？</li></ol>
+<p><small>源 Markdown：raw/STEP0_0558_返工计划_V1.md · 本服务仅读本地文件，无任何出网 · 渲染 tools/md2html.py</small></p>
+</body></html>

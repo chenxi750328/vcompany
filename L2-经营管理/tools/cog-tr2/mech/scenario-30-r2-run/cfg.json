@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "injectBudgetTokens": 4096,
+  "budgetProfile": "baseline",
+  "topK": 4,
+  "scoreThreshold": 0.65,
+  "embedEndpoint": "http://127.0.0.1:11434",
+  "embedModel": "bge-m3",
+  "retrieveTimeoutMs": 200,
+  "evictionPolicy": {
+    "highWater": 64,
+    "lowWater": 48,
+    "quoteBoost": 0.3,
+    "boostHalfLifeH": 6
+  },
+  "storePath": "/home/cx/dptest/tools/cog-tr2/mech/scenario-30-r2-run/store.jsonl",
+  "tracePath": "/home/cx/dptest/tools/cog-tr2/mech/scenario-30-r2-run/logs/cognition",
+  "noHitHintThreshold": 3,
+  "noHitHintEnabled": true
+}

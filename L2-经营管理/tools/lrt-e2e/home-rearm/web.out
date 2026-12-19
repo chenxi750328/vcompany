@@ -1,0 +1,4 @@
+[subagent-route] seeded 317 sessions from disk
+[subagent-route] host hook installed, ledger=/home/cx/dptest/reviews-site/data/subagent-routes.json
+[subagent-route] route_advice registered via defineTool (compiled schema + arg validation)
+dsh web: http://127.0.0.1:3092/?token=HkBr3ER8QvVlqOOEvCXRYJfUrfR8o3dyStLM2gpVXhE

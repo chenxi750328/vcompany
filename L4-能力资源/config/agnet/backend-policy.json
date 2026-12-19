@@ -1,0 +1,64 @@
+{
+ "version": "0.3",
+ "updated_at": "2026-11-18T22:40:00+08:00",
+ "source": "总裁裁定 2026-10-09（v4-pro 太贵，高级档走 Cursor 订阅）+ 2026-10-10 15:4x（SmartAG 后端按任务成本自动选）+ 2026-11-17（本月 Cursor 额度耗光：默认本地 QW，高级档用 DeepSeek Flash，Cursor 本月出局） ｜ 2026-11-18 总裁裁 TSK-DEC-20261176=B：Strata 正式停用，probe/short 档迁 Ollama 本地 QW",
+ "tiers": [
+  {
+   "tier": "probe",
+   "rule": "探针/复算/机械校验/脚本执行",
+   "backend": "ollama",
+   "cost": "0（本地）",
+   "reason": "Strata 已于 2026-11-18 正式停用（总裁裁 TSK-DEC-20261176=B）⇒ 本地零成本档改走 Ollama QW。 原理由：零现金成本，可复算",
+   "model": "qwen3.8:27b-16k（本地 QW，零成本；内存不足时 gemma3:12b 兜底）"
+  },
+  {
+   "tier": "short",
+   "rule": "短文本问答、摘要、格式转换",
+   "backend": "ollama",
+   "cost": "0（本地）",
+   "reason": "Strata 已于 2026-11-18 正式停用（总裁裁 TSK-DEC-20261176=B）⇒ 本地零成本档改走 Ollama QW。 原理由：本地 flash 足够",
+   "model": "qwen3.8:27b-16k（本地 QW，零成本；内存不足时 gemma3:12b 兜底）"
+  },
+  {
+   "tier": "complex",
+   "rule": "复杂推理、长文写作、架构判断",
+   "backend": "deepseek",
+   "model": "deepseek-flash（显示名 DeepSeek-V41-Flash）",
+   "cost": "现金（Flash 档；v4-pro 仍出局——2026-10-09 总裁：pro 太贵）",
+   "reason": "总裁 2026-11-17：高级档用 DeepSeek Flash；Cursor 本月额度耗光出局（2026-10-09 旧裁定「高级档走 Cursor」被本次裁定取代）"
+  },
+  {
+   "tier": "code",
+   "rule": "IDE 级代码改动、多文件重构",
+   "backend": "deepseek",
+   "model": "deepseek-flash（显示名 DeepSeek-V41-Flash）",
+   "cost": "现金（Flash 档）",
+   "reason": "2026-11-17 总裁：Cursor 本月出局 ⇒ 代码/高级档走 DeepSeek Flash；本地 27B 兜底（历史复算：cursor-cli 45200 仅纯文本；cursor-sdk 45202 可工具调用，额度刷新后恢复）",
+   "fallback": "ollama (qwen3.8:27b-128k)"
+  },
+  {
+   "tier": "bigmodel",
+   "rule": "需要 27B 兜底或微调评估",
+   "backend": "ollama",
+   "cost": "0（本地）",
+   "mutex": "strata-first-hard：Strata 服务期间不加载 27B"
+  },
+  {
+   "tier": "fallback",
+   "rule": "最终兜底（零成本）",
+   "backend": "ollama",
+   "cost": "0（本地）",
+   "reason": "本地 QW27B 最终兜底（并发 ≤ 2、冷启动慢）"
+  }
+ ],
+ "default_route": "ollama (本地 QW27B；probe/short 优先 strata)",
+ "cash_policy": "2026-11-17 总裁：高级档用 DeepSeek Flash（现金 Flash 档）；v4-pro 仍出局（太贵）；本地 QW 为默认；Cursor 本月出局（额度耗光，额度刷新后重新启用）",
+ "constraint": "§15：建单/质检/校验须独立 AG 席执行；编排者不自签裁决",
+ "route_usability_evidence": {
+  "cursor-sdk(45202)": "141 tool_call / 33 turn ⇒ 可用",
+  "cursor-cli(45200)": "34 turn 0 tool_call ⇒ 仅纯文本",
+  "cursor-brg(45201)": "34 turn 0 tool_call + 13 次 resource_exhausted ⇒ 不可用",
+  "cursor-*(本月)": "2026-11-17 总裁：本月额度耗光（cursor-sdk 持续 500）⇒ 自动切换本月出局；额度刷新后恢复",
+  "判据": "路线可用性 = tool_call/turn；低于阈值即不可用，必须降级"
+ }
+}

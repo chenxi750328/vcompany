@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>CCB 变更委员会 · 裁决台账</title>
+<style>
+  body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f7fa;color:#1c2733}
+  header{padding:14px 18px;background:#12304a;color:#fff}
+  header h1{margin:0;font-size:18px}
+  header small{color:#9fb6c9}
+  .wrap{padding:16px 18px;max-width:1100px}
+  .card{background:#fff;border:1px solid #c9d6e2;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+  .card h3{margin:0 0 6px;font-size:14px}
+  pre{white-space:pre-wrap;font:12px/1.5 monospace;background:#f2f6fa;border:1px solid #d7e2ec;border-radius:6px;padding:8px}
+  .note{font-size:11px;color:#5a6b7a}
+  .ok{color:#1c7a43}.bad{color:#b02020}
+</style>
+</head>
+<body>
+<header>
+  <h1>CCB 变更委员会 · 裁决台账</h1>
+  <small>真源 <code>/home/cx/dptest/reports/ccb/*.json</code> · 签裁决入口在「总裁待办」页（只有总裁可签，§15 红线）</small>
+</header>
+<div class="wrap">
+  <div id="box">加载中…</div>
+  <div class="note">复算：<code>curl -s http://127.0.0.1:8300/api/ccb</code>；单条：<code>cat /home/cx/dptest/reports/ccb/CCB-20261007-1.json</code></div>
+</div>
+<script>
+(async function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+  var box=document.getElementById("box");
+  try{
+    var d=await fetch("/api/ccb",{cache:"no-store"}).then(r=>r.json());
+    box.innerHTML=d.items.map(x=>'<div class="card"><h3>'+esc(x.id)+' · '+esc(x.topic||'')+'</h3>'
+      +'<div class="note">状态 '+esc(x.status||'open')+' · 裁决 '+esc(x.verdict||'<b class=bad>未签</b>')
+      +' · 签字人 '+esc(x.signed_by||'—')+' · '+esc(x.signed_at||'—')+'</div>'
+      +'<pre>'+esc(JSON.stringify(x,null,2))+'</pre></div>').join("")||"<p>无 CCB 项</p>";
+  }catch(e){ box.innerHTML="<p class=bad>读取失败："+esc(e.message)+"</p>"; }
+})();
+</script>
+</body>
+</html>

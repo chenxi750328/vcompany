@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>问题单 · 经营管理</title>
+<script src="auth-fetch.js"></script>
+<style>
+  :root{--bd:#e4e7ec;--ink:#101828;--sub:#667085;--dim:#98a2b3;--bg:#f7f8fa;--blue:#2c5f8a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:var(--ink);font-size:14px}
+  header{padding:14px 20px 0}
+  h1{margin:0;font-size:19px;font-weight:700}
+  .sub{color:var(--sub);font-size:12.5px;margin-top:3px}
+  .bar{display:flex;gap:8px;align-items:center;padding:12px 20px 0;flex-wrap:wrap}
+  .bar input[type=search],.bar input[type=text],.bar select{font:inherit;font-size:12.5px;padding:5px 10px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--ink)}
+  .bar input[type=search]{width:250px}#who{width:130px}
+  .view{font:inherit;font-size:12.5px;padding:5px 14px;border-radius:20px;cursor:pointer;border:1px solid var(--bd);background:#fff;color:var(--sub)}
+  .view.on{background:#eaf2f8;border-color:var(--blue);color:var(--blue);font-weight:600}
+  .seg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+  .seg button{font:inherit;font-size:12.5px;padding:5px 12px;border:0;background:#fff;color:var(--sub);cursor:pointer}
+  .seg button.on{background:var(--blue);color:#fff}
+  .wrap{padding:12px 20px 30px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #eef1f5;font-size:12.5px;vertical-align:top}
+  th{background:#f4f8fc;color:var(--sub);font-size:12px;font-weight:600}
+  tbody tr{cursor:pointer}tbody tr:hover{background:#f9fbfd}
+  tr:last-child td{border-bottom:none}
+  .pill{font-size:11.5px;padding:1px 8px;border-radius:20px;white-space:nowrap}
+  .st-new{background:#f2f4f7;color:#475467}.st-under_review{background:#fff3e0;color:#8a5a1a}
+  .st-dispatched{background:#e0f2fe;color:#075985}.st-locating{background:#e0f2fe;color:#075985}
+  .st-solution{background:#eaf2f8;color:#2c5f8a}.st-reviewing{background:#fff3e0;color:#8a5a1a}
+  .st-testing{background:#e0f7fa;color:#0e7490}.st-pending_close{background:#fef9c3;color:#854d0e}
+  .st-closed{background:#e8f5e9;color:#25653a}.st-ccb{background:#fde3e3;color:#a33}
+  .muted{color:var(--dim);font-size:12px}
+  .who{font-size:12px;padding:4px 10px;border-radius:20px;background:#f2f4f7;color:var(--sub);white-space:nowrap}
+  .who.on{background:#e7f6ec;color:#1f7a43}
+  .board{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+  .col{min-width:220px;background:#f2f5f9;border:1px solid var(--bd);border-radius:10px;padding:8px}
+  .col h4{margin:0 0 8px;font-size:12.5px;display:flex;justify-content:space-between;color:var(--sub)}
+  .card{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+  .card:hover{border-color:var(--blue)}
+  .card .t{font-size:12.5px;font-weight:600;margin-bottom:3px}
+  .drawer{position:fixed;top:0;right:0;width:min(600px,92vw);height:100vh;background:#fff;border-left:1px solid var(--bd);
+          box-shadow:-8px 0 24px rgba(16,24,40,.08);transform:translateX(100%);transition:transform .18s;overflow-y:auto;z-index:20}
+  .drawer.on{transform:none}
+  .drawer .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:#fff}
+  .drawer .body{padding:12px 16px 40px}
+  .kv{display:grid;grid-template-columns:88px 1fr;gap:6px 10px;font-size:12.5px}
+  .kv .k{color:var(--sub)}
+  .sec{margin:14px 0 6px;font-weight:700;font-size:13px}
+  .btn{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:8px;border:1px solid var(--bd);background:#fff;cursor:pointer}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.danger{color:#b91c1c;border-color:#f3c7c7}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .close{font:inherit;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--sub);line-height:1}
+  .cmt{border-left:2px solid #cfe0ee;padding:4px 0 4px 10px;margin:6px 0;font-size:12.5px}
+  .cmt .meta{font-size:11.5px;color:var(--sub);margin-bottom:2px}
+  .evt{font-size:12px;border-left:2px solid #dbe6ef;padding-left:10px;margin:6px 0}
+  .evt .w{color:var(--sub)}
+  .empty{color:var(--dim);font-size:12.5px;padding:12px 4px}
+  .err{color:#b91c1c;font-size:12.5px}
+  .tip{background:#f4f8fc;border:1px solid #dbe6ef;border-radius:8px;padding:6px 10px;font-size:12px;color:var(--sub);margin-bottom:10px}
+  .num{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-bottom:10px}
+  .num b{font-size:15px}
+  .mask{position:fixed;inset:0;background:rgba(16,24,40,.32);display:none;align-items:center;justify-content:center;z-index:30}
+  .mask.on{display:flex}
+  .modal{background:#fff;border-radius:12px;width:min(520px,92vw);max-height:88vh;overflow-y:auto}
+  .modal .head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--bd)}
+  .modal .body{padding:12px 16px 16px}
+  .modal label{display:block;font-size:12.5px;color:var(--sub);margin:8px 0 3px}
+  .modal input,.modal textarea{width:100%;font:inherit;font-size:13px;padding:6px 9px;border:1px solid var(--bd);border-radius:8px}
+  .modal .req{color:#b91c1c}
+  .modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>问题单</h1>
+  <div class="sub">经营管理　提出 → 测试经理审核 → 分发 → 定位 → 措施 → 评审 → 转测试 → 关闭（异议走 CCB）</div>
+</header>
+
+<div class="bar">
+  <input type="search" id="q" placeholder="搜编号 / 标题 / 提出人 / 描述">
+  <select id="fStatus"><option value="">全部状态</option></select>
+  <span class="view on" data-v="all">全部</span>
+  <span class="view" data-v="waitme">待我审</span>
+  <span class="view" data-v="mine">我提的</span>
+  <span class="view" data-v="aging">久未流转</span>
+  <span class="who" id="whoBadge">身份识别中…</span>
+  <button class="btn" id="btnTok" title="设置/更换写操作令牌（localStorage 本地保存）">令牌</button>
+  <span class="seg"><button data-mode="list" class="on">列表</button><button data-mode="board">看板</button></span>
+  <a href="pb.html" target="_blank" class="muted" style="margin-left:auto">原提单看板 ↗</a>
+  <button class="btn primary" id="btnNew">+ 新建问题单</button>
+</div>
+
+<div class="wrap" id="wrap"></div>
+<div class="drawer" id="drawer"></div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="head"><div style="font-size:15px;font-weight:700">新建问题单</div><button class="close" id="mClose">×</button></div>
+    <div class="body">
+      <div class="tip">R-21：版本号 / 问题描述 / 环境 / 触发条件 / 现场信息 + 标题 + 提出人，缺一即拒。</div>
+      <label>标题 <span class="req">*</span><input id="fTitle" placeholder="一句话说清现象"></label>
+      <label>提出人 <span class="req">*</span><input id="fBy" placeholder="席位名"></label>
+      <label>版本号 <span class="req">*</span><input id="fVer" placeholder="代码/构建版本 或 commit"></label>
+      <label>问题描述 <span class="req">*</span><textarea id="fDesc" rows="3" placeholder="实际现象 vs 期望"></textarea></label>
+      <label>环境 <span class="req">*</span><input id="fEnv" placeholder="机器 / OS / 服务 / 依赖版本"></label>
+      <label>触发条件 <span class="req">*</span><textarea id="fTrig" rows="2" placeholder="复现步骤（越具体越好）"></textarea></label>
+      <label>现场信息 <span class="req">*</span><textarea id="fScene" rows="2" placeholder="日志 / 截图路径 / 报错原文"></textarea></label>
+      <div class="foot"><button class="btn" id="mCancel">取消</button><button class="btn primary" id="mSubmit">提交</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ST = ["new","under_review","dispatched","locating","solution","reviewing","testing","pending_close","closed","ccb"];
+  var ST_CN = {new:"新提交",under_review:"测试经理审核中",dispatched:"已分发",locating:"定位中",solution:"已给措施",
+               reviewing:"评审中",testing:"转测试",pending_close:"待关闭",closed:"已关闭",ccb:"CCB 异议"};
+  var NEXT = {new:["under_review"],under_review:["dispatched"],dispatched:["locating"],locating:["solution"],
+              solution:["reviewing"],reviewing:["testing"],testing:["pending_close"],pending_close:["closed"],closed:[],ccb:[]};
+  var DATA = null, VIEW = "all", MODE = "list";
+
+  function fmt(s){ return (s==null?"":String(s)).replace(/[<>&]/g,function(c){return {"<":"&lt;",">":"&gt;","&":"&amp;"}[c];}); }
+  var IAM = {actor:null, writable:false};
+  function tok(){ try { return localStorage.getItem("cog_token")||""; } catch(e){ return ""; } }
+  function who(){ return IAM.actor || ""; }
+
+  /* 2026-12-04 逐条锚点：/problem.html#PB-20261130-001 直接打开该问题单抽屉 */
+  function setHash(id){
+    try { history.replaceState(null, "", location.pathname + (id ? "#" + id : "")); } catch(e){}
+  }
+  function openFromHash(){
+    var id = (location.hash||"").replace(/^#/,"");
+    if (!id) return;
+    if (!tickets().some(function(x){return x.id===id})) return;
+    openDrawer(id);
+  }
+
+  function load(){
+    fetch("/api/problem-tickets",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      DATA = d;
+      setTimeout(openFromHash, 0);
+      var sel = document.getElementById("fStatus");
+      ST.forEach(function(s){ var o=document.createElement("option"); o.value=s; o.textContent=ST_CN[s]; sel.appendChild(o); });
+      render();
+    }).catch(function(e){ document.getElementById("wrap").innerHTML = "<div class='err'>加载失败："+fmt(e.message)+"</div>"; });
+  }
+
+  function tickets(){ return (DATA.tickets||DATA.problem_tickets||[]); }
+  function agingDays(t){
+    var h = (t.history||[]).slice(-1)[0];
+    if (!h || !h.at) return null;
+    var d = new Date(h.at.replace(" ", "T"));
+    if (isNaN(d)) return null;
+    return Math.floor((Date.now() - d.getTime())/86400000);
+  }
+
+  function filtered(){
+    var q = (document.getElementById("q").value||"").toLowerCase();
+    var st = document.getElementById("fStatus").value;
+    var me = who().toLowerCase();
+    return tickets().filter(function(t){
+      if (q && ((t.id||"")+" "+(t.title||"")+" "+(t.submitted_by||"")+" "+(t.description||"")).toLowerCase().indexOf(q)<0) return false;
+      if (st && t.status!==st) return false;
+      if (VIEW==="waitme" && t.status!=="under_review") return false;
+      if (VIEW==="mine" && (!me || (t.submitted_by||"").toLowerCase().indexOf(me)<0)) return false;
+      if (VIEW==="aging") { var a = agingDays(t); if (!(a!=null && a>=7 && t.status!=="closed")) return false; }
+      return true;
+    });
+  }
+
+  function render(){
+    if (!DATA) return;
+    var rows = filtered();
+    var all = tickets();
+    var w = document.getElementById("wrap");
+    var wait = all.filter(function(t){return t.status==="under_review"}).length;
+    var open = all.filter(function(t){return t.status!=="closed"}).length;
+    var head = "<div class='num'><span>全部 <b>"+all.length+"</b></span><span>未关闭 <b>"+open+"</b></span>"
+      + "<span>待测试经理审核 <b>"+wait+"</b></span><span>当前筛选 <b>"+rows.length+"</b></span>"
+      + "<span class='muted'>数据 "+fmt(DATA.updated||"")+"</span></div>";
+    if (MODE==="list") {
+      w.innerHTML = head + (rows.length? "<table><thead><tr><th style='width:86px'>编号</th><th>标题</th>"
+        + "<th style='width:130px'>状态</th><th style='width:130px'>提出人</th><th style='width:96px'>提出时间</th><th style='width:70px'>停留</th></tr></thead><tbody>"
+        + rows.map(function(t){
+            var a = agingDays(t);
+            return "<tr data-id='"+fmt(t.id)+"'><td><code>"+fmt(t.id)+"</code></td><td>"+fmt(t.title)+"</td>"
+              + "<td><span class='pill st-"+fmt(t.status)+"'>"+(ST_CN[t.status]||t.status)+"</span></td>"
+              + "<td>"+fmt(t.submitted_by||"—")+"</td><td class='muted'>"+fmt((t.submitted_at||"").slice(0,10))+"</td>"
+              + "<td class='muted'>"+(a==null?"—":a+"d")+"</td></tr>";
+          }).join("") + "</tbody></table>" : "<div class='empty'>没有匹配的问题单</div>");
+    } else {
+      w.innerHTML = head + "<div class='board'>" + ST.map(function(s){
+        var items = rows.filter(function(t){return t.status===s});
+        return "<div class='col'><h4><span>"+ST_CN[s]+"</span><span>"+items.length+"</span></h4>"
+          + items.map(function(t){
+              return "<div class='card' data-id='"+fmt(t.id)+"'><div class='t'>"+fmt(t.title)+"</div>"
+                + "<div class='muted'>"+fmt(t.id)+"　"+fmt(t.submitted_by||"")+"</div></div>";
+            }).join("") + "</div>";
+      }).join("") + "</div>";
+    }
+    w.querySelectorAll("tr[data-id], .card[data-id]").forEach(function(el){
+      el.addEventListener("click", function(){ openDrawer(el.dataset.id); });
+    });
+  }
+
+  function openDrawer(id){
+    var t = tickets().filter(function(x){return x.id===id})[0];
+    if (!t) return;
+    var d = document.getElementById("drawer");
+    var rev = t.test_manager_review||{};
+    var h = "<div class='head'><div><div style='font-size:15px;font-weight:700'>"+fmt(t.title)+"</div>"
+      + "<div class='muted'>"+fmt(t.id)+" · <span class='pill st-"+fmt(t.status)+"'>"+(ST_CN[t.status]||t.status)+"</span></div></div>"
+      + "<button class='close' id='dClose'>×</button></div><div class='body'>";
+    h += "<div class='kv'>"
+      + "<div class='k'>提出人</div><div>"+fmt(t.submitted_by||"—")+" <span class='muted'>"+fmt((t.submitted_at||"").slice(0,10))+"</span></div>"
+      + "<div class='k'>版本</div><div>"+fmt(t.version||"—")+"</div>"
+      + "<div class='k'>描述</div><div>"+fmt(t.description||"—")+"</div>"
+      + "<div class='k'>环境</div><div>"+fmt(t.environment||"—")+"</div>"
+      + "<div class='k'>触发步骤</div><div>"+fmt(t.trigger||"—")+"</div>"
+      + "<div class='k'>场景</div><div>"+fmt(t.scene||"—")+"</div>"
+      + "<div class='k'>根因</div><div>"+fmt(t.root_cause||"—")+"</div>"
+      + "<div class='k'>解决措施</div><div>"+fmt(t.solution||"—")+"</div>"
+      + "<div class='k'>遗留问题</div><div>"+fmt(t.open_issues||"—")+"</div>"
+      + "<div class='k'>关联</div><div>"+fmt(Array.isArray(t.related)?(t.related.join(" · ")||"—"):(t.related?String(typeof t.related==="object"?JSON.stringify(t.related):t.related):"—"))+"</div>"
+      + "<div class='k'>测试经理审核</div><div>"+(rev.status?fmt(rev.status)+" · "+fmt(rev.by||"")+" · "+fmt(rev.at||""):"<span class='muted'>未审核</span>")+"</div>"
+      + "</div>";
+
+    h += "<div class='sec'>操作</div>";
+    if (!who()) h += "<div class='tip'>未识别身份：点工具栏「令牌」设置凭据后可操作——写台账必须留操作人，我不替你签。</div>";
+    if (t.status==="under_review") {
+      h += "<div style='display:flex;gap:8px;flex-wrap:wrap'>"
+        + "<button class='btn primary' id='bPass' "+(who()?"":"disabled")+">审核通过（→ 已分发）</button>"
+        + "<button class='btn danger' id='bReject' "+(who()?"":"disabled")+">驳回（→ 新提交）</button></div>";
+    } else if (t.status==="testing" || t.status==="pending_close") {
+      h += "<div style='display:flex;gap:8px;flex-wrap:wrap'>"
+        + "<button class='btn primary' id='bClose' "+(who()?"":"disabled")+">关闭问题单</button></div>"
+        + "<div class='muted' style='margin-top:6px'>关闭人应为提出人（B-10），我不想代你签。</div>";
+    } else if (t.status==="closed") {
+      h += "<div class='muted'>已关闭</div>";
+    } else {
+      h += "<div class='muted'>当前状态的推进由责任人 / 测试席在流程内完成，本页只做审核与关闭两个不放权的动作。</div>";
+    }
+
+    h += "<div class='sec'>评论</div>";
+    var cmts = Array.isArray(t.comments) ? t.comments : [];
+    h += "<div id='cmtList'>" + (cmts.length ? cmts.map(function(c){
+        return "<div class='cmt'><div class='meta'><b>"+fmt(c.by||"")+"</b> <span class='muted'>"+fmt(c.at||"")+"</span></div>"
+          + "<div>"+fmt(c.text||"")+"</div></div>";
+      }).join("") : "<div class='muted'>还没有评论</div>") + "</div>";
+    h += "<div style='display:flex;gap:8px;align-items:flex-start;margin-top:8px'>"
+      + "<textarea id='cmtText' rows='2' placeholder='"+(who()?"说点什么…":"先设置令牌才能评论")+"' "
+      + (who()?"":"disabled")+" style='flex:1;font:inherit;font-size:12.5px;padding:6px 9px;border:1px solid var(--bd);border-radius:8px;resize:vertical'></textarea>"
+      + "<button class='btn primary' id='cmtSend' "+(who()?"":"disabled")+">发送</button></div>";
+
+    h += "<div class='sec'>历史</div>";
+    var hist = (t.history||[]).slice().reverse();
+    h += hist.length ? hist.map(function(e){
+      return "<div class='evt'><b>"+(ST_CN[e.status]||fmt(e.status||e.to||""))+"</b> <span class='w'>"+fmt(e.by||"")+" · "+fmt(e.at||"")+"</span>"
+        + (e.note?"<div>"+fmt(e.note)+"</div>":"")+"</div>";
+    }).join("") : "<div class='muted'>无记录</div>";
+    h += "</div>";
+
+    d.innerHTML = h; d.classList.add("on");
+    setHash(t.id);   /* 2026-12-04 逐条锚点 */
+    document.getElementById("dClose").addEventListener("click", function(){ d.classList.remove("on"); setHash(""); });
+    var cbtn = document.getElementById("cmtSend");
+    if (cbtn) cbtn.addEventListener("click", function(){
+      var el = document.getElementById("cmtText");
+      var txt = (el.value||"").trim();
+      if (!txt) { alert("评论不能为空"); return; }
+      fetch("/api/problem-tickets/"+encodeURIComponent(t.id)+"/comment",
+        {method:"POST", headers:{"Content-Type":"application/json"},
+         body: JSON.stringify({by: who(), text: txt})})
+        .then(function(x){ return x.json().then(function(j){ return {ok:x.ok, j:j}; }); })
+        .then(function(x){
+          if (!x.ok) { alert("失败："+(x.j.error||JSON.stringify(x.j))); return; }
+          el.value = ""; openDrawer(t.id); load();
+        }).catch(function(e){ alert("请求失败："+e.message); });
+    });
+
+    if (document.getElementById("bPass")) document.getElementById("bPass").addEventListener("click", function(){ act(t.id,"review",{verdict:"pass"}); });
+    if (document.getElementById("bReject")) document.getElementById("bReject").addEventListener("click", function(){ act(t.id,"review",{verdict:"reject"}); });
+    if (document.getElementById("bClose")) document.getElementById("bClose").addEventListener("click", function(){ act(t.id,"close",{}); });
+  }
+
+  function act(id, action, extra){
+    var body = Object.assign({by: who(), note: "UI 操作"}, extra||{});
+    fetch("/api/problem-tickets/"+encodeURIComponent(id)+"/"+action,
+      {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(x){
+        if (!x.ok) { alert("失败："+(x.j.error||JSON.stringify(x.j))); return; }
+        document.getElementById("drawer").classList.remove("on");
+        load();
+      }).catch(function(e){ alert("请求失败："+e.message); });
+  }
+
+  document.getElementById("q").addEventListener("input", render);
+  document.getElementById("fStatus").addEventListener("change", render);
+  document.querySelectorAll(".view").forEach(function(v){
+    v.addEventListener("click", function(){
+      document.querySelectorAll(".view").forEach(function(x){x.classList.remove("on")});
+      v.classList.add("on"); VIEW = v.dataset.v; render();
+    });
+  });
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".seg button").forEach(function(x){x.classList.remove("on")});
+      b.classList.add("on"); MODE = b.dataset.mode; render();
+    });
+  });
+  document.getElementById("btnNew").addEventListener("click", function(){
+    document.getElementById("fBy").value = who();
+    document.getElementById("mask").classList.add("on");
+  });
+  document.getElementById("mClose").addEventListener("click", closeModal);
+  document.getElementById("mCancel").addEventListener("click", closeModal);
+  function closeModal(){ document.getElementById("mask").classList.remove("on"); }
+  document.getElementById("mSubmit").addEventListener("click", function(){
+    function v(id){ return (document.getElementById(id).value||"").trim(); }
+    var body = {title:v("fTitle"), submitted_by:v("fBy"), version:v("fVer"), description:v("fDesc"),
+                environment:v("fEnv"), trigger:v("fTrig"), scene:v("fScene")};
+    fetch("/api/problem-tickets",
+      {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(x){
+        if (!x.ok) { alert("被拒："+(x.j.error||JSON.stringify(x.j))); return; }
+        closeModal(); load();
+      }).catch(function(e){ alert("请求失败："+e.message); });
+  });
+
+  function loadIdentity(){
+    var h = tok() ? {"X-Cog-Token": tok()} : {};
+    return fetch("/api/identity", {headers:h, cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      IAM = {actor: d.actor || null, writable: !!d.writable};
+      var b = document.getElementById("whoBadge");
+      if (IAM.actor) { b.textContent = "以 " + IAM.actor + " 身份（凭据认定）"; b.className = "who on"; }
+      else { b.textContent = "未识别身份 · 只读"; b.className = "who"; }
+    }).catch(function(){ IAM = {actor:null, writable:false}; });
+  }
+  document.getElementById("btnTok").addEventListener("click", function(){
+    var t = prompt("粘贴令牌（总裁工作台令牌；仅存本机 localStorage）", tok());
+    if (t === null) return;
+    try { localStorage.setItem("cog_token", t.trim()); } catch(e){}
+    loadIdentity().then(load);
+  });
+
+  loadIdentity().then(load);
+})();
+</script>
+<script src="notify-bell.js" defer></script>
+</body>
+</html>

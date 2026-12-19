@@ -1,0 +1,16 @@
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+const DSH = fs.readFileSync("/home/cx/.dsh-02/url.txt","utf8").trim();
+const b = await chromium.launch({ executablePath: "/home/cx/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome", headless: true, args:["--no-sandbox"] });
+const p = await (await b.newContext({viewport:{width:1700,height:1200}})).newPage();
+const errs=[]; p.on("pageerror", e=>errs.push(String(e).slice(0,200)));
+await p.goto(DSH,{waitUntil:"domcontentloaded"}); await p.waitForTimeout(2500);
+const label = p.locator("text=资源看板").first();
+console.log("label_count", await label.count());
+await label.click(); await p.waitForTimeout(3000);
+const t=await p.evaluate(()=>document.body.innerText);
+console.log("len", t.length);
+for (const kw of ["基础设施","snapshot","资源看板","Token 用量"]) console.log(kw, t.includes(kw));
+console.log("HEAD:", t.replace(/\s+/g," ").slice(0,300));
+console.log("ERRS:", JSON.stringify(errs.slice(-3)));
+await b.close();

@@ -1,0 +1,10 @@
+[Unit]
+Description=WSL stability daily digest timer (09:00 local)
+
+[Timer]
+OnCalendar=*-*-* 09:00:00
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

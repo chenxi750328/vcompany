@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>资源看板 - vcompany</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0f1117;color:#e4e4e7;font-size:14px;line-height:1.6}
+.header{padding:24px 32px 12px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;font-weight:500}
+.count{color:#71717a;font-size:13px}
+.card{margin:0 32px 8px;border:1px solid #27272a;border-radius:12px;padding:12px 16px}
+.card:hover{background:#18181b}
+.card-title{font-weight:500;font-size:16px}
+.card-meta{color:#71717a;margin-top:4px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.badge{border-radius:4px;padding:1px 6px;font-size:11px}
+.badge-active{background:rgba(59,130,246,.12);color:#3b82f6}
+.badge-open{background:#27272a;color:#a1a1aa}
+.role{color:#a1a1aa;font-size:12px}
+.empty{text-align:center;color:#71717a;padding:48px}
+.loading{text-align:center;color:#71717a;padding:48px}
+.error{background:rgba(239,68,68,.08);border-radius:10px;color:#e4e4e7;padding:12px 16px;margin:16px 32px;font-size:13px}
+.tasks{color:#a1a1aa;font-size:12px;margin-top:4px}
+.badge-ok{background:rgba(34,197,94,.14);color:#22c55e}
+.badge-bad{background:rgba(239,68,68,.16);color:#ef4444}
+.dev-row{display:flex;flex-wrap:wrap;gap:4px 16px;padding:3px 0;border-top:1px solid #1c1c20}
+.dev-k{color:#a1a1aa}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>👥 资源看板</h1>
+  <span class="count" id="count"></span>
+</div>
+<div id="infra" class="card" style="margin:0 32px 16px">
+  <div class="card-title">🖥 基础设施状态（与 DSH 同源：/api/resourceboard.infra）</div>
+  <div class="card-meta" id="infra-body"><span class="loading">加载中…</span></div>
+</div>
+<div id="device" class="card" style="margin:0 32px 16px">
+  <div class="card-title">🧰 设备层（现场采集：GPU / 主机 / 磁盘 / 本地模型 / 实验设备）</div>
+  <div id="device-body" class="card-meta"><span class="loading">加载中…</span></div>
+</div>
+<div id="agiface" class="card" style="margin:0 32px 16px">
+  <div class="card-title">📨 AG 接口度量（TASK · 消息收发 · 交互｜冗余与空转，定时统计：tools/ag-interface-metrics.py）</div>
+  <div class="card-meta" id="agif-sum"><span class="loading">加载中…</span></div>
+  <div id="agif-detail" style="margin-top:8px"></div>
+</div>
+<div id="token" class="card" style="margin:0 32px 16px">
+  <div class="card-title">🪙 Token 三桶统计（自动采集：每 5 分钟 /api/token-usage）</div>
+  <div class="card-meta" id="token-sum"><span class="loading">加载中…</span></div>
+  <div id="token-detail" style="margin-top:8px"></div>
+</div>
+<div id="sched" class="card" style="margin:0 32px 16px">
+  <div class="card-title">🧭 调度链健康（自动采集：每 5 分钟 /api/sched-health）</div>
+  <div class="card-meta" id="sched-sum"><span class="loading">加载中…</span></div>
+  <div id="sched-detail" style="margin-top:8px"></div>
+</div>
+<div id="content"><div class="loading">加载中…</div></div>
+<script>
+function renderDevice(d){
+  const box=document.getElementById("device-body");
+  if(!d){box.innerHTML='<span class="badge badge-bad">设备层缺失</span>（生成器未采集 device 段）';return;}
+  const gb=v=>(v/1024).toFixed(1);
+  let h="";
+  // GPU
+  (d.gpu||[]).forEach(g=>{
+    if(g.ok===false||!g.name){
+      h+='<div class="dev-row"><span class="dev-k">GPU</span><span class="badge badge-bad">不可达</span><span>'+(g.error||"nvidia-smi 取不到")+'</span></div>';
+      return;
+    }
+    const pct=g.mem_total_mb?Math.round(100*g.mem_used_mb/g.mem_total_mb):null;
+    h+='<div class="dev-row"><span class="dev-k">GPU</span><b>'+g.name+'</b>'
+      +'<span class="'+(pct>=90?'badge badge-bad':'badge badge-ok')+'">显存 '+gb(g.mem_used_mb)+'/'+gb(g.mem_total_mb)+' GB ('+pct+'%)</span>'
+      +'<span>利用率 '+(g.util_pct==null?'—':g.util_pct+'%')+'</span>'
+      +'<span>温度 '+(g.temp_c==null?'—':g.temp_c+'°C')+'</span>'
+      +'<span class="dev-k">'+(g.source||"")+'</span></div>';
+  });
+  // 主机
+  const c=(d.host||{}).cpu||{}, m=(d.host||{}).mem||{};
+  h+='<div class="dev-row"><span class="dev-k">CPU</span><span>'+c.cores+' 核</span>'
+    +'<span>load '+c.load1+' / '+c.load5+' / '+c.load15+'</span>'
+    +'<span class="'+(c.pct>=85?'badge badge-bad':'badge badge-ok')+'">占用 '+c.pct+'%</span></div>';
+  h+='<div class="dev-row"><span class="dev-k">内存</span><span>已用 '+gb(m.used_mb)+' / '+gb(m.total_mb)+' GB</span>'
+    +'<span class="'+(m.pct>=90?'badge badge-bad':'badge badge-ok')+'">'+(m.pct||0)+'%</span>'
+    +'<span class="dev-k">可用 '+gb(m.avail_mb)+' GB</span></div>';
+  ((d.host||{}).disk||[]).forEach(k=>{
+    if(k.error){h+='<div class="dev-row"><span class="dev-k">磁盘 '+k.path+'</span><span class="badge badge-bad">不可读</span></div>';return;}
+    h+='<div class="dev-row"><span class="dev-k">磁盘 '+k.path+'</span><span>已用 '+k.used_gb+' / '+k.total_gb+' GB</span>'
+      +'<span class="'+(k.pct>=90?'badge badge-bad':'badge badge-ok')+'">'+k.pct+'%</span></div>';
+  });
+  // 本地模型
+  const om=(d.models||{}).ollama||[];
+  const loaded=om.filter(x=>x.loaded).map(x=>x.name).join(", ")||"无";
+  h+='<div class="dev-row"><span class="dev-k">本地模型</span>'
+    +((d.models||{}).provider_up?'<span class="badge badge-ok">ollama 在线</span>':'<span class="badge badge-bad">ollama 不可达</span>')
+    +'<span>'+om.length+' 个</span><span>已加载：'+loaded+'</span></div>';
+  // 实验设备
+  ((d.device_lab)||[]).forEach(x=>{
+    h+='<div class="dev-row"><span class="dev-k">'+x.name+'</span>'
+      +(x.reachable?'<span class="badge badge-ok">可达 '+x.ms+'ms</span>':'<span class="badge badge-bad">不可达</span>')
+      +'<span class="dev-k">'+(x.target||"")+'</span>'
+      +(!x.reachable&&x.err?'<span class="dev-k">'+x.err+'</span>':'')+'</div>';
+  });
+  h+='<div class="dev-row"><span class="dev-k">采集时刻</span><span>'+(d.collected_at||"—")+'</span></div>';
+  box.innerHTML=h;
+}
+
+async function load(){
+  try{
+    const r=await fetch("/api/resourceboard");
+    if(!r.ok)throw new Error(r.status+" "+r.statusText);
+    const d=await r.json();
+    renderDevice(d.device);
+    const seats=d.seats||[];
+    document.getElementById("count").textContent=seats.length+" 个席位";
+    const c=document.getElementById("content");
+    if(!seats.length){c.innerHTML='<div class="empty">暂无席位数据</div>';return;}
+    let html="";
+    seats.forEach(s=>{
+      html+='<div class="card"><div class="card-title">'+(s.name||s.id)+'</div>'
+        +'<div class="card-meta">'
+        +(s.capability?'<span class="role">'+s.capability+'</span>':"")
+        +(s.tier?'<span>'+s.tier+'</span>':"")
+        +(s.status?'<span class="badge '+(s.status==="active"?"badge-active":"badge-open")+'">'+s.status+'</span>':"")
+        +'</div>'
+        +(s.l1_backends?'<div class="card-meta" style="margin-top:4px">后端: '+s.l1_backends+'</div>':"")
+        +(s.l2_role?'<div class="card-meta">角色: '+s.l2_role+'</div>':"")
+        +(s.l3_project?'<div class="card-meta">项目: '+s.l3_project+'</div>':"")
+        +(s.l4_tasks?'<div class="tasks">任务: '+s.l4_tasks+' ('+(s.l4_tasks_count||'0')+'条)</div>':"")
+        +(s.dsh_preset?'<div class="card-meta">Preset: '+s.dsh_preset+'</div>':"")
+        +(s.token_cost_source?'<div class="card-meta">成本: '+s.token_cost_source+'</div>':"")
+        +'</div>';
+    });
+    c.innerHTML=html;
+  }catch(e){
+    document.getElementById("content").innerHTML='<div class="error">加载失败: '+e.message+'</div>';
+  }
+}
+async function loadInfra(){
+  const box=document.getElementById("infra-body");
+  try{
+    const r=await fetch("/api/resourceboard");
+    if(!r.ok)throw new Error(r.status);
+    const payload=await r.json();
+    const d=payload.infra || (await (await fetch("/api/infra-status")).json());
+    const m=d.machine||{}, g=m.gpu||{}, p=d.perf||{}, u=d.usage||{};
+    const units=(d.units||[]).map(x=>x.label+" "+(x.active==="active"?"✅active":"⚠️"+x.active)).join(" · ");
+    const procs=(d.services||[]).map(x=>x.name+" "+x.rssMiB+"MiB/"+(x.cpuPct||0)+"%").join(" · ");
+    const perfText = p.source==="measured" ? "实测 "+p.tokPerSec+" tok/s（"+p.model+"）" : "⚠️ 未实测（"+(p.note||"")+"）";
+    box.innerHTML=
+      '<span>GPU <b>'+(g.usedMiB??"?")+' / '+(g.totalMiB??"?")+' MiB</b>'+(g.utilPct!=null?'（'+g.utilPct+'%）':'')+'</span>'
+     +'<span>内存可用 <b>'+(m.memAvailableMiB??"?")+' MiB</b> / 共 '+(m.memTotalMiB??"?")+' MiB</span>'
+     +'<span>swap 已用 <b>'+(m.swapUsedMiB??"?")+' MiB</b></span>'
+     +'<span>load <b>'+(m.load??"?")+'</b></span>'
+     +'<span>服务：'+units+'</span>'
+     +'<span>进程：'+procs+'</span>'
+     +'<span>27B 性能：'+perfText+'</span>'
+     +'<span>近10分钟 27B 请求 <b>'+(u.proxyRequests10m??"?")+'</b> 次'+(u.lastModel?'（'+u.lastModel+'）':'')+'</span>'
+     +'<span>模型：'+(d.model?.blob||"").slice(9,25)+'… '+(d.model?.sizeGiB||"")+'GiB '+(d.model?.quant||"")+'</span>'
+     +'<span>Strata：'+(d.decommission?.strata?.status||"?")+'</span>';
+  }catch(e){ box.innerHTML='<span class="error">基础设施状态加载失败: '+e.message+'</span>'; }
+}
+
+async function loadAgInterface(){
+  const sum=document.getElementById("agif-sum"), det=document.getElementById("agif-detail");
+  if(!sum) return;
+  try{
+    const payload=await (await fetch("/api/resourceboard")).json();
+    const d=payload.ag_interface||{};
+    if(!d.collected_at){ sum.innerHTML='<span class="badge badge-bad">尚无快照</span>（定时任务未跑过：'+(d.why||"")+'）'; return; }
+    const pct=v=>v==null?"—":(v*100).toFixed(1)+"%";
+    const c=d.chats||{}, g=d.digest||{}, t=d.tasks||{}, tn=d.turns||d.turns===0?d.turns:null;
+    const bad=(d.findings||[]).length;
+    sum.innerHTML=
+      '<span>采集 '+String(d.collected_at).slice(11,16)+'｜域 近'+(d.window?d.window.hours:"?")+'h</span>'
+     +'<span>消息 <b>'+(c.messages??"?")+'</b> 条</span>'
+     +'<span>冗余 <b>'+pct(c.dup_rate)+'</b>（'+(c.dup_messages??"?")+' 条重复投递）</span>'
+     +'<span>未收口 <b>'+pct(c.unclosed_rate)+'</b>｜无回复 '+(c.states&&c.states.acked_no_reply||0)+'</span>'
+     +'<span>合并队列待投 <b>'+(g.pending??"?")+'</b> 条'+(g.pending?'（滞留 '+(g["stale_over_45min"]??0)+'）':'')+'</span>'
+     +'<span>TASK 新建 <b>'+(t.created_in_window??"?")+'</b> / 关闭 <b>'+(t.closed_in_window??"?")+'</b>（在册 '+(t.tasks_total??"?")+'）</span>'
+     +(bad?'<span class="badge badge-bad">坏项 '+bad+'</span>':'<span class="badge">无坏项</span>');
+    let h="";
+    if(d.turns&&d.turns.totals){
+      const tt=d.turns.totals;
+      h+='<div style="margin:6px 0;font-size:13px">交互（'+d.turns.window.from+'~'+d.turns.window.to+'）：轮 '+tt.turns
+        +'｜请求 '+tt.req+'｜工具 '+tt.tools+'｜<b>空转轮 '+tt.idle_turns+'（'+pct(tt.idle_rate)+'）</b></div>';
+      const rows=(d.turns.seats||[]).slice(0,10).map(s=>'<tr><td>'+s.seat+'</td><td>'+s.turns+'</td><td>'+(s.req_per_turn??"—")+'</td><td>'+pct(s.idle_rate)+'</td></tr>').join("");
+      h+='<table style="font-size:12px;border-collapse:collapse"><tr><th align="left">席位</th><th>轮</th><th>请求/轮</th><th>空转率</th></tr>'+rows+'</table>';
+    }else{
+      h+='<div style="font-size:12px;opacity:.7">交互面（轮/空转轮）由 --slow 每 6 小时刷新；当前快照只有快面（消息/TASK/队列）</div>';
+    }
+    (d.findings||[]).forEach(f=>{ h+='<div style="font-size:12px;color:#b00">❌ '+f.kind+'｜'+f.why+'</div>'; });
+    h+='<div style="font-size:11px;opacity:.6;margin-top:6px">口径：'+Object.entries(d.judge||{}).map(([k,v])=>k+"="+v).join("｜")+'</div>';
+    det.innerHTML=h;
+  }catch(e){ sum.innerHTML='<span class="error">接口度量加载失败: '+e.message+'</span>'; }
+}
+loadAgInterface();
+
+async function loadToken(){
+  const sum=document.getElementById("token-sum"), det=document.getElementById("token-detail");
+  if(!sum) return;
+  try{
+    const d=await (await fetch("/api/token-usage")).json();
+    if(d.error){ sum.innerHTML='<span class="error">'+d.error+'</span>'; return; }
+    const f=n=>n>=1e6?(n/1e6).toFixed(2)+"M":(n/1e3).toFixed(1)+"k";
+    const rb=d.run_bucket||{}, sb=d.session_bucket||{}, e=sb.entry||{}, su=sb.subagent||{};
+    sum.innerHTML=
+      '<span>'+d.day+' · 生成 '+String(d.generated||"").slice(11,16)+'</span>'
+     +'<span>RUN 桶 <b>'+f(rb.in||0)+'</b> in / '+f(rb.out||0)+' out · '+(rb.runs||0)+' 次 · ¥'+(rb.cost_cny||0)+'</span>'
+     +'<span>会话入口 <b>'+f(e.in||0)+'</b> in / '+f(e.out||0)+' out · '+(e.sessions||0)+' 会话</span>'
+     +'<span>子代理 <b>'+f(su.in||0)+'</b> in / '+f(su.out||0)+' out · '+(su.sessions||0)+' 会话</span>'
+     +'<span title="'+((d.note||""))+'">口径：三桶互斥可加总</span>';
+    let h="";
+    const bag=rb.by_ag||{}, keys=Object.keys(bag);
+    if(keys.length){
+      h+='<div style="margin:6px 0 2px"><b>按席位（RUN 桶）</b></div><table style="width:100%;font-size:12px"><tr><th align=left>席位</th><th align=right>in</th><th align=right>out</th><th align=right>RUN</th><th align=right>¥</th></tr>';
+      keys.slice(0,10).forEach(k=>{const v=bag[k];h+='<tr><td>'+k+'</td><td align=right>'+f(v.in)+'</td><td align=right>'+f(v.out)+'</td><td align=right>'+v.runs+'</td><td align=right>¥'+v.cost_cny+'</td></tr>';});
+      h+='</table>';
+    }
+    const bt=rb.by_task||{}, tk=Object.keys(bt);
+    if(tk.length){
+      h+='<div style="margin:6px 0 2px"><b>按任务（RUN 桶）</b></div><table style="width:100%;font-size:12px"><tr><th align=left>任务</th><th align=right>in</th><th align=right>out</th><th align=right>RUN</th></tr>';
+      tk.slice(0,10).forEach(k=>{const v=bt[k];h+='<tr><td>'+k+'</td><td align=right>'+f(v.in)+'</td><td align=right>'+f(v.out)+'</td><td align=right>'+v.runs+'</td></tr>';});
+      h+='</table>';
+    }
+    const rows=(e.rows||[]).concat(su.rows||[]).slice(0,12);
+    if(rows.length){
+      h+='<div style="margin:6px 0 2px"><b>会话明细（入口 / 子代理）</b></div><table style="width:100%;font-size:12px"><tr><th align=left>席位</th><th align=left>桶</th><th align=right>in</th><th align=right>out</th><th align=right>req</th><th align=left>发起人</th></tr>';
+      rows.forEach(r=>{h+='<tr><td>'+(r.ag||"?")+'</td><td>'+(r.bucket==="subagent"?"子代理":"入口")+'</td><td align=right>'+f(r.in)+'</td><td align=right>'+f(r.out)+'</td><td align=right>'+(r.req||0)+'</td><td>'+(r.attributable_to||"")+'</td></tr>';});
+      h+='</table>';
+    }
+    det.innerHTML=h;
+  }catch(err){ sum.innerHTML='<span class="error">token 统计加载失败: '+err.message+'</span>'; }
+}
+load();
+loadInfra();
+async function loadSched(){
+  const sum=document.getElementById("sched-sum"), det=document.getElementById("sched-detail");
+  if(!sum) return;
+  try{
+    const d=await (await fetch("/api/sched-health")).json();
+    if(d.error){ sum.innerHTML='<span class="error">'+d.error+'</span>'; return; }
+    const c=d.counts||{}, v=d.verdict||"?";
+    const color=v==="RED"?"#d33":(v==="YELLOW"?"#d80":"#2a2");
+    sum.innerHTML='<span><b style="color:'+color+'">'+v+'</b></span>'
+      +'<span>红 <b>'+c.red+'</b> / 黄 '+c.yellow+'</span>'
+      +'<span>在途 <b>'+c.in_progress+'</b> 单</span>'
+      +'<span>RUN <b>'+c.runs+'</b></span>'
+      +'<span>队列滞留 '+c.queue_pending+'</span>'
+      +'<span>生成 '+String(d.generated||"").slice(11,16)+'</span>';
+    const acts=d.actions||[];
+    const reds=acts.filter(x=>x.sev==="red"), yl=acts.filter(x=>x.sev==="yellow");
+    let yc={}; yl.forEach(x=>yc[x.code]=(yc[x.code]||0)+1);
+    let h="";
+    if(reds.length){
+      h+='<div style="margin:6px 0 2px"><b>红项（必须有人动）</b></div><table style="width:100%;font-size:12px"><tr><th align=left>判据</th><th align=left>任务</th><th align=left>责任</th><th align=left>动作</th></tr>';
+      reds.slice(0,10).forEach(x=>{h+='<tr><td>'+x.code+'</td><td>'+x.task+'</td><td>'+x.owner+'</td><td>'+x.action+'</td></tr>';});
+      h+='</table>';
+    } else { h+='<div style="margin:6px 0;color:#2a2">红项 0：在途单都有 RUN 且都有终态/结果 ✓</div>'; }
+    const ks=Object.keys(yc);
+    if(ks.length){ h+='<div style="margin:6px 0 2px"><b>黄项汇总</b>：'+ks.map(k=>k+'×'+yc[k]).join('、')+'</div>'; }
+    det.innerHTML=h;
+  }catch(e){ sum.innerHTML='<span class="error">加载失败：'+e+'</span>'; }
+}
+loadToken();
+loadSched();
+setInterval(()=>{load();loadInfra();loadToken();loadSched();},30000);
+</script>
+</body>
+</html>

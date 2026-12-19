@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<title>用量归因报告 11-23~11-26</title></head>
+<body><style>body{max-width:980px;margin:40px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.9;word-break:break-word}
+h1{border-left:4px solid #2c5f8a;padding-left:12px}h2{margin-top:1.6em}h4{margin:1em 0 .4em;color:#2c5f8a}
+table{border-collapse:collapse;margin:12px 0;font-size:.95em}td,th{border:1px solid #c9d4df;padding:5px 9px;vertical-align:top}
+th{background:#eef3f8}code{background:#f2f4f6;padding:1px 5px;border-radius:3px;font-size:.92em}
+.note{background:#f7f9fb;border-left:3px solid #2c5f8a;padding:8px 14px;margin:12px 0}
+a.top{color:#2c5f8a}</style>
+<h1>用量归因报告 11-23~11-26</h1><p><a class="top" href="index.html">← 返回目录</a></p>
+<p class="note">⚠️ 数据可信度（2026-11-26 14:38 自检补记，先看这段） 1. 本报告是<b>下界</b>：11-24 金额差 -46.5%、11-25 输入差 -68.8%（日志缺失/割接），与官网对不上。 2. <b>路由名 ≠ 供应商</b>：配置里 <code>deepseek-t1</code> 的 baseURL 是 <code>https://www.autodl.art/api/v1</code>，所以日志里的 provider 名不能直接当"哪家扣钱"。 3. 因此"某天某家花了多少"必须用<b>官网账单</b>为准，本报告的按天结构只能看相对量级。</p>
+<p class="note">轮=同 turn 归并；归属优先级：TASK 号 &gt; 小脑 &gt; 会话间消息 &gt; goal续轮 &gt; 调度唤醒 &gt; 压缩摘要 &gt; 人类指令 &gt; 运行时注入。 token=该轮所有 assistant 消息 cacheRead+input+output，与官方对账同口径。</p>
+<h2>1 按 TASK / 类别（跨席，合计 3.9B）</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>TASK 或类别</th><th>tokens</th><th>占比</th><th>轮次</th></tr><tr><td>[人类指令/其他]</td><td>600.3M</td><td>15.3%</td><td>420</td></tr><tr><td>[会话间消息]</td><td>369.8M</td><td>9.4%</td><td>261</td></tr><tr><td>[小脑事件]</td><td>229.7M</td><td>5.9%</td><td>182</td></tr><tr><td>[goal 续轮]</td><td>191.4M</td><td>4.9%</td><td>90</td></tr><tr><td>TSK-DEL-0558</td><td>125.4M</td><td>3.2%</td><td>116</td></tr><tr><td>[系统/规则注入]</td><td>70.8M</td><td>1.8%</td><td>54</td></tr><tr><td>[调度唤醒]</td><td>67.9M</td><td>1.7%</td><td>94</td></tr><tr><td>TSK-DEL-0432</td><td>61.3M</td><td>1.6%</td><td>27</td></tr><tr><td>TSK-DEL-0532</td><td>49.2M</td><td>1.3%</td><td>19</td></tr><tr><td>TSK-DEL-0440</td><td>48.4M</td><td>1.2%</td><td>28</td></tr><tr><td>TSK-DEL-0539</td><td>45.6M</td><td>1.2%</td><td>32</td></tr><tr><td>TSK-DEC-0529</td><td>45.2M</td><td>1.2%</td><td>21</td></tr><tr><td>TSK-DEL-0443</td><td>44.0M</td><td>1.1%</td><td>30</td></tr><tr><td>TSK-DEL-0465</td><td>42.1M</td><td>1.1%</td><td>16</td></tr><tr><td>TSK-DEL-0548</td><td>41.7M</td><td>1.1%</td><td>18</td></tr><tr><td>TSK-DEL-0421</td><td>41.1M</td><td>1.0%</td><td>14</td></tr><tr><td>TSK-GRV-181850</td><td>41.0M</td><td>1.0%</td><td>16</td></tr><tr><td>TSK-DEC-0348</td><td>40.7M</td><td>1.0%</td><td>13</td></tr><tr><td>TSK-DEL-0455</td><td>40.1M</td><td>1.0%</td><td>27</td></tr><tr><td>TSK-DEL-0404</td><td>39.3M</td><td>1.0%</td><td>7</td></tr></table>
+<h2>2 三席明细</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>分身</th><th>tokens</th><th>轮次</th><th>占比前三</th></tr><tr><td>main</td><td>1219.4M</td><td>869</td><td>[小脑事件] 18.1% · [会话间消息] 8.5% · [人类指令/其他] 4.3%</td></tr><tr><td>DP</td><td>790.2M</td><td>452</td><td>[人类指令/其他] 26.6% · [goal 续轮] 24.2% · [会话间消息] 7.5%</td></tr><tr><td>QWFN2</td><td>17.7M</td><td>43</td><td>[调度唤醒] 61.6% · TSK-DEL-0414 13.1% · TSK-DEC-0515 10.0%</td></tr></table>
+<h2>3 数据质量（先看这段，再决定信哪个数）</h2>
+<ul><li>账实对账（本地 vs 官网）：11-23 输入差 1.4% 可信；<b>11-24 金额差 46.5%、11-25 输入差 68.8%、11-26 AutoDL 差 698% 未修</b>，这三天的钱数不能当结论。</li><li>TASK 号可识别占比：本轮报告已列出；识别不到的一律进类别，不硬摊。</li><li>单次上下文（hit+miss）是计费事实，不等于浪费；是否可降取决于轮次结构与会话割接，需单独实验验证。</li></ul>
+<h2>4 汇总（口径 v2 终值）</h2>
+<ul><li>合计 <b>3.92B tokens / 2588 轮</b>；<b>TASK 级可归属 60.9%</b>（282 个 TASK 吃掉 2.38B），其余按类别归类。</li></ul>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>类别</th><th>tokens</th><th>占比</th><th>轮次</th></tr><tr><td>[人类指令/其他]</td><td>600.3M</td><td>15.3%</td><td>420</td></tr><tr><td>[会话间消息]</td><td>369.8M</td><td>9.4%</td><td>261</td></tr><tr><td>[小脑事件]</td><td>229.7M</td><td>5.9%</td><td>182</td></tr><tr><td>[goal 续轮]</td><td>191.4M</td><td>4.9%</td><td>90</td></tr><tr><td>[系统/规则注入]</td><td>70.8M</td><td>1.8%</td><td>54</td></tr><tr><td>[调度唤醒]</td><td>67.9M</td><td>1.7%</td><td>94</td></tr><tr><td>[运行时注入(无独立指令)]</td><td>3.4M</td><td>0.1%</td><td>7</td></tr></table>
+<p>三席画像（按占比取前四）：</p>
+<ul><li><b>main</b>：1219.4M / 869 轮 ｜ [小脑事件] 18.1% · [会话间消息] 8.5% · [人类指令/其他] 4.3% · TSK-DEC-0359 3.2%</li><li><b>DP</b>：790.2M / 452 轮 ｜ [人类指令/其他] 26.6% · [goal 续轮] 24.2% · [会话间消息] 7.5% · [调度唤醒] 6.3%</li><li><b>QWFN2</b>：17.7M / 43 轮 ｜ [调度唤醒] 61.6% · TSK-DEL-0414 13.1% · TSK-DEC-0515 10.0% · TSK-GRV-181850 4.6%</li></ul>
+<h2>5 结论边界（能说 / 不能说）</h2>
+<ul><li>能说：main 的钱主要被小脑事件(18.1%)与会话间消息(8.5%)驱动；DP 的钱主要在人类指令(26.6%)与 goal 自动续轮(24.2%)；TASK 级合计 60.9%，没有哪个单 TASK 超过 3.2%。</li><li>不能说："会话长度导致贵"——单次上下文是计费事实，不是可归因的浪费项，本报告不再使用该解释。</li><li>不能算：11-24(金额 -46.5%)、11-25(输入 -68.8%)、11-26 AutoDL(+698%) 三天账实误差未修，相关金额不得引用。</li></ul>
+<h2>6 待修清单</h2>
+<ol><li>11-26 AutoDL 金额重复计入（¥758.91 vs 账单 ¥94.99）</li><li>11-24/11-25 日志缺失（割接/归档导致），需从归档源回补或标注不可用</li><li>TASK 级 39.1% 不可归属：这部分只能按类别看，不得硬摊到 TASK</li></ol>
+<p><small>源 Markdown：raw/report-2026-11-23-2026-11-26.md · 本服务仅读本地文件，无任何出网 · 渲染 tools/md2html.py</small></p>
+</body></html>

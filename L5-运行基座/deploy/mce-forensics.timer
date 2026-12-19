@@ -1,0 +1,11 @@
+[Unit]
+Description=MCE forensics fast sampler timer (every 30s + at boot)
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=30s
+AccuracySec=2s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

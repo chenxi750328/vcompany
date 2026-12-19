@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>需求管理 · 经营管理</title>
+<script src="auth-fetch.js"></script>
+<style>
+  :root{--bd:#e4e7ec;--ink:#101828;--sub:#667085;--dim:#98a2b3;--bg:#f7f8fa;--blue:#2c5f8a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:var(--ink);font-size:14px}
+  header{padding:14px 20px 0}
+  h1{margin:0;font-size:19px;font-weight:700}
+  .sub{color:var(--sub);font-size:12.5px;margin-top:3px}
+  .bar{display:flex;gap:8px;align-items:center;padding:12px 20px 0;flex-wrap:wrap}
+  .bar input[type=search],.bar input[type=text],.bar select{font:inherit;font-size:12.5px;padding:5px 10px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--ink)}
+  .bar input[type=search]{width:250px}
+  .bar input#who{width:130px}
+  .view{font:inherit;font-size:12.5px;padding:5px 14px;border-radius:20px;cursor:pointer;border:1px solid var(--bd);background:#fff;color:var(--sub)}
+  .view.on{background:#eaf2f8;border-color:var(--blue);color:var(--blue);font-weight:600}
+  .seg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+  .seg button{font:inherit;font-size:12.5px;padding:5px 12px;border:0;background:#fff;color:var(--sub);cursor:pointer}
+  .seg button.on{background:var(--blue);color:#fff}
+  .wrap{padding:12px 20px 30px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #eef1f5;font-size:12.5px;vertical-align:top}
+  th{background:#f4f8fc;color:var(--sub);font-size:12px;font-weight:600;position:sticky;top:0}
+  tbody tr{cursor:pointer}tbody tr:hover{background:#f9fbfd}
+  tr:last-child td{border-bottom:none}
+  .pill{font-size:11.5px;padding:1px 8px;border-radius:20px;white-space:nowrap}
+  .s-proposed{background:#f2f4f7;color:#475467}.s-ccb_review{background:#fff3e0;color:#8a5a1a}
+  .s-accepted{background:#e0f2fe;color:#075985}.s-rejected{background:#fde3e3;color:#a33}
+  .s-in_progress{background:#dcfce7;color:#166534}.s-delivered{background:#e8f5e9;color:#25653a}
+  .s-canceled{background:#f2f4f7;color:#98a2b3}
+  .muted{color:var(--dim);font-size:12px}
+  .who{font-size:12px;padding:4px 10px;border-radius:20px;background:#f2f4f7;color:var(--sub);white-space:nowrap}
+  .who.on{background:#e7f6ec;color:#1f7a43}
+  .board{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+  .col{min-width:230px;background:#f2f5f9;border:1px solid var(--bd);border-radius:10px;padding:8px}
+  .col h4{margin:0 0 8px;font-size:12.5px;display:flex;justify-content:space-between;color:var(--sub)}
+  .card{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:pointer}
+  .card:hover{border-color:var(--blue)}
+  .card .t{font-size:12.5px;font-weight:600;margin-bottom:3px}
+  .drawer{position:fixed;top:0;right:0;width:min(560px,92vw);height:100vh;background:#fff;border-left:1px solid var(--bd);
+          box-shadow:-8px 0 24px rgba(16,24,40,.08);transform:translateX(100%);transition:transform .18s;overflow-y:auto;z-index:20}
+  .drawer.on{transform:none}
+  .drawer .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:#fff}
+  .drawer .body{padding:12px 16px 40px}
+  .kv{display:grid;grid-template-columns:84px 1fr;gap:6px 10px;font-size:12.5px}
+  .kv .k{color:var(--sub)}
+  .sec{margin:14px 0 6px;font-weight:700;font-size:13px}
+  .btn{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:8px;border:1px solid var(--bd);background:#fff;cursor:pointer}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.danger{color:#b91c1c;border-color:#f3c7c7}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .close{font:inherit;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--sub);line-height:1}
+  .cmt{border-left:2px solid #cfe0ee;padding:4px 0 4px 10px;margin:6px 0;font-size:12.5px}
+  .cmt .meta{font-size:11.5px;color:var(--sub);margin-bottom:2px}
+  .evt{font-size:12px;border-left:2px solid #dbe6ef;padding-left:10px;margin:6px 0}
+  .evt .w{color:var(--sub)}
+  .empty{color:var(--dim);font-size:12.5px;padding:12px 4px}
+  .err{color:#b91c1c;font-size:12.5px}
+  .tip{background:#f4f8fc;border:1px solid #dbe6ef;border-radius:8px;padding:6px 10px;font-size:12px;color:var(--sub);margin-bottom:10px}
+  .mask{position:fixed;inset:0;background:rgba(16,24,40,.32);display:none;align-items:center;justify-content:center;z-index:30}
+  .mask.on{display:flex}
+  .modal{background:#fff;border-radius:12px;width:min(520px,92vw);max-height:88vh;overflow-y:auto}
+  .modal .head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--bd)}
+  .modal .body{padding:12px 16px 16px}
+  .modal label{display:block;font-size:12.5px;color:var(--sub);margin:8px 0 3px}
+  .modal input,.modal textarea{width:100%;font:inherit;font-size:13px;padding:6px 9px;border:1px solid var(--bd);border-radius:8px}
+  .modal .req{color:#b91c1c}
+  .modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>需求管理</h1>
+  <div class="sub">经营管理　提出 → CCB 评审 → IPD 落地 → 交付（需求状态是唯一真值）</div>
+</header>
+
+<div class="bar">
+  <input type="search" id="q" placeholder="搜编号 / 标题 / 提出者 / 场景">
+  <select id="fStatus"><option value="">全部状态</option></select>
+  <select id="fTrack"><option value="">全部轨道</option><option value="full">full 大版本</option><option value="simplified">simplified 简化</option></select>
+  <span class="view on" data-v="all">全部</span>
+  <span class="view" data-v="overdue">超期</span>
+  <span class="view" data-v="ccb">待 CCB</span>
+  <span class="view" data-v="mine">我的</span>
+  <span class="who" id="whoBadge">身份识别中…</span>
+  <button class="btn" id="btnTok" title="设置/更换写操作令牌（localStorage 本地保存）">令牌</button>
+  <span class="seg"><button data-mode="list" class="on">列表</button><button data-mode="board">看板</button></span>
+  <a href="reqboard.html" target="_blank" class="muted" style="margin-left:auto">分解树 ↗</a>
+  <button class="btn primary" id="btnNew">+ 新建需求</button>
+</div>
+
+<div class="wrap" id="wrap"></div>
+<div class="drawer" id="drawer"></div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="head"><div style="font-size:15px;font-weight:700">新建需求</div><button class="close" id="mClose">×</button></div>
+    <div class="body">
+      <div class="tip">R-22 五要素缺一即拒（提出者 / 场景 / 价值 / 用例 / 期望交付），服务端会再校验一次。</div>
+      <label>标题 <span class="req">*</span><input id="fTitle" placeholder="一句话说清要什么"></label>
+      <label>提出者 <span class="req">*</span><input id="fProposer" placeholder="席位名（总裁提需求就写「总裁」）"></label>
+      <label>需求场景 <span class="req">*</span><textarea id="fScenario" rows="2" placeholder="什么时候、什么场景需要"></textarea></label>
+      <label>需求价值 <span class="req">*</span><textarea id="fValue" rows="2" placeholder="解决什么价值（客户/成本/差异点）"></textarea></label>
+      <label>use case <span class="req">*</span><textarea id="fUsercase" rows="2" placeholder="用户使用路径 / 验收用例"></textarea></label>
+      <label>期望交付时间 <span class="req">*</span><input id="fDue" placeholder="如 2026-12-31 或「随 REQ-001 一并交付」"></label>
+      <label>目标版本 <input id="fVer" placeholder="可不填，CCB 接纳时定"></label>
+      <div class="foot"><button class="btn" id="mCancel">取消</button><button class="btn primary" id="mSubmit">提交</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ST = ["proposed","ccb_review","accepted","rejected","in_progress","delivered","canceled"];
+  var ST_CN = {proposed:"待评审",ccb_review:"CCB 评审中",accepted:"已接纳",rejected:"已驳回",
+               in_progress:"IPD 进行中",delivered:"已交付",canceled:"已取消"};
+  var NEXT = {proposed:["ccb_review","canceled"],ccb_review:["accepted","rejected"],
+              accepted:["in_progress"],in_progress:["delivered"],rejected:[],delivered:[],canceled:[]};
+  var DATA = null, VIEW = "all", MODE = "list", CUR = null;
+
+  function trackOf(r){
+    var v = r.ipd_track;
+    if (v && typeof v === "object") return String(v.track||v.value||"") + (v.note?"（"+v.note+"）":"");
+    return String(v==null?"":v);
+  }
+  function refsOf(r){
+    var v = r.tree_refs;
+    if (!v) return "—";
+    if (Array.isArray(v)) return v.join(" · ") || "—";
+    if (typeof v === "object") {
+      var out = [];
+      ["or","sr","ar","feature"].forEach(function(k){
+        if (Array.isArray(v[k]) && v[k].length) out.push(k.toUpperCase()+": "+v[k].join(","));
+      });
+      return out.join(" · ") || "—";
+    }
+    return String(v);
+  }
+  function short(v){ v=String(v||""); return v.length>26 ? v.slice(0,26)+"…" : v; }
+  function fmt(s){ return (s==null?"":String(s)).replace(/[<>&]/g,function(c){return {"<":"&lt;",">":"&gt;","&":"&amp;"}[c];}); }
+  var IAM = {actor:null, writable:false};
+  function tok(){ try { return localStorage.getItem("cog_token")||""; } catch(e){ return ""; } }
+  function who(){ return IAM.actor || ""; }
+
+  /* 2026-12-04 逐条锚点：/req.html#REQ-003 直接打开该单抽屉（飞书推送链接用） */
+  function setHash(id){
+    try {
+      var u = location.pathname + (id ? "#" + id : "");
+      history.replaceState(null, "", u);
+    } catch(e){}
+  }
+  function openFromHash(){
+    var id = (location.hash||"").replace(/^#/,"");
+    if (!id) return;
+    if (!(DATA.requirements||[]).some(function(x){return x.id===id})) return;
+    openDrawer(id);
+  }
+
+  function load(){
+    fetch("/api/requirement-board",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      DATA = d;
+      setTimeout(openFromHash, 0);
+      var sel = document.getElementById("fStatus");
+      ST.forEach(function(s){ var o=document.createElement("option"); o.value=s; o.textContent=ST_CN[s]; sel.appendChild(o); });
+      render();
+    }).catch(function(e){ document.getElementById("wrap").innerHTML = "<div class='err'>加载失败："+fmt(e.message)+"</div>"; });
+  }
+
+  function filtered(){
+    var q = (document.getElementById("q").value||"").toLowerCase();
+    var st = document.getElementById("fStatus").value;
+    var tr = document.getElementById("fTrack").value;
+    var me = who();
+    var today = new Date().toISOString().slice(0,10);
+    return (DATA.requirements||[]).filter(function(r){
+      if (q && (r.id+" "+(r.title||"")+" "+(r.proposer||"")+" "+(r.scenario||"")+" "+(r.value||"")).toLowerCase().indexOf(q)<0) return false;
+      if (st && r.status!==st) return false;
+      if (tr && trackOf(r).indexOf(tr)<0) return false;
+      if (VIEW==="overdue" && !(r.due && r.due < today && r.status!=="delivered" && r.status!=="canceled")) return false;
+      if (VIEW==="ccb" && r.status!=="ccb_review" && r.status!=="proposed") return false;
+      if (VIEW==="mine") { if (!me) return false;
+        var s = (r.owner||"")+" "+(r.proposer||"");
+        if (s.toLowerCase().indexOf(me.toLowerCase())<0) return false; }
+      return true;
+    });
+  }
+
+  function render(){
+    if (!DATA) return;
+    var rows = filtered();
+    var w = document.getElementById("wrap");
+    var head = "<div class='tip'>共 "+rows.length+" 条（全量 "+((DATA.requirements||[]).length)+"）　·　数据 "+fmt(DATA.updated||"")
+      + "　·　状态流转会写台账（by 必填）</div>";
+    if (MODE==="list") {
+      w.innerHTML = head + (rows.length? "<table><thead><tr>"
+        + "<th style='width:104px'>编号</th><th>标题</th><th style='width:88px'>状态</th><th style='width:120px'>负责人</th>"
+        + "<th style='width:96px'>期望交付</th><th style='width:96px'>目标版本</th><th style='width:84px'>IPD 轨道</th><th style='width:110px'>CCB</th>"
+        + "</tr></thead><tbody>"
+        + rows.map(function(r){
+            var cc = r.ccb_review||{};
+            return "<tr data-id='"+fmt(r.id)+"'><td><code>"+fmt(r.id)+"</code></td><td>"+fmt(r.title)
+              + "<div class='muted'>"+fmt(r.proposer||"")+"</div></td>"
+              + "<td><span class='pill s-"+fmt(r.status)+"'>"+(ST_CN[r.status]||r.status)+"</span></td>"
+              + "<td>"+fmt(r.owner||"—")+"</td><td class='muted'>"+fmt(r.due||"—")+"</td>"
+              + "<td class='muted'>"+fmt(r.target_version||"—")+"</td>"
+              + "<td class='muted' title='"+fmt(trackOf(r))+"' style='max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>"+fmt(short(trackOf(r))||"—")+"</td>"
+              + "<td class='muted'>"+(cc.verdict?(fmt(cc.verdict)+" "+fmt(cc.version||"")):"—")+"</td></tr>";
+          }).join("") + "</tbody></table>" : "<div class='empty'>没有匹配的需求</div>");
+    } else {
+      w.innerHTML = head + "<div class='board'>" + ST.map(function(s){
+        var items = rows.filter(function(r){return r.status===s});
+        return "<div class='col'><h4><span>"+ST_CN[s]+"</span><span>"+items.length+"</span></h4>"
+          + items.map(function(r){
+              return "<div class='card' data-id='"+fmt(r.id)+"'><div class='t'>"+fmt(r.title)+"</div>"
+                + "<div class='muted'>"+fmt(r.id)+"　"+fmt(r.owner||"未指派")+"　"+fmt(r.due||"")+"</div></div>";
+            }).join("") + "</div>";
+      }).join("") + "</div>";
+    }
+    w.querySelectorAll("tr[data-id], .card[data-id]").forEach(function(el){
+      el.addEventListener("click", function(){ openDrawer(el.dataset.id); });
+    });
+  }
+
+  function openDrawer(id){
+    CUR = id;
+    var r = (DATA.requirements||[]).filter(function(x){return x.id===id})[0];
+    if (!r) return;
+    var cc = r.ccb_review||{};
+    var d = document.getElementById("drawer");
+    var can = NEXT[r.status]||[];
+    var h = "<div class='head'><div><div style='font-size:15px;font-weight:700'>"+fmt(r.title)+"</div>"
+      + "<div class='muted'>"+fmt(r.id)+" · <span class='pill s-"+fmt(r.status)+"'>"+(ST_CN[r.status]||r.status)+"</span></div></div>"
+      + "<button class='close' id='dClose'>×</button></div><div class='body'>";
+    h += "<div class='kv'>"
+      + "<div class='k'>提出者</div><div>"+fmt(r.proposer||"—")+"</div>"
+      + "<div class='k'>负责人</div><div>"+fmt(r.owner||"—")+"</div>"
+      + "<div class='k'>场景</div><div>"+fmt(r.scenario||"—")+"</div>"
+      + "<div class='k'>价值</div><div>"+fmt(r.value||"—")+"</div>"
+      + "<div class='k'>用例</div><div>"+fmt(r.usercase||"—")+"</div>"
+      + "<div class='k'>期望交付</div><div>"+fmt(r.due||"—")+"</div>"
+      + "<div class='k'>目标版本</div><div>"+fmt(r.target_version||"—")+"</div>"
+      + "<div class='k'>IPD 轨道</div><div>"+fmt(trackOf(r)||"—")+"　<span class='muted'>"+fmt(r.track_note||"")+"</span></div>"
+      + "<div class='k'>CCB</div><div>"+(cc.verdict?(fmt(cc.verdict)+" · "+fmt(cc.version||"")+" · "+fmt(cc.by||"")+" · "+fmt(cc.at||"")):"<span class='muted'>未评审</span>")+"</div>"
+      + "<div class='k'>追溯</div><div>"+fmt(refsOf(r))+"</div>"
+      + "</div>";
+
+    // 动作：状态流转
+    h += "<div class='sec'>操作</div>";
+    if (!who()) h += "<div class='tip'>未识别身份：点工具栏「令牌」设置凭据后可操作——写台账必须留操作人，我不替你签。</div>";
+    if (can.length) {
+      h += "<div style='display:flex;gap:8px;flex-wrap:wrap'>" + can.map(function(s){
+        return "<button class='btn primary' data-to='"+s+"' "+(who()?"":"disabled")+">→ "+ST_CN[s]+"</button>";
+      }).join("") + "</div>";
+    } else h += "<div class='muted'>该状态无后续流转</div>";
+
+    if (r.status==="ccb_review"||r.status==="proposed") {
+      h += "<div class='sec'>CCB 裁决</div><div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center'>"
+        + "<input type='text' id='ccbVer' placeholder='接纳版本，如 V100R001C13' style='font:inherit;font-size:12.5px;padding:5px 10px;border:1px solid var(--bd);border-radius:8px'>"
+        + "<button class='btn primary' id='ccbYes' "+(who()?"":"disabled")+">接纳</button>"
+        + "<button class='btn danger' id='ccbNo' "+(who()?"":"disabled")+">驳回</button></div>";
+    }
+
+    // 评论（2026-12-04 总裁「加」）
+    h += "<div class='sec'>评论</div>";
+    var cmts = Array.isArray(r.comments) ? r.comments : [];
+    h += "<div id='cmtList'>" + (cmts.length ? cmts.map(function(c){
+        return "<div class='cmt'><div class='meta'><b>"+fmt(c.by||"")+"</b> <span class='muted'>"+fmt(c.at||"")+"</span></div>"
+          + "<div>"+fmt(c.text||"")+"</div></div>";
+      }).join("") : "<div class='muted'>还没有评论</div>") + "</div>";
+    h += "<div style='display:flex;gap:8px;align-items:flex-start;margin-top:8px'>"
+      + "<textarea id='cmtText' rows='2' placeholder='"+(who()?"说点什么…（会记 iframe/是谁/何时）":"先设置令牌才能评论")+"' "
+      + (who()?"":"disabled")+" style='flex:1;font:inherit;font-size:12.5px;padding:6px 9px;border:1px solid var(--bd);border-radius:8px;resize:vertical'></textarea>"
+      + "<button class='btn primary' id='cmtSend' "+(who()?"":"disabled")+">发送</button></div>";
+
+    // 历史
+    h += "<div class='sec'>历史</div>";
+    var hist = (r.history||[]).slice().reverse();
+    h += hist.length ? hist.map(function(e){
+      return "<div class='evt'><b>"+fmt(e.action||"")+"</b> <span class='w'>"+fmt(e.by||"")+" · "+fmt(e.at||"")+"</span>"
+        + (e.note?"<div>"+fmt(e.note)+"</div>":"")+"</div>";
+    }).join("") : "<div class='muted'>无记录</div>";
+
+    h += "</div>";
+    d.innerHTML = h;
+    d.classList.add("on");
+    setHash(r.id);   /* 2026-12-04 逐条锚点：打开即改 URL，复制出去能直接落到这张单 */
+    document.getElementById("dClose").addEventListener("click", function(){ d.classList.remove("on"); setHash(""); });
+
+    var cbtn = document.getElementById("cmtSend");
+    if (cbtn) cbtn.addEventListener("click", function(){
+      var el = document.getElementById("cmtText");
+      var txt = (el.value||"").trim();
+      if (!txt) { alert("评论不能为空"); return; }
+      fetch("/api/requirement-board/requirements/"+encodeURIComponent(r.id)+"/comment",
+        {method:"POST", headers:{"Content-Type":"application/json"},
+         body: JSON.stringify({by: who(), text: txt})})
+        .then(function(x){ return x.json().then(function(j){ return {ok:x.ok, j:j}; }); })
+        .then(function(x){
+          if (!x.ok) { alert("失败："+(x.j.error||JSON.stringify(x.j))); return; }
+          el.value = ""; openDrawer(r.id); load();
+        }).catch(function(e){ alert("请求失败："+e.message); });
+    });
+
+    d.querySelectorAll("button[data-to]").forEach(function(b){
+      b.addEventListener("click", function(){
+        postStatus(r.id, b.dataset.to);
+      });
+    });
+    if (document.getElementById("ccbYes")) {
+      document.getElementById("ccbYes").addEventListener("click", function(){ postCCB(r.id,"accepted"); });
+      document.getElementById("ccbNo").addEventListener("click", function(){ postCCB(r.id,"rejected"); });
+    }
+  }
+
+  function postStatus(id, to){
+    var body = {by: who(), status: to, note: "UI 流转", base_rev: (DATA.requirements.filter(function(x){return x.id===id})[0]||{}).rev};
+    fetch("/api/requirement-board/requirements/"+encodeURIComponent(id)+"/status",
+      {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(x){
+        if (!x.ok) { alert("失败："+(x.j.error||JSON.stringify(x.j))); return; }
+        closeThen("状态已改为 "+ST_CN[to]);
+      }).catch(function(e){ alert("请求失败："+e.message); });
+  }
+  function postCCB(id, verdict){
+    var ver = (document.getElementById("ccbVer")||{}).value || "";
+    if (verdict==="accepted" && !ver.trim()) { alert("接纳必须写版本号（R-23）"); return; }
+    var body = {by: who(), verdict: verdict, version: ver.trim(), note: "UI CCB 裁决"};
+    fetch("/api/requirement-board/requirements/"+encodeURIComponent(id)+"/ccb",
+      {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(x){
+        if (!x.ok) { alert("失败："+(x.j.error||JSON.stringify(x.j))); return; }
+        closeThen("CCB 已"+(verdict==="accepted"?"接纳":"驳回"));
+      }).catch(function(e){ alert("请求失败："+e.message); });
+  }
+  function closeThen(msg){
+    document.getElementById("drawer").classList.remove("on");
+    load();
+    if (msg) console.log(msg);
+  }
+
+  document.getElementById("q").addEventListener("input", render);
+  document.getElementById("fStatus").addEventListener("change", render);
+  document.getElementById("fTrack").addEventListener("change", render);
+  document.querySelectorAll(".view").forEach(function(v){
+    v.addEventListener("click", function(){
+      document.querySelectorAll(".view").forEach(function(x){x.classList.remove("on")});
+      v.classList.add("on"); VIEW = v.dataset.v; render();
+    });
+  });
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".seg button").forEach(function(x){x.classList.remove("on")});
+      b.classList.add("on"); MODE = b.dataset.mode; render();
+    });
+  });
+  document.getElementById("btnNew").addEventListener("click", function(){
+    document.getElementById("fProposer").value = who();
+    document.getElementById("mask").classList.add("on");
+  });
+  document.getElementById("mClose").addEventListener("click", closeModal);
+  document.getElementById("mCancel").addEventListener("click", closeModal);
+  function closeModal(){ document.getElementById("mask").classList.remove("on"); }
+  document.getElementById("mSubmit").addEventListener("click", function(){
+    function v(id){ return (document.getElementById(id).value||"").trim(); }
+    var body = {title:v("fTitle"), proposer:v("fProposer"), scenario:v("fScenario"),
+                value:v("fValue"), usercase:v("fUsercase"), due:v("fDue"), target_version:v("fVer")};
+    fetch("/api/requirement-board/requirements",
+      {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(x){
+        if (!x.ok) { alert("被拒："+(x.j.error||JSON.stringify(x.j))); return; }
+        closeModal(); load();
+      }).catch(function(e){ alert("请求失败："+e.message); });
+  });
+
+  function loadIdentity(){
+    var h = tok() ? {"X-Cog-Token": tok()} : {};
+    return fetch("/api/identity", {headers:h, cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      IAM = {actor: d.actor || null, writable: !!d.writable};
+      var b = document.getElementById("whoBadge");
+      if (IAM.actor) { b.textContent = "以 " + IAM.actor + " 身份（凭据认定）"; b.className = "who on"; }
+      else { b.textContent = "未识别身份 · 只读"; b.className = "who"; }
+    }).catch(function(){ IAM = {actor:null, writable:false}; });
+  }
+  document.getElementById("btnTok").addEventListener("click", function(){
+    var t = prompt("粘贴令牌（总裁工作台令牌；仅存本机 localStorage）", tok());
+    if (t === null) return;
+    try { localStorage.setItem("cog_token", t.trim()); } catch(e){}
+    loadIdentity().then(load);
+  });
+
+  loadIdentity().then(load);
+})();
+</script>
+<script src="notify-bell.js" defer></script>
+</body>
+</html>

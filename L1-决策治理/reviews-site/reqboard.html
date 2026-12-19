@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="rv-float" content="off">
+<title>需求看板 - vcompany</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0f1117;color:#e4e4e7;font-size:14px;line-height:1.6}
+.header{padding:24px 32px 12px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:20px;font-weight:500}
+.count{color:#71717a;font-size:13px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a{color:#a1a1aa;text-decoration:none;font-size:12px;border:1px solid #27272a;border-radius:8px;padding:3px 10px}
+.nav a:hover{background:#18181b;color:#e4e4e7}
+.section{margin:20px 32px 8px;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.section .hint{color:#71717a;font-size:12px;font-weight:400}
+.card{margin:0 32px 8px;border:1px solid #27272a;border-radius:12px;padding:12px 16px}
+.card:hover{background:#18181b}
+.badge{border-radius:4px;padding:1px 6px;font-size:11px;white-space:nowrap}
+.badge-open{background:#27272a;color:#a1a1aa}
+.badge-review{background:rgba(59,130,246,.12);color:#3b82f6}
+.badge-acc{background:rgba(34,197,94,.14);color:#22c55e}
+.badge-rej{background:rgba(239,68,68,.14);color:#ef4444}
+.badge-prog{background:rgba(245,158,11,.14);color:#f59e0b}
+.badge-cancel{background:rgba(113,113,122,.2);color:#a1a1aa}
+.badge-node{background:#18181b;color:#71717a;border:1px solid #27272a}
+.empty{text-align:center;color:#71717a;padding:36px 20px}
+.loading{text-align:center;color:#71717a;padding:48px}
+.error{background:rgba(239,68,68,.08);border-radius:10px;color:#e4e4e7;padding:12px 16px;margin:16px 32px;font-size:13px}
+/* 状态条 */
+.flow{margin:0 32px 8px;border:1px solid #27272a;border-radius:12px;padding:12px 16px}
+.flow-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.flow-step{border:1px solid #27272a;border-radius:8px;padding:4px 10px;min-width:104px}
+.flow-step .k{font-size:12px;font-weight:500}
+.flow-step .m{font-size:11px;color:#71717a}
+.flow-arrow{align-self:center;color:#3f3f46;font-size:12px}
+.flow-note{margin-top:8px;font-size:12px;color:#71717a}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:#18181b;border-radius:4px;padding:0 4px;color:#a1a1aa}
+/* 需求条目 */
+.kv{margin-top:6px;font-size:12px;display:grid;grid-template-columns:96px 1fr;gap:2px 8px}
+.kv .k{color:#71717a}
+.kv .v{color:#e4e4e7;word-break:break-word}
+/* 树 */
+.tree{margin:0 32px 8px}
+.tgroup{border:1px solid #27272a;border-radius:12px;margin-bottom:8px;overflow:hidden}
+.tgroup-head{padding:8px 16px;background:#141419;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tgroup-head .lv{color:#71717a;font-size:11px;font-weight:400}
+.tnode{display:flex;gap:8px;align-items:baseline;padding:5px 16px;border-top:1px solid #1b1b20}
+.tnode:hover{background:#18181b}
+.tnode .id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#a1a1aa;min-width:104px}
+.tnode .ti{flex:1;min-width:0;font-size:12px;word-break:break-word}
+.tnode .ti.dim{color:#71717a}
+.lv-0{padding-left:16px}.lv-1{padding-left:36px}.lv-2{padding-left:56px}.lv-3{padding-left:76px}.lv-4{padding-left:96px}
+ul.refs{margin:6px 0 0 18px;font-size:12px}
+ul.refs li{margin:2px 0}
+ul.refs a{color:#3b82f6;text-decoration:none}
+ul.refs a:hover{text-decoration:underline}
+/* 操作层（WO-DEV-04 / R-22~R-24） */
+.ops{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid #27272a;border-radius:8px;background:transparent;color:#e4e4e7;cursor:pointer;font:inherit;font-size:12px;line-height:18px;padding:3px 12px}
+.btn:hover{background:#18181b}
+.btn-primary{border-color:#3b82f6;color:#3b82f6}
+.form-box{margin-top:8px;border:1px dashed #3f3f46;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.form-row{display:flex;gap:8px;align-items:center}
+.form-row label{width:104px;flex:none;color:#71717a;font-size:12px}
+.input{flex:1;min-width:0;border:1px solid #27272a;border-radius:8px;background:#0f1117;color:#e4e4e7;font:inherit;font-size:12px;line-height:20px;padding:3px 8px}
+textarea.input{min-height:54px;resize:vertical}
+.msg{margin:0 32px 8px;font-size:12px;color:#f59e0b;word-break:break-word}
+.msg.err{color:#ef4444}
+.msg.ok{color:#22c55e}
+  /* 2026-12-04 项目维度 */
+  .pwrap{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 6px}
+  .pcard{background:#fff;border:1px solid #c9d6e2;border-radius:10px;padding:10px 12px;min-width:180px;cursor:pointer}
+  .pcard:hover{border-color:#2c5f8a}
+  .pcard.on{outline:2px solid #2c5f8a}
+  .pcard.zero{background:#fff8f0;border-color:#e5cdb0}
+  .pcard b{display:block;font-size:13px;margin-bottom:6px;color:#12304a}
+  .pcard .pn{font-size:12px;color:#5a6b7a}
+  .pcard .pn i{font-style:normal;color:#2c5f8a;font-weight:700}
+  .pcard .pn.bad{color:#b02020;margin-top:4px}
+  .pnav{font-size:12px;margin:6px 0 14px;display:block;clear:both;position:relative;z-index:1;line-height:1.9}
+  .ptag{display:inline-block;font-size:11px;border-radius:4px;padding:1px 6px;background:#e6f4ea;color:#1c7a43;margin-left:6px}
+  .ptag.unreg{background:#fde8e8;color:#b02020}
+  .pcard .pn.ext{color:#7a4a1c;margin-top:4px}
+  .pcard .pn.plat{color:#3a6b52;margin-top:4px;border-top:1px dashed #cfe0d4;padding-top:4px}
+  .extbox{margin:6px 0;border:1px solid #e2ddd2;border-radius:8px;background:#fffdf7}
+  .extbox summary{cursor:pointer;padding:6px 10px;font-size:13px;font-weight:500}
+  .exthint{font-size:12px;color:#6b5a44;padding:0 12px 8px;line-height:1.7}
+  .extrow{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:3px 12px;border-top:1px dashed #ece6da}
+  .extrow .ec{width:118px;color:#2c5f8a;font-family:ui-monospace,monospace}
+  .extrow .et{flex:1;color:#1c1c1e}
+  .extrow .es{width:78px;color:#6b7280}
+  .extrow .ef{width:150px;color:#8a8a8a;text-align:right;font-family:ui-monospace,monospace}
+</style>
+<script src="auth-fetch.js"></script>
+</head>
+<style>html.embed-hide body > h1, html.embed-hide body > header, html.embed-hide body > .hdr, html.embed-hide body > .topbar { display:none !important; }</style>
+<script>if (location.search.indexOf("embed=1") >= 0) document.documentElement.classList.add("embed-hide");</script>
+<body>
+<div class="header">
+  <div>
+    <h1>🧭 需求看板</h1>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="nav">
+    <a href="taskboard.html">← 事务看板</a>
+    <a href="pb.html">📌 问题提单看板</a>
+    <a href="/api/requirement-board" target="_blank">数据真源（API）</a>
+  </div>
+</div>
+<div id="msg" class="msg" style="display:none"></div>
+<div id="content"><div class="loading">加载中…</div></div>
+<script>
+// 需求看板（WO-DEV-03 只读 → WO-DEV-04 操作层 / PB-002）
+// 数据真源：/api/requirement-board（serve.py 读写 reviews-site/data/requirement-board.json）
+// 流程（总裁 2026-10-28 / R-22~R-24）：新需求五要素 → CCB 评审接纳（verdict+接纳版本）
+//   → 接纳走 IPD（大版本=全流程；单需求/变更=简化流程）→ 状态记录在需求看板
+//   → 看板树含 OR / IR / FEATURE / SR / AR，每项带状态
+const DATA_URL = "/api/requirement-board";
+const API = "/api/requirement-board";
+let STATE = { flow: {}, requirements: [] };
+
+const STATUS_CLS = {
+  proposed: "badge-open", ccb_review: "badge-review", accepted: "badge-acc",
+  rejected: "badge-rej", in_progress: "badge-prog", delivered: "badge-acc", canceled: "badge-cancel"
+};
+const NODE_META = [
+  { key: "or", label: "OR", lv: 0 },
+  { key: "ir", label: "IR", lv: 1 },
+  { key: "feature", label: "FEATURE", lv: 2 },
+  { key: "sr", label: "SR", lv: 3 },
+  { key: "ar", label: "AR", lv: 4 }
+];
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function badge(status, cls){
+  const st = String(status || "");
+  return '<span class="badge ' + (cls || STATUS_CLS[st] || "badge-open") + '">' + esc(st || "—") + "</span>";
+}
+function nodeBadge(status){
+  const st = String(status || "");
+  let cls = "badge-node";
+  // 严格按 flow.statuses 判定；非枚举值不得当作 accepted，原样灰显
+  if (["delivered", "accepted", "done", "closed"].indexOf(st) >= 0) cls = "badge-acc";
+  else if (["in_progress", "draft", "reviewing"].indexOf(st) >= 0) cls = "badge-prog";
+  else if (["rejected", "canceled", "canceled-test"].indexOf(st) >= 0) cls = "badge-cancel";
+  return '<span class="badge ' + cls + '">' + esc(st || "无状态") + "</span>";
+}
+function msg(text, kind){
+  const el = document.getElementById("msg");
+  el.className = "msg" + (kind ? " " + kind : "");
+  el.textContent = text || "";
+  el.style.display = text ? "" : "none";
+}
+
+function statusBar(flow, requirements){
+  const statuses = Array.isArray(flow.statuses) ? flow.statuses : [];
+  const cnt = {};
+  requirements.forEach(r => { cnt[r.status] = (cnt[r.status] || 0) + 1; });
+  const steps = statuses.map(s =>
+    '<div class="flow-step"><div class="k">' + esc(s) + '</div><div class="m">' + (cnt[s] || 0) + " 条</div></div>"
+  ).join('<span class="flow-arrow">→</span>');
+  const tracks = flow.ipd_tracks || {};
+  const trackLine = Object.keys(tracks).map(k =>
+    '<span><span class="code">' + esc(k) + '</span> ' + esc(tracks[k]) + "</span>"
+  ).join("　");
+  return '<div class="flow"><div class="flow-chain">' + steps + "</div>"
+    + '<div class="flow-note">IPD 路径：' + (trackLine || "—") + "</div></div>";
+}
+
+// ─── 操作层（WO-DEV-04）────────────────────────────────────────
+function addForm(){
+  return '<div class="section">➕ 提交需求<span class="hint">五要素缺一即拒（R-22）：提出者 / 需求场景 / 需求价值 / usercase / 希望交付时间</span></div>'
+    + '<div class="card"><div class="form-box">'
+    + '<div class="form-row"><label>标题*</label><input class="input" id="f-title" placeholder="需求标题"/></div>'
+    + '<div class="form-row"><label>提出者*</label><input class="input" id="f-proposer" placeholder="谁提出（席位/姓名）"/></div>'
+    + '<div class="form-row"><label>需求场景*</label><textarea class="input" id="f-scenario" placeholder="什么时候、什么场景需要"></textarea></div>'
+    + '<div class="form-row"><label>需求价值*</label><textarea class="input" id="f-value" placeholder="解决什么价值（客户/成本/差异点）"></textarea></div>'
+    + '<div class="form-row"><label>usercase*</label><textarea class="input" id="f-usercase" placeholder="用户使用路径 / 验收用例"></textarea></div>'
+    + '<div class="form-row"><label>希望交付*</label><input class="input" id="f-due" placeholder="日期或版本（如 2026-12-31 / V100R003）"/></div>'
+    + '<div class="ops"><button class="btn btn-primary" id="btn-submit">提交（落 requirement-board.json，status=proposed）</button></div>'
+    + '</div></div>';
+}
+
+function opsBar(r){
+  return '<div class="ops">'
+    + '<button class="btn" data-op="ccb" data-id="' + esc(r.id) + '">CCB 接纳 / 驳回</button>'
+    + '<button class="btn" data-op="status" data-id="' + esc(r.id) + '">状态变更</button>'
+    + '</div><div id="opform-' + esc(r.id) + '"></div>';
+}
+
+function opForm(r, op){
+  const flow = STATE.flow || {};
+  const statuses = Array.isArray(flow.statuses) ? flow.statuses : [];
+  let inner = "";
+  if (op === "ccb") {
+    inner = '<div class="form-row"><label>CCB 结论</label><select class="input" id="op-verdict">'
+      + '<option value="accepted">accepted（接纳）</option><option value="rejected">rejected（驳回）</option></select></div>'
+      + '<div class="form-row"><label>接纳版本*</label><input class="input" id="op-version" placeholder="接纳必须写版本（R-23），如 V100R003"/></div>'
+      + '<div class="form-row"><label>IPD 路径</label><select class="input" id="op-track">'
+      + '<option value="">（不指定）</option><option value="full">full（大版本 → IPD 全流程）</option>'
+      + '<option value="simplified">simplified（单需求/变更 → 简化流程）</option></select></div>'
+      + '<div class="form-row"><label>CCB 签署人*</label><input class="input" id="op-by" value="陈小七（CCB）"/></div>';
+  } else {
+    // 状态用按钮选（原生 select 在无头浏览器/键盘可达性上都难操作；按钮=可点可读）
+    inner = '<div class="form-row"><label>目标状态*</label><div id="op-status-btns" class="ops" style="margin:0">'
+      + statuses.map(st => '<button type="button" class="btn' + (st === r.status ? ' btn-primary' : '')
+          + '" data-pick="' + esc(st) + '">' + esc(st) + (st === r.status ? '（当前）' : '') + '</button>').join("")
+      + '</div><input type="hidden" id="op-status" value="' + esc(r.status) + '"/></div>'
+      + '<div class="form-row"><label>操作人*</label><input class="input" id="op-by" value="看板操作"/></div>';
+  }
+  inner += '<div class="form-row"><label>备注</label><input class="input" id="op-note" placeholder="可选"/></div>'
+    + '<div class="ops"><button class="btn btn-primary" data-submit="' + op + '" data-id="' + esc(r.id) + '">提交</button>'
+    + '<button class="btn" data-cancel="' + esc(r.id) + '">取消</button></div>';
+  return '<div class="form-box">' + inner + '</div>';
+}
+
+async function apiCall(path, body){
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  return { ok: r.ok && j.ok !== false, status: r.status, json: j };
+}
+
+async function submitReq(){
+  const payload = {
+    title: document.getElementById("f-title").value.trim(),
+    proposer: document.getElementById("f-proposer").value.trim(),
+    scenario: document.getElementById("f-scenario").value.trim(),
+    value: document.getElementById("f-value").value.trim(),
+    usercase: document.getElementById("f-usercase").value.trim(),
+    due: document.getElementById("f-due").value.trim()
+  };
+  const out = await apiCall(API + "/requirements", payload);
+  if (!out.ok) { msg("提交被拒（HTTP " + out.status + "）：" + (out.json.error || ""), "err"); return; }
+  msg("已提交 " + out.json.id + "（status=" + out.json.status + "），已落 requirement-board.json", "ok");
+  await load();
+}
+
+async function submitOp(r, op){
+  const by = ((document.getElementById("op-by") || {}).value || "看板操作").trim();
+  const note = ((document.getElementById("op-note") || {}).value || "").trim();
+  let body = { by: by, note: note }, path = API + "/requirements/" + encodeURIComponent(r.id);
+  if (op === "ccb") {
+    body.verdict = (document.getElementById("op-verdict") || {}).value || "accepted";
+    body.version = ((document.getElementById("op-version") || {}).value || "").trim();
+    body.ipd_track = (document.getElementById("op-track") || {}).value || "";
+    path += "/ccb";
+  } else {
+    body.status = (document.getElementById("op-status") || {}).value || "";
+    path += "/status";
+  }
+  const out = await apiCall(path, body);
+  if (!out.ok) { msg("操作被拒（HTTP " + out.status + "）：" + (out.json.error || ""), "err"); return; }
+  msg("✔ " + out.json.event + "（" + out.json.id + " → " + out.json.status + "）", "ok");
+  await load();
+}
+
+function projTag(p){
+  p = p || {};
+  if(p.kind === "unregistered") return '<span class="ptag unreg" title="' + esc(p.basis||"") + '">未登记项目</span>';
+  return '<span class="ptag" title="' + esc(p.basis||"") + '">' + esc(p.name || p.id || "—") + '</span>';
+}
+
+function requirementCard(r){
+  const five = [
+    ["提出者 proposer", r.proposer], ["需求场景 scenario", r.scenario],
+    ["需求价值 value", r.value], ["usercase", r.usercase], ["希望交付 due", r.due]
+  ];
+  const ccb = r.ccb_review || {};
+  const ccbLine = (ccb.verdict || ccb.version)
+    ? '<div class="kv"><div class="k">CCB 接纳结论</div><div class="v">' + esc(ccb.verdict || "—")
+      + (ccb.version ? " · 接纳版本: " + esc(ccb.version) : "")
+      + (ccb.by ? " · 签署: " + esc(ccb.by) + " " + esc(ccb.at || "") : "") + "</div></div>"
+    : "";
+  const track = r.ipd_track
+    ? '<div class="kv"><div class="k">IPD 路径</div><div class="v">' + esc(r.ipd_track)
+      + (r.ipd_track === "full" ? "（大版本 → IPD 全流程）" : (r.ipd_track === "simplified" ? "（单需求/变更 → IPD 简化流程）" : "")) + "</div></div>"
+    : "";
+  const hist = Array.isArray(r.history) ? r.history : [];
+  const histBlock = hist.length
+    ? '<details><summary>操作历史（' + hist.length + ' 条）</summary>'
+      + hist.map(h => '<div class="kv"><div class="k">' + esc(h.ts) + '</div><div class="v">'
+        + esc(h.event) + '｜' + esc(h.by) + (h.note ? "｜" + esc(h.note) : "") + '</div></div>').join("")
+      + '</details>'
+    : "";
+  return '<div class="card" data-req="' + esc(r.id || "") + '">'
+    + '<div style="font-weight:500;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">'
+    + '<span class="code">' + esc(r.id || r.or_id || "REQ") + "</span>" + badge(r.status)
+    + "<span>" + esc(r.title || r.name || "(无标题)") + "</span>"
+    + projTag(r.proj) + "</div>"
+    + '<div class="kv">' + five.filter(p => p[1]).map(p =>
+        '<div class="k">' + esc(p[0]) + '</div><div class="v">' + esc(p[1]) + "</div>").join("") + "</div>"
+    + ccbLine + track + histBlock + opsBar(r) + "</div>";
+}
+
+function treeGroup(meta, nodes){
+  const list = Array.isArray(nodes) ? nodes : [];
+  const rows = list.map(n =>
+    '<div class="tnode lv-' + meta.lv + '">'
+    + '<span class="id">' + esc(n.id || "—") + "</span>"
+    + nodeBadge(n.status)
+    + '<span class="ti' + ((n.title || "").trim() ? "" : " dim") + '">'
+    + esc((n.title || "").trim() ? n.title : "（" + (n.node || meta.label) + " 占位节点 · 标题待补）") + "</span>"
+    + (n.node && n.node !== meta.label ? '<span class="badge badge-node">' + esc(n.node) + "</span>" : "")
+    + "</div>"
+  ).join("");
+  return '<div class="tgroup"><div class="tgroup-head"><span>' + esc(meta.label) + "（" + list.length + "）</span>"
+    + '<span class="lv">层级 L' + meta.lv + "</span></div>"
+    + (list.length ? rows : '<div class="tnode lv-' + meta.lv + '"><span class="ti dim">（暂无 ' + esc(meta.label) + " 节点）</span></div>")
+    + "</div>";
+}
+
+function refsBlock(refs){
+  const keys = Object.keys(refs || {});
+  if (!keys.length) return "";
+  const mirror = {
+    or_source: ["01-OR-list-merged.html", "05-TR2-分解表.html"],
+    tr2_decomposition: ["05-TR2-分解表.html"],
+    tr3_ar: ["TR3-换型判定.html"],
+    capability_registry: ["/data/ag-capability-registry.json"]
+  };
+  const items = keys.map(k => {
+    const links = (mirror[k] || []).map(x =>
+      '<a href="/' + esc(x.replace(/^\//, "")) + '" target="_blank">' + esc(x.replace(/^\//, "")) + "</a>"
+    ).join(" · ");
+    return "<li><span class=\"code\">" + esc(k) + "</span> " + esc(refs[k])
+      + (links ? "<br/>　在线查看: " + links : "") + "</li>";
+  }).join("");
+  return '<div class="section">🔗 参考真源（refs）<span class="hint">8300 站点根为 reviews-site/，仓内 docs/ 不在 web 根 ⇒ 给路径文本 + 已有 HTML 镜像入口</span></div>'
+    + '<div class="card"><ul class="refs">' + items + "</ul></div>";
+}
+
+var INVENTORY = null;   // /api/req-inventory（OR/FT/SR/AR 按项目）
+var CUR_PROJ = "";
+
+function projOverview(){
+  if(!INVENTORY) return '<div class="section">📊 项目需求总览</div><div class="card"><div class="empty">库存接口未就绪（/api/req-inventory）</div></div>';
+  var rows = INVENTORY.projects || [];
+  var c = INVENTORY.counts || {};
+  var cards = rows.map(function(p){
+    var zero = !(p.or || p.ft || p.sr || p.ar);
+    return '<div class="pcard' + (zero ? " zero" : "") + (CUR_PROJ === p.id ? " on" : "") + '" data-proj="' + esc(p.id) + '">'
+      + '<b>' + esc(p.name) + '</b>'
+      + '<div class="pn">OR <i>' + (p.or||0) + '</i> · FT <i>' + (p.ft||0) + '</i> · SR <i>' + (p.sr||0) + '</i> · AR <i>' + (p.ar||0) + '</i></div>'
+      + ((p.platforms || []).map(function(q){
+          return '<div class="pn plat">▸ ' + esc(q.name) + '：OR <i>' + (q.or||0) + '</i> · FT <i>' + (q.ft||0)
+            + '</i> · SR <i>' + (q.sr||0) + '</i> · AR <i>' + (q.ar||0) + '</i></div>';
+        }).join(''))
+      + (p.ext_total ? '<div class="pn ext">外部仓需求 <i>' + p.ext_total + '</i> 条（PL ' + esc(p.ext_pl || "—") + ' 待登记为 OR）</div>' : '')
+      + (zero && !p.ext_total ? '<div class="pn bad">未登记任何需求（不是没有需求，是没提单/没做需求分析）</div>' : '')
+      + '</div>';
+  }).join("");
+  return '<div class="section">📊 项目需求总览<span class="hint">全公司 OR ' + c.or + ' · FT ' + c.ft + ' · SR ' + c.sr + ' · AR ' + c.ar
+    + '　（真源：四份 OR 提交件 + TR2 索引 + 看板树，装配器 reqinv.py）</span></div>'
+    + '<div class="pwrap">' + cards + '</div>'
+    + extBlock()
+    + '<div class="pnav"><a href="features.html">→ 功能库（FT/SR/AR 逐条）</a>'
+    + '　<a href="featuremap.html">→ 映射看板（OR→FT→SR/AR 树）</a>'
+    + (CUR_PROJ ? '　<b>当前筛选：' + esc((rows.filter(function(x){return x.id===CUR_PROJ;})[0]||{}).name || CUR_PROJ) + '</b> <a href="#" id="clr-proj">清除</a>' : '')
+    + '</div>';
+}
+
+function extBlock(){
+  var ext = (INVENTORY && INVENTORY.external) || {};
+  var ids = Object.keys(ext).filter(function(k){ return ext[k] && ext[k].total; });
+  if(!ids.length) return "";
+  var secs = ids.map(function(k){
+    var x = ext[k];
+    var rows = (x.rows || []).slice(0, 60).map(function(r){
+      return '<div class="extrow"><span class="ec">' + esc(r.id || "—") + '</span>'
+        + '<span class="et">' + esc(r.title) + '</span>'
+        + '<span class="es">' + esc(r.status) + '</span>'
+        + '<span class="ef" title="可回原文">' + esc((r.file||"").split("/").pop()) + ':' + r.line + '</span></div>';
+    }).join("");
+    return '<details class="extbox"><summary>' + esc(x.name) + ' · 外部仓需求 ' + x.total
+      + ' 条 · PL ' + esc(x.pl) + ' 待登记为 OR（点开看清单，均带文件:行号）</summary>'
+      + '<div class="exthint">这些条目在 '
+      + (x.files || []).filter(function(f){return f.exists;}).map(function(f){ return esc(f.file) + '（' + f.rows + ' 条）'; }).join(" · ")
+      + '　⇒ 已按 IPD 口径解析，但未经过 TR1 需求分析，故不计入 OR/FT/SR/AR 分母；'
+      + 'PL 登记后才会变成正式 OR。</div>'
+      + rows + '</details>';
+  }).join("");
+  return '<div class="section">📦 外部仓需求（未进 IPD）<span class="hint">副总裁级以上口径：不登记 ≠ 没有需求；不混进 OR 分母</span></div>'
+    + '<div class="card">' + secs + '</div>';
+}
+
+function render(d){
+  const flow = d.flow || {};
+  const requirements = Array.isArray(d.requirements) ? d.requirements : [];
+  const tree = d.tree || {};
+  STATE = { flow: flow, requirements: requirements };
+  let nodeTotal = 0;
+  const nodeLine = NODE_META.map(m => {
+    const n = (tree[m.key] || []).length;
+    nodeTotal += n;
+    return m.label + " " + n;
+  }).join(" · ");
+
+  document.getElementById("count").textContent =
+    "需求 " + requirements.length + " 条 · 树节点 " + nodeTotal + "（" + nodeLine + "） · 更新 " + (d.updated || "—");
+
+  // 2026-12-04 总裁：「需求看板上，需求不全，只有 DSH 基础设的项目」。
+  // 两块分开：①项目需求总览（OR/FT/SR/AR 从 /api/req-inventory 装配，含 0 条的项目）
+  //          ②提单列表（本看板的 REQ，逐条挂项目）
+  let html = projOverview();
+  html += statusBar(flow, requirements);
+  html += addForm();
+  var shown = CUR_PROJ ? requirements.filter(function(r){ return (r.proj||{}).id === CUR_PROJ; }) : requirements;
+  html += '<div class="section">📋 提单列表（' + shown.length + (CUR_PROJ ? ' / ' + requirements.length : '') + '）<span class="hint">五要素 + CCB 接纳结论（verdict + 接纳版本）+ IPD 路径 · 逐条挂项目</span></div>';
+  html += shown.length
+    ? shown.map(requirementCard).join("")
+    : '<div class="card"><div class="empty">当前无需求条目（requirements 为空数组）<br/><span style="font-size:12px">用上方「提交需求」录入：提出者 / 场景 / 价值 / usercase / 交付时间</span></div></div>';
+
+  html += '<div class="section">🌳 OR / IR / FEATURE / SR / AR 树<span class="hint">' + nodeTotal + ' 个节点 · 每节点含 id + 标题 + 状态徽章</span></div>';
+  html += '<div class="tree">' + NODE_META.map(m => treeGroup(m, tree[m.key])).join("") + "</div>";
+  html += refsBlock(d.refs);
+  document.getElementById("content").innerHTML = html;
+  document.getElementById("btn-submit").onclick = submitReq;
+}
+
+async function loadInventory(){
+  try{
+    const r = await fetch("/api/req-inventory", { cache: "no-store" });
+    if(r.ok) INVENTORY = await r.json();
+  }catch(e){ INVENTORY = null; }
+}
+
+async function load(){
+  const c = document.getElementById("content");
+  try{
+    await loadInventory();
+    const r = await fetch(DATA_URL, { cache: "no-store" });
+    if(!r.ok) throw new Error(r.status + " " + r.statusText + " (" + DATA_URL + ")");
+    render(await r.json());
+  }catch(e){
+    c.innerHTML = '<div class="error">加载失败: ' + esc(e.message) + "</div>";
+  }
+}
+
+// 事件委托：操作按钮 / 表单提交
+document.addEventListener("click", async (ev) => {
+  // 状态选择按钮：写入隐藏域 + 高亮（R-24 唯一状态面）
+  const pick = ev.target.closest("[data-pick]");
+  if (pick) {
+    const hid = document.getElementById("op-status");
+    if (hid) hid.value = pick.getAttribute("data-pick");
+    pick.parentNode.querySelectorAll("[data-pick]").forEach(b => b.classList.remove("btn-primary"));
+    pick.classList.add("btn-primary");
+    return;
+  }
+  const el = ev.target.closest("[data-op],[data-submit],[data-cancel]");
+  if (!el) return;
+  const op = el.getAttribute("data-op"), submit = el.getAttribute("data-submit");
+  const id = el.getAttribute("data-id") || el.getAttribute("data-cancel");
+  const r = (STATE.requirements || []).find(x => String(x.id) === String(id));
+  if (!r) return;
+  if (op) {
+    const box = document.getElementById("opform-" + r.id);
+    if (box) box.innerHTML = opForm(r, op);
+    return;
+  }
+  if (submit) { await submitOp(r, submit); return; }
+  if (el.hasAttribute("data-cancel")) {
+    const box = document.getElementById("opform-" + id);
+    if (box) box.innerHTML = "";
+  }
+});
+
+load();
+setInterval(load, 30000);
+</script>
+<script src="/shared/live-reload.js?v=1" defer></script>
+</body>
+</html>

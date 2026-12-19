@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>概念稿 v1.1</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  body{max-width:920px;margin:40px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.75;color:#1a1a1a}
+  h1{font-size:1.7em;border-bottom:3px solid #2c5f8a;padding-bottom:8px}
+  h2{font-size:1.3em;border-left:4px solid #2c5f8a;padding-left:10px;margin-top:1.8em}
+  table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+  th,td{border:1px solid #c9d4de;padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:#eef3f8}
+  tr:nth-child(even) td{background:#f7fafc}
+  code{background:#f0f3f6;padding:1px 5px;border-radius:3px;font-size:.9em}
+  blockquote{border-left:4px solid #d4a017;background:#fdf9ef;margin:1em 0;padding:8px 16px}
+  hr{border:none;border-top:1px solid #dde;padding:0;margin:2em 0}
+  a{color:#2c5f8a}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">概念稿 v1.1</h1>
+</header>
+<h1 id="认知层-v11--概念稿主编整合版--对齐官方-cdcp-k1k15">认知层 v1.1 —
+概念稿（主编整合版 · 对齐官方 CDCP K1–K15）</h1>
+<blockquote>
+<p>主编（陈小九-ENG，QWEN 27B）整合稿 ｜ 2026-09-03 版本记录：v1.0（双跑
+tie）→ v1.1 双跑（QWEN vs Cursor，裁决 <strong>Cursor
+版主干</strong>，合入 QWEN 增量：K2 why-now #4、K5 vcompany 主轴行）
+双跑件：<code>comparisons/T-01-01concept/{qwen,cursor}/01-concept-v1.1-*.md</code>
+｜ 裁决：<code>verdict.md</code> Round 2 K2 全部 https 证据 2026-09-03
+逐条复核 <strong>HTTP 200 有效</strong>（letta / mem0 / langchain /
+claude.com 官方一手源） 门径三件套：<code>CDCP-一页纸.md</code> ·
+<code>CDCP-K-check.md</code>（15/15）·
+<code>CDCP-纪要.md</code>（待总裁签）</p>
+</blockquote>
+<hr />
+<h2 id="k1-决策问题一句话可裁决">K1 决策问题（一句话、可裁决）</h2>
+<p><strong>是否为 DeepSeek Harness 同一 Agent 身份立项「认知层」——在
+agent loop
+内自动完成语义唤起与智能遗忘、单/多会话统一受益、零用户显式沉淀——Go /
+No-Go / 搁置？</strong></p>
+<hr />
+<h2 id="k2-问题与机会市场与业界洞察">K2
+问题与机会（市场与业界洞察）</h2>
+<h3 id="为什么是现在">为什么是现在</h3>
+<ol type="1">
+<li><strong>本地长上下文代价已被实测坐实</strong>：在 42,010-token
+同等输入下，<code>qwen3.8:27b-64k</code> decode <strong>47–54
+tok/s</strong>，<code>qwen3.8:27b-128k</code> decode <strong>12–13
+tok/s</strong>（慢 <strong>3.6–4.4×</strong>；见
+<code>benchmarks/tokbench.log</code>）。继续「塞满窗口」在本机直接折算为每步时延与算力浪费，<strong>注入预算化</strong>从优化项变为刚需。</li>
+<li><strong>Harness 挂点已就绪</strong>：<code>agent/pre-step</code>
+可在 loop 内合法替换 messages 且日志一致；<code>ctx.compaction</code>
+提供官方压缩；本机 <code>nomic-embed-text</code>
+可做语义向量——实现窗口已打开。</li>
+<li><strong>业界四范式均留缺口</strong>（见下洞察与竞品矩阵）：无一家同时做到「每轮自动唤起
++ 可控遗忘 + 单/多会话统一 + 零显式用户操作」。</li>
+<li><strong>数据飞轮已开转</strong>：双跑协议持续产出 QLoRA
+语料（<code>comparisons/corpus.jsonl</code>），认知层的唤起/淘汰日志是同一飞轮的下一条数据源——「认知层
++ 本地微调」在本机可闭环，是现在做的额外理由。</li>
+</ol>
+<h3 id="洞察每条附-https-证据">洞察（每条附 https 证据）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>洞察</th>
+<th>对本项目的含义</th>
+<th>证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I1</td>
+<td><strong>Letta/MemGPT 范式</strong>：分层记忆（core 在上下文内 +
+archival 向量检索），agent 通过工具<strong>主动</strong>读写记忆；V1
+架构已转向现代 tool-calling loop，但记忆管理仍依赖模型自觉</td>
+<td>借鉴分层与预算内换页；<strong>规避</strong>「靠 agent
+自觉调工具」——本地 27B 自觉性不可控，且用户明确否定显式沉淀</td>
+<td><a
+href="https://www.letta.com/blog/letta-v1-agent/">https://www.letta.com/blog/letta-v1-agent/</a></td>
+</tr>
+<tr class="even">
+<td>I2</td>
+<td><strong>Mem0 范式</strong>：外置记忆层，应用侧在对话后
+<code>add</code>、推理前
+<code>search</code>；多层级（user/session/agent）标识符隔离，平台/OSS
+双轨</td>
+<td>借鉴「抽取→存储→检索」闭环与跨会话持久化；<strong>规避</strong>将读写责任交给应用编排或
+agent 显式 API——我们要 harness hook 内全自动</td>
+<td><a
+href="https://docs.mem0.ai/core-concepts/how-it-works">https://docs.mem0.ai/core-concepts/how-it-works</a></td>
+</tr>
+<tr class="odd">
+<td>I3</td>
+<td><strong>LangGraph 范式</strong>：checkpointer（线程内短期）+
+Store（跨线程长期）双轨；<code>trim_messages</code> / summarization
+由<strong>开发者</strong>在节点里编排</td>
+<td>借鉴跨线程 Store
+与修剪意识；<strong>规避</strong>手工流水线——语义唤起应由当前上下文驱动，非固定规则</td>
+<td><a
+href="https://docs.langchain.com/oss/python/langgraph/add-memory">https://docs.langchain.com/oss/python/langgraph/add-memory</a></td>
+</tr>
+<tr class="even">
+<td>I4</td>
+<td><strong>Claude Code 范式</strong>：接近窗口上限时
+<strong>auto-compact</strong>，用结构化摘要替换旧史；有损、<strong>无检索</strong>、跨会话不共享</td>
+<td>借鉴 loop
+内自动降压时机；<strong>规避</strong>「只靠有损摘要」——被压掉的事实无法跨会话/跨
+compaction 再唤起</td>
+<td><a
+href="https://code.claude.com/docs/en/context-window">https://code.claude.com/docs/en/context-window</a></td>
+</tr>
+<tr class="odd">
+<td>I5</td>
+<td><strong>缺口收敛</strong>：Letta=模型自觉；Mem0=应用/API
+显式；LangGraph=开发者编排；Claude
+Code=有损压缩无检索。<strong>无「纯自动每轮语义唤起 +
+智能淘汰」闭环</strong></td>
+<td>认知层定位：在 DSH 约束内（pre-step 注入 + host 单例 +
+本地嵌入）补上该闭环</td>
+<td>综合 I1–I4</td>
+</tr>
+</tbody>
+</table>
+<h3 id="竞品--业界方案对比矩阵">竞品 / 业界方案对比矩阵</h3>
+<table>
+<thead>
+<tr class="header">
+<th>方案</th>
+<th>唤起机制</th>
+<th>遗忘/淘汰</th>
+<th>跨会话共享</th>
+<th>单会话生效</th>
+<th>自动化程度</th>
+<th>依赖模型自觉</th>
+<th>自托管可行性</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Letta（MemGPT）</strong></td>
+<td>core 常驻 + archival/conversation <strong>工具检索</strong></td>
+<td>块大小限制、工具替换/插入</td>
+<td>Shared Memory Blocks 多 agent 共享</td>
+<td>同会话 conversation_search</td>
+<td>中（loop 自动，但<strong>须 agent 调工具</strong>）</td>
+<td><strong>高</strong></td>
+<td>中（开源可自建，向量库依赖部署）</td>
+</tr>
+<tr class="even">
+<td><strong>Mem0</strong></td>
+<td>应用调用 <code>search(query)</code> 语义检索</td>
+<td>抽取时去重/更新；无 loop 内自动淘汰</td>
+<td>user/agent/run_id 作用域跨会话</td>
+<td>同 run 内有效</td>
+<td>低–中（<strong>应用编排</strong> add/search 时机）</td>
+<td>中（infer 模式靠 LLM 抽取）</td>
+<td><strong>高</strong>（OSS + 自管向量库）</td>
+</tr>
+<tr class="odd">
+<td><strong>LangGraph Memory</strong></td>
+<td>节点内 <code>store.search(namespace, query)</code></td>
+<td>trim_messages + 摘要；Store 无内置遗忘策略</td>
+<td>Store 跨 thread；checkpointer 仅单 thread</td>
+<td>checkpointer 管单会话连续性</td>
+<td>低（<strong>开发者写节点</strong>）</td>
+<td>低</td>
+<td><strong>高</strong>（InMemory/Postgres 等自选）</td>
+</tr>
+<tr class="even">
+<td><strong>Claude Code</strong></td>
+<td><strong>无检索</strong>；靠摘要保留 gist</td>
+<td>auto-compact 多级压缩（micro/session/full）</td>
+<td><strong>不共享</strong>（会话级）</td>
+<td><strong>是</strong>（主路径）</td>
+<td><strong>高</strong>（官方自动触发）</td>
+<td>低</td>
+<td>低（闭源产品，无自托管）</td>
+</tr>
+<tr class="odd">
+<td><strong>认知层（拟议）</strong></td>
+<td>pre-step <strong>自动</strong> top-K 语义检索注入</td>
+<td>重要度/衰减/合并 + 4–8K 预算硬顶</td>
+<td>host 单例认知网（同身份）</td>
+<td>与多会话<strong>同一层</strong></td>
+<td><strong>高</strong>（hook 驱动，零用户操作）</td>
+<td><strong>低</strong></td>
+<td><strong>高</strong>（OLLAMA + 本地文件/索引）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论</strong>：竞品或在「自觉/编排/有损」上妥协；认知层差异化
+= <strong>loop 内全自动语义唤起 + 可控遗忘 + 单/多会话统一 +
+全本地零云</strong>。</p>
+<hr />
+<h2 id="k3-目标用户与价值">K3 目标用户与价值</h2>
+<h3 id="目标用户">目标用户</h3>
+<table>
+<thead>
+<tr class="header">
+<th>用户</th>
+<th>场景</th>
+<th>痛点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>U1 · 多会话操作者</strong></td>
+<td>同一身份（如陈小九）开 DP/QW 两会话并行</td>
+<td>A 会话获得的事实 B 不知道；互拼历史则噪声爆炸</td>
+</tr>
+<tr class="even">
+<td><strong>U2 · 单会话长对话者</strong></td>
+<td>单窗口深度任务（&gt;50 轮）</td>
+<td>旧约束被新内容淹没；128K 档每步慢 4×</td>
+</tr>
+<tr class="odd">
+<td><strong>U3 · Harness 宿主/插件维护者</strong></td>
+<td>需合规扩展能力</td>
+<td>不能改 <code>llm/stream</code>（日志红线）；要在官方挂点内落地</td>
+</tr>
+</tbody>
+</table>
+<h3 id="可量化价值含-tokbench-论证">可量化价值（含 tokbench 论证）</h3>
+<p><strong>注入预算价值（A/B 实测）</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>策略</th>
+<th>等效 prompt 规模</th>
+<th>decode 吞吐</th>
+<th>相对 64K 档</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>全量塞满（128K 档）</td>
+<td>~42K tokens</td>
+<td>12–13 tok/s</td>
+<td>基准（慢）</td>
+</tr>
+<tr class="even">
+<td>预算注入（64K 档 + 4–8K 认知）</td>
+<td>工作集可控</td>
+<td>47–54 tok/s</td>
+<td><strong>快 3.6–4.4×</strong></td>
+</tr>
+</tbody>
+</table>
+<p>→ 控制每步<strong>注入份额在 4–8K
+token</strong>（REQ-3），等价于把「有效上下文」从「越大越好」转为「越准越好」，直接降低本机每步时延（数据源：<code>benchmarks/tokbench.sh</code>
++ <code>tokbench.log</code>，2026-09-03）。</p>
+<p><strong>场景价值陈述</strong>：</p>
+<ul>
+<li><strong>多会话（U1）</strong>：用户在会话 A 声明「项目用 Python
+3.12」；会话 B
+讨论依赖时<strong>无需导入/复述</strong>，相关记忆按语义自动注入——验收：注入日志可核验来源为
+A，无关记忆不出现（REQ-2）。</li>
+<li><strong>单会话（U2）</strong>：第 5 轮约束「禁止改 public API」；第
+40 轮 compaction
+后讨论实现细节时，该约束仍可通过检索再次注入——验收：黄金事实存活率（TR1
+定阈值）（REQ-5）。</li>
+</ul>
+<p><strong>附加价值</strong>：唤起/淘汰日志可沉淀为双跑语料（与 QLoRA
+飞轮对齐）；不增加云 API 费用（全本地 OLLAMA）。</p>
+<hr />
+<h2 id="k4-范围-in--out">K4 范围 In / Out</h2>
+<h3 id="in概念范围">In（概念范围）</h3>
+<ul>
+<li>同一 <strong>Agent
+身份</strong>内的认知网络：写入、语义唤起、遗忘/淘汰</li>
+<li><strong>agent loop 内</strong>生效：<code>agent/pre-step</code>
+注入；步末/回合末自动抽取落库</li>
+<li>注入 <strong>token 预算</strong>（概念级 4–8K/步）与 top-K 阈值</li>
+<li>与 <code>ctx.compaction</code>
+<strong>分工互补</strong>（非替代）</li>
+<li>单会话与多会话<strong>统一认知层</strong>接口</li>
+<li>唤起/注入/淘汰<strong>可审计日志</strong>（概念级要求，TR1
+定字段）</li>
+</ul>
+<h3 id="out非目标沿用-v10">Out（非目标，沿用 v1.0）</h3>
+<ol type="1">
+<li>不做用户可见的记忆列表/CRUD 或「记忆日记本」（REQ-1
+否定显式沉淀）</li>
+<li>不要求模型显式调用存/取记忆工具（Letta 式交互形态）</li>
+<li><strong>不跨 Agent 身份</strong>共享（仅限同一身份，如陈小九）</li>
+<li>不在 CDCP 定义存储格式、索引结构、插件实现细节（→ TR1/TR3）</li>
+<li>不取代 <code>ctx.compaction</code> 对会话旧史的压缩职责</li>
+<li>不做云同步、多实例联邦、模型微调本身</li>
+</ol>
+<hr />
+<h2 id="k5-战略契合">K5 战略契合</h2>
+<table>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>契合点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>产品主轴</strong></td>
+<td>DeepSeek Harness 多会话 AG
+是既定形态；认知层是「一个大脑、多个工作台」的基础设施</td>
+</tr>
+<tr class="even">
+<td><strong>零云 / 本地优先</strong></td>
+<td>OLLAMA <code>qwen3.8:27b</code> + <code>nomic-embed-text</code> +
+本地存储；无新增 vendor</td>
+</tr>
+<tr class="odd">
+<td><strong>IPD 纪律</strong></td>
+<td>本稿 = CDCP 材料；架构/成本明细 → TR1；cap 锁定 → PDCP</td>
+</tr>
+<tr class="even">
+<td><strong>质量可验收</strong></td>
+<td>六条 REQ 均可转 OR + 场景测试（附 A 需求基线）</td>
+</tr>
+<tr class="odd">
+<td><strong>vcompany 主轴</strong></td>
+<td>「流程 + 质量 + 自主性」：记忆是 AG
+自主性的前提，认知层是其基础设施</td>
+</tr>
+<tr class="even">
+<td><strong>双跑协议</strong></td>
+<td>Cursor/QWEN
+并行产出概念稿，主编裁决，支撑后续语料与方案交叉验证</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="k6-概念级备选方案2推荐-3">K6 概念级备选方案（≥2，推荐 3）</h2>
+<p><strong>同一目标</strong>：让 Agent
+在单/多会话中获得持久、相关、预算内的认知，<strong>用户零显式参与</strong>。</p>
+<h3 id="方案-a--loop-内自动认知网络推荐">方案 A · loop
+内自动认知网络（推荐）</h3>
+<ul>
+<li><strong>一句话</strong>：host 单例记忆网 + 每步
+<code>pre-step</code> 自动 top-K 注入 + 重要度驱动淘汰。</li>
+<li><strong>投入形态</strong>：Cordis host 插件 + 本地向量/元数据存储 +
+<code>nomic-embed-text</code>。</li>
+<li><strong>优</strong>：唯一同时覆盖
+REQ-1~6；不依赖模型自觉；单/多会话同一实现。</li>
+<li><strong>缺点清单（2026-09-03
+总裁两轮质询后修订：缺点必须带方案）</strong>：</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>缺点</th>
+<th>方案（概念级，已有/本节补齐）</th>
+<th>残余</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>强绑定本地部署（本地 embedding 常在线 + GB 级存储）</td>
+<td><code>nomic-embed-text</code> 挂在<strong>现有 OLLAMA
+服务</strong>内，无新增常驻依赖；不可用 → 自动跳过注入、对话不受阻（K8
+已定降级路径）；要云 embedding 须重走 TR1 门（纪律，非技术限制）</td>
+<td>资源占用 GB 级，本机可承受</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>核心价值与「本地长上下文慢」前提绑定</td>
+<td>记忆价值（REQ-2/4/6）与模型无关；认知网数据资产模型无关、可复用；注入预算做成<strong>可配置档位</strong>（本地低预算
+/ 云端高预算），同一能力两种配置</td>
+<td>「4×
+兑换」在云端大窗口场景失效是<strong>固有属性</strong>——该场景下价值重心回落为跨会话记忆
++ 零手动（如实，不吹速）</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><del>每步热路径加时延</del> → 降级为验证项</td>
+<td>时延架构：<strong>查询侧只需对 query
+短文本做一次性嵌入（毫秒级）</strong>；记忆正文在<strong>写入时</strong>预嵌入（步末并行，非热路径）；再叠加
+P95 门禁 + 超时跳过（A6/R5）</td>
+<td>真实时延远低于清单初版估计，降为 A6 验证项而非风险主项</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>注入噪声反向掉质</td>
+<td><strong>query 驱动注入，不广播</strong>（相关性闸门）+
+相似度阈值/top-K 上限 + 来源标记；A3 开/关 A/B
+门禁（不优于基线不上线）；被反复忽略的记忆 → 降重要度（同时入语料）</td>
+<td>阈值磨合期噪声，由验证门覆盖</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>参数动物园 + 27B 抽取质量上限</td>
+<td>TR1 单入口配置 +
+<strong>黄金集自动寻参</strong>（一次性，不做日常手调）；抽取默认<strong>抽取式</strong>（不依赖生成能力）→
+上限降为「抽取式记忆」，生成式精炼走 QLoRA 飞轮持续抬升</td>
+<td>质量上限由抽取范式决定，飞轮持续抬升</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><del>记忆陈旧与矛盾「无设计」</del> → 原则已定</td>
+<td>概念级原则：<strong>新者胜 +
+红线事实锁定</strong>（用户明说约束如「禁改 public API」→
+重要性钉死、旧事实标 stale 不删除可审计）；实现细节（矛盾检测器）→
+TR1</td>
+<td>从「无方案」升级为「原则已定、实现待 TR1」</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>平台耦合（DSH hook 变更）</td>
+<td>插件内 adapter 层隔离 DSH API；<strong>失效模式 = 跳过注入 =
+对话正常</strong>，爆炸半径小（非对话级故障）；DSH
+版本回归场景进验证门</td>
+<td>DSH 大版本需维护窗口，低频</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论修正</strong>：7 条缺点中 6 条已有概念级方案（#3
+降级为验证项、#6 升级为原则已定），真正无解的只有 #2
+的「云端场景速收益失效」——那是场景固有属性，不是缺陷；决策时应按「记忆价值为主、速收益为本地附赠」理解
+A 的价值构成。</p>
+<h3 id="方案-b--agent-主动记忆协议lettamem0-系">方案 B · Agent
+主动记忆协议（Letta/Mem0 系）</h3>
+<ul>
+<li><strong>一句话</strong>：向 agent 暴露 memory_insert/search
+等工具，由模型在 loop 内自觉读写。</li>
+<li><strong>投入形态</strong>：工具层 + 外置向量库（可复用 Mem0 OSS
+或自研薄封装）。</li>
+<li><strong>优</strong>：写入精准、业界成熟；与 Letta/Mem0
+生态对齐。</li>
+<li><strong>劣</strong>：<strong>依赖模型自觉</strong>（本地 27B
+弱）；违背「非日记/非显式」用户原话；多会话协调难统一。</li>
+</ul>
+<h3 id="方案-c--compaction-增强claude-code-系">方案 C · Compaction
+增强（Claude Code 系）</h3>
+<ul>
+<li><strong>一句话</strong>：不建独立记忆网，仅增强
+<code>ctx.compaction</code>：结构化锚点 + 可检索摘要片段。</li>
+<li><strong>投入形态</strong>：compaction 策略插件或
+<code>/compact</code> 增强配置。</li>
+<li><strong>优</strong>：投入最小、最贴近官方路径、风险最低。</li>
+<li><strong>劣</strong>：<strong>有损不可逆</strong>；无真正语义检索；REQ-5（遗忘段再唤起）与跨会话共享（REQ-2）基本不可达。</li>
+</ul>
+<hr />
+<h2 id="k7-评价准则--备选打分矩阵">K7 评价准则 + 备选打分矩阵</h2>
+<h3 id="评价轴5-维15-分">评价轴（5 维，1–5 分）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>轴</th>
+<th>含义</th>
+<th>高分标准</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>C1 需求覆盖</strong></td>
+<td>六条 REQ 可达性</td>
+<td>6/6 无妥协</td>
+</tr>
+<tr class="even">
+<td><strong>C2 自动化</strong></td>
+<td>零用户操作、低模型自觉依赖</td>
+<td>hook 全自动</td>
+</tr>
+<tr class="odd">
+<td><strong>C3 投入量级</strong></td>
+<td>本地存量资源、概念级成本</td>
+<td>插件+嵌入，零云</td>
+</tr>
+<tr class="even">
+<td><strong>C4 风险可控</strong></td>
+<td>可评估、可降级、可逆</td>
+<td>阈值+日志+fallback</td>
+</tr>
+<tr class="odd">
+<td><strong>C5 价值密度</strong></td>
+<td>预算/唤起/跨会话/单会话综合</td>
+<td>五项价值全落地</td>
+</tr>
+</tbody>
+</table>
+<h3 id="打分矩阵">打分矩阵</h3>
+<table>
+<thead>
+<tr class="header">
+<th>轴</th>
+<th>A 自动认知网</th>
+<th>B 主动协议</th>
+<th>C compaction 增强</th>
+<th>A 理由摘要</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>C1 需求覆盖</td>
+<td><strong>5</strong></td>
+<td>3</td>
+<td>2</td>
+<td>A 六条均可设计达标；B 缺 REQ-1/5；C 缺 REQ-2/5</td>
+</tr>
+<tr class="even">
+<td>C2 自动化</td>
+<td><strong>5</strong></td>
+<td>2</td>
+<td>4</td>
+<td>A 纯 hook；B 靠模型调工具；C 官方自动但无检索</td>
+</tr>
+<tr class="odd">
+<td>C3 投入量级</td>
+<td>4</td>
+<td>4</td>
+<td><strong>5</strong></td>
+<td>C 最轻；A/B 均需向量层，但均可用存量 OLLAMA</td>
+</tr>
+<tr class="even">
+<td>C4 风险可控</td>
+<td>4</td>
+<td>3</td>
+<td><strong>5</strong></td>
+<td>A 有噪声风险但可评估门；C 最稳但能力上限低</td>
+</tr>
+<tr class="odd">
+<td>C5 价值密度</td>
+<td><strong>5</strong></td>
+<td>3</td>
+<td>2</td>
+<td>A 覆盖 K3 全部价值陈述</td>
+</tr>
+<tr class="even">
+<td><strong>合计</strong></td>
+<td><strong>23</strong></td>
+<td>15</td>
+<td>18</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论</strong>：<strong>方案 A 领先（23/25）</strong>；若 K9
+假设被推翻，降级路径 <strong>C → 收缩范围</strong>，<strong>不选
+B</strong>（与零显式沉淀红线冲突）。</p>
+<hr />
+<h2 id="k8-粗-roi--投入量级概念级无-token-明细">K8 粗 ROI /
+投入量级（概念级，无 TOKEN 明细）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>量级</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>云/API 增量</strong></td>
+<td><strong>¥0</strong></td>
+<td>全本地 OLLAMA；无 Mem0 Cloud / 无远端嵌入</td>
+</tr>
+<tr class="even">
+<td><strong>算力</strong></td>
+<td>存量</td>
+<td>4090 类 GPU + 已装 <code>qwen3.8:27b</code> +
+<code>nomic-embed-text</code></td>
+</tr>
+<tr class="odd">
+<td><strong>存储</strong></td>
+<td>GB 级</td>
+<td>记忆 JSON/向量索引，单机磁盘</td>
+</tr>
+<tr class="even">
+<td><strong>本地依赖（强）</strong></td>
+<td><code>nomic-embed-text</code> 常在线 + 热路径稳定性</td>
+<td>嵌入不可用时自动跳过注入（降级为无认知层），<strong>无云端回退</strong>（零云纪律），恢复靠本地服务自愈</td>
+</tr>
+<tr class="odd">
+<td><strong>人力（概念→验证）</strong></td>
+<td>1 插件主线 + 双跑评审</td>
+<td>Cursor 实现外包 + QWEN 主编审阅</td>
+</tr>
+<tr class="even">
+<td><strong>时间门径</strong></td>
+<td>T0 CDCP → T1 TR1 → T2 PDCP → 开发/验证</td>
+<td>见 K11</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ROI 判断（概念级）</strong>：</p>
+<ul>
+<li><strong>成本侧</strong>：边际投入 ≈ 插件开发 + 本地磁盘；tokbench
+证明预算化可换 <strong>3.6–4.4× decode
+吞吐</strong>，时延收益可测。</li>
+<li><strong>收益侧</strong>：多会话零复述、单会话长对话不丢约束、日志语料副产品。</li>
+<li><strong>期望</strong>：概念级 <strong>正 ROI</strong>；spawn 级
+TOKEN 表与 cap 锁定 <strong>不属于 CDCP</strong>（→ TR1 + PDCP）。</li>
+</ul>
+<hr />
+<h2 id="k9-关键假设4逐条可推翻验证">K9
+关键假设（≥4，逐条可推翻/验证）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>假设</th>
+<th>如何验证</th>
+<th>如何推翻 / 降级</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A1</strong></td>
+<td><code>agent/pre-step</code> 替换 messages 后日志与模型所见一致</td>
+<td>spike：注入标记消息，核对 session 日志</td>
+<td>推翻 → 概念 No-Go（无合规挂点）</td>
+</tr>
+<tr class="even">
+<td><strong>A2</strong></td>
+<td><code>nomic-embed-text</code> 对中文任务记忆 recall@k 达标</td>
+<td>黄金集 20+ 条，k=5，阈值 TR1 定</td>
+<td>推翻 → 换嵌入模型或降级 C</td>
+</tr>
+<tr class="odd">
+<td><strong>A3</strong></td>
+<td>4–8K 注入预算不显著损害 27B 任务质量</td>
+<td>开/关认知层 e2e A/B（同一任务集）</td>
+<td>推翻 → 缩小预算或仅多会话启用</td>
+</tr>
+<tr class="even">
+<td><strong>A4</strong></td>
+<td>host 单例跨会话共享不产生不可接受噪声</td>
+<td>两会话交叉话题对照，测无关注入率</td>
+<td>推翻 → 加会话级命名空间（仍同身份）</td>
+</tr>
+<tr class="odd">
+<td><strong>A5</strong></td>
+<td>自动遗忘不销毁关键事实</td>
+<td>50 轮后黄金事实存活率 ≥ TR1 阈值</td>
+<td>推翻 → 加强「升温/锁定」或降级 C</td>
+</tr>
+<tr class="even">
+<td><strong>A6</strong></td>
+<td>pre-step 检索+嵌入耗时可接受（不阻塞对话）</td>
+<td>P95 延迟 &lt; TR1 阈值；超时降级跳过注入</td>
+<td>推翻 → 异步预取或降频</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="k10-概念级风险-top-5">K10 概念级风险 Top 5</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>风险</th>
+<th>影响</th>
+<th>缓解方向（概念级）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>R1</strong></td>
+<td>语义唤起噪声（注入无关记忆）</td>
+<td>误导模型、浪费预算</td>
+<td>相似度阈值 + top-K 上限 + 来源标记 + 注入日志复盘</td>
+</tr>
+<tr class="even">
+<td><strong>R2</strong></td>
+<td>跨会话污染</td>
+<td>A 会话私密信息泄漏到 B</td>
+<td>同身份范围内仍可按话题/标签软隔离；跨身份本就在 Out</td>
+</tr>
+<tr class="odd">
+<td><strong>R3</strong></td>
+<td>与 <code>ctx.compaction</code> 冲突</td>
+<td>重复压缩或事实丢失</td>
+<td><strong>分工契约</strong>：compaction 压旧史，认知层管检索唤起与 LTM
+淘汰</td>
+</tr>
+<tr class="even">
+<td><strong>R4</strong></td>
+<td>128K 档性能陷阱</td>
+<td>用户误开长窗导致 4× 慢</td>
+<td>默认 64K 工作档 + 预算注入宣传；监控注入 token</td>
+</tr>
+<tr class="odd">
+<td><strong>R5</strong></td>
+<td>检索/嵌入拖慢 step</td>
+<td>体验卡顿</td>
+<td>超时跳过注入、异步嵌入队列、P95 门禁（TR1 定值）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="k11-里程碑概念不含实现包">K11 里程碑（概念，不含实现包）</h2>
+<pre><code>CDCP（本门，概念 Go）
+  → TR1（OR 清单、需求分析、领域架构、备选与成本表）
+    → PDCP（锁 cap、日历、资源）
+      → TR2/TR3 开发（插件实现、MR/CR）
+        → 验证门（场景测试、tokbench + e2e A/B）
+          → GA（patch 合入、预设启用、移交文档）</code></pre>
+<p>本稿仅描述门径曲线；存储格式、adapter、benchmark 阈值 <strong>不在
+CDCP 决定</strong>。</p>
+<hr />
+<h2 id="k12-参与者--决策者">K12 参与者 / 决策者</h2>
+<table>
+<thead>
+<tr class="header">
+<th>角色</th>
+<th>主体</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>决策者</strong></td>
+<td>总裁（用户）</td>
+<td>CDCP Go/No-Go 唯一裁决</td>
+</tr>
+<tr class="even">
+<td><strong>主编 / 技术判断</strong></td>
+<td>陈小九-ENG（QWEN 27B）</td>
+<td>概念整合、双跑裁决、TR1 主导</td>
+</tr>
+<tr class="odd">
+<td><strong>双跑对照</strong></td>
+<td>Cursor（v1.1 实际调用 <strong>grok-4.6-xhigh</strong>，稿自述
+composer-2.5 存疑，以调用侧 <code>--model</code> 为准）</td>
+<td>v1.1 独立产出、实现外包候选；verdict 与语料见
+<code>comparisons/T-01-01concept/</code></td>
+</tr>
+<tr class="even">
+<td><strong>证据源</strong></td>
+<td><code>benchmarks/tokbench.*</code>、K2 四条业界 URL</td>
+<td>成本与定位论据</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="k13-go--no-go-已决-2026-09-03">K13 Go / No-Go（✅ 已决
+2026-09-03）</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># CDCP 纪要 · 认知层（CG）· 2026-09-03</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>决策问题：是否为 DSH 立项「认知层」？选哪个概念方案？</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>结论：✅ **Go**（D1）＋ **选定方案 A**（D2，自动认知网）</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>裁决：总裁口头「GO」（本频道 2026-09-03）；无条件批准；无未决异议。</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>决策前质询记录：①市场洞察/竞分/价值（v1.1 §K2/§K7 补齐并复核）②方案 A 缺点（§K6 七条表，6 条带方案）——均已落盘。</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>下一步：TR1（OR 列表 → 需求分析 → 领域架构 → 方案与成本），齐件后停门报审。</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>完整纪要：<span class="in">`CDCP-纪要.md`</span>（已签）。</span></code></pre></div>
+<hr />
+<h2 id="k14-供应商--团队--技术方向">K14 供应商 / 团队 / 技术方向</h2>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>方向</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>推理</strong></td>
+<td>本地 OLLAMA：<code>qwen3.8:27b</code> 家族（实测 64K 47–54 / 128K
+12–13 tok/s，工作档由 TR1 结合预算定，当前默认 128K）</td>
+</tr>
+<tr class="even">
+<td><strong>嵌入</strong></td>
+<td><code>nomic-embed-text</code>（已装，11434 API）</td>
+</tr>
+<tr class="odd">
+<td><strong>存储</strong></td>
+<td>本地文件 JSON + 简易向量索引（自研，零云）</td>
+</tr>
+<tr class="even">
+<td><strong>集成</strong></td>
+<td>DSH Cordis host 插件，<code>agent/pre-step</code> 挂点</td>
+</tr>
+<tr class="odd">
+<td><strong>采购</strong></td>
+<td><strong>无</strong>；不引入 Mem0 Cloud / 不外呼嵌入 SaaS</td>
+</tr>
+<tr class="even">
+<td><strong>未来外部依赖</strong></td>
+<td>须重走 CDCP/TR1 门（总裁审批）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="k15-明确不在-cdcp防范围蔓延">K15 明确「不在
+CDCP」（防范围蔓延）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>事项</th>
+<th>应出现阶段</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>IRuntimeAdapter</code>、spawn 同步/异步、yield 模型</td>
+<td>TR1 领域架构</td>
+</tr>
+<tr class="even">
+<td>每次 spawn TOKEN 估算、重试池、cap 公式</td>
+<td>TR1 成本 + PDCP</td>
+</tr>
+<tr class="odd">
+<td>存储 schema、索引结构、pre-step 伪代码</td>
+<td>TR1 / 计划阶段 <code>02-plan.md</code></td>
+</tr>
+<tr class="even">
+<td>MR/CR、npm test、插件合入细节</td>
+<td>TR2/TR3</td>
+</tr>
+<tr class="odd">
+<td>benchmark 判定阈值、黄金集具体条数</td>
+<td>TR1/TR2</td>
+</tr>
+<tr class="even">
+<td>用户可见 UI、记忆 CRUD 界面</td>
+<td>Out（全周期）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="附-a--需求基线v10-六条-req映射-tr1-or-种子">附 A ·
+需求基线（v1.0 六条 REQ，映射 TR1 OR 种子）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>需求项</th>
+<th>可验收判据（概念级）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>REQ-1</strong></td>
+<td>非日记式、实时共享</td>
+<td>全流程无用户「记一笔/存记忆」命令；多会话事实默认可用</td>
+</tr>
+<tr class="even">
+<td><strong>REQ-2</strong></td>
+<td>相关性唤起（语义，非全量）</td>
+<td>仅相关话题记忆被注入；注入日志可核验来源会话</td>
+</tr>
+<tr class="odd">
+<td><strong>REQ-3</strong></td>
+<td>遗忘/淘汰（只进不出=失败）</td>
+<td>50 轮后注入份额稳定在 <strong>4–8K token</strong> 预算内</td>
+</tr>
+<tr class="even">
+<td><strong>REQ-4</strong></td>
+<td>agent loop 内生效</td>
+<td>唤起/注入在每步 <code>agent/pre-step</code> 完成，非批处理</td>
+</tr>
+<tr class="odd">
+<td><strong>REQ-5</strong></td>
+<td>单会话同等受益</td>
+<td>第 5 轮约束在第 40 轮（含 compaction 后）仍可唤起</td>
+</tr>
+<tr class="even">
+<td><strong>REQ-6</strong></td>
+<td>正面回应上下文管理</td>
+<td>明确与 <code>ctx.compaction</code> 分工；注入预算上限可配置</td>
+</tr>
+</tbody>
+</table>
+<h2 id="附-b--关键取舍v10-r4并入-k-框架">附 B · 关键取舍（v1.0 R4，并入
+K 框架）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>选</th>
+<th>不选</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>T1 注入挂点</strong></td>
+<td><code>agent/pre-step</code> + <code>next()</code> 替换 messages</td>
+<td><code>llm/stream</code> 改消息；<code>agent/request</code>
+改消息</td>
+<td>唯一 loop 内且日志一致的合法路径</td>
+</tr>
+<tr class="even">
+<td><strong>T2 共享粒度</strong></td>
+<td>host 单例认知网；各会话短期上下文独立</td>
+<td>会话间互拼完整历史</td>
+<td>全量互串噪声与 token 爆炸</td>
+</tr>
+<tr class="odd">
+<td><strong>T3 遗忘机制</strong></td>
+<td>认知层检索唤起 + 重要度淘汰；compaction 压旧史</td>
+<td>单靠 compaction 替代认知层</td>
+<td>摘要有损无检索，跨会话事实找不回</td>
+</tr>
+<tr class="even">
+<td><strong>T4 自动化</strong></td>
+<td>完全被动自动，零记忆工具</td>
+<td>Letta 式 agent 主动读写</td>
+<td>模型自觉性不可控；违背非显式沉淀</td>
+</tr>
+</tbody>
+</table>
+<h2 id="附-c--cdcp-门径判据v10-r6">附 C · CDCP 门径判据（v1.0 R6）</h2>
+<p>用户确认以下即通过概念门，进入计划阶段（TR1/PDCP）：</p>
+<ol type="1">
+<li>认同 K1 决策问题与一句话概念（loop 内实时认知、非日记沉淀）</li>
+<li>认同附 A 六条 REQ 无遗漏、判据可测（尤其 REQ-2 语义唤起、REQ-3
+预算）</li>
+<li>认同 K2 业界定位与竞品矩阵差异化</li>
+<li>接受附 B 四项取舍（pre-step / 认知共享 / compaction 分工 /
+全自动）</li>
+<li>认可 K4 Out 与非目标边界</li>
+<li>对技术前提无异议：<code>agent/pre-step</code>、<code>ctx.compaction</code>、host
+单例、<code>nomic-embed-text</code></li>
+</ol>
+<hr />
+<h2 id="附-d--自检表k1k15">附 D · 自检表（K1–K15）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>K</th>
+<th>状态</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>K1</td>
+<td>✅</td>
+<td>一句话可裁决 Go/No-Go</td>
+</tr>
+<tr class="even">
+<td>K2</td>
+<td>✅</td>
+<td>5 条洞察，I1–I4 均含 https URL；含本机 tokbench</td>
+</tr>
+<tr class="odd">
+<td>K3</td>
+<td>✅</td>
+<td>用户+量化价值；tokbench A/B；单/多会话各 1 陈述</td>
+</tr>
+<tr class="even">
+<td>K4</td>
+<td>✅</td>
+<td>In/Out 清单</td>
+</tr>
+<tr class="odd">
+<td>K5</td>
+<td>✅</td>
+<td>战略契合表</td>
+</tr>
+<tr class="even">
+<td>K6</td>
+<td>✅</td>
+<td>3 概念备选 A/B/C</td>
+</tr>
+<tr class="odd">
+<td>K7</td>
+<td>✅</td>
+<td>5 轴 1–5 分矩阵+理由</td>
+</tr>
+<tr class="even">
+<td>K8</td>
+<td>✅</td>
+<td>粗 ROI，零云，无 TOKEN 明细</td>
+</tr>
+<tr class="odd">
+<td>K9</td>
+<td>✅</td>
+<td>6 条假设，逐条验证/推翻</td>
+</tr>
+<tr class="even">
+<td>K10</td>
+<td>✅</td>
+<td>Top 5 风险+缓解</td>
+</tr>
+<tr class="odd">
+<td>K11</td>
+<td>✅</td>
+<td>里程碑概念曲线</td>
+</tr>
+<tr class="even">
+<td>K12</td>
+<td>✅</td>
+<td>参与者/决策者</td>
+</tr>
+<tr class="odd">
+<td>K13</td>
+<td>✅</td>
+<td>Go/No-Go 占位</td>
+</tr>
+<tr class="even">
+<td>K14</td>
+<td>✅</td>
+<td>OLLAMA 27B + nomic-embed-text，零云</td>
+</tr>
+<tr class="odd">
+<td>K15</td>
+<td>✅</td>
+<td>不在 CDCP 清单</td>
+</tr>
+</tbody>
+</table>
+<p><strong>完备性：K1–K15 无缺项。</strong></p>
+</body>
+</html>

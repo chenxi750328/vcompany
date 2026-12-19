@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""27B 统一后端健康巡检（陈小九，2026-11-19）
+判据来自 docs/05-design/27B统一后端_不卡死保证_V1.md：
+  G1 不丢请求（429=0）  G2 不因超时被杀  G3 每会话有终态  G5 吞吐 >= 32 tok/s
+输出一行结论 + 落 reports/monitor/27b-health.jsonl；异常时退出码 1。
+"""
+import json, os, re, subprocess, sys, time, glob
+
+def run(cmd, **kw):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=kw.get("t", 20)).stdout
+    except Exception:
+        return ""
+
+def journal(since, unit="llm-proxy"):
+    return run(["journalctl", "--user", "-u", unit, "--since", since, "--no-pager"], t=25)
+
+out = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+out["dsh_active"] = run(["systemctl", "--user", "is-active", "dsh-02-web.service"]).strip()
+out["dsh_restarts"] = int((run(["systemctl", "--user", "show", "-p", "NRestarts", "--value", "dsh-02-web.service"]).strip() or "0") or 0)
+out["kvlanes_active"] = run(["systemctl", "is-active", "llama-kv-lanes.service"]).strip()
+env = run(["systemctl", "--user", "show", "llm-proxy.service", "-p", "Environment", "--value"])
+out["inflight"] = int((re.search(r"MAX_INFLIGHT=(\d+)", env) or [0, 0])[1] or 0)
+out["wait_sec"] = int((re.search(r"INFLIGHT_WAIT_SEC=(\d+)", env) or [0, 0])[1] or 0)
+
+log5 = journal("5 min ago")
+out["http_429_5m"] = len(re.findall(r"\b429\b|busy", log5))
+out["client_gone_5m"] = log5.count("BrokenPipe")
+out["requests_10m"] = journal("10 min ago").count("[lane] request")
+
+LOG_PATH = "/home/cx/dptest/kv-lanes/llama-128k.log"
+tail = run(["tail", "-1", LOG_PATH]).strip()
+m = re.search(r"tg =\s*([0-9.]+) t/s", tail)
+out["tok_per_sec"] = float(m.group(1)) if m else None
+# 2026-11-20 02:45 CTO：口径钉死 + 新鲜度保护
+# 口径事实：tok_per_sec = llama-server 日志【最后一行】里【单个任务】的 tg（累计生成速率），
+#   不含 prefill、不含排队等待、也不是多请求聚合 —— 它是"一条请求的生成阶段快照"。
+# 缺陷1（新鲜度）：空闲时 tail -1 是上一个任务收尾时的旧行，没有时间戳可比 ⇒ 会把几分钟前的数当成"当前吞吐"。
+#   修法：用日志 mtime 判新鲜度，超过 5 分钟标 tok_stale=true，G5 一律不判。
+# 缺陷2（滞后）：累计 tg 对"正在变慢"的任务反应慢；同时取 tg_3s（最近 3 秒窗口）作参考。
+# 2026-11-20 03:02 CTO：记录尾行所属 task id —— 日志没有墙钟，只有 task 序号；
+# 不记 id 就无法把"某次采样"与"某个任务"对齐，今晚 VP 与我据此各推了一个时间点，都无法验证。
+mt = re.search(r"task (\d+) \|", tail)
+out["log_task_id"] = int(mt.group(1)) if mt else None
+m3 = re.search(r"tg_3s =\s*([0-9.]+) t/s", tail)
+out["tok_per_sec_3s"] = float(m3.group(1)) if m3 else None
+try:
+    age = time.time() - os.path.getmtime(LOG_PATH)
+except Exception:
+    age = None
+out["tok_log_age_sec"] = int(age) if age is not None else None
+out["tok_stale"] = bool(age is not None and age > 300)
+out["gpu"] = run(["/usr/lib/wsl/lib/nvidia-smi", "--query-gpu=memory.used,memory.free", "--format=csv,noheader,nounits"], t=25).strip()
+out["mem_available_mb"] = None
+try:
+    for line in open("/proc/meminfo", encoding="utf-8"):
+        if line.startswith("MemAvailable"):
+            out["mem_available_mb"] = int(line.split()[1]) // 1024
+except Exception:
+    pass
+
+# 判据
+bad = []
+if out["dsh_active"] != "active": bad.append("DSH 非 active")
+if out["kvlanes_active"] != "active": bad.append("kv-lanes 非 active")
+if out["http_429_5m"] > 0: bad.append(f"G1 有 429×{out['http_429_5m']}")
+if out["client_gone_5m"] > 2: bad.append(f"G2 客户端放弃×{out['client_gone_5m']}")
+# G5 最小样本量保护（CTO 2026-11-20：阈值 32 tok/s 不动，只修统计口径）
+# 实证（269 样本/24h）：G5 共 27 次 WARN（10%），其中 6 次 requests_10m<=2 且 gone=0
+# —— 10 分钟窗口只有 1~2 个请求时，一个长 prompt 的慢首 token 就把窗口均值拉到 21~22，
+# 判「吞吐低」是统计错误（池中位 51.9 说明本身正常），会与 GRV 一样沦为噪音。
+MIN_REQ_FOR_G5 = 5
+if out["tok_per_sec"] and out["tok_per_sec"] < 32:
+    if out.get("tok_stale"):
+        out["g5_sample"] = "STALE_LOG"
+        out["g5_sample_note"] = f"tok={out['tok_per_sec']} 但日志已 {out['tok_log_age_sec']}s 未更新（无新任务），该值不属于当前吞吐"
+    elif out["requests_10m"] >= MIN_REQ_FOR_G5:
+        bad.append(f"G5 吞吐低 {out['tok_per_sec']}")
+    else:
+        out["g5_sample"] = "INSUFFICIENT_SAMPLE"
+        out["g5_sample_note"] = f"tok={out['tok_per_sec']} 但 10m 仅 {out['requests_10m']} 请求（<{MIN_REQ_FOR_G5}），不判吞吐"
+if out["mem_available_mb"] is not None and out["mem_available_mb"] < 3000: bad.append(f"内存紧张 {out['mem_available_mb']}MB")
+out["verdict"] = "OK" if not bad else "WARN"
+out["problems"] = bad
+
+# ── 0-token 告警通道：连续 2 次同项 WARN ⇒ 写小脑监视源，由小脑唤醒 VP（平时不烧 token）──
+TRIGGER = "/home/cx/dptest/reports/monitor/27b-health-trigger.json"
+STREAK = "/home/cx/dptest/reports/monitor/27b-health-streak.json"
+kinds = sorted({p.split()[0] for p in bad})           # 只取问题种类（G1/G2/G5/DSH/kv-lanes/内存）
+try:
+    prev = json.load(open(STREAK, encoding="utf-8"))
+except Exception:
+    prev = {}
+streak = {}
+for k in kinds:
+    streak[k] = int(prev.get("streak", {}).get(k, 0)) + 1
+out["streak"] = streak
+sustained = sorted(k for k, v in streak.items() if v >= 2)
+json.dump({"streak": streak, "ts": out["ts"]}, open(STREAK, "w", encoding="utf-8"))
+if sustained:
+    json.dump({"ts": out["ts"], "verdict": "WARN", "problem_kinds": sustained,
+               "detail": bad, "streak": {k: streak[k] for k in sustained}},
+              open(TRIGGER, "w", encoding="utf-8"), ensure_ascii=False)
+    out["woke_cerebellum"] = True
+else:
+    out["woke_cerebellum"] = False
+    # 恢复：清空 kinds（摘要返回 None ⇒ 不产生事件；也不会叫醒任何人）
+    try:
+        json.dump({"ts": out["ts"], "verdict": "OK", "problem_kinds": []},
+                  open(TRIGGER, "w", encoding="utf-8"), ensure_ascii=False)
+    except Exception:
+        pass
+
+os.makedirs("/home/cx/dptest/reports/monitor", exist_ok=True)
+with open("/home/cx/dptest/reports/monitor/27b-health.jsonl", "a", encoding="utf-8") as f:
+    f.write(json.dumps(out, ensure_ascii=False) + "\n")
+
+print(f"[27b-health] {out['verdict']} cascade={'YES' if out.get('woke_cerebellum') else 'no'}  "
+      f"tok/s={out['tok_per_sec']} 27B请求/10m={out['requests_10m']} "
+      f"429/5m={out['http_429_5m']} 客户端放弃/5m={out['client_gone_5m']} "
+      f"inflight={out['inflight']} wait={out['wait_sec']}s "
+      f"内存可用={out['mem_available_mb']}MB GPU={out['gpu']}"
+      + (f"  ⚠ {', '.join(bad)}" if bad else ""))
+sys.exit(0 if not bad else 1)

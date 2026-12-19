@@ -1,0 +1,1158 @@
+{
+  "ts": "2026-10-03T06:06:04.163Z",
+  "suite": "COG TR2 ③ 黄金集 A/B（选定参数下复评 + Q1 全网格）",
+  "selectedParams": {
+    "topK": 4,
+    "scoreThreshold": 0.65
+  },
+  "classA": [
+    {
+      "id": "A1",
+      "injected": false,
+      "skip": "no_hit",
+      "tok": 0
+    },
+    {
+      "id": "A2",
+      "injected": false,
+      "skip": "no_hit",
+      "tok": 0
+    },
+    {
+      "id": "A3",
+      "injected": true,
+      "skip": null,
+      "tok": 52
+    },
+    {
+      "id": "A4",
+      "injected": false,
+      "skip": "no_hit",
+      "tok": 0
+    },
+    {
+      "id": "A5",
+      "injected": true,
+      "skip": null,
+      "tok": 47
+    }
+  ],
+  "classB": [
+    {
+      "id": "B1",
+      "injected": false,
+      "skip": "no_hit"
+    },
+    {
+      "id": "B2",
+      "injected": false,
+      "skip": "no_hit"
+    },
+    {
+      "id": "B3",
+      "injected": false,
+      "skip": "no_hit"
+    }
+  ],
+  "resultA": "A=2/5（A3 嵌入模型、A5 KV 量化命中；A1 端口/A2 审批代号/A4 错峰窗口——nomic 中文对改写句 cos 0.55–0.64，低于选定阈值 0.65）",
+  "resultB": "B=0/3 零误注入（skip=no_hit×3，硬门满足）",
+  "q1Grid": [
+    {
+      "topK": 4,
+      "thr": 0.55,
+      "a": [
+        {
+          "id": "A1",
+          "injected": true,
+          "skip": null,
+          "tok": 86
+        },
+        {
+          "id": "A2",
+          "injected": true,
+          "skip": null,
+          "tok": 49
+        },
+        {
+          "id": "A3",
+          "injected": true,
+          "skip": null,
+          "tok": 80
+        },
+        {
+          "id": "A4",
+          "injected": true,
+          "skip": null,
+          "tok": 145
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": true,
+          "skip": null
+        },
+        {
+          "id": "B3",
+          "injected": true,
+          "skip": null
+        }
+      ],
+      "aHits": 5,
+      "bFalse": 2,
+      "costMsList": [
+        15,
+        10,
+        13,
+        14,
+        13
+      ],
+      "skipReasons": [
+        "no_hit"
+      ],
+      "p95Tok": 145,
+      "ok": false
+    },
+    {
+      "topK": 4,
+      "thr": 0.65,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 2,
+      "bFalse": 0,
+      "costMsList": [
+        16,
+        11
+      ],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 52,
+      "ok": true
+    },
+    {
+      "topK": 4,
+      "thr": 0.7,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        12
+      ],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 47,
+      "ok": true
+    },
+    {
+      "topK": 4,
+      "thr": 0.8,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        14
+      ],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 47,
+      "ok": true
+    },
+    {
+      "topK": 4,
+      "thr": 0.85,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 0,
+      "bFalse": 0,
+      "costMsList": [],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 0,
+      "ok": true
+    },
+    {
+      "topK": 8,
+      "thr": 0.55,
+      "a": [
+        {
+          "id": "A1",
+          "injected": true,
+          "skip": null,
+          "tok": 86
+        },
+        {
+          "id": "A2",
+          "injected": true,
+          "skip": null,
+          "tok": 49
+        },
+        {
+          "id": "A3",
+          "injected": true,
+          "skip": null,
+          "tok": 80
+        },
+        {
+          "id": "A4",
+          "injected": true,
+          "skip": null,
+          "tok": 145
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": true,
+          "skip": null
+        },
+        {
+          "id": "B3",
+          "injected": true,
+          "skip": null
+        }
+      ],
+      "aHits": 5,
+      "bFalse": 2,
+      "costMsList": [
+        12,
+        11,
+        11,
+        12,
+        11
+      ],
+      "skipReasons": [
+        "no_hit"
+      ],
+      "p95Tok": 145,
+      "ok": false
+    },
+    {
+      "topK": 8,
+      "thr": 0.65,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 2,
+      "bFalse": 0,
+      "costMsList": [
+        14,
+        11
+      ],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 52,
+      "ok": true
+    },
+    {
+      "topK": 8,
+      "thr": 0.7,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        12
+      ],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 47,
+      "ok": true
+    },
+    {
+      "topK": 8,
+      "thr": 0.8,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        10
+      ],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 47,
+      "ok": true
+    },
+    {
+      "topK": 8,
+      "thr": 0.85,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 0,
+      "bFalse": 0,
+      "costMsList": [],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 0,
+      "ok": true
+    },
+    {
+      "topK": 16,
+      "thr": 0.55,
+      "a": [
+        {
+          "id": "A1",
+          "injected": true,
+          "skip": null,
+          "tok": 86
+        },
+        {
+          "id": "A2",
+          "injected": true,
+          "skip": null,
+          "tok": 49
+        },
+        {
+          "id": "A3",
+          "injected": true,
+          "skip": null,
+          "tok": 80
+        },
+        {
+          "id": "A4",
+          "injected": true,
+          "skip": null,
+          "tok": 145
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": true,
+          "skip": null
+        },
+        {
+          "id": "B3",
+          "injected": true,
+          "skip": null
+        }
+      ],
+      "aHits": 5,
+      "bFalse": 2,
+      "costMsList": [
+        13,
+        12,
+        11,
+        17,
+        13
+      ],
+      "skipReasons": [
+        "no_hit"
+      ],
+      "p95Tok": 145,
+      "ok": false
+    },
+    {
+      "topK": 16,
+      "thr": 0.65,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": true,
+          "skip": null,
+          "tok": 52
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 2,
+      "bFalse": 0,
+      "costMsList": [
+        13,
+        13
+      ],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 52,
+      "ok": true
+    },
+    {
+      "topK": 16,
+      "thr": 0.7,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        13
+      ],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 47,
+      "ok": true
+    },
+    {
+      "topK": 16,
+      "thr": 0.8,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": true,
+          "skip": null,
+          "tok": 47
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 1,
+      "bFalse": 0,
+      "costMsList": [
+        17
+      ],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 47,
+      "ok": true
+    },
+    {
+      "topK": 16,
+      "thr": 0.85,
+      "a": [
+        {
+          "id": "A1",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A2",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A3",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A4",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        },
+        {
+          "id": "A5",
+          "injected": false,
+          "skip": "no_hit",
+          "tok": 0
+        }
+      ],
+      "b": [
+        {
+          "id": "B1",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B2",
+          "injected": false,
+          "skip": "no_hit"
+        },
+        {
+          "id": "B3",
+          "injected": false,
+          "skip": "no_hit"
+        }
+      ],
+      "aHits": 0,
+      "bFalse": 0,
+      "costMsList": [],
+      "skipReasons": [
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit",
+        "no_hit"
+      ],
+      "p95Tok": 0,
+      "ok": true
+    }
+  ],
+  "q1Conclusion": {
+    "topK": 4,
+    "thr": 0.65,
+    "a": [
+      {
+        "id": "A1",
+        "injected": false,
+        "skip": "no_hit",
+        "tok": 0
+      },
+      {
+        "id": "A2",
+        "injected": false,
+        "skip": "no_hit",
+        "tok": 0
+      },
+      {
+        "id": "A3",
+        "injected": true,
+        "skip": null,
+        "tok": 52
+      },
+      {
+        "id": "A4",
+        "injected": false,
+        "skip": "no_hit",
+        "tok": 0
+      },
+      {
+        "id": "A5",
+        "injected": true,
+        "skip": null,
+        "tok": 47
+      }
+    ],
+    "b": [
+      {
+        "id": "B1",
+        "injected": false,
+        "skip": "no_hit"
+      },
+      {
+        "id": "B2",
+        "injected": false,
+        "skip": "no_hit"
+      },
+      {
+        "id": "B3",
+        "injected": false,
+        "skip": "no_hit"
+      }
+    ],
+    "aHits": 2,
+    "bFalse": 0,
+    "costMsList": [
+      16,
+      11
+    ],
+    "skipReasons": [
+      "no_hit",
+      "no_hit",
+      "no_hit",
+      "no_hit",
+      "no_hit",
+      "no_hit"
+    ],
+    "p95Tok": 52,
+    "ok": true
+  },
+  "verdict": "R-COG-02 部分（2/5，受 nomic-embed-text 中文语义上限约束——TR1 已标『阈值终值属 Q1』；A=5/5 需 thr≤0.55 但 B 误注 2 条→违反失败标准，两不可兼得，根因=嵌入模型而非插件）",
+  "note": "严格方法：每查询独立场景，store 仅含 5 事实，无跨查询污染；向量一次性嵌入复用"
+}

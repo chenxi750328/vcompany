@@ -1,0 +1,3 @@
+- insert:
+    - id: memory-mem0
+      name: '@vcompany/dsh-memory-mem0'

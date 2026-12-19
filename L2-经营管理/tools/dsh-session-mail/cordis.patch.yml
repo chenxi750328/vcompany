@@ -1,0 +1,4 @@
+# dsh-session-mail: inserts the mail plugin row into the profile roster.
+- insert:
+    - id: session-mail
+      name: dsh-session-mail

@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "runtime-invoke-v1 (SmartAG adapter)",
+  "description": "SmartAG 作为 L5 runtime-adapter 的 invoke 契约。对齐 VC-V2-arch §5.3：invoke 异步入队，payload task/persona/profile? → outboxRef。",
+  "type": "object",
+  "required": ["taskId", "traceId", "business", "task", "actor"],
+  "additionalProperties": false,
+  "properties": {
+    "taskId": {"type": "string", "description": "幂等键；outbox 以 taskId 幂等（§5.6）"},
+    "traceId": {"type": "string", "description": "由编排层生成，适配器原样附带（DFX §3.1）"},
+    "business": {
+      "type": "object",
+      "required": ["projectId", "taskId"],
+      "properties": {
+        "projectId": {"type": "string"},
+        "activityId": {"type": "string"},
+        "taskId": {"type": "string"},
+        "flowId": {"type": "string"},
+        "stepId": {"type": "string"},
+        "beatId": {"type": "string"}
+      },
+      "description": "编排层生成，AG 后端不得自造（DFX §3.1）"
+    },
+    "task": {"type": "string"},
+    "persona": {"type": "string"},
+    "profile": {"type": "string"},
+    "actor": {"type": "string", "description": "执行主体公司身份"},
+    "agentId": {"type": "string", "description": "canonical 冻结字段：被派发的 AG 标识"},
+    "prompt": {"type": "string", "description": "canonical 冻结字段：派发 prompt 原文"},
+    "taskName": {"type": "string", "description": "canonical 冻结字段：任务名（可读）"},
+    "mode": {"type": "string", "enum": ["sync", "async", "shadow", "active"], "description": "canonical 冻结字段：演进模式（INV-4 禁直写 active）"},
+    "timeoutMs": {"type": "integer", "minimum": 0, "description": "canonical 冻结字段：单次调用超时"},
+    "attemptNumber": {"type": "integer", "minimum": 1, "description": "canonical 冻结字段：第几次尝试（DFX 可观测）"},
+    "maxAttempts": {"type": "integer", "minimum": 1, "description": "canonical 冻结字段：重试上限"},
+    "tier": {"type": "string", "enum": ["trivial", "standard", "complex", "unknown"]},
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "op", "n"],
+        "properties": {
+          "type": {"type": "string", "enum": ["chars", "items", "lines", "sentences", "contains_any", "contains_json"]},
+          "op": {"type": "string", "enum": ["<=", ">="]},
+          "n": {"type": "integer"},
+          "source": {"type": "string"}
+        }
+      },
+      "description": "建单时写入的验收标准（OR-SAG-004）"
+    },
+    "routeHint": {"type": "string", "description": "建单时写入的路由提示；适配器不得自行推断 businessId"},
+    "retry": {
+      "type": "object",
+      "properties": {
+        "attemptNumber": {"type": "integer"},
+        "maxAttempts": {"type": "integer"},
+        "retryOfEventId": {"type": "string"},
+        "billable": {"type": "boolean"},
+        "errorCode": {"type": "string", "enum": ["E1", "E2", "E3", "E4", "E5"]}
+      }
+    }
+  }
+}

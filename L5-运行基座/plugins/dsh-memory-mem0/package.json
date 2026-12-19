@@ -1,0 +1,15 @@
+{
+  "name": "@vcompany/dsh-memory-mem0",
+  "version": "0.1.0",
+  "description": "mem0 记忆接入：memory_write / memory_search / memory_forget 工具 + 每轮召回段（共享库 vcompany + 本席私有库）",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": { "default": "./lib/index.js" },
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": { "patch": "./cordis.patch.yml" }
+  }
+}

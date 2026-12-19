@@ -1,0 +1,7 @@
+[Unit]
+Description=MCE forensics fast sampler (30s granularity, writes to H:)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/mce-forensics-sampler.py
+Nice=15

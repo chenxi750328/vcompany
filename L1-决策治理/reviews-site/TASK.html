@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TASK 原始信息</title>
+<script src="auth-fetch.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0f1117;color:#e4e4e7;padding:24px 32px 48px}
+a{color:#60a5fa;text-decoration:none}
+h1{font-size:20px;font-weight:500;margin-bottom:4px}
+h2{font-size:14px;font-weight:500;color:#a1a1aa;margin:22px 0 8px}
+.meta{color:#71717a;font-size:12px;margin-bottom:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid #27272a;border-radius:8px;padding:2px 10px;font-size:12px;color:#a1a1aa}
+.chip b{color:#e4e4e7;font-weight:500}
+table{border-collapse:collapse;width:100%;max-width:1100px;background:#18181b;border-radius:10px;overflow:hidden}
+th,td{border-bottom:1px solid #27272a;padding:8px 12px;font-size:13px;text-align:left;vertical-align:top}
+th{background:#111318;color:#a1a1aa;font-size:12px;font-weight:500;width:200px}
+pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,monospace;background:#0b0d12;border:1px solid #27272a;border-radius:8px;padding:10px;max-width:1100px;color:#d4d4d8}
+.card{background:#18181b;border:1px solid #27272a;border-radius:12px;padding:14px 16px;max-width:1100px;margin-bottom:10px}
+.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);border-radius:10px;padding:12px 16px;color:#fca5a5;max-width:1100px}
+.k{color:#71717a;font-size:12px}
+.ok{color:#34d399}.bad{color:#f87171}.warn{color:#fbbf24}
+.raw{margin-top:26px}
+summary{cursor:pointer;color:#a1a1aa;font-size:13px}
+</style>
+</head>
+<body>
+<div class="meta"><a href="WORKFLOW.html">← 回 WORKFLOW 看板</a> ｜ <a href="taskboard.html">事务看板</a></div>
+<div id="hdr"><div class="meta">加载中…</div></div>
+<div id="body"></div>
+
+<script>
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const id = new URLSearchParams(location.search).get('id') || '';
+
+function row(k, v){
+  if (v === undefined || v === null || v === '' ) return '';
+  return '<tr><th>'+esc(k)+'</th><td>'+v+'</td></tr>';
+}
+function pre(v){ return v ? '<pre>'+esc(typeof v==='string'? v : JSON.stringify(v,null,1))+'</pre>' : ''; }
+
+async function load(){
+  if(!id){ document.getElementById('hdr').innerHTML='<div class="err">缺参数：/TASK.html?id=TSK-…</div>'; return; }
+  let d;
+  try{
+    const r = await fetch('/api/task?id='+encodeURIComponent(id));
+    d = await r.json();
+    if(!r.ok || !d.ok){
+      document.getElementById('hdr').innerHTML='<div class="err">读取失败 rc='+r.status+'：'+esc(d.code||d.error||'')+'（id='+esc(id)+'）</div>';
+      return;
+    }
+  }catch(e){
+    document.getElementById('hdr').innerHTML='<div class="err">网络/解析失败：'+esc(e.message)+'</div>';
+    return;
+  }
+  const t = d.task || {};
+  document.title = (t.id||id)+' · '+((t.title||'').slice(0,40));
+  document.getElementById('hdr').innerHTML =
+    '<h1>'+esc(t.id||id)+' '+esc((t.title||'').slice(0,90))+'</h1>'+
+    '<div class="bar">'+
+      '<span class="chip">状态 <b>'+esc(t.status||'?')+'</b></span>'+
+      '<span class="chip">承接 <b>'+esc(t.owner_seat||t.owner||'未指派')+'</b></span>'+
+      '<span class="chip">派单 <b>'+esc(t.dispatched_by||t.creator||'—')+'</b></span>'+
+      '<span class="chip">核验 <b>'+esc((t.verified_by_ag||'—'))+'</b></span>'+
+      '<span class="chip">台账行 <b>'+esc(d.ledger_rows)+'</b></span>'+
+      '<span class="chip">真源 <b>'+esc((d.source||'').split('/').pop())+'</b></span>'+
+    '</div>'+
+    '<div class="meta">口径：'+esc(d.note||'')+' ｜ 本页只读，不改台账</div>';
+
+  const ac = (t.acceptance_criteria || t.ac || []);
+  const acHtml = Array.isArray(ac) && ac.length
+      ? '<ol style="padding-left:18px">'+ac.map(x=>'<li>'+esc(typeof x==='string'?x:JSON.stringify(x))+'</li>').join('')+'</ol>'
+      : pre(ac);
+
+  let h = '<h2>一、基本信息</h2><table>'+
+    row('标题', esc(t.title))+
+    row('状态', esc(t.status))+
+    row('类型 / 子类', esc([t.type, t.sub_type].filter(Boolean).join(' / ')))+
+    row('承接席位', esc(t.owner_seat || t.owner))+
+    row('派单方', esc(t.dispatched_by || t.creator || t.by))+
+    row('核验席', esc(t.verified_by_ag))+
+    row('创建 / 更新', esc([t.created_ts||t.created_at, t.updated_ts].filter(Boolean).join(' → ')))+
+    row('关单时刻', esc(t.closed_ts))+
+    row('阻塞原因', esc(t.blocked_reason))+
+    row('关联文档', esc(t.doc || t.ref))+
+    '</table>';
+
+  h += '<h2>二、验收标准（AC，冻结后不得改）</h2><div class="card">'+(acHtml||'<span class="k">无</span>')+'</div>';
+  h += '<h2>三、交付物（path @ commit）</h2>';
+  const dels = t.deliverables || [];
+  h += dels.length ? '<table><tr><th>路径</th><th>commit</th></tr>'+dels.map(x=>'<tr><td><code>'+esc(x.path||x)+'</code></td><td><code>'+esc(x.commit||'—')+'</code></td></tr>').join('')+'</table>' : '<div class="card"><span class="k">无</span></div>';
+
+  h += '<h2>四、双签 / 复核</h2><div class="card">'+
+       (t.agreements && t.agreements.length ? pre(t.agreements) : '<span class="k">无 agreements</span>')+'</div>';
+
+  h += '<h2>五、闭环门禁（gate_applied）</h2><div class="card">'+
+       (t.gate_applied ? pre(t.gate_applied) : '<span class="k">无（未关单或未经门禁）</span>')+'</div>';
+
+  h += '<h2>六、执行证据 / 用例</h2><div class="card">'+
+       pre(t.cases_checked || t.execution || t.evidence || null)+'</div>';
+
+  const rest = Object.fromEntries(Object.entries(t).filter(([k]) => ![
+    'id','title','status','type','sub_type','owner_seat','owner','dispatched_by','creator','by',
+    'verified_by_ag','created_ts','created_at','updated_ts','closed_ts','blocked_reason','doc','ref',
+    'acceptance_criteria','ac','deliverables','agreements','gate_applied','cases_checked','execution','evidence'
+  ].includes(k)));
+  h += '<h2>七、其余字段（原样，不解释）</h2><div class="raw"><details><summary>展开原始 JSON（台账末行）</summary><pre>'+
+       esc(JSON.stringify(rest,null,1))+'</pre></details></div>';
+
+  document.getElementById('body').innerHTML = h;
+}
+load();
+</script>
+</body>
+</html>

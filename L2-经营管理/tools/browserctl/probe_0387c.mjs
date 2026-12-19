@@ -1,0 +1,12 @@
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+const DSH = fs.readFileSync("/home/cx/.dsh-02/url.txt","utf8").trim();
+const b = await chromium.launch({ executablePath: "/home/cx/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome", headless: true, args:["--no-sandbox"] });
+const p = await (await b.newContext()).newPage();
+const all=[];
+p.on("request", r=>all.push(r.url()));
+await p.goto(DSH,{waitUntil:"domcontentloaded"}); await p.waitForTimeout(4000);
+console.log("NON_ASSET:"); all.filter(u=>!/\.(png|svg|woff|css|ico)/.test(u)&&!/assets\//.test(u)).slice(0,40).forEach(u=>console.log(" ",u.slice(0,200)));
+const boot = await p.evaluate(()=>{ try{ const b=window.__DSH_BOOT__; return {keys:Object.keys(b||{}), plugins:(b&&b.plugins)||null}; }catch(e){return {err:String(e)};} });
+console.log("BOOT:",JSON.stringify(boot).slice(0,1500));
+await b.close();

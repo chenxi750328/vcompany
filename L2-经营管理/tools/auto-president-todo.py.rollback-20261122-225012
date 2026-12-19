@@ -1,0 +1,1533 @@
+#!/usr/bin/env python3
+"""
+auto-president-todo.py — 层1·上台：把「待总裁拍板」事项自动写进总裁待办台。
+
+三源合一（都按 id 幂等去重，缺的补卡，已有的不动）：
+  1. 扫 reviews-site/data/annotations.jsonl 找 severity=高 且未闭环的批注
+  2. 扫 CCB 决议找 status=open 且 verdict=null 的
+  3. 排空 reports/president-pending-queue.jsonl —— 各 AG 命中「总裁审批触发定义」
+     后调 tools/stage-president-item.py 推上来的事项（层2·触发的落点）
+
+写回：reviews-site/data/pending-rulings.json（新卡追加；terminal/超顶移入 archived_items）。
+
+纪律：
+  - 未裁活卡：不覆盖正文（只标 stale / 归一 options）
+  - 出口（AP 2026-11-15 TSK-DEL-20261197）：closed/superseded/ruled 等 → archived_items（不删字节）
+  - 显示硬顶 DISPLAY_CAP：超出按等级+日期沉底归档，summary 记 archived_count
+  - 清存量窗口：reviews-site/data/president-todo-cleanup-hold 存在则禁写（timer/手动均生效）
+  - 新卡 kind=待你拍板，status=待总裁裁决，owner=总裁
+  - 文案诚实：不预设「作者已答复」，只陈述批注现状 + 闭环路径
+  - 不执行闭环、不签 reviewed_by、不发 IM
+  - 幂等：已存在的 id / (doc,target) 跳过
+"""
+import json
+import os
+import re
+from datetime import datetime, timezone, timedelta
+
+import sys
+_ALLOWED_ARGS = {'--dry-run', '--force', '--refresh', '--write-prod'}   # TSK-DEL-0370: strict args（未知参数=error）
+_bad_args = [a for a in sys.argv[1:] if a not in _ALLOWED_ARGS]
+if _bad_args:
+    print(f"ERROR: 未知参数 {_bad_args}（允许: {sorted(_ALLOWED_ARGS)}）", file=sys.stderr)
+    sys.exit(2)
+
+BASE = "/home/cx/dptest"
+# VP 2026-11-05 追加：测试沙箱化钩子（P0-c 依赖）。缺省回落生产路径，行为不变。
+ANNOT = f"{BASE}/reviews-site/data/annotations.jsonl"
+PENDING = os.environ.get("AUTO_PENDING", f"{BASE}/reviews-site/data/pending-rulings.json")
+# ===== 生产写盘开关（TSK-DEL-0393 欠项①，2026-11-20 22:36 事故后加）=====
+# 事故：某次运行误用默认路径（=生产），把 president 91→90、archived 178→178 里 18 张卡冲掉，
+#       而当场自检报"生产未动"。根因不是手滑，是"默认即写生产"——默认值本身就是危险动作。
+# 判据：目标是生产路径时，必须显式 --write-prod 或 AUTO_WRITE_PROD=1 才落盘；否则拒写并退出 3。
+_PROD_PENDING = f"{BASE}/reviews-site/data/pending-rulings.json"
+_WRITE_PROD = ("--write-prod" in sys.argv) or os.environ.get("AUTO_WRITE_PROD") == "1"
+IS_PROD_TARGET = os.path.abspath(PENDING) == os.path.abspath(_PROD_PENDING)
+CLOS = f"{BASE}/reviews-site/data/closes.jsonl"
+CCB_DIR = f"{BASE}/reviews-site/data"
+# 层2·触发队列：各 AG 调 stage-president-item.py 后落到这里，本脚本排空上台
+QUEUE = os.environ.get("AUTO_QUEUE", f"{BASE}/reports/president-pending-queue.jsonl")
+# stage→board 桥接：读 task-registry.jsonl 补全 task_id（台面卡关联事务，V4/V5 依赖）
+TASK_REGISTRY = os.environ.get("TASK_REGISTRY") or f"{BASE}/data/task-registry.jsonl"
+# AP 2026-11-15 待裁机制：>50 告警落盘；>30 天标「建议关闭/重新评估」；显示硬顶≤30
+ALERT_LOG = os.environ.get("AUTO_ALERT_LOG") or f"{BASE}/reports/president-todo-alerts.jsonl"
+STALE_DAYS = int(os.environ.get("AUTO_STALE_DAYS") or "30")
+SOFT_CAP = int(os.environ.get("AUTO_SOFT_CAP") or "50")
+DISPLAY_CAP = int(os.environ.get("AUTO_DISPLAY_CAP") or "30")
+# 清存量窗口禁跑（AP 2026-11-15 / TSK-DEL-20261197）：文件存在则跳过落盘
+# （timer/手动生产跑均生效；--force 可越过；--dry-run 仍可观察）
+CLEANUP_HOLD = os.environ.get("AUTO_CLEANUP_HOLD") or (
+    f"{BASE}/reviews-site/data/president-todo-cleanup-hold"
+)
+
+_TERMINAL_STATUS = frozenset({
+    "closed", "superseded", "ruled", "rejected", "done", "completed",
+    "resolved", "已闭环", "已关闭",
+})
+_SEV_RANK = {"P0": 0, "P1": 1, "高": 1, "P2": 2, "中": 2, "P3": 3, "低": 3}
+
+TZ = timezone(timedelta(hours=8))
+
+# 测试/探针项：note 或 title 命中则不上台（先于类别白名单）
+# 注意：勿裸匹配「测试」（会误伤「测试席/测试任务」等真待裁卡）；只挡噪声样例
+_TEST_NOISE = re.compile(
+    r"(?i)(\be2e\b|\btest\b|TSK-TEST|测试项|测试卡|测试用|仅测试|自测上台|\[test\]|e2e\s*test)"
+)
+
+
+def _log_archive_integrity_fail(row):
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "reports", "evidence", "archive-integrity-fail.jsonl")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"ts": now_str(), **row}, ensure_ascii=False) + "\n")
+
+
+def _log_board_frozen(row):
+    """TSK-DEL-0370：门禁 abort 时落痕（台面保持上一轮可见内容 = fail-frozen-visible）。"""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "reports", "evidence", "board-frozen.jsonl")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"ts": now_str(), **row}, ensure_ascii=False) + "\n")
+
+
+def _log_board_filter(rows):
+    """TSK-DEL-0370：过滤/回台动作落痕（只追加）。"""
+    if not rows:
+        return
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "reports", "evidence", "board-filter-log.jsonl")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    ts = now_str()
+    with open(path, "a", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps({"ts": ts, **r}, ensure_ascii=False) + "\n")
+
+
+def now_str():
+    return datetime.now(TZ).isoformat(timespec="seconds")
+
+
+def load_jsonl(path):
+    if not os.path.exists(path):
+        return []
+    out = []
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                out.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+    return out
+
+
+def _latest_by_id(rows):
+    """WB-FIX③（2026-11-06）：写回改追加后，同一 id 可能有多行。
+    按 id 去重，取文件里最后出现的一行（最新行生效）。无 id 的行原样保留。"""
+    by_id = {}
+    no_id = []
+    order = []
+    for r in rows:
+        if not isinstance(r, dict):
+            no_id.append(r)
+            continue
+        rid = r.get("id")
+        if not rid:
+            no_id.append(r)
+            continue
+        if rid not in by_id:
+            order.append(rid)
+        by_id[rid] = r  # 后出现的覆盖前面的 → 最新行生效
+    out = list(no_id)
+    out.extend(by_id[rid] for rid in order)
+    return out
+
+
+def _is_ruled(row):
+    """WB-FIX③：判断一条 registry 行是否已裁（最新行生效）。
+    已裁 = status∈{ruled,rejected,closed,done,completed} 或 ruling.status=decided。
+    2026-11-15：board_hold/archived 视为不上台（VP 清存量隐藏，非签字）。"""
+    if not isinstance(row, dict):
+        return False
+    st = str(row.get("status") or "")
+    if st in ("ruled", "rejected", "closed", "done", "completed"):
+        return True
+    r = row.get("ruling")
+    if isinstance(r, dict):
+        rs = str(r.get("status") or "")
+        if rs in ("decided", "board_hold", "archived", "hidden", "superseded"):
+            return True
+    return False
+
+
+def _is_terminal_card(card):
+    """卡面已出队：closed/superseded/ruled… 或标题已拍板。"""
+    if not isinstance(card, dict):
+        return False
+    st = str(card.get("status") or "")
+    if st in _TERMINAL_STATUS or st.startswith("已拍板"):
+        return True
+    return False
+
+
+def _severity_rank(card):
+    sev = str((card or {}).get("severity") or "")
+    return _SEV_RANK.get(sev, 9)
+
+
+def _sort_president_cards(cards):
+    """等级优先（高在前）+ 日期倒序（新在前）；旧/低沉底。"""
+    def key(c):
+        dt = _parse_item_ts(c) if isinstance(c, dict) else None
+        # 2026-11-21 修：无 ts 不得沉底。原实现用 epoch=0（最早）⇒ 新卡反而排最后 ⇒ 被 display_cap 折叠
+        # （TSK-DEC-0399/0400/0401 实证：三张新裁决卡位置 53/54/55，总裁一张也看不到）
+        # 原则：缺时间戳时"当作最新"，让异常卡暴露在台面，而不是安静消失。
+        epoch = dt.timestamp() if dt else 9e18
+        # TSK-DEL-0370：恢复回台卡优先展示（不被 DISPLAY_CAP 再次溢出）
+        _pri = 0 if (isinstance(c, dict) and (c.get("pinned") or c.get("board_priority") == "readmit")) else 1
+        return (_pri, _severity_rank(c), -epoch, str((c or {}).get("id") or ""))
+    return sorted(cards, key=key)
+
+
+def _merge_archived(existing, newly):
+    """按 id 合并归档；后写覆盖先写；无 id 原样追加。"""
+    by_id = {}
+    no_id = []
+    order = []
+    for src in (existing or []) + (newly or []):
+        if not isinstance(src, dict):
+            continue
+        rid = src.get("id")
+        if not rid:
+            no_id.append(src)
+            continue
+        if rid not in by_id:
+            order.append(rid)
+        by_id[rid] = src
+    return no_id + [by_id[i] for i in order]
+
+
+def _apply_archive_and_cap(president_items, existing_archived=None):
+    """出队 + 显示硬顶：terminal→archive；超出 DISPLAY_CAP→archive。
+    返回 (visible, archived, stats)。
+    TSK-DEL-0370 归档四道：①ruling 非空 ②逐卡留痕 ③（调用方备份/dry-run）④守恒断言。"""
+    before_n = len(president_items) + len(existing_archived or [])
+    _p_ids, _a_ids = existing_ids(president_items), existing_ids(existing_archived or [])
+    if _p_ids & _a_ids:
+        _dup = sorted(_p_ids & _a_ids)[:5]
+        print(f"[integrity] 跨容器重复 {len(_p_ids & _a_ids)} 张: {_dup} → 拒绝写盘")
+        try:
+            with open(os.path.join(BASE, "reports", "archive-integrity-fail.jsonl"), "a", encoding="utf-8") as _f:
+                _f.write(json.dumps({"ts": now_str(), "kind": "cross_container_dup", "ids": _dup,
+                                     "president": len(_p_ids),
+                                     "archived": len(_a_ids)}, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
+        return president_items, (existing_archived or []), {"integrity_blocked": True, "visible_count": len(president_items), "archived_count": len(existing_archived or [])}
+    # [entry] 普查（VP 2026-11-20）：守恒闸 before_n=306 vs 30+257=287 的差异是否在入参
+    print(f"[entry] president_items={len(president_items)} existing_archived={len(existing_archived or [])} before_n={len(president_items)+len(existing_archived or [])}")
+    _ids_p = {c.get("id") for c in president_items if isinstance(c, dict)}
+    _ids_a = {c.get("id") for c in (existing_archived or []) if isinstance(c, dict)}
+    print(f"[entry] 两集合交集={len(_ids_p & _ids_a)} 交集样例={sorted(_ids_p & _ids_a)[:8]}")
+    print(f"[entry] president_items 内有重复 id 的={len(president_items)-len(_ids_p)}")
+    active = []
+    newly_archived = []
+    terminal_n = 0
+    for c in president_items:
+        if _is_terminal_card(c):
+            # ① ruling 非空
+            if not (c.get("ruling") or c.get("ruling_id") or c.get("signed_by")):
+                _log_archive_integrity_fail({"reason": "terminal_without_ruling",
+                    "id": c.get("id"), "status": c.get("status"),
+                    "title": str(c.get("title") or "")[:120]})
+                _log_board_frozen({"reason": "terminal_without_ruling", "id": c.get("id"),
+                                   "status": c.get("status"), "title": str(c.get("title") or "")[:120]})
+                raise SystemExit(f"归档完整性：{c.get('id')} 是 terminal 但无总裁裁决（ruling 非空校验失败）")
+            cc = dict(c)
+            cc["archived_reason"] = cc.get("archived_reason") or "terminal_status"
+            cc["archived_at"] = now_str()
+            # ② 逐卡留痕
+            cc.setdefault("archived_by", os.environ.get("ARCHIVED_BY") or "auto-president-todo")
+            cc.setdefault("archived_ruling", cc.get("ruling") or cc.get("ruling_id") or cc.get("signed_by"))
+            newly_archived.append(cc)
+            terminal_n += 1
+        else:
+            active.append(c)
+    active = _sort_president_cards(active)
+    overflow_n = 0
+    if len(active) > DISPLAY_CAP:
+        # 新卡保护期（2026-11-20 陈小九(VP) 提出 → 陈正飞实现，TSK-DEL-0393 A5）：
+        # 默认排序会把刚落库的卡排在末尾，于是新卡当轮就被 display_cap 归档、总裁永远看不到（曝光倒挂）。
+        # 规则：24 小时内生成的卡一律不得因 display_cap 归档；超限时改由最老的卡补位出局。
+        # 前提：卡必须有 ts（旧卡用 registry.created_ts 回填＝首次出现时间，不得用 now 顶替）。
+        import time as _t
+        _now = _t.time()
+        _fresh, _old = [], []
+        for _c in active:
+            _ts = _parse_item_ts(_c)
+            try:
+                _age = _now - float(_ts)
+            except Exception:
+                _age = 9e9
+            (_fresh if _age < 24 * 3600 else _old).append(_c)
+        if _fresh and len(_fresh) < DISPLAY_CAP:
+            keep = _fresh + _old[: max(0, DISPLAY_CAP - len(_fresh))]
+            overflow = _old[max(0, DISPLAY_CAP - len(_fresh)):]
+        else:
+            keep, overflow = active[:DISPLAY_CAP], active[DISPLAY_CAP:]
+        # VP 2026-11-20：DISPLAY_CAP 不得归档"未裁卡"——上限只影响渲染，不影响是否在台面
+        _resurfaced = [c for c in overflow if _may_resurface(c)]
+        if _resurfaced:
+            keep = list(keep) + _resurfaced
+            overflow = [c for c in overflow if not _may_resurface(c)]
+            print(f"[cap] 未裁卡 {len(_resurfaced)} 张因显示上限被折叠但保留在台面（archived_hint）")
+        for c in overflow:
+            cc = dict(c)
+            cc["archived_reason"] = "display_cap"
+            cc["archived_at"] = now_str()
+            newly_archived.append(cc)
+        active = keep
+        overflow_n = len(overflow)
+    archived = _merge_archived(existing_archived, newly_archived)
+    # ④ 守恒断言：归档数 + 在台数 == 迁移前总数
+    after_n = len(active) + len(archived)
+    if after_n != before_n:
+        _log_archive_integrity_fail({"reason": "conservation_mismatch",
+                                     "before": before_n, "after": after_n,
+                                     "visible": len(active), "archived": len(archived),
+                                     "terminal": terminal_n, "overflow": overflow_n})
+        _log_board_frozen({"reason": "conservation_mismatch", "before": before_n, "after": after_n})
+        raise SystemExit(f"归档守恒失败：迁移前 {before_n} ≠ 迁移后 {after_n}（已写 archive-integrity-fail.jsonl）")
+    stats = {
+        "terminal_archived": terminal_n,
+        "overflow_archived": overflow_n,
+        "archived_count": len(archived),
+        "visible_count": len(active),
+        "display_cap": DISPLAY_CAP,
+    }
+    return active, archived, stats
+
+
+def closed_targets():
+    """从 closes.jsonl 提取『当前仍闭环』的 (doc, target) 集合。
+    按行序判定：后到的 action=reopen 会撤销前面的 close（避免把已重开的 seq 误当已闭环而漏扫）。"""
+    state = {}
+    for r in load_jsonl(CLOS):
+        key = (r.get("doc"), r.get("target"))
+        if r.get("action") == "close" and r.get("status") == "closed":
+            state[key] = True
+        elif r.get("action") == "reopen":
+            state[key] = False
+    return {k for k, v in state.items() if v}
+
+
+def find_high_unresolved():
+    """找高严重度未闭环批注。"""
+    closed = closed_targets()
+    out = []
+    for a in load_jsonl(ANNOT):
+        sev = str(a.get("severity", ""))
+        if "高" not in sev and sev not in ("high", "P0", "P1"):
+            continue
+        doc = a.get("doc", "")
+        target = a.get("target") or a.get("seq")
+        if (doc, target) in closed:
+            continue
+        out.append(a)
+    return out
+
+
+def find_unruled_ccb():
+    """找未裁决 CCB（status=open, verdict=null）。"""
+    out = []
+    for fn in os.listdir(CCB_DIR):
+        if not fn.endswith(".json") or not fn.startswith("CCB-"):
+            continue
+        path = os.path.join(CCB_DIR, fn)
+        try:
+            with open(path) as f:
+                ccb = json.load(f)
+        except (json.JSONDecodeError, OSError):
+            continue
+        if ccb.get("status") == "open" and ccb.get("verdict") is None:
+            out.append({"file": fn, "id": ccb.get("id", fn), "title": ccb.get("title", fn)})
+    return out
+
+
+def existing_ids(items):
+    """现有卡片的 id 集合。"""
+    ids = set()
+    for it in items:
+        if isinstance(it, dict):
+            ids.add(it.get("id", ""))
+    return ids
+
+
+def make_card(a):
+    """从高严重度批注生成待办卡（文案诚实：只陈述批注现状 + 闭环路径，不预设作者已答复）。"""
+    doc = a.get("doc", "")
+    target = a.get("target") or a.get("seq")
+    text = (a.get("text") or a.get("content") or "")[:200]
+    author = a.get("author", "")
+    ts = a.get("ts", "")
+    rid = f"RUL-SEQ{target}-{doc.split('-')[0][:8]}"
+    return {
+        "id": rid,
+        "kind": "待你拍板",
+        "title": f"seq {target}（{doc}）高严重度批注未闭环：「{text[:60]}」——怎么处理？",
+        "status": "pending_president",
+        "status_text": "待总裁裁决",
+        "severity": "高",
+        "owner": "总裁",
+        "action": "sign_verdict",
+        "note": "三步签第1步：总裁先拍板。闭环路径：作者答复/处理 → 总裁认/驳 → 独立席复核 → 总裁确认闭环结果。",
+        "sections": {
+            "background": f"{ts} {author} 在 {doc} 上的高严重度批注：「{text}」。当前 open，未闭环。",
+            "options": [
+                {"label": "A：认（走闭环路径）。", "detail": "作者答复/处理够 → 独立席复核 → 你确认闭环结果。"},
+                {"label": "B：不认。", "detail": "答复/处理不够，退回作者重写后再走独立复核。"},
+                {"label": "C：先不裁。", "detail": "等独立席复核意见出来后你再拍板。"},
+            ],
+            "impact": f"这决定 seq {target} 能不能闭环。你不拍板，独立席没法开始复核。",
+            "recommendation": "看批注内容与作者答复证据后裁：证据够走 A（复核后你确认），不够走 B 退回重写。",
+        },
+    }
+
+
+
+# 6 个总裁裁决触发类别（真源：reports/president-approval-triggers.json /
+# docs/02-org/总裁裁决上台纪律_V1.md）。2026-10-31 WO-BUG-PROMOTE-FILTER：
+# 命中类别的行**无条件上台**，不再被子串噪声过滤误杀（此前 internal 表混入
+# 红线类别名「高严重度批注未闭环」「GATE_SIGNOFF-GAP」等，171130 被自己的过滤器杀掉）。
+PRESIDENT_TRIGGER_CATEGORIES = frozenset({
+    "HIGH_SEV_ANNOTATION_OPEN",
+    "CCB_UNRULED",
+    "AUDIT_REJECTED_NEEDS_RERULE",
+    "GATE_SIGNOFF_GAP",
+    "BUDGET_COST_CHANGE",
+    "INDEPENDENT_REVIEW_ASSIGN",
+})
+
+
+def _explicit_test_marker(row):
+    """TSK-DEL-0370：只认显式测试标记（不按标题子串）。"""
+    if not isinstance(row, dict):
+        return False
+    if row.get("is_test") is True:
+        return True
+    return str(row.get("title") or "").strip().startswith("[TEST]")
+
+
+def _is_filter_exempt(row):
+    """TSK-DEL-0370：恢复卡永久豁免（restored_from_backup / test_filter_exempt）。"""
+    if not isinstance(row, dict):
+        return False
+    return bool(row.get("restored_from_backup") is True
+                or row.get("restored_pending_board") is True
+                or row.get("test_filter_exempt") is True
+                or row.get("restored_from_backup_at"))
+
+
+def is_test_noise(row):
+    """TSK-DEL-0370：显式测试标记才过滤；恢复卡永久豁免（防恢复不幂等）。"""
+    if not isinstance(row, dict):
+        return False
+    if _is_filter_exempt(row):
+        return False
+    return _explicit_test_marker(row)
+
+
+def is_board_worthy(row):
+    """判断 queue 项是否真正需要上总裁台（2026-10-29 总裁指示）。
+
+    2026-10-31 WO-BUG-PROMOTE-FILTER：category 白名单优先——
+    行带 category 且 ∈ 6 触发类别 → 无条件 True；子串噪声过滤只作用于非触发类别行。
+
+    2026-11-15 AP 机制修复：测试项过滤先于白名单；并认 trigger_category。
+    """
+    if is_test_noise(row):
+        return False
+
+    cat = str(row.get("category", "") or "").strip()
+    trig = str(row.get("trigger_category", "") or "").strip()
+    if cat in PRESIDENT_TRIGGER_CATEGORIES or trig in PRESIDENT_TRIGGER_CATEGORIES:
+        return True
+
+    t = str(row.get("title", "") or row.get("note", ""))
+    
+    # 删：评审意见 seq
+    if "评审意见" in t and "seq" in t:
+        return False
+    import re as _re
+    if _re.search(r"评审意见\s*seq\s*\d+", t):
+        return False
+    
+    # 删：自动执法
+    if "[自动执法]" in t:
+        return False
+    
+    # 删：超时未答复/未处理
+    if "超时未答复" in t or "超时未处理" in t:
+        return False
+    
+    # 删：内部跟踪（patrol/巡检/门禁细节/审计细节/角色错位/自签闭环等）
+    internal = [
+        "patrol 报", "巡检", "gate-live", "signature-replay",
+        "RR-05 签字判据", "_norm_seat", "_oct12_closed",
+        "close 行 reviewed_by", "closes.jsonl冒用",
+        "expert-signature", "卡面备注", "e2e test",
+        "R-L3 校准器", "WO-AUDIT", "plan_audit",
+        "version-manifest", "milestones.json",
+        "双轨绿灯", "G-001冲突",
+        "陈克劳全量审计", "AUDIT-20261022",
+        "5项审计整改", "COG退回验证",
+        "反纸面落格", "结构性已裁项",
+        "VP自跑QA门禁", "qa-defect-log",
+        "IPD角色错位补审",
+        "R-T1", "R-T2", "R-O1", "R-O2", "R-O3",
+        "R-S1", "R-S2", "R-S3", "R-S4", "R-S5",
+        "U3 自签闭环", "闭环判据三选一", "黄金集阈值",
+        "用量红灯阈值", "流程基线追认",
+        "C13 设计 4 项", "C13 计划署名",
+        "TR2 包缺架构", "HLD-L1-L3",
+        "6 条闭环缺", "8 seq 闭环", "8 条高严重度",
+        "8条高severity", "高严重度批注未闭环",
+        "Stop hook", "profile 已就绪",
+        "总裁已拍Step2", "3个看板页面",
+        "CCB 席（陈小七）会话不可达",
+        "president-approval-triggers",
+        "补充项（接", "070703", "seq=1 提出人缺失",
+        "发现6条仍生效", "执行席不得自签",
+        "做完 4 个", "两单闭环行", "重呈 RUL-CCB",
+        "三权分立判据", "F：TR2/TR3", "F：流程基线化",
+        "F/G-07", "版本计划 V100", "C13 计划署名",
+        "P 组 16 提交",
+        "高severity", "未闭环 + CHECKLIST",
+        "复核人由 VP", "profile 已就绪",
+        "授权建 session", "Stop hook",
+        "INDEPENDENT_REVIEW_ASSIGN",
+        "GATE_SIGNOFF-GAP",
+        "HIGH_SEV_ANNOTATION",
+        "AUDIT_REJECTED",
+        "patrol 报",
+    ]
+    if any(m in t for m in internal):
+        return False
+    
+    # 只保留：真正需要总裁裁的
+    # 标准：包含明确的 A/B/C 选择、签字、批准、授权
+    genuine = [
+        "请裁", "是否核准", "是否采纳", "是否批准", "是否授权",
+        "A=认", "B=不认", "A返工", "B书面裁剪",
+        "补签", "作废降级", "豁免",
+        "指派复核人", "指派核验人",
+        "verdict=null", "未裁决",
+        "谁才是真实作者",
+        "Cursor 订阅", "月费",
+        "78 条无审计签字",
+    ]
+    if not any(m in t for m in genuine):
+        return False
+    
+    return True
+
+
+def _parse_item_ts(card):
+    """解析卡面时间戳；无字段时从 id 抽 YYYYMMDD（存量卡常无 created_at）。"""
+    if not isinstance(card, dict):
+        return None
+    for k in ("created_at", "created_ts", "created", "ts", "staged_at", "updated_at", "generated"):
+        raw = card.get(k)
+        if not raw:
+            continue
+        s = str(raw).strip()
+        if not s:
+            continue
+        try:
+            # 容忍 ...+08:00 / Z / 无 tz
+            if s.endswith("Z"):
+                s = s[:-1] + "+00:00"
+            dt = datetime.fromisoformat(s)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=TZ)
+            return dt
+        except ValueError:
+            continue
+    # id 形如 RUL-20261015-1 / RUL-GATE-...-20261115-185742 / TSK-DEC-20261129
+    rid = str(card.get("id") or "")
+    m = re.search(r"(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])", rid)
+    if m:
+        try:
+            return datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), tzinfo=TZ)
+        except ValueError:
+            pass
+    return None
+
+
+def _mark_stale_items(cards):
+    """>STALE_DAYS 未裁 → 标 stale + 标题加【建议关闭/重新评估】。返回新标记数。"""
+    now = datetime.now(TZ)
+    marked = 0
+    badge = "【建议关闭/重新评估】"
+    for c in cards:
+        if not isinstance(c, dict):
+            continue
+        # 已裁/已关不标
+        st = str(c.get("status") or "")
+        if st in ("ruled", "rejected", "closed", "done", "completed"):
+            continue
+        dt = _parse_item_ts(c)
+        if dt is None:
+            continue
+        age_days = (now - dt.astimezone(TZ)).days
+        if age_days < STALE_DAYS:
+            # 未过期：清掉可能误留的 stale（不改标题历史）
+            if c.get("stale") and age_days < STALE_DAYS:
+                c["stale"] = False
+            continue
+        was = bool(c.get("stale"))
+        c["stale"] = True
+        c["stale_hint"] = "建议关闭/重新评估"
+        c["stale_days"] = age_days
+        title = str(c.get("title") or "")
+        if badge not in title:
+            c["title"] = badge + title
+        if not was:
+            marked += 1
+    return marked
+
+
+def _emit_cap_alert(president_count):
+    """president_items 超过 SOFT_CAP → stderr 告警 + 落 ALERT_LOG。"""
+    if president_count <= SOFT_CAP:
+        return
+    msg = (
+        f"[ALERT] pending-rulings president_items={president_count} > soft_cap={SOFT_CAP}；"
+        f"请 VP 清存量或重评，避免总裁台不可读"
+    )
+    print(msg)
+    try:
+        os.makedirs(os.path.dirname(ALERT_LOG), exist_ok=True)
+        row = {
+            "ts": now_str(),
+            "kind": "president_items_over_cap",
+            "president_count": president_count,
+            "soft_cap": SOFT_CAP,
+            "msg": msg,
+        }
+        with open(ALERT_LOG, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError as e:
+        print(f"[ALERT] write failed: {e}")
+
+
+def get_dup_count(task_id):
+    """V5：从提交日志统计 dup_count（去重命中次数）"""
+    SUBMISSIONS = os.environ.get("STAGE_SUBMISSIONS") or os.path.join(BASE, "reports", "stage-submissions.jsonl")
+    if not os.path.exists(SUBMISSIONS) or not task_id:
+        return 0
+    dup = 0
+    with open(SUBMISSIONS, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if r.get("task_id") == task_id and r.get("status") == "duplicate":
+                dup += 1
+    return dup
+
+
+
+def _trace0372(tag, items, extra=""):
+    _hit = any(isinstance(c, dict) and c.get("id") == "TSK-DEC-0372" for c in items)
+    print(f"[trace-0372] {tag} hit={_hit} items={len(items)} {extra}")
+
+
+def _census(*a, **k):
+    return
+
+
+def _may_resurface(card):
+    """归档卡能否回到台面：只看"为什么被归档 + 有没有裁"（VP 2026-11-20 裁定）。
+
+    已裁/终态 ⇒ 永不复活；display_cap / restored_* / 空原因 ⇒ 视为未裁，允许回台面。
+    """
+    if not isinstance(card, dict):
+        return False
+    if card.get("ruling") or card.get("ruling_id") or card.get("signed_by"):
+        return False
+    if str(card.get("status") or "") in ("closed", "ruled", "done", "verified", "rejected"):
+        return False
+    ar = str(card.get("archived_reason") or "")
+    return ar in ("display_cap", "restored_from_backup", "restored_from_backup_test_filter",
+                  "restored_orphan", "")
+
+
+def parse_note_options(note):
+    """解析裁决卡的真实选项（4 种真实格式，边界收紧；VP 2026-11-20 要求）。
+
+    格式①【选项】段 + 新行/「/」/｜分隔            （历史主力）
+    格式②【措施】段 + "选项：A xxx——；B xxx——"     （0345/0346/0347/0348）
+    格式③【要您裁】/【措施】段 + "选项一 A：…；选项二 B：…" / "选 A：…。选 B：…"（0344/0370）
+    格式④ 单行「／」分隔 + 字母前缀                 （0343）
+    边界：切分点必须是"字母/选项N 前缀 + 分隔符(：/——/空格)"，禁止按任意标点切。
+    """
+    import re as _re
+    txt = str(note or "")
+
+    def _split_by_letters(block):
+        # 仅认 A-F 前缀（可带"选项一/选项："等中文前缀），切分点为 'X：' / 'X、' / '选 X：'
+        # 格式②："选项：A 签字放行——…；B 驳回重报——…"（字母后是空格、无冒号）
+        if _re.match(r"^\s*选项[：:]", block):
+            marks = list(_re.finditer(r"(?:^|[；;])\s*([A-F])\s+(?=[^\s])", block))
+            if len(marks) >= 2:
+                out = []
+                for k, m in enumerate(marks):
+                    end = marks[k + 1].start() if k + 1 < len(marks) else len(block)
+                    seg = block[m.end():end].strip(" 。；;，,、\n·—-")
+                    if seg:
+                        out.append(seg)
+                return out
+        marks = list(_re.finditer(r"(?:选\s*|选项[一二三四五六]?[：:\s]*)?([A-F])[：:、.．)）]\s*", block))
+        if len(marks) < 2:
+            return []
+        out = []
+        for k, m in enumerate(marks):
+            end = marks[k + 1].start() if k + 1 < len(marks) else len(block)
+            seg = block[m.end():end].strip(" 。；;，,、\n·—-")
+            if seg:
+                out.append(seg)
+        return out
+
+    # ① 优先【选项】段
+    m = _re.search(r"【选项】(.*?)(?:\n【|$)", txt, _re.S)
+    if m:
+        raw = m.group(1).strip()
+        parts = [x.strip() for x in _re.split(r"\s*/\s*|／|｜|\n", raw) if x.strip()]
+        if len(parts) < 2:
+            got = _split_by_letters(raw)
+            if len(got) >= 2:
+                return got
+        if len(parts) >= 2:
+            return parts
+
+    # ②③ 退到【措施】/【要您裁】段（换行或分号分隔的字母前缀选项）
+    for key in ("【措施】", "【要您裁】"):
+        mm = _re.search(key + r"(.*?)(?:\n【|$)", txt, _re.S)
+        if not mm:
+            continue
+        got = _split_by_letters(mm.group(1).strip())
+        if len(got) >= 2:
+            return got
+        for blk in _re.split(r"\n", mm.group(1)):
+            got = _split_by_letters(blk)
+            if len(got) >= 2:
+                return got
+
+    # ④ 全篇单行「／」+ 字母前缀
+    for line in txt.splitlines():
+        if "／" in line or "/" in line:
+            got = _split_by_letters(line)
+            if len(got) >= 2:
+                return got
+    return []
+
+
+def make_queue_card(row):
+    """从层2触发队列的一行生成待办卡（文案用 AG 提供的 note，诚实）。
+    卡 id 必须等于队列行 id，保证跨次去重一致、卡可溯源到触发行。"""
+    doc = row.get("doc", "")
+    target = row.get("target")
+    note = row.get("note", "")
+    cat = row.get("category", "")
+    by = row.get("by", "")
+    ts = row.get("ts", "")
+    if row.get("id"):
+        rid = row["id"]
+    elif target is not None:
+        rid = f"RUL-SEQ{target}-{doc.split('-')[0][:8]}"
+    else:
+        rid = "RUL-" + cat + "-" + ts[:19].replace("-", "").replace(":", "").replace("T", "-")
+
+    # —— 人话标题：优先触发方给的 title（一句话问题）；否则回退 note（不截断半句、不带机器前缀）——
+    human_title = (row.get("title") or "").strip()
+    if not human_title:
+        human_title = (note or "").strip()
+    if not human_title:
+        human_title = doc + (f" seq {target}" if target is not None else "")
+    if human_title and not human_title.endswith(("？", "?", "。", "！", "：", "；")):
+        human_title += "，请裁。"
+
+    # —— 真实可选项：优先触发方给的 options（JSON）；否则回退通用 A/B/C ——
+    # V6：脏卡（无 options）标记 has_options=False → 进 incomplete_items（VP 补全后重新上台）
+    real_options = None
+    has_real_options = False
+    if row.get("options"):
+        try:
+            _raw = row["options"]
+            cand = _raw if isinstance(_raw, list) else json.loads(_raw)
+            if isinstance(cand, list) and cand and all(isinstance(x, dict) and x.get("label") for x in cand):
+                real_options = cand
+                has_real_options = True
+        except (json.JSONDecodeError, TypeError, ValueError):
+            real_options = None
+    if not real_options:
+        # WB-FIX①（2026-11-06）：sign_verdict 空 options 卡 → 生成最小三选上台（不再困在 incomplete_items）
+        real_options = [
+            {"label": "A：同意", "detail": "同意触发方 note 里的建议方向，按此执行。"},
+            {"label": "B：驳回", "detail": "不同意，退回触发方，请其写明改什么。"},
+            {"label": "C：先不裁", "detail": "等更多信息（独立复核/复算）后再定。"},
+        ]
+
+    return {
+        "id": rid,
+        # 2026-11-21 曝光倒挂根因：桥接没带时间戳 ⇒ _parse_item_ts=None ⇒ 排序 epoch=0 沉底
+        # + 24h 新卡保护判成"很老" ⇒ 新卡当轮就被 display_cap 折叠，总裁永远看不到（TSK-DEC-0399/0400/0401 实证）
+        "ts": str(row.get("created_ts") or row.get("updated_ts") or ts or ""),
+        # TSK-DEC-0364 裁 A 的前置标记：created_ts 只有上界（bounded_import）/ 缺失 ⇒ 时间不可信。
+        # 台面淘汰按 created_ts 排序时，这类卡不得因为「不知道何时建」被当成「很老」淘汰。
+        "ts_uncertain": (not str(row.get("created_ts") or "").strip()),
+        "kind": "待你拍板",
+        "title": human_title,
+        "status": "pending_president",
+        "status_text": "待总裁裁决",
+        "severity": "高",
+        "owner": "总裁",
+        "action": "sign_verdict",
+        "note": note or f"触发类别 {cat}（{by} 推上）。命中「总裁审批触发定义」，须总裁拍板。",
+        # V7：台面卡 6 字段（question/subject/evidence_quotes/impact/options/recommendation）
+        "question": human_title,
+        "subject": human_title,
+        "evidence_quotes": [note] if note else [f"触发类别 {cat}（{by} 推上）"],
+        "impact": "这条命中「必须总裁批」定义，你不拍板就卡在待办台。",
+        "options": real_options,
+        "recommendation": "看下方背景与选项后裁。",
+        # V5：target 字段（台面卡关联事务，V5 依赖 tag 匹配）
+        "target": target or "",
+        "sections": {
+            "background": (f"{ts} {by} 判定命中类别 {cat}：{note}。" if note
+                          else f"{ts} {by} 判定命中类别 {cat}（类别定义见 president-approval-triggers.json）。"),
+            "options": real_options,
+            "impact": "这条命中「必须总裁批」定义，你不拍板就卡在待办台。",
+            "recommendation": "看下方背景与选项后裁。",
+        },
+        # V5：幂等成功计数（从提交日志统计，台面展示用）
+        **({"dup_count": get_dup_count(row.get("id", ""))} if get_dup_count(row.get("id", "")) else {}),
+        # V6：标记来源（queue 行有 options=合规上台；无 options=脏卡进 incomplete）
+        "has_options": has_real_options,
+    }
+
+
+def make_ccb_card(ccb):
+    """从未裁决 CCB 生成待办卡。"""
+    return {
+        "id": f"RUL-CCB-{ccb['id']}",
+        "kind": "待你拍板",
+        "title": f"CCB 决议 {ccb['file']}：未裁决（status=open, verdict=null），怎么裁？",
+        "status": "pending_president",
+        "status_text": "待总裁裁决",
+        "severity": "高",
+        "owner": "总裁",
+        "action": "sign_verdict",
+        "note": "CCB 决议未裁决，门禁 CHECKLIST 卡住。",
+        "sections": {
+            "background": f"CCB 文件 {ccb['file']}，status=open，verdict=null。",
+            "options": [
+                {"label": "A：采纳。", "detail": "决议生效。"},
+                {"label": "B：驳回。", "detail": "退回重议。"},
+            ],
+            "impact": "CCB 未裁决，CHECKLIST 门禁 FAIL。",
+            "recommendation": "看决议内容后裁。",
+        },
+    }
+
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ruling_signature import latest_valid_signs as _latest_valid_signs  # noqa: E402
+
+
+def _load_ruling_signs():
+    """读总裁裁决签名真源 reviews-site/data/ruling-signs.jsonl → {id: 最新签名行}。
+
+    只认这个文件（裁决动作的落盘产物），**不读 registry.status**：
+    registry 的 status 有 19 种写法、canceled/cancelled 并存，拿它判「已裁」会静默吃掉卡
+    （TSK-DEC-0372 就是这么消失的，见 TSK-DEL-0406）。
+
+    2026-11-22（WO-FIX，VP 授权）：分类下沉 tools/ruling_signature.py（与门禁 C3 同一套口径）。
+      · test / malformed 行 **不覆盖**已有合法签名（测试污染行不得把真签名顶掉）
+      · void_marker 行 = **取消**该 id 的签名（不是新增签名）
+      · 统计落 module 级计数，便于发布日志打印（不静默丢弃）
+    """
+    path = os.environ.get("AUTO_RULING_SIGNS") or \
+        os.path.join(BASE, "reviews-site/data/ruling-signs.jsonl")
+    rows = []
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except Exception:
+                    continue
+                rid = r.get("id") if isinstance(r, dict) else None
+                if not rid:
+                    continue
+                rows.append(r)
+    except OSError:
+        return {}
+    out, stats = _latest_valid_signs(rows)          # 折叠口径 = 单一真源
+    _load_ruling_signs.stats = stats
+    return out
+
+
+def _archive_signed_cards(president_items, existing_archived):
+    """TSK-DEL-0405(A)：把「总裁已经签过」的卡从台面迁到 archived_items（带 ruling 摘要）。
+
+    判据（VP 2026-11-21 批）：真源 = ruling-signs.jsonl；不看 registry.status。
+    摘要三要素：ts / by / choice（另存 note 前 200 字）。
+    幂等：已在 archived 的同 id 不重复追加；返回本次迁走的张数。
+    """
+    signs = _load_ruling_signs()
+    if not signs:
+        return 0
+    already = {c.get("id") for c in (existing_archived or []) if isinstance(c, dict) and c.get("id")}
+    moved = 0
+    for c in list(president_items or []):
+        if not isinstance(c, dict):
+            continue
+        cid = c.get("id")
+        sg = signs.get(str(cid)) if cid else None
+        if not sg:
+            continue
+        if cid in already:
+            continue
+        card = dict(c)
+        card["status"] = "closed"
+        card["status_text"] = "已裁（有总裁签名）"
+        card["archived_reason"] = "ruling_signed"
+        card["signed_by"] = sg.get("by")
+        card["ruling"] = {"ts": sg.get("ts"), "by": sg.get("by"),
+                          "choice": sg.get("choice"), "note": str(sg.get("note") or "")[:200]}
+        existing_archived.append(card)
+        already.add(cid)
+        moved += 1
+    return moved
+
+
+def _align_judge_phrases(cards):
+    """TSK-DEL-0405：把卡面措辞对齐到判据方 serve.py::_rul_quality 认的短语。
+
+    判据方（:3463 / :3468）认：「不裁会怎样」、「选完会发生什么 / 会发生什么 / 后果」。
+    产生方过去写「执行人：…。选完会发生：{lab}。」+ impact 原文不含「不裁会怎样」
+    ⇒ 板卡系统性不合格 ⇒ 整批进 incomplete（总裁屏幕上看不到真卡）。
+
+    约束：只做等价措辞归一（「选完会发生：」→「选完会发生什么：」/ impact 前加段名），
+    **不新增任何事实、不改结论、不改选项排序**；幂等（第二次跑返回 0）。
+    """
+    _OK_OPT = ("选完会发生什么", "会发生什么", "后果")
+
+    def _fix_opts(holder):
+        """就地归一 options 里的 detail 措辞；返回是否改动。"""
+        _ch = False
+        if not isinstance(holder, dict):
+            return False
+        for o in (holder.get("options") or []):
+            if not isinstance(o, dict):
+                continue
+            det = str(o.get("detail") or o.get("desc") or "")
+            if not det or any(k in det for k in _OK_OPT):
+                continue
+            if "选完会发生：" in det or "选完会发生:" in det:
+                _new = det.replace("选完会发生：", "选完会发生什么：").replace("选完会发生:", "选完会发生什么:")
+                if "detail" in o or "desc" not in o:
+                    o["detail"] = _new
+                else:
+                    o["desc"] = _new
+                _ch = True
+        imp = holder.get("impact")
+        if isinstance(imp, str) and imp.strip() and "不裁会怎样" not in imp:
+            holder["impact"] = "不裁会怎样：" + imp.strip()
+            _ch = True
+        return _ch
+
+    n = 0
+    for c in cards or []:
+        if not isinstance(c, dict):
+            continue
+        _changed = _fix_opts(c)
+        # 2026-11-21 实测教训：serve.py 的 1d 用 `sec.get("impact") or r.get("impact")`，
+        # sections 里的旧文本**优先于**顶层 ⇒ 只改顶层等于没改（API 仍显示旧措辞）。
+        # 两个位置都要归一，否则就是又一个「看起来改了」。
+        if _fix_opts(c.get("sections")):
+            _changed = True
+        if _changed:
+            n += 1
+    return n
+
+
+def main():
+    import sys
+    dry = "--dry-run" in sys.argv
+    # ================= TSK-DEL-0393 C16 重渲染通道 =================
+    # ⚠️ 本链共三层都有"已有就不动"的捷径（stage dedup / 行循环 continue / 缓存优先）。
+    #    C18/C20 类校验只在【新建】路径生效；存量卡必须经 --refresh 才受影响。
+    #    任何渲染修复上线后，若不看这一行，会以为"改完没效果"。
+    #    判据：仅当 registry.updated_ts 新于卡面 ts 才重建（A1 幂等：连跑两次第二次 0 变动）。
+    #    证据：reports/evidence/TSK-DEL-0393/c16-refresh.jsonl（A3 逐卡留痕，记 options_before/after）。
+    refresh = "--refresh" in sys.argv or os.environ.get("AUTO_REFRESH") == "1"
+    force = "--force" in sys.argv
+
+    # 清存量窗口：hold 文件在则禁写（防 timer 冲掉 VP 清理态）
+    if os.path.exists(CLEANUP_HOLD) and not force and not dry:
+        reason = ""
+        try:
+            with open(CLEANUP_HOLD, encoding="utf-8") as hf:
+                reason = (hf.read() or "").strip().splitlines()[0] if True else ""
+        except OSError:
+            reason = ""
+        tip = reason or "cleanup hold active"
+        print(f"[cleanup-hold] skip write: {tip} ({CLEANUP_HOLD})")
+        print("[cleanup-hold] use --dry-run to observe, or --force after VP/Main auth")
+        return
+
+    # 读现有（兼容旧结构 items 单 key + 新结构 president_items/incomplete_items 双 key）
+    if os.path.exists(PENDING):
+        with open(PENDING) as f:
+            data = json.load(f)
+    else:
+        data = {}
+    if "items" in data:
+        items = data.get("items", [])
+    else:
+        # 活卡 + 未合规卡；archived_items 不回流上台（只作出队池）
+        items = (data.get("president_items") or []) + (data.get("incomplete_items") or [])
+    existing_archived = list(data.get("archived_items") or [])
+    _census("S0_load")
+    have = existing_ids(items) | existing_ids(existing_archived)
+    # C16/A1：refresh 只原地刷新「当前在台面」的卡，绝不复活 archived
+    # （否则归档卡被重建回台面 → 撑爆显示硬顶 → 把别的卡挤进 archived，实测 18 张 RUL-* 被迫离场）
+    on_board = existing_ids(items)
+    _arch_by_id = {c.get('id'): c for c in (existing_archived or []) if isinstance(c, dict) and c.get('id')}
+    replaced = []  # C16：本次被重建的卡 id（A4 越界判定用）
+
+    # TSK-DEL-0370：恢复卡自动回台（restored_pending_board 且非显式测试标记）
+    # 默认关闭：零和陷阱（cap=30 已满，回台 5 张=挤掉 5 张），等 TSK-DEC-0355 裁决；
+    # 设 BOARD_READMIT=1 才启用（测试/裁决后部署）。
+    _readmit = []
+    _readmit_on = os.environ.get("BOARD_READMIT") == "1"
+    for c in (existing_archived if _readmit_on else []):
+        if not isinstance(c, dict):
+            continue
+        if not c.get("restored_pending_board"):
+            continue
+        if _explicit_test_marker(c):
+            continue
+        st = str(c.get("status") or "")
+        if st and st not in ("pending_president", "pending", "pending_dispatch",
+                             "待总裁裁决", "待裁", "pending_close"):
+            continue          # 已决/已关闭的留在归档
+        cid = c.get("id")
+        if not cid:
+            continue
+        if cid in existing_ids(items):
+            continue
+        c = dict(c)
+        c["status"] = "pending_president"
+        c["status_text"] = "待总裁裁决"
+        c.setdefault("readmitted_at", now_str())
+        c["board_priority"] = "readmit"   # 回台卡优先展示（cap 未放宽前不被再溢出）
+        items.append(c)
+        _readmit.append(cid)
+        have.add(cid)
+    if _readmit:
+        _rd = set(_readmit)
+        existing_archived = [c for c in existing_archived
+                             if not (isinstance(c, dict) and c.get("id") in _rd)]
+
+    added = []
+
+    # 1. 高严重度未闭环批注
+    # 2026-10-29 总裁指示：评审意见在 review-flow 跟踪，不逐条上总裁台
+    # 只保留汇总条（如果还没有的话）
+    has_summary = any(str(i.get('title','')).startswith('📋') for i in items if isinstance(i, dict))
+    high_unresolved = find_high_unresolved()
+    if high_unresolved and not has_summary:
+        n_high = len(high_unresolved)
+        summary_card = {
+            "id": "RUL-SUMMARY-ANNOTATIONS",
+            "kind": "待你拍板",
+            "title": f"📋 你的评审意见：{n_high} 条高严重度（全部待作者回复，期限 24h，超时自动升级）",
+            "status": "pending_president",
+            "status_text": "待总裁裁决",
+            "severity": "高",
+            "owner": "总裁",
+            "action": "sign_verdict",
+            "note": "评审流程引擎已启动（tools/review-flow.py）。作者答复后自动通知你确认。你不用盯。",
+            "pinned": True,
+        }
+        items.append(summary_card)
+        added.append(summary_card["id"])
+    elif high_unresolved and has_summary:
+        # 更新现有汇总条的计数
+        for i in items:
+            if isinstance(i, dict) and str(i.get('title','')).startswith('📋'):
+                i['title'] = f"📋 你的评审意见：{len([a for a in load_jsonl(ANNOT) if not a.get('response')])} 条（0 条已答复，全部待作者回复，期限 24h，超时自动升级）"
+                break
+
+    # 2. 未裁决 CCB
+    for ccb in find_unruled_ccb():
+        rid = f"RUL-CCB-{ccb['id']}"
+        if rid in have:
+            continue
+        if any(ccb["file"] in str(h) for h in have):
+            continue
+        card = make_ccb_card(ccb)
+        if refresh:
+            print(f"[append] id={card.get(chr(39)+chr(105)+chr(100)+chr(39))} src=rebuild on_board={rid in on_board} in_archived={rid in have}")
+        items.append(card)
+        have.add(card["id"])
+        added.append(card["id"])
+
+    # 3. 层2·触发队列（各 AG 调 stage-president-item.py 推上来的）
+    # 2026-10-29 总裁指示：只放真正需要总裁裁的，评审意见/自动执法/内部跟踪不上台
+    for row in load_jsonl(QUEUE):
+        if not isinstance(row, dict):
+            continue
+        rid = row.get("id") or ""
+        if not rid:
+            continue
+        if rid in have:
+            continue
+        # 2026-10-29: 过滤 patrol/alert/内部跟踪 ID
+        if 'PATROL' in rid or 'ALERT' in rid:
+            continue
+        # 过滤：不上台的项跳过
+        if not is_board_worthy(row):
+            continue
+        card = make_queue_card(row)
+        if refresh:
+            print(f"[append] id={card.get(chr(39)+chr(105)+chr(100)+chr(39))} src=rebuild on_board={rid in on_board} in_archived={rid in have}")
+        items.append(card)
+        have.add(card["id"])
+        added.append(card["id"])
+
+    # ===== C16 复活：把"未裁却因 display_cap 被藏起来"的卡放回 items（VP 2026-11-20 批准）=====
+    # 顺序硬约束：先 append 到 items，再从 existing_archived 删除（反了会出现"两边都没有"的瞬间）
+    _resurface_log = os.path.join(BASE, "reports", "board-resurface.jsonl")
+    _resurfaced_ids = []
+    _known = {c.get("id") for c in items if isinstance(c, dict) and c.get("id")}
+    for _cid, _c in list(_arch_by_id.items()):
+        if _cid in _known:
+            print(f"[resurface] skip dup id={_cid}")
+            continue
+        if not _may_resurface(_c):
+            continue
+        _r = dict(_c)
+        _r["resurfaced_from"] = _c.get("archived_reason")
+        _r.pop("archived_at", None)
+        _r.pop("archived_reason", None)
+        items.append(_r)
+        _known.add(_cid)
+        _resurfaced_ids.append(_cid)
+        try:
+            with open(_resurface_log, "a", encoding="utf-8") as _rf:
+                _rf.write(json.dumps({"ts": now_str(), "id": _cid,
+                                      "reason_from": _c.get("archived_reason")},
+                                     ensure_ascii=False) + "\n")
+        except Exception:
+            pass
+    _trace0372("S2_after_resurface", items, f"resurfaced={len(_resurfaced_ids)}")
+    if _resurfaced_ids:
+        # 复活后必须把 id 并入 on_board，否则 registry 循环会再 append 一份 ⇒ 同 id 两张
+        on_board |= set(_resurfaced_ids)
+        print(f"[resurface] {len(_resurfaced_ids)} 张未裁卡从归档回到数据层（留痕 {_resurface_log}）")
+        _rs = set(_resurfaced_ids)
+        existing_archived = [c for c in (existing_archived or [])
+                             if not (isinstance(c, dict) and c.get("id") in _rs)]
+
+    # 4. stage→board 桥接：读 task-registry.jsonl 补全 DEC-RULING 事务（V4/V5 依赖）
+    # WB-FIX③：写回改追加后同一 id 可能有多行 → 按 id 取最新行（最新行生效），并跳过已裁任务。
+    for row in _latest_by_id(load_jsonl(TASK_REGISTRY)):
+        if not isinstance(row, dict):
+            continue
+        # 只处理 DEC-RULING 事务（stage 脚本注册的裁决事务）
+        if row.get("sub_type") != "DEC-RULING":
+            continue
+        rid = row.get("id") or ""
+        if not rid:
+            continue
+        # C16：refresh 只允许"替换台面上已有的卡"，绝不能把归档卡放回台面
+        #（20:5x 回滚过一次的"复活 archived"缺陷，曾换路径复现：president 30+19 复活+归档 257=306）
+        if rid in _resurfaced_ids:
+            print(f"[conflict] id={rid} file=pending_president registry={row.get('status')} → 未裁优先，保留台面")
+            continue
+        if rid in have and not (refresh and (rid in on_board
+                                        or _may_resurface(_arch_by_id.get(rid, {})))):
+            continue
+        if 'PATROL' in rid or 'ALERT' in rid:
+            continue
+        # WB-FIX③：已裁任务（最新行 ruling=decided / status=ruled）不上台
+        if _is_ruled(row):
+            continue
+        # 过滤：不上台的项跳过
+        if not is_board_worthy(row):
+            continue
+        # DEC-RULING 事务：stage 脚本已注册，视为合规上台
+        # TSK-DEL-0393 C18（VP 2026-11-20）：兜底不得在分流**之前**静默执行——
+        # 否则所有脏卡被补成「能点的假卡」，incomplete_items 永远为空（实测 0380）。
+        # 现在只做「从 note【选项】还原」和「标记脏卡」，兜底留给分流之后。
+        row["_note_opts_n"] = 0
+        if row.get("note"):
+            _labels = [x.lstrip("ABCDEFGHＡ-Ｚ：:、. ") for x in parse_note_options(row.get("note"))]
+            row["_note_opts_n"] = len(_labels)
+            if len(_labels) >= 2 and not row.get("options"):
+                _letters = "ABCDEFGH"
+                row["options"] = json.dumps(
+                    [{"label": f"{_letters[i]}：{lab}", "detail": f"执行人：陈小九。选完会发生：{lab}。"} for i, lab in enumerate(_labels)],
+                    ensure_ascii=False)
+                row["_options_from_note"] = True
+        if not row.get("options"):
+            # 脏卡：无 registry.options 且 note【选项】解析不出 ≥2 项 ⇒ 标脏、不打兜底
+            row["_dirty"] = True
+            print(f"[dirty] {row.get('id')}: note【选项】还原失败（解析出 {row['_note_opts_n']} 项）⇒ 进 incomplete_items，不补兜底（C18）")
+        card = make_queue_card(row)
+        card["_note_opts_n"] = row.get("_note_opts_n") or 0
+        if row.get("_dirty"):
+            card["_dirty"] = True
+            card["has_options"] = False
+        if refresh and rid in on_board:
+            _old_card, _idx = None, None
+            for _i, _oc in enumerate(items):
+                if isinstance(_oc, dict) and _oc.get("id") == card["id"]:
+                    _old_card, _idx = _oc, _i
+                    break
+            _reg_ts = str(row.get("updated_ts") or "")
+            _card_ts = str((_old_card or {}).get("ts") or "")
+            # A1：仅当台账行更新才重建（连跑两次第二次 0 变动）
+            if _old_card is not None and _reg_ts and _reg_ts > _card_ts:
+                for _k in ("archived", "archived_reason", "archived_at"):
+                    if _old_card.get(_k) is not None:
+                        card[_k] = _old_card[_k]
+                card["ts"] = _reg_ts
+                items[_idx] = card
+                replaced.append(card["id"])
+                # A3：逐卡留痕（options_before 记被替换掉的假选项原文）
+                try:
+                    _ev = os.path.join(BASE, "reports", "evidence", "TSK-DEL-0393", "c16-refresh.jsonl")
+                    os.makedirs(os.path.dirname(_ev), exist_ok=True)
+                    with open(_ev, "a", encoding="utf-8") as _ef:
+                        _ef.write(json.dumps({
+                            "ts": now_str(), "card_id": card["id"],
+                            "old_ts": _card_ts, "new_ts": _reg_ts, "reason": "registry newer",
+                            "options_before": [str((o or {}).get("label", "")) for o in (_old_card.get("options") or []) if isinstance(o, dict)],
+                            "options_after": [str((o or {}).get("label", "")) for o in (card.get("options") or []) if isinstance(o, dict)],
+                        }, ensure_ascii=False) + "\n")
+                except Exception as _e:
+                    print(f"[warn] C16 留痕写入失败: {_e}")
+        else:
+            if refresh:
+                print(f"[append] id={card.get(chr(39)+chr(105)+chr(100)+chr(39))} src=rebuild on_board={rid in on_board} in_archived={rid in have}")
+            items.append(card)
+            have.add(card["id"])
+            added.append(card["id"])
+
+    _census("S1_after_loops", items)
+    # WB-FIX③：清掉「已在台面但对应任务已被裁」的旧卡（最新行生效，裁了就不再显示）
+    if items:
+        _ruled_ids = set()
+        for row in _latest_by_id(load_jsonl(TASK_REGISTRY)):
+            if isinstance(row, dict) and row.get("id") and _is_ruled(row):
+                _ruled_ids.add(row["id"])
+        if _ruled_ids:
+            # TSK-DEL-0370：恢复卡豁免「已裁移除」（否则恢复永远回不了台）
+            # C16：复活卡（文件层 pending、registry 说 executed）按"未裁优先"保留，不被 ruled 过滤器吃掉
+            items[:] = [c for c in items
+                        if not (isinstance(c, dict) and c.get("id") in _ruled_ids
+                                and not _is_filter_exempt(c)
+                                and c.get("id") not in _resurfaced_ids)]
+
+    # 写回（--dry-run 时只打印，不落盘）
+    if dry:
+        print(f"[dry-run] existing={len(items) - len(added)} would_add={len(added)} total={len(items)}")
+        if added:
+            print(f"[dry-run] would add: {added}")
+        else:
+            print("[dry-run] no new cards (all pending items already on board)")
+        return
+
+    # V6：分流——有 options=合规上台(president_items)；无 options=脏卡(incomplete_items)
+    # WB-FIX①（2026-11-06）：action=sign_verdict 的卡一律上台；空 options 的补最小三选，
+    #   不再困在 incomplete_items（总裁要"看到所有待裁项、能操作、操作有效"）。
+    def _card_options(card):
+        if not isinstance(card, dict):
+            return None
+        opts = card.get("options")
+        if isinstance(opts, list) and opts:
+            return opts
+        secs = card.get("sections") or {}
+        opts2 = secs.get("options")
+        if isinstance(opts2, list) and opts2:
+            return opts2
+        return None
+
+    def _min_options():
+        return [
+            {"label": "A：同意", "detail": "同意触发方 note 里的建议方向，按此执行。"},
+            {"label": "B：驳回", "detail": "不同意，退回触发方，请其写明要改什么。"},
+            {"label": "C：先不裁", "detail": "等更多信息（独立复核/复算）后再定。"},
+        ]
+
+    def _has_options(card):
+        if not isinstance(card, dict):
+            return False
+        # 优先看 has_options 标记（make_queue_card 设置）
+        if "has_options" in card:
+            return bool(card.get("has_options"))
+        return bool(_card_options(card))
+
+    # WB-FIX①：归一化 options，保证总裁在 DSH 上能点按钮。
+    #   - 顶层 / sections 任一有真实 options → 保留，并补齐缺失的一侧（纯增量，不覆盖已有值）。
+    #   - 两处都空且 action=sign_verdict → 补最小三选（A：同意 / B：驳回 / C：先不裁）。
+    #   - 两处都空且非 sign_verdict → 原样（不动）。
+    for c in items:
+        if not isinstance(c, dict):
+            continue
+        top = c.get("options")
+        secs = c.get("sections") if isinstance(c.get("sections"), dict) else None
+        sopts = (secs or {}).get("options") if secs is not None else None
+        top_ok = isinstance(top, list) and top
+        sopts_ok = isinstance(sopts, list) and sopts
+        if top_ok or sopts_ok:
+            if not top_ok:
+                c["options"] = sopts
+            if secs is not None and not sopts_ok:
+                secs["options"] = c["options"]
+            continue
+        if c.get("action") == "sign_verdict" and not c.get("_dirty"):
+            chosen = _min_options()
+            c["options"] = chosen
+            if secs is not None:
+                secs["options"] = chosen
+
+    # TSK-DEL-0393 C20（VP 2026-11-20）：防腐断言——note【选项】≥2 项 ⇒ options 不得等于兜底常量对。
+    # VP 18:0x 实测 30 张卡里 7 张中招（0380/0381/0378/0377/0376/0375/0373）。先报红，不重构渲染。
+    _FALLBACK_PAIRS = (
+        ["A：批准。", "B：驳回。"],
+        ["A：同意", "B：驳回", "C：先不裁"],
+    )
+
+    def _opt_labels(opts):
+        if not isinstance(opts, list):
+            return []
+        return [str((o or {}).get("label", "")).strip() for o in opts if isinstance(o, dict)]
+
+    def _is_fallback_pair(opts):
+        return _opt_labels(opts) in _FALLBACK_PAIRS
+
+    if refresh and not dry:
+        try:
+            _ev0 = os.path.join(BASE, "reports", "evidence", "TSK-DEL-0393", "c16-refresh.jsonl")
+            os.makedirs(os.path.dirname(_ev0), exist_ok=True)
+            with open(_ev0, "a", encoding="utf-8") as _ef0:
+                _ef0.write(json.dumps({"ts": now_str(), "rebuilt": len(replaced),
+                                       "note": "18 RUL-* 孤儿卡按 VP 指令保持现状，归 0398 C9"},
+                                      ensure_ascii=False) + "\n")
+        except Exception:
+            pass
+
+    _c20_bad = []
+    for _c in items:
+        if not isinstance(_c, dict):
+            continue
+        if int(_c.get("_note_opts_n") or 0) >= 2 and _is_fallback_pair(_c.get("options")):
+            _c20_bad.append(_c.get("id") or "")
+    if _c20_bad:
+        print(f"[assert][C20] FAIL {len(_c20_bad)} 张：note【选项】≥2 但台面 options 仍是兜底常量对 → {_c20_bad}")
+        if not dry:
+            try:
+                _ev = os.path.join(BASE, "reports", "evidence", "TSK-DEL-0393", "c20-assert.jsonl")
+                os.makedirs(os.path.dirname(_ev), exist_ok=True)
+                with open(_ev, "a", encoding="utf-8") as _f:
+                    _f.write(json.dumps({"ts": now_str(), "violations": _c20_bad,
+                                         "rule": "note【选项】≥2 ⇒ options != 兜底常量对"}, ensure_ascii=False) + "\n")
+            except Exception as _e:
+                print(f"[warn] C20 证据写入失败: {_e}")
+    else:
+        print("[assert][C20] PASS：0 张卡以兜底常量对冒充真实选项")
+
+    def _go_president(card):
+        if not isinstance(card, dict):
+            return False
+        # C18：脏卡（note【选项】还原失败、无真 options）不进首屏，进 incomplete_items
+        if card.get("_dirty"):
+            return False
+        # WB-FIX①：sign_verdict 卡一律上台
+        if card.get("action") == "sign_verdict":
+            return True
+        return _has_options(card)
+
+    _census("S2_after_ruled_filter", items)
+    # C16 终局(c)：非法 id 隔离但可见（VP 2026-11-20：折叠可以，隐藏不行）
+    malformed_items = [c for c in items if isinstance(c, dict) and c.get("id") and "/" in str(c.get("id"))]
+    if malformed_items:
+        print(f"[malformed] {len(malformed_items)} 张历史非法 id 卡移入隔离容器（不删、可查）")
+        items = [c for c in items if not (isinstance(c, dict) and c.get("id") and "/" in str(c.get("id")))]
+    # ③ 常驻断言：items 不得出现重复 id
+    _ids = [c.get("id") for c in items if isinstance(c, dict) and c.get("id")]
+    if len(_ids) != len(set(_ids)):
+        _dup = sorted({i for i in _ids if _ids.count(i) > 1})
+        print(f"[integrity] items 出现重复 id {len(_dup)} 个: {_dup[:5]}")
+    else:
+        print(f"[integrity] items 无重复 id（{len(_ids)} 条）")
+
+    # 测试噪声：新建与存量一并挡在总裁台外（AP 2026-11-15）
+    _census("S5_pre_split", items)
+    president_items = [c for c in items if _go_president(c) and not is_test_noise(c)]
+    # TSK-DEL-0370：过滤落痕（dry-run 不写）
+    _filtered_now = [c for c in items if isinstance(c, dict) and _go_president(c) and is_test_noise(c)]
+    if _filtered_now and not dry:
+        _log_board_filter([{"action": "filter", "id": c.get("id"),
+                            "reason": "explicit_test_marker",
+                            "destination": "archived_items"} for c in _filtered_now]
+                          + [{"action": "readmit", "id": cid,
+                              "reason": "restored_pending_board",
+                              "destination": "president_items"} for cid in _readmit])
+    incomplete_items = [c for c in items if isinstance(c, dict) and not _go_president(c)]
+    dropped_test = sum(1 for c in items if isinstance(c, dict) and _go_president(c) and is_test_noise(c))
+    if dropped_test:
+        print(f"[filter] dropped test/e2e/测试 cards from president_items: {dropped_test}")
+
+    # AP 2026-11-15：>30 天未裁 → 自动标「建议关闭/重新评估」（不删卡，VP 清存量）
+    stale_n = _mark_stale_items(president_items)
+
+    # ===== TSK-DEL-0405(A)：已签卡迁 archived（VP 2026-11-21 批，带 ruling 摘要）=====
+    # 真源 = reviews-site/data/ruling-signs.jsonl（总裁裁决签名），**不看 registry.status**
+    #   —— registry.status 已被证明不可信（19 种状态 vs 9 词表），那是 TSK-DEL-0406 的范围。
+    # 判据：卡面上有「总裁签过这一项」的证据 ⇒ 它已不是待办 ⇒ 迁 archived，不许三容器皆无。
+    # 预期效果（2026-11-21 实测）：president 91 → 57，archived 178 → 212。
+    _moved_signed = _archive_signed_cards(president_items, existing_archived)
+    if _moved_signed:
+        print("[archive] 已签卡迁 archived（真源 ruling-signs.jsonl，带 ts/by/choice 摘要）: %d 张"
+              % _moved_signed)
+        _signed_ids = {c.get("id") for c in existing_archived if isinstance(c, dict)
+                       and c.get("archived_reason") == "ruling_signed"}
+        president_items = [c for c in president_items
+                           if not (isinstance(c, dict) and c.get("id") in _signed_ids)]
+
+    # ===== TSK-DEL-0405（2026-11-21）：产生方与判据方文案对齐（第 13 类：两套质量实现）=====
+    # 判据方 serve.py::_rul_quality(:3463/:3468) 认的短语是「不裁会怎样」「选完会发生什么/会发生什么/后果」；
+    # 产生方这里过去写「选完会发生：{lab}」+ impact 直接原文 ⇒ 板卡系统性不合格、整批掉进 incomplete
+    # （实测 serve.py 侧 president=20/incomplete=39，且 20 张全是 registry 合成卡，不是真板卡）。
+    # 这里只在措辞层面归一（等价改写，不新增任何事实），幂等，跑几次结果都一样。
+    _aligned = _align_judge_phrases(president_items)
+    if _aligned:
+        print(f"[judge-align] 措辞归一到判据口径: {_aligned} 张卡")
+
+    _census("S4_pre_cap", items)
+    # TSK-DEL-20261197：出队 + 显示硬顶≤30 + 排序（等级优先、日期倒序）
+    # 2026-11-21 修：曝光倒挂（新卡被 display_cap 折叠而总裁看不到）
+    # 兜底回填 ts —— 卡上没有时间戳就从台账 created_ts 取，避免"缺字段就沉底"
+    try:
+        _reg_ts = {r.get("id"): (r.get("created_ts") or r.get("updated_ts"))
+                   for r in _latest_by_id(load_jsonl(TASK_REGISTRY)) if isinstance(r, dict) and r.get("id")}
+    except Exception:
+        _reg_ts = {}
+    _backfilled = 0
+    for _c in (president_items or []):
+        if not isinstance(_c, dict):
+            continue
+        if _parse_item_ts(_c) is None:
+            _t = _reg_ts.get(_c.get("id"))
+            if _t:
+                _c["ts"] = str(_t)
+                _backfilled += 1
+    if _backfilled:
+        print(f"[ts-backfill] {_backfilled} 张卡无时间戳，已从台账 created_ts 回填（否则会被误判为老卡折叠）")
+
+    visible, archived_items, arch_stats = _apply_archive_and_cap(
+        president_items, existing_archived=existing_archived
+    )
+    if arch_stats.get("terminal_archived") or arch_stats.get("overflow_archived"):
+        print(
+            f"[archive] terminal={arch_stats['terminal_archived']} "
+            f"overflow={arch_stats['overflow_archived']} "
+            f"archived_total={arch_stats['archived_count']} "
+            f"visible={arch_stats['visible_count']}/{DISPLAY_CAP}"
+        )
+
+    # 兼容旧结构（items 单 key）→ 新结构（president_items + incomplete_items + archived_items）
+    _census("S6_after_assembly", items, {"president": president_items, "incomplete": incomplete_items, "archived": archived_items})
+    _trace0372("S4_after_assembly", president_items + incomplete_items)
+    data.pop("items", None)
+    _p_ids = existing_ids(visible)
+    _vis = visible[:DISPLAY_CAP]
+    _fold = visible[DISPLAY_CAP:]
+    assert (existing_ids(_vis) | existing_ids(_fold)) == _p_ids, "可见∪折叠 ≠ 数据层全集"
+    data["president_items"] = visible
+    data["display_visible"] = _vis
+    data["display_folded"] = [{"id": c.get("id"), "title": c.get("title"),
+                               "folded_reason": "display_cap"} for c in _fold if isinstance(c, dict)]
+    data["malformed_items"] = [{"id": c.get("id"), "title": c.get("title"),
+                                "status": c.get("status"), "reason": "id_contains_slash"} for c in malformed_items]
+    data["malformed_count"] = len(malformed_items)
+    data["display_malformed"] = {"count": len(malformed_items),
+                                 "hint": f"另有 {len(malformed_items)} 张历史非法 id 卡待整编（TSK-DEL-0398）"}
+    data["incomplete_items"] = incomplete_items
+    data["archived_items"] = archived_items
+    data["generated"] = now_str()
+    data["summary"] = {
+        **(data.get("summary") if isinstance(data.get("summary"), dict) else {}),
+        "president_count": len(visible),
+        "incomplete_count": len(incomplete_items),
+        "archived_count": len(archived_items),
+        "archived_hint": f"已归档 {len(archived_items)} 项",
+        "stale_marked": stale_n,
+        "soft_cap": SOFT_CAP,
+        "display_cap": DISPLAY_CAP,
+        "stale_days": STALE_DAYS,
+        "updated": now_str(),
+    }
+    # TSK-DEL-0370 归档四道③：写前强制备份（非 dry-run）
+    # ===== 生产写盘闸门（TSK-DEL-0393 欠项①）：默认关 =====
+    # 放在备份之前：拒写时连 backup 都不产生，避免"看起来跑过了"的假象。
+    if not dry and IS_PROD_TARGET and not _WRITE_PROD:
+        print("[write-prod-guard] 拒绝写生产：目标 %s" % PENDING)
+        print("[write-prod-guard] 需显式 --write-prod 或 AUTO_WRITE_PROD=1；测试请用 "
+              "AUTO_PENDING=/tmp/pending-rulings.json")
+        print("[write-prod-guard] 生产文件保持原样（%s）" % datetime.now(TZ).isoformat())
+        sys.exit(3)
+    if not dry and os.path.exists(PENDING):
+        import shutil as _shutil
+        _bak_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "reports", "version-audit")
+        os.makedirs(_bak_dir, exist_ok=True)
+        _shutil.copy2(PENDING, os.path.join(
+            _bak_dir, "pending-rulings-backup-%s.json" % datetime.now(TZ).strftime("%Y%m%dT%H%M%S")))
+    with open(PENDING, "w") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+    # AP 2026-11-15：数量上限告警（>50，按归档前活卡数）
+    _emit_cap_alert(len(president_items) - int(arch_stats.get("terminal_archived") or 0))
+
+    print(
+        f"president={len(visible)} incomplete={len(incomplete_items)} "
+        f"archived={len(archived_items)} stale={stale_n} added={len(added)}"
+    )
+    if added:
+        print(f"new cards: {added}")
+    else:
+        print("no new cards needed (all pending items already on board)")
+
+
+if __name__ == "__main__":
+    main()

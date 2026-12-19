@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<title>STEP0 项目计划 V1（整层 · 五域 · 里程碑）</title></head>
+<body><style>body{max-width:980px;margin:40px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.9;word-break:break-word}
+h1{border-left:4px solid #2c5f8a;padding-left:12px}h2{margin-top:1.6em}h4{margin:1em 0 .4em;color:#2c5f8a}
+table{border-collapse:collapse;margin:12px 0;font-size:.95em}td,th{border:1px solid #c9d4df;padding:5px 9px;vertical-align:top}
+th{background:#eef3f8}code{background:#f2f4f6;padding:1px 5px;border-radius:3px;font-size:.92em}
+.note{background:#f7f9fb;border-left:3px solid #2c5f8a;padding:8px 14px;margin:12px 0}
+a.top{color:#2c5f8a}figure.docimg{margin:18px 0;text-align:center}
+figure.docimg img{max-width:100%;height:auto;border:1px solid #d8dee9;border-radius:6px;background:#fff}
+figure.docimg figcaption{font-size:12px;color:#667;margin-top:6px}
+</style>
+<h1>STEP0 项目计划 V1（整层 · 五域 · 里程碑）</h1><p><a class="top" href="index.html">← 返回目录</a></p>
+<p class="note">提出：陈小九-CTO（DP）｜2026-11-28 00:0x｜状态：<b>待总裁评审</b> 主单：<code>TSK-DEL-0641</code>（本文件即该单的计划正文；建单时 task-register 按序重编号，期望 0640 实落 0641） <b>上级（总裁 2026-11-28 裁定）</b>：挂 <code>TSK-DEL-0642</code> F-INF-06 任务调度 FT 之下 —— 层级＝基础设施项目 → 任务调度 FT → 本计划 → 五域/子单 总裁同批裁定：五域划分、时点口径（允许多久+不达怎么办）、M1 关门判据（S0-5b 不实现则 STEP1 不开）<b>均已同意</b> 触发：总裁原话「你这只是 STEP0 的设计 TASK 吧，整个 STEP0 的计划是啥，挂在哪个 TASK 上？」</p>
+<hr>
+<h2>0. 先认一件事</h2>
+<p>上一版 <code>STEP0_0558_返工计划_V1</code> 只是<b>设计工作流</b>（<code>TSK-DEL-0558</code> 一张单的分解）。 整个 STEP0 <b>没有主计划单</b>——56 张相关单散在台账里，谁也不从属于谁。这是缺口，本文件补它。</p>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>问题</th><th>现状</th><th>本计划</th></tr><tr><td>STEP0 挂在哪个 TASK</td><td><b>没有主单</b>（实测：台账 <code>kind</code> 无「项目/EPIC」，标题含「STEP0 项目/计划/里程碑」的也为 0）</td><td>新建 <code>TSK-DEL-0641</code> 作主单，其余以 <code>parent</code> 字段挂靠</td></tr><tr><td>整层完成判据</td><td>有，但只在 <code>docs/04-ops/调度分层_STEP0-1-2_口径_V1</code> 里，台账不承载</td><td>把 S0-1…S0-5b 抄进主单验收标准，逐条可机判</td></tr><tr><td>层间关系</td><td>有冻结规则（下层没验收，上层不许扩）</td><td>写成里程碑闸门 M1/M2/M3</td></tr><tr><td>谁在推进</td><td>分散：陈方思/陈方弦/陈方锦/陈正齐/陈正飞/陈方瑟/DP</td><td>按五工作流域定 R/A，主单由 CTO 问责</td></tr></table>
+<hr>
+<h2>1. STEP0 是什么（真源口径，不改写）</h2>
+<p class="note">2026-11-24 总裁口径：「不要跳着来，否则互相影响；其实还有一个 STEP0 就是 task_run + 你自己手工监控……你还是循序渐进吧。」</p>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>层</th><th>名称</th><th>在环里的是谁</th><th>入口</th><th>产出</th></tr><tr><td><b>STEP0</b></td><td><code>task_run</code> + 人工监控</td><td><b>CTO（我）人肉</b></td><td><code>tools/run-layer.py start --ag &lt;席&gt; --task &lt;单&gt; --text '&lt;补派说明&gt;'</code>（<code>--text</code> 必填）</td><td>RUN 表 <code>data/dispatch/runs.jsonl</code> + 我的判断</td></tr><tr><td>STEP1</td><td>run 层 + skill，VP 自己调度</td><td>VP</td><td>skill（<code>flow-e2e</code> / <code>task-execute</code> / <code>ipd-dispatch</code>）</td><td>VP 派单记录、回执、关单</td></tr><tr><td>STEP2</td><td>代码化调度</td><td>无人在环</td><td><code>tools/dispatch-poll.py</code></td><td>队列 / 登记表 / 日志</td></tr></table>
+<p><b>冻结规则（硬）</b>：STEP0 判据不稳 ⇒ STEP1 不许开；STEP1 没真走通一次 ⇒ STEP2 不许上。 这条不是流程偏好：上一轮 STEP2 把坏流程自动化了一遍，就是因为 STEP0 的红绿看不出来。</p>
+<hr>
+<h2>2. 整层完成判据（S0-1…S0-5b）与实测现状</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>编号</th><th>判据</th><th>怎么算过</th><th>现状（2026-11-27 实测）</th></tr><tr><td>S0-1</td><td>能对「指定 AG + 指定 task」起一次 run 并落 RUN 表</td><td>返回 <code>run_id</code>；<code>runs.jsonl</code> 末行含它</td><td>✅ RUN 表 369 行 / 100 个 run</td></tr><tr><td>S0-2</td><td>能看进度到终态，结果可取且<b>口径写死</b></td><td>四终态之一 + 结果文件（completed 无结果文件 ⇒ 66）+ <code>python3 tools/s0-2-metrics.py</code> 五个量分开</td><td>✅ <b>口径已定（2026-11-28 CTO 定义，见 <code>2.1）</b>：runs=100，执行并收口 45，completed 24（交付率 53.3%），cannot_start 51（<b>不计失败</b>），timeout 20（不是死是慢，到点仍跑 3 / 真没跑完 3 / 取不到 14），cancelled 2、unknown 2 单列</code></td></tr><tr><td>S0-3</td><td>失败必须带原因</td><td><code>cannot_start</code> 行有 <code>reason</code></td><td>⚠️ 51 条 cannot_start 里 47 条有 reason（<code>session_busy</code> 38、<code>duplicate_task</code> 5、<code>seat_unresolved</code> 2、<code>deliver_failed</code> 2），<b>4 条空 reason = 红</b></td></tr><tr><td>S0-4</td><td>终态 run 被回收，僵尸可见</td><td>僵尸 = 0</td><td>✅ 僵尸 0（<code>reap</code> 在用）</td></tr><tr><td>S0-5a</td><td>监控有固定节拍 + 留痕</td><td>单一台账 <code>data/monitor/patrol.jsonl</code>，每轮四字段（ts/looked/found/did），<code>python3 tools/patrol-ledger.py --check</code> rc=0</td><td>✅ <b>已落地（2026-11-28）</b>：patrol-ledger.py 强制四字段（缺一即 rc=2，不是先写空再补），--check 判节拍（默认 180 分钟 = 2h 巡视 + 1h 余量）与字段完整性；三阶自证全过（含变异体）</td></tr><tr><td>S0-5b</td><td>节拍停了必须报红</td><td>最后一条超 <code>--max-gap</code> ⇒ ⚠️ rc=1，且必须判在 <code>--append</code> 之前</td><td>❌ <b>没有实现</b>（没有人替我盯自己停了）</td></tr></table>
+<p>一句话（2026-11-28 06:40 更新）：<b>S0-1/S0-2/S0-3/S0-4/S0-5a 绿，S0-5b 已实现并自证、待第二席核验（M1 唯一硬红）。</b> 按冻结规则，S0-5b 是 STEP0 的关门判据——它不绿，STEP1 不能开。</p>
+<hr>
+<h4>2.1 S0-2 终态口径（2026-11-28 定，机读实现 tools/s0-2-metrics.py）</h4>
+<p>把六个终态数摆在一起问「成功率多少」，答案<b>取决于口径</b> —— 同一批数据可以算出 24/100、24/45、24/26 三个都「有道理」的数。所以口径必须写死：</p>
+<ol><li><b>cannot_start 不是失败</b>，是「没派出去」。混进同一分母等于把「不会派单」算成「派单不可靠」。</li></ol>
+<p>⇒ 单独统计未受理率，并按 reason 细分（session_busy 38 / duplicate_task 5 / seat_unresolved 2 / deliver_failed 2 / unrecorded_historical 4）。</p>
+<ol><li><b>timeout 不是死，是慢</b>。SLA 到点时 run-layer 记 <code>target_still_running_at_deadline</code>：</li></ol>
+<p>true=还在跑、false=真没跑完、null=取不到。三者不许合成一个「超时」。</p>
+<ol><li><b>可比的交付率只有一种</b>：<code>completed / (completed + failed + ended_no_output + timeout)</code></li></ol>
+<p>—— 分母只含「真的开始执行过且已收口」的 run。cancelled（人工中止）与 unknown（收不了口）都不属于派单质量。</p>
+<ol><li><b>unknown 必须单列</b>：它是「无法判定」，不是 0、也不是失败；算进任何一边都是粉饰。</li></ol>
+<p>当前实测（2026-11-28 05:4x）：runs=100，分母 45，completed 24 ⇒ <b>交付率 53.3%</b>。 这个数不好看，但它是<b>唯一可比的数</b>；另一个算法（24/100=24%）会把 51 条没派出去的算成失败， 既不修 bug 也不说明问题。</p>
+<h4>2.2 两条截止线（判定「双签无效 / 内容被改」前必须先读）</h4>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>截止线</th><th>时间</th><th>含义</th><th>不许得出的结论</th></tr><tr><td>① 建单豁免</td><td>&lt; 2026-11-21</td><td>intent 双签机制尚未生效</td><td>不许把这些卡算「待修」，也不许追溯锁死</td></tr><tr><td>② 变更不可归因</td><td>&lt; 2026-11-27T15:02</td><td><code>intent_changed</code> 留痕机制首见于 68a0cb36（11-26 21:52），台账第一条记录是 11-27T15:02</td><td><b>不许推定「有人绕过台账/手改台账」</b></td></tr></table>
+<p>②的来历值得记：陈方瑟查 0586 时看到四行 <code>cases=4→8</code> 没有 <code>by</code> 字段，差一步就报成「签后有人改了内容」。 逐版重算 intent_hash 才还原真相 —— 改动发生在 11-26 12:24，<b>比留痕机制上线早 9.5 小时</b>。 ⇒ 顺序必须是：<b>先证明「这个结论在现有证据下可不可得」，再问「是谁」</b>。 扫描工具已按此输出 <code>E_UNAUDITED_CHANGE(pre-2026-11-27)</code> 标记，与「内容已变更、可归因」分桶。</p>
+<h2>3. 五工作流域（整层分解）</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>域</th><th>张数</th><th>状态分布</th><th>主责</th><th>说明</th></tr><tr><td><b>A 设计/接口</b></td><td>4</td><td>rejected 2 · open 1 · in_progress 1</td><td>陈方思 / 陈方弦</td><td><code>0558</code> 系统设计返工（8 张子单已分解）、<code>0541/0542</code> 派单接口与调度设计（已 blocked 等 0558）、<code>0607</code> AG 接口契约 V1.3 复核</td></tr><tr><td><b>B 实现/缺陷</b></td><td>29</td><td>open 17 · ruled 5 · pending 3 · done 1 · closed 1 · verified 1 · rejected 1</td><td>陈正飞 / 陈方锦</td><td>G1/G2/G3 三缺口（0611/0609/0610）、<code>0549</code> 派单丢单、<code>0570</code> 静默丢单、<code>0571</code> 断言被测对象自报、<code>0552</code> 门禁不报补救、<code>0555</code> 总闸绿不可复现、<code>0563</code> 硬编码路径、<code>0576</code> D-12/D-13 实现缺口</td></tr><tr><td><b>C 验证/复核</b></td><td>20</td><td>open 8 · ruled 5 · done 3 · verified 1 · closed 1 · blocked 1 · rejected 1</td><td>陈正齐 / 陈方弦 / 陈方锦</td><td>0548 第二轮独立复核（closed）、0539 七条判据（verified）、0553 第二席核验（blocked）、0625 批注答复核验、0626 批注上面板</td></tr><tr><td><b>D 裁决/机制</b></td><td>11</td><td>pending 4 · rejected 4 · ruled 2 · open 1</td><td>总裁</td><td><code>0536</code> 定稿前提（在台面）、<code>0636</code> AG 接口契约方向、<code>0562</code> 纪律合并、<code>0556/0557</code> 门禁签字缺口</td></tr><tr><td><b>E 收尾</b></td><td>1</td><td>done 1</td><td>DP</td><td>0518 闭环实证</td></tr></table>
+<p>合计 56 张（含 0558 的 8 张子单）＋主单 1 张。</p>
+<hr>
+<h2>4. 里程碑与闸门</h2>
+<p><code></code><code> M0 设计基线定稿 ──→ M1 STEP0 验收（S0-1…S0-5b 全绿）──→ M2 STEP1 开层 ──→ M3 STEP2 开层 ↑ 依赖 0536 裁决        ↑ 依赖 S0-5b 监控报红实现        ↑ VP 真走通一次        ↑ 冻结规则 </code><code></code></p>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>里程碑</th><th>通过条件（全绿才过）</th><th>现在卡在</th></tr><tr><td><b>M0 设计基线定稿</b></td><td>0558 返工完 → REV-4 复核 → 第二席核验 → <code>0536</code> 裁决落 → 定稿</td><td>0558 设计件 36h 未动（W0 已改挂架构师重驱动）；<code>0536</code> 待总裁裁</td></tr><tr><td><b>M1 STEP0 验收</b></td><td>S0-1 ✅ / S0-2 口径定 / S0-3 无空 reason / S0-4 🆗 / <b>S0-5b 实现并自报红</b></td><td>S0-5b 没有实现——这是 M1 的唯一硬红</td></tr><tr><td><b>M2 STEP1 开层</b></td><td>VP 用 skill 独立走通一次完整派单→回执→关单</td><td>未开始（冻结）</td></tr><tr><td><b>M3 STEP2 开层</b></td><td>STEP1 的流程被证明可用</td><td>未开始（冻结）</td></tr></table>
+<p><b>关键提醒</b>：M1 不通过的根因不是文档，是 <code>S0-5b</code>——<b>监控停了我不知道</b>。 这条我可以直接做（写看门狗 + 报红），不需要等任何人。</p>
+<hr>
+<h2>5. 主线依赖图（跨域）</h2>
+<p><code></code><code> ┌─ 0536 定稿裁决（总裁） │ 0558 系统设计 ───┴─→ REV-4(0566/0637) → 第二席(0638) → 0558 定稿 ─┐ (8 张子单)                                                      │ ├─→ M0 设计基线 AG接口契约 0607/0636 ──────────────────────────────────────────────┘</code></p>
+<p>G1/G2/G3(0611/0609/0610) + 0549/0570/0571/0552/0555 + 0576 ──→ S0-2/S0-3 口径稳定 ─┐ ├─→ M1 STEP0 验收 S0-5b 监控看门狗（本计划新增，CTO 自办）──────────────────────────────────────────┘</p>
+<p>M1 绿 ──→ M2 STEP1（VP 独立走一次）──→ M3 STEP2（代码化） <code></code><code></code></p>
+<hr>
+<h2>6. RACI（整层）</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>角色</th><th>人</th><th>职责</th></tr><tr><td>A（整层问责）</td><td>陈小九-CTO（DP）</td><td>主单 0640 维护、里程碑判定、跨域升级；<b>不写设计、不核自己的单</b></td></tr><tr><td>R 设计域</td><td>陈方思（syseng）／陈方弦（arch）</td><td>0558 返工、0541/0542、0607 接口契约</td></tr><tr><td>R 实现域</td><td>陈正飞／陈方锦</td><td>G1–G3 缺口、派单链缺陷</td></tr><tr><td>R 验证域</td><td>陈正齐（测试）／陈方锦</td><td>独立复核、第二席核验</td></tr><tr><td>C（裁决）</td><td>总裁</td><td>0536 定稿、0636 契约方向、0562 纪律合并</td></tr></table>
+<hr>
+<h2>7. 时点（以可交付为锚，不写死日期）</h2>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>#</th><th>动作</th><th>允许多久</th><th>不达怎么办</th></tr><tr><td>1</td><td>0558 W0 改法清单（<code>TSK-DEL-0632</code>）</td><td>2 小时内</td><td>先启 W1–W3 落笔，不等清单齐</td></tr><tr><td>2</td><td>S0-5b 监控看门狗</td><td>本次会话内（CTO 自办）</td><td>不达即 M1 保持红，STEP1 继续冻结</td></tr><tr><td>3</td><td>0549/0570 派单丢单定位</td><td>24 小时</td><td>升级总裁，砍 STEP1 范围</td></tr><tr><td>4</td><td>0536 裁决</td><td>由总裁节奏</td><td>M0 保持未定稿，不预设结论</td></tr><tr><td>5</td><td>主单 0640 每周刷新一次实测数字</td><td>每周</td><td>数字不刷新 = 主单自治失效，标注 stale</td></tr></table>
+<hr>
+<h2>8. 本计划不做什么</h2>
+<ul><li>不开 STEP1/STEP2（冻结规则）；不在主单里塞 STEP1 的设计。</li><li>不改 0536/0636 的裁决内容——只把它们挂成前置。</li><li>不把 S0-5b 的红藏起来：<b>它现在就是红的，写进台账和看板</b>。</li><li>不把 56 张单合并成 1 张（合并会丢审计痕迹）；主单只做汇总与闸门。</li></ul>
+<hr>
+<h2>9. 总裁评审结果（2026-11-28 已裁）</h2>
+<ol><li><b>主单归属</b> → <b>改挂更高层</b>：总裁裁定「更高层挂在基础设施项目的任务调度 FT 上」。</li></ol>
+<p>落地：新建 FT 主单 <code>TSK-DEL-0642</code>（F-INF-06 任务调度 FT），本计划改挂其下；FT 阶段单 0443/0440/0441/0442 归本单。</p>
+<ol><li><b>M1 的关门判据</b> → <b>同意</b>（S0-5b 不实现则 STEP1 不开，硬闸门成立）。</li><li><b>五域划分</b> → <b>同意</b>（A 设计 / B 实现 / C 验证 / D 裁决 / E 收尾，不按 TR 重切）。</li><li><b>时点口径</b> → <b>同意</b>（用「允许多久 + 不达怎么办」，不写死日期）。</li></ol>
+<p><small>源 Markdown：raw/STEP0_项目计划_V1.md · 本服务仅读本地文件，无任何出网 · 渲染 tools/md2html.py</small></p>
+</body></html>

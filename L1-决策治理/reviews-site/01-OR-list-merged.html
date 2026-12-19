@@ -1,0 +1,1082 @@
+<h1 id="tr1-or-列表合并口径smartag-认知层-cog">TR1 · OR
+列表（合并口径：SmartAG + 认知层 COG）</h1>
+<blockquote>
+<p>真源：<code>/home/cx/smartag/submission/tr1-or-list.json</code>（8 条
+OR-SAG） + <code>docs/ipd/TR1/ors.json</code>（6 条 OR-COG） +
+<code>docs/ipd/TR1/01-OR-list.md</code>（OR-COG-007）。
+生成工具：<code>tools/build-unified-or-list.py</code>（可复算，非人工转录）。
+生成时间：见文件 mtime；条目总数 15。</p>
+</blockquote>
+<h2 id="总览">1. 总览</h2>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 25%" />
+<col style="width: 20%" />
+<col style="width: 15%" />
+<col style="width: 22%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>OR ID</th>
+<th>需求标题</th>
+<th>提交人</th>
+<th>状态</th>
+<th>FT 锚数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>OR-SAG-001</strong></td>
+<td>agent loop 内确定性推理路径</td>
+<td>陈小九</td>
+<td>in_review</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td><strong>OR-SAG-002</strong></td>
+<td>SmartAG 消费 COG 记忆接口（不重复实现）</td>
+<td>陈小九</td>
+<td>in_review</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td><strong>OR-SAG-003</strong></td>
+<td>低成本高效路由（最便宜够用）</td>
+<td>陈小九</td>
+<td>in_review</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td><strong>OR-SAG-004</strong></td>
+<td>建单强制验收标准</td>
+<td>陈小九</td>
+<td>in_review</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td><strong>OR-SAG-005</strong></td>
+<td>便宜执行 + 触发式升级 + 可执行审计</td>
+<td>陈小九</td>
+<td>in_review</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td><strong>OR-SAG-006</strong></td>
+<td>推理引擎自我更新（未验证不加载）</td>
+<td>陈小九</td>
+<td>in_review</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td><strong>OR-SAG-007</strong></td>
+<td>类脑自学习接口（与陈东项目边界）</td>
+<td>陈小九</td>
+<td>in_review</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><strong>OR-SAG-008</strong></td>
+<td>SmartAG 自身作为演进实验田</td>
+<td>陈小九</td>
+<td>in_review</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td><strong>OR-COG-001</strong></td>
+<td>非日记式、实时共享记忆（REQ-1）</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+<td>draft</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td><strong>OR-COG-002</strong></td>
+<td>语义相关性唤起（REQ-2）</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+<td>draft</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td><strong>OR-COG-003</strong></td>
+<td>遗忘/淘汰与预算封顶（REQ-3）</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+<td>draft</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td><strong>OR-COG-004</strong></td>
+<td>生效于 agent loop 内（REQ-4）</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+<td>draft</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td><strong>OR-COG-005</strong></td>
+<td>单会话同等受益（REQ-5）</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+<td>draft</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td><strong>OR-COG-006</strong></td>
+<td>上下文管理分工与预算可配置（REQ-6）</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+<td>draft</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td><strong>OR-COG-007</strong></td>
+<td>共享数据并发写安全与迁移保护（REQ-7）</td>
+<td>陈小九-ENG</td>
+<td>—</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>合计 15 条 OR；FT 行为锚合计 27 条。</p>
+<h2 id="缺口如实标注">2. 缺口（如实标注）</h2>
+<ul>
+<li>九项字段：全部齐套（复算 <code>--check</code> 返回 rc=0）</li>
+<li>无 FT 行为锚：OR-COG-007（§14.0：无锚的 OR 不得进 TR2）</li>
+<li>OR-COG-007 的机器可读记录不在 <code>ors.json</code>，只在 md —— 缺口
+G1，需补进 JSON。</li>
+</ul>
+<h2 id="or-明细九项字段">3. OR 明细（九项字段）</h2>
+<h3 id="or-sag-001-agent-loop-内确定性推理路径">OR-SAG-001 · agent loop
+内确定性推理路径</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-SAG-001</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>agent loop 内确定性推理路径</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>在 agent loop
+内提供确定性推理：约束求解、条数/字数校验、结构检查。边界
+In：纯函数验证；Out：语义理解、生成。交付物：src/engine/verifier.py +
+测试。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>结论可复现、可审计、可回归测试。实测：LLM 裁判一致率
+7.7%，确定性引擎 100%。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>VP 验收 WO；QA 判定交付；总裁看返工率。典型路径：执行 → verify →
+verdict → 返工率。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>同一输入跑 5 次，结果集合大小 = 1; 「≥3 条」与「≤3 条」均被正确解析;
+推理 trace 与交付物分离：含「句子：」标记的输出提取层为 answer-marker;
+无约束任务返回 inconclusive，不返回 fail; verify() 返回对象含
+rules/measured/extractor 三键；tests/test_engine.py 断言 all(‘measured’
+in r for r in result[‘rules’])</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>INV-3 真源版本化机读；INV-5 fail-closed；checker 必须是纯函数无
+IO（§6.2 A4）；依赖 OR-SAG-004 的验收标准写入。</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九</td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-10-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-VERIFY-DET-001 同一输入恒等结论 -
+FT-VERIFY-FAILCLOSED-001 无约束→inconclusive 不判绿</p>
+<h3 id="or-sag-002-smartag-消费-cog-记忆接口不重复实现">OR-SAG-002 ·
+SmartAG 消费 COG 记忆接口（不重复实现）</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-SAG-002</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>SmartAG 消费 COG 记忆接口（不重复实现）</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>撤销原「智能记忆」自建需求。SmartAG 贡献决策记忆与结果记忆作为 COG
+领域数据源；检索架构由 COG 决定。边界 In：emit
+记录；Out：记忆存取、预算、遗忘。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>避免两套记忆系统；COG 已到 TR2，重复实现是浪费。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>COG 项目；VP 看合并边界。典型路径：SmartAG emit → COG ingest。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>grep -rnE ’faiss</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>vcompany 四篇架构文档未定义记忆接口 → 需 CCB 定义；F-COG-06
+配置与职责分工是合并接口所在；F-COG-07 并发写安全必须遵守。</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九</td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-10-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-MEM-CONSUME-001 SmartAG emit
+记录，不自行存取</p>
+<h3 id="or-sag-003-低成本高效路由最便宜够用">OR-SAG-003 ·
+低成本高效路由（最便宜够用）</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-SAG-003</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>低成本高效路由（最便宜够用）</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>任务按档位路由到最便宜够用后端。边界
+In：分档与路由；Out：模型训练、模型评测。交付物：网关 +
+经验校准表。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>实测 30 任务 × 3 后端：local 9.6 s / flash 2.68 s / pro 7.05
+s；可判定结论中 local 33% / flash 62% / pro 62% 通过率。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>PO 派发；执行 AG。典型路径：建单带 tier → 网关按 model id 路由 →
+决策落账本。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>未知 model id 被拒绝（400），不回退默认后端; jq -e ‘has(“wo_id”) and
+has(“route”) and has(“tier”) and has(“latency_s”) and has(“tokens”)’
+data/routing-decisions.jsonl 每行退出码 0; 经验校准表可生成且 ≥30 条;
+python3 src/metrics/wo-audit.py –json</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>INV-5 fail-closed；INV-2 贵资源事件门控（不得请求即唤醒）；L5
+对上白名单仅 invoke/capabilities/outbox/health，「model id = 路由」是第
+5 个接口须 CCB 登记。</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九</td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-10-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-ROUTE-FAILCLOSED-001 未知路由默认拒
+- FT-ROUTE-COST-001 决策可归因到 wo_id</p>
+<h3 id="or-sag-004-建单强制验收标准">OR-SAG-004 · 建单强制验收标准</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-SAG-004</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>建单强制验收标准</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>非 draft 的 WO 必须有 verification 且含 command + expect。边界
+In：审计与拒绝；Out：vcompany 建单流程实现。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>没有验收标准，质量无从度量；实测 45 个 WO 中 12 个缺
+verification。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>编排器建单；VP 评审；QA。典型路径：建单 → 审计 → 缺标准则拒绝。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>审计工具只读，写操作计数 = 0; python3 src/metrics/wo-audit.py
+–missing-verification</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>INV-3 绿点必须可信不可手改；实现须由 vcompany 侧成员完成，SmartAG
+只能提供只读审计与规格。</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九</td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-10-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-ACCEPT-READONLY-001
+审计不写被度量项目</p>
+<h3 id="or-sag-005-便宜执行-触发式升级-可执行审计">OR-SAG-005 · 便宜执行
++ 触发式升级 + 可执行审计</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-SAG-005</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>便宜执行 + 触发式升级 + 可执行审计</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>便宜后端执行；机械验收失败时升级重跑；不可测时高级模型介入但产出必须是可执行验证。边界
+In：升级触发与审计门禁；Out：自由文本评价。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>实测单裁判不可靠（一致率 7.7%），审计必须是可复现验证而非评价。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>执行 AG；质检 AG。典型路径：执行 → 机械验收 → 失败 → 升级 → 重跑 →
+记录 escalation。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>grep -c ‘“event”: “escalation”’ data/routing-decisions.jsonl &gt;=
+1（当前 0 → 标 undelivered，见 WO-TR2-SR-026）; jq -e ’.tests</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>INV-1 升级必须走 dispatch（PO），不得横向调用；INV-2 事件门控；INV-4
+演进须人控。</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九</td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-10-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-ESCALATE-001 验收失败自动升级并记录
+- FT-AUDIT-EXEC-001 审计产出可执行</p>
+<h3 id="or-sag-006-推理引擎自我更新未验证不加载">OR-SAG-006 ·
+推理引擎自我更新（未验证不加载）</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-SAG-006</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>推理引擎自我更新（未验证不加载）</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>LLM 生成候选程序 → 测试 → shadow → apply(approver) → active。边界
+In：注册与执行门禁；Out：模型权重更新。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>agent 能力扩展而不改模型；可审计、可回滚。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>VP/CCB 审批；执行 AG 加载已验证程序。典型路径：shadow → apply →
+active → run。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>python3 -c ‘from src.engine.registry import can_run;
+print(can_run(“shadow”))’ 输出 False; approvedBy == source 被拒绝;
+python3 -c ‘from src.engine.registry import apply;
+print(apply({“id”:“x”,“tests”:[]}))’
+返回拒绝；tests/test_registry.py::TestApplyGate 断言; 同一 artifact 跑 3
+次输出恒等</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>INV-4 AI 提案不自升级，apply 须 VP/CEO；禁直写 active，默认
+shadow（§5.3 online_propose）。</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九</td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-10-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-EVOL-HUMAN-001 自审批被拒 -
+FT-EVOL-SHADOW-001 默认 shadow 不可执行</p>
+<h3 id="or-sag-007-类脑自学习接口与陈东项目边界">OR-SAG-007 ·
+类脑自学习接口（与陈东项目边界）</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-SAG-007</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>类脑自学习接口（与陈东项目边界）</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>SmartAG
+产出已验证推理轨迹数据集作为交接物；模型级自学习归陈东项目。边界
+In：轨迹导出；Out：模型训练。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>没有确定性验证，微调数据不可信。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>陈东类脑项目；VP 看边界。典型路径：verify → trace → export
+JSONL。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>jq -e ‘has(“input”) and has(“program”) and has(“output”) and
+has(“verdict”)’ data/neuro-trace.jsonl 每行退出码 0（当前文件不存在 → 标
+undelivered）; grep -c ‘SmartAG 负责’
+docs/09-shared-cognition-architecture.md &gt;= 1 且 grep -c ‘陈东负责’
+&gt;= 1 且 grep -c ‘交接物’ &gt;= 1</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>接口尚未定义，需 CCB 定义；§5.3 model_propose/model_apply
+须审批，禁直写 active。</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九</td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-10-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-TRACE-EXPORT-001
+轨迹可导出且含验证结果</p>
+<h3 id="or-sag-008-smartag-自身作为演进实验田">OR-SAG-008 · SmartAG
+自身作为演进实验田</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-SAG-008</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>SmartAG 自身作为演进实验田</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>本项目任务走自身路由，产生自身决策账本与
+verdict，策略表由自身数据更新。边界 In：dogfooding
+闭环；Out：生产业务。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>度量闭环有真实数据，不是空壳。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>SmartAG 自身；VP 看演进证据。典型路径：任务 → 路由 → 决策 → verdict
+→ 策略更新。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>grep -c ‘“wo_id”: “R-SAG’ data/gateway-log.jsonl &gt;= 1（当前 0 →
+标 undelivered，见 WO-TR2-SR-030）; cheapest-sufficient.json
+更新时间晚于最近一次校准</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>INV-1 不得横向 spawn；实验田不得绕过 WO 直接写看板绿（§10.3）。</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九</td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-10-05</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-DOGFOOD-001
+自有任务产生自有决策记录</p>
+<h3 id="or-cog-001-非日记式实时共享记忆req-1">OR-COG-001 ·
+非日记式、实时共享记忆（REQ-1）</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-COG-001</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>非日记式、实时共享记忆（REQ-1）</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>全程零手动：任何会话无需用户“记一笔/存记忆”命令即可自动沉淀关键事实；会话
+A 确立的事实在会话
+B（并行或后续）默认可用。In：自动沉淀+跨会话检索；Out：记忆
+CRUD/UI、会话间全量历史拼接。交付物：认知网写入路径+跨会话可唤起。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>零手动成本（四条业界范式差异点,
+K2/K7）；多会话协作不再失忆，总裁无需重复交代同一约束。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>总裁的 DSH 日常 agent 工作。场景：会话 A 定“禁改 public API”→会话 B
+改相关代码时同一约束自动生效。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>30
+轮对话日志无用户「记住/记一笔/保存记忆/remember」类命令：<code>grep -cE '记住|记一笔|保存记忆|/remember' tools/cog-tr2/mech/scenario-30-session.log</code>
+== 0（实测 0）; 会话内每步自动产生 write
+事件：<code>grep -cE 'writes=[1-9]' tools/cog-tr2/mech/scenario-30-full.log</code>
+== 30（实测 30）;
+跨会话唤起含来源会话字段：<code>grep -c 'session=' tools/cog-tr2/mech/scenario-30-full.log</code>
+== 30（实测 30）</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>零手动纪律（K4/附B T4）; 全本地零云（K14）; host 单例认知网（附B
+T2）; 禁止记忆 UI（K4 Out）</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-09-03</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-COG-AUTO-001 零手动沉淀：30
+轮日志人工沉淀命令计数 = 0 - FT-COG-AUTO-002 每步自动写入：30 步全部产生
+write 事件</p>
+<h3 id="or-cog-002-语义相关性唤起req-2">OR-COG-002 ·
+语义相关性唤起（REQ-2）</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-COG-002</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>语义相关性唤起（REQ-2）</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>唤起按语义相关性由当前步 query
+触发：仅注入与当前话题相关的记忆，每笔注入可溯源到来源会话。In：检索+top-K+预算内注入+注入日志；Out：全量/无关内存注入。交付物：pre-step
+注入路径+可核验注入日志。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>核心价值体验（自动唤起）；溯源与阈值机制保证噪声可控（K6缺点表#4方案侧）。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>总裁单/多会话长程任务。场景：问“部署脚本还差什么”→只唤起部署相关记忆，不带入无关会话内容。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>黄金集
+A（话题命中）注入命中：<code>grep -c 'outcome=inject' tools/cog-tr2/mech/scenario-30-full.log</code>
+&gt;= 1（实测 12）; 黄金集
+B（不相关）不注入且留原因：<code>grep -c 'outcome=skip reason=no_hit' tools/cog-tr2/mech/scenario-30-full.log</code>
+&gt;= 1（实测 17）; 每条注入日志含 4 字段（来源会话/query/命中分数/注入
+token
+量）：<code>grep -c 'session=' == grep -c 'query=' == grep -c 'score=' == grep -c 'injectedTokens=' == 30</code>（实测各
+30）</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>agent/pre-step 唯一挂点（附B T1）; 注入受 OR-COG-006 预算上限约束;
+上线前过 A3 开/关A/B门禁（K9）</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-09-03</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-COG-RETRIEVE-001
+命中即注入：outcome=inject 计数 ≥ 1 - FT-COG-RETRIEVE-002
+不相关不注入：outcome=skip reason=no_hit 计数 ≥ 1 - FT-COG-TRACE-001
+注入日志四字段：session/query/score/injectedTokens 逐行存在</p>
+<h3 id="or-cog-003-遗忘淘汰与预算封顶req-3">OR-COG-003 ·
+遗忘/淘汰与预算封顶（REQ-3）</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-COG-003</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>遗忘/淘汰与预算封顶（REQ-3）</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>记忆量有界：重要度+衰减+合并式淘汰，长会话注入份额稳定在 4–8K token
+预算内；红线事实锁定不淘汰。In：淘汰机制+预算硬顶+stale标记；Out：红线锁定事实的淘汰（K6#6原则）。交付物：淘汰策略+预算守护+可审计stale。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>长期使用不膨胀（30天不炸）；把本机实测128K慢3.6–4.4×兑换成时延/成本收益（K3/K8）。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>总裁日常高频使用。场景：200 轮马拉松对话，注入量稳在预算内，旧事实标
+stale 可查而无静默删除。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>马拉松注入份额预算硬顶：<code>python3 -c "import json;d=json.load(open('tools/cog-tr2/mech/RESULT-marathon.json'));print(all(r['tokens']['p95']&lt;=8192 for r in d['runs'].values()))"</code>
+== True（实测 A/B p95=4073，C p95=8125）;
+淘汰计数逐行可审计：<code>grep -cE 'evicts=[0-9]' tools/cog-tr2/mech/scenario-30-full.log</code>
+== 30（实测 30）; stale
+保留可审计、无静默删除：<code>grep -c '"op":"delete"' tools/cog-tr2/smoke/home-s1/data/cognition.jsonl</code>
+== 0 且 machine.mjs M-17/M-18 ok == True（实测 47 stale 行都在，物理消失
+0）</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>4–8K 为概念级预算，参数 TR1 黄金集寻参（K6#5/K15）;
+淘汰过“新者胜+红线锁定”原则（K6#6）; 预算硬顶可配置（OR-COG-006）</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-09-03</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-COG-EVICT-001 淘汰可审计：evicts
+字段逐行存在 - FT-COG-BUDGET-001 预算硬顶：注入 token p95 ≤ 8192 -
+FT-COG-STALE-001 无静默删除：物理消失条数 = 0，stale 行 state 可检出</p>
+<h3 id="or-cog-004-生效于-agent-loop-内req-4">OR-COG-004 · 生效于 agent
+loop 内（REQ-4）</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-COG-004</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>生效于 agent loop 内（REQ-4）</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>唤起与注入在每步 agent/pre-step 内完成：查询侧仅对当前 query
+短文本做一次嵌入（毫秒级），记忆正文写入时预嵌入，热路径不批量计算。In：loop内热路径+P95门禁+失效跳过；Out：会话末批处理、批式记忆整理。交付物：注入热路径+时延门禁+降级路径。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>时延可控（K6#3架构依据）；DSH 日志一致；OLLAMA/embedding
+挂了不拖死对话（K8 降级）。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>总裁交互式使用（每轮立即可用，无等待批处理）。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>注入完成时间戳早于该步 LLM
+调用：<code>grep -cE 'costMs=[0-9]+' tools/cog-tr2/mech/scenario-30-full.log</code>
+== 30（实测 30，逐步可测）; 热路径 P95 增量时延过 A6 门禁（阈值 100
+ms）：<code>python3 -c "import re;v=sorted(int(m) for m in re.findall(r'costMs=(\d+)',open('tools/cog-tr2/mech/scenario-30-full.log').read()));print(v[int(len(v)*0.95)]&lt;=100)"</code>
+== True（实测 p95=99）; OLLAMA/embedding
+不可用→自动跳过注入、对话继续：<code>grep -c 'degrade=1' tools/cog-tr2/mech/scenario-30-full.log</code>
+== 13 且 <code>grep -c 'outcome=skip' &gt;= 13</code>（实测 13）</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>agent/pre-step 唯一合法挂点（附B T1）;
+热路径失效=跳过注入，非对话级故障（K6#7）; llm/stream、agent/request
+不得改消息（T1）</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-09-03</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-COG-HOTPATH-001 注入在 LLM
+调用前完成：逐行 costMs 可测且 step 单调 - FT-COG-LATENCY-001 热路径 P95
+门禁：p95 costMs ≤ 100 ms - FT-COG-DEGRADE-001
+后端不可用→跳过注入：degrade=1 计数 ≥ 1 且对话 exit 0</p>
+<h3 id="or-cog-005-单会话同等受益req-5">OR-COG-005 ·
+单会话同等受益（REQ-5）</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-COG-005</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>单会话同等受益（REQ-5）</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>单会话内早期（第5轮）确立的约束/事实，在后期（第40轮，含
+ctx.compaction 压缩后）仍可唤起并生效。In：与 compaction
+协同的检索唤起；Out：依赖模型对压缩摘要的记忆力（附B
+T3）。交付物：compaction 场景下的唤起验证。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>覆盖最高频真实场景（会话越聊越长、上下文越压、早期内容忘了）；Claude
+Code compaction 范式不覆盖的点（K2 I5）。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>总裁的单个 40+ 轮长会话（最常用形态）。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>第 5 轮确立约束在第 30
+轮仍可唤起：<code>grep -c 'step=30' tools/cog-tr2/mech/scenario-30-full.log</code>
+== 1 且 <code>grep -c 'outcome=inject' &gt;= 1</code>（实测 1 / 12）;
+唤起来源为事实库而非压缩摘要：<code>grep -c 'reason=summary' tools/cog-tr2/mech/scenario-30-full.log</code>
+== 0（实测 0）</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>与 ctx.compaction 分工见 OR-COG-006; 检索唤起与 compaction
+压史并行互不替代（附B T3）</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-09-03</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-COG-COMPACTION-001
+早期事实后期可唤起：step=30 存在且 outcome=inject ≥ 1 -
+FT-COG-COMPACTION-002 来源为事实库非摘要：reason=summary 计数 = 0</p>
+<h3 id="or-cog-006-上下文管理分工与预算可配置req-6">OR-COG-006 ·
+上下文管理分工与预算可配置（REQ-6）</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-COG-006</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>上下文管理分工与预算可配置（REQ-6）</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>与 ctx.compaction
+明确分工（认知层=唤起/淘汰/共享；compaction=压旧史；会话上下文=短期），注入预算上限做成配置档位（本机低预算/云端高预算,
+K6#2对策），改配置不改码。In：分工表+预算配置入口；Out：用认知层替代
+compaction（T3）。交付物：分工文档+预算配置项+生效验证。</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>防止两套上下文机制互相打架（双压缩/双注入）；场景迁移零代码。</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>本机运维（陈小九）+总裁调参入口。</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>同一输入下认知层与 compaction
+无内容冲突：<code>grep -rc 'compaction' docs/cog/ | grep -v ':0' | wc -l</code>
+&gt;= 1（实测 5 文件提及）;
+改预算档位配置→注入上限即时生效（改配置不改码）：<code>grep -c 'budgetProfile' plugins/cognition/index.js</code>
+&gt;= 1（实测 1，默认 baseline）;
+分工表落文档（认知层/compaction/会话上下文三边界）：<code>grep -c '边界' docs/cog/*.md</code>
+&gt;= 1</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>配置单入口（K6#5）; 不得以认知层替代 compaction（附B T3）;
+阈值/档位细节 TR1 定（K15）</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九-ENG <a href="mailto:chenxiaojiu@vcompany.local"
+class="email">chenxiaojiu@vcompany.local</a></td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>2026-09-03</td>
+</tr>
+</tbody>
+</table>
+<p><strong>FT 行为锚</strong>： - FT-COG-BOUNDARY-001 认知层不替代
+compaction：分工文档含 3 条边界 - FT-COG-CONFIG-001
+预算档位可配置：budgetProfile 配置项存在，改配置不改码</p>
+<h3 id="or-cog-007-共享数据并发写安全与迁移保护req-7">OR-COG-007 ·
+共享数据并发写安全与迁移保护（REQ-7）</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>orId</td>
+<td>OR-COG-007</td>
+</tr>
+<tr class="even">
+<td>title</td>
+<td>共享数据并发写安全与迁移保护（REQ-7）</td>
+</tr>
+<tr class="odd">
+<td>description</td>
+<td>见 01-OR-list.md §2 与 TR2 分解表；机器可读记录缺失（缺口 G1）</td>
+</tr>
+<tr class="even">
+<td>value</td>
+<td>共享 store 的并发写安全与迁移保护</td>
+</tr>
+<tr class="odd">
+<td>customerAndScenarios</td>
+<td>多 AG 同时写 cognition store</td>
+</tr>
+<tr class="even">
+<td>acceptanceCases</td>
+<td>见 docs/ipd/TR2/02-FEATURE-SR-AR分解表.md（OR-COG-007 行）</td>
+</tr>
+<tr class="odd">
+<td>specConstraints</td>
+<td>机械判据 4 条（R-COG-17）</td>
+</tr>
+<tr class="even">
+<td>submittedBy</td>
+<td>陈小九-ENG</td>
+</tr>
+<tr class="odd">
+<td>submittedAt</td>
+<td>见 01-OR-list.md</td>
+</tr>
+</tbody>
+</table>

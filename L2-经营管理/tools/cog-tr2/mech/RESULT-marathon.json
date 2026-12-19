@@ -1,0 +1,43 @@
+{
+  "suite": "COG TR2 ④ 马拉松（R-COG-07/11/12）",
+  "runs": {
+    "A": {
+      "tokens": {
+        "max": 4073,
+        "min": 0,
+        "p95": 4073,
+        "distinct": 2
+      },
+      "costMs": {
+        "p95": 1,
+        "max": 5
+      }
+    },
+    "B": {
+      "tokens": {
+        "max": 4073,
+        "min": 0,
+        "p95": 4073,
+        "distinct": 2
+      },
+      "costMs": {
+        "p95": 1,
+        "max": 1
+      }
+    },
+    "C": {
+      "tokens": {
+        "max": 8125,
+        "min": 0,
+        "p95": 8125,
+        "distinct": 2
+      },
+      "costMs": {
+        "p95": 0,
+        "max": 1
+      }
+    }
+  },
+  "fail": 0,
+  "verdict": true
+}

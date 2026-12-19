@@ -1,0 +1,23 @@
+# COG TR2 smoke harness — 官方认知层插件（plugins/cognition/）接线
+# 与 spike 同模型/provider 补丁；insert 指向仓内官方插件（symlink）
+- id: agent-default-model
+  config:
+    provider: ollama
+    model: qwen3.8:27b-64k
+- id: llm-pi-ai
+  config:
+    providers:
+      ollama:
+        displayName: Local OLLAMA
+        api: openai-completions
+        baseURL: http://127.0.0.1:11434/v1
+        headers:
+          Authorization: Bearer ollama-local
+        models:
+          - id: qwen3.8:27b-64k
+            name: Qwen3.8 27B (64K)
+            contextWindow: 65536
+            maxTokens: 4096
+- insert:
+  - id: cognition
+    name: ./plugins/cognition.js

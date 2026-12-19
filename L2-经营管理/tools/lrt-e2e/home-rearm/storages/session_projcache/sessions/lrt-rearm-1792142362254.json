@@ -1,0 +1,254 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1792142362254,
+      "cwd": "/home/cx/dptest/tools/lrt-e2e/home-rearm/ws",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "title": {
+        "ver": 1,
+        "seq": 12,
+        "val": null
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 12,
+        "val": {
+          "first": null,
+          "count": 0,
+          "lastSeq": null
+        }
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 12,
+        "val": {}
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 12,
+        "val": "danger-full-access"
+      },
+      "goal": {
+        "ver": 6,
+        "seq": 12,
+        "val": {
+          "current": {
+            "goal": {
+              "id": "goal-50d83869-8f2d-4b0c-a3d4-42259ff0246a",
+              "revision": 1,
+              "objective": "监控任务：持续监控文件 /home/cx/dptest/tools/lrt-e2e/home-rearm/ws/target.txt。每一轮严格执行同一个动作：用 bash 运行 `cat /home/cx/dptest/tools/lrt-e2e/home-rearm/ws/target.txt`，一句话报告读到的内容。只要内容不含 DONE，就保持监控（等下一轮再查），不要换命令、不要停止、不要总结收尾。",
+              "phase": "active",
+              "maxGoalRounds": 300
+            },
+            "roundsStarted": 0,
+            "createdAt": 1792142362318,
+            "updatedAt": 1792142362318
+          },
+          "seenGoalIds": [
+            "goal-50d83869-8f2d-4b0c-a3d4-42259ff0246a"
+          ],
+          "failure": null
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 12,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0
+          },
+          "last": null
+        }
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 12,
+        "val": {
+          "surfaceTokens": 0
+        }
+      },
+      "contextBreakdown": {
+        "ver": 5,
+        "seq": 12,
+        "val": {
+          "nodes": [],
+          "breakdown": {
+            "systemTokens": 0,
+            "toolsTokens": 0,
+            "messageTokens": 0
+          }
+        }
+      },
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 12,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 10,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 11
+          },
+          "lastTurn": 1
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 12,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "sessionStats": {
+        "ver": 1,
+        "seq": 12,
+        "val": {
+          "turns": 1,
+          "steps": 1,
+          "llmMs": 0,
+          "toolMs": 0,
+          "ttftMs": 0,
+          "ttftSteps": 0,
+          "decodeMs": 0,
+          "decodeTokens": 0,
+          "lastTurn": 1,
+          "openStep": null,
+          "pendingCalls": {}
+        }
+      },
+      "turnOutline": {
+        "ver": 2,
+        "seq": 12,
+        "val": {
+          "turns": [
+            {
+              "turn": 1,
+              "seq": 8,
+              "prompt": "",
+              "response": ""
+            }
+          ],
+          "draft": ""
+        }
+      },
+      "agentPreset": {
+        "ver": 1,
+        "seq": 12,
+        "val": "standard"
+      },
+      "timeContext": {
+        "ver": 2,
+        "seq": 12,
+        "val": {
+          "lastMessageTime": null,
+          "lastInjectionTime": null,
+          "lastTurnInjectionTime": null
+        }
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 12,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "subagentCatalog": {
+        "ver": 3,
+        "seq": 12,
+        "val": {
+          "inheritedEventCount": 0
+        }
+      },
+      "subagentTiming": {
+        "ver": 3,
+        "seq": 12,
+        "val": {
+          "descriptorSeen": false,
+          "settledMs": 0
+        }
+      },
+      "subagent": {
+        "ver": 2,
+        "seq": 12,
+        "val": {}
+      },
+      "agentTeam": {
+        "ver": 4,
+        "seq": 12,
+        "val": {
+          "id": "lrt-rearm-1792142362254",
+          "members": [],
+          "tasks": [],
+          "messages": [],
+          "delivered": [],
+          "nextTaskNumber": 1
+        }
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 12,
+        "val": {
+          "preset": "danger-full-access",
+          "sandbox": "danger-full-access",
+          "approval": "never",
+          "seeded": false
+        }
+      },
+      "todos": {
+        "ver": 2,
+        "seq": 12,
+        "val": null
+      },
+      "plan": {
+        "ver": 3,
+        "seq": 12,
+        "val": {
+          "active": false,
+          "wanted": null,
+          "running": null,
+          "activeAtLastHeader": null
+        }
+      },
+      "subagentModelSelectionPolicy": {
+        "ver": 1,
+        "seq": 12,
+        "val": null
+      },
+      "modelSelection": {
+        "ver": 2,
+        "seq": 12,
+        "val": {
+          "lastUsed": null,
+          "pending": null
+        }
+      },
+      "sessionListMetadata": {
+        "ver": 1,
+        "seq": 12,
+        "val": {
+          "blank": false,
+          "lastPromptAt": null
+        }
+      },
+      "imageLimits": {
+        "ver": 1,
+        "seq": 12,
+        "val": null
+      }
+    }
+  }
+}

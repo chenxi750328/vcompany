@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>只读共享入口 · 评审台账</title></head>
+<body><style>body{max-width:900px;margin:40px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-size:1.02em;line-height:1.7}
+h2{border-left:4px solid #2c5f8a;padding-left:10px}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+th,td{border:1px solid #d8e2ec;padding:6px 9px;font-size:.92em}
+th{background:#eef3f8}
+.chip{display:inline-block;padding:3px 9px;border-radius:8px;font-size:.82em;margin-right:6px;background:#eef3f8}
+.chip.bad{background:#fde3e3;color:#a3}.chip.ok{background:#e8f5e9;color:#25653a}.chip.warn{background:#fff3e0;color:#8a5a1a}
+small{color:#888}
+</style>
+<h2>只读共享入口</h2>
+<small>本页面只读：无 POST 端点、无写操作。外部网关（auth.agent-jianghu.online）不可达时，此本地入口即为共享入口。复算：<code>python3 tools/share-probe.py</code></small>
+<p id="gw">读取 /api/share-status …</p>
+<p id="chips"></p>
+<table id="items"><thead><tr><th>#</th><th>篇目</th><th>责任席</th><th>严重度</th><th>缺口类型</th><th>下一步</th></tr></thead><tbody></tbody></table>
+<script>
+fetch("/api/share-status",{cache:"no-store"}).then(r=>r.json()).then(s=>{
+  document.getElementById("gw").innerHTML = `<span class="chip ${s.gateway_reachable?'ok':'warn'}">外部网关 ${s.gateway_reachable?'可达':'不可达'}</span><span class="chip">本地只读入口 ${s.local_readonly?'就绪':'未就绪'}</span><small> ${s.ts||""}</small>`;
+}).catch(e=>{document.getElementById("gw").textContent="状态不可达: "+e.message;});
+fetch("/data/open-items.json",{cache:"no-store"}).then(r=>r.json()).then(o=>{
+  document.getElementById("chips").innerHTML=`<span class="chip">批注 ${o.total_annotations}</span><span class="chip ok">闭环 ${o.closed}</span><span class="chip warn">未闭环 ${o.open}</span>`;
+  document.querySelector("#items tbody").innerHTML=(o.items||[]).map(i=>
+    `<tr><td>${i.seq}</td><td>${i.doc}</td><td>${i.owner_seat||""}</td><td>${i.severity||""}</td><td>${i.gap_type||""}</td><td>${i.next_action||""}</td></tr>`).join("");
+});
+</script></body></html>

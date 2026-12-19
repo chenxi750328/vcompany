@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>TR1 评审材料（总裁决策用）</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  body{max-width:920px;margin:40px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.75;color:#1a1a1a}
+  h1{font-size:1.7em;border-bottom:3px solid #2c5f8a;padding-bottom:8px}
+  h2{font-size:1.3em;border-left:4px solid #2c5f8a;padding-left:10px;margin-top:1.8em}
+  table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+  th,td{border:1px solid #c9d4de;padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:#eef3f8}
+  tr:nth-child(even) td{background:#f7fafc}
+  code{background:#f0f3f6;padding:1px 5px;border-radius:3px;font-size:.9em}
+  blockquote{border-left:4px solid #d4a017;background:#fdf9ef;margin:1em 0;padding:8px 16px}
+  hr{border:none;border-top:1px solid #dde;padding:0;margin:2em 0}
+  a{color:#2c5f8a}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">TR1 评审材料（总裁决策用）</h1>
+</header>
+<h1 id="tr1-门评审材料--认知层-cog">TR1 门评审材料 · 认知层 COG</h1>
+<blockquote>
+<p>2026-09-15 · 主编陈小九-ENG · <strong>总裁唯一评审</strong> ·
+阅读预算 ≤15min 用途：①审批 T-02 canonical v2 ②裁决是否开工 T-03/T-04
+③定评审批次</p>
+</blockquote>
+<hr />
+<h2 id="0-决策箱总裁-4-项均可一句话批复">0. 决策箱（总裁 4
+项，均可一句话批复）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>决策项</th>
+<th>主编建议</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>D1</strong></td>
+<td>T-02 canonical v2（Opus 主干 + 3 点吸收）是否批准</td>
+<td><strong>批准</strong>（本材料附完整三方对照，可追溯）</td>
+<td>§2</td>
+</tr>
+<tr class="even">
+<td><strong>D2</strong></td>
+<td>T-03 领域架构是否开工；双跑配对？</td>
+<td><strong>开工</strong>；Opus thinking-high（主干战绩）× QWEN
+本地（零成本零出网）</td>
+<td>§3</td>
+</tr>
+<tr class="odd">
+<td><strong>D3</strong></td>
+<td>T-04 方案备选与成本表何时开工</td>
+<td>T-03 完成后启动（成本表需引用 T-03 档位/依赖）</td>
+<td>§3</td>
+</tr>
+<tr class="even">
+<td><strong>D4</strong></td>
+<td>报审批次</td>
+<td>D2 批准即刻开工：T-03 双跑 + 定稿 ≈ 当日下午；T-04 ≈
+当晚；<strong>四件齐 + 复审汇报 = 明日上午</strong></td>
+<td>§4</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-门状态">1. 门状态</h2>
+<table>
+<thead>
+<tr class="header">
+<th>交付件</th>
+<th>状态</th>
+<th>裁决</th>
+<th>canonical</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>T-01 OR 列表（6/6 OR）</td>
+<td>✅ 已提交 f3552db</td>
+<td>基线</td>
+<td><code>docs/ipd/TR1/01-OR-list.md</code></td>
+</tr>
+<tr class="even">
+<td>T-02 需求分析</td>
+<td>✅ <strong>v1.1 定稿（本次提交）</strong></td>
+<td><strong>裁决 v2：三方 → Opus 胜</strong></td>
+<td><code>docs/ipd/TR1/02-需求分析.md</code></td>
+</tr>
+<tr class="odd">
+<td>T-03 领域架构</td>
+<td>⏸ 待 D2</td>
+<td>—</td>
+<td>将出 <code>docs/ipd/TR1/03-领域架构.md</code></td>
+</tr>
+<tr class="even">
+<td>T-04 方案备选与成本表</td>
+<td>⏸ 待 D3</td>
+<td>—</td>
+<td>将出 <code>docs/ipd/TR1/04-方案与成本.md</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>门禁 = 四件齐 → 停门报审，总裁裁 Go/No-Go。</strong></p>
+<hr />
+<h2 id="2-t-02-三方裁决本材料核心">2. T-02 三方裁决（本材料核心）</h2>
+<p>总裁指令后三方重裁（round 3b，裁决记录
+<code>comparisons/T-02-02requirement/verdict.md</code> v2 节）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>判据</th>
+<th>kimi-k3-max</th>
+<th><strong>Opus (thinking-high)</strong></th>
+<th>qwen3.8:27b 参照</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>规模</td>
+<td>140L</td>
+<td><strong>158L</strong></td>
+<td>133L</td>
+</tr>
+<tr class="even">
+<td>R 条数 / 机械可验证</td>
+<td>11 / 11(100%)</td>
+<td><strong>16 / 16(100%)</strong></td>
+<td>8 / 7(88%) R-02 弱</td>
+</tr>
+<tr class="odd">
+<td>量化精度</td>
+<td>grep/计数/时间戳</td>
+<td>+ <code>jq</code>
+判空、P95∈[4096,8192]、界外=0、<code>git diff --stat</code>=空</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>§4.1 失败判据</td>
+<td>6 条</td>
+<td><strong>8 条</strong>（含 K15 越界回退）</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>§5 DFX</td>
+<td>7 行</td>
+<td><strong>7 行（含成本/安全独立行）</strong></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>§8 K15 声明</td>
+<td>4 Q</td>
+<td><strong>7 Q + 独立声明块</strong></td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>运行实证</td>
+<td>EXIT=0 本地池</td>
+<td><strong>EXIT=0，API 157s，0 断连</strong></td>
+<td>EXIT=0 本地</td>
+</tr>
+</tbody>
+</table>
+<p><strong>胜出理由（按 §9 判据序）</strong>：H3 可机械验收 16/16
+且量化最细 &gt; 失败判据 8 条最全 &gt; K15 声明块最抗误读。</p>
+<p><strong>勘误留痕（必须呈总裁）</strong>：我此前汇报「kimi 的 DFX
+多成本/安全两行占优」为<strong>我的误判</strong>——两份稿件均 7 行 DFX 且
+Opus 含成本/安全独立行，该项 kimi 不占优。根源：当时 Opus
+稿中段未通读即下结论。裁决 v2 已按全文重核。</p>
+<p><strong>canonical v1.1 构成</strong>：Opus 主干 + 点吸收 3 处（§1④
+四范式陈述←kimi；§3 总裁门材料行←kimi；§5 预算 tokbench
+佐证←qwen）。Opus 稿原件 158L 一字未动，存
+<code>comparisons/T-02-02requirement/opus/</code>。证据链：verdict.md v2
++ corpus.jsonl（5 条全合法，含本裁决）+ 运行日志
+<code>opus/opus-think-h-stream.log</code>。</p>
+<hr />
+<h2 id="3-t-03-方案d2d3-用">3. T-03 方案（D2/D3 用）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>交付件</td>
+<td><code>03-领域架构.md</code>（vcompany-ref TR1 领域架构骨架，内容
+100% COG）</td>
+</tr>
+<tr class="even">
+<td>硬锚点</td>
+<td>①16 条 R-COG 验收判据在机制层可落地 ②注入唯一挂点
+pre-step（R10）③四字段可溯源（R5）④降级契约（R12）⑤认知层/compaction/短期上下文三张边界表（R15）⑥K15
+守持（阈值/黄金集/schema 留 TR2）⑦K9 A1 spike
+设计：验证方法/通过判据/No-Go 路径</td>
+</tr>
+<tr class="odd">
+<td>双跑配对</td>
+<td>Opus thinking-high（已证明：158L 全项过）× QWEN
+本地（零成本、零出网，总裁纪律）</td>
+</tr>
+<tr class="even">
+<td>档位纪律</td>
+<td>长任务 ≤ thinking-high（xhigh 已实证长会话断连风险，禁用）</td>
+</tr>
+<tr class="odd">
+<td>交付保险（四层）</td>
+<td>L0 CLI 内建 resume（单次断连自愈 75%）→ L1
+<code>retry-runner.sh</code> 预算循环（3 次尝试 + 15min 总预算 +
+档位降级，连接级特征才重试）→ L2
+断点救回（已落稿只补缺失，短会话=最高可靠档）→ L3
+双跑冗余（另一候选独立交付）。<strong>单点交付失败已消除</strong></td>
+</tr>
+<tr class="even">
+<td>序关系</td>
+<td>T-03 完成 → T-04（成本表引用 T-03 档位与依赖），串行不并行</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-风险与保险">4. 风险与保险</h2>
+<table>
+<thead>
+<tr class="header">
+<th>风险</th>
+<th>实测证据</th>
+<th>保险</th>
+<th>残余</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>前沿档长任务断连</td>
+<td>433s 判别实验：4 断 3 救 1 死；≤157s 0 死</td>
+<td>四层保险 + 档位锁 thinking-high</td>
+<td>双线同败→立即上报总裁，不静默</td>
+</tr>
+<tr class="even">
+<td>时间</td>
+<td>T-02 双跑全程 ~1h</td>
+<td>T-03 同量级；预算受控</td>
+<td>偶发断连吃预算 ≤15min×3</td>
+</tr>
+<tr class="odd">
+<td>质量</td>
+<td>三方语料全裁决在案</td>
+<td>胜出可追溯；总裁否决权；语料可 DPO</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>隔离</td>
+<td>02 需求 §4.1#6（写 vcompany 主仓=违规驳回）</td>
+<td>COG 仓内交付；主仓只读</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-材料清单">5. 材料清单</h2>
+<ol type="1">
+<li><code>docs/ipd/TR1/01-OR-list.md</code>（f3552db）</li>
+<li><code>docs/ipd/TR1/02-需求分析.md</code> v1.1（本次提交）</li>
+<li><code>comparisons/T-02-02requirement/</code>：三方原稿 + verdict
+v1+v2 + corpus（5 条）+ 运行日志</li>
+<li><code>reports/SESSION_TIMING_ANALYSIS.md</code> +
+<code>tools/sess-timeline.py</code>（时间自查，FLASH 基准）</li>
+<li><code>comparisons/protocol.md</code>（双跑协议 + 断流定性 + 档位纪律
++ 7890 路线）</li>
+</ol>
+<p><strong>时间账（FLASH 基准自查）</strong>：T-02 全程 wall ≈1h，其中含
+r1 xhigh 两次断连事故 + 433s
+判别实验；两起事故机制已定性（长会话断连概率↑，非掐流）且保险就位，后续长任务不再裸奔。</p>
+<p><strong>STOP —— 以上为 TR1 门内全部待裁事项。请总裁批
+D1–D4。</strong></p>
+</body>
+</html>

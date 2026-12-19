@@ -1,0 +1,74 @@
+{
+  "version": "1.0",
+  "updated": "2026-10-26T17:20:00+08:00",
+  "authority": "总裁 2026-10-26：IPD 计划级审查标准",
+  "description": "IPD 计划合规审查标准。计划必须满足所有标准才能启动。总裁可增删改。",
+  "standards": [
+    {
+      "id": "STD-01",
+      "name": "三阶段完整（TR1/TR2/TR3）",
+      "description": "计划必须包含 TR1（需求）、TR2（设计+实现）、TR3（验证+验收）三个阶段",
+      "required_fields": ["tr1.name", "tr2.name", "tr3.name", "tr1.responsible_ag", "tr2.responsible_ag", "tr3.responsible_ag"],
+      "checks": []
+    },
+    {
+      "id": "STD-02",
+      "name": "角色分离（编排器≠执行）",
+      "description": "每个 TR 的 responsible_ag 不能是编排器（chenxiaojiu）。执行必须有独立席位。",
+      "required_fields": ["tr1.responsible_ag", "tr2.responsible_ag", "tr3.responsible_ag"],
+      "checks": [
+        {"type": "role_separation", "description": "TR responsible 不能是编排器"}
+      ]
+    },
+    {
+      "id": "STD-03",
+      "name": "交付件明确",
+      "description": "每个 TR 必须列出非空 deliverables（交付件清单）",
+      "required_fields": ["tr1.deliverables", "tr2.deliverables", "tr3.deliverables"],
+      "checks": [
+        {"type": "deliverables_present", "description": "每个 TR 的 deliverables 非空"}
+      ]
+    },
+    {
+      "id": "STD-04",
+      "name": "门禁标准明确",
+      "description": "每个 TR 必须列出非空 gate_criteria（通过标准）",
+      "required_fields": ["tr1.gate_criteria", "tr2.gate_criteria", "tr3.gate_criteria"],
+      "checks": [
+        {"type": "gate_criteria_present", "description": "每个 TR 的 gate_criteria 非空"}
+      ]
+    },
+    {
+      "id": "STD-05",
+      "name": "QA 独立性",
+      "description": "QA 负责人不能等于开发负责人（独立性要求）",
+      "required_fields": ["qa_responsible", "tr2.responsible_ag"],
+      "checks": [
+        {"type": "qa_independent", "description": "QA ≠ 开发"}
+      ]
+    },
+    {
+      "id": "STD-06",
+      "name": "总裁签字环节",
+      "description": "TR3 的 gate_criteria 必须包含总裁签字",
+      "required_fields": ["tr3.gate_criteria"],
+      "checks": [
+        {"type": "contains", "field": "tr3.gate_criteria", "value": "总裁签字", "description": "TR3 门禁必须含总裁签字"}
+      ]
+    },
+    {
+      "id": "STD-07",
+      "name": "角色映射完整",
+      "description": "计划必须明确 dev/test/qa 三个角色的 AG 分配",
+      "required_fields": ["roles.dev", "roles.test", "roles.qa"],
+      "checks": []
+    },
+    {
+      "id": "STD-08",
+      "name": "时间线",
+      "description": "每个 TR 必须有 timeline（时间约束）",
+      "required_fields": ["tr1.timeline", "tr2.timeline", "tr3.timeline"],
+      "checks": []
+    }
+  ]
+}

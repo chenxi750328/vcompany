@@ -1,0 +1,95 @@
+<!doctype html><html lang=zh><head><meta charset=utf-8>
+<meta http-equiv=refresh content=60>
+<title>STEP0 工作流状态</title><style>
+
+body{font:14px/1.6 -apple-system,"Segoe UI","PingFang SC",sans-serif;margin:0;padding:24px 32px;color:#1c1f23;background:#fafbfc}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:28px 0 8px;padding-bottom:4px;border-bottom:2px solid #e5e7eb}
+.meta{color:#6b7280;font-size:12px;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05);margin-bottom:6px}
+th,td{border:1px solid #e5e7eb;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
+td.n{font-variant-numeric:tabular-nums;text-align:right}
+.b{display:inline-block;padding:0 6px;border-radius:3px;font-size:12px;font-weight:600}
+.b.ok{background:#dcfce7;color:#166534}.b.bad{background:#fee2e2;color:#991b1b}
+.b.warn{background:#fef3c7;color:#92400e}.b.mute{background:#eee;color:#555}
+.note{background:#fff7ed;border-left:3px solid #f59e0b;padding:8px 12px;margin:8px 0;font-size:13px}
+.crit{background:#f0f9ff;border-left:3px solid #0ea5e9;padding:8px 12px;margin:8px 0;font-size:13px}
+code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:12px}
+.big{font-size:15px;font-weight:600}
+
+</style></head><body>
+<h1>STEP0 工作流状态</h1>
+<div class="meta">生成 2026-11-29T14:23:35+08:00｜台账 data/task-registry.jsonl（1497 卡，末行胜）｜60 秒自动刷新｜本页所有数字由 <code>python3 tools/step0-workflow-page.py --json</code> 复算</div>
+<div class="big">一句话：闸门没有全绿 ⇒ STEP0 不能验收。</div>
+<div class="crit">为什么它不会自己跑完：台账里没有"workflow 执行器"。自动件只做三件事 —— <b>投递唤醒</b>（dispatch-poll）、<b>影子判定</b>（dispatch-gate --shadow）、<b>守卫配置/规则</b>。<b>卡状态只能由 AG 自己写</b>；评审/裁决/返工这三类动作没有任何自动件能替人完成。所以 STEP0 的推进速度 = 被点名席位的响应速度，不是引擎速度。</div>
+<h2>① 整层闸门 S0-1 … S0-5b（文档原句，逐条）</h2><table>
+<tr><th>闸门</th><th>判据</th><th>证据/现状</th></tr>
+<tr><td><b>S0-1</b></td><td>能对「指定 AG + 指定 task」起一次 run 并落 RUN 表</td><td>返回 `run_id`；`runs.jsonl` 末行含它</td></tr>
+<tr><td><b>S0-2</b></td><td>能看进度到终态，结果可取且**口径写死**</td><td>四终态之一 + 结果文件（completed 无结果文件 ⇒ 66）+ `python3 tools/s0-2-metrics.py` 五个量分开</td></tr>
+<tr><td><b>S0-3</b></td><td>失败必须带原因</td><td>`cannot_start` 行有 `reason`</td></tr>
+<tr><td><b>S0-4</b></td><td>终态 run 被回收，僵尸可见</td><td>僵尸 = 0</td></tr>
+<tr><td><b>S0-5a</b></td><td>监控有固定节拍 + 留痕</td><td>单一台账 `data/monitor/patrol.jsonl`，每轮四字段（ts/looked/found/did），`python3 tools/patrol-ledger.py --check` rc=0</td></tr>
+<tr><td><b>S0-5b</b></td><td>节拍停了必须报红</td><td>最后一条超 `--max-gap` ⇒ ⚠️ rc=1，且必须判在 `--append` 之前</td></tr>
+</table>
+<div class="note">S0-5b 的实现件存在性：<b>是</b>｜S0-5b = 节拍停了必须报红；实现件 tools/patrol-ledger.py 存在与否在这里判，是否已第二席核验看台账，不在本页断言</div>
+<h2>② 里程碑 M0–M3（文档原句：通过条件 / 现在卡在）</h2><table>
+<tr><th>里程碑</th><th>通过条件</th><th>现在卡在</th></tr>
+<tr><td><b>M0 设计基线定稿</b></td><td>0558 返工完 → REV-4 复核 → 第二席核验 → `0536` 裁决落 → 定稿</td><td>0558 设计件 36h 未动（W0 已改挂架构师重驱动）；`0536` 待总裁裁</td></tr>
+<tr><td><b>M1 STEP0 验收</b></td><td>S0-1 ✅ / S0-2 口径定 / S0-3 无空 reason / S0-4 🆗 / **S0-5b 实现并自报红**</td><td>S0-5b 没有实现——这是 M1 的唯一硬红</td></tr>
+<tr><td><b>M2 STEP1 开层</b></td><td>VP 用 skill 独立走通一次完整派单→回执→关单</td><td>未开始（冻结）</td></tr>
+<tr><td><b>M3 STEP2 开层</b></td><td>STEP1 的流程被证明可用</td><td>未开始（冻结）</td></tr>
+</table>
+<h2>③ 五工作域：文档声称 vs 台账实测</h2><table>
+<tr><th>域</th><th>文档张数</th><th>台账实测张数</th><th>文档状态分布</th><th>台账现分布</th><th>最久未动</th><th>主责</th></tr>
+<tr><td><b>A 设计/接口</b></td><td class=n>4</td><td class=n>4</td><td>rejected 2 · open 1 · in_progress 1</td><td>open 3 in_progress 1</td><td>TSK-DEL-0541 90.1h（open）</td><td>陈方思 / 陈方弦</td></tr>
+<tr><td><b>B 实现/缺陷</b></td><td class=n>29</td><td class=n>10 <span class="b bad">差 -19</span></td><td>open 17 · ruled 5 · pending 3 · done 1 · closed 1 · verified 1 · rejected 1</td><td>open 9 done 1</td><td>TSK-DEL-0549 87.2h（open）</td><td>陈正飞 / 陈方锦</td></tr>
+<tr><td><b>C 验证/复核</b></td><td class=n>20</td><td class=n>5 <span class="b bad">差 -15</span></td><td>open 8 · ruled 5 · done 3 · verified 1 · closed 1 · blocked 1 · rejected 1</td><td>open 2 closed 1 verified 1 blocked 1</td><td>TSK-DEL-0553 86.9h（blocked）</td><td>陈正齐 / 陈方弦 / 陈方锦</td></tr>
+<tr><td><b>D 裁决/机制</b></td><td class=n>11</td><td class=n>5 <span class="b bad">差 -6</span></td><td>pending 4 · rejected 4 · ruled 2 · open 1</td><td>open 4 closed 1</td><td>TSK-DEL-0556 87.0h（open）</td><td>总裁</td></tr>
+<tr><td><b>E 收尾</b></td><td class=n>1</td><td class=n>1</td><td>done 1</td><td>done 1</td><td>TSK-DEL-0518 114.4h（done）</td><td>DP</td></tr>
+</table>
+<div class="note">「文档张数」是计划文档写死的快照；「台账实测」是本页现算。两者不等不代表文档错 —— 代表<b>文档没有随台账更新</b>，这本身就该被看见。</div>
+<h2>④ 主链卡（现算停滞时长）</h2><table>
+<tr><th>卡</th><th>状态</th><th>owner</th><th>最后更新</th><th>停了</th><th>标题</th></tr>
+<tr><td><code>TSK-DEL-0443</code></td><td><span class="b ok">closed</span></td><td>chenfangxian</td><td>2026-11-25T03:21:40+08:00</td><td class=n>107.0 h</td><td>F-INF-06 任务调度：架构设计（接口/数据流/失败路径）</td></tr>
+<tr><td><code>TSK-DEL-0440</code></td><td><span class="b ok">closed</span></td><td>chenfangduan</td><td>2026-11-24T13:31:21+08:00</td><td class=n>120.9 h</td><td>F-INF-06 任务调度：系统设计（AG 0/1 层能力）</td></tr>
+<tr><td><code>TSK-DEL-0441</code></td><td><span class="b bad">open</span></td><td>chenzhengfei</td><td>2026-11-23T10:26:45.239361+08:00</td><td class=n>147.9 h</td><td>F-INF-06 任务调度：开发实现</td></tr>
+<tr><td><code>TSK-DEL-0442</code></td><td><span class="b bad">open</span></td><td>chenzhengqi</td><td>2026-11-28T17:25:25+08:00</td><td class=n>21.0 h</td><td>F-INF-06 任务调度：验证（含反例）</td></tr>
+<tr><td><code>TSK-DEL-0641</code></td><td><span class="b bad">open</span></td><td>chenxiaojiu</td><td>2026-11-29T01:31:28+08:00</td><td class=n>12.9 h</td><td>STEP0 项目主计划（整层 · S0-1..S0-5b 判据 × 五工作流域 × M0/M1/M2/M3 里程碑）</td></tr>
+<tr><td><code>TSK-DEL-0642</code></td><td><span class="b bad">open</span></td><td>chenxiaojiu</td><td>2026-11-29T01:31:31+08:00</td><td class=n>12.9 h</td><td>F-INF-06 任务调度 FT（feature 主单：0443 架构→0440 系统设计→0441 开发→0442 验</td></tr>
+<tr><td><code>TSK-DEL-0558</code></td><td><span class="b warn">in_progress</span></td><td>chenfangsi</td><td>2026-11-28T07:02:57+08:00</td><td class=n>31.3 h</td><td>STEP0 系统设计 V1 按架构 REV 返工（10 必改 M1–M9/M3b + 8 处实现不一致）</td></tr>
+<tr><td><code>TSK-DEL-0536</code></td><td><span class="b bad">open</span></td><td>chenxiaojiu</td><td>2026-11-29T01:30:19+08:00</td><td class=n>12.9 h</td><td>dispatch-poll 告警判据：rc=3 不等于死目标，把『忙』和『死』分开</td></tr>
+</table>
+<h2>⑤ 0558 系统设计返工的 8 张子单</h2><table>
+<tr><th>卡</th><th>状态</th><th>owner</th><th>停了</th><th>标题</th></tr>
+<tr><td><code>TSK-DEL-0632</code></td><td><span class="b ok">verified</span></td><td>chenfangxian</td><td class=n>25.0 h</td><td>W0 改法清单：M1–M9/M3b 逐条给锚点+原文+新文+判据命令（不落笔文档</td></tr>
+<tr><td><code>TSK-DEL-0633</code></td><td><span class="b ok">done</span></td><td>chenfangjin</td><td class=n>25.6 h</td><td>W1 §2 契约类落笔：M1 ack 契约 + M5 三栏契约 + M3b ru</td></tr>
+<tr><td><code>TSK-DEL-0634</code></td><td><span class="b ok">done</span></td><td>chenfangjin</td><td class=n>23.6 h</td><td>W2 §3 状态机类落笔：M3 补 in_progress→verified 边</td></tr>
+<tr><td><code>TSK-DEL-0635</code></td><td><span class="b ok">done</span></td><td>chenfangse</td><td class=n>34.5 h</td><td>W3 §0/§4/§5/§7 标注类落笔：M6/M7/M8/M9</td></tr>
+<tr><td><code>TSK-DEL-0636</code></td><td><span class="b bad">open</span></td><td>chenfangsi</td><td class=n>34.7 h</td><td>W4 判据自查：11 条逐条跑红绿 + 取代语义（cases-supersede</td></tr>
+<tr><td><code>TSK-DEL-0637</code></td><td><span class="b bad">open</span></td><td>chenfangxian</td><td class=n>34.7 h</td><td>W5 REV-4 架构复审：核 M1–M9 是否真改（不与 0566 重复，05</td></tr>
+<tr><td><code>TSK-DEL-0638</code></td><td><span class="b bad">open</span></td><td>chenzhengqi</td><td class=n>34.7 h</td><td>W6 第二席独立核验（不得作者本人）：按 W5 结论抽验 5 条判据</td></tr>
+<tr><td><code>TSK-DEL-0639</code></td><td><span class="b bad">open</span></td><td>main</td><td class=n>34.7 h</td><td>W7 定稿与关单：等总裁对 TSK-DEC-0536 的裁决后收口 0558</td></tr>
+</table>
+<h2>⑥ 停滞榜（open/in_progress/blocked 里最久没动的）</h2><table>
+<tr><th>卡</th><th>状态</th><th>owner</th><th>停了</th><th>标题</th></tr>
+<tr><td><code>TSK-DEL-0441</code></td><td><span class="b bad">open</span></td><td>chenzhengfei</td><td class=n>147.9 h</td><td>F-INF-06 任务调度：开发实现</td></tr>
+<tr><td><code>TSK-DEL-0541</code></td><td><span class="b bad">open</span></td><td>chenfangsi</td><td class=n>90.1 h</td><td>STEP0 派单接口设计 V2 按 IPD 流程重评审：系统工程师主评 + 架构师会评（总裁批注</td></tr>
+<tr><td><code>TSK-DEL-0549</code></td><td><span class="b bad">open</span></td><td>chenzhengfei</td><td class=n>87.2 h</td><td>dispatch 投递循环不检查台账状态：台账已 blocked/cancelled 的单仍按队</td></tr>
+<tr><td><code>TSK-DEL-0556</code></td><td><span class="b bad">open</span></td><td>chenzhengfei</td><td class=n>87.0 h</td><td>0539 复核余项打包：F5 派单/对话两套席位解析口径、F2「必须 rc=1」措辞歧义、F1 </td></tr>
+<tr><td><code>TSK-DEL-0552</code></td><td><span class="b bad">open</span></td><td>chenzhengfei</td><td class=n>87.0 h</td><td>done 门禁 E_CASES_UNVERIFIED 只报「缺哪几个用例索引」不报补救工具，且设</td></tr>
+<tr><td><code>TSK-DEL-0553</code></td><td><span class="b bad">blocked</span></td><td>chenzhengqi</td><td class=n>86.9 h</td><td>第二席核验：TSK-DEL-0550 STEP0 系统设计 V1 架构评审件（9 维度 + M1</td></tr>
+<tr><td><code>TSK-DEL-0555</code></td><td><span class="b bad">open</span></td><td>chenzhengfei</td><td class=n>85.5 h</td><td>总闸的绿不可复现：同 commit、同干净工作树、零注入，三次独立运行得到 187/0、2 红、</td></tr>
+<tr><td><code>TSK-DEL-0557</code></td><td><span class="b bad">open</span></td><td>chenzhengfei</td><td class=n>85.2 h</td><td>回执脚注无归属校验：ag/origin 双双硬编码 None ⇒ 脚注只写占位符 &lt;你的 ag_</td></tr>
+</table>
+<h2>⑦ 自动件：谁在跑、它<b>不</b>做什么</h2><table>
+<tr><th>unit</th><th>做什么</th><th>不做什么（关键）</th><th>状态</th></tr>
+<tr><td><code>dptest-dispatch-poll.timer</code></td><td>投递唤醒（dispatch-poll --once）</td><td>只投递/唤醒；不改卡状态、不替人做评审</td><td><span class="b ok">active</span></td></tr>
+<tr><td><code>dptest-dispatch-shadow.timer</code></td><td>门禁影子模式（dispatch-gate --shadow）</td><td>只影子判定；不拦、不写台账</td><td><span class="b ok">active</span></td></tr>
+<tr><td><code>dsh-config-guard.timer</code></td><td>DSH 配置守卫</td><td>只管 DSH 配置/进程，与 STEP0 卡无关</td><td><span class="b ok">active</span></td></tr>
+<tr><td><code>dsh-rules-guard.timer</code></td><td>规则守卫</td><td>只管规则注入件，与 STEP0 卡无关</td><td><span class="b ok">active</span></td></tr>
+</table>
+<div class="note">投递队列（data/dispatch/queue.jsonl）：总 524 行｜enqueue 218｜delivered 189｜abandoned 11｜dead 0；其中 STEP0 心跳事件 380 条（delivered 179 / abandoned 0）。<b>队列空 = 没人被叫醒</b>，不等于"没人有活"。</div>
+<h2>⑧ 要它自己推进，缺的是哪一段</h2>
+<div class="crit">缺的是<b>执行器</b>，不是缺监控：<br>· 卡状态机只接受 AG 写入（<code>task-update.py</code>），没有"到点自动推进"的路径；<br>· 评审（REV）、第二席核验、总裁裁决三类闸门<b>必须有人</b>，自动件只能叫醒人，不能代替人；<br>· S0-5b（节拍停了要报红）是唯一"能自己看住自己"的一格，它不绿，STEP1 就不该开。<br>⇒ 想让 STEP0 自己跑完，唯一合法的加速是：给每个 open 卡指定"下一动作 + 责任人 + 时限"并让 dispatch-poll 按时叫醒，而不是让机器去代签评审或核验（那是 RR-05 禁止的自核）。</div>
+<div class="meta">页面由 tools/step0-workflow-page.py 生成；数据源：docs/05-design/STEP0_项目计划_V1.md + data/task-registry.jsonl + data/dispatch/queue.jsonl；不读任何人的结论，只读台账与本机 systemd 状态。</div>
+</body></html>

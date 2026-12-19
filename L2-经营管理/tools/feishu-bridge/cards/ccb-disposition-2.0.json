@@ -1,0 +1,112 @@
+{
+ "schema": "2.0",
+ "config": {
+  "update_multi": true
+ },
+ "header": {
+  "template": "orange",
+  "title": {
+   "tag": "plain_text",
+   "content": "待你处置：CCB-20261007-4　崩溃转储策略"
+  }
+ },
+ "body": {
+  "elements": [
+   {
+    "tag": "markdown",
+    "content": "**写意见 → 退回重评**"
+   },
+   {
+    "tag": "input",
+    "name": "opinion",
+    "placeholder": {
+     "tag": "plain_text",
+     "content": "写下你的意见（留空=仅要求重评）"
+    },
+    "max_length": 600
+   },
+   {
+    "tag": "button",
+    "name": "submit_opinion",
+    "text": {
+     "tag": "plain_text",
+     "content": "提交意见并退回重评"
+    },
+    "type": "primary",
+    "behaviors": [
+     {
+      "type": "callback",
+      "value": {
+       "op": "ccb_opinion",
+       "item": "CCB-20261007-4"
+      }
+     }
+    ]
+   },
+   {
+    "tag": "hr"
+   },
+   {
+    "tag": "markdown",
+    "content": "**或直接终局处置**"
+   },
+   {
+    "tag": "column_set",
+    "columns": [
+     {
+      "tag": "column",
+      "width": "weighted",
+      "weight": 1,
+      "elements": [
+       {
+        "tag": "button",
+        "text": {
+         "tag": "plain_text",
+         "content": "✅ 签字通过"
+        },
+        "type": "default",
+        "behaviors": [
+         {
+          "type": "callback",
+          "value": {
+           "op": "ccb_sign",
+           "item": "CCB-20261007-4",
+           "verdict": "通过",
+           "note": "同意 B：只保留最近一份"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "tag": "column",
+      "width": "weighted",
+      "weight": 1,
+      "elements": [
+       {
+        "tag": "button",
+        "text": {
+         "tag": "plain_text",
+         "content": "⛔ 驳回并终止"
+        },
+        "type": "danger",
+        "behaviors": [
+         {
+          "type": "callback",
+          "value": {
+           "op": "ccb_sign",
+           "item": "CCB-20261007-4",
+           "verdict": "驳回",
+           "note": "总裁驳回并终止"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

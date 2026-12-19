@@ -1,0 +1,353 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1790990860755,
+      "cwd": "/home/cx/dptest/tools/cog-tr2/smoke",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "title": {
+        "ver": 1,
+        "seq": 109,
+        "val": "COG-DBG 7 调试"
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 109,
+        "val": {
+          "first": {
+            "seq": 8,
+            "text": "COG-DBG 7。"
+          },
+          "count": 1,
+          "lastSeq": 8
+        }
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 109,
+        "val": {}
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 109,
+        "val": "workspace-write"
+      },
+      "goal": {
+        "ver": 6,
+        "seq": 109,
+        "val": {
+          "current": null,
+          "seenGoalIds": [],
+          "failure": null
+        }
+      },
+      "plan": {
+        "ver": 3,
+        "seq": 109,
+        "val": {
+          "active": false,
+          "wanted": null,
+          "running": null,
+          "activeAtLastHeader": false
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 109,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 322006,
+            "outputTokens": 4216,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 1,
+            "step": 14,
+            "buckets": {
+              "uncachedInputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 109,
+        "val": {
+          "surfaceTokens": 36823,
+          "contextWindow": 65536,
+          "pressureTokens": 0,
+          "sampledSurfaceTokens": 36823
+        }
+      },
+      "contextBreakdown": {
+        "ver": 5,
+        "seq": 109,
+        "val": {
+          "nodes": [
+            {
+              "seq": 7,
+              "heuristicTokens": 655,
+              "system": true
+            },
+            {
+              "seq": 8,
+              "heuristicTokens": 11,
+              "system": false
+            },
+            {
+              "seq": 9,
+              "heuristicTokens": 127,
+              "system": false
+            },
+            {
+              "seq": 15,
+              "heuristicTokens": 124,
+              "system": false
+            },
+            {
+              "seq": 17,
+              "heuristicTokens": 220,
+              "system": false
+            },
+            {
+              "seq": 20,
+              "heuristicTokens": 110,
+              "system": false
+            },
+            {
+              "seq": 23,
+              "heuristicTokens": 2054,
+              "system": false
+            },
+            {
+              "seq": 24,
+              "heuristicTokens": 62,
+              "system": false
+            },
+            {
+              "seq": 27,
+              "heuristicTokens": 205,
+              "system": false
+            },
+            {
+              "seq": 31,
+              "heuristicTokens": 158,
+              "system": false
+            },
+            {
+              "seq": 32,
+              "heuristicTokens": 158,
+              "system": false
+            },
+            {
+              "seq": 33,
+              "heuristicTokens": 158,
+              "system": false
+            },
+            {
+              "seq": 35,
+              "heuristicTokens": 274,
+              "system": false
+            },
+            {
+              "seq": 38,
+              "heuristicTokens": 136,
+              "system": false
+            },
+            {
+              "seq": 40,
+              "heuristicTokens": 855,
+              "system": false
+            },
+            {
+              "seq": 42,
+              "heuristicTokens": 202,
+              "system": false
+            },
+            {
+              "seq": 45,
+              "heuristicTokens": 271,
+              "system": false
+            },
+            {
+              "seq": 47,
+              "heuristicTokens": 1438,
+              "system": false
+            },
+            {
+              "seq": 50,
+              "heuristicTokens": 477,
+              "system": false
+            },
+            {
+              "seq": 52,
+              "heuristicTokens": 252,
+              "system": false
+            },
+            {
+              "seq": 55,
+              "heuristicTokens": 155,
+              "system": false
+            },
+            {
+              "seq": 57,
+              "heuristicTokens": 51,
+              "system": false
+            },
+            {
+              "seq": 60,
+              "heuristicTokens": 230,
+              "system": false
+            },
+            {
+              "seq": 62,
+              "heuristicTokens": 8604,
+              "system": false
+            },
+            {
+              "seq": 64,
+              "heuristicTokens": 24,
+              "system": false
+            },
+            {
+              "seq": 67,
+              "heuristicTokens": 131,
+              "system": false
+            },
+            {
+              "seq": 69,
+              "heuristicTokens": 709,
+              "system": false
+            },
+            {
+              "seq": 72,
+              "heuristicTokens": 104,
+              "system": false
+            },
+            {
+              "seq": 74,
+              "heuristicTokens": 3482,
+              "system": false
+            },
+            {
+              "seq": 77,
+              "heuristicTokens": 784,
+              "system": false
+            },
+            {
+              "seq": 79,
+              "heuristicTokens": 597,
+              "system": false
+            },
+            {
+              "seq": 82,
+              "heuristicTokens": 535,
+              "system": false
+            },
+            {
+              "seq": 84,
+              "heuristicTokens": 838,
+              "system": false
+            },
+            {
+              "seq": 87,
+              "heuristicTokens": 141,
+              "system": false
+            },
+            {
+              "seq": 89,
+              "heuristicTokens": 12491,
+              "system": false
+            }
+          ],
+          "breakdown": {
+            "systemTokens": 655,
+            "toolsTokens": 4633,
+            "messageTokens": 36168
+          }
+        }
+      },
+      "todos": {
+        "ver": 2,
+        "seq": 109,
+        "val": null
+      },
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 109,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 91,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 108
+          },
+          "lastTurn": 1
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 109,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 109,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "subagentCatalog": {
+        "ver": 3,
+        "seq": 109,
+        "val": {
+          "inheritedEventCount": 0
+        }
+      },
+      "subagentTiming": {
+        "ver": 3,
+        "seq": 109,
+        "val": {
+          "descriptorSeen": false,
+          "settledMs": 0
+        }
+      },
+      "subagent": {
+        "ver": 2,
+        "seq": 109,
+        "val": {}
+      },
+      "subagentModelSelectionPolicy": {
+        "ver": 1,
+        "seq": 109,
+        "val": null
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 109,
+        "val": {
+          "preset": "workspace-write",
+          "sandbox": "workspace-write",
+          "approval": "ask",
+          "seeded": false
+        }
+      }
+    }
+  }
+}

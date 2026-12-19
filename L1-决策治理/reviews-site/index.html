@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>评审工作台 · 汇总与状态</title><script src="auth-fetch.js"></script>
+</head>
+<body><style>body{max-width:900px;margin:40px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-size:1.02em;line-height:1.7}
+h2{border-left:4px solid #2c5f8a;padding-left:10px}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+th,td{border:1px solid #d8e2ec;padding:6px 9px;font-size:.92em}
+th{background:#eef3f8}
+.chip{display:inline-block;padding:3px 9px;border-radius:8px;font-size:.82em;margin-right:6px;background:#eef3f8}
+.chip.bad{background:#fde3e3;color:#a33}.chip.ok{background:#e8f5e9;color:#25653a}.chip.warn{background:#fff3e0;color:#8a5a1a}
+a{color:#2c5f8a;text-decoration:none}
+small{color:#888}
+.st-open{color:#8a5a1a}.st-reviewing{color:#a33}.st-closed{color:#25653a}.st-released{color:#14532d;font-weight:600}
+</style>
+<!-- 2026-12-03 P1：按「三面多层」重排的站内入口（今日待办 / 按层浏览 / 最近变更）。
+     真源 data/gui/pages.json → 派生 reviews-site/data/gui-pages.json（tools/gui-ia-gate.py --render） -->
+<section id="ia-home" style="margin:6px 0 18px">
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+  <div style="border:1px solid #e4e7ec;border-radius:10px;background:#fff;padding:10px 12px">
+    <div style="font-size:11px;letter-spacing:.05em;color:#98a2b3;text-transform:uppercase">今日待办</div>
+    <div id="ia-todo" style="font-size:13px;color:#475467;margin-top:4px">读取 /api/president-todo …</div>
+  </div>
+  <div style="border:1px solid #e4e7ec;border-radius:10px;background:#fff;padding:10px 12px">
+    <div style="font-size:11px;letter-spacing:.05em;color:#98a2b3;text-transform:uppercase">按层浏览（L1→L5）</div>
+    <div id="ia-layers" style="font-size:13px;color:#475467;margin-top:4px">读取 /data/gui-pages.json …</div>
+  </div>
+  <div style="border:1px solid #e4e7ec;border-radius:10px;background:#fff;padding:10px 12px">
+    <div style="font-size:11px;letter-spacing:.05em;color:#98a2b3;text-transform:uppercase">最近变更</div>
+    <div id="ia-recent" style="font-size:12px;color:#475467;margin-top:4px">读取 /api/ia-recent …</div>
+  </div>
+</div>
+</section>
+<script>
+(function(){
+  var MIRROR = {
+    "president-console-panel":"/todo.html", "RULE":"/governance.html",
+    "vcompany-taskboard":"/taskboard.html", "step0-workflow-panel":"/WORKFLOW.html",
+    "meeting-panel":"/meeting.html", "RB":"/reqboard.html",
+    "vcompany-resourceboard":"/resourceboard.html", "KB":"/summary.html",
+    "vcompany-statusboard":"/statusboard.html"
+  };
+  fetch("/api/president-todo?lite=1", {cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+    var items = (d && (d.president_items || d.items || d.todo)) || [];
+    var high = items.filter(function(x){ return (x.severity||"").toUpperCase()==="HIGH" }).length;
+    document.getElementById("ia-todo").innerHTML =
+      "<b style='font-size:18px'>" + items.length + "</b> 项待裁"
+      + (high ? " ｜ <span style='color:#b42318'>高severity " + high + "</span>" : "")
+      + "<br><a href='/todo.html'>去总裁工作台 →</a>";
+  }).catch(function(e){ document.getElementById("ia-todo").textContent = "不可达：" + e.message; });
+
+  fetch("/data/gui-pages.json", {cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+    var box = document.getElementById("ia-layers");
+    var html = "";
+    (d.layers||[]).forEach(function(L){
+      var ps = (d.pages||[]).filter(function(p){ return p.layer === L.id });
+      if (!ps.length) return;
+      html += "<div style='margin-bottom:6px'><b style='color:#101828'>" + L.id + " " + L.name + "</b>"
+           + " <span style='color:#98a2b3;font-size:11px'>" + (L.duty||"") + "</span><br>";
+      html += ps.map(function(p){
+        var href = MIRROR[p.id];
+        var own = (p.owners && p.owners.control || []).join("+");
+        var label = href ? "<a href='" + href + "'>" + p.label + "</a>" : "<span>" + p.label + "</span>";
+        return "<span style='display:inline-block;margin:2px 8px 2px 0'>" + label
+             + " <span style='color:#98a2b3;font-size:11px'>" + own + "</span></span>";
+      }).join("");
+      html += "</div>";
+    });
+    box.innerHTML = html || "登记表为空";
+  }).catch(function(e){ document.getElementById("ia-layers").textContent = "不可达：" + e.message; });
+
+  fetch("/api/ia-recent", {cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+    var rows = (d.commits||[]).map(function(c){
+      return "<div style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"
+           + "<code style='color:#98a2b3'>" + c.hash + "</code> " + c.subject
+           + " <span style='color:#98a2b3;font-size:11px'>" + c.when + "</span></div>";
+    }).join("");
+    document.getElementById("ia-recent").innerHTML = (rows || "暂无提交")
+      + (d.pages_registry_mtime ? "<div style='color:#98a2b3;font-size:11px;margin-top:4px'>登记表更新：" + d.pages_registry_mtime + "</div>" : "");
+  }).catch(function(e){ document.getElementById("ia-recent").textContent = "不可达：" + e.message; });
+})();
+</script>
+<h2>评审工作台 · 汇总与状态</h2>
+<small>主编陈小九-ENG · 总裁唯一评审 · 建单/质检/校验由独立 AG 执行，编排者不自签（§15）</small>
+<p id="chips">读取 /api/summary …</p>
+<div style="border:2px solid #2c5f8a;border-radius:8px;padding:10px 14px;margin:14px 0;background:#f4f8fc">
+<b>工作流（你们在干啥、该催谁）</b>：
+<a href="WORKFLOW.html">工作流看板 · 展示与运行</a>（每卡：该谁做/下一步/停了多久/何时该催）
+｜<a href="STEP0-WORKFLOW.html">STEP0 逐条闸门</a>（S0-1…S0-5b、五域 56 张、停滞榜）
+<br><small>运行＝对超期卡自动叫醒负责人（只叫醒，不改卡状态）；底层引擎可换，页与推进逻辑不动。</small>
+</div>
+
+<h3>IPD 章节索引</h3>
+<table id="chapters"><thead><tr><th>章节</th><th>名称</th><th>件数</th><th>批注</th><th>未闭环</th><th>状态</th></tr></thead><tbody></tbody></table>
+
+<h3>逐篇状态</h3>
+<table id="docs"><thead><tr><th>篇目</th><th>批注</th><th>未闭环</th><th>严重度</th><th>状态</th></tr></thead><tbody></tbody></table>
+
+<h3>门禁</h3>
+<table id="gates"><thead><tr><th>门禁</th><th>结果</th><th>运行 AG</th><th>时间</th></tr></thead><tbody></tbody></table>
+
+<h3>未闭环批注台账</h3>
+<small>口径：按 seq 聚合处置行与总裁动作行，取时间序最后一条；真源 data/annotations.jsonl + data/closes.jsonl + data/replies.jsonl。复算命令 <code>python3 tools/open-items.py</code></small>
+<p id="gapchips">读取 /data/open-items.json …</p>
+<table id="items"><thead><tr><th>#</th><th>篇目</th><th>提出人</th><th>答复作者</th><th>严重度</th><th>缺口类型</th><th>阻塞原因</th><th>独立复核席</th><th>闭环</th></tr></thead><tbody></tbody></table>
+<select id="bulkRv" class="rv"><option value="">选独立复核席</option></select>
+<button id="bulk" class="chip">一次性确认全部「已答复待闭环」</button>
+<small>内联闭环走 <code>POST /api/closes</code>：须浏览器会话（脚本 UA 被拒）+ 该批注已有作者答复作为 closure_evidence；确认人是提出人本人或总裁；<b>必须带 reviewed_by（独立复核席，≠答复作者、≠确认人）</b>——§15 不能自我质检。复核席从能力注册表 35 席中选。</small>
+
+<h3>总裁裁决一页表（按 WO 分组）</h3>
+<small>复算命令 <code>python3 tools/decision-sheet.py</code>；真源 docs/cog/replies/*.md（独立答复席落格件）。本表只抽取「拟答复」与「待总裁确认项」段落原文，不代答、不代签。</small>
+<p id="dschips">读取 /api/decision-sheet …</p>
+<table id="ds"><thead><tr><th>#</th><th>WO</th><th>责任席</th><th>判定摘要</th><th>待确认项</th><th>内联闭环</th></tr></thead><tbody></tbody></table>
+
+<h3>§15 治理缺口台账</h3>
+<small>复算命令 <code>python3 tools/gov-drift.py</code>；真源 smartag/data/{wo-registry,qa-defect-log,gate-results}.jsonl</small>
+<table id="gov"><thead><tr><th>缺口</th><th>真源</th><th>复算值</th><th>处置</th></tr></thead><tbody></tbody></table>
+
+<p><small>状态模型：open（无批注/材料未齐）→ reviewing（批注未全部闭环）→ closed（全部闭环）→ released（门禁全 pass + 总裁签字 + 无 open 项）。真源：reviews-site/data/{annotations,closes,verdicts.log}.jsonl · smartag/data/{gate-results,wo-registry}.jsonl</small></p>
+<p><small>原始 Markdown：raw/ 目录（真源映射见 data/doc-sources.json） · 本服务仅读本地文件，无任何出网</small></p>
+<script>
+function norm(s){return String(s||"").toLowerCase().replace(/[（(].*?[)）]/g,"").replace(/[·\-_\s]/g,"").replace(/(qa|dev|ops|syseng|pm|po|vp|eng|te)$/,"");}
+fetch("/api/summary",{cache:"no-store"}).then(r=>r.json()).then(s=>{
+  const c=document.getElementById("chips");
+  c.innerHTML = `<span class="chip">门禁 ${s.gates.total}</span>` +
+    `<span class="chip ${s.gates.fail?'bad':'ok'}">FAIL ${s.gates.fail}</span>` +
+    (s.gates_live ? `<span class="chip ${s.gates_live.fail?'bad':'ok'}">复跑 FAIL ${s.gates_live.fail}（${s.gates_live.ts}）</span>` : "") +
+    `<span class="chip">WO open ${s.work_orders.open||0}</span>` +
+    `<span class="chip">WO closed ${s.work_orders.closed||0}</span>` +
+    `<span class="chip warn">CCB ${s.ccb.length} 项待签</span>`;
+  document.querySelector("#chapters tbody").innerHTML = s.chapters.map(x=>
+    `<tr><td>${x.chapter}</td><td>${x.label}</td><td>${x.docs.length}</td><td>${x.annotations}</td><td>${x.annotations_open}</td><td class="st-${x.status}">${x.status}</td></tr>`).join("");
+  document.querySelector("#docs tbody").innerHTML = s.docs.map(x=>
+    `<tr><td><a href="${x.doc}.html">${x.doc}</a></td><td>${x.annotations}</td><td>${x.annotations_open}</td><td>${(x.severities||[]).join(",")}</td><td class="st-${x.status}">${x.status}</td></tr>`).join("");
+  document.querySelector("#gates tbody").innerHTML = (s.gates_live ?
+    (s.gates_live.fail_list||[]).map(g=>`<tr><td>${String(g).split(":")[0]}</td><td>FAIL</td><td>复跑（实时）</td><td>${s.gates_live.ts}</td><td><small>${g}</small></td></tr>`).join("")
+    || `<tr><td colspan="5">复跑 ${s.gates_live.total||13} 条门禁全部 PASS（${s.gates_live.ts}）</td></tr>`
+    : (s.gates.fail_list||[]).map(g=>`<tr><td>${g.gate}</td><td>FAIL</td><td>${g.run_by_ag||""}</td><td>${g.ts||""}</td><td><small>账本历史</small></td></tr>`).join(""));
+}).catch(e=>{document.getElementById("chips").textContent="总表不可达: "+e.message;});
+fetch("/data/open-items.json",{cache:"no-store"}).then(r=>r.json()).then(o=>
+  Promise.all([Promise.resolve(o),fetch("/api/closure-audit",{cache:"no-store"}).then(r=>r.json()),fetch("/api/seats",{cache:"no-store"}).then(r=>r.json())])
+).then(([o,audit,seats])=>{
+  const chips=document.getElementById("gapchips");
+  chips.innerHTML=`<span class="chip">批注 ${o.total_annotations}</span>`+
+    `<span class="chip ok">闭环 ${o.closed}</span>`+
+    `<span class="chip warn">未闭环 ${o.open}</span>`+
+    Object.entries(o.gap_breakdown||{}).map(([k,v])=>`<span class="chip">${k} ${v}</span>`).join("");
+  const sig={}; (audit.rows||[]).forEach(r=>sig[r.seq]=r);
+  const seatList=(Array.isArray(seats)?seats:(seats.seats||[])).map(s=>typeof s==="string"?s:s.ag||s.id||s.name).filter(Boolean);
+  document.querySelector("#items tbody").innerHTML=(o.items||[]).map(i=>{
+    const s=sig[i.seq]||{};
+    const blockers=[];
+    if(!i.has_reply) blockers.push("无作者答复（答复是闭环证据）");
+    if(!s.sig_proposer) blockers.push("提出人未确认");
+    if(!s.sig_president_audit) blockers.push("缺总裁审计");
+    if(!s.sig_independent_review) blockers.push("缺独立复核席");
+    const reply=s.reply_author||"";
+    const elig=seatList.filter(x=>norm(x)!==norm(reply)&&norm(x)!==norm("总裁"));
+    const opts=elig.slice(0,14).map(x=>`<option value="${x}">${x}</option>`).join("");
+    return `<tr><td>${i.seq}</td><td><a href="${i.doc}.html">${i.doc}</a></td>`+
+      `<td><small>${i.proposer||"—"}</small></td><td><small>${reply||"—"}</small></td>`+
+      `<td>${i.severity||""}</td><td>${i.gap_type||""}</td>`+
+      `<td><small class="${blockers.length?'bad':'ok'}">${blockers.length?blockers.join("；"):"可闭环"}</small></td>`+
+      `<td><select class="rv" data-doc="${i.doc}" data-seq="${i.seq}">${opts}</select></td>`+
+      `<td>${i.has_reply?`<button class="chip ok" data-doc="${i.doc}" data-seq="${i.seq}">确认闭环</button>`:`<small>无作者答复</small>`}</td></tr>`;
+  }).join("");
+  document.querySelectorAll("#items button").forEach(b=>b.addEventListener("click",async()=>{
+    const sel=document.querySelector(`#items select.rv[data-doc="${b.dataset.doc}"][data-seq="${b.dataset.seq}"]`);
+    const rv=sel?sel.value:"";
+    if(!rv){b.textContent="需选复核席";b.classList.add("bad");return;}
+    const r=await fetch("/api/closes",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({doc:b.dataset.doc,target:+b.dataset.seq,action:"close",by:"总裁",reviewed_by:rv})});
+    const j=await r.json();
+    b.textContent=j.ok?"已闭环":"拒绝: "+(j.error||"");
+    if(!j.ok)b.classList.add("bad");
+  }));
+  const brv=document.getElementById("bulkRv");
+  brv.innerHTML='<option value="">选独立复核席</option>'+seatList.filter(x=>norm(x)!==norm("总裁")).map(x=>`<option value="${x}">${x}</option>`).join("");
+  document.getElementById("bulk").addEventListener("click",async()=>{
+    const rv=brv.value;
+    if(!rv){document.getElementById("bulk").textContent="需选复核席";return;}
+    const r=await fetch("/api/closes/bulk",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({by:"总裁",reviewed_by:rv})});
+    const j=await r.json();
+    document.getElementById("bulk").textContent=j.ok?`批量确认 ${j.closed||0} 条`:"拒绝: "+(j.error||"");
+  });
+}).catch(e=>{document.getElementById("gapchips").textContent="台账不可达: "+e.message;});
+fetch("/api/gov-drift",{cache:"no-store"}).then(r=>r.json()).then(g=>{
+  const unreg=Object.entries(g.unregistered_qa_seats||{}).map(([k,v])=>`${k} × ${v}`).join(", ")||"无";
+  document.querySelector("#gov tbody").innerHTML=[
+    ["建单主体（编排者建单）",g.wo_total,g.wo_orchestrator_created,"独立建单 "+(g.wo_independent_created||0)+"｜不可追溯 "+(g.wo_untraceable||0)+"（复算口径：git 首次引入作者）"],
+    ["质检/校验主体落痕",g.qa_gate_rows,g.qa_orchestrator_or_unattributed,"须写 verified_by_ag（独立席），编排者自跑标注「待独立复核」"],
+    ["质检署名席合法性",g.qa_gate_rows,(g.unregistered_qa_seats||{}).length,"署名席不在能力注册表 ⇒ 不能机械认为独立 AG（"+unreg+"）；需总裁登记或驳回"],
+    ["WO owner 落痕",g.wo_total,g.wo_no_owner,"由 PM 席（L3）指派具体 AG 席，不编造 owner"],
+  ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="st-reviewing">${r[2]}</td><td><small>${r[3]}</small></td></tr>`).join("")
+    + (g.remediation||[]).map(r=>`<tr><td>${r.id} 处置</td><td>${r.count}</td><td class="st-reviewing">${r.seat}</td><td><small>${r.action} · 落痕 ${r.落痕}</small></td></tr>`).join("")
+    + (g.risks||[]).map(r=>`<tr><td>${r.id} 风险</td><td>—</td><td class="st-reviewing">复算 ${r.复算}</td><td><small>${r.risk} · 处置 ${r.处置}</small></td></tr>`).join("");
+}).catch(e=>{document.querySelector("#gov tbody").innerHTML=`<tr><td colspan="4">不可达: ${e.message}</td></tr>`;});
+fetch("/api/decision-sheet",{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  document.getElementById("dschips").innerHTML=`<span class="chip">未闭环 ${d.open_total}</span>`+
+    `<span class="chip ok">草稿覆盖 ${d.draft_covered}</span>`+
+    `<span class="chip warn">待确认项 ${d.pending_confirmations_total}</span>`+
+    `<span class="chip">WO 分组 ${Object.keys(d.by_wo||{}).length}</span>`;
+  document.querySelector("#ds tbody").innerHTML=(d.rows||[]).map(r=>
+    `<tr><td>${r.seq}</td><td><small>${r.wo||"—"}</small></td><td>${r.owner||""}</td>`+
+    `<td><small>${(r.judgement_excerpt||"（无草稿段落）").slice(0,300).replace(/\n/g," ")}</small></td>`+
+    `<td><small>${r.pending_count} 项${r.pending_confirmations.length?": "+r.pending_confirmations[0].slice(0,120):""}</small></td>`+
+    `<td><button class="chip" onclick="fetch('/api/closes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doc:'${r.doc}',target:${r.seq},action:'close',by:'总裁'})}).then(x=>x.json()).then(j=>this.textContent=j.ok?'已闭环':('拒绝: '+(j.error||'')))">确认闭环</button></td></tr>`).join("");
+}).catch(e=>{document.getElementById("dschips").textContent="不可达: "+e.message;});
+</script>
+<script src="notify-bell.js" defer></script>
+<script src="/shared/live-reload.js?v=1" defer></script>
+</body></html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="rv-float" content="off">
+<title>映射看板 · OR → FT → SR/AR</title>
+<style>
+  :root{--ink:#1c2733;--mut:#5a6b7a;--line:#c9d6e2;--bg:#f4f7fa;--nav:#12304a;--acc:#2c5f8a}
+  body{font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+  header{padding:14px 18px;background:var(--nav);color:#fff}
+  header h1{margin:0;font-size:18px}
+  header small{color:#9fb6c9;display:block;margin-top:4px;line-height:1.6}
+  .wrap{padding:14px 18px;max-width:1180px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+  select,input{font:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  button{font:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer}
+  button.on{background:var(--nav);color:#fff;border-color:var(--nav)}
+  .or{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
+  .or>summary{cursor:pointer;padding:11px 13px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;background:#eef4fa}
+  .or .ttl{font-size:13.5px;font-weight:600;flex:1;min-width:240px}
+  .ft{border-top:1px dashed #dbe5ee;padding:8px 13px 8px 22px}
+  .ft>summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .sr{margin:4px 0 0 18px;font-size:12.5px;color:#33454f;line-height:1.6}
+  .sr b{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:#f0f5fa;border-radius:4px;padding:0 5px;color:var(--acc);font-weight:600}
+  .id{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#eaf1f8;color:var(--acc);border-radius:4px;padding:1px 6px}
+  .tag{font-size:11px;border-radius:4px;padding:1px 6px;background:#eef3f8;color:var(--mut)}
+  .tag.proj{background:#e6f4ea;color:#1c7a43}
+  .tag.unreg{background:#fde8e8;color:#b02020}
+  .tag.warn{background:#fff3e0;color:#a35f00}
+  .tag.ar{background:#efe9f8;color:#5b3f8a}
+  .note{font-size:12px;color:var(--mut);line-height:1.65}
+  .bad{color:#b02020}
+  a{color:var(--acc)}
+  .legend{margin:8px 0;font-size:12px;color:var(--mut)}
+  .legend i{font-style:normal;margin-right:14px}
+</style>
+<script src="auth-fetch.js?v=20261204b"></script>
+<script>if (location.search.indexOf("embed=1") >= 0) document.documentElement.classList.add("embed-hide");</script>
+</head>
+<body>
+<style>html.embed-hide body>header{display:none!important}</style>
+<header>
+  <h1>映射看板 · OR → FT → SR/AR</h1>
+  <small>需求（OR）往下拆成功能项（FT），再拆需求规格（SR）与质量属性（AR）。总裁 2026-12-04：「需求到功能库的映射看板，就是 OR 关联到 FT/SR 上的那个树」；「最终需求和业务执行的链接点是项目和 FT WORKFLOW」。</small>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <select id="proj"><option value="">全部项目</option></select>
+    <input id="q" placeholder="搜 OR / FT / SR 编号或标题…" style="min-width:240px">
+    <button id="expand">全部展开</button><button id="collapse">全部收起</button>
+    <span class="note" id="cnt"></span>
+    <a class="note" href="features.html" style="margin-left:auto">→ 去功能库（FT/SR/AR 逐条看）</a>
+  </div>
+  <div class="legend">
+    <i>🟢 项目标签 = 归属项目</i><i>🟠「无 SR」= 这条 FT 还没拆 SR（未登记，不是已覆盖）</i><i>🟣 AR = 质量属性</i>
+  </div>
+  <div id="sum" class="note">加载中…</div>
+  <div id="tree"></div>
+  <div class="note" style="margin-top:14px">
+    数据真源：docs/ipd/TR2/or-ft-sr-index.json（OR→FT→SR/AR 索引）+ 四份 OR 提交件 + requirement-board 树。
+    装配器 <code>reviews-site/reqinv.py</code>，接口 <code>/api/feature-map</code>，可复算、只读。
+  </div>
+</div>
+<script>
+(function(){
+  var D=null, nodes=[];
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function $(id){return document.getElementById(id);}
+  function projTag(p){ p=p||{}; return p.kind==="unregistered"
+    ? '<span class="tag unreg">未登记项目</span>'
+    : '<span class="tag proj">'+esc(p.name||p.id||"—")+'</span>'; }
+  function load(){
+    var qs=new URLSearchParams(location.search);
+    var p=qs.get("proj")||"";
+    var fu=(window.authFetch||fetch);
+    fu("/api/feature-map"+(p?"?proj="+encodeURIComponent(p):""),{cache:"no-store"})
+      .then(function(r){return r.json();}).then(function(d){
+        D=d; nodes=d.nodes||[];
+        var c=d.counts||{};
+        $("sum").innerHTML="OR <b>"+c.or+"</b> · FT <b>"+c.ft+"</b> · SR <b>"+c.sr+"</b> · AR <b>"+c.ar+"</b>"
+          +"　|　本视图 OR 节点 "+nodes.length+" · FT 边 "+d.ft_edges+"　|　装配 "+(d.generated||"");
+        if(!$("proj").options.length || $("proj").options.length<2){
+          $("proj").innerHTML='<option value="">全部项目</option>'+(d.projects||[]).map(function(x){
+            return '<option value="'+esc(x.id)+'"'+(x.id===p?" selected":"")+'>'+esc(x.name)+'（OR '+(x.or||0)+'）</option>';}).join("");
+        }
+        render();
+      }).catch(function(e){ $("sum").innerHTML='<span class="bad">读取失败：'+esc(e.message)+'</span>'; });
+  }
+  function render(){
+    var q=($("q").value||"").trim().toLowerCase();
+    var shown=0;
+    var html = nodes.map(function(o){
+      var ftHtml = (o.ft||[]).map(function(f){
+        var srHtml = (f.sr||[]).map(function(s){
+          return '<div class="sr"><b>'+esc(s.id)+'</b> '+esc(s.title||"")+(s.status?' <span class="tag">'+esc(s.status)+'</span>':'')+'</div>';
+        }).join("");
+        var arHtml = (f.ar||[]).map(function(a){
+          return '<div class="sr"><span class="tag ar">AR</span> <b>'+esc(a.id)+'</b> '+esc(a.title||"")+'</div>';
+        }).join("");
+        var noSr = (!(f.sr||[]).length) && !f.disposition;   // 第三态不算「未拆」（判了合并/降级就不该再挂橙标）
+        var wv = (f.waived||'非功能约束');
+        var disp = f.disposition==='waived' ? '<span class="tag">'+(wv.indexOf('降级')===0?'已':'已降级：')+wv+'</span>'
+                 : f.disposition==='merged' ? '<span class="tag">已合并→'+(f.merged_into||'SR')+'</span>' : '';
+        return '<details class="ft"><summary>'
+          +'<span class="id">'+esc(f.id)+'</span>'
+          +'<span>'+esc(f.title||(f.missing?"（功能库无此条）":""))+'</span>'
+          +(f.status?'<span class="tag">'+esc(f.status)+'</span>':'')
+          +'<span class="tag">'+((f.sr||[]).length)+' SR'+(arHtml?' · '+((f.ar||[]).length)+' AR':'')+'</span>'
+          +disp
+          +(noSr?'<span class="tag warn">无 SR（未拆）</span>':'')
+          +'</summary>'+(srHtml||'<div class="sr bad">这条 FT 没有登记任何 SR</div>')+arHtml+'</details>';
+      }).join("");
+      var hit = !q || (o.id+" "+(o.title||"")).toLowerCase().indexOf(q)>=0
+                || (o.ft||[]).some(function(f){ return (f.id+" "+(f.title||"")).toLowerCase().indexOf(q)>=0
+                     || (f.sr||[]).some(function(s){return (s.id+" "+(s.title||"")).toLowerCase().indexOf(q)>=0;}); });
+      if(!hit) return "";
+      shown++;
+      return '<details class="or"'+(shown===1?" open":"")+'><summary>'
+        +'<span class="id">'+esc(o.id)+'</span>'
+        +'<span class="ttl">'+esc(o.title||"（该 OR 只有编号，正文在提交件里）")+'</span>'
+        +projTag(o.proj)
+        +(o.status?'<span class="tag">'+esc(o.status)+'</span>':'')
+        +'<span class="tag">'+o.ft_count+' FT</span>'
+        +'</summary>'+(ftHtml||'<div class="ft bad">这条 OR 没有挂任何 FT（未进 TR2）</div>')+'</details>';
+    }).join("");
+    $("cnt").textContent = "显示 "+shown+" / "+nodes.length+" 条 OR";
+    $("tree").innerHTML = html || '<div class="note">没有匹配的 OR / FT / SR。</div>';
+  }
+  document.addEventListener("click",function(e){
+    if(e.target.id==="expand"){ document.querySelectorAll("#tree details").forEach(function(d){d.open=true;}); }
+    if(e.target.id==="collapse"){ document.querySelectorAll("#tree details").forEach(function(d){d.open=false;}); }
+  });
+  $("proj").addEventListener("change",function(){
+    var v=$("proj").value; var u=new URL(location.href); if(v) u.searchParams.set("proj",v); else u.searchParams.delete("proj");
+    history.replaceState(null,"",u); load();
+  });
+  $("q").addEventListener("input",function(){ clearTimeout(window.__t); window.__t=setTimeout(render,200); });
+  load();
+})();
+</script>
+<script src="/shared/live-reload.js?v=1" defer></script>
+</body>
+</html>

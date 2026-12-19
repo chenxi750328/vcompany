@@ -1,0 +1,205 @@
+{
+  "ts": "2026-10-12T07:37:27.116Z",
+  "pass": 33,
+  "fail": 0,
+  "items": [
+    {
+      "id": "M-01 R-COG-03",
+      "desc": "记忆增删改查入口 grep 为空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-02 R-COG-10②",
+      "desc": "llm/stream|agent/request 零命中",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-03 R-COG-01侧",
+      "desc": "不注册任何 tool/command 入口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-04 W1",
+      "desc": "写路径：store put ≥1",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "id": "M-05 R-COG-14",
+      "desc": "写入条 origin=user（≠compaction-summary）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-06 W1",
+      "desc": "trace 含 write 事件",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "id": "M-07 R-COG-02",
+      "desc": "（mock 正交）no_hit 降级事件存在",
+      "ok": true,
+      "detail": "no_hit"
+    },
+    {
+      "id": "M-08 R-COG-04a",
+      "desc": "（mock 正交）skip 含 pool 字段",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-12 R-COG-02",
+      "desc": "同文本 query → 注入发生",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "id": "M-13 R-COG-02/05",
+      "desc": "注入块携带 sourceSession=sess-A（会话1）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-14 R-COG-11a",
+      "desc": "inject costMs ≤ 50ms（本地热路径）",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "id": "M-32 #10a",
+      "desc": "新写入行带 embedModel/embedDim（store 行字段契约）",
+      "ok": true,
+      "detail": "[{\"m\":null,\"d\":512},{\"m\":\"mock\",\"d\":512}]"
+    },
+    {
+      "id": "M-33 #10b",
+      "desc": "无标签行判为不可比（unlabeled 计数 =1）",
+      "ok": true,
+      "detail": "{\"model_diff\":0,\"dim_diff\":0,\"unlabeled\":1,\"no_vec\":0}"
+    },
+    {
+      "id": "M-34 #10c",
+      "desc": "无标签行不进 hits（即使 cos=1.0 也不注入）",
+      "ok": true,
+      "detail": "[\"有标签新行（TR2 之后写入）\"]"
+    },
+    {
+      "id": "M-35 #10d",
+      "desc": "换模型后全池不可比（incomparable = 2 → skip model_mismatch 前提）",
+      "ok": true,
+      "detail": "{\"inc\":2,\"hits\":0}"
+    },
+    {
+      "id": "M-36 #11边界",
+      "desc": "config-only 换模型对存量向量不成立（判定可机械复现）",
+      "ok": true,
+      "detail": "model_diff"
+    },
+    {
+      "id": "M-15 R-COG-08",
+      "desc": "locked 条目被淘汰数 = 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "id": "M-16 R-COG-08",
+      "desc": "被淘汰 importance < 留存中位数",
+      "ok": true,
+      "detail": "median=0.81 ev=47"
+    },
+    {
+      "id": "M-17 R-COG-09",
+      "desc": "物理消失条数 = 0（id 全在文件）",
+      "ok": true,
+      "detail": "47 stale 行都在"
+    },
+    {
+      "id": "M-18 R-COG-09",
+      "desc": "stale 行 state 可检出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-19 R-COG-08",
+      "desc": "trace evict 事件存在",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-20 R-COG-12",
+      "desc": "宿主 decision 原样返回（不抛、不阻断）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-21 R-COG-12",
+      "desc": "skip reason=embedding_unavailable",
+      "ok": true,
+      "detail": "[\"embedding_unavailable\"]"
+    },
+    {
+      "id": "M-22 R-COG-11",
+      "desc": "宿主 decision 原样返回",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-23 R-COG-11",
+      "desc": "skip reason=timeout",
+      "ok": true,
+      "detail": "timeout"
+    },
+    {
+      "id": "M-24 R-COG-15",
+      "desc": "已在场事实不被重复注入（no_hit 或块内剔除）",
+      "ok": true,
+      "detail": "inj=false"
+    },
+    {
+      "id": "M-25 R-COG-07a",
+      "desc": "预算 4096：全部保留且 ≤ 预算",
+      "ok": true,
+      "detail": "245"
+    },
+    {
+      "id": "M-26 R-COG-07b",
+      "desc": "预算 300：截断且 ≤ 预算（或多条必留边界）",
+      "ok": true,
+      "detail": "tok=245 kept=4"
+    },
+    {
+      "id": "M-27 estTokens",
+      "desc": "CJK≈1 估法",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "id": "M-28 cosine",
+      "desc": "正交=0 / 同向=1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-29 W1抽取",
+      "desc": "8–240 字过滤 + 红线识别",
+      "ok": true,
+      "detail": "[\"记住：COG 红线事实必\"]"
+    },
+    {
+      "id": "M-30 C4渲染",
+      "desc": "注入块含四字段溯源标记",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M-31 A/B",
+      "desc": "enabled=false：pre-step 挂点零注册",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
