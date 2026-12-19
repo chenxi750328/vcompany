@@ -1,0 +1,36 @@
+{
+  "_doc": "TSK-DEL-0663 AC3：台面 SEQ*/UNCLASSIFIED 类项的逐条处置（补 task_id 或 标明实体）。生成器 tools/auto-president-todo.py 读取本文件；不写进生成物，避免被下一次生成覆盖。",
+  "_rules": [
+    "task_id 覆盖必须能在台账解析到，否则该项进 malformed_task_id（不盲信覆盖表）",
+    "entity_kind 覆盖只影响分类，不影响回填"
+  ],
+  "items": {
+    "RUL-SEQ-TSK-DEL-0586-判据件契约_V1": {
+      "task_id": "TSK-DEL-0586",
+      "reason": "该项主体就是 TSK-DEL-0586（in_progress 12 天、落地内容在代码里不存在），id 只是上台时自造的 RUL- 前缀 ⇒ 回填真正的卡号，比标 seq 更准",
+      "by": "chenzhengfei",
+      "at": "2026-11-28T14:42:00+08:00"
+    },
+    "RUL-SEQ30-01": {
+      "entity_kind": "seq",
+      "entity": "tr1-or-list seq=30（01-OR-list-merged）",
+      "reason": "实体是 OR 列表的 seq 行，不是台账卡；无可补卡（若需流程载体应另建 CCB/审计单，不在本卡范围）",
+      "by": "chenzhengfei",
+      "at": "2026-11-28T14:42:00+08:00"
+    },
+    "RUL-SEQSIGN-CRITERIA-SUPPLEMENT-OPERATIONAL-RUL": {
+      "entity_kind": "seq",
+      "entity": "seq 签名口径补充（L1-BOARD seq=1 / CRUD target=0fcf07b+aba1c23）",
+      "reason": "实体是签名口径本身（卡面备注），不是卡",
+      "by": "chenzhengfei",
+      "at": "2026-11-28T14:42:00+08:00"
+    },
+    "RUL-UNCLASSIFIED-RULING-REQUEST-20261128-094941": {
+      "entity_kind": "unclassified",
+      "claimed_by": "chenxiaojiu",
+      "reason": "AC3 明写「094941 由 VP 认领」⇒ 本卡不处置，只留档",
+      "by": "chenzhengfei",
+      "at": "2026-11-28T14:42:00+08:00"
+    }
+  }
+}

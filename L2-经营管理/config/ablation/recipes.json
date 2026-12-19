@@ -1,0 +1,75 @@
+{
+  "_note": "判据消融配方：gate=被验门禁，fixture=干净样本件，cmd=命令模板（{dir}/{file}），mutations=罐头式破坏。in_scope=false 表示那件事不归这条门禁管，破坏不叫不算白吃饭。",
+  "_author": "陈方思（syseng）2026-12-07",
+  "gates": [
+    {
+      "gate": "or-registration-check",
+      "cmd": "python3 tools/or-registration-check.py --file {file}",
+      "fixture": "docs/ipd/TR1/ors-neuromorphic.json",
+      "mutations": [
+        {
+          "name": "landed 但锚点被清空",
+          "op": "json_set",
+          "path": "ors[0].orAnchor",
+          "value": "",
+          "in_scope": true
+        },
+        {
+          "name": "登记成 gap 但不写缺口说明",
+          "op": "json_set",
+          "path": "ors[1].registration_kind",
+          "value": "gap",
+          "in_scope": true
+        }
+      ]
+    },
+    {
+      "gate": "anchor-check",
+      "cmd": "python3 tools/anchor-check.py --dir {dir}",
+      "fixture": "docs/ipd/TR1/ors-neuromorphic.json",
+      "mutations": [
+        {
+          "name": "锚点指向不存在的文件",
+          "op": "json_set",
+          "path": "ors[0].orAnchor",
+          "value": "/tmp/ablation_nonexistent_file.md:1",
+          "in_scope": true
+        },
+        {
+          "name": "行号漂出文件末尾",
+          "op": "json_set",
+          "path": "ors[0].orAnchor",
+          "value": "/home/cx/neuromorphic-computing/docs/requirements_v1.md:99999",
+          "in_scope": true
+        }
+      ]
+    },
+    {
+      "gate": "verify-tr1-ors",
+      "cmd": "python3 tools/verify-tr1-ors.py --dir {dir}",
+      "fixture": "docs/ipd/TR1/ors-neuromorphic.json",
+      "mutations": [
+        {
+          "name": "删掉必填字段 acceptanceCases",
+          "op": "json_del",
+          "path": "ors[0].acceptanceCases",
+          "in_scope": true
+        },
+        {
+          "name": "ft 列写成空串",
+          "op": "json_set",
+          "path": "ors[0].ft",
+          "value": "",
+          "in_scope": true
+        },
+        {
+          "name": "OR id 重复（不归它管，留作对照）",
+          "op": "json_set",
+          "path": "ors[1].orId",
+          "value": "OR-NEURO-001",
+          "in_scope": false
+        }
+      ]
+    }
+  ]
+}

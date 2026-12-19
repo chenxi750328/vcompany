@@ -1,0 +1,55 @@
+{
+  "_doc": "知识库结构化数据源注册表（通用机制，不针对任何具体业务硬编码）。UI 与 /api/kb/query 都从这里读：每个源声明文件、主键、可选字段。新增数据源只改本文件。",
+  "sources": [
+    {
+      "id": "roster",
+      "label": "编制表",
+      "file": "reports/smartag-roster.json",
+      "root": "agents",
+      "key": "ag",
+      "fields": {
+        "姓名": "display",
+        "岗位": "orgRole",
+        "参与项目": "projects",
+        "preset": "preset",
+        "会话": "session",
+        "L1": "l1Status"
+      }
+    },
+    {
+      "id": "tasks",
+      "label": "事务台账",
+      "file": "data/task-registry.jsonl",
+      "key": "id",
+      "fields": {
+        "标题": "title",
+        "类别": "category",
+        "状态": "status",
+        "负责人": "owner_seat",
+        "更新时间": "updated_ts"
+      }
+    },
+    {
+      "id": "rulings",
+      "label": "总裁待裁",
+      "file": "reports/president-pending-queue.jsonl",
+      "key": "id",
+      "fields": {
+        "标题": "title",
+        "类别": "category",
+        "文档": "doc",
+        "状态": "status"
+      }
+    },
+    {
+      "id": "claims",
+      "label": "COG 认知层",
+      "file": "reports/claims.jsonl",
+      "key": "id",
+      "fields": {
+        "结论": "claim",
+        "类型": "kind"
+      }
+    }
+  ]
+}

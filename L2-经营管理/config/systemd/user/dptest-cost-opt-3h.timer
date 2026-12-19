@@ -1,0 +1,10 @@
+[Unit]
+Description=dptest cost optimization timer — every 3 hours
+
+[Timer]
+OnBootSec=600
+OnCalendar=*-*-* 00,03,06,09,12,15,18,21:15:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

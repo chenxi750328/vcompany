@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "injectBudgetTokens": 4096,
+  "budgetProfile": "baseline",
+  "topK": 4,
+  "scoreThreshold": 0.65,
+  "embedEndpoint": "http://127.0.0.1:11434",
+  "embedModel": "bge-m3",
+  "retrieveTimeoutMs": 200,
+  "evictionPolicy": {
+    "highWater": 64,
+    "lowWater": 48,
+    "quoteBoost": 0.3,
+    "boostHalfLifeH": 6
+  },
+  "storePath": "$DSH_HOME/data/cognition.jsonl",
+  "tracePath": "$DSH_HOME/logs/cognition",
+  "noHitHintThreshold": 3,
+  "noHitHintEnabled": true,
+  "retrieveScope": "agent"
+}

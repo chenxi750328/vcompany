@@ -1,0 +1,11 @@
+[Unit]
+Description=dptest cost optimization hourly monitor (AG interface metrics -> bottlenecks -> plan V1 §8)
+
+[Service]
+# rc=3 = FINDINGS（指标未达标→有发现），不是故障。systemd 默认把非 0 当 failed，
+# 每小时显示一次"Failed"会让总裁以为定时优化坏了（2026-11-30T22:0x 实测 status=3/NOTIMPLEMENTED）。
+SuccessExitStatus=3 0
+Type=oneshot
+WorkingDirectory=/home/cx/dptest
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/cost-opt-hourly.py
+TimeoutStartSec=300

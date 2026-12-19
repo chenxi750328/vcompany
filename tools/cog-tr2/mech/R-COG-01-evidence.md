@@ -1,0 +1,1 @@
+../../../L2-经营管理/tools/cog-tr2/mech/R-COG-01-evidence.md

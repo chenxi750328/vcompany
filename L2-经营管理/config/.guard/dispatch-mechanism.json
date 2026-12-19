@@ -1,0 +1,9 @@
+{
+ "at": "2026-11-11T13:20:19+08:00",
+ "files": {
+  "tools/role-gate.py": "97eec5c1d55ced0d1bdc64f8ed0f4e0cb92fe1086dc36bc162cfe4411076599b",
+  "tools/auto-dispatch.py": "629486bd5a952427a60ce832757a3d3affc9f36f2776bfd4e72c830206c56f59",
+  "config/dispatch/routes.json": "bae7952cebc7f186dc9b74cd9f4af342b0ae209e9e6651aa972667aefea7b5f8",
+  "config/dispatch/roster.json": "be926e5452d879224f9773265493b93bb7db6faf1cb5978b45374df9f99f198d"
+ }
+}

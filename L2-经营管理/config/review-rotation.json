@@ -1,0 +1,9 @@
+{
+  "_doc": "第二席核验轮值表（TSK-DEC-0394）。回避是硬约束：出单人/设计人不得核自己的单，算法不得就近凑人。",
+  "sla_hours": 48,
+  "batch_cap": 8,
+  "seats": [
+    {"clone_id": "chenfangxian", "name": "陈方弦", "role": "架构席（主核）"},
+    {"clone_id": "chenfangjin", "name": "陈方锦", "role": "架构席（跨项评审）"}
+  ]
+}

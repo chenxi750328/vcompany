@@ -1,0 +1,9 @@
+{
+  "_doc": "strata 座位采样参数（热配置：改完即生效，无需重启 DSH）。由 plugin strata-sampling 每次请求按 mtime 读取。",
+  "_note": "2026-10-15: 0.3 -> 0.6。0 = 贪心，易锁死；0.6 / top_p 0.95 / top_k 20 与 Qwen 思考采样一致。top_p/top_k 写在 strata-q2_0.json 的 sampling，DSH 只注入 temperature（LlmCallConfig 无惩罚字段，惩罚只能走引擎侧）。2026-10-15 17:59 总裁令配重复惩罚：repetition_penalty 1.05 / frequency_penalty 0.2 / penalty_last_n 512 已写入 strata-q2_0.json sampling，下次 strata 重启生效。注意边界（2026-10-10 A/B）：轻 repetition_penalty 对二 token 锁死无效，frequency_penalty 按次数加权才能破锁，但破锁后塌缩换形不换病，且拖慢 MTP；惩罚是健康会话的减振，救不了已毒化会话。",
+  "enabled": true,
+  "temperature": 0.6,
+  "models": {
+    "qwen3.8-flash-next-q2_0": 0.6
+  }
+}

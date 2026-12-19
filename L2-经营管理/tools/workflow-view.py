@@ -45,7 +45,7 @@ CLONES = os.path.join(ROOT, "config/agnet/clones.json")
 OUT = os.path.join(ROOT, "reviews-site/WORKFLOW.html")
 PLAN = os.path.join(ROOT, "data/workflow/plan.jsonl")      # 人工/CTO 指定的下一动作与时限（sidecar）
 WFAPI = os.path.join(ROOT, "tools/workflow-api.py")        # WORKFLOW 创建/展示/挂接接口（模版真源在文档）
-MODEL_JSON = os.path.join(ROOT, "reviews-site/data/workflow-model.json")  # 供 /api/workflow 读取
+MODEL_JSON = os.path.join(os.environ.get("VCOMPANY_LEDGER_ROOT") or ROOT, "reviews-site/data/workflow-model.json")  # TSK-DEL-0975：与 serve DATA 同一份，供 /api/workflow 读取
 ADV = os.path.join(ROOT, "data/workflow/advance.jsonl")    # 推进流水（append-only）
 POLL = os.path.join(ROOT, "tools/dispatch-poll.py")
 

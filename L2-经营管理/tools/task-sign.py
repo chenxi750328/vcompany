@@ -25,7 +25,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from write_commit import commit_ledger  # TSK-DEC-0684：统一提交原语
 
-ROOT = os.environ.get("TASK_SIGN_ROOT") or "/home/cx/dptest"
+# TSK-DEL-0975 两根拆分（CTO 2026-12-14 20:21 喊停 chat-20261214-202119-60d912
+# + 20:28 收窄 chat-20261214-202831-d173ef + P0-SPLIT.md task-sign 行）：
+# task-sign 打开的全是台账（data/task-registry、reports/smartag-roster、config/agnet/clones）。
+# 收窄口径：台账默认根回退到脚本所在检出（这一刀软件与台账同树，检出即台账数据所在），
+# **不把绝对路径写回文件**；台账根就叫 ROOT（旧「软件根」变量名已废弃）。
+# 0976 把脚本搬进 /home/cx/vcompany 之前，跑这些脚本的单位要先设 VCOMPANY_LEDGER_ROOT。
+_CHECKOUT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 脚本所在检出（软件与台账同树期）
+ROOT = os.environ.get("TASK_SIGN_ROOT") or os.environ.get("VCOMPANY_LEDGER_ROOT") or _CHECKOUT_ROOT
 REG = os.environ.get("TASK_REGISTRY") or os.path.join(ROOT, "data", "task-registry.jsonl")
 ROSTER = os.environ.get("TASK_SIGN_ROSTER") or os.path.join(ROOT, "reports", "smartag-roster.json")
 CLONES = os.environ.get("TASK_SIGN_CLONES") or os.path.join(ROOT, "config", "agnet", "clones.json")
@@ -55,7 +62,7 @@ def _ag_of(c):
 def _clone_of(sid):
     """该会话对应的分身名（main/QWFN/DP…）；非分身（席位主会话）返回 ""。"""
     try:
-        cfg = json.load(open(os.path.join(ROOT, "config", "agnet", "clones.json"), encoding="utf-8"))
+        cfg = json.load(open(CLONES, encoding="utf-8"))
     except Exception:
         return ""
     clones = cfg.get("clones") or cfg.get("agents") or []
@@ -76,7 +83,7 @@ def _signer_display(sid, role, cur):
       `by="executor"` 会让台账看起来有名字，实际上又多一种"看起来填了"的空值。
     """
     try:
-        cfg = json.load(open(os.path.join(ROOT, "config", "agnet", "clones.json"), encoding="utf-8"))
+        cfg = json.load(open(CLONES, encoding="utf-8"))
     except Exception:
         return ""
     clones = cfg.get("clones") or cfg.get("agents") or []
@@ -389,7 +396,7 @@ def same_ag_session_map(ag):
     **注册表坏了必须变严，不能变松。**
     """
     try:
-        with open(os.path.join(ROOT, "config", "agnet", "clones.json"), encoding="utf-8") as fh:
+        with open(CLONES, encoding="utf-8") as fh:
             d = json.load(fh)
     except Exception:
         return {}
@@ -415,8 +422,10 @@ def same_ag_session_map(ag):
 
 
 def load_intent():
+    # TSK-DEL-0975 修正：tools/ 走软件路径（_CHECKOUT_ROOT=脚本所在检出）。原用 ROOT（台账根）拼接 ⇒
+    # env 指模拟台账时去台账根下找软件模块，直接崩。同树期两者相同；0976 分树后软件路径应另立。
     spec = importlib.util.spec_from_file_location(
-        "task_intent", os.path.join(ROOT, "tools", "task-intent.py"))
+        "task_intent", os.path.join(_CHECKOUT_ROOT, "tools", "task-intent.py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
@@ -569,7 +578,7 @@ def main():
         _cur_ag = ""
         try:
             import json as _json
-            _roster = _json.load(open("/home/cx/dptest/reports/smartag-roster.json", encoding="utf-8"))
+            _roster = _json.load(open(ROSTER, encoding="utf-8"))  # TSK-DEL-0975：走 ROSTER（env 可覆），不再写死
             for _a in _roster.get("agents", []):
                 _sess = rmap.get(_a.get("ag", ""), "")
                 if _sess and _sess == sid:

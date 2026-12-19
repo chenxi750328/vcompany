@@ -25,7 +25,29 @@ import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(ROOT, "data")
+# TSK-DEL-0975 两根拆分：SW_ROOT=软件根（仓根，零字面量）；LEDGER_ROOT=台账根
+# （data/reports/活名册，env 可覆）。本机两根同为仓根；克隆时 VCOMPANY_LEDGER_ROOT
+# 指向模拟台账。只许在环境变量分开之后指到不同目录（P0-SPLIT.md 口径）。
+SW_ROOT = os.path.dirname(ROOT)
+LEDGER_ROOT = os.environ.get("VCOMPANY_LEDGER_ROOT") or SW_ROOT
+
+
+def _resolve_both_roots(rel):
+    """TSK-DEL-0975：相对路径可能在软件根也可能在台账根，两根都试；
+    都不存在时返回台账根拼接（保持原报错行为）。"""
+    for _r in (SW_ROOT, LEDGER_ROOT):
+        _p = os.path.join(_r, rel)
+        if os.path.exists(_p):
+            return _p
+    return os.path.join(LEDGER_ROOT, rel)
+
+
+# TSK-DEL-0975 修正：DATA 归台账根（P0-SPLIT 行表：data/reports/reviews-site/data → 台账）。
+# 原 DATA=ROOT/data 只指 reviews-site/data，无视 LEDGER_ROOT，克隆时全部落回软件仓。
+# 本机 LEDGER_ROOT==SW_ROOT==仓根 ⇒ 行为不变（AC⑤）；克隆时 env 指模拟台账即生效。
+DATA = os.path.join(LEDGER_ROOT, "reviews-site", "data")
+# CONFIG-SPLIT 第 27 行：在用单价是台账 config/pricing.json，不是 reviews-site/data/pricing.json。
+PRICING_FILE = os.path.join(LEDGER_ROOT, "config", "pricing.json")
 ANN_FILE = os.path.join(DATA, "annotations.jsonl")
 VERD_FILE = os.path.join(DATA, "verdicts.log.jsonl")
 # 事务看板全操作（2026-10-28 总裁指令 / WO-TASKBOARD-CRUD-IPD）：
@@ -45,9 +67,9 @@ except Exception:  # 允许 serve.py 以包方式启动时回退
     _spec = _ilu.spec_from_file_location("linktoken", os.path.join(ROOT, "linktoken.py"))
     _linktoken = _ilu.module_from_spec(_spec)
     _spec.loader.exec_module(_linktoken)
-TA_FILE = "/home/cx/dptest/reports/task-assignments.jsonl"
-ORS_JSON = "/home/cx/dptest/docs/ipd/TR1/ors.json"
-BUILD_OR = "/home/cx/dptest/tools/build-unified-or-list.py"
+TA_FILE = os.path.join(LEDGER_ROOT, "reports/task-assignments.jsonl")
+ORS_JSON = os.path.join(SW_ROOT, "docs/ipd/TR1/ors.json")
+BUILD_OR = os.path.join(SW_ROOT, "tools/build-unified-or-list.py")
 BOARD_CATEGORIES = ("需求", "问题单", "内部任务")
 # 拍板选项（A/B/C/驳回）只追加，不改历史行，也不走 CCB 的 Go/No-Go 白名单。
 # TSK-GRV-0344 隔离：签名账路径可覆盖（测试实例务必指向临时目录，
@@ -80,7 +102,7 @@ def is_president(ident):
 #   3) 旧 token 立即失效；前端 localStorage['cog_token'] 需重新粘贴
 #   4) 审计只记 source=token，不记 token 值；泄露处置=执行 1)+2)
 COG_TOKEN_PATH = os.path.expanduser("~/.config/cog/web-token")
-AUTHZ_LOG = os.path.join(ROOT, "..", "reports", "evidence", "serve-authz.jsonl")
+AUTHZ_LOG = os.path.join(LEDGER_ROOT, "reports", "evidence", "serve-authz.jsonl")  # TSK-DEL-0975：授权写出账 → 台账根
 _AUTHZ_CACHE = {"sid_map": None, "main_sid": {}, "roster": None, "ts": 0.0}
 PRESIDENT_ONLY_PATHS = {"/api/verdicts", "/api/rulings/choice", "/api/rulings/task-choice", "/api/doc/token", "/api/ccb/approval", "/api/specs/sign"}
 R2_PATTERNS = [
@@ -97,7 +119,7 @@ R2_PATTERNS = [
 # 不能只靠看页面。日志落 reports/evidence/board-eviction.jsonl，④「淘汰必须留痕」。
 DISPLAY_CAP_DEFAULT = 60
 EVICT_KEEP_SEV = {"P0", "P1", "高"}
-EVICTION_LOG = "/home/cx/dptest/reports/evidence/board-eviction.jsonl"
+EVICTION_LOG = os.path.join(LEDGER_ROOT, "reports/evidence/board-eviction.jsonl")
 
 # 测试噪声门（模块级纯函数，可单测）：判一张卡会不会被当"测试卡"吞掉。
 # 2026-11-21 陈小九：TSK-DEC-0373 在台面上消失 4 小时，根因就在这段里 ——
@@ -146,7 +168,7 @@ def board_retire_verdict(item, reg_map):
 #   的台账孪生 TSK-DEC-0033 28 天前就已 closed，判词「告警/执行类，VP 自行处理，不占总裁待裁队列」。
 # 口径 A：卡上板前必须绑定台账孪生；绑不上 ⇒ 不进 president_items，进 orphan_rul 区（可见）。
 #   回滚开关：BOARD_RUL_BINDING=off
-BOARD_RUL_BINDING_FILE = "/home/cx/dptest/reports/rul-binding.jsonl"
+BOARD_RUL_BINDING_FILE = os.path.join(LEDGER_ROOT, "reports/rul-binding.jsonl")
 
 
 def board_rul_binding_map(path=None):
@@ -217,7 +239,7 @@ def board_orphan_rul_verdict(item, reg_map, bindings):
     return False, None, twin, str(rec.get("status") or "")
 
 
-BOARD_VOID_FILE = "/home/cx/dptest/reports/board-void.jsonl"
+BOARD_VOID_FILE = os.path.join(LEDGER_ROOT, "reports/board-void.jsonl")
 
 
 def board_void_map(path=None):
@@ -395,7 +417,7 @@ def _authz_refresh():
         return
     sid_map, main_sid, roster = {}, {}, {}
     try:
-        d = json.load(open(os.path.join(ROOT, "..", "config", "agnet", "clones.json"), encoding="utf-8"))
+        d = json.load(open(os.path.join(LEDGER_ROOT, "config", "agnet", "clones.json"), encoding="utf-8"))  # TSK-DEL-0975：活名册 → 台账根
         for c in d.get("clones") or []:
             cid = str(c.get("clone_id") or "")
             if not cid:
@@ -409,7 +431,7 @@ def _authz_refresh():
     except Exception:
         pass
     try:
-        d = json.load(open(os.path.join(ROOT, "..", "reports", "smartag-roster.json"), encoding="utf-8"))
+        d = json.load(open(os.path.join(LEDGER_ROOT, "reports", "smartag-roster.json"), encoding="utf-8"))  # TSK-DEL-0975：台账 → 台账根
         for a in d.get("agents") or []:
             cid = str(a.get("cloneId") or a.get("clone") or a.get("ag") or "")
             if cid:
@@ -429,6 +451,69 @@ def _token_ok(tok):
     except Exception:
         return False
     return bool(real) and hmac.compare_digest(str(tok), real)
+
+
+def _option_choice_keys(opts):
+    """从卡面 options[] 派生合法 choice 值集合：取选项前导字母（A/B/C/D…），
+    非字母开头的选项取整段 label 原样；无选项返回空集。
+    2026-12-10 新增：卡面可自定义任意多选项，旧硬白名单 A/B/C/驳回 与数据脱节。"""
+    keys = set()
+    for o in opts or []:
+        if isinstance(o, dict):
+            lab = str(o.get("label") or o.get("id") or "")
+            oid = str(o.get("id") or "").strip()
+            if oid:
+                keys.add(oid.upper() if len(oid) == 1 else oid)
+        else:
+            lab = str(o)
+        lab = lab.strip()
+        if not lab:
+            continue
+        first = lab[0].upper()
+        if "A" <= first <= "Z":
+            keys.add(first)
+        else:
+            keys.add(lab)
+    return keys
+
+
+def _card_options_for_rid(rid):
+    """取目标卡 options[]：TSK-* 走 task-registry（同 id 取最新行），其余走 pending-rulings.json。
+    找不到目标返回 None（调用方回落旧白名单 A/B/C/驳回，行为不变）。
+    2026-12-10 新增：裁决 choice 白名单跟卡面走。"""
+    if not rid:
+        return None
+    if rid.startswith("TSK-"):
+        reg = os.environ.get("JIANGHU_TASK_REGISTRY") or os.path.join(LEDGER_ROOT, "data/task-registry.jsonl")
+        if not os.path.isfile(reg):
+            return None
+        latest = None
+        try:
+            with open(reg, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        t = json.loads(line)
+                    except Exception:
+                        continue
+                    if t.get("id") == rid:
+                        latest = t
+        except Exception:
+            return None
+        if latest is not None:
+            return latest.get("options") or []
+        return None
+    try:
+        d = read_json_file(os.path.join(DATA, "pending-rulings.json"))
+    except Exception:
+        return None
+    items = (d.get("president_items") or []) if isinstance(d, dict) else []
+    for r in items:
+        if isinstance(r, dict) and (r.get("id") == rid or str(r.get("seq")) == rid):
+            return r.get("options") or []
+    return None
 
 
 def _required_level(path):
@@ -507,7 +592,7 @@ ROUTES_FILE = os.path.join(DATA, "subagent-routes.json")
 # IPD 门禁 / 建单 / 缺陷账本（跨仓只读引用；独立 AG 写入，工作台只展示）
 GATE_FILE = os.environ.get("GATE_FILE", "/home/cx/smartag/data/gate-results.jsonl")
 WO_FILE = os.environ.get("WO_FILE", "/home/cx/smartag/data/wo-registry.jsonl")
-REV_DRAFT_DIR = os.environ.get("REV_DRAFT_DIR", "/home/cx/dptest/tools/cog-rev")
+REV_DRAFT_DIR = os.environ.get("REV_DRAFT_DIR", os.path.join(SW_ROOT, "tools/cog-rev"))
 DEFECT_FILE = os.environ.get("DEFECT_FILE", "/home/cx/smartag/data/qa-defect-log.jsonl")
 MEET_FILE = os.path.join(DATA, "meetings.jsonl")
 # TSK-GRV-20261106 · Meeting 台实时聊天：transcript append-only，并发追加加锁（防 ThreadingHTTPServer 并发丢更新）
@@ -635,7 +720,7 @@ def task_registry_snapshot(path=None):
          只存看板要用的瘦行（5 MB 索引），并从字节偏移处增量更新
       ③ 快照按 (mtime,size) 在进程内缓存；台账一变即重建（append-only，语义 = 最新行生效）
     """
-    path = path or os.environ.get("JIANGHU_TASK_REGISTRY") or "/home/cx/dptest/data/task-registry.jsonl"
+    path = path or os.environ.get("JIANGHU_TASK_REGISTRY") or os.path.join(LEDGER_ROOT, "data/task-registry.jsonl")
     try:
         mt = os.path.getmtime(path), os.path.getsize(path)
     except OSError:
@@ -743,7 +828,11 @@ def _canon(obj):
 # TSK-GRV-0344（写路径并发一致性）：台账跨进程锁 + 行级 rev
 # 与 .pending-rulings.lock 同一套路（fcntl.flock），serve.py 的读-改-写与
 # tools/task-update.py 的追加共用这一把锁，避免「整体重写 vs 追加」互相覆盖。
-_TASK_REG_LOCK = os.path.join(DATA, ".task-registry.lock")
+# TSK-DEL-0975（CTO chat-20261214-214707-487ddf）修正：锁必须跟被保护文件（台账 registry）
+# 同目录，才能与 task-update.py 的 TASK_REG_LOCK=dirname(REGISTRY)/.task-registry.lock 是同一把
+# （TSK-GRV-0344「共用同一把锁」）。原随 DATA=LEDGER_ROOT/reviews-site/data 会把锁带偏到
+# reviews-site/data/，与台账写方的锁不是同一个文件 ⇒ 读改写 vs 追加互斥失效。
+_TASK_REG_LOCK = os.path.join(LEDGER_ROOT, "data", ".task-registry.lock")
 
 
 def _ledger_rev(row):
@@ -1059,7 +1148,7 @@ def _superseded_ids_scan():
     """被取代的卡 id 集合：扫 data/tasks/*.jsonl 里的 superseded_by / board_action。
     2026-11-20 总裁令：改卡必须走更新接口留痕，被取代的卡不得再上总裁台。"""
     # DATA 指 reviews-site/data；per-task 事件库在仓库根的 data/tasks
-    d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "tasks")
+    d = os.path.join(LEDGER_ROOT, "data", "tasks")  # TSK-DEL-0975：台账 → 台账根（原 __file__ 派生根，env 不生效）
     sig = None
     try:
         sig = (os.path.getmtime(d), len(os.listdir(d)))
@@ -1149,12 +1238,11 @@ class Handler(SimpleHTTPRequestHandler):
         """WORKFLOW 实例状态真源（总裁 2026-12-02 11:4x：调度器读这里推进，不读页面文本）。"""
         _q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         _fid = (_q.get("id") or ["WF-STEP0-FT"])[0].strip() or "WF-STEP0-FT"
-        _snap = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data",
-                             "wf-%s.json" % _fid)
+        _snap = os.path.join(DATA, "wf-%s.json" % _fid)  # TSK-DEL-0975：DATA 已归台账根（reviews-site/data）
         _refresh = (_q.get("refresh") or ["0"])[0] in ("1", "true", "yes")
         if _refresh or not os.path.exists(_snap):
             try:
-                subprocess.run([sys.executable, "/home/cx/dptest/tools/workflow-instance.py",
+                subprocess.run([sys.executable, os.path.join(SW_ROOT, "tools/workflow-instance.py"),
                                 "--flow", _fid, "--write"],
                                capture_output=True, text=True, timeout=120)
             except Exception as _e:
@@ -1316,7 +1404,7 @@ class Handler(SimpleHTTPRequestHandler):
         if ctype == "ephemeral" and not str(p.get("wo") or "").strip():
             return self._json(400, {"ok": False, "error": "闭环型分身必须挂 WO（§15 归因）"})
         import subprocess
-        cmd = ["python3", "/home/cx/dptest/tools/clone-create.py", "--clone-id", cid,
+        cmd = ["python3", os.path.join(SW_ROOT, "tools/clone-create.py"), "--clone-id", cid,
                "--type", ctype, "--role", role,
                "--scope", str(p.get("scope") or "cog")]
         if p.get("wo"):
@@ -1739,13 +1827,13 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:
             routes = []
         try:
-            probe = json.load(open(os.path.join(os.path.dirname(ROOT), "reports", "clone-probe.json"), encoding="utf-8"))
+            probe = json.load(open(os.path.join(LEDGER_ROOT, "reports", "clone-probe.json"), encoding="utf-8"))
         except Exception:
             probe = {"sessions": []}
         probe_by_sid = {s.get("sid"): s for s in probe.get("sessions", [])}
 
         try:
-            cl = json.load(open(os.path.join(os.path.dirname(ROOT), "config", "agnet", "clones.json"), encoding="utf-8"))
+            cl = json.load(open(os.path.join(LEDGER_ROOT, "config", "agnet", "clones.json"), encoding="utf-8"))
         except Exception:
             cl = {"clones": []}
 
@@ -1791,7 +1879,7 @@ class Handler(SimpleHTTPRequestHandler):
         import urllib.request
         rows = []
         try:
-            cl = json.load(open(os.path.join(os.path.dirname(ROOT), "config", "agnet", "clones.json"), encoding="utf-8"))
+            cl = json.load(open(os.path.join(LEDGER_ROOT, "config", "agnet", "clones.json"), encoding="utf-8"))
         except Exception:
             cl = {"clones": []}
         for c in cl.get("clones", []):
@@ -1820,7 +1908,7 @@ class Handler(SimpleHTTPRequestHandler):
     def _agent_list(self):
         """AGENT LIST 编制表（缺口①）：席位 → 档位模型 → token成本来源。真源 reports/agent-list.csv；不重算路由。"""
         import csv, json, datetime as dtm; 
-        path = "/home/cx/dptest/reports/agent-list.csv"
+        path = os.path.join(LEDGER_ROOT, "reports/agent-list.csv")
         try:
             with open(path, encoding="utf-8") as f: rows = list(csv.DictReader(f))
             return {"generated": dtm.datetime.now().isoformat(), "source": "reports/agent-list.csv (SmartAG registry + seat-map.json 去重口径)", "total": len(rows), "unique_seats": len({r.get("seat") for r in rows if r.get("seat")}), "rows": rows}
@@ -1835,7 +1923,7 @@ class Handler(SimpleHTTPRequestHandler):
             return cached[1]
         try:
             out = subprocess.check_output(
-                ["python3", "/home/cx/dptest/tools/chenkelao-session-scan.py", "--json"],
+                ["python3", os.path.join(SW_ROOT, "tools/chenkelao-session-scan.py"), "--json"],
                 timeout=25,
                 stderr=subprocess.DEVNULL,
             )
@@ -1849,8 +1937,7 @@ class Handler(SimpleHTTPRequestHandler):
         """缺口②：专家交付件署名账本。真源 reports/expert-signature-ledger.jsonl；现场回放哈希，不写签字。"""
         import hashlib
         import datetime as dtm
-        path = "/home/cx/dptest/reports/expert-signature-ledger.jsonl"
-        base = "/home/cx/dptest"
+        path = os.path.join(LEDGER_ROOT, "reports", "expert-signature-ledger.jsonl")  # TSK-DEL-0975：台账根
         rows = []
         try:
             for line in open(path, encoding="utf-8"):
@@ -1863,7 +1950,7 @@ class Handler(SimpleHTTPRequestHandler):
                     rec["replay"] = "meta"
                     rows.append(rec)
                     continue
-                fp = os.path.join(base, art)
+                fp = _resolve_both_roots(art)  # TSK-DEL-0975：art 可能在软件根(docs/)也可能在台账根(reports/)
                 if not os.path.isfile(fp):
                     rec["replay"] = "missing"
                     rec["sha256_now"] = ""
@@ -1990,7 +2077,7 @@ class Handler(SimpleHTTPRequestHandler):
         用于资源列表筛选：编制外的临时会话默认屏蔽（总裁 2026-10-12 指令）。"""
         seats = set(self._seats())
         try:
-            cl = json.load(open(os.path.join(os.path.dirname(ROOT), "config", "agnet", "clones.json"), encoding="utf-8"))
+            cl = json.load(open(os.path.join(LEDGER_ROOT, "config", "agnet", "clones.json"), encoding="utf-8"))
             for c in cl.get("clones", []):
                 seats.add(c.get("clone_id"))
                 seats.add(c.get("seat"))
@@ -2023,7 +2110,7 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:
             names = {}
         price = {}
-        pp = os.path.join(DATA, "pricing.json")
+        pp = PRICING_FILE
         if os.path.exists(pp):
             try:
                 price = json.load(open(pp, encoding="utf-8")).get("models", {})
@@ -2035,7 +2122,7 @@ class Handler(SimpleHTTPRequestHandler):
             sid = (r.get("session") or "").replace("session-", "")
             ledger[sid] = r
         conc = {}
-        cp = os.path.join(ROOT, "..", "tools", "concurrency-overlap-result.json")
+        cp = os.path.join(SW_ROOT, "tools", "concurrency-overlap-result.json")  # TSK-DEL-0975：工具写出结果 → 软件根（与 3824/6878/6963 同源）
         try:
             for c in json.load(open(cp, encoding="utf-8")):
                 conc[c.get("backend") or "?"] = c
@@ -2183,7 +2270,7 @@ class Handler(SimpleHTTPRequestHandler):
                 want[os.path.splitext(k)[0]] = src
         try:
             import subprocess
-            head = subprocess.run(["git", "-C", "/home/cx/dptest", "rev-parse", "HEAD"],
+            head = subprocess.run(["git", "-C", SW_ROOT, "rev-parse", "HEAD"],
                                   capture_output=True, timeout=8, text=True).stdout.strip()
         except Exception:
             head = ""
@@ -2209,7 +2296,7 @@ class Handler(SimpleHTTPRequestHandler):
                     from collections import Counter
                     # core.quotepath=false：否则中文路径被 git 转成 \351\234\200 八进制转义，
                     # 计数全为 0（实测 27 篇里 16 篇错）。批量算版本号最容易踩这个坑。
-                    r = subprocess.run(["git", "-C", "/home/cx/dptest", "-c", "core.quotepath=false",
+                    r = subprocess.run(["git", "-C", SW_ROOT, "-c", "core.quotepath=false",
                                         "log", "--pretty=format:", "--name-only", "--"] + paths,
                                        capture_output=True, timeout=60, text=True)
                     cnt = Counter(x for x in (r.stdout or "").splitlines() if x.strip())
@@ -2217,7 +2304,7 @@ class Handler(SimpleHTTPRequestHandler):
                         src = want.get(n)
                         if not src:
                             continue
-                        rel = src[len("/home/cx/dptest/"):] if src.startswith("/home/cx/dptest/") else src
+                        rel = src[len(SW_ROOT) + 1:] if src.startswith(SW_ROOT + "/") else src  # TSK-DEL-0975：文档在软件仓
                         if cnt.get(rel):
                             m[n] = "v" + str(cnt[rel])
                 except Exception:
@@ -2313,7 +2400,7 @@ class Handler(SimpleHTTPRequestHandler):
                          "severities": sorted({str(x.get("severity")) for x in a}), "status": st,
                          "signed": signed, "version": _ver.get(d)})
         ccb = []
-        cdir = "/home/cx/dptest/reports/ccb"
+        cdir = os.path.join(LEDGER_ROOT, "reports/ccb")
         if os.path.isdir(cdir):
             for f in sorted(os.listdir(cdir)):
                 if f.endswith(".json") and not f.startswith("_"):
@@ -2396,7 +2483,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def _ccb_list(self):
         out = []
-        cdir = "/home/cx/dptest/reports/ccb"
+        cdir = os.path.join(LEDGER_ROOT, "reports/ccb")
         if os.path.isdir(cdir):
             for f in sorted(os.listdir(cdir)):
                 if f.endswith(".json") and not f.startswith("_"):
@@ -2409,7 +2496,7 @@ class Handler(SimpleHTTPRequestHandler):
     def _run_approval(self, args):
         import subprocess
         try:
-            r = subprocess.run(["python3", "/home/cx/dptest/tools/feishu-bridge/approval-sign.py"] + args,
+            r = subprocess.run(["python3", os.path.join(SW_ROOT, "tools/feishu-bridge/approval-sign.py")] + args,
                                capture_output=True, timeout=60, text=True)
             out = (r.stdout or "").strip()
             try:
@@ -2437,7 +2524,7 @@ class Handler(SimpleHTTPRequestHandler):
         rec = {"ts": now_iso(), "ccb": str(p["id"])[:120], "initiated_by": by,
               "ua": str(self.headers.get("User-Agent") or "")[:120], "ok": True}
         try:
-            with open("/home/cx/dptest/reports/approval-initiators.jsonl", "a", encoding="utf-8") as f:
+            with open(os.path.join(LEDGER_ROOT, "reports/approval-initiators.jsonl"), "a", encoding="utf-8") as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
         except Exception:
             pass
@@ -2459,7 +2546,7 @@ class Handler(SimpleHTTPRequestHandler):
         verdict = str(p.get("verdict") or "").strip()
         if verdict not in ("Go", "No-Go", "条件Go", "revert"):
             return self._json(400, {"ok": False, "error": "verdict 必须是 Go / No-Go / 条件Go / revert"})
-        cdir = "/home/cx/dptest/reports/ccb"
+        cdir = os.path.join(LEDGER_ROOT, "reports/ccb")
         fp = os.path.join(cdir, str(p["id"]) + ".json")
         if not os.path.exists(fp):
             return self._json(404, {"ok": False, "error": "CCB 项不存在"})
@@ -2658,7 +2745,7 @@ class Handler(SimpleHTTPRequestHandler):
     def _post_ruling_choice(self):
         """总裁裁决（TR2 §1.3，校验序固定）：
         1) by 必填 400 → 2) 非总裁 403（记 audit denied，不记账）
-        3) choice∉{A,B,C,驳回} 422 → 4) id 必填 400 / 目标项不存在 404
+        3) id 必填 400 / choice∉卡面options∪{驳回} 422（2026-12-10 动态白名单）→ 4) 目标项不存在 404
         5) base_rev 不符 409（不写、不备份，回 current_rev+current_item）
         6) pending_flock：追加 ruling-signs → 回写 pending-rulings 项
            （status=ruled / status_text=已裁决·<choice>·<by>·<ts> / ruling{choice,by,at,note}）
@@ -2677,12 +2764,6 @@ class Handler(SimpleHTTPRequestHandler):
                       result="denied", note="非总裁席裁决被拒")
             return self._json(403, {"ok": False, "code": "FORBIDDEN",
                                     "error": "仅总裁席可裁决（%s 非总裁）" % by})
-        choice = str(p.get("choice") or "").strip()
-        if choice.upper() in ("A", "B", "C"):
-            choice = choice.upper()
-        if choice not in ("A", "B", "C", "驳回"):
-            return self._json(422, {"ok": False, "code": "UNPROCESSABLE",
-                                    "error": "choice 必须∈ A/B/C/驳回"})
         rid = str(p.get("id") or "").strip()
         if not rid:
             return self._json(400, {"ok": False, "code": "BAD_REQUEST", "error": "id 必填"})
@@ -2691,6 +2772,19 @@ class Handler(SimpleHTTPRequestHandler):
             "TR2-ARCH-cog/HLD-L1-L3.md": "TSK-DEC-0029",
         }
         rid = _ID_MAP.get(rid, rid)
+        # 2026-12-10 修复：choice 白名单跟卡面 options[] 走（卡可自定义 A/B/C/D/…），
+        # 旧硬白名单 A/B/C/驳回 导致总裁在 4 选项卡选 D 被 422。目标找不到回落旧白名单。
+        choice = str(p.get("choice") or "").strip()
+        opts = _card_options_for_rid(rid)
+        allowed = (_option_choice_keys(opts) | {"驳回"}) if opts else {"A", "B", "C", "驳回"}
+        cu = choice.upper()
+        if len(cu) == 1 and cu in allowed:
+            choice = cu
+        elif choice not in allowed:
+            return self._json(422, {"ok": False, "code": "UNPROCESSABLE",
+                                    "error": "choice 必须∈ %s" % "/".join(sorted(allowed))})
+        if isinstance(opts, list):
+            p["_card_opts"] = opts  # 复用已扫卡面，_post_rule_from_task 不再二次扫大 registry
         # 2026-11-05 修复：TSK-* 事务单走 task-registry 写路径（数据已迁 registry）
         # 2026-11-06 修复：传入已解析的 body p，避免 _post_rule_from_task 二次读 rfile 导致挂死
         if rid.startswith("TSK-"):
@@ -2732,7 +2826,7 @@ class Handler(SimpleHTTPRequestHandler):
     def _post_rule_from_task(self, p=None):
         """总裁裁决（事务单模式，2026-11-04 总裁定）：
         总裁台=事务单视图。总裁选择→写回 task-registry.jsonl 的 ruling 字段。
-        请求体: {task_id, choice(A/B/C/驳回), by, note?}
+        请求体: {task_id, choice(合法值=卡面 options[] 前导字母∪驳回，2026-12-10 起动态), by, note?}
         写回: task.ruling = {status:"decided", decision:choice, by, at, note}
         p: 已解析的 body（从 _post_ruling_choice 传入时避免二次读 rfile）
         """
@@ -2745,15 +2839,23 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(400, {"ok": False, "code": "BAD_REQUEST", "error": "by 必填"})
         if not self._actor_is_president() and not _president_token_ok(self.headers):
             return self._json(403, {"ok": False, "code": "FORBIDDEN", "error": "仅总裁可裁决"})
-        choice = str(p.get("choice") or "").strip().upper()
-        if choice not in ("A", "B", "C", "驳回"):
-            return self._json(422, {"ok": False, "code": "UNPROCESSABLE", "error": "choice 必须∈ A/B/C/驳回"})
         task_id = str(p.get("task_id") or "").strip()
         if not task_id:
             return self._json(400, {"ok": False, "code": "BAD_REQUEST", "error": "task_id 必填"})
+        # 2026-12-10 修复：同 _post_ruling_choice，choice 白名单跟卡面 options[] 走
+        choice = str(p.get("choice") or "").strip()
+        _pre = p.get("_card_opts")
+        opts = _pre if isinstance(_pre, list) else _card_options_for_rid(task_id)
+        allowed = (_option_choice_keys(opts) | {"驳回"}) if opts else {"A", "B", "C", "驳回"}
+        cu = choice.upper()
+        if len(cu) == 1 and cu in allowed:
+            choice = cu
+        elif choice not in allowed:
+            return self._json(422, {"ok": False, "code": "UNPROCESSABLE",
+                                    "error": "choice 必须∈ %s" % "/".join(sorted(allowed))})
 
         # 0344：生产=正式台账；测试/回归可经 JIANGHU_TASK_REGISTRY 指向临时账本（不影响线上数据）
-        reg_path = os.environ.get("JIANGHU_TASK_REGISTRY") or "/home/cx/dptest/data/task-registry.jsonl"
+        reg_path = os.environ.get("JIANGHU_TASK_REGISTRY") or os.path.join(LEDGER_ROOT, "data/task-registry.jsonl")
         if not os.path.isfile(reg_path):
             return self._json(404, {"ok": False, "code": "NOT_FOUND", "error": "task-registry.jsonl 不存在"})
 
@@ -3162,7 +3264,7 @@ class Handler(SimpleHTTPRequestHandler):
         # ─── 旧路径（fallback）───
         tasks = []
         # Source 0: task-registry.jsonl (主数据源，新规范)
-        reg_file = "/home/cx/dptest/data/task-registry.jsonl"
+        reg_file = os.path.join(LEDGER_ROOT, "data/task-registry.jsonl")
         if os.path.exists(reg_file):
             latest = {}
             for line in open(reg_file, encoding="utf-8"):
@@ -3197,7 +3299,7 @@ class Handler(SimpleHTTPRequestHandler):
                     "channel": t.get("channel", ""),
                 })
         # Source 1: task-assignments.jsonl (review/closure tasks)
-        ta_file = "/home/cx/dptest/reports/task-assignments.jsonl"
+        ta_file = os.path.join(LEDGER_ROOT, "reports/task-assignments.jsonl")
         if os.path.exists(ta_file):
             for line in open(ta_file, encoding="utf-8"):
                 if not line.strip():
@@ -3403,7 +3505,7 @@ class Handler(SimpleHTTPRequestHandler):
                 pass
 
         # Violations (last 24h)
-        viol_file = os.path.join("/home/cx/dptest", "reports", "governance-violations.jsonl")
+        viol_file = os.path.join(LEDGER_ROOT, "reports", "governance-violations.jsonl")
         if os.path.exists(viol_file):
             try:
                 # WO-DEV-04 ④：cutoff 真用起来（旧实现算了 cutoff 却只看 lines[-50:] ⇒ 名实不符）
@@ -3435,7 +3537,7 @@ class Handler(SimpleHTTPRequestHandler):
                 pass
 
         # Last enforcement run
-        log_file = os.path.join("/home/cx/dptest", "reports", "governance-enforce.log")
+        log_file = os.path.join(LEDGER_ROOT, "reports", "governance-enforce.log")
         if os.path.exists(log_file):
             try:
                 lines = open(log_file, encoding="utf-8").readlines()
@@ -3448,7 +3550,7 @@ class Handler(SimpleHTTPRequestHandler):
         # ★ 2026-11-29T15:0x（陈方弦 §四①）：`.jsonl` 后缀承诺"一行一个对象"，而这件原先是
         #   pretty-print 的单对象 ⇒ 按行读必崩。写入侧已拆成 .json（汇总）+ .jsonl（真逐行）；
         #   读侧优先 .json，缺了再回退老路径（不改历史文件，只改读法）。
-        _qbase = os.path.join("/home/cx/dptest", "reports", "vp-task-queue")
+        _qbase = os.path.join(LEDGER_ROOT, "reports", "vp-task-queue")
         queue_file = _qbase + ".json"
         if not os.path.exists(queue_file):
             queue_file = _qbase + ".jsonl"
@@ -3465,7 +3567,7 @@ class Handler(SimpleHTTPRequestHandler):
 
         # IPD plan check status
         ipd_checks = []
-        ipd_dir = os.path.join("/home/cx/dptest", "reports", "ipd-plan-checks")
+        ipd_dir = os.path.join(LEDGER_ROOT, "reports", "ipd-plan-checks")
         if os.path.isdir(ipd_dir):
             for fn in sorted(os.listdir(ipd_dir))[-3:]:
                 if fn.endswith(".json"):
@@ -3503,7 +3605,7 @@ class Handler(SimpleHTTPRequestHandler):
         # ① 违规台账近 7 天
         cut7 = _dtm.datetime.now() - _dtm.timedelta(days=7)
         count7, per_rule = 0, {}
-        vpath = "/home/cx/dptest/reports/governance-violations.jsonl"
+        vpath = os.path.join(LEDGER_ROOT, "reports/governance-violations.jsonl")
         try:
             with open(vpath, encoding="utf-8") as fh:
                 for line in fh:
@@ -3559,7 +3661,7 @@ class Handler(SimpleHTTPRequestHandler):
         # ③ ipd-plan-check 最近一次结果（按项目匹配）
         ipd_rows = []
         try:
-            for fp in sorted(_glob.glob("/home/cx/dptest/reports/ipd-plan-checks/*.json"))[-10:]:
+            for fp in sorted(_glob.glob(os.path.join(LEDGER_ROOT, "reports/ipd-plan-checks/*.json")))[-10:]:
                 try:
                     ipd_rows.append(json.load(open(fp, encoding="utf-8")))
                 except Exception:
@@ -3604,7 +3706,7 @@ class Handler(SimpleHTTPRequestHandler):
         Web 进程只读 data/health/provider-perf.json，不在这里跑扫描。
         """
         import os as _os, json as _json, time as _time
-        fp = "/home/cx/dptest/data/health/provider-perf.json"
+        fp = os.path.join(LEDGER_ROOT, "data/health/provider-perf.json")
         st = _os.stat(fp)
         with open(fp, encoding="utf-8") as f:
             data = _json.load(f)
@@ -3621,7 +3723,7 @@ class Handler(SimpleHTTPRequestHandler):
         因此 8300 / DSH 看板 / 我的巡检 三处必然同 ts 同值。
         """
         import os as _os, json as _json, time as _time
-        fp = "/home/cx/dptest/data/health/snapshot.json"
+        fp = os.path.join(LEDGER_ROOT, "data/health/snapshot.json")
         try:
             st = _os.stat(fp)
             with open(fp, encoding="utf-8") as f:
@@ -3743,7 +3845,7 @@ class Handler(SimpleHTTPRequestHandler):
 
         # ---- 性能口径（未实测要明写，不能拿配置当可用）----
         try:
-            with open("/home/cx/dptest/tools/concurrency-overlap-result.json", encoding="utf-8") as f:
+            with open(os.path.join(SW_ROOT, "tools/concurrency-overlap-result.json"), encoding="utf-8") as f:
                 runs = json.load(f)
             runs = runs if isinstance(runs, list) else [runs]
             ok = [d for d in runs if d.get("multi", {}).get("failures") == 0
@@ -3765,7 +3867,7 @@ class Handler(SimpleHTTPRequestHandler):
 
         # ---- 停用状态（避免过期规则继续出现在看板上）----
         try:
-            with open("/home/cx/dptest/data/strata-decommission.json", encoding="utf-8") as f:
+            with open(os.path.join(LEDGER_ROOT, "data/strata-decommission.json"), encoding="utf-8") as f:
                 dc = json.load(f)
             out["decommission"]["strata"] = {"status": dc.get("status"), "ruling": dc.get("ruling")}
         except Exception:
@@ -3784,14 +3886,14 @@ class Handler(SimpleHTTPRequestHandler):
 
         B1（TSK-DEL-20261190）最小合并：编制态 × runtime 实时态。
         缺 runtime 或该席无 session → offline，不再一律硬编码 active。
-        runtime 真源用工作区绝对路径（DATA 在副本场景指向副本 data 目录，会全判 offline）。
+        runtime 只读台账根 reviews-site/data/resourceboard-runtime.json。
+        文件不在（空骨架台账）就保持空 runtime，席位走 offline。
+        不回退到放脚本的检出。
         """
         seats = []
         _runtime, _rt_at, _device = {}, None, None
         try:
-            _rt_file = "/home/cx/dptest/reviews-site/data/resourceboard-runtime.json"
-            if not os.path.exists(_rt_file):
-                _rt_file = os.path.join(DATA, "resourceboard-runtime.json")
+            _rt_file = os.path.join(LEDGER_ROOT, "reviews-site/data/resourceboard-runtime.json")
             _raw = json.load(open(_rt_file, encoding="utf-8"))
             _runtime = _raw.get("seats") or {}
             _rt_at = _raw.get("collected_at")
@@ -3894,7 +3996,7 @@ class Handler(SimpleHTTPRequestHandler):
         # ⇒ 4 个分身挤 1 行、23 席结构上恒 offline、身份错了照样显示 online（今晚 22:11 事故即如此）。
         # 新口径：主轴 = config/agnet/clones.json（每分身一行）+ 会话文件 mtime + injection-status.json。
         try:
-            _clones_fp = "/home/cx/dptest/config/agnet/clones.json"
+            _clones_fp = os.path.join(LEDGER_ROOT, "config/agnet/clones.json")
             _cl = json.load(open(_clones_fp, encoding="utf-8")).get("clones") or []
         except Exception:
             _cl = []
@@ -3906,7 +4008,7 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception:
                 _snap, _snap_gen = {}, "?"
             try:
-                _inj_doc = json.load(open("/home/cx/dptest/reports/injection-status.json", encoding="utf-8"))
+                _inj_doc = json.load(open(os.path.join(LEDGER_ROOT, "reports/injection-status.json"), encoding="utf-8"))
                 _inj = _inj_doc.get("clones") or {}
                 _inj_ts = _inj_doc.get("ts")
             except Exception:
@@ -3918,7 +4020,7 @@ class Handler(SimpleHTTPRequestHandler):
             # 插件加载时刻：晚于它的会话才可能带上新注入；早于它的"注入不全"是旧会话，下一轮自动恢复
             _plugin_ts = 0.0
             try:
-                _l1l2 = open("/home/cx/dptest/reports/l1l2-live.log", encoding="utf-8", errors="replace").read()
+                _l1l2 = open(os.path.join(LEDGER_ROOT, "reports/l1l2-live.log"), encoding="utf-8", errors="replace").read()
                 for _ln in _l1l2.strip().splitlines()[::-1]:
                     if "插件已加载" in _ln:
                         import datetime as _dt
@@ -3990,9 +4092,9 @@ class Handler(SimpleHTTPRequestHandler):
             if not seat_id:
                 return None
             latest = 0.0
-            # 注意：本模块 DATA = reviews-site/data（站点数据），席位工作目录在 /home/cx/dptest/data，
+            # 注意：本模块 DATA = reviews-site/data（站点数据），席位工作目录在台账根 data/ 下，
             # 两者不同 —— 用错会全落空（2026-11-18 实测踩到：全部显示「—」）。
-            _ws_data = "/home/cx/dptest/data"
+            _ws_data = os.path.join(LEDGER_ROOT, "data")
             _parts = str(seat_id).split("-")
             cands = [str(seat_id), str(seat_id).replace("-", "")]
             # 面板 seat id 形如 chen-zhengqi-te，而工作区目录是 chenzhengqi（姓名段不带后缀）
@@ -4020,7 +4122,7 @@ class Handler(SimpleHTTPRequestHandler):
 
         _owner_latest = {}
         try:
-            with open(os.path.join("/home/cx/dptest/data", "task-registry.jsonl"), encoding="utf-8") as _f:
+            with open(os.path.join(os.path.join(LEDGER_ROOT, "data"), "task-registry.jsonl"), encoding="utf-8") as _f:
                 for _line in _f:
                     _line = _line.strip()
                     if not _line:
@@ -4082,10 +4184,10 @@ class Handler(SimpleHTTPRequestHandler):
         """上下文构成：读 context-monitor 采的 reports/context-stats.jsonl（每会话取最新一条）。
         不在请求里解压会话日志（单个会话 40MB+，会把请求拖死）。"""
         import datetime as _dt
-        fp = "/home/cx/dptest/reports/context-stats.jsonl"
+        fp = os.path.join(LEDGER_ROOT, "reports/context-stats.jsonl")
         names = {}
         try:
-            roster = json.load(open("/home/cx/dptest/config/dispatch/roster.json", encoding="utf-8"))
+            roster = json.load(open(os.path.join(LEDGER_ROOT, "config/dispatch/roster.json"), encoding="utf-8"))
             for a in roster.get("ags", []):
                 if a.get("session_id"):
                     names[a["session_id"]] = a.get("name") or a.get("id")
@@ -4117,8 +4219,14 @@ class Handler(SimpleHTTPRequestHandler):
                 "system": d.get("system_tokens", 0),
                 "tools": d.get("tools_tokens", 0),
                 "rules": d.get("rules_tokens", 0),
-                "skills": 0,
+                "skills": d.get("skills_tokens", 0),
                 "conversation": d.get("conversation_tokens", 0),
+                "input_tokens": d.get("input_tokens", 0),
+                "cache_read_tokens": d.get("cache_read_tokens", 0),
+                "output_tokens": d.get("output_tokens", 0),
+                "suspect": bool(d.get("suspect", False)),
+                "turns": d.get("turns", 0),
+                "model": d.get("model", ""),
                 "ts": d.get("ts"),
             })
         rows.sort(key=lambda x: -x["prompt_tokens"])
@@ -4126,7 +4234,7 @@ class Handler(SimpleHTTPRequestHandler):
         return {"updatedAt": now, "window": 1048576, "sessions": rows[:20]}
 
     # ---------- 总裁裁决项规范（RUL-ITEM/v1，2026-11-04 总裁裁决工作台三硬伤） ----------
-    RUL_REWRITE_FILE = os.path.join("/home/cx/dptest", "reports", "president-rulings-rewrite.json")
+    RUL_REWRITE_FILE = os.path.join(LEDGER_ROOT, "reports", "president-rulings-rewrite.json")
 
     # ---------- 六要素 note 解析（TSK-GRV-0339 · 总裁 2026-11-17 23:5x 裁定「六要素+每选项后果」） ----------
     # 台账 note 是唯一合法上台入口（tools/stage-president-item.py）写入的内容；
@@ -4253,9 +4361,10 @@ class Handler(SimpleHTTPRequestHandler):
         wos = read_rows(WO_FILE)
         items = []
         # 拟答复草稿真源：docs/cog/replies/*.md，由 tools/decision-sheet.py 机械抽取留痕登记。
+        # 与 /api/decision-sheet 同一份：台账 reports/decision-sheet.json。文件不在就空表，不回退 reviews-site/data 那份。
         ds_by_seq = {}
         try:
-            ds = json.load(open(os.path.join(DATA, "decision-sheet.json"), encoding="utf-8"))
+            ds = json.load(open(os.path.join(LEDGER_ROOT, "reports/decision-sheet.json"), encoding="utf-8"))
             ds_by_seq = {r["seq"]: r for r in ds.get("rows", [])}
         except Exception:
             ds_by_seq = {}
@@ -4263,7 +4372,7 @@ class Handler(SimpleHTTPRequestHandler):
         # 总裁裁决（2026-10-12）：闭环须「独立席复核」。复核证据真源：
         # reports/reply-review-2026-10-12.jsonl（独立复核席 ipd-verifier 产出）。
         rv_by_seq = {}
-        rv_path = "/home/cx/dptest/reports/reply-review-2026-10-12.jsonl"
+        rv_path = os.path.join(LEDGER_ROOT, "reports/reply-review-2026-10-12.jsonl")
         if os.path.isfile(rv_path):
             for line in open(rv_path, encoding="utf-8"):
                 line = line.strip()
@@ -4275,7 +4384,7 @@ class Handler(SimpleHTTPRequestHandler):
                 except Exception:
                     pass
         # 历史 11 条闭环的独立复核证据在另一份台账（评审席 chenzhenggu 产出）
-        rv_path2 = "/home/cx/dptest/reports/closure-review-2026-10-12.jsonl"
+        rv_path2 = os.path.join(LEDGER_ROOT, "reports/closure-review-2026-10-12.jsonl")
         if os.path.isfile(rv_path2):
             for line in open(rv_path2, encoding="utf-8"):
                 line = line.strip()
@@ -4288,7 +4397,7 @@ class Handler(SimpleHTTPRequestHandler):
                     pass
 
         # 1) 待签裁决：CCB 项 verdict 为空
-        cdir = "/home/cx/dptest/reports/ccb"
+        cdir = os.path.join(LEDGER_ROOT, "reports/ccb")
         if os.path.isdir(cdir):
             for f in sorted(os.listdir(cdir)):
                 if f.endswith(".json") and not f.startswith("_"):
@@ -4561,7 +4670,7 @@ class Handler(SimpleHTTPRequestHandler):
         # 1e) AGENT LIST 编制表落格（总裁缺口①，2026-10-17）：表已生成并落格到真源文件，但此前未进 president-todo ⇒ 工作台看不到。本条直接挂表本身，不另建单（§15）。数据从 CSV 真源动态读取，不硬编码。待裁定项仍走 pending-rulings RUL-20261015-4。
         try:
             import csv as _csv_mod
-            with open("/home/cx/dptest/reports/agent-list.csv", encoding="utf-8") as f:
+            with open(os.path.join(LEDGER_ROOT, "reports/agent-list.csv"), encoding="utf-8") as f:
                 rows = list(_csv_mod.DictReader(f))
             if rows:
                 seats = sorted({r.get("seat", "") for r in rows if r.get("seat")})[:3] + ["…"]
@@ -4571,7 +4680,7 @@ class Handler(SimpleHTTPRequestHandler):
 
         # 1f) 专家交付件署名元数据（总裁缺口②）：账本已落，之前未进 president-todo。直接挂表本身，不另建质量单。
         try:
-            _led = "/home/cx/dptest/reports/expert-signature-ledger.jsonl"
+            _led = os.path.join(LEDGER_ROOT, "reports/expert-signature-ledger.jsonl")
             _arts = []
             for _line in open(_led, encoding="utf-8"):
                 _line = _line.strip()
@@ -5073,7 +5182,7 @@ class Handler(SimpleHTTPRequestHandler):
         # 现统一写「待VP补全」队列 pending-format-fix.jsonl（与入口拒绝同文件，一处查），
         # 按 (id+reason) 24h 去重，防工作台轮询重复落行。
         try:
-            _pfq = "/home/cx/dptest/reports/pending-format-fix.jsonl"
+            _pfq = os.path.join(LEDGER_ROOT, "reports/pending-format-fix.jsonl")
             _seen_keys = set()
             if os.path.isfile(_pfq):
                 _cut = datetime.datetime.now().timestamp() - 86400
@@ -5118,7 +5227,7 @@ class Handler(SimpleHTTPRequestHandler):
         _clone_names = {}
         try:
             import json as _json_m
-            _cl = _json_m.load(open("/home/cx/dptest/config/agnet/clones.json", encoding="utf-8"))
+            _cl = _json_m.load(open(os.path.join(LEDGER_ROOT, "config/agnet/clones.json"), encoding="utf-8"))
             _cl = _cl.get("clones") if isinstance(_cl, dict) else _cl
             for _c in (_cl or []):
                 if not isinstance(_c, dict):
@@ -5418,7 +5527,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(400, {"ok": False, "error": "id 必填"})
         import subprocess
         try:
-            r = subprocess.run(["python3", "/home/cx/dptest/tools/feishu-bridge/meeting-room.py",
+            r = subprocess.run(["python3", os.path.join(SW_ROOT, "tools/feishu-bridge/meeting-room.py"),
                                 "--id", str(p["id"])], capture_output=True, timeout=60, text=True)
             out = (r.stdout or "").strip()
             try:
@@ -5744,10 +5853,10 @@ class Handler(SimpleHTTPRequestHandler):
             m["decisions"] = summary["decisions"]
             m["minutes"] = minutes_md
             self._meeting_write(rows)
-            minutes_path = "/home/cx/dptest/reports/" + str(mid) + "-minutes.md"
+            minutes_path = os.path.join(LEDGER_ROOT, "reports/") + str(mid) + "-minutes.md"
             minutes_err = ""
             try:
-                os.makedirs("/home/cx/dptest/reports", exist_ok=True)
+                os.makedirs(os.path.join(LEDGER_ROOT, "reports"), exist_ok=True)
                 with open(minutes_path, "w", encoding="utf-8") as f:
                     f.write(minutes_md)
             except Exception as e:
@@ -5763,8 +5872,8 @@ class Handler(SimpleHTTPRequestHandler):
         价目表本身复算不出账单（见 tools/price-reconcile.py），所以同时给出表算值供对照。
         2026-11-20 总裁令：看板必须能直接看到"钱怎么分到三档"。"""
         try:
-            with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                   "reports/usage/latest.json"), encoding="utf-8") as f:
+            with open(os.path.join(LEDGER_ROOT, "reports/usage/latest.json"),  # TSK-DEL-0975：台账 → 台账根（原 __file__ 派生根，env 不生效）
+                      encoding="utf-8") as f:
                 d = json.load(f)
         except Exception:
             return None
@@ -5825,8 +5934,7 @@ class Handler(SimpleHTTPRequestHandler):
     def _usage_per_ag_summary(self):
         """按分身/对账/TOP3/浪费 的汇总块（tools/usage-per-ag.py 生成的 per-ag-summary.json）"""
         import json as _j
-        fp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                          "reports/usage/per-ag-summary.json")
+        fp = os.path.join(LEDGER_ROOT, "reports/usage/per-ag-summary.json")  # TSK-DEL-0975：台账 → 台账根
         try:
             with open(fp, encoding="utf-8") as f:
                 return _j.load(f)
@@ -5843,8 +5951,7 @@ class Handler(SimpleHTTPRequestHandler):
         dfrom = (qs.get("from") or [None])[0]
         dto = (qs.get("to") or [None])[0]
         by = (qs.get("by") or ["ag"])[0]
-        fp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                          "reports/usage/per-ag.jsonl")
+        fp = os.path.join(LEDGER_ROOT, "reports/usage/per-ag.jsonl")  # TSK-DEL-0975：台账 → 台账根
         rows = []
         try:
             with open(fp, encoding="utf-8") as f:
@@ -5895,7 +6002,7 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:
             routes = []
         price = {}
-        pp = os.path.join(DATA, "pricing.json")
+        pp = PRICING_FILE
         if os.path.exists(pp):
             try:
                 price = json.load(open(pp, encoding="utf-8"))
@@ -6033,7 +6140,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def _audit(self, doc, tok, result):
         try:
-            with open("/home/cx/dptest/reports/doc-access.log.jsonl", "a", encoding="utf-8") as f:
+            with open(os.path.join(LEDGER_ROOT, "reports/doc-access.log.jsonl"), "a", encoding="utf-8") as f:
                 f.write(json.dumps({"ts": now_iso(), "doc": doc, "tok": tok[:8], "result": result}, ensure_ascii=False) + "\n")
         except Exception:
             pass
@@ -6182,7 +6289,7 @@ class Handler(SimpleHTTPRequestHandler):
     _IA_DEP_CACHE = {"mtime": None, "names": set()}
 
     def _ia_deprecated(self):
-        reg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data/gui/pages.json")
+        reg = os.path.join(LEDGER_ROOT, "data/gui/pages.json")  # TSK-DEL-0975：台账 → 台账根
         try:
             m = os.path.getmtime(reg)
         except OSError:
@@ -6267,17 +6374,17 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.startswith("/api/summary"):
             return self._json(200, self._summary())
         if self.path.startswith("/api/decision-sheet"):
-            fp = "/home/cx/dptest/reports/decision-sheet.json"
+            fp = os.path.join(LEDGER_ROOT, "reports/decision-sheet.json")
             if not os.path.exists(fp):
                 return self._json(404, {"error": "裁决表未生成：运行 tools/decision-sheet.py"})
             return self._json(200, json.load(open(fp, encoding="utf-8")))
         if self.path.startswith("/api/gov-drift"):
-            fp = "/home/cx/dptest/reports/gov-drift.json"
+            fp = os.path.join(LEDGER_ROOT, "reports/gov-drift.json")
             if not os.path.exists(fp):
                 return self._json(404, {"error": "gov-drift 未生成：运行 tools/gov-drift.py"})
             return self._json(200, json.load(open(fp, encoding="utf-8")))
         if self.path.startswith("/api/provenance"):
-            fp = "/home/cx/dptest/reports/provenance-sidecar.jsonl"
+            fp = os.path.join(LEDGER_ROOT, "reports/provenance-sidecar.jsonl")
             if not os.path.exists(fp):
                 return self._json(404, {"error": "provenance 侧车未生成：运行 tools/provenance-sidecar.py"})
             rows = [json.loads(l) for l in open(fp, encoding="utf-8") if l.strip()]
@@ -6293,23 +6400,23 @@ class Handler(SimpleHTTPRequestHandler):
                 "detail": wo[:20] + qa[:20],
             })
         if self.path.startswith("/api/share-status"):
-            fp = "/home/cx/dptest/reports/share-status.json"
+            fp = os.path.join(LEDGER_ROOT, "reports/share-status.json")
             if not os.path.exists(fp):
                 return self._json(200, {"gateway_reachable": False, "local_readonly": True,
                                         "error": "share-status 未生成：运行 tools/share-probe.py"})
             return self._json(200, json.load(open(fp, encoding="utf-8")))
         if self.path.startswith("/api/memory-health"):
-            fp = "/home/cx/dptest/reports/memory-health.json"
+            fp = os.path.join(LEDGER_ROOT, "reports/memory-health.json")
             if not os.path.exists(fp):
                 return self._json(404, {"error": "memory-health 未生成：运行 tools/memory-audit.py"})
             return self._json(200, json.load(open(fp, encoding="utf-8")))
         if self.path.split("?")[0] == "/api/agnet":
-            fp = "/home/cx/dptest/config/agnet/clones.json"
+            fp = os.path.join(LEDGER_ROOT, "config/agnet/clones.json")
             if not os.path.exists(fp):
                 return self._json(404, {"error": "AGNET 注册表未生成"})
             return self._json(200, json.load(open(fp, encoding="utf-8")))
         if self.path.startswith("/api/clone-probe"):
-            fp = "/home/cx/dptest/reports/clone-probe.json"
+            fp = os.path.join(LEDGER_ROOT, "reports/clone-probe.json")
             if not os.path.exists(fp):
                 return self._json(404, {"error": "clone-probe 未生成：运行 tools/clone-probe.py"})
             return self._json(200, json.load(open(fp, encoding="utf-8")))
@@ -6317,7 +6424,7 @@ class Handler(SimpleHTTPRequestHandler):
             # 逐回合"为什么撞 cap"分类（context_full / max_tokens），供对话框提示文案条件化。
             # 数据由 tools/fake-busy-patrol.py 每 15 分钟写一次（含 size+mtime 缓存），
             # **本请求里不解压会话日志**（同 /api/context 的性能纪律）。
-            _f = "/home/cx/dptest/reports/turn-classify.json"
+            _f = os.path.join(LEDGER_ROOT, "reports/turn-classify.json")
             try:
                 with open(_f, encoding="utf-8") as _fh:
                     return self._json(200, json.load(_fh))
@@ -6333,10 +6440,11 @@ class Handler(SimpleHTTPRequestHandler):
             #   GET /api/workflow                → 全部 WORKFLOW + 挂接簇 + 统计
             #   GET /api/workflow/show?id=WF-…   → 单个 WORKFLOW（模版阶段链 + 挂接实体）
             #   GET /api/workflow/unattached     → 挂不上的簇（VP 必须逐簇解释）
-            # 数据源：reviews-site/data/workflow-model.json（由 tools/workflow-view.py 生成，
+            # 数据源：台账根 reviews-site/data/workflow-model.json（DATA，由 tools/workflow-view.py 生成，
             #   其内容是 tools/workflow-api.py --json 的原样），本接口只读文件、不跑子进程。
+            # TSK-DEL-0975：跟 DATA，不跟脚本旁边的 ROOT/data。
             _p = self.path.split("?")[0]
-            _f = os.path.join(ROOT, "data/workflow-model.json")
+            _f = os.path.join(DATA, "workflow-model.json")
             try:
                 with open(_f, encoding="utf-8") as _fh:
                     _d = json.load(_fh)
@@ -6376,7 +6484,8 @@ class Handler(SimpleHTTPRequestHandler):
             #   ⇒ 第一版写成 os.path.join(ROOT,"data/flow") 指向 reviews-site/data/flow（不存在）
             #   ⇒ 接口恒回 0 个实例，而**"0 个实例"与"没读到文件"在输出上同形**
             #   （这就是 15:1x 那个 workflow-model 包一层的同一个坑，两小时内第二次）。
-            _base = os.path.join(os.path.dirname(ROOT), "data/flow")
+            # TSK-DEL-0975：data/flow 是台账，跟 LEDGER_ROOT，不跟放脚本的检出。
+            _base = os.path.join(LEDGER_ROOT, "data/flow")
 
             def _rows(name):
                 out = []
@@ -6418,7 +6527,7 @@ class Handler(SimpleHTTPRequestHandler):
                                         "n_members": len(_mine)})
             if self.path.split("?")[0].endswith("/orphans"):
                 _cards = set()
-                _regp = os.path.join(os.path.dirname(ROOT), "data/task-registry.jsonl")
+                _regp = os.environ.get("TASK_REGISTRY") or os.path.join(LEDGER_ROOT, "data/task-registry.jsonl")
                 if os.path.exists(_regp):
                     with open(_regp, encoding="utf-8") as _fh:
                         for _line in _fh:
@@ -6451,7 +6560,7 @@ class Handler(SimpleHTTPRequestHandler):
             from urllib.parse import urlparse as _up, parse_qs as _pq, unquote as _uq
             q = _pq(_up(self.path).query)
             rel = _uq((q.get("p") or [""])[0])
-            base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            base = SW_ROOT  # TSK-DEL-0975：docs/ 文档与 .ro-doc-head.html 都是软件根（P0-SPLIT 行表 49 docs→软件）
             full = os.path.realpath(os.path.join(base, rel))
             if (not rel.endswith(".md")) or (not full.startswith(base + os.sep)) or (not os.path.isfile(full)):
                 return self._send(404, "text/html; charset=utf-8",
@@ -6472,11 +6581,10 @@ class Handler(SimpleHTTPRequestHandler):
                 from urllib.parse import urlparse, parse_qs
                 qs = parse_qs(urlparse(self.path).query)
                 sid = (qs.get("id") or [""])[0]
-                _root = os.path.dirname(os.path.abspath(__file__))
-                if os.path.join(_root, "..", "tools") not in sys.path:
-                    sys.path.insert(0, os.path.join(_root, "..", "tools"))
+                if os.path.join(SW_ROOT, "tools") not in sys.path:  # TSK-DEL-0975：tools → 软件根
+                    sys.path.insert(0, os.path.join(SW_ROOT, "tools"))
                 import spec_effect_explain as _see
-                doc = json.load(open(os.path.join(_root, "..", "data/governance/specs.json"), encoding="utf-8"))
+                doc = json.load(open(os.path.join(LEDGER_ROOT, "data/governance/specs.json"), encoding="utf-8"))  # TSK-DEL-0975：specs 台账 → 台账根
                 spec = next((x for x in (doc.get("specs") or []) if x.get("id") == sid), None)
                 if spec is None:
                     self._json(404, {"ok": False, "error": "找不到 %s" % sid})
@@ -6487,7 +6595,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if self.path.startswith("/api/specs"):
             import urllib.request as _ur
-            base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            base = LEDGER_ROOT  # TSK-DEL-0975：specs/spec-effect 台账 → 台账根（本块 tools 是软件根，见下）
             out = {"rules": [], "project_specs": [], "process_specs": [], "counts": {}}
             try:
                 with _ur.urlopen("http://127.0.0.1:8768/rules", timeout=8) as r:
@@ -6511,12 +6619,12 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 doc = json.load(open(os.path.join(base, "data/governance/specs.json"), encoding="utf-8"))
                 # 生效等级的唯一实现（tools/spec_inject.py；模块名不能带连字符才能 import）
-                if os.path.join(base, "tools") not in sys.path:
-                    sys.path.insert(0, os.path.join(base, "tools"))
+                if os.path.join(SW_ROOT, "tools") not in sys.path:  # TSK-DEL-0975：tools → 软件根
+                    sys.path.insert(0, os.path.join(SW_ROOT, "tools"))
                 import spec_inject as _si
                 _eff = {}
                 try:
-                    _ep = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "reports/spec-effect.json")
+                    _ep = os.path.join(LEDGER_ROOT, "reports/spec-effect.json")  # TSK-DEL-0975：台账 → 台账根
                     if os.path.isfile(_ep):
                         for _x in json.load(open(_ep, encoding="utf-8")):
                             _eff[_x.get("id")] = _x.get("counts") or {}
@@ -6551,8 +6659,7 @@ class Handler(SimpleHTTPRequestHandler):
 
         # 2026-12-03 P2a：决策台「总裁令」——台账 append-only，末行胜
         if self.path.startswith("/api/decrees"):
-            path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                "data/governance/decrees.jsonl")
+            path = os.path.join(LEDGER_ROOT, "data/governance/decrees.jsonl")  # TSK-DEL-0975：台账 → 台账根
             rows = {}
             try:
                 with open(path, encoding="utf-8") as f:
@@ -6576,7 +6683,7 @@ class Handler(SimpleHTTPRequestHandler):
 
         # 2026-12-03 P2c：经营台「项目管理」——项目（立项/计划/评审点）+ TR 门径
         if self.path.startswith("/api/projects"):
-            base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            base = LEDGER_ROOT  # TSK-DEL-0975：projects.json + ipd-gate-spec.json 都是台账（P0-SPLIT 行表）
             out = {"projects": [], "gates": [], "updated": None}
             try:
                 pj = json.load(open(os.path.join(base, "reviews-site/data/projects.json"), encoding="utf-8"))
@@ -6641,8 +6748,8 @@ class Handler(SimpleHTTPRequestHandler):
             out = {"ts": datetime.datetime.now().astimezone().isoformat(timespec="seconds")}
             # 健康快照里的单元/服务/机器（单一真源，不另采集）
             try:
-                snap = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                                   "data/health/snapshot.json"), encoding="utf-8"))
+                snap = json.load(open(os.path.join(LEDGER_ROOT, "data/health/snapshot.json"),  # TSK-DEL-0975：台账
+                                      encoding="utf-8"))
                 out["units"] = snap.get("units") or []
                 out["services"] = snap.get("services") or []
                 out["machine"] = snap.get("machine") or {}
@@ -6687,7 +6794,7 @@ class Handler(SimpleHTTPRequestHandler):
                 ports.append({"port": pt, "owner": who, "alive": alive})
             out["ports"] = ports
             # 小脑：日志尾 + 新鲜度
-            base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            base = LEDGER_ROOT  # TSK-DEL-0975：cerebellum.log/service-states/config-guard 都是台账根下
             cere = os.path.join(base, "reports/cerebellum.log")
             if os.path.exists(cere):
                 mt = datetime.datetime.fromtimestamp(os.path.getmtime(cere)).astimezone()
@@ -6736,7 +6843,7 @@ class Handler(SimpleHTTPRequestHandler):
                         commits.append({"hash": parts[0], "when": parts[1], "subject": parts[2]})
             except Exception as e:
                 commits = [{"hash": "-", "when": "-", "subject": "git 不可用：%s" % e}]
-            reg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data/gui/pages.json")
+            reg = os.path.join(LEDGER_ROOT, "data/gui/pages.json")  # TSK-DEL-0975：台账 → 台账根
             reg_mtime = None
             if os.path.exists(reg):
                 reg_mtime = datetime.datetime.fromtimestamp(os.path.getmtime(reg)).astimezone().isoformat(timespec="seconds")
@@ -6791,7 +6898,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.startswith("/api/usage"):
             return self._json(200, self._usage())
         if self.path == "/api/concurrency":
-            p = "/home/cx/dptest/tools/concurrency-overlap-result.json"
+            p = os.path.join(SW_ROOT, "tools/concurrency-overlap-result.json")
             try:
                 with open(p, encoding="utf-8") as f:
                     d = json.load(f)
@@ -6876,7 +6983,7 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception:
                 return self._json(200, {"instances": [], "error": "ledger unreadable"})
             try:
-                with open("/home/cx/dptest/tools/concurrency-overlap-result.json", encoding="utf-8") as f:
+                with open(os.path.join(SW_ROOT, "tools/concurrency-overlap-result.json"), encoding="utf-8") as f:
                     runs = json.load(f)
                 runs = runs if isinstance(runs, list) else [runs]
             except Exception:
@@ -7065,7 +7172,7 @@ class Handler(SimpleHTTPRequestHandler):
             _tid = (_q.get("id") or [""])[0].strip()
             if not _tid:
                 return self._json(400, {"ok": False, "code": "E_TASK_ID_REQUIRED"})
-            _f = os.environ.get("TASK_REGISTRY") or "/home/cx/dptest/data/task-registry.jsonl"
+            _f = os.environ.get("TASK_REGISTRY") or os.path.join(LEDGER_ROOT, "data/task-registry.jsonl")
             row, n = None, 0
             try:
                 with open(_f, encoding="utf-8") as fh:
@@ -7798,9 +7905,7 @@ class Handler(SimpleHTTPRequestHandler):
 
         def _load_review(fname):
             rows = []
-            _HERE = os.path.dirname(os.path.abspath(__file__))
-            _REPO = os.path.abspath(os.path.join(_HERE, ".."))
-            path = os.path.join(_REPO, "reports", fname)
+            path = os.path.join(LEDGER_ROOT, "reports", fname)  # TSK-DEL-0975：评审账 → 台账根（原 __file__ 派生根，env 不生效）
             try:
                 for l in open(path, encoding="utf-8"):
                     if l.strip():

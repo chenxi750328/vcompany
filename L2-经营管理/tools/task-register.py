@@ -31,11 +31,25 @@ import re
 import sys
 from datetime import datetime, timezone, timedelta
 
-ROOT = "/home/cx/dptest"
+# TSK-DEL-0975 两根拆分：SW_ROOT=软件根（__file__ 算出，零字面量）；
+# LEDGER_ROOT=台账根（registry/编制表等活台账，env 可覆）。本机两根同为仓根。
+SW_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEDGER_ROOT = os.environ.get("VCOMPANY_LEDGER_ROOT") or SW_ROOT
+ROOT = LEDGER_ROOT  # 兼容旧引用：默认=台账根
 # 生产=原路径；自测可经 TASK_REGISTRY 指向临时账本（不设置时行为完全不变，向后兼容）
 REGISTRY = os.environ.get("TASK_REGISTRY") or os.path.join(ROOT, "data", "task-registry.jsonl")
 # 自测隔离：编制表/会话表所在根（不设置时=生产根，行为完全不变）
 SIGN_ROOT = os.environ.get("TASK_REGISTER_ROOT") or ROOT
+
+
+def _resolve_both_roots(rel):
+    """TSK-DEL-0975：相对证据/引用路径可能落在软件根或台账根，两根都试。
+    都不存在时返回台账根拼接（保持原报错行为）。"""
+    for _r in (SW_ROOT, LEDGER_ROOT):
+        _p = os.path.join(_r, rel)
+        if os.path.exists(_p):
+            return _p
+    return os.path.join(LEDGER_ROOT, rel)
 SIGN_ROSTER = os.environ.get("TASK_SIGN_ROSTER") or os.path.join(
     SIGN_ROOT, "reports", "smartag-roster.json")
 CST = timezone(timedelta(hours=8))
@@ -111,8 +125,7 @@ def _flow_templates():
 
 def _registry_ags():
     """编制表（clones.json）内的合法 ag_id 集合 + 中文名 → ag_id 映射。"""
-    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                        "config", "agnet", "clones.json")
+    path = os.path.join(LEDGER_ROOT, "config", "agnet", "clones.json")  # TSK-DEL-0975：活名册 → 台账根（原 __file__ 派生根，env 不生效）
     ids, names = set(), {}
     try:
         d = json.load(open(path, encoding="utf-8"))
@@ -145,12 +158,11 @@ def now_iso():
 
 
 def _sign_clones_path():
-    """编制表路径：优先自测根，回落到本文件所在仓库根。"""
-    for base in (SIGN_ROOT, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))):
-        p = os.path.join(base, "config", "agnet", "clones.json")
-        if os.path.exists(p):
-            return p
-    return ""
+    """编制表路径：只看 SIGN_ROOT（自测根；缺省即台账根）。
+    TSK-DEL-0975：删掉「回落本文件所在仓库根」——原回落让 env 指模拟台账时仍读软件仓真名册，
+    克隆可移植性失效。找不到返回 ""，由调用方 fail-closed。"""
+    p = os.path.join(SIGN_ROOT, "config", "agnet", "clones.json")
+    return p if os.path.exists(p) else ""
 
 
 def _sessions_of(ag):
@@ -337,7 +349,7 @@ VALID_SEVERITY = ["P0", "P1", "P2", "P3"]
 def _validate_doc_field(doc):
     """doc 字段两态校验（TSK-DEL-0670）。
 
-    合法：① 真实存在的文件路径（可带 #片段 / /home/cx/dptest 前缀）
+    合法：① 真实存在的文件路径（可带 #片段 或绝对路径前缀；相对路径软件根/台账根都试）
           ② TSK-xxx / RUL-xxx 卡号（卡号不做存在性强验 —— 它可能指台面件/历史卡，格式对即可）
     非法：一句人读说明（「见 TSK-DEL-0496」「见 docs/x.md 第 3 节」等）—— 那让机器按路径解析必然落空。
 
@@ -368,7 +380,7 @@ def _validate_doc_field(doc):
     #     洞仍在：`path#TSK-…`、`path + 说明`（有空格/片段是卡号）照旧拒 —— 陈方瑟 15:02 那两个现场不许放回来。
     _no_space = (" " not in _whole) and ("\t" not in _whole)
     _head0 = d.split("#")[0].strip()
-    _full0 = _head0 if _head0.startswith("/") else os.path.join(ROOT, _head0)
+    _full0 = _head0 if _head0.startswith("/") else _resolve_both_roots(_head0)  # TSK-DEL-0975：双根探测
     if _no_space and _head0 and os.path.exists(_full0):
         _frag = d[len(_head0):].lstrip("#").strip()
         if not re.search(r"(?:TSK|RUL)-[A-Za-z0-9\-]{3,}", _frag):
@@ -382,7 +394,7 @@ def _validate_doc_field(doc):
         if sep in head:
             head = head.split(sep)[0].strip()
     head = head.split(" ")[0].strip()
-    full = head if head.startswith("/") else os.path.join(ROOT, head)
+    full = head if head.startswith("/") else _resolve_both_roots(head)  # TSK-DEL-0975：双根探测
     if head and os.path.exists(full):
         return None, ""
     return "error", (
@@ -621,8 +633,7 @@ def validate(task_json):
             print(_w, file=__import__("sys").stderr)
             try:
                 _j = __import__("json")
-                _p = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
-                                   "reports", "owner-check-skipped.jsonl")
+                _p = _os.path.join(LEDGER_ROOT, "reports", "owner-check-skipped.jsonl")  # TSK-DEL-0975：写出账 → 台账根
                 with open(_p, "a", encoding="utf-8") as _f:
                     _f.write(_j.dumps({"ts": __import__("time").strftime("%Y-%m-%dT%H:%M:%S%z"),
                                        "task_id": task_json.get("id") or task_json.get("task_id"),
@@ -644,8 +655,7 @@ def validate(task_json):
                 warnings.append(_msg)
             try:
                 _j = __import__("json")
-                _p = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
-                                   "reports", "owner-unmapped.jsonl")
+                _p = _os.path.join(LEDGER_ROOT, "reports", "owner-unmapped.jsonl")  # TSK-DEL-0975：写出账 → 台账根
                 with open(_p, "a", encoding="utf-8") as _f:
                     _f.write(_j.dumps({"ts": __import__("time").strftime("%Y-%m-%dT%H:%M:%S%z"),
                                        "task_id": task_json.get("id") or task_json.get("task_id"),
@@ -664,8 +674,7 @@ def validate(task_json):
                             "—— 放行，但请尽快登记 ag_id" % (owner, _b.get('expires')))
             try:
                 _j = __import__("json")
-                _p = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
-                                   "reports", "owner-pending-id-hits.jsonl")
+                _p = _os.path.join(LEDGER_ROOT, "reports", "owner-pending-id-hits.jsonl")  # TSK-DEL-0975：写出账 → 台账根
                 with open(_p, "a", encoding="utf-8") as _f:
                     _f.write(_j.dumps({"ts": __import__("time").strftime("%Y-%m-%dT%H:%M:%S%z"),
                                        "task_id": task_json.get("id") or task_json.get("task_id"),
@@ -685,7 +694,7 @@ def validate(task_json):
             for ref in (ruling.get("object_refs") or []):
                 p = ref.split(":")[0] if ":" in ref else ref
                 if not os.path.isabs(p):
-                    p = os.path.join(ROOT, p)
+                    p = _resolve_both_roots(p)  # TSK-DEL-0975：双根探测
                 if not os.path.exists(p):
                     errors.append("RULING_REF_NOT_FOUND: object_refs 引用不存在 " + ref)
                     ref_failed = True

@@ -1,0 +1,20 @@
+{
+ "_note": "doc 字段引用的消费/截断规则（从代码提到配置：能靠同源消灭的，不该住在检查器里）",
+ "measured_at": "2026-11-28T18:35:00+08:00",
+ "provenance": "陈方瑟 2026-11-28 18:34（chat-20261128-164943-92a1c5）：6 种分隔符实测，只有带空格的 ` · ` 能解析；无空格 · ／ / ／ + ／ , ／ 、 全部解析失败",
+ "consumer_truncators": [
+  "（",
+  "(",
+  " "
+ ],
+ "consumer_rule": "去 `#` 片段后，在 consumer_truncators 里**最先出现**的那个处截断，只取第 1 个引用",
+ "enforced_by": "tools/president-stage-reconcile.py::norm_doc（消费方）",
+ "candidate_strict_forms": [
+  "· (无空格)",
+  "/",
+  "+",
+  ",",
+  "、"
+ ],
+ "_warning": "consumer_truncators 若被收紧（例如去掉空格），历史上以 ` · ` 分隔的多引用卡会从『能解析』变成『解析失败』—— 收紧前必须先用 --probe-stricter 跑一遍存量"
+}

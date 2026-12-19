@@ -11,7 +11,11 @@
 #       压缩摘要 / persona 自报 / "我是 VP" 文本叙述一律不作数。
 import argparse, json, os, sys, yaml
 
-BASE = "/home/cx/dptest"
+# TSK-DEL-0975 两根拆分：SW_ROOT=软件根（__file__ 算出，零字面量）；
+# LEDGER_ROOT=台账根（clones.json 等活名册，CONFIG-SPLIT.md 口径）。
+# 本机两根同为仓根；克隆时由 VCOMPANY_LEDGER_ROOT 指台账根。
+SW_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEDGER_ROOT = os.environ.get("VCOMPANY_LEDGER_ROOT") or SW_ROOT
 
 # 各分身红线（L5/total）：闸门打印，随身份块注入上下文，防止串台套用错红线
 REDLINES = {
@@ -19,7 +23,7 @@ REDLINES = {
         "不代替总裁签字 / 裁决 / 建单-自关闭环",
         "不把同一人的自查写成独立复核；凡需复核必须另一席",
         "不写 production apps.json、不重启 feishu-bridge / meeting-room.py（属 DP/CTO）",
-        "不在 /home/cx/dptest 主工作目录 checkout/rebase/reset --hard/clean",
+        "不在 %s 主工作目录 checkout/rebase/reset --hard/clean" % SW_ROOT,
         "不写 /home/cx/vcompany；台账历史行只追加不改",
     ],
     "DP": [
@@ -101,7 +105,7 @@ def merge_redlines(cid, roles):
 
 
 def load():
-    clones = json.load(open(os.path.join(BASE, "config/agnet/clones.json"), encoding="utf-8"))
+    clones = json.load(open(os.path.join(LEDGER_ROOT, "config/agnet/clones.json"), encoding="utf-8"))  # TSK-DEL-0975：活名册走台账根
     return clones
 
 
@@ -120,7 +124,7 @@ def load_agnet(seat):
     seat = str(seat or "").strip()
     if not seat:
         return None, "clone 没有 seat 字段，无法确定席位"
-    pth = os.path.join(BASE, "config/agnet/%s.agnet.yaml" % seat)
+    pth = os.path.join(SW_ROOT, "config/agnet/%s.agnet.yaml" % seat)  # TSK-DEL-0975：席位说明在软件仓（CONFIG-SPLIT.md）
     if not os.path.exists(pth):
         return None, "席位 %s 无 agnet.yaml（该席未建 L2 画像）" % seat
     try:

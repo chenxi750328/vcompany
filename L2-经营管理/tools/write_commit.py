@@ -31,12 +31,17 @@ import time
 import sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PENDING = os.path.join(BASE, "reports", "pending-commits.jsonl")
+# TSK-DEL-0975 两根拆分：BASE=软件根（本检出）；LEDGER_ROOT=台账根（env 可覆）。
+# 本机两根同为仓根 ⇒ 行为不变；克隆时 env 指模拟台账，台账写出/待提交清单都落台账根。
+LEDGER_ROOT = os.environ.get("VCOMPANY_LEDGER_ROOT") or BASE
+PENDING = os.path.join(LEDGER_ROOT, "reports", "pending-commits.jsonl")  # TSK-DEL-0975：待提交清单 → 台账根
 GIT_ID = ["-c", "user.name=陈正飞-DEV", "-c", "user.email=dev@vcompany.local"]
 
 
 def _repo():
-    return os.environ.get("WRITE_COMMIT_REPO") or BASE
+    # TSK-DEL-0975：缺省仓 = 台账根（台账写入/提交发生在台账仓；原缺省 BASE=软件根 ⇒
+    # 克隆场景台账路径被 relpath 判 OUTSIDE_REPO 静默跳过）。WRITE_COMMIT_REPO 可覆写。
+    return os.environ.get("WRITE_COMMIT_REPO") or LEDGER_ROOT
 
 
 def _pending_file():
@@ -158,7 +163,7 @@ def commit_paths(paths, kind="config", message="", rollback=True, repo=None, tag
     return _fail(rels, kind, _code3, _detail3, rollback, repo, msg, op="commit", retries=_tries)
 
 
-LEDGER_JSONL = os.path.join(BASE, "data", "task-registry.jsonl")
+LEDGER_JSONL = os.path.join(LEDGER_ROOT, "data", "task-registry.jsonl")  # TSK-DEL-0975：registry → 台账根（task_exists 仍尊重 TASK_REGISTRY env 覆写）
 
 
 def task_exists(tid):

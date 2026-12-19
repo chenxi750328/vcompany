@@ -43,6 +43,7 @@ LEDGER = (os.environ.get("GATE_LEDGER") or os.path.join(BASE, "reports/gate-run.
 # ↑ 2026-11-25 DP 判据体检 A-2：自测可经 GATE_LEDGER 指向临时账本。
 #   不设置时 = 原路径，行为完全不变（向后兼容）。同 GUARD_SYS_EVENTS / TASK_REGISTRY / CEREBELLUM_* 一套姿势。
 #   没有这个口子，测试件只能往生产台账写假记录；有了它，测试才能既真跑又不污染。
+DRY_RUN = False  # --dry-run 的提前拒绝行仍留痕，但必须可与真执行区分（计门禁运行次数时要滤掉）
 WO_ID = "UNBOUND"  # WO-AUDIT-14（C12-L4）：gate 结果行绑定 WO；新行起生效，历史行不补（台账只追加）
 REGISTRY = os.path.join(BASE, "reviews-site/data/ag-capability-registry.json")
 # L1 编制真源（AGENTS.md「席位→AG 映射」+ config/dispatch/roster.json）：
@@ -203,6 +204,8 @@ def check_authorization(role, gate_class):
 # ─── 台账（append-only + flock）──────────────────────────────────────────────
 def append_ledger(entry):
     entry["woId"] = WO_ID
+    if DRY_RUN:
+        entry["dry_run"] = True
     os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
     line = json.dumps(entry, ensure_ascii=False)
     lock_path = LEDGER + ".lock"
@@ -237,8 +240,9 @@ def main(argv=None):
                     help="工单 id（WO-AUDIT-14：gate 结果绑定 WO；缺省取 env WO_ID 或 UNBOUND）")
     args = ap.parse_args(argv)
 
-    global WO_ID
+    global WO_ID, DRY_RUN
     WO_ID = (args.wo or os.environ.get("WO_ID") or "UNBOUND").strip() or "UNBOUND"
+    DRY_RUN = bool(args.dry_run)
 
     ver, path, data = load_baseline()
     checks = {c.get("id"): c for c in data.get("checks", []) if isinstance(c, dict)}

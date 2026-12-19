@@ -1,0 +1,25 @@
+{
+  "_comment": "任务状态分类唯一真源（2026-11-21 建）。背景：台账里有 19 个不同 status，但没有任何地方定义过「哪些算活跃」。结果每个工具/每个人自己拍：CTO 算 8、VP 算 14、按本文件算是 29 —— 同一件事实三个答案（缺陷 #16）。改这张表 = 改判据，须走 GOV-CHANGE。",
+  "version": "1.0",
+  "updated_at": "2026-11-21T16:50:00+08:00",
+  "classes": {
+    "active": {
+      "desc": "还在推进，需要有人负责、需要验收标准",
+      "statuses": ["open", "pending", "in_progress", "blocked", "proposed",
+                   "ruled", "ruled_pending_execution", "pending_close",
+                   "pending_clarification", "partial_done", "executed"],
+      "notes": "proposed=未立项但在推进；ruled=已裁决待执行（执行前必须有验收标准）；executed=执行完待验收"
+    },
+    "waiting": {
+      "desc": "等外部裁决/回复，当下无 owner 可派",
+      "statuses": ["pending_president"],
+      "notes": "owner 通常是 president；不得派给席位去补字段"
+    },
+    "terminal": {
+      "desc": "已终结，只用留痕，不回填历史字段",
+      "statuses": ["closed", "canceled", "cancelled", "done", "verified", "accepted", "rejected"],
+      "notes": "事后补写验收标准 stage 等 = 伪造历史；标 missing_legacy 而不是补写"
+    }
+  },
+  "unknown_policy": "遇到不在本表内的状态 => 视为 unknown，工具必须报错退出，不得默认归入 active/terminal"
+}

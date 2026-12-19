@@ -1,0 +1,23 @@
+{
+  "_doc": "TSK-DEC-0784=A 落地件：判据/机制类卡的 test_cases 豁免白名单（闭集·默认拒绝）",
+  "_ruling": "TSK-DEC-0784=A @2026-11-30T15:53:22（reviews-site/data/ruling-signs.jsonl:537）",
+  "_discipline": [
+    "① 默认拒绝：文件缺失/不可读/JSON 坏/entries 为空 ⇒ 无任何豁免（rc 行为与本改动前完全一致）",
+    "② 闭集精确匹配：sub_type 必须与某条 entry.sub_type 完全相等，不做子串/模糊匹配（防『含机制二字就豁免』）",
+    "③ 每条 entry 必须写明判定人 judged_by（seat id）+ judged_at + review_by（复查时刻）；缺任一项 ⇒ 该条不生效",
+    "④ 到期即失效：当下时刻 > review_by ⇒ 该条不生效（retired_at 非空同理）；『今天的豁免不得变成明天的永久漏洞』",
+    "⑤ 自己不豁免自己：EXEMPT_SELF_FORBIDDEN_IDS 里的卡（本机制的实现/修改卡）永不走豁免，必须自带真 test_cases",
+    "⑥ 豁免不是免判据：被豁免卡的 acceptance_criteria 必须含至少一条机械判据（EXEC_RULES 命中），否则不豁免"
+  ],
+  "entries": [],
+  "candidates_measured": {
+    "_note": "仅人读，代码不消费。2026-11-30T20:29 实测 sub_type 枚举（分母 1692 卡）。判据/机制类候选按『值本身语义』列，是否入选由 judged_by 落笔决定。",
+    "机制落地": 22,
+    "机制缺口": 5,
+    "GRV-MECH": 46,
+    "gate-defect": 9,
+    "RULING-EXEC": 55,
+    "TEST-FIX": 1,
+    "_pending_ruling": "TEST-FIX 是 TSK-DEL-0523 自身的 sub_type（A 裁要解锁的目标卡），其语义是『测试修复』不是『判据/机制类』⇒ 是否入选必须由裁决人写，不由此机制默认包含。空串/'None'/中文自由文本共 510 卡，同样待定。"
+  }
+}

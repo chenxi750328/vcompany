@@ -1,0 +1,1 @@
+../L2-经营管理/tools/smoke-27b-path.sh

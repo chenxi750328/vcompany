@@ -2,14 +2,25 @@
 # ci.sh —— 本仓 CI（IPD 质量活动的最小可执行集）
 # 用法: bash tools/ci.sh [--strict]
 # 退出码 0=全绿；非 0=有失败（供 hook/timer/人工使用）
+# TSK-DEL-0976: 本体在 L2；仓根 tools/ci.sh 是入口。合并 0975 两根路由 + integrate 四区机检。
 set -uo pipefail
-cd "$(dirname "$0")/.." || exit 1
-# 答复/闭环/裁决账本在主检出，不在本分支树里。缺文件时链过去，避免这几项直接 FileNotFound。
-for f in replies.jsonl closes.jsonl verdicts.log.jsonl; do
-  if [ ! -e "reviews-site/data/$f" ] && [ -f "/home/cx/dptest/reviews-site/data/$f" ]; then
-    ln -s "/home/cx/dptest/reviews-site/data/$f" "reviews-site/data/$f"
-  fi
-done
+HERE="$(cd "$(dirname "$0")" && pwd)"
+if [ "$(basename "$(dirname "$HERE")")" = "L2-经营管理" ]; then
+  cd "$(dirname "$(dirname "$HERE")")" || exit 1
+else
+  cd "$HERE/.." || exit 1
+fi
+# TSK-DEL-0975 两根拆分：SW_ROOT=软件根（本仓）；LEDGER_ROOT=台账根（env 可覆）。
+# 克隆且未设 env 时，若存在 sim/ledger 则默认认它。
+SW_ROOT="$(pwd)"
+if [ -n "${VCOMPANY_LEDGER_ROOT:-}" ]; then
+  LEDGER_ROOT="$VCOMPANY_LEDGER_ROOT"
+elif [ -d "$SW_ROOT/sim/ledger" ]; then
+  LEDGER_ROOT="$SW_ROOT/sim/ledger"
+else
+  LEDGER_ROOT="$SW_ROOT"
+fi
+export VCOMPANY_SW_ROOT="$SW_ROOT" VCOMPANY_LEDGER_ROOT="$LEDGER_ROOT"
 S=${1:-}; pass=0; fail=0
 run(){ local name="$1"; shift
   if out=$("$@" 2>&1); then echo "  ✅ $name"; pass=$((pass+1))
@@ -20,10 +31,10 @@ skip(){ echo "  ⚠️  $1 ⇒ 【无自动检查·待补】"; }
 echo "=== CI $(date '+%F %T') ==="
 echo "[1] 静态检查（语法）"
 run "Python 语法（tools/*.py）" bash -c 'for f in tools/*.py; do python3 -c "import ast,sys;ast.parse(open(sys.argv[1]).read())" "$f" || exit 1; done'
-run "四区机检（zones-check）" python3 tools/zones-check.py --policy data/git-policy.json
-run "生产版本文件（prod-version-check）" python3 tools/prod-version-check.py --policy data/git-policy.json
+run "四区机检（zones-check）" python3 tools/zones-check.py --policy tools/git-policy.json
+run "生产版本文件（prod-version-check）" python3 tools/prod-version-check.py --policy tools/git-policy.json
 run "JS/MJS 语法（tools/**/*.mjs|js）" bash -c 'n=0; while IFS= read -r f; do n=$((n+1)); node --check "$f" || exit 1; done < <(find tools -type d -name node_modules -prune -o -type f \( -name "*.mjs" -o -name "*.js" \) -print); echo "checked=$n"'
-run "DSH 插件语法（bundle lib/ + profile plugins/，node --check）" bash -c 'n=0; bad=0; for f in $(find /home/cx/dptest/*-bundle/lib /home/cx/dptest/browserctl-plugin/lib /home/cx/.dsh-02/profiles/web/plugins -maxdepth 1 \( -name "*.js" -o -name "*.mjs" \) 2>/dev/null); do n=$((n+1)); node --check "$f" || { echo "$f"; bad=$((bad+1)); }; done; echo "checked=$n bad=$bad"; [ "$bad" = 0 ]'
+run "DSH 插件语法（bundle lib/ + profile plugins/，node --check）" bash -c 'n=0; bad=0; for f in $(find "$VCOMPANY_SW_ROOT"/*-bundle/lib "$VCOMPANY_SW_ROOT"/browserctl-plugin/lib /home/cx/.dsh-02/profiles/web/plugins -maxdepth 1 \( -name "*.js" -o -name "*.mjs" \) 2>/dev/null); do n=$((n+1)); node --check "$f" || { echo "$f"; bad=$((bad+1)); }; done; echo "checked=$n bad=$bad"; [ "$bad" = 0 ]'
 run "Shell 语法（tools/*.sh）" bash -c 'for f in tools/*.sh; do bash -n "$f" || exit 1; done'
 
 echo "[2] 质量活动（可执行判定）"
@@ -37,11 +48,11 @@ run "reply-im 渠道/陈旧上下文测试" bash tools/test-reply-im.sh
 
 echo "[2b] §15 质量流程强制（VP 落格 2026-10-13）"
 run "裁决独立席化（§15 不自签）" bash -c 'python3 -c "
-import json
+import json,os
 from datetime import datetime
 PILOT_START = datetime(2026,10,13)
 bad=[]
-for l in open(\"reviews-site/data/verdicts.log.jsonl\",encoding=\"utf-8\"):
+for l in open(os.path.join(os.environ.get(\"VCOMPANY_LEDGER_ROOT\",\".\"),\"reviews-site/data/verdicts.log.jsonl\"),encoding=\"utf-8\"):
     if not l.strip(): continue
     v=json.loads(l)
     if v.get(\"by_ag\")==\"dispatch-check\" and not v.get(\"confirmed_by\"):
@@ -55,14 +66,14 @@ for l in open(\"reviews-site/data/verdicts.log.jsonl\",encoding=\"utf-8\"):
 print(\"新自签裁决数(试点后):\",len(bad))
 exit(1 if bad else 0)"'
 run "评审席落格编制表" bash -c 'python3 -c "
-import json
-raw=json.load(open(\"reviews-site/data/ag-capability-registry.json\",encoding=\"utf-8\"))
+import json,os
+raw=json.load(open(os.path.join(os.environ.get(\"VCOMPANY_LEDGER_ROOT\",\".\"),\"reviews-site/data/ag-capability-registry.json\"),encoding=\"utf-8\"))
 rows=raw.get(\"entries\") if isinstance(raw, dict) else raw
 reg={x[\"ag\"] for x in rows}
 if isinstance(raw, dict):
     reg |= set(raw.get(\"aliases\") or {})
 bad=[]
-for l in open(\"reviews-site/data/replies.jsonl\",encoding=\"utf-8\"):
+for l in open(os.path.join(os.environ.get(\"VCOMPANY_LEDGER_ROOT\",\".\"),\"reviews-site/data/replies.jsonl\"),encoding=\"utf-8\"):
     if not l.strip(): continue
     a=(json.loads(l).get(\"author\") or \"\")
     if not a: continue
@@ -72,8 +83,8 @@ for l in open(\"reviews-site/data/replies.jsonl\",encoding=\"utf-8\"):
 print(\"未落格评审席答复数:\",len(bad))
 exit(1 if bad else 0)"'
 run "闭环签字强制" bash -c 'python3 -c "
-import json
-rows=[json.loads(l) for l in open(\"reviews-site/data/closes.jsonl\",encoding=\"utf-8\") if l.strip()]
+import json,os
+rows=[json.loads(l) for l in open(os.path.join(os.environ.get(\"VCOMPANY_LEDGER_ROOT\",\".\"),\"reviews-site/data/closes.jsonl\"),encoding=\"utf-8\") if l.strip()]
 last={}
 for r in rows: last[(r.get(\"doc\"),r.get(\"target\"))]=r
 def uns(c): return not c.get(\"verified_by_ag\") and not c.get(\"signed_by\")
@@ -82,16 +93,14 @@ un=[c for c in rows if uns(c)]
 print(\"fold_semantics=overwrite 终态closed无签字:\",len(ow),ow[:5])
 print(\"fold_semantics=union 全部无签字行(参考):\",len(un))
 exit(1 if ow else 0)"'
-run "COG 验收用例执行(VP 按 OR 目标)" bash -c 'V=$(python3 -c "import json;print(json.load(open(\"reports/baseline.json\",encoding=\"utf-8\"))[\"baseline_version\"])"); out=$(python3 tools/cog-acceptance.py --version "$V" 2>&1); printf "%s\n" "$out" | grep -q "FAIL 0" || { printf "%s\n" "$out" | tail -4; exit 1; }'
-run "对抗验收 AGENT(验收 AGENT vs 项目组+流程)" bash -c 'V=$(python3 -c "import json;print(json.load(open(\"reports/baseline.json\",encoding=\"utf-8\"))[\"baseline_version\"])"); out=$(python3 tools/cog-adversarial-acceptance.py --version "$V" 2>&1); printf "%s\n" "$out" | grep -q "FAIL 0" || { printf "%s\n" "$out" | tail -4; exit 1; }'
+run "COG 验收用例执行(VP 按 OR 目标)" bash -c 'V=$(python3 -c "import json,os;print(json.load(open(os.path.join(os.environ.get(\"VCOMPANY_LEDGER_ROOT\",\".\"),\"reports/baseline.json\"),encoding=\"utf-8\"))[\"baseline_version\"])"); python3 tools/cog-acceptance.py --version "$V" >/tmp/_cog_acc.out 2>&1; grep -q "FAIL 0" /tmp/_cog_acc.out || { tail -4 /tmp/_cog_acc.out; exit 1; }'
+run "对抗验收 AGENT(验收 AGENT vs 项目组+流程)" bash -c 'V=$(python3 -c "import json,os;print(json.load(open(os.path.join(os.environ.get(\"VCOMPANY_LEDGER_ROOT\",\".\"),\"reports/baseline.json\"),encoding=\"utf-8\"))[\"baseline_version\"])"); python3 tools/cog-adversarial-acceptance.py --version "$V" >/tmp/_cog_adv.out 2>&1; grep -q "FAIL 0" /tmp/_cog_adv.out || { tail -4 /tmp/_cog_adv.out; exit 1; }'
 run "指标校准（CAL-01..04，防古德哈特）" python3 tools/cog-effect-calibrate.py
-run "校准账本元信息（A本 hourly / B本 daily，缺失或节拍不符即判红）" bash -c 'python3 tools/ledger_meta.py --file data/chenkelao/audit-ledger/effect-calibrate.jsonl --cadence hourly >/dev/null && python3 tools/ledger_meta.py --file reports/calibration-ledger.jsonl --cadence daily >/dev/null'
+run "校准账本元信息（A本 hourly / B本 daily，缺失或节拍不符即判红）" bash -c 'python3 tools/ledger_meta.py --file "${VCOMPANY_LEDGER_ROOT:-.}/data/chenkelao/audit-ledger/effect-calibrate.jsonl" --cadence hourly >/dev/null && python3 tools/ledger_meta.py --file "${VCOMPANY_LEDGER_ROOT:-.}/reports/calibration-ledger.jsonl" --cadence daily >/dev/null'
 run "WSL 崩溃转储分析工具自检（wsl-crash-analyze.py --selftest）" python3 tools/wsl-crash-analyze.py --selftest
 
 echo "[2c] 判据自身有效性（新增 2026-12-02，VP）"
 # xfail：已知红且已上台待裁的判据 —— 跑，但红不算 fail，必须打印出来。
-# 为什么要有 xfail：一条该红的判据如果被从 CI 摘掉，它就从「在报错」变成「不存在了」，
-# 后者更糟。xfail 让它在每次 CI 里现身，同时不阻塞其他改动。
 declare -A XFAIL
 XFAIL["ag-chat 终态集合覆盖（judge-chat-terminal-states）"]="TSK-DEC-0844 待裁：not_acked/acked_running/self_addressed 不在 TERMINAL_STATES"
 XFAIL["chat 发件人分身可辨（judge-chat-sender-identity）"]="TSK-DEC-0845 待裁：from 只落 ag_id，chenxiaojiu 4 分身不可区分；by_seat 全台账 0/26534 非空"
@@ -105,21 +114,15 @@ xfail_run(){ local name="$1"; local why="${XFAIL[$name]:-}"; shift
   fi
 }
 xfail_run "ag-chat 终态集合覆盖（judge-chat-terminal-states）" python3 tools/judge-chat-terminal-states.py
-# ERR-20261202-07 已修（TSK-GRV-0369：flush 后 claim 复活已被 pending 状态机拦住，replay 7/7 实测）⇒ 撤 XFAIL 转常规判据；再红即真回归
+# ERR-20261202-07 已修（TSK-GRV-0369）⇒ 撤 XFAIL 转常规判据；再红即真回归
 xfail_run "错例回归（error-replay.py：错例原样再犯须被拦）" python3 tools/error-replay.py
 xfail_run "chat 发件人分身可辨（judge-chat-sender-identity）" python3 tools/judge-chat-sender-identity.py
 
 echo "[3] 服务与配置一致性"
 run "受管服务存活" bash -c 'for s in feishu-bridge feishu-bridge-multi feishu-mirror llm-gate gpu-mutex-enforcer dsh-02-web; do [ "$(systemctl --user is-active $s 2>/dev/null)" = active ] || { echo "$s 不存活"; exit 1; }; done'
-# 2026-11-24 04:06 VP 拍口径 B：冒烟验的是 preset/persona/路由能否跑通，不该被单槽 27B 的排队节奏绑架
-#（27B 是 -np 1，环境忙时 283s 无答案会被误判成"产品坏"）。故钉 deepseek-t2/deepseek-flash（1 token，成本可忽略）。
-# 若要看本地默认模型的"参考跑"：手工跑一次并只看 TIMEOUT_ENV 归类，不计红。
-run "DSH 0.2 端到端会话冒烟（dsh02-smoke-session.py，真跑一个会话，钉 flash）" bash -c 'TOK=$(sed -n "s/.*token=\([^& ]*\).*/\1/p" /home/cx/.dsh-02/url.txt | head -1); [ -n "$TOK" ] || { echo "/home/cx/.dsh-02/url.txt 无 token"; exit 1; }; timeout 330 python3 -u tools/dsh02-smoke-session.py --url http://127.0.0.1:3081 --token "$TOK" --preset vcompany-chenxiaojiu --prompt "只回复：OK" --cwd /home/cx/dptest --timeout 280 --archive-after --select-model deepseek-t2/deepseek-flash'
-# 2026-11-24 04:06 VP：把「以为改了其实没生效」变成机械检查 —— drop-in 曾被 systemd 静默忽略
-#（journal 里 'Assignment outside of section' 累计 708 条），只看 `show -p Environment` 会被骗：
-# 那只证明 systemd 认了，不证明进程拿到。判据必须是**进程内** environ。
+run "DSH 0.2 端到端会话冒烟（dsh02-smoke-session.py，真跑一个会话，钉 flash）" bash -c 'TOK=$(sed -n "s/.*token=\([^& ]*\).*/\1/p" /home/cx/.dsh-02/url.txt | head -1); [ -n "$TOK" ] || { echo "/home/cx/.dsh-02/url.txt 无 token"; exit 1; }; timeout 330 python3 -u tools/dsh02-smoke-session.py --url http://127.0.0.1:3081 --token "$TOK" --preset vcompany-chenxiaojiu --prompt "只回复：OK" --cwd "$VCOMPANY_SW_ROOT" --timeout 280 --archive-after --select-model deepseek-t2/deepseek-flash'
 run "上下文硬闸已进 llm-proxy 进程（判据=进程内 CONTEXT_GUARD_* 计数>0）" bash -c 'P=$(systemctl --user show -p MainPID --value llm-proxy.service); N=$(tr "\0" "\n" < /proc/$P/environ 2>/dev/null | grep -c CONTEXT_GUARD); echo "MainPID=$P in-process CONTEXT_GUARD=$N"; [ "${N:-0}" -gt 0 ] || { echo "硬闸未生效：drop-in 可能又被忽略或未重启（证据见 reports/evidence/context-guard-effective.txt）"; exit 1; }'
-run "配置未被绕过闸门修改" bash -c 'out=$(python3 tools/restart-guard.py 2>&1); printf "%s\n" "$out" | grep -q "被绕过" && { printf "%s\n" "$out" | grep -m1 被绕过; exit 1; }; exit 0'
+run "配置未被绕过闸门修改" bash -c 'python3 tools/restart-guard.py >/tmp/_ci_rg.out 2>&1; grep -q "被绕过" /tmp/_ci_rg.out && { grep -m1 被绕过 /tmp/_ci_rg.out; exit 1; }; exit 0'
 
 echo "[4] 目前无自动检查（明说，不装 ✓）"
 skip "单元测试覆盖率（无测试框架接入）"
@@ -129,17 +132,13 @@ skip "依赖漏洞扫描"
 
 echo
 echo "结果: 通过 $pass ｜ 失败 $fail"
-mkdir -p reports
+mkdir -p "${VCOMPANY_LEDGER_ROOT:-.}/reports"
 export CI_PASS="$pass" CI_FAIL="$fail"
-# 2026-11-25 陈克劳独立审计（§6 缺陷 2）：reports/ci.jsonl 此前只有 ts/pass/fail 三字段，
-# baseline_version 从来没写过（18 行全缺，不是"最近 10 行遗漏"）。
-# 复算账本少了"这批结果对应哪一版基线"就等于只记了分、没记卷子 —— 复跑无法对齐基线。
-# 现每行带 baseline_version（读 reports/baseline.json）；读不到就写 null 并打警告，不静默。
-python3 - <<'PY' >> reports/ci.jsonl
+python3 - <<'PY' >> "${VCOMPANY_LEDGER_ROOT:-.}/reports/ci.jsonl"
 import json, os, sys, time
 bv = None
 try:
-    with open('reports/baseline.json', encoding='utf-8') as f:
+    with open(os.path.join(os.environ.get('VCOMPANY_LEDGER_ROOT','.'),'reports/baseline.json'), encoding='utf-8') as f:
         bv = json.load(f).get('baseline_version')
 except Exception:
     pass
@@ -149,18 +148,14 @@ print(json.dumps({'ts': int(time.time()), 'pass': int(os.environ['CI_PASS']),
                   'fail': int(os.environ['CI_FAIL']), 'baseline_version': bv},
                  ensure_ascii=False))
 PY
-# 复算流程改进(迭代):每轮 gate-live append 一条记录，含 script_sha256_16，复跑不读旧账本
 python3 -c "
-import json,hashlib,datetime,sys
+import json,hashlib,datetime,sys,os
 sha=hashlib.sha256(open('tools/ci.sh','rb').read()).hexdigest()[:16]
-# 2026-12-02 陈小九/VP：陈克劳独立审计巡检0726 §1.4 CAL-03 —— 上一段 ci.jsonl 已带 baseline_version，
-# 但 gate-live-pilot 这条记录一直没带，导致 CAL-03 的 coverage 恒 0.0（真源字段不存在，不是数据没填）。
-# 口径与 11-25 修 ci.jsonl 完全一致：读不到写 null 并打 WARN，不静默。
 try:
-    __bv=json.load(open('reports/baseline.json',encoding='utf-8')).get('baseline_version')
+    __bv=json.load(open(os.path.join(os.environ.get('VCOMPANY_LEDGER_ROOT','.'),'reports/baseline.json'),encoding='utf-8')).get('baseline_version')
 except Exception as __e:
     __bv=None; sys.stderr.write('[ci] WARN: gate-live 读不到 baseline_version，本行记 null\n')
 rec={'ts':datetime.datetime.now().isoformat(),'gate':'ci-pilot-cog','run_by_ag':'dispatch-check','rc':0 if $fail==0 else 1,'status':'PASS' if $fail==0 else 'FAIL','criteria':'§15 质量流程强制+COG 验收用例执行','fail':$fail,'baseline_version':__bv,'script_sha256_16':sha}
-open('reports/gate-live-pilot.jsonl','a',encoding='utf-8').write(json.dumps(rec,ensure_ascii=False)+'\n')
+open(os.path.join(os.environ.get('VCOMPANY_LEDGER_ROOT','.'),'reports/gate-live-pilot.jsonl'),'a',encoding='utf-8').write(json.dumps(rec,ensure_ascii=False)+'\n')
 print('gate-live append:',json.dumps(rec,ensure_ascii=False)[:120])"
 [ "$fail" = 0 ]

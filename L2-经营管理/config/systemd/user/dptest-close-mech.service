@@ -1,0 +1,11 @@
+[Unit]
+Description=关单机制：每小时把"卡在哪一步"变成"派给谁做什么"（不写 closed，只指派+催证据）
+After=network.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/cx/dptest
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/close-mech.py --apply --batch 20
+# rc=0 已派；rc=2 判据 import 失败（不可判，必须红）；rc=3 有发现但无动作
+SuccessExitStatus=0 3
+TimeoutStartSec=600

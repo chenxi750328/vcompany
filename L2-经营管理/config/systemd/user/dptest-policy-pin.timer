@@ -1,0 +1,7 @@
+[Unit]
+Description=策略指纹闸门 每 6 小时
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:45:00
+Persistent=true
+[Install]
+WantedBy=timers.target

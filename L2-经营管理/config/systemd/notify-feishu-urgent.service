@@ -1,0 +1,9 @@
+[Unit]
+Description=Push new president rulings / @mentions to Feishu (ag-jianghu-dsh)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/cx/dptest
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/notify-feishu.py --urgent
+TimeoutStartSec=120

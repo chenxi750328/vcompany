@@ -1,0 +1,6 @@
+[Unit]
+Description=策略指纹闸门（判据口径变了必须显式更新 pin）
+[Service]
+Type=oneshot
+WorkingDirectory=%h/dptest
+ExecStart=/usr/bin/python3 tools/policy-pin-run.py

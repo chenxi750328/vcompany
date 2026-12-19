@@ -1,0 +1,7 @@
+[Unit]
+Description=Refresh task-registry slim index (append-only, offset based)
+[Service]
+Type=oneshot
+WorkingDirectory=/home/cx/dptest
+ExecStart=/usr/bin/python3 /home/cx/dptest/reviews-site/registry_index.py --update
+TimeoutStartSec=300

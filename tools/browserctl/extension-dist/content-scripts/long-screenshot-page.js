@@ -1,0 +1,1 @@
+../../../../L2-经营管理/tools/browserctl/extension-dist/content-scripts/long-screenshot-page.js

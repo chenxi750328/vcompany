@@ -9,10 +9,13 @@
 # 用法: python3 tools/decision-sheet.py
 import json, os, re, datetime
 
-REPLIES = "/home/cx/dptest/docs/cog/replies"
-OPEN = "/home/cx/dptest/reports/open-items.json"
-OUT = "/home/cx/dptest/reports/decision-sheet.json"
-SITE = "/home/cx/dptest/reviews-site/data/decision-sheet.json"
+# 答复原文在软件仓；台账两份决策表跟 VCOMPANY_LEDGER_ROOT，缺省是脚本算出的检出。
+_SW = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_LEDGER = os.environ.get("VCOMPANY_LEDGER_ROOT") or _SW
+REPLIES = os.path.join(_SW, "docs/cog/replies")
+OPEN = os.path.join(_LEDGER, "reports/open-items.json")
+OUT = os.path.join(_LEDGER, "reports/decision-sheet.json")
+SITE = os.path.join(_LEDGER, "reviews-site/data/decision-sheet.json")
 
 
 def extract(text, header_re, stop_re):

@@ -1,0 +1,37 @@
+{
+  "_what": "Qwen4-35B-A3B 实测最优部署档（唯一可部署臂）· 证据见 reports/qwen4-35b-a3b-clean-bench-20261207.md",
+  "_measured_at": "2026-12-07 09:0x–13:18 Asia/Shanghai · RTX 4090 24GB 单卡独占窗口",
+  "_status": "已测·未上线：35B 与 QW27B 同卡互斥，上线须总裁批准窗口；本文件只记录实测配置，不改变 config/strata-qwen4-35b-a3b.json 的默认档",
+  "_why_not_balanced": "Balanced 同形配置 4×131072 实测 chunk2048 204.55 s / chunk4096 183.62 s（B1 1.47–1.65×、B2 1.60–1.78×、B1_hit90 0.97–2.07×，显存 22,503/24,564 MiB 贴顶抖动）⇒ 三项全不达标；Compact 同任务 81.35 s（B1 3.70–3.76×、B2 4.10×、B1_hit90 8.07–17.16×）",
+  "launch": {
+    "env": {
+      "PACK": "Compact",
+      "CTX": "131072",
+      "KV": "int8",
+      "PARALLEL": 4,
+      "RING": 16,
+      "SPEC": 1,
+      "RESERVE": 1000,
+      "CHUNK": 4096,
+      "PORT": 8123
+    },
+    "cmd": "PARALLEL=4 RING=16 SPEC=1 RESERVE=1000 CHUNK=4096 KV=int8 PACK=Compact CTX=131072 bash tools/strata-qwen4-launch.sh",
+    "expanded_cfg": "/tmp/strata-qwen4-35b-a3b-Compact-131072.json",
+    "expanded_args": "--model /mnt/wsl-models/strata-data/qwen4-35b-a3b/Qwen4-35B-A3B-Compact.strata --ple-gguf /mnt/wsl-models/strata-data/qwen4-35b-a3b/Qwen4-35B-A3B-PLE-Q4.gguf --max-ctx 131072 --kv int8 --vram-reserve 1000 --mtp /mnt/wsl-models/strata-data/qwen4-35b-a3b/Qwen4-35B-A3B-MTP.strata --spec 1 --chunk 4096 --parallel 4 --slots 4 --ring-slots 16",
+    "preflight": "真起引擎前必须 STEP3 预闸 5/5（tools/strata-qwen4-pregate.sh；C1 GPU / C2 无常驻模型进程 / C3 显存 ≤2000 MiB / C4 端口空 / C5 窗口租约有效）+ 窗口看门狗 tools/q4-35b-window-guard.sh"
+  },
+  "evidence": {
+    "report": "reports/qwen4-35b-a3b-clean-bench-20261207.md",
+    "criterion": "tools/q4-35b-vs-27b-ratio.py",
+    "runner": "tools/q4-35b-window-run.sh（CHUNK=4096 bash tools/q4-35b-window-run.sh chunk4096 2）",
+    "arm_json": "/tmp/q4bench/arm-chunk4096-4way.json（wall 81.35 s / engine_prefill 6856.9 / engine_decode 6129.3 / replay 4.62 s）",
+    "verdict_rc": "0（B2 4.10× ≥ TARGET 4.0；B1 3.70–3.76× 冷态；B1_hit90 8.07–17.16×）",
+    "capacity": "4 路满载显存实测 24,116 MiB / 24,564 MiB（Compact 权重 11,734 MiB；Balanced 权重 23,098 MiB）"
+  },
+  "verified_20261207_1447": {
+    "check": "DRY_RUN=1 展开配置与实测臂逐字一致",
+    "expanded_matches": true,
+    "pregate_now": "坏项=3 通过数=2/5（C2 27B 常驻 3002061 / C3 23819 MiB / C5 无窗口租约）⇒ 与「35B 与 27B 同卡互斥」一致"
+  },
+  "rollback": "窗口结束 restore：杀 8123 引擎进程 → 确认 8123 进程归零 → 拉起 QW27B（8093）→ GET /health=200 → 核对显存回落；本轮 5 次均逐次确认（末次 13:18:08）"
+}

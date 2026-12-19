@@ -1,0 +1,61 @@
+{
+  "_comment": "分类活动态唯一真源（TSK-DEL-0580）。背景：同一件事实（『现在有几张活单』）在不同工具里有不同答案 —— DEL 有人只算 open（128），有人算 open+blocked（248），有人按全局 classes.active 算（29 个状态），拿到的数从不相等。本文件只做一件事：把『哪个类别里哪些状态算活动』写成一张可机读的表，任何统计必须经 tools/task-field-source.py 读它，不得在脚本里就地写状态词表。",
+  "version": "1.0",
+  "updated_at": "2026-11-26T08:10:00+08:00",
+  "status_classes_ref": "config/task-status-classes.json",
+  "categories": {
+    "DEL": {
+      "active": [
+        "open",
+        "in_progress",
+        "blocked"
+      ],
+      "close_path": "双签(executor+dispatcher) → in_progress → done(--evidence-ref) → closed(C1–C5：第二席核验 verified_by_ag≠执行者 + VP 关单)",
+      "scope_note": "交付类（含 GRV 之外的开发/修缺陷单）。只覆盖台账 category=DEL。",
+      "derived_from": "TSK-DEL-0580 AC②",
+      "deviations": []
+    },
+    "GRV": {
+      "active": [
+        "open",
+        "in_progress",
+        "blocked"
+      ],
+      "close_path": "双签(executor+dispatcher) → in_progress → done(--evidence-ref) → closed(C1–C5：第二席核验 verified_by_ag≠执行者 + VP 关单)",
+      "scope_note": "值守/巡检类。只覆盖台账 category=GRV。",
+      "derived_from": "TSK-DEL-0580 AC②",
+      "deviations": []
+    },
+    "DEC": {
+      "active": [
+        "pending",
+        "ruled",
+        "executed",
+        "pending_president"
+      ],
+      "close_path": "pending → ruled(裁定) → executed(执行) → closed；无 executor/dispatcher 双签环节",
+      "scope_note": "裁决类。只覆盖台账 category=DEC。",
+      "derived_from": "TSK-DEL-0580 AC②",
+      "deviations": [
+        {
+          "status": "pending_president",
+          "global_class": "waiting",
+          "why": "全局表把 pending_president 归 waiting（『当下无 owner 可派』）是对的；但裁决类统计问的是『还有几张裁决没结』，pan等待总裁正是最需要被看见的那部分。两处并存不是矛盾，是不同问题，因此在本类别显式声明偏离，而不是改全局表（改全局表 = 改判据，须走 GOV-CHANGE）。"
+        }
+      ]
+    }
+  },
+  "close_path_note": "关单路径是比率的分母语义（TSK-DEL-0580 R7）：不同路径的『关单』不是同一个动作，并进同一分母算出的率读者无法复算，因此 scoped_ratio() 只接受单类别 + 显式关单路径，多类别直接抛错。",
+  "not_covered": {
+    "categories": [
+      "?",
+      "DESIGN",
+      "DEV",
+      "DSH-gateway-bug"
+    ],
+    "why": "这四类在台账里合计 22 张卡（? 8 / DESIGN 1 / DEV 12 / DSH-gateway-bug 1），样本不足且状态词与 DEL 混用，未纳入本表。任何跨类别合计必须在代码里显式列出被排除的类别名并打印被排除卡数 —— 禁止把这些卡的数静默并进 DEL/GRV/DEC（AC⑤）。",
+    "measured_at": "2026-11-26T08:11:00+08:00",
+    "excluded_cards": 22
+  },
+  "unknown_policy": "台账里出现、而 config/task-status-classes.json 没有收的 status ⇒ 不得默认归入 active 或 terminal；tally() 必须把它单列进 unknown 并计数，active_cards() 必须抛 UnknownState。实测两个口径必须分开说：按卡（同 id 最后一行定稿，1109 张）只有 superseded 1 张；按历史行（7308 行全算）有 326 行 —— stale 263 / pending_dispatch 57 / superseded 2 / ready 1 / None 2 / 这是乱写的状态词 1。引用时必须说明是「张」还是「行」（R-011）。补进全局表 = GOV-CHANGE，本单不动。"
+}

@@ -112,7 +112,17 @@ try:
 except Exception:
     task_gate = None
 
-ROOT = "/home/cx/dptest"
+# TSK-DEL-0975 两根拆分：SW_ROOT=软件根（__file__ 算出，零字面量）；
+# LEDGER_ROOT=台账根（registry/活名册/写出账，env 可覆）。本机两根同为仓根。
+SW_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEDGER_ROOT = os.environ.get("VCOMPANY_LEDGER_ROOT") or SW_ROOT
+ROOT = LEDGER_ROOT  # 兼容旧引用；新代码按 P0-SPLIT.md 行表用 SW_ROOT/LEDGER_ROOT
+
+
+def _both_roots():
+    """TSK-DEL-0975：证据文件/commit 可能落在软件根或台账根 ⇒ 返回去重后的两根列表。
+    本机两根相同 ⇒ 只返回一个根，行为不变；克隆时 env 指台账根则两根都查。"""
+    return (BASE_DIR, LEDGER_ROOT) if LEDGER_ROOT != BASE_DIR else (BASE_DIR,)
 # 生产=原路径；自测可经 TASK_REGISTRY 指向临时账本（与 task-register.py 一致；不设置时行为完全不变）
 # 「不知道」的占位（2026-11-26 陈方弦复核后改）：**JSON null**，不用任何字符串。
 #   原用 "0000-00-00T00:00:00+08:00" —— 四家解析器全拒（fromisoformat/strptime/date.fromisoformat/dateutil
@@ -124,7 +134,7 @@ ROOT = "/home/cx/dptest"
 #     并由 task-intent 输出第三态 checked_partial_unknown + ts_unknown_indices。
 TS_UNKNOWN = None
 
-REGISTRY = os.environ.get("TASK_REGISTRY") or os.path.join(ROOT, "data", "task-registry.jsonl")
+REGISTRY = os.environ.get("TASK_REGISTRY") or os.path.join(LEDGER_ROOT, "data", "task-registry.jsonl")  # TSK-DEL-0975：台账根
 CST = timezone(timedelta(hours=8))
 
 # spec_gap（2026-11-22 VP 裁）：把"缺字段"表达成**可统计的已知缺口**，而不是空着
@@ -464,7 +474,7 @@ def _clone_of_session():
     if not sid:
         return ""
     try:
-        with open(os.path.join(ROOT, "config", "agnet", "clones.json"), encoding="utf-8") as _f:
+        with open(os.path.join(LEDGER_ROOT, "config", "agnet", "clones.json"), encoding="utf-8") as _f:  # TSK-DEL-0975：活名册走台账根
             _d = json.load(_f)
         for _c in (_d.get("clones") or []):
             if str(_c.get("sid_current") or "").strip() == sid and _c.get("clone_id"):
@@ -503,7 +513,7 @@ def _clone_and_actor_of_session():
     if not sid:
         return "", ""
     try:
-        with open(os.path.join(ROOT, "config", "agnet", "clones.json"), encoding="utf-8") as _f:
+        with open(os.path.join(LEDGER_ROOT, "config", "agnet", "clones.json"), encoding="utf-8") as _f:  # TSK-DEL-0975：活名册走台账根
             _d = json.load(_f)
         for _c in (_d.get("clones") or []):
             if str(_c.get("sid_current") or _c.get("session_id") or "").strip() == sid:
@@ -608,9 +618,9 @@ def _actor_classify(raw):
             _m._LOWER2NAME.update({x.lower(): x for x in _canon})
             _m._LOWER2NAME.update({x.lower(): v for x, v in _alias.items()})
             try:
-                _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
                 _m._CLONES.clear()
-                with open(os.path.join(_root, "config", "agnet", "clones.json"), encoding="utf-8") as _f:
+                # TSK-DEL-0975：活名册 → 台账根（原 __file__ 派生根，env 不生效）
+                with open(os.path.join(LEDGER_ROOT, "config", "agnet", "clones.json"), encoding="utf-8") as _f:
                     _cl = json.load(_f)
                 _m._CLONES.update({str(c.get("clone_id") or "").lower()
                                    for c in (_cl.get("clones") or [])})
@@ -834,12 +844,12 @@ def _load_seat_tables():
         return _SEAT_CACHE["seats"], _SEAT_CACHE["clones"]
     seats, clones = [], []
     try:
-        d = json.load(open(os.path.join(BASE_DIR, "config", "dispatch", "roster.json"), encoding="utf-8"))
+        d = json.load(open(os.path.join(LEDGER_ROOT, "config", "dispatch", "roster.json"), encoding="utf-8"))  # TSK-DEL-0975：台账 → 台账根
         seats = [s for s in (d.get("ags") or []) if isinstance(s, dict) and s.get("id")]
     except Exception:
         seats = []
     try:
-        d = json.load(open(os.path.join(BASE_DIR, "config", "agnet", "clones.json"), encoding="utf-8"))
+        d = json.load(open(os.path.join(LEDGER_ROOT, "config", "agnet", "clones.json"), encoding="utf-8"))  # TSK-DEL-0975：活名册 → 台账根
         clones = [c for c in (d.get("clones") or []) if isinstance(c, dict) and c.get("clone_id")]
     except Exception:
         clones = []
@@ -924,8 +934,8 @@ def _non_ag_verifiers():
     # ★ AC㉔（VP 12:38 加）：fail-closed 是静默的 —— 文件一被误删，`总裁` 会被拒，
     #   而报错只说"核验人无法解析"，运维想不到是白名单没了。⇒ 必须把**病因**写进判定说明。
     #   NON_AG_VERIFIERS 环境变量只为让"缺失/损坏"能被测（否则要动生产文件，等于用生产做实验）。
-    p = os.environ.get("NON_AG_VERIFIERS") or os.path.join(
-        BASE_DIR, "config", "dispatch", "non_ag_verifiers.json")
+    p = os.environ.get("NON_AG_VERIFIERS") or os.path.join(  # TSK-DEL-0975：台账 → 台账根
+        LEDGER_ROOT, "config", "dispatch", "non_ag_verifiers.json")
     err = ""
     try:
         d = json.load(open(p, encoding="utf-8"))
@@ -1070,7 +1080,8 @@ def _verifier_verdict(vby, exe):
     return True, f"核验席 {seat}（{raw}）≠ 执行者 {exe_seat}"
 
 
-REJECT_LOG = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'dispatch' / 'closure-rejections.jsonl'
+# TSK-DEL-0975：写出账 → 台账根（原 __file__ 派生根，env 不生效）
+REJECT_LOG = pathlib.Path(LEDGER_ROOT) / 'data' / 'dispatch' / 'closure-rejections.jsonl'
 
 
 def _trace_rejection(task_id, code, message, failed=None, extra=None):
@@ -1279,19 +1290,18 @@ def closure_check(task_id, row, args):
             if not _files:
                 miss.append(f"merge: 后无路径 {_rest[:60]}")
             for _f in _files:
-                if not os.path.exists(os.path.join(BASE_DIR, _f)):
+                # TSK-DEL-0975：证据可能落软件根或台账根 ⇒ 两根都查（原来只查 BASE_DIR，台账侧证据一律误判缺失）
+                if not any(os.path.exists(os.path.join(_r, _f)) for _r in _both_roots()):
                     miss.append(f"缺文件 {_f}")
             if _sha:
-                _r = subprocess.run(["git", "-C", BASE_DIR, "cat-file", "-e", f"{_sha}^{{commit}}"],
-                                    capture_output=True)
-                if _r.returncode != 0:
+                if not any(subprocess.run(["git", "-C", _r, "cat-file", "-e", f"{_sha}^{{commit}}"],
+                                          capture_output=True).returncode == 0 for _r in _both_roots()):
                     miss.append(f"commit 不在库 {_sha}")
-        if pth and not os.path.exists(os.path.join(BASE_DIR, pth)):
+        if pth and not any(os.path.exists(os.path.join(_r, pth)) for _r in _both_roots()):
             miss.append(f"缺文件 {pth}")
         if cm:
-            r = subprocess.run(["git", "-C", BASE_DIR, "cat-file", "-e", f"{cm}^{{commit}}"],
-                               capture_output=True)
-            if r.returncode != 0:
+            if not any(subprocess.run(["git", "-C", _r, "cat-file", "-e", f"{cm}^{{commit}}"],
+                                      capture_output=True).returncode == 0 for _r in _both_roots()):
                 miss.append(f"commit 不在库 {cm}")
     if not dels:
         out.append(("C5", False, "无 deliverables 证据（路径/commit）"))
@@ -1318,7 +1328,7 @@ def closure_check(task_id, row, args):
         n = 0
         try:
             _last = {}
-            with open(os.path.join(BASE_DIR, "data/task-registry.jsonl"), encoding="utf-8") as _fh:
+            with open(REGISTRY, encoding="utf-8") as _fh:  # TSK-DEL-0975：registry → 台账根（REGISTRY 含 TASK_REGISTRY env 覆写）
                 for _line in _fh:
                     try:
                         _r = json.loads(_line)
@@ -1716,6 +1726,10 @@ def _main_locked():
         from ledger_row import sanitize_row
         new_row = sanitize_row(dict(current))
         new_row["owner_seat"] = _b["ag"]           # A1：只改这一个字段
+        # TSK-DEL-0750 死旗修复：--owner-only 已过 canonical 校验（bucket=ok ⇒ 真实席），
+        # 卡已回答「谁执行」⇒ 置 owner_is_default=False；否则新行仍带死旗，
+        # 归属门（:2051）永远拦，且报错 hint 指向的 --owner 路径也清不掉（正是本单病灶）。
+        new_row["owner_is_default"] = False
         new_row["updated_ts"] = now_iso()
         _hist = list(current.get("change_history") or [])
         _hist.append({"from": _old, "to": _b["ag"], "ts": new_row["updated_ts"],
@@ -1857,7 +1871,7 @@ def _main_locked():
         #   写侧必须拒绝"把 stale_ok 写进旧 str 卡"（E_AC_SHAPE_OLD），不能靠"大家记得别写" ——
         #   而读取层已把旧 str 读作 [{text, stale_ok: null}] ⇒ 不写也能表达"没有这个概念"。
         _sp_ac = __import__("importlib.util", fromlist=["x"]).spec_from_file_location(
-            "ac_shape", os.path.join(ROOT, "tools", "ac_shape.py"))
+            "ac_shape", os.path.join(SW_ROOT, "tools", "ac_shape.py"))  # TSK-DEL-0975：软件根
         _ac_sh = __import__("importlib.util", fromlist=["x"]).module_from_spec(_sp_ac)
         _sp_ac.loader.exec_module(_ac_sh)
         _shape_problem = _ac_sh.check_write(current, args.acceptance_criteria)
@@ -2496,6 +2510,11 @@ def _main_locked():
     # 指派
     if args.owner:
         new_row["owner_seat"] = args.owner
+        # TSK-DEL-0750 死旗修复：主 --owner 路径同样要置 owner_is_default=False，
+        # 否则归属门（:2051）读 current 的死旗，--owner 之后推进执行态仍被 E_OWNER_UNRESOLVED 拦。
+        # 占位值 owner_unresolved 不算真实席（门也读 seat 值），不清旗。
+        if str(args.owner).strip() != "owner_unresolved":
+            new_row["owner_is_default"] = False
         new_row["change_history"].append({
             "action": "assign",
             "to": args.owner,
@@ -2530,8 +2549,8 @@ def _main_locked():
         # 历史修复允许多次写至合格（每次写都校验），不设旁路。
         if str(current.get("category") or "") == "DEC":
             try:
-                if ROOT not in sys.path:
-                    sys.path.insert(0, ROOT)
+                if SW_ROOT not in sys.path:
+                    sys.path.insert(0, SW_ROOT)  # TSK-DEL-0975：软件根
                 from tools.rul_item_gate import check_note  # type: ignore
             except Exception:
                 from rul_item_gate import check_note  # type: ignore
@@ -2860,7 +2879,7 @@ def _main_locked():
         _ah = list(_ah) if isinstance(_ah, list) else []
         try:
             import importlib.util as _ilu2
-            _sp2 = _ilu2.spec_from_file_location("ti_ac", os.path.join(ROOT, "tools", "task-intent.py"))
+            _sp2 = _ilu2.spec_from_file_location("ti_ac", os.path.join(SW_ROOT, "tools", "task-intent.py"))  # TSK-DEL-0975：软件根
             _ti2 = _ilu2.module_from_spec(_sp2)
             _sp2.loader.exec_module(_ti2)
             _hn, _ho = _ti2.intent_hash(new_row)["hash"], _ti2.intent_hash(current)["hash"]
@@ -2956,7 +2975,7 @@ def _main_locked():
         try:
             import importlib.util as _ilu
             _sp = _ilu.spec_from_file_location("task_intent_for_update",
-                                               os.path.join(ROOT, "tools", "task-intent.py"))
+                                               os.path.join(SW_ROOT, "tools", "task-intent.py"))  # TSK-DEL-0975：软件根
             _ti = _ilu.module_from_spec(_sp)
             _sp.loader.exec_module(_ti)
             _h_new = _ti.intent_hash(new_row)["hash"]
@@ -3329,7 +3348,7 @@ def _main_locked():
     # 台账没改」——那是审计撒谎，比缺行更坏；宁可「台账已改、审计缺行」但 rc≠0 当场喊出来。
     if _dl_audit:
         _audit_path = (os.environ.get("DELIVERABLES_EDITS")
-                       or os.path.join(ROOT, "reports", "deliverables-edits.jsonl"))
+                       or os.path.join(LEDGER_ROOT, "reports", "deliverables-edits.jsonl"))  # TSK-DEL-0975：台账根
         try:
             os.makedirs(os.path.dirname(_audit_path) or ".", exist_ok=True)
             with open(_audit_path, "a", encoding="utf-8") as _af:

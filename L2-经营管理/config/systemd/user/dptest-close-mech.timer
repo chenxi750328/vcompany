@@ -1,0 +1,10 @@
+[Unit]
+Description=每小时跑一次关单机制（零 token）
+
+[Timer]
+OnCalendar=*:20
+Persistent=true
+Unit=dptest-close-mech.service
+
+[Install]
+WantedBy=timers.target
