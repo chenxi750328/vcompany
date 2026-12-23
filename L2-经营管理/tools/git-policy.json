@@ -147,7 +147,11 @@
       "managed": "read-mostly",
       "branches": 6,
       "commits": 74,
-      "remote": "https://github.com/chenxi750328ai/smartag.git",
+      "remote": "https://github.com/chenxi750328/smartag.git",
+      "remotes": [
+        "https://github.com/chenxi750328/smartag.git",
+        "https://gitee.com/chenxi0328/smartag.git"
+      ],
       "policy": "IPD-FULL：每 TR 一集成分支 tr/<TR>，FT 分支并到集成分支，TR 门径过后合 main",
       "version_scheme": "v<major>.<minor>",
       "ft_grouping": "按 TR 分组，同 TR 内多 FT 共用集成分支",
@@ -175,7 +179,7 @@
       "merge_to_main": "禁止直推 main；从发布线出包（当前 0 个版本化发布，首个 live 时建 tag 机制）",
       "keep_versions": 2,
       "remotes": [
-        "origin=github（https://github.com/chenxi750328ai/tigertrade.git）",
+        "origin=github（https://github.com/chenxi750328/tigertrade.git）",
         "gitee（https://gitee.com/chenxi0328/tigertrade.git）"
       ],
       "remote_note": "双远端=异地备份（会签更正：原登记只写 gitee 是错的）",
@@ -246,7 +250,7 @@
       "commits": 404,
       "remote": "origin",
       "remotes": [
-        "https://github.com/chenxi750328ai/vcompany.git",
+        "https://github.com/chenxi750328/vcompany.git",
         "https://gitee.com/chenxi0328/vcompany.git"
       ],
       "policy": "仓库自带 CI（.github/workflows/ci.yml）+ PR 流程。我（CTO）只提 PR、不直推、不手改。业务侧按主干+短特性分支：feature/* 16 支、fix/* 9 支、docs/* 8 支，需按 CI 绿 + PR 合并；flat/* 系列为历史遗留待清理",
@@ -271,7 +275,7 @@
       "commits": 803,
       "remote": "github",
       "remotes": [
-        "https://github.com/chenxi750328ai/neuromorphic-computing.git",
+        "https://github.com/chenxi750328/neuromorphic-computing.git",
         "https://gitee.com/chenxi0328/neuromorphic-computing.git"
       ],
       "gaps": [
@@ -308,7 +312,11 @@
       "managed": "external-policy",
       "branches": 4,
       "commits": 8,
-      "remote": "https://github.com/chenxi750328ai/agent-jianghu.git",
+      "remote": "https://github.com/chenxi750328/agent-jianghu.git",
+      "remotes": [
+        "https://github.com/chenxi750328/agent-jianghu.git",
+        "https://gitee.com/chenxi0328/agent-jianghu.git"
+      ],
       "policy": "多 Agent 自治：每增量一分支，Hub 版本与代码版本解耦",
       "version_scheme": "hub-vX.Y",
       "ft_grouping": "按增量分组",
