@@ -125,7 +125,18 @@ def check_project(name, proj, zones_status, errs, warns, repo_record=None, stage
                     got = subprocess.run(["git", "-C", gpath, "remote", "get-url", remote],
                                          capture_output=True, text=True)
                     actual = got.stdout.strip()
-                    if got.returncode != 0 or actual not in urls:
+                    registered = []
+                    if isinstance(repo_record, dict):
+                        reg = repo_record.get("remote")
+                        if isinstance(reg, str) and reg:
+                            registered.append(reg)
+                        extra = repo_record.get("remotes")
+                        if isinstance(extra, dict):
+                            registered.extend(v for v in extra.values() if isinstance(v, str) and v)
+                        elif isinstance(extra, list):
+                            registered.extend(v for v in extra if isinstance(v, str) and v)
+                    allowed = set(urls) | set(registered)
+                    if got.returncode != 0 or actual not in allowed:
                         errs.append("[%s] 远端 %s 的 URL 与策略登记不一致: %s" % (name, remote, actual or "读不到"))
                     listed = subprocess.run(["git", "-C", gpath, "remote", "-v"],
                                             capture_output=True, text=True)

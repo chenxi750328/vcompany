@@ -133,7 +133,7 @@
       "managed": true,
       "branches": 31,
       "commits": 11120,
-      "remote": "https://github.com/chenxi750328ai/dptest.git",
+      "remote": "/home/cx/backups/dptest.git",
       "policy": "trunk-based + 短 FT 分支（≤3 天）；台账不入 git；版本用 tag；只保最新 1 个在维护版本",
       "version_scheme": "step0-YYYY.MM.DD / flow-vX.Y.Z",
       "ft_grouping": "一 FT 一分支；同 FT 的多单共用该分支",
