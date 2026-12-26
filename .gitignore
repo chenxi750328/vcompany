@@ -81,3 +81,6 @@ data/*/outbox/
 !data/reports/
 !data/reports/**
 data/reports/meeting-arch-test/coverage-html/
+
+# TSK-DEL-1106 AC⑧：OpenClaw 记忆事件写到 memory/，不进 git（已判非真源）
+memory/
