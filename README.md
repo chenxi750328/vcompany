@@ -42,3 +42,8 @@
 ## 状态
 
 - **2026-05-26**：建仓 v0.1，市场分析首版；待总裁 `git init` / 首次 commit 授权  
+
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
