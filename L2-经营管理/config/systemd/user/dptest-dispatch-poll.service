@@ -1,0 +1,17 @@
+[Unit]
+Description=调度轮询（15min）：派单/唤醒/审计/关单 —— 不靠人记得跑 skill
+After=network.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/cx/dptest
+ExecStartPre=-/usr/bin/python3 /home/cx/dptest/tools/dispatch-poll.py --enqueue-from-triage
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/dispatch-poll.py --once
+ExecStartPost=-/usr/bin/python3 /home/cx/dptest/tools/dispatch-poll.py --wakes
+ExecStartPost=-/usr/bin/python3 /home/cx/dptest/tools/dispatch-poll.py --audit
+# ★ 2026-12-01T11:1x（总裁指正：关单是 TASK 调度的子功能，不该另起机制）
+#   原链第一步到 --audit 为止，**没有任何一步判断"能不能关单"** ⇒ 手工推完第一层就停（11-30/12-01 关单 0）。
+ExecStartPost=-/usr/bin/python3 /home/cx/dptest/tools/dispatch-poll.py --close --close-batch 20
+ExecStartPost=-/bin/sh -c '/usr/bin/python3 /home/cx/dptest/tools/dispatch-poll.py --status --oneline >> /home/cx/dptest/reports/dispatch-poll.log 2>&1'
+SuccessExitStatus=0 3
+TimeoutStartSec=1200

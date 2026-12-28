@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>SmartAG · TR1 评审工作台</title>
+<style>
+body{max-width:900px;margin:40px auto;padding:0 22px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-size:1.02em;line-height:1.75}
+h2{border-left:4px solid #2c5f8a;padding-left:10px}
+h3{margin-top:26px;color:#2c5f8a}
+table{border-collapse:collapse;width:100%;font-size:.92em}
+th,td{border:1px solid #d8e2ec;padding:7px 10px;text-align:left}
+th{background:#f4f7fa}
+.ok{color:#1a7f37}.bad{color:#c0392b}.warn{color:#8a6d3b}
+code{background:#f4f7fa;padding:2px 6px;border-radius:4px;font-size:.9em}
+a{color:#2c5f8a}
+.panel{border:1px solid #d8e2ec;border-radius:8px;padding:14px 16px;margin:14px 0;background:#fbfcfe}
+.kpi{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+.kpi div{border:1px solid #d8e2ec;border-radius:8px;padding:8px 12px;background:#fff}
+.kpi b{font-size:1.15em}
+small{color:#777}
+</style></head>
+<body>
+<h2>SmartAG · TR1 准入材料（2026-10-06 刷新）</h2>
+<small>撰写者：陈小九（ENG/INF-03）。按 §15，verdict 与签字留空。建单 / 质检 / 校验由独立 AG 执行。</small>
+
+<div class="panel">
+  <h3>门禁状态（live 跑，非 mock）</h3>
+  <div class="kpi" id="gateKpi">加载中…</div>
+  <table id="gateTable"><tr><th>门禁</th><th>scope</th><th>结果</th><th>说明</th></tr></table>
+  <small>注意：vcompany 门禁 ROOT 硬编码，不覆盖 SmartAG 材料（QA-TR1-001）。SmartAG 本地门禁在 <code>smartag/scripts/</code>。</small>
+</div>
+
+<div class="panel">
+  <h3>缺陷账本（质检 AG 产出）</h3>
+  <div class="kpi" id="defectKpi">加载中…</div>
+  <table id="defectTable"><tr><th>id</th><th>severity</th><th>状态</th><th>描述</th></tr></table>
+</div>
+
+<div class="panel">
+  <h3>工单账本（建单 AG 产出）</h3>
+  <div class="kpi" id="woKpi">加载中…</div>
+  <small>验收标准缺失的工单被拒绝，不编造标准。</small>
+</div>
+
+<div class="panel">
+  <h3>评审批注闭环</h3>
+  <div class="kpi" id="issueKpi">加载中…</div>
+  <table id="issueTable"><tr><th>#</th><th>severity</th><th>提出人</th><th>状态</th><th>闭环证据</th></tr></table>
+</div>
+
+<h3>TR1 材料清单（准入五件 + 齐套件，2026-10-06 刷新）</h3>
+<table>
+<tr><th>交付件</th><th>文件</th><th>状态</th><th>机械门禁</th></tr>
+<tr><td>① OR 列表（九项齐套）</td><td><a href="/raw/smartag/tr1-or-list.json">tr1-or-list.json</a></td><td>8 OR / 9 必填字段 / 12 FT 锚</td><td class=ok>TR1-OR PASS</td></tr>
+<tr><td>② 需求分析</td><td><a href="/raw/smartag/TR1-需求分析.md">TR1-需求分析.md</a></td><td>8 条需求，R-COG-01 真源候选已登记</td><td class=bad>REQ-ANALYSIS FAIL（6/8 验收列不可复算）</td></tr>
+<tr><td>③ 领域架构与运行时</td><td><a href="/raw/smartag/TR1-领域架构与运行时.md">TR1-领域架构与运行时.md</a></td><td>L1–L4 齐套</td><td class=ok>ARCH-DOC-COG PASS</td></tr>
+<tr><td>④ 方案备选与成本</td><td><a href="/raw/smartag/TR1-方案备选与成本估算.md">TR1-方案备选与成本估算.md</a></td><td>3 方案，成本数字未落格</td><td class=bad>COST-OPTION FAIL（成本不可解析 + 结论无「待裁决」标注）</td></tr>
+<tr><td>⑤ 可靠性异常与重试</td><td><a href="/raw/smartag/TR1-可靠性异常与重试.md">TR1-可靠性异常与重试.md</a></td><td>E1–E5 + 状态机齐套</td><td class=ok>RELIABILITY PASS（4 WARN）</td></tr>
+<tr><td>Workflow 反模式自查</td><td><a href="/raw/smartag/TR1-Workflow反模式自查.md">TR1-Workflow反模式自查.md</a></td><td>rt-001 已回退 shadow（INV-3/4 修正）</td><td>—</td></tr>
+<tr><td>BOM 与契约</td><td><a href="/raw/smartag/TR1-BOM与契约.yaml">TR1-BOM与契约.yaml</a></td><td>已交付</td><td>—</td></tr>
+<tr><td>runtime-invoke-v1 schema</td><td><a href="/raw/smartag/runtime-invoke-v1.schema.json">runtime-invoke-v1.schema.json</a></td><td>两份真源字段冲突 → WO-TR1-GAP-07</td><td class=ok>RUNTIME-SCHEMA PASS</td></tr>
+<tr><td>交付范围</td><td><a href="/raw/smartag/delivery-scope.json">delivery-scope.json</a></td><td>16 条，artifacts 齐套</td><td class=ok>DELIVERY-SCOPE PASS</td></tr>
+<tr><td>评审记录（待签）</td><td><a href="/raw/smartag/TR1-评审记录_待签.md">TR1-评审记录_待签.md</a></td><td>verdict 留空（§15 不自签）</td><td>—</td></tr>
+<tr><td>会议纪要与双 AG</td><td><a href="/raw/smartag/TR1-会议纪要与双AG讨论.md">TR1-会议纪要与双AG讨论.md</a></td><td>三 AG 立场已落，结论/PO 会签留空</td><td class=bad>MINUTES FAIL（M5 PO 会签未填）</td></tr>
+<tr><td>QA 评审记录</td><td><a href="/raw/smartag/qa-review-TR1.md">qa-review-TR1.md</a></td><td>质检 AG 产出，43 条缺陷</td><td>—</td></tr>
+<tr><td>总裁裁决请求</td><td><a href="/raw/smartag/TR1-总裁裁决请求.md">TR1-总裁裁决请求.md</a></td><td>6 项待裁决</td><td>—</td></tr>
+</table>
+
+<h3>TR2 材料（2026-10-06 刷新）</h3>
+<table>
+<tr><th>件</th><th>位置</th><th>状态</th><th>机械门禁</th></tr>
+<tr><td>OR→FEATURE→SR/AR 分解表</td><td><a href="/raw/02-FEATURE-SR-AR分解表.md">02-FEATURE-SR-AR分解表.md</a></td><td>7 OR / 7 FEATURE / 16 SR + 7 AR，计数回改留痕</td><td class=ok>TR2-DECOMP PASS（8 WARN）</td></tr>
+<tr><td>TR2 判定表（18 条口径）</td><td><a href="/raw/VERDICT-TR2.md">VERDICT-TR2.md</a> · <a href="verdict-TR2.html">HTML 版</a></td><td>18 条已交付，12 条勘误留痕</td><td>—</td></tr>
+<tr><td>未实现 SR 工单</td><td><code>/home/cx/smartag/data/wo-registry.jsonl</code></td><td>37 条：open 25 / closed 11 / rejected 1</td><td>—</td></tr>
+</table>
+
+<h3>认知层 COG 交付件（本轮新增）</h3>
+<table>
+<tr><th>件</th><th>位置</th><th>状态</th></tr>
+<tr><td>HLD（L1–L4，含 gate 关键词落位 §6）</td><td><a href="/raw/HLD-L1-L3.md">HLD-L1-L3.md</a></td><td>562 行，关键词 11 项逐条实测</td></tr>
+<tr><td>PDCP 裁剪表</td><td><a href="/raw/PDCP-裁剪表.md">PDCP-裁剪表.md</a></td><td>签字栏空（需总裁+VP 联签）</td></tr>
+<tr><td>降级契约（含 §6 streak 语义实测）</td><td><a href="/raw/DEGRADE-CONTRACT.md">DEGRADE-CONTRACT.md</a></td><td>真模型复测 37 PASS / 0 FAIL；签字栏空</td></tr>
+<tr><td>R-COG-01 冒烟字面判据证据</td><td><a href="/raw/R-COG-01-evidence.md">R-COG-01-evidence.md</a></td><td>字面判据成立，原 note 撤回</td></tr>
+<tr><td><b>30 轮场景真源证据（本轮新增）</b></td><td><a href="/raw/scenario-30-evidence.md">scenario-30-evidence.md</a> · <a href="/raw/scenario-30-full.log">scenario-30-full.log</a></td><td>单文件真源：30 轮 / 禁词 0 / write 30；校验 AG 复跑 byte-identical</td></tr>
+<tr><td>性能事故附录</td><td><a href="/raw/PERF-incident-appendix.md">PERF-incident-appendix.md</a></td><td>不可复核数字已撤回</td></tr>
+</table>
+
+<h3>本轮新增门禁脚本（独立 AG 产出）</h3>
+<table>
+<tr><th>脚本</th><th>作用</th><th>结果</th></tr>
+<tr><td><code>smartag/scripts/qa-arch-doc-cog.py</code></td><td>COG 侧 G-ARCH-L1 对应物（关键词表抄自 vcompany gate，指向 COG HLD）</td><td class=ok>PASS keywords=11 layers=4</td></tr>
+<tr><td><code>smartag/scripts/qa-reliability-check.py</code></td><td>E1–E5 分类 / 状态机 / 重试次数 / 证据路径</td><td class=ok>PASS fails=0 warns=4</td></tr>
+<tr><td><code>smartag/scripts/qa-tr2-decomp-check.py</code></td><td>计数一致性 / SR 验收列 / AR 归属 OR / 重复编号</td><td class=ok>PASS fails=0 warns=8</td></tr>
+<tr><td><code>smartag/scripts/qa-req-analysis-check.py</code></td><td>需求验收列可复算 / OR 锚齐套 / 占位符 / jq 式合法性</td><td class=bad>FAIL 6/8 验收列不可复算</td></tr>
+<tr><td><code>smartag/scripts/qa-cost-option-check.py</code></td><td>方案数 / 成本可解析 / 风险列 / 结论留待裁决</td><td class=bad>FAIL 成本不可解析 + 结论无「待裁决」标注</td></tr>
+<tr><td><code>smartag/scripts/fix-artifact-registry.py</code></td><td>INV-3/INV-4 修正：rt-001 回退 shadow + 确定性测试 + remediation 事件</td><td class=ok>PASS，fail-closed 实测成立</td></tr>
+</table>
+
+<div class="panel">
+  <h3>待裁决队列（编排者不能自行关闭的项）</h3>
+  <small>按 §15：verdict 留空、撰写者不自签。以下每一项都需要总裁 / VP / PO 的明确决定，AG 只能提供证据与选项。</small>
+  <table id="decisionTable"><tr><th>项</th><th>需要谁决定</th><th>决定内容</th><th>证据</th></tr></table>
+</div>
+
+<script>
+(async function(){
+  function esc(s){return String(s==null?"":s)}
+  try{
+    var g=await fetch("/api/gates").then(r=>r.json());
+    var latest={};
+    g.forEach(x=>{latest[x.gate]=x;});
+    var L=Object.values(latest);
+    var p=L.filter(x=>x.pass).length, f=L.filter(x=>!x.pass).length;
+    document.getElementById("gateKpi").innerHTML="<div>PASS <b>"+p+"</b></div><div>FAIL <b class=bad>"+f+"</b></div><div>门禁数 <b>"+L.length+"</b>（历史 "+g.length+" 次运行）</div>";
+    var t=document.getElementById("gateTable");
+    L.forEach(x=>{var tr=document.createElement("tr");
+      tr.innerHTML="<td>"+esc(x.gate)+"</td><td>"+esc(x.scope||"vcompany")+"</td><td class="+(x.pass?"ok":"bad")+">"+(x.pass?"PASS":"FAIL")+"</td><td>"+esc(x.output_excerpt||x.note||"")+"</td><td>"+esc(x.run_by_ag||"")+"</td>";
+      t.appendChild(tr);});
+  }catch(e){document.getElementById("gateKpi").textContent="读取失败";}
+  try{
+    var d=await fetch("/api/defects").then(r=>r.json());
+    var p0=d.filter(x=>x.severity==="P0"&&x.status==="open").length;
+    document.getElementById("defectKpi").innerHTML="<div>缺陷 <b>"+d.length+"</b></div><div>P0 open <b class=bad>"+p0+"</b></div><div>open <b>"+d.filter(x=>x.status==="open").length+"</b></div>";
+    var t=document.getElementById("defectTable");
+    d.filter(x=>x.severity==="P0").forEach(x=>{var tr=document.createElement("tr");
+      tr.innerHTML="<td>"+esc(x.defect_id)+"</td><td class=bad>"+esc(x.severity)+"</td><td>"+esc(x.status)+"</td><td>"+esc(x.description)+"</td>";t.appendChild(tr);});
+  }catch(e){document.getElementById("defectKpi").textContent="读取失败";}
+  try{
+    var w=await fetch("/api/wo").then(r=>r.json());
+    document.getElementById("woKpi").innerHTML="<div>工单 <b>"+w.length+"</b></div><div>open <b>"+w.filter(x=>x.status==="open").length+"</b></div><div>rejected <b class=warn>"+w.filter(x=>x.status==="rejected").length+"</b></div>";
+  }catch(e){}
+  try{
+    var i=await fetch("/api/issues").then(r=>r.json());
+    var closed=i.filter(x=>x.status==="已闭环").length;
+    document.getElementById("issueKpi").innerHTML="<div>批注 <b>"+i.length+"</b></div><div>已闭环 <b class=ok>"+closed+"</b></div><div>未闭环 <b class=bad>"+(i.length-closed)+"</b></div>";
+    var t=document.getElementById("issueTable");
+    i.forEach(x=>{var tr=document.createElement("tr");
+      tr.innerHTML="<td>"+esc(x.seq)+"</td><td>"+esc(x.severity)+"</td><td>"+esc(x.proposer)+"</td><td class="+(x.status==="已闭环"?"ok":"bad")+">"+esc(x.status)+"</td><td>"+esc(x.closedBy||"—")+"</td>";t.appendChild(tr);});
+    var dt=document.getElementById("decisionTable");
+    var rows=[];
+    var who={1:"VP（口径）",3:"VP（口径）",5:"总裁 + 主编 VP（签字）",12:"总裁 + VP（联签）"};
+    var what={1:"是否把 scenario-30-full.log 登记为 <session-log> 的权威真源路径",
+             3:"「30 轮」口径是否以该单文件真源为准（字面判据已成立）",
+             5:"降级契约 §5 verdict 是否 Go；§6.2 口径 A（进程内）还是口径 B（持久化）",
+             12:"PDCP 裁剪表是否生效（签字栏需总裁+VP 联签）"};
+    i.filter(x=>x.status!=="已闭环").forEach(x=>{
+      rows.push(["批注 #"+x.seq+" ("+esc(x.severity)+")", who[x.seq]||"VP/总裁", what[x.seq]||"待决定", esc(x.closedBy||"—")]);
+    });
+    rows.push(["门禁 MINUTES FAIL","PO（陈小二 PM+PO）","双 AG 会议是否召开；M1–M6 结论与 PO 会签","会议未召开，签字栏留空"]);
+    rows.push(["门禁 CLOSURE FAIL","总裁/VP","高 severity 未闭环 [5, 12] 的裁决","closure-stats exit 1"]);
+    rows.push(["P0 缺陷 QA-TR1-001","VP/CCB","COG 是否走独立 gate 定义（vcompany gate ROOT 硬编码不覆盖 SmartAG）","qa-arch-doc-cog.py PASS 为对应物，非原 gate"]);
+    rows.push(["P0 缺陷 QA-TR2-001","VP","TR2 判定表口径确认","VERDICT-TR2 18 条已交付，待逐条确认"]);
+    rows.push(["WO-TR1-GAP-07","VP/CCB","runtime-invoke 哪份为 TR1 冻结真源（vcompany props=9 vs SmartAG props=18）","两份 schema sha256 不同；第三份为镜像 byte-identical"]);
+    rows.push(["认知层未挂 profile","总裁（排期）","插件未挂进任何 host profile → 端到端召回未实测","cordis.patch.yml 只插 3 个插件；profiles 中 cognition grep=0"]);
+    rows.forEach(r=>{var tr=document.createElement("tr");
+      tr.innerHTML="<td>"+esc(r[0])+"</td><td class=warn>"+esc(r[1])+"</td><td>"+esc(r[2])+"</td><td>"+esc(r[3])+"</td>";dt.appendChild(tr);});
+  }catch(e){}
+})();
+</script>
+</body></html>

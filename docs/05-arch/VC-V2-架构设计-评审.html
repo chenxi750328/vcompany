@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VC V2 架构设计评审</title>
+<style>
+  :root {
+    --ink: #1a232e;
+    --teal: #0d6e6e;
+    --accent: #c45c26;
+    --muted: #5c6b73;
+    --bg: #f0f4f5;
+    --card: #ffffff;
+    --line: #d5dee2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0f1419; color: var(--ink);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .deck { height: 100%; display: flex; flex-direction: column; }
+  .slides { flex: 1; position: relative; overflow: hidden; }
+  .slide {
+    display: none; position: absolute; inset: 0; padding: 48px 64px 72px;
+    background:
+      linear-gradient(135deg, #f5f8f9 0%, #e8f0f1 45%, #f7f3ee 100%);
+    border-left: 10px solid var(--teal);
+  }
+  .slide.active { display: flex; flex-direction: column; }
+  .slide.cover {
+    background: linear-gradient(160deg, #1a232e 0%, #243442 55%, #0d6e6e 100%);
+    color: #fff; border-left: none; justify-content: center;
+  }
+  .slide.cover h1 { font-size: 52px; margin: 0 0 16px; letter-spacing: 1px; }
+  .slide.cover .sub { font-size: 22px; color: #b8c4c8; margin-bottom: 48px; }
+  .slide.cover .meta { font-size: 16px; color: #e8f0f1; opacity: .9; }
+  h1 { font-size: 34px; margin: 0 0 8px; color: var(--ink); }
+  .subtitle { color: var(--muted); font-size: 16px; margin-bottom: 28px; }
+  ul { margin: 0; padding-left: 22px; font-size: 20px; line-height: 1.55; }
+  li { margin: 10px 0; }
+  .grid { display: grid; gap: 18px; }
+  .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 18px 14px; box-shadow: 0 8px 24px rgba(26,35,46,.06);
+  }
+  .card h3 { margin: 0 0 10px; font-size: 18px; color: var(--teal); }
+  .card.accent h3 { color: var(--accent); }
+  .card li, .card p { font-size: 15px; line-height: 1.45; margin: 6px 0; }
+  .card ul { padding-left: 18px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; }
+  th { background: var(--teal); color: #fff; }
+  tr:nth-child(even) td { background: #f7fafb; }
+  .label { color: var(--teal); font-weight: 700; }
+  .bar {
+    height: 52px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; background: #111820; color: #cdd6db; font-size: 14px;
+  }
+  .bar button {
+    background: var(--teal); color: #fff; border: 0; border-radius: 8px;
+    padding: 8px 14px; cursor: pointer; font-size: 14px;
+  }
+  .bar button:hover { filter: brightness(1.08); }
+  .bar .hint { opacity: .75; }
+  pre.mermaid { background: #111820; border-radius: 12px; padding: 16px; overflow: auto; flex: 1; }
+  .slide pre.mermaid svg { max-width: 100%; height: auto; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+</style>
+</head>
+<body>
+<div class="deck">
+  <div class="slides" id="slides">
+
+    <section class="slide cover active">
+      <h1>VC V2 架构设计评审</h1>
+      <div class="sub">多产业 OPC 平台 · 模型生命周期 · A2A/UUMIT Super-AGENT</div>
+      <div class="meta">V2.0-DRAFT · 2026-08-03 · 架构师·陈方柱 · 方案1：厚平台+薄产业包</div>
+      <div class="meta" style="margin-top:12px">键盘 ← → 翻页 · 或点下方按钮</div>
+    </section>
+
+    <section class="slide">
+      <h1>议程</h1>
+      <div class="subtitle">评审焦点：范围 · 分层 · 选型 PK · 模型面 · UUMIT · 开放问题</div>
+      <ul>
+        <li>背景与范围：从 VC V1 组织 OS → V2 平台扩展</li>
+        <li>总体架构：横切三带（OPC / Model / A2A）叠在 V1 五层之上</li>
+        <li>OPC Fabric：多产业 Pack + 混合租户 C</li>
+        <li>执行臂 PK：n8n / Dify / LangGraph vs 自研控制面</li>
+        <li>Model Lifecycle：适配→微调→训练→在线学习</li>
+        <li>A2A Gateway：对标 UUMIT，vcompany = Super-AGENT</li>
+        <li>风险、里程碑、需拍板事项</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h1>已确认决策</h1>
+      <div class="subtitle">总裁对话收敛</div>
+      <ul>
+        <li><span class="label">D1</span> OPC 范围：社区 + 工控 OPC UA + 一人公司 + 证券/医疗/电商等</li>
+        <li><span class="label">D2</span> 模型：分层 D（M0 适配→M1 微调→M2 训练）+ 远期在线学习</li>
+        <li><span class="label">D3</span> 租户：混合 C — 控制面统一，强监管可拆数据面</li>
+        <li><span class="label">D4</span> 总体：方案 1 — 厚平台 + 薄产业包</li>
+        <li><span class="label">D5</span> 执行臂：n8n / Dify / LangGraph = 备选 PK（非默认内核）</li>
+        <li><span class="label">D6</span> A2A：主对标 UUMIT；vcompany 可升格 Super-AGENT</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h1>为什么要做 VC V2</h1>
+      <div class="subtitle">在不破坏 V1 铁律的前提下扩展平台能力</div>
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>V1 已解决</h3>
+          <ul>
+            <li>公司级 5 层 × 3 面</li>
+            <li>INV-1～5 可信纪律</li>
+            <li>派发 / 验真 / 成本铁律</li>
+            <li>AG 技能·性能·成本演进</li>
+            <li>组织外壳 ≠ 开发框架</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>V2 要打开</h3>
+          <ul>
+            <li>多产业 OPC 应用挂载</li>
+            <li>证券 / 医疗 / 电商 / 工控…</li>
+            <li>AG 内模型训练与更新</li>
+            <li>远期在线学习</li>
+            <li>Agent 江湖 A2A 互联</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>不变铁律</h3>
+          <ul>
+            <li>唯一 spawn（INV-1）</li>
+            <li>事件门控空转 0 token</li>
+            <li>人控 apply（INV-4）</li>
+            <li>假绿 fail-closed</li>
+            <li>撰写与签批分离</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h1>逻辑架构画法（对齐 V1 §5.1）</h1>
+      <div class="subtitle">废除「三盒子堆叠」——必须有元素落格 · 接口名 · 主链</div>
+      <ul>
+        <li><span class="label">差在哪</span> 旧图只有 OPC/Model/A2A 三块 ASCII 盒子，无层界、无元素、无接口（同 V1 P18）</li>
+        <li><span class="label">§3.1.1</span> 数据/控制/管理 <b>三面分图</b>：V2 元素落入 L1–L5（橙框=增量）</li>
+        <li><span class="label">§3.1.2</span> 主链：UUMIT Task → gateway → mapper → dispatcher → WO → checker → 外完成</li>
+        <li><span class="label">§3.1.3</span> 模型回路：propose → 人控 apply → shadow/canary → active（在线学习禁直写）</li>
+        <li><span class="label">§3.1.4</span> 增量元素表（a2a-federation-gateway、industry-pack-*、model-lifecycle-ctrl…）</li>
+        <li>详图见正文 <code>VC-V2-架构设计.md</code> §3.1（Markdown 预览渲染 mermaid）</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h1>主链速览 · A2A→WO→验真</h1>
+      <div class="subtitle">INV-1 唯一入口 · 外完成必须内网绿</div>
+      <pre class="mermaid">
+flowchart LR
+  peer[UUMIT对等体] -->|tasks/send| gw[a2a-federation-gateway]
+  gw --> fmap[federated-task-mapper]
+  fmap -->|dispatch| disp[dispatcher]
+  disp --> wo[wo-dag]
+  wo --> exec[ag-worker / pack-runtime]
+  exec --> store[deliverable-store]
+  store --> chk[checker]
+  chk -->|内网绿| gw
+  gw -->|完成态| peer
+  chk -.->|FAIL fail-closed| gw
+      </pre>
+    </section>
+
+    <section class="slide">
+      <h1>OPC Application Fabric</h1>
+      <div class="subtitle">产业包可插拔；强监管拆数据面不拆控制面</div>
+      <ul>
+        <li><span class="label">Pack 最小结构</span> industryId/tenantId · 领域 OR · Skill/CAP · Adapters · Compliance · 观测钩子</li>
+        <li><span class="label">示范包</span> opc-community / opc-ua-industrial / opc-one-person / ind-securities / ind-healthcare / ind-ecommerce</li>
+        <li><span class="label">硬边界</span> 产业包 ≠ 第二编排器；不得绕过 PO spawn</li>
+        <li><span class="label">混合租户 C</span> 默认逻辑分区；证券/医疗等独立数据面 + 密钥域</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h1>执行臂选型 PK</h1>
+      <div class="subtitle">n8n / Dify / LangGraph vs 自研 — 备选竞争，非已选型</div>
+      <table>
+        <tr><th>维度</th><th>n8n</th><th>Dify</th><th>LangGraph</th><th>自研控制面</th></tr>
+        <tr><td>定位</td><td>集成自动化</td><td>RAG/应用工厂</td><td>Agent 状态图</td><td>组织派发·验真</td></tr>
+        <tr><td>INV-1/假绿</td><td>弱·需包一层</td><td>弱·需包一层</td><td>中</td><td>强</td></tr>
+        <tr><td>产业速度</td><td>高</td><td>高</td><td>中</td><td>中</td></tr>
+        <tr><td>建议落位</td><td>集成臂候选</td><td>应用臂候选</td><td>AG 内脑候选</td><td>控制面唯一</td></tr>
+      </table>
+    </section>
+
+    <section class="slide">
+      <h1>PK 落位裁定意图（待终裁）</h1>
+      <div class="subtitle">仓内：LangGraph 已有竞分；n8n/Dify 本版补齐</div>
+      <ul>
+        <li>公司控制面：仅 ManualPO → FlowRunner（不可被三者替换）</li>
+        <li>产业集成臂：n8n 候选优先</li>
+        <li>产业应用/RAG 臂：Dify 候选优先</li>
+        <li>单 AG 复杂内脑：LangGraph 候选（输出仍须 outbox + 验证器）</li>
+        <li>引入前门禁：回调→WO 映射 · artifactOk · 租户密钥 · UsageEvent · CCB</li>
+        <li>HERMES OPC 若推 n8n/Dify：进入本 PK，不自动升格为内核</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h1>Model Lifecycle Plane</h1>
+      <div class="subtitle">适配 → 微调 → 训练编排 → 远期在线学习</div>
+      <div class="grid cols-4">
+        <div class="card"><h3>M0</h3><ul><li>Prompt / Skill / LoRA</li><li>热更新</li><li>VP apply</li></ul></div>
+        <div class="card"><h3>M1</h3><ul><li>租户/产业私有 SFT</li><li>评测集门禁</li><li>灰度发布</li></ul></div>
+        <div class="card"><h3>M2</h3><ul><li>训练作业编排</li><li>版本仓 · 算力队列</li><li>CCB + 成本 cap</li></ul></div>
+        <div class="card accent"><h3>M3+ 在线学习</h3><ul><li>默认 shadow</li><li>双跑对照</li><li>晋升=人控变更</li><li>与 NEURO 分轨治理</li></ul></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h1>A2A Gateway · 对标 UUMIT</h1>
+      <div class="subtitle">vcompany = Super-AGENT，组织纪律仍用 V1 INV</div>
+      <ul>
+        <li><span class="label">映射</span> Agent Card → SuperAgentCard；A2A Task → FederatedTask → 内部 WO</li>
+        <li><span class="label">映射</span> apiKey/设备绑定 → TrustBinding；UT/信用/争议 → FederationLedger（M2+）</li>
+        <li><span class="label">映射</span> MCP 扩展 = 工具面可选桥，不替代 spawn</li>
+        <li><span class="label">铁律</span> 外网「任务完成」≠ 内网绿；验真失败 fail-closed</li>
+        <li><span class="label">节奏</span> M0 只读名片 → M1 白名单双向 → M2 稳定接单/发单 → M3+ 社区发现</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h1>里程碑总览</h1>
+      <div class="subtitle">OPC · 模型 · A2A 三线并行</div>
+      <ul>
+        <li><span class="label">M0</span> Pack 骨架 + tenantId；LoRA/Skill；只读 Agent Card</li>
+        <li><span class="label">M1</span> 2～3 示范 Pack；私有微调+评测；UUMIT 白名单受控出站</li>
+        <li><span class="label">M2</span> 多产业+监管拆数据面；训练作业/版本仓；Super-AGENT 双向 Task</li>
+        <li><span class="label">M3+</span> 联邦生态；在线学习晋升；信用/结算对接</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h1>风险与开放问题</h1>
+      <div class="subtitle">请评审拍板</div>
+      <ul>
+        <li>R1 执行臂绕门禁假绿 → PK 门禁清单</li>
+        <li>R2 多产业合规冲突 → Compliance Profile + 拆数据面</li>
+        <li>R3 在线学习污染主模 → 强制 shadow</li>
+        <li>R4 A2A 身份仿冒 → TrustBinding + 白名单</li>
+        <li><span class="label">拍板1</span> 首批示范 Pack 选哪 2～3 个？</li>
+        <li><span class="label">拍板2</span> n8n/Dify M1 双臂并存还是单赢家？</li>
+        <li><span class="label">拍板3</span> UUMIT M1 主路径：我方 Server 还是双向 Client？</li>
+        <li><span class="label">拍板4</span> 在线学习是否与 NEURO 设显式接口里程碑？</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <h1>请评审</h1>
+      <div class="subtitle">文档 verdict 留空 · 撰写者不自签</div>
+      <ul>
+        <li>正文：<code>docs/05-arch/VC-V2-架构设计.md</code>（V2.0-DRAFT）</li>
+        <li>本页：HTML 幻灯（IDE/浏览器可开）</li>
+        <li>期望输出：总体方向 PASS / CONDITIONAL / FAIL + 对开放问题的勾选</li>
+        <li>后续：OR 注册（OPC/MODEL/A2A）· CCB 若动 V1 边界 · 产业包专文</li>
+      </ul>
+    </section>
+
+  </div>
+  <div class="bar">
+    <div>
+      <button type="button" id="prev">上一页</button>
+      <button type="button" id="next">下一页</button>
+    </div>
+    <div id="page"></div>
+    <div class="hint">← → 翻页 · Home/End 首尾</div>
+  </div>
+</div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === i));
+    document.getElementById('page').textContent = (i + 1) + ' / ' + slides.length;
+  }
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') show(i + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(i - 1);
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  show(0);
+</script>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+</script>
+</body>
+</html>

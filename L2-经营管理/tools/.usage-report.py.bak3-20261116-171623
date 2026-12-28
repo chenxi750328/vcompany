@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""usage-report.py —— 用量报表 + 护栏（Cursor 自身统计 + DSH 侧统计 + 缓存命中率）
+
+展示位置（真源确认）：
+  · 网页  http://127.0.0.1:8300/usage.html   （reviews-site/serve.py 的静态站根目录）
+  · 数据  reports/usage/latest.json          （供其它系统读取）
+  · 告警  超阈值时飞书推送（--notify）
+用法：usage-report.py [--notify] [--hours 24]
+"""
+from __future__ import annotations
+import argparse, collections, datetime, json, pathlib, sqlite3, subprocess, sys
+
+CUR_DB = pathlib.Path("/home/cx/.cursor/ai-tracking/ai-code-tracking.db")
+SESS = "/home/cx/.dsh-02/sessions/*/*/session.v4.jsonl.zstd"
+SITE = pathlib.Path("/home/cx/dptest/reviews-site")
+OUT = pathlib.Path("/home/cx/dptest/reports/usage")
+THRESH = {"cursor_hour_records": 800, "cursor_day_records": 8000, "paid_calls_hour": 120,
+          # 2026-11-16 陈小九：缓存命中率低于此值说明同一份上下文在重复按全价计费。
+          # 11-08~11-10 实测掉到 10~59%，每步计费 token 从 1.4 万涨到 36 万，额度提前烧光。
+          "cache_hit_min": 0.90}
+# 命中率样本低于此值不判定（刚开工/静默期）
+CACHE_MIN_TOKENS = 200_000
+
+
+def ts(v):
+    v = float(v)
+    return datetime.datetime.fromtimestamp(v / 1000 if v > 1e12 else v)
+
+
+def cursor_stats():
+    out = {"days": {}, "models": {}, "hours": {}, "conversations": {}, "total": 0}
+    if not CUR_DB.exists():
+        return out
+    con = sqlite3.connect(f"file:{CUR_DB}?mode=ro", uri=True, timeout=15)
+    for model, t, cid, fn in con.execute("select model, timestamp, conversationId, fileName from ai_code_hashes"):
+        try:
+            d = ts(t)
+        except Exception:
+            continue
+        if d < datetime.datetime.now() - datetime.timedelta(days=3):
+            continue
+        day, hour = d.strftime("%m-%d"), d.strftime("%m-%d %H")
+        out["days"][day] = out["days"].get(day, 0) + 1
+        out["models"][model or "?"] = out["models"].get(model or "?", 0) + 1
+        out["hours"][hour] = out["hours"].get(hour, 0) + 1
+        out["conversations"][str(cid)] = out["conversations"].get(str(cid), 0) + 1
+        out["total"] += 1
+    return out
+
+
+def dsh_stats(hours: int):
+    """统计每个 provider/model 的真实请求数。
+
+    2026-11-16 陈小九 修：原实现用宽松正则扫任何含 "provider" 和 "model" 的行，
+    把 assistant/message（助手回复正文）也算成了调用——24h 报出 4995 次，
+    实际 request/header 只有 623 次，虚高 8 倍（assistant/message 占 83%）。
+    现在只认 request/header 这一种记录，并按 provider/model 判定免费或付费。
+    """
+    import glob, os, re
+    cutoff = (datetime.datetime.now() - datetime.timedelta(hours=hours)).timestamp()
+    per = collections.Counter()
+    for f in glob.glob(SESS):
+        try:
+            if os.path.getmtime(f) < cutoff - 3600:
+                continue
+            d = subprocess.run(["zstd", "-dc", f], capture_output=True, timeout=60).stdout.decode("utf-8", "replace")
+        except Exception:
+            continue
+        for line in d.split("\n"):
+            if '"request/header"' not in line:
+                continue
+            t = re.findall(r'"time":(\d{13})', line)
+            if not t or max(int(x) for x in t) / 1000 < cutoff:
+                continue
+            try:
+                ev = json.loads(line)
+            except Exception:
+                continue
+            cfg = ((ev.get("data") or {}).get("header") or {}).get("config") or {}
+            p, m = cfg.get("provider"), cfg.get("model")
+            if p and m:
+                per[f"{p}/{m}"] += 1
+    return dict(per)
+
+
+def is_paid(route: str) -> bool:
+    """免费/本地的不算钱：ollama 本地、带 free 字样的 openrouter、strata。"""
+    r = route.lower()
+    if r.startswith("ollama/") or r.startswith("strata"):
+        return False
+    if "/free" in r or "free" in r.split("/")[-1]:
+        return False
+    return True
+
+
+def cache_stats(hours: int):
+    """缓存命中率：cacheRead / (inputTokens + cacheRead)，来自 session usage 块。
+
+    这是额度消耗的先行指标——命中率塌了，同样的活会按多倍全价计费。
+    """
+    import glob, os
+    cutoff = (datetime.datetime.now() - datetime.timedelta(hours=hours)).timestamp()
+    unc = cr = 0
+    calls = 0
+    hourly = collections.defaultdict(lambda: [0, 0])
+    for f in glob.glob(SESS):
+        try:
+            if os.path.getmtime(f) < cutoff - 3600:
+                continue
+            d = subprocess.run(["zstd", "-dc", f], capture_output=True, timeout=60).stdout.decode("utf-8", "replace")
+        except Exception:
+            continue
+        for line in d.split("\n"):
+            if '"usage"' not in line or 'assistant/attempt' not in line:
+                continue
+            try:
+                ev = json.loads(line)
+            except Exception:
+                continue
+            if ev.get("type") != "assistant/attempt":
+                continue
+            t = ev.get("time")
+            if not isinstance(t, (int, float)) or t / 1000 < cutoff:
+                continue
+            for blk in (ev.get("data") or {}).get("stream") or []:
+                ch = blk.get("chunk") or {}
+                if ch.get("type") != "usage":
+                    continue
+                u = ch.get("usage") or {}
+                i = u.get("inputTokens") or 0
+                c = u.get("cacheReadTokens") or 0
+                if i == 0 and c == 0:
+                    continue
+                calls += 1
+                unc += i
+                cr += c
+                k = datetime.datetime.fromtimestamp(t / 1000).strftime("%m-%d %H")
+                hourly[k][0] += i
+                hourly[k][1] += c
+    tot = unc + cr
+    return {"hours": hours, "calls": calls, "uncached": unc, "cached": cr, "input": tot,
+            "hit": (cr / tot) if tot else 0.0,
+            "sufficient": tot >= CACHE_MIN_TOKENS,
+            "hourly": {k: {"uncached": v[0], "cached": v[1],
+                           "hit": (v[1] / (v[0] + v[1])) if (v[0] + v[1]) else 0.0}
+                       for k, v in sorted(hourly.items())}}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--notify", action="store_true")
+    ap.add_argument("--hours", type=int, default=24)
+    a = ap.parse_args()
+    cs = cursor_stats()
+    ds = dsh_stats(a.hours)
+    ca = cache_stats(a.hours)
+    now = datetime.datetime.now()
+    this_hour = now.strftime("%m-%d %H")
+    today = now.strftime("%m-%d")
+    cur_hour = cs["hours"].get(this_hour, 0)
+    cur_day = cs["days"].get(today, 0)
+    total_calls = sum(ds.values())
+    paid_hour = sum(n for k, n in ds.items() if is_paid(k))
+
+    alerts = []
+    if cur_hour > THRESH["cursor_hour_records"]:
+        alerts.append(f"Cursor 本小时 {cur_hour} 条 > {THRESH['cursor_hour_records']}")
+    if cur_day > THRESH["cursor_day_records"]:
+        alerts.append(f"Cursor 今日 {cur_day} 条 > {THRESH['cursor_day_records']}")
+    if paid_hour > THRESH["paid_calls_hour"]:
+        alerts.append(f"DSH 付费 provider 近 {a.hours}h {paid_hour} 次 > {THRESH['paid_calls_hour']}")
+    if ca["sufficient"] and ca["hit"] < THRESH["cache_hit_min"]:
+        alerts.append(f"缓存命中率 {ca['hit']*100:.1f}% < {THRESH['cache_hit_min']*100:.0f}%"
+                      f"（近 {a.hours}h，新鲜 {ca['uncached']:,} / 缓存 {ca['cached']:,}）")
+
+    data = {"generated": now.isoformat(), "cursor": cs, "dsh": ds, "cache": ca,
+            "alerts": alerts, "thresholds": THRESH,
+            "this_hour": cur_hour, "today": cur_day, "paid_calls": paid_hour}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "latest.json").write_text(json.dumps(data, ensure_ascii=False, indent=2))
+    (OUT / f"usage-{today}.json").write_text(json.dumps(data, ensure_ascii=False, indent=2))
+
+    def rows(d, n=12):
+        items = sorted(d.items(), key=lambda x: -x[1])[:n]
+        return "\n".join(f"<tr><td>{k}</td><td class='n'>{v}</td></tr>" for k, v in items)
+    html = f"""<!doctype html><html lang="zh"><meta charset="utf-8">
+<title>用量看板</title><style>
+body{{font:14px/1.6 system-ui,-apple-system,"Noto Sans CJK SC",sans-serif;margin:24px;color:#222}}
+h1{{font-size:20px;margin:0 0 4px}} h2{{font-size:15px;margin:22px 0 6px;color:#444}}
+.meta{{color:#666;font-size:12px}} .n{{text-align:right;font-variant-numeric:tabular-nums}}
+table{{border-collapse:collapse;min-width:320px}} td{{border-bottom:1px solid #eee;padding:3px 10px 3px 0}}
+.warn{{background:#fff4f4;border-left:4px solid #e33;padding:8px 12px;margin:12px 0}}
+.ok{{background:#f4fff6;border-left:4px solid #2a2;padding:8px 12px;margin:12px 0}}
+.card{{display:inline-block;border:1px solid #eee;border-radius:8px;padding:10px 16px;margin:6px 10px 6px 0}}
+.big{{font-size:22px;font-weight:600}}
+</style>
+<h1>用量看板</h1>
+<div class="meta">生成于 {now:%Y-%m-%d %H:%M:%S} ｜ 数据源：Cursor 自身统计(ai-code-tracking.db) + DSH 会话记录 ｜ 近 {a.hours} 小时</div>
+{'<div class="warn">⚠️ ' + '<br>'.join(alerts) + '</div>' if alerts else '<div class="ok">✅ 未超阈值</div>'}
+<div class="card"><div class="meta">Cursor 本小时</div><div class="big">{cur_hour}</div></div>
+<div class="card"><div class="meta">Cursor 今日</div><div class="big">{cur_day}</div></div>
+<div class="card"><div class="meta">DSH 付费请求（{a.hours}h）</div><div class="big">{paid_hour}</div><div class="meta">全部 {total_calls}（含本地/免费 {total_calls - paid_hour}）</div></div>
+<div class="card"><div class="meta">缓存命中率（{a.hours}h）</div><div class="big" style="color:{'#c00' if (ca['sufficient'] and ca['hit'] < THRESH['cache_hit_min']) else ('#888' if not ca['sufficient'] else '#080')}">{('样本不足' if not ca['sufficient'] else f"{ca['hit']*100:.1f}%")}</div><div class="meta">新鲜 {ca['uncached']:,} / 缓存 {ca['cached']:,}</div></div>
+<div class="card"><div class="meta">阈值</div><div>小时 {THRESH['cursor_hour_records']} 条 / 日 {THRESH['cursor_day_records']} 条 / 付费 {THRESH['paid_calls_hour']} 次 / 命中率 ≥{THRESH['cache_hit_min']*100:.0f}%</div></div>
+<h2>Cursor 按天</h2><table>{rows(cs['days'], 6)}</table>
+<h2>Cursor 按模型</h2><table>{rows(cs['models'], 8)}</table>
+<h2>Cursor 热点时段</h2><table>{rows(cs['hours'], 12)}</table>
+<h2>Cursor 最耗会话（conversationId）</h2><table>{rows(cs['conversations'], 8)}</table>
+<h2>DSH 按 provider/model（近 {a.hours}h）</h2><table>{rows(ds, 12)}</table>
+<h2>缓存命中率按小时（近 {a.hours}h，低于 {THRESH['cache_hit_min']*100:.0f}% 标红）</h2>
+<table><tr><td>小时</td><td class="n">新鲜输入</td><td class="n">缓存读取</td><td class="n">命中率</td></tr>
+{"".join(f"<tr><td>{k}</td><td class='n'>{v['uncached']:,}</td><td class='n'>{v['cached']:,}</td><td class='n' style='color:#c00'>{v['hit']*100:.1f}%</td></tr>" if (v['uncached']+v['cached']) >= 50000 and v['hit'] < THRESH['cache_hit_min'] else f"<tr><td>{k}</td><td class='n'>{v['uncached']:,}</td><td class='n'>{v['cached']:,}</td><td class='n'>{v['hit']*100:.1f}%</td></tr>" for k, v in ca['hourly'].items())}
+</table>
+</html>"""
+    SITE.mkdir(parents=True, exist_ok=True)
+    (SITE / "usage.html").write_text(html, encoding="utf-8")
+    print(f"  ✅ 报表已生成: {SITE/'usage.html'}  ｜ 数据: {OUT/'latest.json'}")
+    print(f"  Cursor 本小时 {cur_hour} 条 ｜ 今日 {cur_day} 条 ｜ DSH 付费 {paid_hour}/{total_calls} 次 ｜ "
+          f"缓存命中 {'样本不足' if not ca['sufficient'] else format(ca['hit']*100, '.1f') + '%'}")
+    if alerts:
+        print("  ⚠️ 告警: " + " / ".join(alerts))
+        if a.notify:
+            subprocess.run(["/usr/bin/python3", "/home/cx/dptest/tools/feishu-bridge/send.py",
+                            "⚠️【用量护栏】" + " / ".join(alerts) + "\n详见 http://127.0.0.1:8300/usage.html"],
+                           capture_output=True, timeout=60)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

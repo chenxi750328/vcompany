@@ -1,0 +1,10 @@
+[Unit]
+Description=dptest AG interface metrics (fast face: messages/TASK/digest queue) — 30min
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/cx/dptest
+# rc=3 = FINDINGS（有发现 ≠ 进程失败）；rc=22 = NOT_MEASURED（窗口不全，不是成功）
+SuccessExitStatus=3 0
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/ag-interface-metrics.py
+TimeoutStartSec=300

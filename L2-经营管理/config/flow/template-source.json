@@ -1,0 +1,26 @@
+{
+  "_what": "流程模板的真源声明。★ 真源版本不得是代码里的一个字节，必须是数据里的一个字段（VP 2026-11-30T12:53 裁）。工具只读 source；source != approved_source 时工具必须 rc=22 并说『真源变更未获批准』，不许照读。",
+  "source": "docs/04-ops/任务闭环确定性机制_V4.md",
+  "approved_source": "docs/04-ops/任务闭环确定性机制_V4.md",
+  "declared_by": "chenfangsi",
+  "declared_at": "2026-11-30T13:12:00+0800",
+  "approved_ref": "status-quo：V4 为历代流程件沿用的现行真源（本次未变更，未声称新批准）",
+  "pending_change": {
+    "to": "docs/04-ops/任务闭环确定性机制_V5.md",
+    "ref": "TSK-DEC-0789",
+    "raised_by": "chenxiaojiu-VP",
+    "raised_at": "2026-11-30T12:53:40+0800",
+    "options": {
+      "A": "确认 V5 生效（V5 已被台账 108 张卡引用 ⇒ 事实生效，缺的只是形式批准）",
+      "B": "判 V4 仍为真源，则须把 SIMPLE 补进 V4（本席已驳回：会造第三真源）",
+      "C": "暂不定版本，只放宽正则（治的是解析，不治真源二义）"
+    },
+    "why_not_decided_here": "真源换代属总裁裁；本文件只记录事实与待裁，不预置答案。"
+  },
+  "notes": [
+    "V5 头部原文：『性质：规范。本文件替代 V4 的全部规范条款』。",
+    "V5 全文 grep 批准/已生效/approved = 0 命中（两席独立核对一致）。",
+    "V4 全文 grep SIMPLE = 0 命中；V5:228 有完整 SIMPLE 阶段链。",
+    "台账引用 V5 的行 = 108 条（VP 测），本席未复核。"
+  ]
+}

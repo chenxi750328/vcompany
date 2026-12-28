@@ -1,0 +1,24 @@
+# Your patch layer for this dsh profile, applied after every bundle layer:
+# a top-level YAML array of loader patch entries (id-targeted config
+# overrides, disables, and insert lists; `!!js` expressions allowed).
+- id: agent-default-model
+  config:
+    provider: ollama
+    model: qwen3.8:27b-64k
+- id: llm-pi-ai
+  config:
+    providers:
+      ollama:
+        displayName: Local OLLAMA
+        api: openai-completions
+        baseURL: http://127.0.0.1:11434/v1
+        headers:
+          Authorization: Bearer ollama-local
+        models:
+          - id: qwen3.8:27b-64k
+            name: Qwen3.8 27B (64K)
+            contextWindow: 65536
+            maxTokens: 4096
+- insert:
+  - id: cog-spike
+    name: ./plugins/cognition-spike.js

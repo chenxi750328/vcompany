@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>资源能力 · 资源能力层</title>
+<script src="auth-fetch.js?v=20261204b"></script>
+<style>
+  :root{--bd:#e4e7ec;--ink:#101828;--sub:#667085;--dim:#98a2b3;--bg:#f7f8fa;--blue:#2c5f8a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:var(--ink);font-size:14px}
+  header{padding:14px 20px 0}
+  h1{margin:0;font-size:19px;font-weight:700}
+  .sub{color:var(--sub);font-size:12.5px;margin-top:3px}
+  .tabs{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
+  .tab{font:inherit;font-size:13px;padding:5px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--bd);background:#fff;color:var(--sub)}
+  .tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .pane{padding:12px 20px 24px}
+  iframe{width:100%;border:1px solid var(--bd);border-radius:10px;background:#fff;min-height:calc(100vh - 190px)}
+  .card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+  .card h3{margin:0 0 6px;font-size:13.5px}
+  .card .note{color:var(--dim);font-size:11.5px;margin-bottom:6px}
+  .muted{color:var(--dim);font-size:12px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:5px 9px;border-bottom:1px solid #eef1f5;font-size:12.5px;vertical-align:top}
+  th{background:#f4f8fc;color:var(--sub);font-size:12px;font-weight:600}
+  .num{text-align:right}
+  tr:last-child td{border-bottom:none}
+  .pill{font-size:11.5px;padding:1px 8px;border-radius:20px;white-space:nowrap}
+  .ok{background:#e8f5e9;color:#25653a}.bad{background:#fde3e3;color:#a33}.warn{background:#fff3e0;color:#8a5a1a}
+  .off{background:#f2f4f7;color:#667085}.run{background:#e0f2fe;color:#075985}
+  code{background:#f2f4f7;padding:1px 5px;border-radius:4px;font-size:11.5px}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;white-space:pre-wrap;color:#475467}
+  .bar{display:flex;gap:10px;align-items:center;margin:0 0 10px}
+  input[type=search]{font:inherit;font-size:12.5px;padding:5px 10px;border:1px solid var(--bd);border-radius:8px;width:240px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>资源能力</h1>
+  <div class="sub">资源能力层　有什么可用 · 还在不在跑</div>
+</header>
+
+<div class="tabs">
+  <button class="tab on" data-k="res">设备与团队</button>
+  <button class="tab" data-k="perf">后端性能</button>
+  <button class="tab" data-k="kb">知识库</button>
+  <button class="tab" data-k="watch">运行与看门狗</button>
+  <button class="tab" data-k="ctx">上下文档位</button>
+</div>
+
+<div class="pane" id="pane-res"><iframe id="f-res" title="设备与团队"></iframe></div>
+<div class="pane" id="pane-perf" style="display:none"><div id="perfBox" class="muted">加载 /api/concurrency-budget + /api/concurrency …</div></div>
+<div class="pane" id="pane-kb" style="display:none"><iframe id="f-kb" title="知识库"></iframe></div>
+<div class="pane" id="pane-watch" style="display:none"><div id="watchBox" class="muted">加载 /api/runtime-watch …</div></div>
+<div class="pane" id="pane-ctx" style="display:none"><div id="ctxBox" class="muted">加载 /api/context …</div></div>
+
+<script>
+(function(){
+  var DONE = {};
+  function show(k){
+    ["res","perf","kb","watch","ctx"].forEach(function(x){ document.getElementById("pane-"+x).style.display = (x===k?"":"none"); });
+    document.querySelectorAll(".tab").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
+    if (!DONE[k]) { DONE[k]=1;
+      if (k==="res") document.getElementById("f-res").src = "resourceboard.html?embed=1";
+      else if (k==="perf") loadPerf();
+      else if (k==="kb") showKb();
+      else if (k==="watch") loadWatch();
+      else loadCtx();
+    }
+    if (history.replaceState) history.replaceState(null,"","#"+k);
+  }
+  document.querySelectorAll(".tab").forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.k); }); });
+
+  /* 2026-12-04：以前写死 http://127.0.0.1:8767/ —— 在本机（DSH 侧栏）能用，在手机上是
+     「指向手机自己」，必然打不开。8767 端口的页面未做子路径适配，反代出去会碎，
+     所以这里按当前访问地址判断：能直连就用，不能直连就明说「需本机打开」，
+     不假装能用（不允许把一个打不开的框当成果展示）。 */
+  function showKb(){
+    var f = document.getElementById("f-kb");
+    var host = location.hostname;
+    var local = (host === "127.0.0.1" || host === "localhost" || host === "[::1]" || host === "0.0.0.0");
+    if (local) { f.src = "http://127.0.0.1:8767/"; return; }
+    f.removeAttribute("src");
+    /* ★ 2026-12-05 01:2x 修：这一段原来是**两个致命语法坑**，导致整个内联脚本解析失败
+       （浏览器 pageerror: Invalid or unexpected token），于是末尾的 show("res") 根本没执行
+       ⇒ 默认页 iframe 从来没有 src ⇒ 页面显示成一个空白白框（总裁 01:2x 截图）。
+       坑1：字符串里出现裸 `<\/script>` ⇒ HTML 解析器在这里就把 <script> 关掉了，后面的 JS 变成正文；
+       坑2：字符串里出现**真实换行** ⇒ 即使脚本不被截断也是 SyntaxError。
+       规矩：内联脚本里的字符串，`<\/script>` 必须写成 `<\/script>`，换行必须写 "\n"。 */
+    f.srcdoc = ["<body style='font:14px/1.7 -apple-system,\"PingFang SC\",sans-serif;padding:24px;color:#374151'>",
+      "<b>知识库需在本机打开</b><br><br>该页（8767）未做子路径适配，经公网反代会碎，",
+      "所以这里不硬塞一个打不开的框。<br>在本机 DSH 侧栏「资源能力」里可正常查看。",
+      "<script src=\"/shared/live-reload.js?v=1\" defer><\/script>",
+      "</body>"].join("\n");
+  }
+
+  function fmt(s){ return (s==null?"":String(s)).replace(/[<>&]/g,function(c){return {"<":"&lt;",">":"&gt;","&":"&amp;"}[c];}); }
+  function age(sec){ if(sec==null) return "-"; if(sec<90) return sec+" 秒"; if(sec<5400) return Math.round(sec/60)+" 分";
+    if(sec<172800) return (sec/3600).toFixed(1)+" 小时"; return (sec/86400).toFixed(1)+" 天"; }
+
+  var SCH_ST = {active:["在跑","ok"],inactive:["已停","off"],paused:["暂停","warn"],done:["已完成","run"],cancelled:["已取消","off"]};
+
+  function loadWatch(){
+    var box = document.getElementById("watchBox");
+    Promise.all([
+      fetch("/api/runtime-watch",{cache:"no-store"}).then(function(r){return r.json()}),
+      fetch("/api/automation",{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return {tasks:[],count:0}})
+    ]).then(function(res){
+      var d = res[0], a = res[1];
+      var h = "";
+      // 端口
+      h += "<div class='card'><h3>端口存活</h3><div class='note'>只连本机；"+fmt(d.ts)+" 采集</div><div>";
+      h += (d.ports||[]).map(function(p){
+        return "<span style='margin-right:16px'><span class='dot' style='background:"+(p.alive?"#15803d":"#b91c1c")+"'></span>"
+          + fmt(p.port)+" "+fmt(p.owner)+"</span>";
+      }).join("");
+      h += "</div></div>";
+      // 自动化任务（内置 Automation tasks 页的同一份数据）
+      var tasks = a.tasks||[];
+      var act = tasks.filter(function(t){return t.status==="active"});
+      h += "<div class='card'><h3>自动化任务（"+(a.count||0)+" 个 · 在跑 "+act.length+"）</h3>"
+        + "<div class='note'>真源 ~/.dsh-02/storages/schedule.json；侧栏「Automation tasks」是同一份数据的宿主页面</div>";
+      h += "<table><thead><tr><th style='width:150px'>状态</th><th>任务</th><th style='width:130px'>计划</th><th style='width:150px'>上次投递</th></tr></thead><tbody>"
+        + tasks.slice(0,12).map(function(t){
+            var st = SCH_ST[t.status]||[t.status,"off"];
+            return "<tr><td><span class='pill "+st[1]+"'>"+st[0]+"</span></td><td>"+fmt(t.title)+"</td>"
+              +"<td class='muted'>"+fmt(t.schedule&&t.schedule.text)+"</td><td class='muted'>"+fmt(t.last||"—")+"</td></tr>";
+          }).join("") + "</tbody></table>"
+        + (tasks.length>12?"<div class='muted' style='margin-top:6px'>仅显示前 12 个（共 "+tasks.length+"）</div>":"")
+        + "</div>";
+      // 定时器
+      h += "<div class='card'><h3>systemd 定时器（"+(d.timers||[]).length+" 个）</h3><div class='note'>按下次触发由近及远</div><table><tbody>"
+        + (d.timers||[]).slice(0,15).map(function(t){
+            return "<tr><td style='width:120px' class='muted'>"+(t.in_sec==null?"未排期":age(t.in_sec)+"后")+"</td><td>"+fmt(t.unit)
+              +" <span class='muted'>→ "+fmt(t.activates||"")+"</span></td></tr>";
+          }).join("") + "</tbody></table></div>";
+      // 单元 + 服务
+      h += "<div class='card'><h3>systemd 单元 / 服务进程</h3><table><tbody>"
+        + (d.units||[]).map(function(u){
+            return "<tr><td style='width:230px'>"+fmt(u.unit)+"</td><td class='muted'>"+fmt(u.active)+" · "+fmt(u.scope)
+              +(u.port?" · :"+u.port:"")+"</td></tr>";
+          }).join("")
+        + (d.services||[]).map(function(s_){
+            return "<tr><td>"+fmt(s_.name)+"</td><td class='muted'>pid "+fmt(s_.pid)+" · cpu "+fmt(s_.cpuPct)+"% · rss "+fmt(s_.rssMiB)+" MiB</td></tr>";
+          }).join("") + "</tbody></table></div>";
+      // 小脑
+      var ce = d.cerebellum||{};
+      // 2026-12-03 总裁 18:50：小脑是 VP 有意停的 ⇒ 显示「已停止（有意）」，不算异常
+      var off = ce.intentional_stop;
+      var stale = !off && (ce.age_sec||0) > 3600;
+      h += "<div class='card'><h3>小脑（cerebellum）</h3>"
+        + (off
+            ? "<div class='note'><span class='pill off'>已停止（有意）</span> "+fmt(off.by||"")+" · "+fmt(off.since||"")
+              + "<br>"+fmt(off.reason||"")+" · 最后写入 "+fmt(ce.mtime||"—")
+              + "（"+(ce.age_sec==null?"-":age(ce.age_sec)+"前")+"）· 停止期间不计异常</div>"
+            : "<div class='note'>最后写入 "+fmt(ce.mtime||"—")+"（"+(ce.age_sec==null?"-":age(ce.age_sec)+"前")+"）</div>"
+              + (stale?"<div style='color:#b45309;font-size:12px;margin-bottom:4px'>⚠ 超过 1 小时未写入，可能已停摆</div>":""))
+        + "<div class='mono'>"+fmt((ce.tail||[]).join("\n"))+"</div></div>";
+      // 守护
+      h += "<div class='card'><h3>看门狗（config-guard）</h3><div class='note'>最后一条 "+(d.guard&&d.guard.config_guard_mtime||"—")+"</div>"
+        + "<div class='mono'>"+fmt(JSON.stringify((d.guard||{}).config_guard||{}).slice(0,700))+"</div></div>";
+      box.innerHTML = h;
+    }).catch(function(e){ box.innerHTML = "加载失败："+e.message; });
+  }
+
+  var CTX = [["system","系统"],["tools","工具"],["rules","规则"],["skills","技能"],["conversation","历史"]];
+  function loadCtx(){
+    var box = document.getElementById("ctxBox");
+    fetch("/api/context",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      var ss = (d.sessions||[]).slice().sort(function(a,b){ return (b.prompt_tokens||0)-(a.prompt_tokens||0); });
+      if (!ss.length) { box.innerHTML = "<div class='card'>暂无采集数据</div>"; return; }
+      var h = "<div class='card'><h3>会话上下文构成（"+ss.length+" 个会话）</h3>"
+        + "<div class='note'>采集 "+fmt(d.updatedAt||"")+" ｜ 阈值 "+fmt((d.window&&d.window.limit)||(d.window&&d.window.threshold)||"1.05M")
+        + " ｜ 按 prompt 大小降序</div>"
+        + "<table><thead><tr><th>会话</th><th style='width:80px'>prompt</th>"
+        + CTX.map(function(c){return "<th style='width:70px'>"+c[1]+"</th>"}).join("")
+        + "</tr></thead><tbody>"
+        + ss.slice(0,25).map(function(s){
+            var name = s.name || (s.session||"").slice(0,20);
+            return "<tr><td>"+fmt(name)+"</td><td class='muted'>"+Math.round((s.prompt_tokens||0)/1000)+"K</td>"
+              + CTX.map(function(c){ return "<td class='muted'>"+Math.round((s[c[0]]||0)/1000)+"K</td>"; }).join("")
+              + "</tr>";
+          }).join("") + "</tbody></table></div>";
+      box.innerHTML = h;
+    }).catch(function(e){ box.innerHTML = "加载失败："+e.message; });
+  }
+
+  /* 2026-12-09 总裁令两轮合并 agents.html（子代理后端账本，已归历史残留 → 本轮彻底删除）：
+     第一轮并入两张后端性能表（并发预算 + 本地并发实测）；第二轮把其余「不重复」内容并入——
+     路由/成本聚合（/api/routes/agg：总量 + provider×model + provider 汇总）与分身路由注册表
+     （只读视图，/api/agnet + /api/clone-probe）。重复内容（AGENT 名单/席位映射/AGNET 分层/
+     逐会话聚合/逐 AGENT 明细/本机资源互斥）已由 resourceboard 与「上下文档位」页签覆盖，
+     随页面删除不带出。原页「规范化创建」表单按总裁 2026-12-09 裁定并入本表下方：
+     必须出示总裁 TOKEN（X-Cog-Token，服务端常量时间校验 ~/.config/cog/web-token），
+     clones.json 仍只随总裁裁定变更（写入口有总裁凭据才放行，curl 同样拦）。 */
+  function loadPerf(){
+    var box = document.getElementById("perfBox");
+    Promise.all([
+      fetch("/api/concurrency-budget",{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return {instances:[]}}),
+      fetch("/api/concurrency",{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return []}),
+      fetch("/api/routes/agg",{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return null}),
+      Promise.all([
+        fetch("/api/agnet?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return {clones:[]}}),
+        fetch("/api/clone-probe?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).catch(function(){return {sessions:[]}})
+      ])
+    ]).then(function(res){
+      var b = res[0]||{}, runs = res[1]||[], agg = res[2], cd = res[3]||[{clones:[]},{sessions:[]}];
+      function fmtTs(t){ var d=new Date(t*1000); function p(n){return (n<10?"0":"")+n;}
+        return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()); }
+      var h = "";
+      var inst = b.instances||[];
+      h += "<div class='card'><h3>并发预算（近 30 分钟活跃会话 / 实测天花板）</h3>"
+        + "<div class='note'>活跃会话=路由账本 30 分钟窗口（实时）；天花板=最近一次成功实测（未测则 not measured）。N_max = floor(实测天花板 / 每会话下限)，每会话下限是 VP 裁决项，本页不自行设定。</div>";
+      if (!inst.length) h += "<div class='muted'>近 30 分钟无活跃会话</div>";
+      else h += "<table><thead><tr><th>后端实例</th><th class='num'>活跃会话</th><th class='num'>实测天花板 tok/s</th><th class='num'>每会话有效 tok/s</th><th>天花板来源</th></tr></thead><tbody>"
+        + inst.map(function(x){
+            return "<tr><td>"+fmt(x.backend+" · "+x.model)+"</td><td class='num'>"+x.activeSessions+"</td>"
+              + "<td class='num'>"+(x.measuredCeilingTokPerSec!=null?x.measuredCeilingTokPerSec:"—")+"</td>"
+              + "<td class='num "+((x.effectiveTokPerSec||0)<25?"bad":"ok")+"'>"+(x.effectiveTokPerSec!=null?x.effectiveTokPerSec:"—")+"</td>"
+              + "<td>"+fmt(x.ceilingSource)+"</td></tr>";
+          }).join("") + "</tbody></table>";
+      h += "</div>";
+      var lastTs = 0; runs.forEach(function(x){ if((x.ts||0)>lastTs) lastTs=x.ts; });
+      h += "<div class='card'><h3>本地并发实测（重叠因子口径：Σ每请求延迟 / 墙钟）</h3>"
+        + "<div class='note'>数据源 tools/concurrency-overlap-result.json，最近实测 "+(lastTs?fmtTs(lastTs):"无")+"（旧数据如实展示，不假装是新的）。复算：<code>python3 tools/concurrency-overlap-probe.py --backend &lt;实例&gt; --n 4 --max-tokens 400</code>；判据：overlap ≈ 1 = 排队，&gt; 1.5 = 真并行。</div>";
+      if (!runs.length) h += "<div class='muted'>暂无实测数据</div>";
+      else h += "<table><thead><tr><th>后端实例</th><th class='num'>并发1 聚合 tok/s</th><th class='num'>并发N 聚合 tok/s</th><th class='num'>重叠因子</th><th class='num'>每会话有效 tok/s</th><th class='num'>失败</th><th>结论</th></tr></thead><tbody>"
+        + runs.map(function(x){
+            return "<tr><td>"+fmt(x.backend+" · "+x.model)+"</td><td class='num'>"+x.n1_agg+"</td>"
+              + "<td class='num'>"+x.nN+" → "+x.nN_agg+"</td><td class='num'>"+x.overlap+"</td>"
+              + "<td class='num "+((x.perSessionTokPerSec||0)<25?"bad":"ok")+"'>"+x.perSessionTokPerSec+"</td>"
+              + "<td class='num'>"+x.failures+"</td>"
+              + "<td>"+(x.verdict==="parallel"?"<span class='pill ok'>真并行（容量被分摊）</span>":"<span class='pill bad'>串行排队</span>")+"</td></tr>";
+          }).join("") + "</tbody></table>"
+        + "<div class='note' style='margin-top:6px'>核心结论（2026-10-06 实测）：请求确实重叠，但聚合 decode 天花板已被单请求用满——并发不增加容量，只分摊容量。</div>";
+      h += "</div>";
+      /* ── 路由聚合（provider × model）· 成本半页，自 agents.html 并入 ── */
+      h += "<div class='card'><h3>路由聚合（provider × model · 请求量 / token 量）</h3>"
+        + "<div class='note'>数据源 /api/routes/agg（路由账本）。成本红线（总裁 2026-11-26）：只报请求数 / prompt token / 单价；账本无单价字段 ⇒ 成本列留空不伪造。</div>";
+      if (!agg) h += "<div class='muted'>路由账本不可用</div>";
+      else {
+        var T = agg.totals||{};
+        h += "<div style='display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 8px'>"
+          + "<div>会话 <b>"+(T.sessions||0)+"</b></div>"
+          + "<div>请求 <b>"+(T.requests||0).toLocaleString()+"</b></div>"
+          + "<div>输入 token <b>"+(T.inputTokens||0).toLocaleString()+"</b></div>"
+          + "<div>输出 token <b>"+(T.outputTokens||0).toLocaleString()+"</b></div></div>";
+        var rows = agg.rows||[];
+        if (!rows.length) h += "<div class='muted'>暂无路由记录</div>";
+        else h += "<div style='max-height:420px;overflow:auto'><table><thead><tr><th>provider</th><th>model</th><th class='num'>会话</th><th class='num'>请求</th><th class='num'>输入 tok</th><th class='num'>输出 tok</th><th class='num'>上下文窗</th><th class='num'>max_tokens</th><th>本地/远端</th><th>单价</th></tr></thead><tbody>"
+          + rows.map(function(x){
+              return "<tr><td>"+fmt(x.provider)+"</td><td>"+fmt(x.model)+"</td>"
+                + "<td class='num'>"+(x.sessions||0)+"</td><td class='num'>"+(x.requests||0).toLocaleString()+"</td>"
+                + "<td class='num'>"+(x.inputTokens||0).toLocaleString()+"</td><td class='num'>"+(x.outputTokens||0).toLocaleString()+"</td>"
+                + "<td class='num'>"+(x.maxContextWindow||"—")+"</td><td class='num'>"+(x.maxTokens||"—")+"</td>"
+                + "<td>"+(x.local?"<span class='pill ok'>本地</span>":"<span class='pill warn'>远端</span>")+"</td>"
+                + "<td><span class='pill warn'>单价未落格</span></td></tr>";
+            }).join("") + "</tbody></table></div>";
+        var bp = agg.byProvider||{};
+        var provs = Object.keys(bp).map(function(k){return [k,bp[k]];}).sort(function(x,y){return (y[1].requests||0)-(x[1].requests||0);});
+        if (provs.length) h += "<h3 style='margin:10px 0 4px'>按 provider 汇总</h3>"
+          + "<table><thead><tr><th>provider</th><th class='num'>模型数</th><th class='num'>会话</th><th class='num'>请求</th><th class='num'>输入 tok</th><th class='num'>输出 tok</th></tr></thead><tbody>"
+          + provs.map(function(e){var k=e[0],v=e[1];
+              return "<tr><td>"+fmt(k)+"</td><td class='num'>"+(v.models||0)+"</td><td class='num'>"+(v.sessions||0)+"</td><td class='num'>"+(v.requests||0).toLocaleString()+"</td><td class='num'>"+(v.inputTokens||0).toLocaleString()+"</td><td class='num'>"+(v.outputTokens||0).toLocaleString()+"</td></tr>";
+            }).join("") + "</tbody></table>";
+        h += "<div class='note' style='margin-top:6px'>账本缺口（如实）：单价未落格 ⇒ 无法算 ¥；无 per-request 延迟落盘 ⇒ P95 不可复算；无失败/重试计数 ⇒ 失败率不可计算。</div>";
+      }
+      h += "</div>";
+      /* ── 分身路由注册表（只读）· 自 agents.html 并入；创建表单不并入（身份纪律） ── */
+      var clones = (cd[0]||{}).clones||[], probe = cd[1]||{};
+      var water = {}; (probe.sessions||[]).forEach(function(s){ water[s.sid]=s.tokens_est; });
+      h += "<div class='card'><h3>分身路由注册表（只读）</h3>"
+        + "<div class='note'>真源 config/agnet/clones.json（L0 身份 · 只随总裁裁定变更）。本表只读；创建入口见下方表单（总裁 2026-12-09 裁定并入，需总裁 TOKEN）。上下文水位源 /api/clone-probe。</div>";
+      if (!clones.length) h += "<div class='muted'>暂无分身记录</div>";
+      else h += "<div style='max-height:420px;overflow:auto'><table><thead><tr><th>分身</th><th>席位</th><th>类型</th><th>职务</th><th>scope</th><th>sid</th><th class='num'>上下水位</th><th class='num'>注入开销</th><th>成本</th><th>可路由</th></tr></thead><tbody>"
+        + clones.map(function(c){
+            var sid = (c.sid_current||"").replace("session-","");
+            var budget = c.context_budget||{};
+            var inj = (budget.base_tokens_est||0)+(budget.ceiling_tokens||0);
+            var cost = (c.backend_endpoint||"").indexOf("127.0.0.1")>=0 ? "本地 0" : "—";
+            return "<tr><td>"+fmt(c.clone_id)+"</td><td>"+fmt(c.seat||"—")+"</td><td>"+fmt(c.type||"—")+"</td>"
+              + "<td>"+fmt(c.role||"—")+"</td><td>"+fmt((c.scope||[]).join(","))+"</td>"
+              + "<td>"+(sid?fmt(sid):"<b style='color:#e33'>未登记</b>")+"</td>"
+              + "<td class='num'>"+(water[sid]?water[sid].toLocaleString():"—")+"</td>"
+              + "<td class='num'>"+(inj?inj.toLocaleString():"—")+"</td>"
+              + "<td>"+fmt(cost)+"</td>"
+              + "<td>"+(c.sid_current?"<span class='pill ok'>可路由</span>":"<span class='pill bad'>不可路由</span>")+"</td></tr>";
+          }).join("") + "</tbody></table></div>";
+      h += "</div>";
+      /* ── 创建分身表单（总裁 2026-12-09 裁定并入；服务端校验总裁 TOKEN，见 serve.py _post_clone） ── */
+      h += "<div class='card'><h3>创建分身（需总裁 TOKEN）</h3>"
+        + "<div class='note'>服务端校验 X-Cog-Token（与 ~/.config/cog/web-token 常量时间比对），令牌只存本机 localStorage。"
+        + "创建成功即写入真源 config/agnet/clones.json（append-only），需 whoami --register 登记 sid 后方可路由。</div>"
+        + "<div style='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px'>"
+        + "<input id='clCloneId' placeholder='clone_id（如 DP）' style='width:110px'>"
+        + "<select id='clType'><option value='persistent'>persistent</option><option value='ephemeral'>ephemeral（须挂WO）</option></select>"
+        + "<input id='clRole' placeholder='职务（如 DSH 基础设施健康）' style='width:220px'>"
+        + "<input id='clScope' placeholder='scope 逗号分隔（默认 cog）' style='width:150px'>"
+        + "<input id='clWo' placeholder='WO（ephemeral 必填）' style='width:110px'>"
+        + "<input id='clToken' type='password' placeholder='总裁 TOKEN（cat ~/.config/cog/web-token）' style='width:250px'>"
+        + "<button id='clSubmit' type='button'>创建</button>"
+        + "<button id='clTokSet' type='button' title='把令牌存入本机 localStorage'>存 TOKEN</button>"
+        + "</div><div id='clMsg' class='note' style='margin-top:6px'></div></div>";
+      box.innerHTML = h;
+      /* 表单接线（每次 innerHTML 重建后重接；非 GET 的 X-Cog-Token 由 auth-fetch.js 自动注入） */
+      (function(){
+        var tokEl = document.getElementById("clToken"), msgEl = document.getElementById("clMsg");
+        function msg(t){ msgEl.innerHTML = t; }
+        try { tokEl.value = localStorage.getItem("cog_token") || ""; } catch(e){}
+        document.getElementById("clTokSet").onclick = function(){
+          msg(window.cogTokenSet((tokEl.value||"").trim()) ? "令牌已存 localStorage" : "令牌为空，未保存");
+        };
+        document.getElementById("clSubmit").onclick = function(){
+          var cid = (document.getElementById("clCloneId").value||"").trim();
+          var ctype = document.getElementById("clType").value;
+          var role = (document.getElementById("clRole").value||"").trim();
+          var scope = (document.getElementById("clScope").value||"").trim();
+          var wo = (document.getElementById("clWo").value||"").trim();
+          if (!cid || !role) { msg("<span class='pill bad'>clone_id / role 必填</span>"); return; }
+          if (!(tokEl.value||"").trim()) { msg("<span class='pill bad'>请填写总裁 TOKEN（cat ~/.config/cog/web-token 取）</span>"); return; }
+          window.cogTokenSet(tokEl.value.trim());   /* 先落 localStorage，auth-fetch 才会带 X-Cog-Token */
+          fetch("/api/clone", {method:"POST", headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({clone_id:cid, type:ctype, role:role, scope:scope||"cog", wo:wo||null})})
+            .then(function(r){ return r.json().then(function(j){ return {st:r.status, j:j}; }); })
+            .then(function(res){
+              var j = res.j||{};
+              if (res.st === 201 && j.ok) { msg("<span class='pill ok'>已创建 "+cid+"</span> 重新读取注册表…"); loadPerf(); return; }
+              var e = j.error, m = (e && e.message) || (typeof e === "string" ? e : "") || ("HTTP "+res.st);
+              msg("<span class='pill bad'>创建失败："+m+"</span>");
+            })
+            .catch(function(e){ msg("请求失败："+e.message); });
+        };
+      })();
+    }).catch(function(e){ box.innerHTML = "加载失败："+e.message; });
+  }
+
+  var h = (location.hash||"").replace("#","");
+  show(["res","perf","kb","watch","ctx"].indexOf(h)>=0 ? h : "res");
+})();
+</script>
+<script src="notify-bell.js" defer></script>
+</body>
+</html>

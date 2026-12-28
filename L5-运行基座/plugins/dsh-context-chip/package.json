@@ -1,0 +1,28 @@
+{
+  "name": "@vcompany/dsh-context-chip",
+  "version": "0.1.0",
+  "description": "对话框右下角的上下文构成芯片：6 档明细（系统/工具/子代理/规则/技能/对话）",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ]
+    }
+  }
+}

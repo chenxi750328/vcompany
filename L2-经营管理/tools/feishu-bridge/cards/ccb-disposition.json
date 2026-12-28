@@ -1,0 +1,100 @@
+{
+ "config": {
+  "wide_screen_mode": true
+ },
+ "header": {
+  "template": "orange",
+  "title": {
+   "tag": "plain_text",
+   "content": "待你处置：CCB-20261007-4　崩溃转储策略"
+  }
+ },
+ "elements": [
+  {
+   "tag": "div",
+   "text": {
+    "tag": "lark_md",
+    "content": "**议题**：每次引擎 SIGABRT 写 40–50GB 到 H 盘，且崩溃瞬间正撞冻屏。\n**选项**：A 全部保留 ｜ **B 只保留最近一份** ｜ C 关闭转储\n\n**AG 立场**（第 1 轮已归档：两家均同意 B）\n**当前**：你 09:55 的「驳回」已入裁决历史，议题已退回**重评**（第 2 轮）"
+   }
+  },
+  {
+   "tag": "hr"
+  },
+  {
+   "tag": "div",
+   "text": {
+    "tag": "lark_md",
+    "content": "**① 我要写意见**：点下面按钮 → **直接发一条文字**，它就作为你的意见（记录 + 退回重评 + 重新通知 AG）"
+   }
+  },
+  {
+   "tag": "action",
+   "actions": [
+    {
+     "tag": "button",
+     "text": {
+      "tag": "plain_text",
+      "content": "✍️ 我要写意见（点后直接发文字）"
+     },
+     "type": "primary",
+     "value": {
+      "op": "ccb_opinion_request",
+      "item": "CCB-20261007-4"
+     }
+    }
+   ]
+  },
+  {
+   "tag": "hr"
+  },
+  {
+   "tag": "div",
+   "text": {
+    "tag": "lark_md",
+    "content": "**② 或直接终局处置**"
+   }
+  },
+  {
+   "tag": "action",
+   "actions": [
+    {
+     "tag": "button",
+     "text": {
+      "tag": "plain_text",
+      "content": "✅ 签字通过：只保留最近一份"
+     },
+     "type": "default",
+     "value": {
+      "op": "ccb_sign",
+      "item": "CCB-20261007-4",
+      "verdict": "通过",
+      "note": "同意 B：只保留最近一份"
+     }
+    },
+    {
+     "tag": "button",
+     "text": {
+      "tag": "plain_text",
+      "content": "⛔ 驳回并终止（不再讨论）"
+     },
+     "type": "danger",
+     "value": {
+      "op": "ccb_sign",
+      "item": "CCB-20261007-4",
+      "verdict": "驳回",
+      "note": "总裁驳回并终止"
+     }
+    }
+   ]
+  },
+  {
+   "tag": "note",
+   "elements": [
+    {
+     "tag": "plain_text",
+     "content": "也可直接回文字：#ccb 意见 CCB-20261007-4 <你的意见>"
+    }
+   ]
+  }
+ ]
+}

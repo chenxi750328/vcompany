@@ -1,0 +1,212 @@
+[
+ {
+  "ts": 1791287841.0245063,
+  "backend": "ollama",
+  "model": "qwen3.8:27b-64k",
+  "maxTokens": 200,
+  "single": {
+   "n": 1,
+   "wall": 317.82,
+   "outTokens": 0,
+   "aggregateTokPerSec": 0.0,
+   "overlap": 1.0,
+   "failures": 1,
+   "requests": [
+    {
+     "start": 0.01,
+     "end": 317.82,
+     "tokens": -1,
+     "error": "timed out"
+    }
+   ],
+   "verdict": "serialized"
+  },
+  "multi": {
+   "n": 2,
+   "wall": 322.33,
+   "outTokens": 0,
+   "aggregateTokPerSec": 0.0,
+   "overlap": 2.0,
+   "failures": 2,
+   "requests": [
+    {
+     "start": 0.0,
+     "end": 322.33,
+     "tokens": -1,
+     "error": "timed out"
+    },
+    {
+     "start": 0.0,
+     "end": 322.28,
+     "tokens": -1,
+     "error": "timed out"
+    }
+   ],
+   "verdict": "parallel"
+  },
+  "aggregateCeilingTokPerSec": 0.0,
+  "perSessionTokPerSec": 0.0
+ },
+ {
+  "ts": 1791288890.157756,
+  "backend": "strata",
+  "model": "qwen3.8-flash-next-q2_0",
+  "maxTokens": 400,
+  "single": {
+   "n": 1,
+   "wall": 3.94,
+   "outTokens": 400,
+   "aggregateTokPerSec": 101.45,
+   "overlap": 1.0,
+   "failures": 0,
+   "requests": [
+    {
+     "start": 0.0,
+     "end": 3.94,
+     "tokens": 400,
+     "error": null
+    }
+   ],
+   "verdict": "serialized"
+  },
+  "multi": {
+   "n": 4,
+   "wall": 20.66,
+   "outTokens": 1600,
+   "aggregateTokPerSec": 77.45,
+   "overlap": 2.38,
+   "failures": 0,
+   "requests": [
+    {
+     "start": 0.0,
+     "end": 3.85,
+     "tokens": 400,
+     "error": null
+    },
+    {
+     "start": 0.0,
+     "end": 8.4,
+     "tokens": 400,
+     "error": null
+    },
+    {
+     "start": 0.0,
+     "end": 20.66,
+     "tokens": 400,
+     "error": null
+    },
+    {
+     "start": 0.0,
+     "end": 16.28,
+     "tokens": 400,
+     "error": null
+    }
+   ],
+   "verdict": "parallel"
+  },
+  "aggregateCeilingTokPerSec": 77.45,
+  "perSessionTokPerSec": 19.36
+ },
+ {
+  "ts": 1791289618.2845402,
+  "backend": "ollama",
+  "model": "qwen3.8:27b-64k",
+  "maxTokens": 100,
+  "single": {
+   "n": 1,
+   "wall": 96.13,
+   "outTokens": 1082,
+   "aggregateTokPerSec": 11.26,
+   "overlap": 1.0,
+   "failures": 0,
+   "requests": [
+    {
+     "start": 0.0,
+     "end": 96.13,
+     "tokens": 1082,
+     "error": null
+    }
+   ],
+   "verdict": "serialized"
+  },
+  "multi": {
+   "n": 2,
+   "wall": 322.14,
+   "outTokens": 0,
+   "aggregateTokPerSec": 0.0,
+   "overlap": 2.0,
+   "failures": 2,
+   "requests": [
+    {
+     "start": 0.0,
+     "end": 322.14,
+     "tokens": -1,
+     "error": "timed out"
+    },
+    {
+     "start": 0.0,
+     "end": 322.14,
+     "tokens": -1,
+     "error": "timed out"
+    }
+   ],
+   "verdict": "parallel"
+  },
+  "aggregateCeilingTokPerSec": 0.0,
+  "perSessionTokPerSec": 0.0
+ },
+ {
+  "ts": 1791294227.9537241,
+  "backend": "strata",
+  "model": "qwen3.8-flash-next-q2_0",
+  "maxTokens": 300,
+  "single": {
+   "n": 1,
+   "wall": 31.77,
+   "outTokens": 300,
+   "aggregateTokPerSec": 9.44,
+   "overlap": 1.0,
+   "failures": 0,
+   "requests": [
+    {
+     "start": 0.01,
+     "end": 31.77,
+     "tokens": 300,
+     "error": null
+    }
+   ],
+   "verdict": "serialized"
+  },
+  "multi": {
+   "n": 3,
+   "wall": 49.09,
+   "outTokens": 900,
+   "aggregateTokPerSec": 18.34,
+   "overlap": 2.81,
+   "failures": 0,
+   "requests": [
+    {
+     "start": 0.0,
+     "end": 46.06,
+     "tokens": 300,
+     "error": null
+    },
+    {
+     "start": 0.0,
+     "end": 42.93,
+     "tokens": 300,
+     "error": null
+    },
+    {
+     "start": 0.0,
+     "end": 49.09,
+     "tokens": 300,
+     "error": null
+    }
+   ],
+   "verdict": "parallel"
+  },
+  "aggregateCeilingTokPerSec": 18.34,
+  "perSessionTokPerSec": 6.11
+ }
+]

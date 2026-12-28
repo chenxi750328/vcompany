@@ -1,0 +1,67 @@
+{
+  "_comment": "本地后端单一真源（GPU 互斥）。一台 4090 同时只能跑一个 llama-server；active 字段 = 此刻允许在跑的那个。改它必须走 tools/local-backend.py switch（互斥换班 + 静音 + 会话重映射 + 台账），禁止手改。依据：总裁裁定 RUL-BUDGET-COST-CHANGE-20261208-192416（默认 35B，QW27B 降为人工备份）。",
+  "_why_not_upstreams_remap": "2026-12-08 设计定案：不往 llm-proxy/upstreams.json 里做别名/URL 重映射。理由两条：① proxy 的 lane_ctx_for(base,cfg) 是按 base 字符串比对来选 KV 槽目录的，把 qwen4 指到 8093 会让 27B 服务收到 35B 的槽目录（.bin 跨模型不兼容 ⇒ 400 invalid slot save file）；② 稳定别名会让回显的模型名和真正应答的服务不一致 —— 正是 2026-12-06 总裁否掉的那类『静默换马』（原话：宁可让错误显形，也不许静默换马）。所以物理端口固定、模型名诚实、切换只动『哪个服务在跑 + 会话选谁』。",
+  "_no_restart_needed": "llm-proxy 的 load() 每次请求都重读 CFG（proxy.py L285-287，无缓存、无 SIGHUP），所以本文件的变更不需要重启 llm-proxy；只有改 LANE_CTX（import 期由 env 建）才需要重启，而本设计不动 LANE_CTX。",
+  "active": "qwen4",
+  "updated_at": "2026-12-08T23:20:00+08:00",
+  "backends": {
+    "qwen4": {
+      "label": "Qwen4-35B-A3B-UD-IQ4_XS（默认后端）",
+      "unit": "llama-qwen4-35b.service",
+      "scope": "system",
+      "port": 8123,
+      "health_url": "http://127.0.0.1:8123/health",
+      "mute_file": "config/llama-8123.mute",
+      "slots_dir": "/mnt/wsl-models/kv-slots-35b",
+      "run_script": "kv-lanes/run-qwen4-35b.sh",
+      "dsl_provider": "qwen4",
+      "dsl_model": "qwen4-35b-a3b-128k",
+      "dsl_models": [
+        "qwen4-35b-a3b-32k",
+        "qwen4-35b-a3b-64k",
+        "qwen4-35b-a3b-96k",
+        "qwen4-35b-a3b-128k"
+      ],
+      "tiers_k": [32, 64, 96, 128],
+      "proxy_upstream_key": "qwen4",
+      "model_prefix": "qwen4",
+      "manual_backup": false,
+      "cold_start_sec": 27,
+      "note": "prefill 4.7~6.4K tok/s，decode 115~178 tok/s，draft acceptance 0.665；context_guard_limits.qwen4=110000，32k/64k/96k/128k 四档由 proxy 按前缀路由到同一个 128k 服务。"
+    },
+    "27b": {
+      "label": "QW27B（人工备份，2026-12-08 起退出自动链）",
+      "unit": "llama-kv-lanes.service",
+      "scope": "system",
+      "port": 8093,
+      "health_url": "http://127.0.0.1:8093/health",
+      "mute_file": "config/llama-8093.mute",
+      "slots_dir": "/mnt/wsl-models/kv-slots",
+      "run_script": "kv-lanes/run-128k.sh",
+      "dsl_provider": "ollama",
+      "dsl_model": "qwen3.8:27b-128k",
+      "dsl_models": [
+        "qwen3.8:27b-16k",
+        "qwen3.8:27b-32k",
+        "qwen3.8:27b-64k",
+        "qwen3.8:27b-96k",
+        "qwen3.8:27b-128k",
+        "qwen3.8:27b-256k"
+      ],
+      "tiers_k": [16, 32, 64, 96, 128, 256],
+      "proxy_upstream_key": "27b",
+      "model_prefix": "qwen3.8:27b",
+      "manual_backup": true,
+      "cold_start_sec": 30,
+      "note": "thinking 占输出 83.2%（比值 4.96×）；并发 ≤2 红线仍在（KV cache 互相驱逐）。要用先 switch 过来，别直接往 8093 投。"
+    }
+  },
+  "switch_policy": {
+    "health_timeout_sec": 90,
+    "health_poll_sec": 3,
+    "health_debounce_misses": 2,
+    "stop_grace_sec": 20,
+    "move_sessions": true,
+    "ledger": "reports/local-backend-switch.jsonl"
+  }
+}

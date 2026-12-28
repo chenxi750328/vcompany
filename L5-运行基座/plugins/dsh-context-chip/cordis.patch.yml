@@ -1,0 +1,4 @@
+# @vcompany/dsh-context-chip —— 独立 bundle（不改上游包）
+- insert:
+    - id: context-chip
+      name: '@vcompany/dsh-context-chip'

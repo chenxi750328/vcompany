@@ -1,0 +1,7 @@
+[Unit]
+Description=WSL stability watch (one sample: uptime, MCE artifacts, host crash events)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/wsl-stability-watch.py --sample
+Nice=10

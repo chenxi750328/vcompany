@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>经营台 · 经营管理</title>
+<script src="auth-fetch.js?v=20261204b"></script>
+<style>
+  :root{--bd:#e4e7ec;--ink:#101828;--sub:#667085;--dim:#98a2b3;--bg:#f7f8fa;--blue:#2c5f8a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:var(--ink);font-size:14px}
+  header{padding:14px 20px 0}
+  h1{margin:0;font-size:19px;font-weight:700}
+  .sub{color:var(--sub);font-size:12.5px;margin-top:3px}
+  .tabs{display:flex;gap:8px;padding:12px 20px 0}
+  .tab{font:inherit;font-size:13px;padding:5px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--bd);background:#fff;color:var(--sub)}
+  .tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .pane{padding:12px 20px 24px}
+  iframe{width:100%;border:1px solid var(--bd);border-radius:10px;background:#fff;min-height:calc(100vh - 190px)}
+  .muted{color:var(--dim);font-size:12px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font:inherit;font-size:12.5px;padding:5px 14px;border-radius:20px;cursor:pointer;border:1px solid var(--bd);background:#fff;color:var(--sub)}
+  .chip.on{background:#eaf2f8;border-color:var(--blue);color:var(--blue);font-weight:600}
+  .card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+  .card h3{margin:0 0 8px;font-size:13.5px;display:flex;align-items:baseline;gap:8px}
+  .card h3 .n{font-weight:400;font-size:11.5px;color:var(--dim)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eef1f5;font-size:12.5px;vertical-align:top}
+  th{background:#f4f8fc;color:var(--sub);font-size:12px;font-weight:600}
+  tr:last-child td{border-bottom:none}
+  .kv{display:grid;grid-template-columns:96px 1fr;gap:5px 10px;font-size:12.5px}
+  .kv .k{color:var(--sub)}
+  .pill{font-size:11.5px;padding:1px 8px;border-radius:20px;white-space:nowrap}
+  .ok{background:#e8f5e9;color:#25653a}.run{background:#e0f2fe;color:#075985}
+  .warn{background:#fff3e0;color:#8a5a1a}.off{background:#f2f4f7;color:#667085}.bad{background:#fde3e3;color:#a33}
+  .tl{display:flex;align-items:flex-start;overflow-x:auto}
+  .tl .step{min-width:150px;padding-right:10px}
+  .tl .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  .fbox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:#f7f9fc;border:1px solid #e3eaf2;border-radius:8px;padding:8px 10px;white-space:pre;overflow-x:auto;line-height:1.5}
+  .fitem{font-size:12.5px;padding:2px 0}
+  .fitem .y{color:#25653a;font-weight:700}
+  .fitem .n{color:#a33;font-weight:700}
+  .frow{display:grid;grid-template-columns:104px 1fr;gap:4px 10px;font-size:12.5px;align-items:baseline}
+  .frow .lab{color:var(--sub)}
+  .chip2{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:6px;background:#eef2f7;color:#475467;margin:0 4px 3px 0}
+  .risk{font-size:12.5px;padding:3px 0;border-bottom:1px dashed #eef1f5}
+  .risk:last-child{border-bottom:none}
+  a{color:var(--blue)}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+  .prog{height:6px;background:#eef1f5;border-radius:4px;overflow:hidden;margin-top:4px;max-width:320px}
+  .prog i{display:block;height:100%;background:var(--blue)}
+</style>
+</head>
+<body>
+<header>
+  <h1>经营台</h1>
+  <div class="sub">经营管理　项目在哪个门 · 需求怎么演进</div>
+</header>
+
+<div class="tabs">
+  <button class="tab on" data-k="proj">项目</button>
+  <button class="tab" data-k="req">需求管理</button>
+  <button class="tab" data-k="rb">需求看板</button>
+  <button class="tab" data-k="fl">功能库</button>
+  <button class="tab" data-k="fm">映射看板</button>
+  <button class="tab" data-k="pb">问题单</button>
+</div>
+
+<div class="pane" id="pane-proj">
+  <div class="bar">
+    <div class="chips" id="projChips"></div>
+    <a href="statusboard.html" target="_blank" class="muted">完整状态看板 ↗</a>
+  </div>
+  <div id="projBox" class="muted">加载 /api/projects …</div>
+</div>
+
+<div class="pane" id="pane-req" style="display:none">
+  <iframe id="f-req" title="需求管理"></iframe>
+</div>
+
+<div class="pane" id="pane-rb" style="display:none">
+  <iframe id="f-rb" title="需求看板"></iframe>
+</div>
+
+<div class="pane" id="pane-fl" style="display:none">
+  <iframe id="f-fl" title="功能库"></iframe>
+</div>
+
+<div class="pane" id="pane-fm" style="display:none">
+  <iframe id="f-fm" title="映射看板"></iframe>
+</div>
+
+<div class="pane" id="pane-pb" style="display:none">
+  <iframe id="f-pb" title="问题单"></iframe>
+</div>
+
+<script>
+(function(){
+  function fmt(s){ return (s==null?"":String(s)).replace(/[<>&]/g,function(c){return {"<":"&lt;",">":"&gt;","&":"&amp;"}[c];}); }
+  var LOADED = {};
+  function show(k){
+    ["proj","req","rb","fl","fm","pb"].forEach(function(x){ document.getElementById("pane-"+x).style.display = (x===k?"":"none"); });
+    document.querySelectorAll(".tab").forEach(function(b){ b.classList.toggle("on", b.dataset.k===k); });
+    if (!LOADED[k]) { LOADED[k]=1;
+      if (k==="proj") loadProj();
+      else if (k==="req") document.getElementById("f-req").src = "req.html?embed=1";
+      else if (k==="rb") document.getElementById("f-rb").src = "reqboard.html?embed=1";
+      else if (k==="fl") document.getElementById("f-fl").src = "features.html?embed=1";
+      else if (k==="fm") document.getElementById("f-fm").src = "featuremap.html?embed=1";
+      else document.getElementById("f-pb").src = "problem.html?embed=1"; }
+    if (history.replaceState) history.replaceState(null,"","#"+k);
+  }
+  document.querySelectorAll(".tab").forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.k); }); });
+
+  var MILE = {done:["ok","#15803d"],in_progress:["run","#0369a1"],pending:["off","#cbd5e1"],blocked:["bad","#b91c1c"]};
+  var GATE = {done:["已通过","ok"],passed:["已通过","ok"],in_progress:["进行中","run"],partial:["部分达成","warn"],pending:["未开始","off"],blocked:["阻塞","bad"],failed:["未通过","bad"]};
+  var DATA = null, CUR = null;
+
+  var FOLDERS = null;
+  function loadFolders(){
+    return fetch("/api/project-folders",{cache:"no-store"}).then(function(r){return r.json()})
+      .then(function(d){ FOLDERS = d; }).catch(function(){ FOLDERS = null; });
+  }
+
+  function loadProj(){
+    fetch("/api/projects",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      DATA = d;
+      if (!d.projects || !d.projects.length){ document.getElementById("projBox").textContent = "没有项目数据"; return; }
+      CUR = CUR || d.projects[0].id;
+      document.getElementById("projChips").innerHTML = d.projects.map(function(p){
+        return "<button class='chip"+(p.id===CUR?" on":"")+"' data-id='"+fmt(p.id)+"'>"+fmt(p.name)+"</button>";
+      }).join("");
+      document.querySelectorAll(".chip").forEach(function(b){ b.addEventListener("click", function(){ CUR=b.dataset.id; loadProj(); }); });
+      (FOLDERS ? Promise.resolve() : loadFolders()).then(render);
+    }).catch(function(e){ document.getElementById("projBox").innerHTML = "加载失败："+fmt(e.message); });
+  }
+
+  var REF_TREE = [
+    "<项目根>/",
+    "├─ README.md              一页纸：这是什么 / 怎么跑 / 谁是 PL",
+    "├─ CHANGELOG.md           变更史（版本 + 行为变化，倒序）",
+    "├─ CONTRIBUTING.md|AGENTS.md  谁能改、怎么提、门禁是什么",
+    "├─ docs/",
+    "│  ├─ 00-charter/         立项：目标/范围/PL/资源/预算/谁批的   ← PMBOK 章程 · PRINCE2 Business Case",
+    "│  ├─ 01-requirements/    OR 清单 + 需求分析 + 追溯矩阵 RTM     ← CMMI 需求管理 · 本公司 docs/ipd/TR1",
+    "│  ├─ 02-design/          领域/运行时架构 + 接口清单 + ADR      ← IPD TR1 架构 · TR2 系统设计",
+    "│  ├─ 03-plan/            4R（需求/资源/风险/节奏）+ 里程碑 + 预算 ← PRINCE2 Stage Plan",
+    "│  ├─ 04-test/            用例 + 测试报告 + 缺陷登记            ← CMMI 验证/确认",
+    "│  ├─ 06-reviews/         TR 评审记录 + 批注答复 + 独立复核意见",
+    "│  └─ decisions/          ADR：每个关键决策一条，写清弃选项与理由",
+    "├─ src/  (或 app/)        源码",
+    "├─ tests/                 自动化测试（判据件与业务件分开）",
+    "├─ scripts/               构建 / 运维 / 巡检脚本",
+    "├─ config/                配置模板（**不含密钥**；密钥走环境或机外）",
+    "├─ ops/                   部署步骤 + 回滚方案 + 巡检手册",
+    "├─ reports/               产出的报告（按单号或日期命名，可追溯）",
+    "└─ archive/               过期/下线件留档不删（删了就查不到当初为什么这么做）"
+  ].join("\n");
+  function refBlock(){
+    return "<details style='margin-top:12px'><summary style='cursor:pointer;font-size:12.5px;color:#0369a1'>"
+      + "参考范例：业界通行的项目文件夹长什么样（点开看完整树 + 出处）</summary>"
+      + "<div class='fbox' style='margin-top:8px'>" + fmt(REF_TREE) + "</div>"
+      + "<div class='muted' style='margin-top:6px'>出处：PMI PMBOK（项目文档集）· PRINCE2（管理产品）· CMMI/DASP（需求 RTM / 评审 / 测试报告）"
+      + "· GitHub 仓惯例（README/CONTRIBUTING/CHANGELOG/docs/tests/scripts）· 本公司 IPD 门径（docs/ipd/TR1、TR2）· ADR 实践。"
+      + "　规范不等于全套照搬：门径交付物（章程/需求/设计/计划/测试/评审）是必备，其余按项目形态取用。</div>"
+      + "<div class='muted' style='margin-top:4px'>完整规范见 docs/02-org/项目文件夹规范_V1.md</div></details>";
+  }
+
+  function render(){
+    var d = DATA, p = (d.projects||[]).filter(function(x){return x.id===CUR})[0];
+    if (!p) return;
+    var h = "";
+
+    // ① 立项
+    h += "<div class='card'><h3>立项<span class='n'>为什么做 · 谁负责 · 投什么</span></h3>"
+      + "<div class='kv'>"
+      + "<div class='k'>项目</div><div><b>"+fmt(p.name)+"</b> <span class='muted'>"+fmt(p.id)+"</span></div>"
+      + "<div class='k'>目标</div><div>"+fmt(p.goal||"—")+"</div>"
+      + "<div class='k'>范围</div><div>"+fmt(p.plan||"—")+"</div>"
+      + "<div class='k'>负责人</div><div>"+fmt(p.owner||"—")+"</div>"
+      + "<div class='k'>资源</div><div>"+fmt((p.resources||[]).join(" · ")||"—")+"</div>"
+      + "<div class='k'>预算/成本</div><div class='muted'>未登记</div>"
+      + "<div class='k'>立项批准</div><div class='muted'>未登记（待接批准台账）</div>"
+      + "<div class='k'>进度</div><div>"+fmt(p.progress==null?"—":p.progress+"%")
+      + "<div class='prog'><i style='width:"+(p.progress||0)+"%'></i></div></div>"
+      + "</div></div>";
+
+    // ② 计划（4R）
+    var ms = (p.milestones||[]).filter(function(m){return m&&m.name;});
+    h += "<div class='card'><h3>计划（4R）<span class='n'>需求 / 资源 / 风险 / 节奏</span></h3>"
+      + "<div class='kv'>"
+      + "<div class='k'>需求</div><div>"+fmt(p.goal||"—")+"</div>"
+      + "<div class='k'>资源</div><div>"+fmt((p.resources||[]).join(" · ")||"—")+"</div>"
+      + "<div class='k'>风险</div><div>"+((p.risks||[]).length?(p.risks||[]).map(function(r){return "<div class='risk'>⚠ "+fmt(r)+"</div>"}).join(""):"<span class='muted'>无</span>")+"</div>"
+      + "<div class='k'>节奏</div><div class='tl'>"+(ms.length?ms.map(function(m){
+            var st = MILE[m.status]||MILE.pending;
+            return "<div class='step'><span class='dot' style='background:"+st[1]+"'></span>"
+              + "<b style='font-size:12.5px'>"+fmt(m.name)+"</b><div class='muted'>"+fmt(m.date||"TBD")+"</div></div>";
+          }).join(""):"<span class='muted'>未登记里程碑</span>")+"</div>"
+      + "</div>"
+      + ((p.blockers||[]).length?"<div style='margin-top:8px'><span class='pill bad'>阻塞 "+(p.blockers||[]).length+"</span> "
+          + (p.blockers||[]).map(function(b){return "<div class='risk'>⛔ "+fmt(b)+"</div>"}).join("")+"</div>":"")
+      + (p.progress_note?"<div class='muted' style='margin-top:6px'>进度说明："+fmt(p.progress_note)+"</div>":"")
+      + "</div>";
+
+    // ③ 评审点（IPD 六阶段门径 · DCP/TR 分列 · 按项目裁剪）
+    //   2026-12-04 15:48 总裁裁定：门禁按业界六阶段重写；裁剪=允许 TR1/TR2/TR3 合并，
+    //   交付件与出口判据一件/一条不减；每项目只显示自己的裁剪状态。
+    var KIND = {DCP:["决策评审","#7c3aed"], TR:["技术评审","#0369a1"], GA:["可获得性","#15803d"], EOL:["退市","#6b7280"]};
+    var ST = {done:["已通过","ok"], partial:["部分达成","warn"], in_progress:["进行中","run"],
+              blocked:["阻塞","bad"], not_started:["未开始","off"]};
+    h += "<div class='card'><h3>评审点<span class='n'>IPD 六阶段门径 · 决策评审与技术评审分列</span>"
+       + (d.gate_spec_version ? "<span class='n'>规范 v"+fmt(d.gate_spec_version)+"</span>" : "") + "</h3>";
+    var tw = p.tailoring || {mode:"FULL"};
+    h += "<div style='font-size:12.5px;margin-bottom:8px'>"
+       + "<span class='pill "+(tw.mode==="LITE"?"warn":"off")+"'>裁剪："+(tw.mode==="LITE"?"LITE（合并评审）":"FULL（全量）")+"</span> "
+       + "<span class='muted'>"+fmt(tw.basis||"未申请裁剪（全量门径）")+"</span>"
+       + (tw.applied ? " <span class='muted'>· 立项申请 "+fmt(tw.applied_at||"")+"</span>"
+                     : " <span class='muted'>· 立项裁剪申请单未填（总裁裁定：立项时申请；未填即 FULL）</span>")
+       + (tw.approved_by && tw.approved_by!=="—" ? " <span class='muted'>· 批准 "+fmt(tw.approved_by)+" "+fmt(tw.approved_at||"")+"</span>" : "")
+       + ((tw.exempt||[]).length?" <span class='muted'>· 声明不适用 "+fmt((tw.exempt||[]).join("/"))+"</span>":"")
+       + "</div>";
+    var gs = p.gates || [];
+    if (!gs.length) {
+      h += "<div class='muted'>未取到门径（/api/projects 的 gates 为空；机读真源 data/ipd-gate-spec.json）</div>";
+    } else {
+      var sums = p.gate_summary || {};
+      h += "<div class='muted' style='margin-bottom:8px'>共 "+gs.length+" 门 · 已通过 "+(sums.done||0)+" · 进行中 "+((sums.in_progress||0)+(sums.partial||0))+" · 阻塞 "+(sums.blocked||0)+" · 未开始 "+(sums.not_started||0)+"</div>";
+      var byStage = {};
+      gs.forEach(function(g){ (byStage[g.stage] = byStage[g.stage]||[]).push(g); });
+      Object.keys(byStage).forEach(function(stageName){
+        h += "<div style='margin-top:10px'><b style='font-size:12.5px'>"+fmt(stageName)+"阶段</b></div>";
+        byStage[stageName].forEach(function(g){
+          var stp = ST[g.status] || [g.status||"—","off"];
+          var kk = KIND[g.kind] || [g.kind||"","#475467"];
+          var nD = (g.deliverables||[]).length, nE = (g.exit||[]).length;
+          h += "<div style='border-top:1px solid #eef1f5;padding:6px 0'>"
+            + "<div><span class='pill' style='background:#eef2f7;color:"+kk[1]+"'>"+fmt(kk[0])+"</span> "
+            + "<b style='font-size:12.5px'>"+fmt(g.id)+"</b> "
+            + "<span class='pill "+stp[1]+"'>"+fmt(stp[0])+"</span> "
+            + "<span class='muted'>交付件 "+nD+" 件 · 出口判据 "+nE+" 条</span>"
+            + (g.merged_from && g.merged_from.length>1 ? " <span class='pill warn'>合并 "+fmt(g.merged_from.join("+"))+"（交付件/判据未减）</span>" : "")
+            + "</div>"
+            + "<div class='muted' style='font-size:12px'>"+fmt(g.owner||"")+(g.status_basis?" · "+fmt(g.status_basis):"")+"</div>"
+            + "<details style='margin-top:2px'><summary style='cursor:pointer;font-size:12px;color:#0369a1'>交付件与出口判据</summary>"
+            + "<div style='font-size:12px;margin-top:4px'><b>交付件</b>："
+            + (g.deliverables||[]).map(function(x){
+                return "<span class='chip2'>"+fmt(x.name)+"<span class='muted'>"+(x.source==="业界"?"·业界":"")+(x.mandatory===false?"·选":"")+(x.from?"·"+x.from:"")+"</span></span>";
+              }).join("") + "</div>"
+            + "<div style='font-size:12px;margin-top:4px'><b>出口判据</b>：<ol style='margin:2px 0 0 18px;padding:0'>"
+            + (g.exit||[]).map(function(e){return "<li>"+fmt(e)+"</li>"}).join("") + "</ol></div>"
+            + ((g.template||[]).length?"<div style='font-size:12px;margin-top:4px'><b>评审模板骨架</b>："+fmt(g.template.join(" ｜ "))+"</div>":"")
+            + "</details></div>";
+        });
+      });
+      h += "<div class='muted' style='margin-top:8px'>规范全文 docs/ipd/IPD全生命周期门径规范_V1.md · 机读真源 data/ipd-gate-spec.json</div>";
+    }
+    h += "</div>";
+
+    // ④ 项目文件夹（总裁 2026-12-04：让 PL 自己核对是否规范）
+    var fp = FOLDERS && (FOLDERS.projects||[]).filter(function(x){return x.id===CUR})[0];
+    h += "<div class='card'><h3>项目文件夹<span class='n'>规范度体检 · PL 自己核对要不要整理</span>"
+      + (FOLDERS && FOLDERS.generated ? "<span class='n'>扫描 "+fmt(FOLDERS.generated)+"</span>" : "") + "</h3>";
+    if (!fp) {
+      h += "<div class='muted'>未取到文件夹体检（/api/project-folders 不可用或项目没有登记物理仓）</div>";
+    } else if (!(fp.repos||[]).length) {
+      h += "<div class='muted'>本项目尚未在方案里登记物理仓路径 ⇒ 无法体检（这也是要整理的第一件事：先确定项目文件放哪）</div>";
+    } else {
+      fp.repos.forEach(function(r){
+        var tone = r.tone || "off";
+        h += "<div style='border-top:1px solid #eef1f5;padding-top:10px;margin-top:10px'>"
+          + "<div class='frow'><div class='lab'>仓</div><div><b>"+fmt(r.label)+"</b> <code style='font-size:11.5px;color:#5a6b7a'>"+fmt(r.path)+"</code>"
+          + (r.exists ? "" : " <span class='pill bad'>路径不存在</span>") + "</div>"
+          + "<div class='lab'>结论</div><div><span class='pill "+tone+"'>"+fmt(r.verdict)+"</span>"
+          + " <span class='muted'>必备 "+r.must_ok+"/"+r.must_total+" · 建议 "+r.nice_ok+"/"+r.nice_total+"</span></div>";
+        if (r.exists) {
+          h += "<div class='lab'>顶层</div><div>" + (r.dirs||[]).slice(0,18).map(function(x){return "<span class='chip2'>"+fmt(x)+"</span>"}).join("")
+            + ((r.n_dirs||0)>18 ? "<span class='muted'>…共 "+r.n_dirs+" 个</span>" : "") + "</div>";
+        }
+        h += "</div>";
+        // 九桶 + 根文件逐项
+        var items = (r.buckets||[]).concat(r.root_files||[]);
+        h += "<div style='margin-top:6px'>" + items.map(function(x){
+            return "<div class='fitem'><span class='"+(x.ok?"y":"n")+"'>"+(x.ok?"✓":"✗")+"</span> "
+              + fmt(x.name) + " <span class='muted'>("+fmt(x.level)+")</span>"
+              + (x.ok ? (x.where?" <span class='muted'>→ "+fmt(x.where)+"</span>":"") 
+                      : " <span class='muted'>— "+fmt(x.advice)+"</span>") + "</div>";
+          }).join("") + "</div>";
+        // 卫生四件各自计数
+        var hy = r.hygiene||{};
+        var hyline = [];
+        if ((hy.secrets||[]).length) hyline.push("<span class='pill bad'>疑似密钥 "+hy.secrets.length+"</span> "+hy.secrets.slice(0,4).map(fmt).join("、"));
+        if ((hy.junk||[]).length) hyline.push("<span class='pill warn'>备份/临时件 "+hy.junk.length+"</span> "+hy.junk.slice(0,3).map(fmt).join("、"));
+        if ((hy.stray_docs||[]).length) hyline.push("<span class='pill warn'>顶层散落文档 "+hy.stray_docs.length+"</span> "+hy.stray_docs.slice(0,3).map(fmt).join("、"));
+        if ((hy.big||[]).length) hyline.push("<span class='pill warn'>大文件 "+hy.big.length+"</span> "+hy.big.slice(0,2).map(fmt).join("、"));
+        h += "<div style='margin-top:6px'>" + (hyline.length ? hyline.map(function(x){return "<div class='fitem'>"+x+"</div>"}).join("")
+          : "<div class='fitem muted'>卫生：未发现散落文档/备份件/疑似密钥/大文件</div>") + "</div>";
+        h += "</div>";
+      });
+      h += refBlock();
+    }
+    h += "</div>";
+
+    if (d.global_bottleneck) h += "<div class='card'><h3>全局瓶颈</h3><div class='muted'>"+fmt(d.global_bottleneck)+"</div></div>";
+    h += "<div class='muted'>数据 "+fmt(d.updated||"")+"　·　本页只读；立项/计划变更走台账（下一步接写入）</div>";
+    document.getElementById("projBox").innerHTML = h;
+  }
+
+  var h = (location.hash||"").replace("#","");
+  show(["proj","req","pb"].indexOf(h)>=0 ? h : "proj");
+})();
+</script>
+<script src="notify-bell.js" defer></script>
+<script src="/shared/live-reload.js?v=1" defer></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>作者答复队列 · 各席复算</title>
+<style>
+  body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:#f4f7fa;color:#1c2733}
+  header{padding:14px 18px;background:#12304a;color:#fff}
+  header h1{margin:0;font-size:18px}
+  header small{color:#9fb6c9}
+  .wrap{padding:16px 18px;max-width:1100px}
+  .card{background:#fff;border:1px solid #c9d6e2;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+  .card h3{margin:0 0 6px;font-size:14px}
+  .meta{font-size:12px;color:#5a6b7a;margin-bottom:8px}
+  .hi{background:#fde3e3}.mid{background:#fff3e0}.lo{background:#eef3f8}
+  textarea{width:100%;min-height:80px;font:12px/1.5 sans-serif;border:1px solid #c9d6e2;border-radius:6px;padding:8px}
+  button{padding:6px 12px;border:1px solid #c9d6e2;border-radius:6px;background:#e8f2fb;font:12px;cursor:pointer}
+  button.go{background:#e6f4ea;border-color:#b6d8c2}
+  a{color:#2c5f8a}
+  .note{font-size:11px;color:#5a6b7a;margin-top:8px}
+  .ok{color:#1c7a43}.bad{color:#b02020}
+  .sec{margin:18px 0 8px;font-size:14px;color:#8a3333}
+  .seat{border-left:4px solid #2c5f8a}
+</style>
+</head>
+<body>
+<header>
+  <h1>作者答复队列</h1>
+  <small>总裁 2026-10-09 22:44 裁定：作者答复的事项不挂总裁待办。真源 reviews-site/data/annotations.jsonl · smartag/data/wo-registry.jsonl · tools/cog-rev/</small>
+</header>
+<div class="wrap">
+  <div class="card">
+    <h3>分流判据（复算，不叙述）</h3>
+    <div class="note">
+      未闭环批注 → 有 WO 且 owner 是 AG 席 ⇒ <b>作者答复</b>（本页面）；
+      作者已答复 ⇒ 总裁「确认闭环」；无 WO 覆盖 ⇒ 无主，升级总裁指派。<br>
+      复算命令：<code>curl -s http://127.0.0.1:8300/api/author-todo</code> ·
+      <code>curl -s http://127.0.0.1:8300/api/president-todo</code>
+    </div>
+  </div>
+
+  <div id="stat" class="card"><h3>复算中…</h3></div>
+
+  <div id="seats"></div>
+
+  <div class="sec">已答复 · 待总裁确认闭环</div>
+  <div id="pending"></div>
+</div>
+<script>
+const sev = s => s === '高' ? 'hi' : s === '中' ? 'mid' : 'lo';
+async function j(u){ const r = await fetch(u); return r.json(); }
+async function load(){
+  const d = await j('/api/author-todo');
+  document.getElementById('stat').innerHTML =
+    '<h3>复算结果</h3><div class="meta">未闭环 ' + d.total_open +
+    ' · 作者队列 ' + Object.values(d.authors).reduce((a,x)=>a+x.count,0) +
+    ' · 待总裁确认闭环 ' + d.answered_pending_close.length +
+    ' · 无主 ' + d.unowned.length + '</div>';
+
+  let html = '';
+  for (const [seat, v] of Object.entries(d.authors)) {
+    html += '<div class="card seat"><h3>' + seat + '（' + v.count + ' 条，复算草稿 ' + v.draft_ready + ' 份）</h3>';
+    for (const it of v.items) {
+      html += '<div class="card ' + sev(it.severity) + '">' +
+        '<div class="meta">#' + it.seq + ' · ' + it.doc + ' · ' + it.severity + ' · WO ' + (it.wo || '—') + '</div>' +
+        '<div>' + it.text.replace(/</g,'&lt;') + '</div>' +
+        '<textarea id="ta-' + it.seq + '"></textarea>' +
+        '<div style="margin-top:8px">' +
+          (it.draft_url ? '<button data-draft="' + it.draft_url + '" data-seat="' + seat + '" data-seq="' + it.seq + '">载入复算草稿</button>' : '') +
+          '<button class="go" data-submit="' + it.seq + '" data-doc="' + it.doc + '" data-seat="' + seat + '">提交答复</button>' +
+        '</div>' +
+        '<div class="note" id="st-' + it.seq + '"></div>' +
+      '</div>';
+    }
+    html += '</div>';
+  }
+  document.getElementById('seats').innerHTML = html;
+
+  let ph = '';
+  for (const it of d.answered_pending_close) {
+    ph += '<div class="card ' + sev(it.severity) + '">' +
+      '<div class="meta">#' + it.seq + ' · ' + it.doc + ' · ' + it.severity + ' · 作者 ' + (it.wo ? '' : '') + '</div>' +
+      '<div>' + it.text.replace(/</g,'&lt;') + '</div>' +
+      '<div class="note">作者已答复，待总裁确认闭环（§15：编排者不得代签）</div>' +
+    '</div>';
+  }
+  document.getElementById('pending').innerHTML = ph || '<div class="card"><div class="note">无</div></div>';
+
+  document.querySelectorAll('button[data-draft]').forEach(b => b.onclick = async () => {
+    const r = await j(b.dataset.draft);
+    const seq = b.dataset.seq;
+    document.getElementById('ta-' + seq).value = (r.text || '').slice(0, 4000);
+    document.getElementById('st-' + seq).textContent = '已载入草稿（' + (r.text || '').length + ' 字）';
+  });
+  document.querySelectorAll('button[data-submit]').forEach(b => b.onclick = async () => {
+    const seq = +b.dataset.submit, doc = b.dataset.doc, seat = b.dataset.seat;
+    const text = document.getElementById('ta-' + seq).value.trim();
+    if (!text) { document.getElementById('st-' + seq).textContent = '答复为空，不提交'; return; }
+    const r = await fetch('/api/replies', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({doc, target: seq, author: seat, text})});
+    const out = await r.json();
+    document.getElementById('st-' + seq).textContent = out.ok ? '答复已落格，待总裁确认闭环' : '失败：' + out.error;
+  });
+}
+load();
+</script>
+</body>
+</html>

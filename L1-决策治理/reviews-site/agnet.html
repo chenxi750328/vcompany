@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>AG 编制与资源 · L1→L4</title>
+<style>
+:root{--bg:#0f1115;--panel:#171b22;--line:#2a313b;--txt:#e6ecf2;--dim:#8b96a3;--ok:#3fbf7f;--warn:#e0a03a;--bad:#e05a5a}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px}
+header{padding:16px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px}
+h2{margin:0 0 10px;font-size:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600}
+.num{text-align:right}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+code{background:#0b0e12;padding:2px 5px;border-radius:4px;font-size:12px}
+.note{color:var(--dim);font-size:12px;margin-top:8px}
+.lvl{display:inline-block;padding:2px 8px;border-radius:4px;background:#0b0e12;border:1px solid var(--line);font-size:12px}
+.bar{height:6px;background:#0b0e12;border-radius:3px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.bar i.w{background:var(--warn)}.bar i.b{background:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <h1>AG 编制与资源 · 陈小九（chenxiaojiu）</h1>
+  <div class="note">真源 <code>config/agnet/chenxiaojiu.agnet.yaml</code>（L1→L4）+ <code>config/agnet/clones.json</code>（分身）+ 实测探针。编制表原文在 <code>/home/cx/vcompany/docs/02-org/</code>。</div>
+</header>
+<div class="wrap">
+
+  <div class="panel">
+    <h2>L1 · 后端物理与健康</h2>
+    <table id="l1">
+      <tr><th>后端</th><th>类型</th><th>接入</th><th class="num">模型数</th><th>健康</th><th>成本</th><th>延迟</th><th>路线判定（实测）</th></tr>
+    </table>
+    <div class="note">路线判定判据：<code>tool_call / turn</code>。curl 通不等于能执行工具——45200 与 45201 都通，但都不能执行工具。</div>
+  </div>
+
+  <div class="panel">
+    <h2>L1 · 后端选择策略（按任务 tier 自动选）</h2>
+    <table id="policy">
+      <tr><th>tier</th><th>规则</th><th>后端</th><th>成本</th><th>理由</th></tr>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>L2 · 角色与编制</h2>
+    <table id="l2">
+      <tr><th>项</th><th>值</th></tr>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>L3 · 项目责任</h2>
+    <div id="l3"></div>
+  </div>
+
+  <div class="panel">
+    <h2>L4 · 分身：任务定义 + 开销实测</h2>
+    <table id="l4">
+      <tr><th>分身</th><th>角色</th><th class="num">L4 任务</th><th>后端</th><th>上下文占用</th><th class="num">请求</th><th class="num">输入 tok</th><th class="num">输出 tok</th><th class="num">压缩次数</th><th>状态</th></tr>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>L4 · 每个分身的任务定义</h2>
+    <div id="tasks"></div>
+  </div>
+
+</div>
+<script>
+function esc(s){return String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+function fmtT(n){if(!n)return "0";if(n<1000)return String(n);if(n<1000000)return (n/1000).toFixed(1)+"K";return (n/1000000).toFixed(2)+"M";}
+(async function(){
+  var d=await fetch("/api/agnet-full?t="+Date.now()).then(r=>r.json());
+  if(d.error){document.querySelector(".wrap").innerHTML="<p class=bad>"+esc(d.error)+"</p>";return;}
+
+  var t=document.getElementById("l1");
+  (d.L1_backends||[]).forEach(b=>{
+    var tr=document.createElement("tr");
+    var hcls=b.health==="可达"?"ok":"bad";
+    tr.innerHTML="<td>"+esc(b.name)+"</td><td>"+esc(b.kind)+"</td><td><code>"+esc(b.endpoint)+"</code></td>"+
+      "<td class=num>"+(b.models==null?"—":b.models)+"</td>"+
+      "<td class="+hcls+">"+esc(b.health)+"</td>"+
+      "<td>"+(b.cost===0?"¥0（本地/订阅）":esc(b.cost))+(b.cost_note?" · "+esc(b.cost_note):"")+"</td>"+
+      "<td>"+esc(b.latency)+"</td><td>"+esc(b.route_usability)+"</td>";
+    t.appendChild(tr);
+  });
+
+  var p=document.getElementById("policy");
+  var sp=d.selection_policy||{};
+  p.innerHTML="<tr><th>规则</th><th>机器真源</th><th>工具</th></tr>";
+  var tr=document.createElement("tr");
+  tr.innerHTML="<td>"+esc(sp.rule)+"</td><td><code>"+esc(sp.machine_source)+"</code></td><td><code>"+esc(sp.tool)+"</code></td>";
+  p.appendChild(tr);
+
+  var l2=document.getElementById("l2");
+  var id=d.L2_role&&d.L2_role.identity||{};
+  var ro=d.L2_role&&d.L2_role.roster||{};
+  [["身份",id.name+"（"+id.ag_id+"）"],["组织席位",id.org_seat],["飞书对应",id.feishu_identity],
+   ["注册席位",id.registry_seat],["git 名分",id.git_author],
+   ["编制表登记状态",ro.vcompany_roster_status],
+   ["能力域主张",ro.capability_domain_claim],
+   ["主能力",JSON.stringify(ro.capability_primary)],
+   ["辅助能力",JSON.stringify(ro.capability_secondary)],
+   ["能力等级",ro.capability_level],["认证状态",ro.cert_status]]
+   .forEach(x=>{var r=document.createElement("tr");r.innerHTML="<td>"+esc(x[0])+"</td><td>"+esc(x[1])+"</td>";l2.appendChild(r);});
+
+  var l3=document.getElementById("l3");
+  l3.innerHTML="<span class=lvl>"+esc((d.L3_projects||{}).primary_role||"—")+"</span>";
+  ((d.L3_projects||{}).projects||[]).forEach(x=>{l3.innerHTML+=" · "+esc(x.id)+"："+esc(x.role);});
+
+  var t4=document.getElementById("l4");
+  (d.L4_clones||[]).forEach(c=>{
+    var pct=c.context_pct==null?0:c.context_pct;
+    var cls=pct>90?"b":(pct>75?"w":"");
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+esc(c.clone_id)+"</td><td>"+esc(c.role)+"</td>"+
+      "<td class=num>"+(c.l4_tasks||[]).length+"</td>"+
+      "<td><code>"+esc(c.endpoint)+"</code></td>"+
+      "<td><div class=bar><i class="+cls+" style=\"width:"+pct+"%\"></i></div>"+pct+"%</td>"+
+      "<td class=num>"+(c.requests||0).toLocaleString()+"</td>"+
+      "<td class=num>"+fmtT(c.input_tokens)+"</td><td class=num>"+fmtT(c.output_tokens)+"</td>"+
+      "<td class=num>"+(c.compactions==null?"—":c.compactions.toLocaleString())+"</td>"+
+      "<td>"+esc(c.state)+"</td>";
+    t4.appendChild(tr);
+  });
+
+  var tk=document.getElementById("tasks");
+  (d.L4_clones||[]).forEach(c=>{
+    var h="<h3 style=\"margin:12px 0 6px\">"+esc(c.clone_id)+" <span class=lvl>"+esc(c.state)+"</span></h3>";
+    if(!(c.l4_tasks||[]).length){h+="<p class=note>无 L4 任务定义（待补）</p>";}
+    (c.l4_tasks||[]).forEach(x=>{
+      h+="<div class=note><b>"+esc(x.id||"")+"</b> · "+esc(x.task||x.name||"")+"<br>验收: "+esc(x.acceptance||"—")+" · 后端: <code>"+esc(x.endpoint||c.endpoint||"—")+"</code></div>";
+    });
+    tk.innerHTML+=h;
+  });
+})();
+</script>
+</body>
+</html>

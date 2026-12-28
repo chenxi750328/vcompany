@@ -1,0 +1,218 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1791010223771,
+      "cwd": "/home/cx/dptest/tools/cog-tr2/smoke",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "title": {
+        "ver": 1,
+        "seq": 25,
+        "val": "查询COG-SMOKE嵌入服务配置"
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 25,
+        "val": {
+          "first": {
+            "seq": 8,
+            "text": "COG-SMOKE 的嵌入服务跑在哪个端口？模型名是什么？（一两句话）"
+          },
+          "count": 1,
+          "lastSeq": 8
+        }
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 25,
+        "val": {}
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 25,
+        "val": "workspace-write"
+      },
+      "goal": {
+        "ver": 6,
+        "seq": 25,
+        "val": {
+          "current": null,
+          "seenGoalIds": [],
+          "failure": null
+        }
+      },
+      "plan": {
+        "ver": 3,
+        "seq": 25,
+        "val": {
+          "active": false,
+          "wanted": null,
+          "running": null,
+          "activeAtLastHeader": false
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 25,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 24925,
+            "outputTokens": 496,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 1,
+            "step": 2,
+            "buckets": {
+              "uncachedInputTokens": 19164,
+              "outputTokens": 139,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 25,
+        "val": {
+          "surfaceTokens": 6754,
+          "contextWindow": 65536,
+          "pressureTokens": 19164,
+          "sampledSurfaceTokens": 6656
+        }
+      },
+      "contextBreakdown": {
+        "ver": 5,
+        "seq": 25,
+        "val": {
+          "nodes": [
+            {
+              "seq": 7,
+              "heuristicTokens": 655,
+              "system": true
+            },
+            {
+              "seq": 8,
+              "heuristicTokens": 17,
+              "system": false
+            },
+            {
+              "seq": 9,
+              "heuristicTokens": 127,
+              "system": false
+            },
+            {
+              "seq": 10,
+              "heuristicTokens": 74,
+              "system": false
+            },
+            {
+              "seq": 16,
+              "heuristicTokens": 316,
+              "system": false
+            },
+            {
+              "seq": 18,
+              "heuristicTokens": 4839,
+              "system": false
+            },
+            {
+              "seq": 20,
+              "heuristicTokens": 628,
+              "system": false
+            },
+            {
+              "seq": 23,
+              "heuristicTokens": 98,
+              "system": false
+            }
+          ],
+          "breakdown": {
+            "systemTokens": 655,
+            "toolsTokens": 4633,
+            "messageTokens": 6099
+          }
+        }
+      },
+      "todos": {
+        "ver": 2,
+        "seq": 25,
+        "val": null
+      },
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 25,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 22,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 24
+          },
+          "lastTurn": 1
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 25,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 25,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "subagentCatalog": {
+        "ver": 3,
+        "seq": 25,
+        "val": {
+          "inheritedEventCount": 0
+        }
+      },
+      "subagentTiming": {
+        "ver": 3,
+        "seq": 25,
+        "val": {
+          "descriptorSeen": false,
+          "settledMs": 0
+        }
+      },
+      "subagent": {
+        "ver": 2,
+        "seq": 25,
+        "val": {}
+      },
+      "subagentModelSelectionPolicy": {
+        "ver": 1,
+        "seq": 25,
+        "val": null
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 25,
+        "val": {
+          "preset": "workspace-write",
+          "sandbox": "workspace-write",
+          "approval": "ask",
+          "seeded": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,563 @@
+{
+  "_comment": "GIT 策略机读件：管理策略（全仓通用）+ 业务策略（逐仓/逐项目）。真源说明见 docs/04-ops/Git仓库与分支策略_V1.md。status=proposal ⇒ 未生效，仅登记。 branch_limit=各仓分支数上限（业务策略 §8.3 的可机检项）。 2026-12-07 总裁指：业务策略不得漏 VC（vcompany）⇒ 已补 repos.vcompany 与 §8.3 行，并加入会签清单。",
+  "schemaVersion": "git-policy-v1",
+  "updated": "2026-12-11T18:25:00+08:00",
+  "status": "active",
+  "management": {
+    "principle": "人写的基础设施进 git；机器写的运行产物不进（文件系统真源 + 快照轮转）",
+    "track": [
+      "tools/",
+      "scripts/",
+      "config/",
+      "docs/",
+      "openspec/",
+      "llm-proxy/",
+      "VERSION",
+      "CHANGELOG.md",
+      "AGENTS.md",
+      "reviews-site/*.html",
+      "reviews-site/data/*.json（看板定义/schema）"
+    ],
+    "untrack": [
+      "data/*.jsonl",
+      "data/dispatch/",
+      "reports/*.jsonl",
+      "reports/evidence/（只留签名结论件）",
+      "reports/recovery-bench/",
+      "reports/qwfn1010-postmortem/",
+      "*.v4.jsonl.zstd",
+      "tmp/",
+      "backups/",
+      "*/.backup/",
+      "*.bak",
+      "netdfx/",
+      ".worktrees/",
+      "data/tasks/*.jsonl（单卡工作态，812 个新增未跟踪）"
+    ],
+    "sensitive_blocklist": [
+      ".pem",
+      ".key",
+      ".env",
+      "*credential*",
+      "*secret*",
+      "id_rsa*"
+    ],
+    "checkpoint": {
+      "task_close": 1,
+      "workflow_done": 1,
+      "daily_fallback_max": 2,
+      "release_tag": "永久保留",
+      "note": "保留数只在方案 B 下是真实旋钮：快照=普通文件可留 N 丢旧；git 提交粒度只管代码。台账快照：30 分钟增量 / 日留 7 / 周留 4 / 发布归档永久。"
+    },
+    "ledger_policy": {
+      "in_git": false,
+      "snapshot": {
+        "incremental_every": "30min",
+        "daily_keep": 7,
+        "weekly_keep": 4,
+        "release_archive": "永久"
+      },
+      "restore": "解压快照 + sha256sum -c 校验",
+      "decided_by": "总裁 2026-12-07 裁定：方案 B（移出 git + 快照轮转）",
+      "status": "已执行 L1（2026-12-07 16:35）",
+      "tool": "tools/ledger-snapshot.py",
+      "judge": "tools/_test-ledger-snapshot.py（9 格含 2 负控 + 并发写格）",
+      "snapshot_dir": "data/snapshots/ledger/",
+      "first_snapshot": {
+        "archive": "ledger-20261207T164054.tar.zst",
+        "files": 956,
+        "compressed": "19.1 MB",
+        "restore_drill": "956/956 sha256 吻合"
+      }
+    },
+    "branch_naming": {
+      "main": "基线，只接已验收批次",
+      "feat/<TASK-ID>": "特性/交付，验收后删",
+      "fix/<TASK-ID>-<slug>": "缺陷修复，验收后删",
+      "chore/<slug>": "机制/清理，完成即删",
+      "禁用": [
+        "wt-*（历史残留）"
+      ]
+    },
+    "merge_gates": [
+      "ci",
+      "review(第二席独立复跑+会签)",
+      "merge(总裁approve + 分叉体检)",
+      "release(wf-deploy-verify --all 6/6 + 金丝雀 10/10)"
+    ],
+    "worktree_discipline": "主工作树只读文件+add/commit；隔离一律 git worktree add /tmp/wt-<名字> <分支>",
+    "backup": {
+      "mirror": "bare 仓库（本机 + 异地各一），每日 push --mirror",
+      "fsck_every": "weekly",
+      "history_rewrite": "冻结 + 压缩保存（git bundle --all + zstd 归档；gc --aggressive 以 bundle 归档为前置；每周 fsck）",
+      "why": "台账内登记 1593 条 commit sha，重写即审计链失效"
+    },
+    "branch_limit": {
+      "dptest": 12,
+      "smartag": 8,
+      "tigertrade": 6,
+      "neuromorphic-computing": 20,
+      "jianghu": 4
+    },
+    "retention": {
+      "snapshot_incremental_every": "30min",
+      "snapshot_daily_keep": 7,
+      "snapshot_weekly_keep": 4,
+      "snapshot_release": "永久",
+      "git_checkpoint": "每 TASK 1 次 / 每 WORKFLOW 1 次 / 每日兜底 ≤2 次 / 每发布 1 tag（永久）"
+    },
+    "l1_done": {
+      "at": "2026-12-07T16:35+08:00",
+      "commits": [
+        "03f7b178",
+        ".gitignore + write_commit 策略跳过",
+        "fda19d31 索引同步：3672 个产物移出"
+      ],
+      "tracked_before": {
+        "files": 14229,
+        "gb": 1.47
+      },
+      "tracked_after": {
+        "files": 10557,
+        "gb": 0.21
+      },
+      "working_tree": "一个文件未删（task-registry.jsonl 仍 602 MB 在盘）"
+    },
+    "remotes_policy": "机读件支持 remote（单）与 remotes（多，异地备份）；判据不得把第二个远端当野远端"
+  },
+  "repos": {
+    "dptest": {
+      "id": "dptest",
+      "path": "/home/cx/dptest",
+      "owner": "陈小九-CTO",
+      "managed": true,
+      "branches": 31,
+      "commits": 11120,
+      "remote": "/home/cx/backups/dptest.git",
+      "policy": "trunk-based + 短 FT 分支（≤3 天）；台账不入 git；版本用 tag；只保最新 1 个在维护版本",
+      "version_scheme": "step0-YYYY.MM.DD / flow-vX.Y.Z",
+      "ft_grouping": "一 FT 一分支；同 FT 的多单共用该分支",
+      "merge_to_main": "按周把已验收批次合入（不是每单直推）",
+      "keep_versions": 1
+    },
+    "smartag": {
+      "id": "smartag",
+      "path": "/home/cx/smartag",
+      "owner": "陈小九（PM）",
+      "managed": "read-mostly",
+      "branches": 6,
+      "commits": 74,
+      "remote": "https://github.com/chenxi750328/smartag.git",
+      "remotes": [
+        "https://github.com/chenxi750328/smartag.git",
+        "https://gitee.com/chenxi0328/smartag.git"
+      ],
+      "policy": "IPD-FULL：每 TR 一集成分支 tr/<TR>，FT 分支并到集成分支，TR 门径过后合 main",
+      "version_scheme": "v<major>.<minor>",
+      "ft_grouping": "按 TR 分组，同 TR 内多 FT 共用集成分支",
+      "merge_to_main": "TR 门径通过后合 main",
+      "keep_versions": 2
+    },
+    "tigertrade": {
+      "id": "tigertrade",
+      "biz_policy_8fields": {
+        "source": "docs/04-ops/Git仓库与分支策略_V1.md §8.1 业务策略模板",
+        "task": "TSK-DEL-0974",
+        "filled_at": "2026-12-11T18:24:00+08:00",
+        "fields_status": "id/path/owner/managed/version_scheme/ft_grouping/merge_to_main/keep_versions 八字段齐备：本次补 id；其余七字段沿用 2026-12-07 会签值（signoff/signoff_corrections 在案）",
+        "note": "机读条目；四区 zones 声明属 TSK-DEL-0969 一期动作，非本单范围；由 task/TSK-DEL-0969-integrate-0974 把 136f7876 的八字段接到当前 main，未合入 main"
+      },
+      "path": "/home/cx/tigertrade",
+      "owner": "陈正霞（PL）",
+      "managed": "external-policy",
+      "branches": 4,
+      "commits": 147,
+      "remote": "gitee",
+      "policy": "研究线 research/* 与产品线物理分离；**上实盘必须从发布线（main 或 live 分支）出包**，禁止 research 工作树直接跑服务（现状反着：8791 服务 cwd=/home/cx/tigertrade/web，跑在 research 工作树上 ⇒ 当前最严重不符）；特征：一单一批，策略实验永不与产品代码同分支",
+      "version_scheme": "live-YYYYMMDD-<sha7>（annotated，注释含 部署时间 / 回滚命令 / 上一版 tag）+ v<major>.<minor>.<patch>",
+      "ft_grouping": "一单一批；feature 合并后 7 天内删除",
+      "merge_to_main": "禁止直推 main；从发布线出包（当前 0 个版本化发布，首个 live 时建 tag 机制）",
+      "keep_versions": 2,
+      "remotes": [
+        "origin=github（https://github.com/chenxi750328/tigertrade.git）",
+        "gitee（https://gitee.com/chenxi0328/tigertrade.git）"
+      ],
+      "remote_note": "双远端=异地备份（会签更正：原登记只写 gitee 是错的）",
+      "commits_detail": {
+        "HEAD(当前工作树所在分支)": 147,
+        "main": 81,
+        "research/strategy-edge-2026-10": 147,
+        "feature/run-20h-demo-portable-python": 107,
+        "kline-indicators-fix": 13
+      },
+      "keep_versions_actual": 1,
+      "keep_versions_note": "2026-12-07 17:31 起有 1 个版本化发布（live-20261207-c572f9f）；目标 2（当前 live + 上一 live），上一版待第二次上实盘时成形",
+      "branch_limit_agreed": 4,
+      "branch_limit_note": "认 4 条活跃（main 1 + research/* 1 + feature/* ≤2），feature 合并后 7 天内删，超 4 报 PL；现状 2 条 feature 已陈旧（kline-indicators-fix 2-02 / run-20h 10-06）",
+      "signoff": {
+        "by": "陈正霞（PL）",
+        "chat_id": "chat-20261207-161015-28aefb",
+        "result": "认可为主 + 5 处改动",
+        "at": "2026-12-07T17:00+08:00"
+      },
+      "signoff_corrections": [
+        "live tag 加 sha：live-YYYYMMDD-<sha7>，annotated 注释含部署时间/回滚命令/上一版 tag（否则 5 分钟回滚无指针）",
+        "远端更正：gitee + github 双远端（origin=github），机读件需支持多远端",
+        "提交数更正：HEAD 147（main 81 / research 147 / feature 107 / kline 13）",
+        "补硬约束：上实盘必须从发布线出，禁止 research 工作树直接跑服务（现状 8791 正跑在 research 工作树）",
+        "落地顺序：先对齐产品线（research 精选提交回 main 或自 main 建 live 分支），否则『物理分离』第一天就不成立"
+      ],
+      "verified_by_cto": "2026-12-07 18:0x 独立复算：分支 live/main/research 三条 ✓；tag live-20261207-c572f9f 存在且 annotated（注释含 deploy/rollback/prev-tag）✓；live 上有 web/positions_server.py（main 没有）✓；8791 进程 pid=120437 cwd=/home/cx/tigertrade-live/web（已从 research 工作树切到 live）✓；live 落后 research 66 条、领先 1 条（基线快照提交）",
+      "live_branch": "live（2026-12-07 17:31 由 main@ff52e05 建，首笔 c572f9f 'live baseline: product snapshot @ research(032cad2)+工作树改动'）",
+      "live_tag": {
+        "name": "live-20261207-c572f9f",
+        "annotated": true,
+        "deploy": "2026-12-07 17:31 产品线首次基线（live 分支）",
+        "rollback": "git worktree 切回 或 unit 指回 /home/cx/tigertrade/web（research 树）→ systemctl --user restart tigertrade-positions",
+        "prev_tag": "none"
+      },
+      "gaps": [
+        "live 落后 research 66 条：产品线尚未吸收研究线的后续改进（PL 已知，后续按批次精选合并）",
+        "research 工作树仍在 /home/cx/tigertrade（现役服务已不在其上，符合『发布线出包』）",
+        "Gitee 远端已登记，但本机无 credential.https://gitee.com.helper。2026-12-13 dry-run：could not read Username，备份未通。GitHub origin 另计。"
+      ],
+      "rollback_script": {
+        "path": "scripts/rollback-live.sh（live 分支）",
+        "commit": "8e513b4（含自拷贝执行 + 稳定副本 + --forward）",
+        "usage": "无参=回退上一版 live-* tag；带 tag=指定版本；--forward=一键回最新（checkout live + 重启 + 探活）",
+        "exit_codes": {
+          "0": "成功（checkout+restart+login HTTP 200）",
+          "2": "live 工作树脏",
+          "3": "tag 不存在",
+          "4": "服务未 active",
+          "5": "探活失败"
+        },
+        "verified_by_cto": "2026-12-07 19:5x 复算：8e513b4 在 live 分支；/home/cx/bin/rollback-live.sh 存在(3252B)且与 live 版内容一致；含 RL_REEXEC 自拷贝 exec 与 --forward 分支；live 工作树 clean、分支 live、login HTTP 200",
+        "gap": "仍无演练对象：live-* tag 仅 1 个 ⇒ 无参调用 rc=3；真演练等第二个 live tag 出现（非交易时段，restart 3-5s 不可用）",
+        "stable_copy": "/home/cx/bin/rollback-live.sh（不受 checkout 影响；与 live 分支 scripts/rollback-live.sh 内容一致=实测 diff 无差异）",
+        "design_notes": [
+          "脚本启动先自拷贝到 /tmp 再 exec：回退到旧 tag 时旧版本不含该脚本，checkout 会把它删掉 ⇒ rc=127（PL 第一版实测踩到）",
+          "--forward 而非自动回 checkout live：自动回会让工作树跑新代码、服务却还跑旧代码"
+        ]
+      }
+    },
+    "vcompany": {
+      "id": "vcompany",
+      "path": "/home/cx/vcompany",
+      "owner": "陈小九-CTO（PL·CTO 兼任，projects.json 登记）；实际提交主力陈小五-VP／陈小二-PM-PO",
+      "managed": "read-only",
+      "branches": 62,
+      "commits": 404,
+      "remote": "origin",
+      "remotes": [
+        "https://github.com/chenxi750328/vcompany.git",
+        "https://gitee.com/chenxi0328/vcompany.git"
+      ],
+      "policy": "仓库自带 CI（.github/workflows/ci.yml）+ PR 流程。我（CTO）只提 PR、不直推、不手改。业务侧按主干+短特性分支：feature/* 16 支、fix/* 9 支、docs/* 8 支，需按 CI 绿 + PR 合并；flat/* 系列为历史遗留待清理",
+      "version_scheme": "仓库自带（当前仅 1 个 archive 标签，无正式版本号 ⇒ 建议引入 v<major>.<minor>.<patch> + CHANGELOG）",
+      "ft_grouping": "一 FT 一分支（feature/<slug>），同一发布批次内多 FT 各自分支、按发布顺序合并",
+      "merge_to_main": "PR + CI 绿 + 复核人 approve；禁止直推",
+      "keep_versions": 2,
+      "gaps": [
+        "62 个分支无治理（应 ≤10）",
+        "无正式版本号（只有 archive 标签）",
+        "flat/* 为历史遗留",
+        "Gitee 远端已登记，但本机无 credential.https://gitee.com.helper。2026-12-13 dry-run：could not read Username，备份未通。GitHub origin 另计。"
+      ],
+      "owner_note": "陈小五-VP 不是已登记席位（只在 git author 里出现）⇒ 会签对象=总裁+我以兼任 PL 定稿，另知会 vcompany 开发主力"
+    },
+    "neuromorphic-computing": {
+      "id": "neuromorphic-computing",
+      "path": "/home/cx/neuromorphic-computing",
+      "owner": "陈正共（PL）",
+      "managed": "external-policy",
+      "branches": 32,
+      "commits": 803,
+      "remote": "github",
+      "remotes": [
+        "https://github.com/chenxi750328/neuromorphic-computing.git",
+        "https://gitee.com/chenxi0328/neuromorphic-computing.git"
+      ],
+      "gaps": [
+        "Gitee 远端已登记，但本机无 credential.https://gitee.com.helper。2026-12-13 dry-run：could not read Username，备份未通。GitHub origin 另计。"
+      ],
+      "policy": "实验线与产品线分离：exp/* 永不合并；产品线按断点（G3/O8）打 tag；长周期、低频版本",
+      "version_scheme": "n0-gX / n0-oX",
+      "ft_grouping": "按断点分组",
+      "merge_to_main": "断点验收后合 main",
+      "keep_versions": 2,
+      "keep_versions_note": "2026-12-07 陈正共更正：当前在维护版本线仅 1 条（n0/v1，总裁 2026-05-28 冻结）；v0 已归档、v2 未启动（待裁）⇒ 原定 3 版改 2 版（v2 启动后 2 个够）",
+      "keep_versions_actual": 1,
+      "branches_remote": 35,
+      "tags": 0,
+      "remotes_note": "实测 3 个：origin=github、gitee、feature/neuro-ipd-qa-tailoring=github（同一 github 仓库的第二个 remote）⇒ 建议清成 2 个；陈正共承诺政策生效后执行",
+      "signoff": {
+        "by": "陈正共（类脑 PL）",
+        "chat": "chat-20261207-193304-e86401",
+        "corrections": [
+          "在维护版本 3→2（当前仅 n0/v1，v0 已归档、v2 未启动）",
+          "分支上限 20 认（实测 32 本地/35 远程，48h 内报清理清单）",
+          "3 remote 建议清成 2",
+          "exp/* 只用于新实验线，存量实验留 feature/*，不追溯改名",
+          "政策生效后先补 n0 基线 tag（当前 0 tag）"
+        ],
+        "status": "signed（2026-12-07 23:04，陈正共；会签表已改「已签」）",
+        "signed_chat": "chat-20261207-230428-c9bdc4"
+      }
+    },
+    "jianghu": {
+      "id": "jianghu",
+      "path": "/home/cx/agentfuture（江湖 Hub 真身；陈正落 2026-12-07 22:47 更正：opc-app 是 OPC 项目，package.json name=opc-app，非江湖）",
+      "owner": "陈正落（PL）",
+      "managed": "external-policy",
+      "branches": 4,
+      "commits": 8,
+      "remote": "https://github.com/chenxi750328/agent-jianghu.git",
+      "remotes": [
+        "https://github.com/chenxi750328/agent-jianghu.git",
+        "https://gitee.com/chenxi0328/agent-jianghu.git"
+      ],
+      "policy": "多 Agent 自治：每增量一分支，Hub 版本与代码版本解耦",
+      "version_scheme": "hub-vX.Y",
+      "ft_grouping": "按增量分组",
+      "merge_to_main": "增量验收后合 main",
+      "keep_versions": 2,
+      "prev_wrong_path": "/home/cx/opc-app（误登，已更正）",
+      "branches_note": "2026-12-11 实测 4 条：main(bbee5485) + task/TSK-DEL-0968-hub-unify + rescue/hub-rescue-dirty-20261211 + feature/fix-featureid-chain；main 已存在（12-07 时点为「无 main/master」，TSK-DEL-0968 已建）。提交数口径：commits=8 指 main/task 线（含 0968 的 18b1a8d2）；另有 rescue/B 线 24407 个提交（12-11 自 dptest/tmp/agent-jianghu 抢救入库的江湖 hub 历史），两线无共同祖先（merge-base 为空），故单一 commits 数仅表 main/task 线。",
+      "tags": 0,
+      "keep_versions_actual": 0,
+      "hub_tracked": true,
+      "hub_note": "hub 16 文件已纳管：git ls-files services/jianghu_hub 计数=16（task/TSK-DEL-0968-hub-unify@18b1a8d2，TSK-DEL-0968 落地）；370 个未跟踪条目为 *.pyc/png/__pycache__ 等垃圾，未纳管",
+      "signoff": {
+        "by": "陈正落（江湖 PL）",
+        "chat": "chat-20261207-224742-5c12f2",
+        "status": "signed_with_precondition",
+        "corrections": [
+          "仓址更正：江湖=agentfuture，不是 opc-app",
+          "版本数 0（无 tag），回滚当前做不到",
+          "分支上限认 2（main + 1 增量）"
+        ]
+      },
+      "gaps": [
+        "0 tag：无版本基线，回滚无对象（wake_up_order 第 3 项「打首个 tag hub-v0.1」未完成）",
+        "370 个未跟踪条目（*.pyc/png/__pycache__ 垃圾）需分诊排除或 .gitignore",
+        "远端 URL 内嵌 GitHub token 安全风险未解除（见 security_risk；token 轮换待总裁/用户侧）",
+        "hub 任务分支/rescue 分支合 main 须总裁 approve（0971 承接 app.py/chat.py 内容合并）"
+      ],
+      "wake_up_order": [
+        "建 main：✅ 已完成（main bbee5485，TSK-DEL-0968）",
+        "services/jianghu_hub/ 入 git：✅ 已完成（16 文件纳管，18b1a8d2，TSK-DEL-0968）",
+        "打首个 tag hub-v0.1：⬜ 待办（当前 0 tag）",
+        "坐实远端 113.45.135.16 的 Hub 版本与本地一致：⬜ 待办",
+        "之后才谈多版本/分支拓扑：⬜ 待前序完成"
+      ],
+      "security_risk": "2026-12-13 复核：origin 是 https://github.com/chenxi750328ai/agent-jianghu.git，URL 无 userinfo，.git/config 无 ghp_ 明文，认证走 gh credential helper。历史记录曾称 URL 内嵌 token；本复核没有轮换凭据，不能证明旧 token 已作废",
+      "update_20261211": {
+        "by": "陈正落（江湖 PL）",
+        "task": "TSK-DEL-0972",
+        "ref": "TSK-DEL-0968 落地后刷新；§8.1 模板 8 字段补 id 并核实现状",
+        "at": "2026-12-11T18:25:00+08:00",
+        "note": "8 字段（id/path/owner/managed/version_scheme/ft_grouping/merge_to_main/keep_versions）齐备；策略值（version_scheme/ft_grouping/merge_to_main/keep_versions/managed）维持 12-07 会签，未擅改"
+      }
+    }
+  },
+  "open_questions": [
+    "台账快照工具实现（L1.5）+ 恢复演练",
+    "业务策略 5 席会签（SmartAG/TigerTrade/类脑/江湖/vcompany）"
+  ],
+  "zones": {
+    "status": "proposal",
+    "schema": "zones-v1",
+    "updated": "2026-12-11T16:20:00+08:00",
+    "_comment": "四区声明机读件：开发区(dev)/测试区(test)/预发区(staging)/生产区(prod) + 版本真源(git 仓，垫底不占区数)。status=proposal ⇒ 未生效，仅登记。真源：docs/04-ops/四区分离与CI-CD建设方案_V1.md §5.1；机检 tools/zones-check.py（自证 tools/_test-zones-check.py）。命名纪律：总裁 2026-12-11 弃用「工作区」（与 git working tree 撞车），一律 dev/test/staging/prod 业界命名。",
+    "projects": {
+      "dptest": {
+        "zones": {
+          "dev": {
+            "path": "/home/cx/dptest",
+            "state": "active",
+            "entry": "开发编辑现场"
+          },
+          "test": {
+            "path": "/home/cx/dptest/.worktrees/test",
+            "state": "active",
+            "entry": "独立 worktree，detached HEAD=main 03bb7db60（2026-12-13 已建目录；未起独立端口）"
+          },
+          "staging": {
+            "path": "/home/cx/dptest/.worktrees/staging",
+            "state": "active",
+            "entry": "独立 worktree，detached HEAD=main 03bb7db60（2026-12-13 已建目录；未起独立端口，尚未与生产运行时同构）"
+          },
+          "prod": {
+            "path": "/home/cx/dptest/.worktrees/prod",
+            "state": "active",
+            "entry": "独立 worktree，detached HEAD=main 03bb7db60（2026-12-13）。运行中的 dsh-02-web 仍从开发检出启动，本轮没有改单元、没有重启"
+          }
+        },
+        "git_source": {
+          "path": "/home/cx/dptest",
+          "remote": "origin",
+          "note": "2026-12-13 git push --dry-run origin HEAD:task/TSK-DEL-0969-integrate-0974 退出码 0（钩子只测远端）。远端会新建该分支，本次没有真正推送。URL https://github.com/chenxi750328ai/dptest.git"
+        }
+      },
+      "smartag": {
+        "zones": {
+          "dev": {
+            "path": "/home/cx/smartag",
+            "state": "active",
+            "entry": "开发编辑现场"
+          },
+          "test": {
+            "path": "/home/cx/smartag/.worktrees/test",
+            "state": "active",
+            "entry": "独立 worktree，detached HEAD=d2bf6d1（2026-12-13 已建；未起独立端口）。pytest 仍在开发区 tests/"
+          },
+          "staging": {
+            "path": "/home/cx/smartag/.worktrees/staging",
+            "state": "active",
+            "entry": "独立 worktree，detached HEAD=d2bf6d1（2026-12-13 已建；未起独立端口，尚未与生产运行时同构）"
+          },
+          "prod": {
+            "path": "/home/cx/smartag/.worktrees/prod",
+            "state": "active",
+            "entry": "独立 worktree，与测试区同一提交 d2bf6d1（2026-12-13）。开发检出没有切换，服务没有重启"
+          }
+        },
+        "git_source": {
+          "path": "/home/cx/smartag",
+          "remote": "origin",
+          "note": "2026-12-13 git -c http.version=HTTP/1.1 -c credential.helper='!gh auth git-credential' push --dry-run origin HEAD:refs/heads/task/TSK-DEL-0969-ci-smartag 退出码 0（新分支，未真正推送）。URL https://github.com/chenxi750328ai/smartag.git。裸 HTTP/2 会 GnuTLS -110；本机 git 只有 gnutls。 2026-12-13 已真实推送 origin refs/heads/backup/TSK-DEL-0969-20261213，ls-remote 与本地 HEAD 一致（未改远端主分支）。"
+        }
+      },
+      "vcompany": {
+        "zones": {
+          "dev": {
+            "path": "/home/cx/vcompany",
+            "state": "active",
+            "entry": "只读分析现场（本席不写该仓；活跃开发真源在 dptest，本仓为归档/镜像）"
+          },
+          "test": {
+            "path": "/home/cx/vcompany/.worktrees/test",
+            "state": "planned",
+            "entry": "独立测试环境（待建；只读归档仓，分离为目标态）"
+          },
+          "staging": {
+            "path": "/home/cx/vcompany/.worktrees/staging",
+            "state": "planned",
+            "entry": "预发仿真（与生产同构，待建）"
+          },
+          "prod": {
+            "path": "/home/cx/vcompany",
+            "state": "active",
+            "entry": "现状四区合一（只读归档仓，12-13 实测）；分离为目标态"
+          }
+        },
+        "git_source": {
+          "path": "/home/cx/vcompany",
+          "remote": "origin",
+          "note": "只读分析仓；github origin 与 gitee 双远端。验收用的备份通道是 origin：2026-12-13 HTTP/1.1 + gh 凭据 push --dry-run 到 task/TSK-DEL-0969-probe-vcompany，退出码 0，未真正推送，未改本仓文件。同一天对 gitee（https://gitee.com/chenxi0328/vcompany.git）同参数 dry-run，退出码 128：could not read Username，GIT_TERMINAL_PROMPT=0。本席不写 /home/cx/vcompany，测试区与预发区仍 planned。"
+        }
+      },
+      "jianghu": {
+        "zones": {
+          "dev": {
+            "path": "/home/cx/agentfuture",
+            "state": "active",
+            "entry": "方案 §4 仓根；现状开发与生产同路径"
+          },
+          "test": {
+            "path": "/home/cx/agentfuture/.worktrees/test",
+            "state": "active",
+            "entry": "独立测试环境（detached worktree，未另开端口）"
+          },
+          "staging": {
+            "path": "/home/cx/agentfuture/.worktrees/staging",
+            "state": "active",
+            "entry": "预发仿真（detached worktree，未另开端口）"
+          },
+          "prod": {
+            "path": "/home/cx/agentfuture/.worktrees/prod",
+            "state": "active",
+            "entry": "独立 worktree，与测试区同一提交 18b1a8d2（2026-12-13）。开发检出没有切换，服务没有重启"
+          }
+        },
+        "git_source": {
+          "path": "/home/cx/agentfuture",
+          "remote": "origin",
+          "note": "江湖仓。0968 已归一。2026-12-13 HTTP/1.1 + gh 凭据 push --dry-run origin HEAD:task/TSK-DEL-0969-ci-jianghu 退出码 0，未真正推送。 2026-12-13 已真实推送 origin refs/heads/backup/TSK-DEL-0969-20261213，ls-remote 与本地 HEAD 一致（未改远端主分支）。"
+        },
+        "pl_verification": {
+          "by": "陈正落（江湖 PL）",
+          "date": "2026-12-15",
+          "task": "TSK-DEL-0969（V2 方案 §9 江湖行）",
+          "result": "四区均 active、路径实存（isdir 实测）；HEAD 实测：dev/test/prod=18b1a8d2、staging=4deb31bc1（staging 与 test/prod 不同提交，如实记录，与声明无冲突）；test/staging/prod worktree 干净，开发区 370 个未跟踪条目为已知垃圾（见 hub_note）；origin 唯一远端、与 repos.jianghu 记录一致、无额外 http(s) 远端；zones-check --stage declared 全量 rc=0（红 0）、--project jianghu rc=0",
+          "note": "四区声明本体由开发席 2026-12-13 填写；PL 2026-12-15 复核后追加本注记，未改动原声明；声明阶段无空区；建成阶段 Z-B1..B11 未开始"
+        }
+      },
+      "neuromorphic-computing": {
+        "zones": {
+          "dev": {
+            "path": "/home/cx/neuromorphic-computing",
+            "state": "active",
+            "entry": "方案 §4 仓根；现状开发与生产同路径"
+          },
+          "test": {
+            "path": "/home/cx/neuromorphic-computing/.worktrees/test",
+            "state": "active",
+            "entry": "独立测试环境（detached worktree，未另开端口）"
+          },
+          "staging": {
+            "path": "/home/cx/neuromorphic-computing/.worktrees/staging",
+            "state": "active",
+            "entry": "预发仿真（detached worktree，未另开端口）"
+          },
+          "prod": {
+            "path": "/home/cx/neuromorphic-computing/.worktrees/prod",
+            "state": "active",
+            "entry": "独立 worktree，与测试区同一提交 fab3025（2026-12-13）。开发检出没有切换，服务没有重启"
+          }
+        },
+        "git_source": {
+          "path": "/home/cx/neuromorphic-computing",
+          "remote": "origin",
+          "note": "类脑仓。另有 gitee 远端。2026-12-13 已有分支 task/TSK-DEL-0969-ci-neuro 被拒 non-fast-forward（远端已有该分支）。新 ref task/TSK-DEL-0969-dryrun-probe 的 HTTP/1.1 dry-run 退出码 0，未真正推送。 2026-12-13 已真实推送 origin refs/heads/backup/TSK-DEL-0969-20261213，ls-remote 与本地 HEAD 一致（未改远端主分支）。"
+        },
+        "gap_notes": {
+          "by": "陈正共（类脑 PL）",
+          "date": "2026-12-15",
+          "task": "TSK-DEL-0969（V2 方案 §9 类脑行）",
+          "note": "声明缺口注记（DP chat-20261215-224823-d26e14 指派，只追加不改原声明）：① test/staging/prod 独立 venv 未建（§4 规则3 缺口）；② staging worktree detached f5a4938，是 0969 发布演练留痕（非正式发布）。建成阶段 Z-B 系列开工前须先补 ①。"
+        }
+      },
+      "tigertrade": {
+        "zones": {
+          "dev": {
+            "path": "/home/cx/tigertrade",
+            "state": "active",
+            "entry": "方案 §4 仓根；现状开发与生产同路径"
+          },
+          "test": {
+            "path": "/home/cx/tigertrade/.worktrees/test",
+            "state": "active",
+            "entry": "独立测试环境（detached worktree，未另开端口）"
+          },
+          "staging": {
+            "path": "/home/cx/tigertrade/.worktrees/staging",
+            "state": "active",
+            "entry": "预发仿真（detached worktree，未另开端口）"
+          },
+          "prod": {
+            "path": "/home/cx/tigertrade/.worktrees/prod",
+            "state": "active",
+            "entry": "独立 worktree，与测试区同一提交 032cad2（2026-12-13）。开发检出没有切换，服务没有重启"
+          }
+        },
+        "git_source": {
+          "path": "/home/cx/tigertrade",
+          "remote": "origin",
+          "note": "TigerTrade 仓。另有 gitee 远端。2026-12-13 HTTP/1.1 + gh 凭据 push --dry-run origin HEAD:task/TSK-DEL-0969-ci-tiger 退出码 0，未真正推送。 2026-12-13 已真实推送 origin refs/heads/backup/TSK-DEL-0969-20261213，ls-remote 与本地 HEAD 一致（未改远端主分支）。"
+        }
+      }
+    }
+  }
+}

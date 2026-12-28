@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>04 方案备选与成本 v1.0（canonical · Grok 4.6 主干）</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  body{max-width:920px;margin:40px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.75;color:#1a1a1a}
+  h1{font-size:1.7em;border-bottom:3px solid #2c5f8a;padding-bottom:8px}
+  h2{font-size:1.3em;border-left:4px solid #2c5f8a;padding-left:10px;margin-top:1.8em}
+  table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+  th,td{border:1px solid #c9d4de;padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:#eef3f8}
+  tr:nth-child(even) td{background:#f7fafc}
+  code{background:#f0f3f6;padding:1px 5px;border-radius:3px;font-size:.9em}
+  blockquote{border-left:4px solid #d4a017;background:#fdf9ef;margin:1em 0;padding:8px 16px}
+  hr{border:none;border-top:1px solid #dde;padding:0;margin:2em 0}
+  a{color:#2c5f8a}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">04 方案备选与成本 v1.0（canonical · Grok 4.6
+主干）</h1>
+</header>
+<h1 id="t-04-方案备选与成本表-认知层-cog-v1.0">T-04 · 方案备选与成本表 ·
+认知层 COG · V1.0</h1>
+<blockquote>
+<p>输入锚：<code>docs/ipd/01-concept.md</code> v1.1 ·
+<code>docs/ipd/TR1/02-需求分析.md</code> canonical v1.1 ·
+<code>docs/ipd/TR1/03-领域架构.md</code> v1.1
+编制：双跑三路（<strong>Grok 4.6 主干</strong> × QWEN 纯输出对照 × Opus
+落盘对照）· 主编陈小九裁决整合 · 2026-09-18 裁决说明：主干 =
+<strong>Grok 4.6（<code>cursor-grok-4.6-xhigh</code>，路2 直连，241
+行，§0–§8 全达标、零凭空性能数字；B 6/16 红线 / C 5/16 降级 / 主锚 01
+K10 R4「默认 64K 工作档」/ 三货币 token·时延·磁盘各自独立硬顶 + 钱恒
+¥0）</strong>；对照 = QWEN 纯输出完整稿（221 行）及其已修定稿（B 6/16·C
+5/16·K10 R4，main 历史 f1222e9，快照
+<code>comparisons/cog/04-baseline-qwen-trunk-c8d30f06.md</code>）；残留
+= Opus 落盘岗（本轮 thinking high/medium/low 全断、零正文，7890
+海外线关窗）。<strong>总裁 2026-09-18「带风险 GO」定稿本件为 Grok
+主干。</strong> 遗留问题：<strong>Opus 高级模型完整稿待 7890
+上游线恢复后补录</strong>，用途＝质量对照 + 训练语料归档（后台 watcher
+低频自动重探中，本轮未成）；三份对照稿与裁决留档于
+<code>comparisons/cog/</code>、<code>comparisons/T-04-04plan/opus/full2/ADJUDICATE.md</code>。
+运行环境（总裁已确认，可直接引用）：本地 OLLAMA
+11434（<code>qwen3.8:27b</code> 档）+ 本地
+embed（<code>nomic-embed-text</code>，禁云端）；DSH 双
+hook（<code>agent/pre-step</code> 唯一注入 + <code>ctx.compaction</code>
+只读观察）；单机单 host。方案 A 运行时零云端调用（02 §2.2）。</p>
+</blockquote>
+<hr />
+<h2 id="定位">§0 定位</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 25%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>本件冻结</th>
+<th>本件不冻结（K15 → TR2）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>方案裁决</td>
+<td>A/B/C 的 TR1 级定义、红线检查、结论状态（§1）</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>实现矩阵</td>
+<td>方案 A 三维度候选对比 + <strong>基线组合选定</strong>（§2）</td>
+<td>各候选性能实测、索引参数、N 增长后是否换存储</td>
+</tr>
+<tr class="odd">
+<td>档位 Q5</td>
+<td>64K vs 128K × 注入预算 2×2 裁定 + 基线档 + 切换机制（§3.3）</td>
+<td>区间内精确最优点（见 §7#3）</td>
+</tr>
+<tr class="even">
+<td>成本模型与硬上限</td>
+<td>三货币公式 + token/时延/磁盘<strong>各自独立硬顶</strong> +
+敏感性（§3）</td>
+<td>实测 token/时延/磁盘数值</td>
+</tr>
+<tr class="odd">
+<td>寻参机制 Q1</td>
+<td>黄金集 A/B 两类场景自动调
+topK/阈值的<strong>过程接口</strong>（§7#1）</td>
+<td>topK / 相似度阈值终值、黄金集条数</td>
+</tr>
+<tr class="even">
+<td>字段级 schema</td>
+<td>—</td>
+<td>注入块字段表、消息位置、来源标记格式（03 §10 #3）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Q1 / Q5 分工声明</strong>：Q1（阈值与 topK 终值）= TR2
+黄金集自动寻参产出，本件只冻结寻参<strong>过程</strong>（§7#1），不含数值。Q5（工作档
+64K vs 128K）= <strong>本件裁定并关闭</strong>（§3.3）。</p>
+<p><strong>输入锚核对（禁虚构其外）</strong></p>
+<table>
+<colgroup>
+<col style="width: 26%" />
+<col style="width: 73%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>源</th>
+<th>本件引用点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td>K7 <strong>23/25</strong> 领先（L175–L177）；K9 A1 No-Go → 降级
+C、不选 B（任务书锚记 <strong>K19</strong>）；K10
+<strong>R4</strong>「默认 64K 工作档」（<strong>L220</strong>）；K8 钱列
+<strong>¥0</strong>（L185）</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td><strong>R-COG-02</strong>「默认可唤起」（L69）；§8
+<strong>Q5</strong>（<strong>L148</strong>）；预算
+<strong>4096–8192</strong>（R-COG-07 L75；DFX 预算行 L105）；tokbench
+依赖行 <strong>L133</strong></td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td><strong>C5</strong> 配置单入口（L223 起）；<strong>L232</strong> =
+<code>scoreThreshold</code>（键存在冻结、取值不冻）；h3：<strong>L154</strong>
+R5 inject；<strong>L193</strong> <code>### C3 · retrieve</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="方案-abc-定义表">§1 方案 A/B/C 定义表</h2>
+<table>
+<colgroup>
+<col style="width: 3%" />
+<col style="width: 22%" />
+<col style="width: 38%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>项</th>
+<th><strong>A · loop 内自动认知网</strong></th>
+<th><strong>B · Agent 主动记忆协议（Letta/Mem0 系）</strong></th>
+<th><strong>C · Compaction 增强（Claude Code 系）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>原则（01 原义）</strong></td>
+<td>host 单例记忆网 + 每步 <code>agent/pre-step</code> 自动 top-K 注入 +
+重要度淘汰（K6 L119–L121）</td>
+<td>向 agent 暴露 memory_insert/search 等工具，由模型在 loop
+内<strong>自觉</strong>读写（K6 L138–L143）</td>
+<td>不建独立记忆网，仅增强 <code>ctx.compaction</code>：结构化锚点 +
+可检索摘要片段（K6 L145–L150）</td>
+</tr>
+<tr class="even">
+<td><strong>DSH 挂点</strong></td>
+<td><code>agent/pre-step</code>（唯一注入）+
+<code>ctx.compaction</code>（只读观察 <code>origin</code>）</td>
+<td>无固定 hook：读写由模型工具回合发起</td>
+<td><code>ctx.compaction</code>（压缩策略插件 / <code>/compact</code>
+增强）</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG 支持（≥4）</strong></td>
+<td>R-COG-01（W1 自动 <code>write</code>，无用户命令）；R-COG-02（host
+单例 + C3 <code>sourceSession</code>）；R-COG-07（L5
+预算硬顶）；R-COG-10（C4 在 <code>agent/pre-step</code> 内
+<code>next()</code>）</td>
+<td>R-COG-04（search
+可检索）；R-COG-05（工具日志可带字段）；R-COG-08（外置库可存
+importance）；R-COG-09（库内可留痕）；R-COG-14（工具日志可带步号）；R-COG-16（工具参数可配）</td>
+<td>R-COG-01（官方自动压史，无「记一笔」命令）；R-COG-03（无记忆 CRUD
+面）；R-COG-12（无嵌入依赖，官方路径不阻塞对话）；R-COG-16（<code>/compact</code>
+可配）</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG 不满足（≥2）</strong></td>
+<td>① R-COG-11：机制有 P95≤50ms / 200ms skip（02
+L79），<strong>实测是否持续达标留 TR2</strong>，本件不断言。②
+R-COG-06：机制有 <code>skip/no_hit</code>，阈值终值属 Q1，TR1 不保证
+100% 零注入。<strong>覆盖仍 16/16（机制齐备 ≠ 实测通过）。</strong></td>
+<td>① R-COG-01：依赖模型自觉调工具 = 显式沉淀，触 02 §4.1 第 1 条 NG。②
+<strong>R-COG-02 默认性</strong>：02 L69
+要求新会话<strong>默认</strong>可唤起；B 每次须模型显式
+search，<strong>非默认</strong>。③ R-COG-10：读写不在
+<code>agent/pre-step</code> 内自动完成。④ R-COG-07：注入量由模型决定，无
+≤8192 机械硬顶。</td>
+<td>① R-COG-02：compaction 产物会话级，<strong>不跨会话</strong>（02 L69
+/ 03 §2）。② R-COG-04：无真正向量检索（01 K6 L150）。③
+R-COG-13：有损压缩后无法再语义唤起被压内容。④
+R-COG-15：三域退化为两域，分工表不成立。</td>
+</tr>
+<tr class="odd">
+<td><strong>红线检查</strong></td>
+<td>零显式沉淀：✅ hook 全自动，无用户记忆命令（01 K4 Out #1、附 B
+T4）</td>
+<td><strong>❌ 违反零显式沉淀红线</strong>：01 K6
+L142「违背非日记/非显式」+ K4 Out #2「不要求模型显式调记忆工具」+ K7
+L177「不选 B」+ 02 §4.1 #1。判定依据 =
+<strong>工具面即显式读写入口</strong>，改实现消不掉。另：R-COG-02
+非默认（见上）。</td>
+<td>零显式沉淀：✅ 官方自动触发。<strong>降级身份</strong>：K9 A1 被推翻
+→ No-Go 走 C 收缩范围（01 L177；03 §7 第 4 条；任务书锚
+<strong>K19</strong>）。<strong>不选 B</strong>。</td>
+</tr>
+<tr class="even">
+<td><strong>结论状态</strong></td>
+<td><strong>推荐基线</strong>（K7 <strong>23/25</strong>）</td>
+<td><strong>红线排除</strong>（不进实现，仅对照）</td>
+<td><strong>对照-降级出口</strong>（仅 A1 No-Go 启用）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="方案-a-实现矩阵">§2 方案 A 实现矩阵</h2>
+<p>每候选均标「候选实现、TR2
+验证」。本件<strong>不断言</strong>存储/检索性能数字；200ms / 50ms /
+4–8K 仅引用 02/03 既有判则。</p>
+<h3 id="d1-写入路径">D1 · 写入路径</h3>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 20%" />
+<col style="width: 12%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 23%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>候选</th>
+<th>机制一句话</th>
+<th>token</th>
+<th>时延</th>
+<th>磁盘</th>
+<th>红线 / R-COG</th>
+<th>取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>D1-a 会话内近实时写</strong>（候选实现、TR2 验证）</td>
+<td>每步末 extract → embed 预写 → put（03 §1 L1；§5.1 W1–W3
+<strong>异步</strong>，非热路径）</td>
+<td>写入不占注入预算</td>
+<td>不占每步 50ms 热路径预算（03 §5.1）</td>
+<td>条数随步频增</td>
+<td>R-COG-01：<code>write</code> ≥1
+易满足；R-COG-14：<code>origin</code>/<code>stepId</code> 指向原始步（03
+C2）</td>
+<td>跨 <code>ctx.compaction</code> 前条已在库，利于 R-COG-13</td>
+</tr>
+<tr class="even">
+<td><strong>D1-b 会话末批量写</strong>（候选实现、TR2 验证）</td>
+<td>回合末/会话末聚合 candidate 后一次 embed + put</td>
+<td>同左</td>
+<td>异步；批量 embed 可排队（03 C1 <code>purpose=write</code>）</td>
+<td>条数较少（合并后）</td>
+<td>R-COG-01 仍可；R-COG-14 须保留原始 <code>stepId</code>（03 C2）</td>
+<td><strong>丢写风险</strong>：中断则未写批次丢失（03
+§5.1：少一条唤起、不影响当前对话）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>推荐 D1-a。</strong> 落选 D1-b：丢写窗口与 R-COG-13（第 5
+轮写入 id 须在第 40 轮仍可检）冲突。</p>
+<h3 id="d2-存储与索引">D2 · 存储与索引</h3>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 20%" />
+<col style="width: 12%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 23%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>候选</th>
+<th>机制一句话</th>
+<th>token</th>
+<th>时延</th>
+<th>磁盘</th>
+<th>红线 / R-COG</th>
+<th>取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>D2-a 单文件 JSONL + 内存索引</strong>（候选实现、TR2
+验证）</td>
+<td>正文 JSONL；启动加载向量；检索在进程内完成</td>
+<td>无</td>
+<td>是否触及 02 R-COG-11 的 200ms 判则 = <strong>TR2
+实测</strong>，本件不断言</td>
+<td>单条目公式见 §3.2；年容量占位</td>
+<td>R-COG-09：<code>state:stale</code> 可写在同一文件；损坏 →
+skip（R-COG-12）</td>
+<td>零新增常驻依赖，贴 02 §7「挂在现有 OLLAMA 内」</td>
+</tr>
+<tr class="even">
+<td><strong>D2-b SQL 单文件库 + 向量扩展</strong>（候选实现、TR2
+验证）</td>
+<td>单文件 SQL；向量列 + 扩展检索</td>
+<td>无</td>
+<td>索引行为 TR2 验证，本件不断言</td>
+<td>体积公式同左</td>
+<td>R-COG-09/12 可设计满足</td>
+<td>事务边界清晰；引入 SQL 运行面，TR1 不锁</td>
+</tr>
+<tr class="odd">
+<td><strong>D2-c 嵌入向量库</strong>（候选实现、TR2 验证）</td>
+<td>专用向量索引 + 元数据旁路</td>
+<td>无</td>
+<td>ANN 行为 TR2 验证，本件不断言</td>
+<td>索引文件额外开销（公式仍 §3.2）</td>
+<td>R-COG-09 须旁路实现 stale（库未必有 <code>state</code>）</td>
+<td>运维面扩大，与「无新增常驻依赖」（02 §7）相悖</td>
+</tr>
+</tbody>
+</table>
+<p><strong>推荐 D2-a。</strong> 落选 D2-b：WSL2 单机下 SQL
+文件锁/扩展未验证，TR1 不引入不确定依赖。落选 D2-c：新增常驻组件，超出
+02 §7 / 03 CON-2 存量口径。</p>
+<h3 id="d3-检索-注入路径对-200ms-判则">D3 · 检索-注入路径（对 200ms
+判则）</h3>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 17%" />
+<col style="width: 11%" />
+<col style="width: 30%" />
+<col style="width: 20%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>候选</th>
+<th>机制一句话</th>
+<th>token</th>
+<th>时延与 200ms 判则</th>
+<th>红线 / R-COG</th>
+<th>取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>D3-a <code>agent/pre-step</code>
+内同步检索+注入</strong>（候选实现、TR2 验证）</td>
+<td>回调内：query embed → C3 召回 → L5 裁剪 → C4 替换 messages →
+<code>next()</code>（03 C4；表 <strong>L154</strong> R5）</td>
+<td>注入 ≤ <code>injectBudgetTokens</code>（4–8K，02 R-COG-07）</td>
+<td>热路径目标 P95 ≤50ms（02 DFX / 03 §5.1）；<strong>单步 &gt;200ms
+即中止检索、skip(timeout)、该步仍完成模型调用</strong>（02 R-COG-11；03
+§5.2）</td>
+<td>R-COG-10①：inject 早于本步模型请求（03 L154）；R-COG-11/12</td>
+<td>与 03 §5.1「检索必须同步、异步无意义」同构</td>
+</tr>
+<tr class="even">
+<td><strong>D3-b <code>agent/pre-step</code> 触发 +
+异步预热缓存</strong>（候选实现、TR2 验证）</td>
+<td>上一步结束后预检索入缓存；本步 pre-step 只读缓存并注入</td>
+<td>同左</td>
+<td>命中缓存则热路径短；<strong>miss 必须同步回退，仍受 200ms
+判则：超时同样 skip</strong>，不能把 miss 拖进模型调用之后</td>
+<td>R-COG-10 时序依赖缓存就绪；未就绪 = 回退 D3-a</td>
+<td>增加缓存一致性状态，TR1 不可控变量增多</td>
+</tr>
+</tbody>
+</table>
+<p><strong>推荐 D3-a。</strong> 落选 D3-b：03 §5.1
+已判定检索路径同步；预热缓存不取消 200ms 硬顶，却引入「本步 query 与预热
+query 不一致」风险。</p>
+<h3 id="基线组合推荐">基线组合（推荐）</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 30%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>维</th>
+<th>基线</th>
+<th>落选原因</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>D1</td>
+<td><strong>D1-a 近实时写</strong></td>
+<td>D1-b 中断丢批，威胁 R-COG-13</td>
+</tr>
+<tr class="even">
+<td>D2</td>
+<td><strong>D2-a JSONL + 内存索引</strong>（候选实现、TR2 验证）</td>
+<td>D2-b 未验证运行面；D2-c 新增常驻依赖</td>
+</tr>
+<tr class="odd">
+<td>D3</td>
+<td><strong>D3-a 同步检索+注入</strong></td>
+<td>D3-b 与 03 §5.1 同步判定冲突</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="成本模型">§3 成本模型</h2>
+<h3 id="公式">3.1 公式</h3>
+<pre class="text"><code>每回合增量 = 注入 token(预算裁剪后) + 检索时延(命中/超时两态)
+  命中态：injectedTokens ≤ injectBudgetTokens（档位预算，非检索阈值）
+           引用 02 R-COG-07：max ≤ 8192，P95 ∈ [4096, 8192]
+  超时态：inject = 0；时延以 200ms 为硬顶；trace skip(reason=timeout)
+           引用 02 R-COG-11 / 03 §5.2
+
+单会话成本 = Σ每回合 + 写入 embed(本地 0 钱)
+  写入 embed = 每条 candidate 一次 nomic-embed-text（03 C1 purpose=write，异步，非热路径）
+
+1 千回合 = N 会话 × 均值
+  N 与每会话回合数 = 占位符；均值由 TR2 实测回填
+
+钱列恒 0（本地 OLLAMA；01 K8 L185「云/API 增量 ¥0」；02 DFX 成本行）
+IPD 双跑成本 = 单列，不进入运行成本（01 K8：「spawn 级 TOKEN 表不属于 CDCP → TR1 + PDCP」）</code></pre>
+<h3 id="三货币参数表基线-d1-a-d2-a-d3-a">3.2 三货币参数表（基线 D1-a /
+D2-a / D3-a）</h3>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 31%" />
+<col style="width: 29%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>货币</th>
+<th>参数</th>
+<th>基线值 / 公式</th>
+<th>硬顶（独立）</th>
+<th>锚</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>token</strong></td>
+<td>每步注入预算（档位预算，<strong>非</strong>检索阈值）</td>
+<td>基线 <strong>4096</strong>；区间 4096–8192</td>
+<td><strong>硬顶 = 8192</strong>：L5 按 score 降序截断，禁止越顶（03 §1
+L5；§3 R4 L153；§5.2 预算超顶行）</td>
+<td>02 R-COG-07 L75；02 DFX 预算行 L105；03 C5
+<code>injectBudgetTokens</code> L229</td>
+</tr>
+<tr class="even">
+<td><strong>token</strong></td>
+<td>写入正文</td>
+<td>不占注入预算</td>
+<td>—</td>
+<td>03 §5.1 W2</td>
+</tr>
+<tr class="odd">
+<td><strong>时延</strong></td>
+<td>热路径每步增量</td>
+<td>P95 ≤ <strong>50ms</strong>（<code>costMs</code>）</td>
+<td><strong>硬顶 = 200ms</strong>：超时 skip，对话不阻塞</td>
+<td>02 R-COG-11 L79；02 DFX 性能行 L104；03 §5.1 / §5.2</td>
+</tr>
+<tr class="even">
+<td><strong>时延</strong></td>
+<td>写路径</td>
+<td>异步，不计入 50ms 热路径</td>
+<td>写失败不影响当前步</td>
+<td>03 §5.1 W1–W3</td>
+</tr>
+<tr class="odd">
+<td><strong>磁盘</strong></td>
+<td>单条目容量</td>
+<td><code>正文 tok + 向量维度×字节 + 元数据</code>（维度/字节/元数据大小
+= 占位，TR2）</td>
+<td>—</td>
+<td>03 C2（L176–L191）；<strong>L193</strong> 起 C3 用该向量召回</td>
+</tr>
+<tr class="even">
+<td><strong>磁盘</strong></td>
+<td>年容量</td>
+<td><code>写入率(条/天) × 365 × 单条目容量</code>（写入率占位，TR2）</td>
+<td><strong>硬顶 = 淘汰契约</strong>：W4 周期把低 importance 标
+<code>stale</code>（物理不删，R-COG-09）；<code>locked</code> 淘汰 =
+0（R-COG-08）；触发阈值在 C5 <code>evictionPolicy</code>（取值
+TR2）</td>
+<td>03 §3 W4；03 C5 L237；01 K8「GB 级」；02 §7 本地磁盘</td>
+</tr>
+<tr class="odd">
+<td><strong>钱（¥）</strong></td>
+<td>运行期</td>
+<td><strong>恒 0</strong></td>
+<td>出网调用计数 = 0（无云回退）</td>
+<td>01 K8 L185；02 DFX 成本/安全行；02 §2.2 #3</td>
+</tr>
+<tr class="even">
+<td><strong>钱（¥）</strong></td>
+<td>IPD 双跑</td>
+<td><strong>单列</strong>，不进运行成本</td>
+<td>—</td>
+<td>01 K8 口径</td>
+</tr>
+</tbody>
+</table>
+<p>三货币硬顶互不替代：注入裁剪管不了超时；超时 skip
+管不了磁盘增长；淘汰管不了本步 token。</p>
+<h3 id="档位裁定q5-关闭">3.3 档位裁定（Q5 关闭）</h3>
+<p><strong>2×2 后果</strong>（上下文占用 / 本机推理压力 /
+预算余量）。decode 吞吐只引用 tokbench，不新造：同等 42,010 token
+输入下，64K 档 47–54 tok/s、128K 档 12–13 tok/s，慢 3.6–4.4×（01 K2；02
+L18 / <strong>L133</strong>；03 §9 CON-7）。</p>
+<table>
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 47%" />
+<col style="width: 47%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>注入 4K（低预算）</th>
+<th>注入 8K（高预算）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>64K 工作档</strong></td>
+<td>占用最低；推理压力最小（47–54 tok/s）；余量 = 64K − 会话史 −
+4K，充足</td>
+<td>占用略增；推理压力仍为 64K 档；余量 = 64K − 会话史 −
+8K，仍在窗内</td>
+</tr>
+<tr class="even">
+<td><strong>128K 工作档</strong></td>
+<td>窗大但 decode 慢 3.6–4.4×；余量被时延代价抵消</td>
+<td>余量更大，时延代价同左，<strong>无净收益</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>裁定</strong></p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 37%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>决定</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>基线档</strong></td>
+<td><strong>64K 工作档 + 注入基线 4096 + 上限 8192（8K）</strong></td>
+<td><strong>主锚 01 K10 R4「默认 64K 工作档」（L220）</strong>；02 §8
+Q5（L148，本件关闭）；02 L133 tokbench。K6
+缺点#2「可配置档位」只支撑<strong>低预算原则与切换机制</strong>，<strong>不作
+64K 数值依据</strong></td>
+</tr>
+<tr class="even">
+<td><strong>切换机制</strong></td>
+<td><code>config/cognition.json</code> 单入口改
+<code>budgetProfile</code> /
+<code>injectBudgetTokens</code>，重启生效，改配置不改码</td>
+<td>03 <strong>C5</strong> L223–L241（<code>budgetProfile</code>
+L230；<code>injectBudgetTokens</code> L229）；R-COG-16</td>
+</tr>
+<tr class="odd">
+<td><strong>总裁低预算档保留</strong></td>
+<td><code>budgetProfile: "low"</code> = 64K + 4K；<code>"high"</code> =
+128K + 8K，须总裁显式切换</td>
+<td>02 §3 档位切换场景；02 Q5 原「当前默认 128K」改为保留档而非基线</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Q5 状态：关闭。</strong> 基线 = <strong>64K + 4K 注入，上限
+8K</strong>。</p>
+<h3 id="敏感性表5-行">3.4 敏感性表（≥5 行）</h3>
+<table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 14%" />
+<col style="width: 17%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>变量</th>
+<th>token</th>
+<th>时延</th>
+<th>磁盘</th>
+<th>TR1 控制手段</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>injectBudgetTokens</code> 4K→8K</td>
+<td>每步上限翻倍，仍不得 &gt;8192</td>
+<td>注入为 C4 替换，不直接改检索耗时</td>
+<td>无</td>
+<td><strong>03 C5</strong> 改键；02 R-COG-07 卡 8192；<strong>03
+C4</strong> 在替换前裁剪</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>store 中 <code>active</code> 条目 N 增长</td>
+<td>不自动增加注入量（有硬顶）</td>
+<td>检索变重，逼近则走 200ms skip</td>
+<td>线性涨</td>
+<td>03 W4 淘汰；C5 <code>evictionPolicy</code>；磁盘硬顶 §3.2</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>向量维度变更</td>
+<td>无</td>
+<td>计算量随 dim 变</td>
+<td>每条 +Δdim×字节</td>
+<td>03 C1 锁 <code>nomic-embed-text</code>；换模型重走 TR1（02 §2.2
+#3）</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>同身份会话并发</td>
+<td>每步预算仍独立</td>
+<td>共享 11434 query embed 排队</td>
+<td>共享 store，写入叠加</td>
+<td>03 C1 query 失败→skip；02 DFX 可靠性</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>工作档 64K→128K</td>
+<td>注入预算不随窗口自动变</td>
+<td>decode 慢 3.6–4.4×（tokbench）</td>
+<td>无</td>
+<td>§3.3：基线 64K；须改 C5 <code>budgetProfile</code></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>C4 注入块变长（schema 膨胀）</td>
+<td>同等命中数下更快触顶</td>
+<td>替换本身仍在 pre-step 内</td>
+<td>无</td>
+<td><strong>03 C4</strong> 预算在替换前生效；字段表留 TR2（Q3）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="三方案成本对账一眼表">§4 三方案成本对账（一眼表）</h2>
+<table>
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 29%" />
+<col style="width: 27%" />
+<col style="width: 35%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th><strong>A · 自动认知网（基线）</strong></th>
+<th><strong>B · 主动协议（排除）</strong></th>
+<th><strong>C · Compaction 增强（降级）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>钱（¥）</strong></td>
+<td><strong>0</strong>（全本地）</td>
+<td>本机可为 0；若走云记忆则破 02 §2.2，本件按红线排除不展开</td>
+<td><strong>0</strong>（全本地）</td>
+</tr>
+<tr class="even">
+<td><strong>token</strong></td>
+<td>4–8K/步，硬顶 8192</td>
+<td>模型决定调用次数与写入量，<strong>无硬顶</strong></td>
+<td>摘要替换，无独立每步注入预算</td>
+</tr>
+<tr class="odd">
+<td><strong>时延</strong></td>
+<td>P95≤50ms；200ms skip</td>
+<td>额外工具回合，与 50ms/200ms 不同构</td>
+<td>压史触发时一次性；日常无检索增量</td>
+</tr>
+<tr class="even">
+<td><strong>磁盘</strong></td>
+<td>GB 级 store+向量+日志；淘汰硬顶</td>
+<td>外置库，无 stale/locked 契约则只进不出</td>
+<td>会话级摘要，无独立 LTM store</td>
+</tr>
+<tr class="odd">
+<td><strong>红线（零显式沉淀）</strong></td>
+<td>✅</td>
+<td><strong>❌ 显式沉淀</strong></td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG 覆盖</strong></td>
+<td><strong>A 16/16</strong>（§5）</td>
+<td><strong>B 6/16</strong>（R-COG-04/05/08/09/14/16；缺 10 条含
+R-COG-02 默认性）</td>
+<td><strong>C 5/16</strong>（R-COG-01/03/12/16 整条 + R-COG-09
+部分；R-COG-10 为 N/A 不计入）</td>
+</tr>
+<tr class="odd">
+<td><strong>结论</strong></td>
+<td><strong>选定</strong></td>
+<td><strong>红线排除</strong></td>
+<td><strong>降级出口保留</strong></td>
+</tr>
+</tbody>
+</table>
+<p>§4 覆盖数 = §5 合计，禁止两表分叉。</p>
+<hr />
+<h2 id="r-cog-1616-交叉核对">§5 R-COG 16/16 交叉核对</h2>
+<p>判据原文 = 02 §4 L66–L82。A 列只写 03 契约/机制。B/C 列只写缺口（01
+K6 原义），不为 B/C 补设计。</p>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 38%" />
+<col style="width: 23%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>R-ID</th>
+<th>A 基线由何满足</th>
+<th>B 缺什么</th>
+<th>C 缺什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>R-COG-01</strong></td>
+<td>03 W1 抽取式沉淀 + C6 <code>write</code>；无用户记忆命令</td>
+<td><strong>整条缺</strong>：须自觉调 memory_insert，显式沉淀，触 §4.1
+#1</td>
+<td>官方自动压史，无「记一笔」✅</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-02</strong></td>
+<td>host 单例 + C2 <code>sessionId</code> + C3
+<code>sourceSession</code>；新会话<strong>默认</strong>可唤起（02
+L69）</td>
+<td><strong>缺默认性</strong>：每次靠模型显式 search，非默认</td>
+<td><strong>整条缺</strong>：不做跨会话共享（03 §2 compaction 行）</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-03</strong></td>
+<td>03 §2「不做什么」④：无记忆 UI/CRUD</td>
+<td>工具面 = 模型可见读写入口</td>
+<td>无记忆面 ✅</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-04</strong></td>
+<td>03 R3 + <strong>C3</strong>（h3
+<strong>L193</strong>）<code>topK</code>/<code>scoreThreshold</code>；越界条数
+= 0</td>
+<td>search 可检索 ✅（时机由模型定，仍计满足检索能力）</td>
+<td><strong>整条缺</strong>：无向量检索、无可核
+<code>score</code>/<code>topK</code></td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-05</strong></td>
+<td>03 C6 <code>inject</code> 四字段；C4 来源标记</td>
+<td>工具日志可含四字段 ✅</td>
+<td>无独立 <code>inject</code> 事件 ❌</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-06</strong></td>
+<td>03 §5.2 <code>no_hit</code> → skip 含 <code>reason</code></td>
+<td>无阈值闸门，模型可误注入</td>
+<td>全量有损压史，无「不注入并留因」</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-07</strong></td>
+<td>03 L5 + R4（L153）+ C5 <code>injectBudgetTokens</code>；基线
+4096、硬顶 8192</td>
+<td><strong>无硬顶</strong></td>
+<td>无每步注入预算机制</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-08</strong></td>
+<td>03 W4 + C2 <code>locked</code>/<code>importance</code></td>
+<td>外置库可存标量 ✅</td>
+<td>无 importance/locked</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-09</strong></td>
+<td>03 W4 标 <code>stale</code>；物理消失 = 0</td>
+<td>库内可留痕 ✅</td>
+<td>压缩有损；gist 可残留但无 <code>stale</code> 契约 →
+<strong>部分</strong>，计入 C 的 5/16</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-10</strong></td>
+<td>03 C4 + 表 <strong>L154</strong> R5：inject 早于本步模型请求；挂点仅
+<code>agent/pre-step</code></td>
+<td>读写在工具回合，不在 pre-step 前自动完成 ❌</td>
+<td>不注入 → <strong>N/A</strong>（不计入覆盖）</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-11</strong></td>
+<td>03 §5.1 P95≤50ms + §5.2 200ms timeout skip</td>
+<td>工具往返与 50ms/200ms 不同构</td>
+<td>无本条所覆盖的热路径能力</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-12</strong></td>
+<td>03 C1 Err → skip <code>embedding_unavailable</code>；无云回退</td>
+<td>工具失败可进模型可见错误回合</td>
+<td>无嵌入依赖，官方路径 ✅</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-13</strong></td>
+<td>C2 <code>eventId</code> 稳定 + C3 再检索；compaction 只读观察</td>
+<td>依赖模型记得去 search，非机制保证</td>
+<td><strong>整条缺</strong>：被压段不可逆</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-14</strong></td>
+<td>C2 <code>origin</code> + C6
+<code>sourceStep</code>；<code>origin</code> ≠ 压缩摘要</td>
+<td>工具日志可带步号 ✅</td>
+<td>源只能是摘要本身 ❌</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-15</strong></td>
+<td>03 §2 三域表 3 行 + C3 <code>excludeInPlace</code></td>
+<td>无与压史/短上下文的去重交接点</td>
+<td>C 即 compaction，三域不成立</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-16</strong></td>
+<td>03 C5 <code>config/cognition.json</code>；改键不改码</td>
+<td>工具参数可配 ✅</td>
+<td><code>/compact</code> 可配 ✅</td>
+</tr>
+<tr class="odd">
+<td><strong>合计</strong></td>
+<td><strong>A 16/16</strong></td>
+<td><strong>B 6/16</strong></td>
+<td><strong>C 5/16</strong></td>
+</tr>
+</tbody>
+</table>
+<p>B 满足集 = R-COG-04/05/08/09/14/16。缺集 =
+R-COG-01/02/03/06/07/10/11/12/13/15（10 条）。C 满足集 =
+R-COG-01/03/12/16 + R-COG-09 部分。</p>
+<hr />
+<h2 id="结论">§6 结论</h2>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>裁定</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>选定</strong></td>
+<td><strong>方案 A</strong>（loop 内自动认知网）。K7
+<strong>23/25</strong>；<strong>A 16/16</strong></td>
+</tr>
+<tr class="even">
+<td><strong>基线实现组合</strong></td>
+<td>D1-a 近实时写 + D2-a JSONL+内存索引（候选实现、TR2 验证）+ D3-a
+同步检索注入</td>
+</tr>
+<tr class="odd">
+<td><strong>基线档（Q5 关闭）</strong></td>
+<td><strong>64K + 注入 4096，上限 8192（8K）</strong></td>
+</tr>
+<tr class="even">
+<td><strong>硬上限机制</strong></td>
+<td>token：L5/C4 裁剪至 ≤8192。时延：P95≤50ms 门禁 + 200ms
+skip。磁盘：W4 淘汰契约 + C5 <code>evictionPolicy</code>。钱：运行期
+<strong>¥0</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>B 处置</strong></td>
+<td><strong>红线排除</strong>（显式沉淀 + R-COG-02
+非默认）。不进实现、不作降级出口</td>
+</tr>
+<tr class="even">
+<td><strong>C 处置</strong></td>
+<td><strong>对照 + 降级出口</strong>：仅 K9 A1 推翻时启用（锚
+<strong>K19</strong>），收缩范围，接受 C 5/16</td>
+</tr>
+<tr class="odd">
+<td><strong>钱</strong></td>
+<td>运行期恒 0；IPD 双跑单列不进运行成本（01 K8）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="k15-未冻结声明5-条">§7 K15 未冻结声明（≥5 条）</h2>
+<ol type="1">
+<li><strong>Q1 寻参机制（只冻过程，不含数值）</strong>
+<ul>
+<li><strong>输入</strong>：黄金集两类场景——A 类（与 store
+相关，期望命中）/ B 类（无关话题，期望 <code>inject</code> = 0）。条数留
+TR2（02 Q2）。</li>
+<li><strong>调参面</strong>：只动 03 C5 已冻键
+<code>topK</code>、<code>scoreThreshold</code>（<strong>L232</strong>）；一次写入
+<code>config/cognition.json</code>，重启生效，源码
+<code>git diff --stat</code> 为空（R-COG-16）。</li>
+<li><strong>目标函数</strong>：A 类用
+<code>recall</code>/<code>inject</code> 达命中；B 类 <code>inject</code>
+条数 = 0 且存在
+<code>skip(no_hit)</code>（R-COG-04/06）。约束：<code>injectedTokens</code>
+不越 8192；<code>costMs</code> P95 ≤50ms。</li>
+<li><strong>产出</strong>：一次性寻参写回配置，不做日常手调（01 K6
+缺点#5）。<strong>本件不含任何 topK/阈值数字。</strong></li>
+</ul></li>
+<li><strong>淘汰公式系数</strong>：本件只冻「新者胜 +
+<code>locked</code> 锁定 + <code>stale</code> 可审计」（03
+W4/C2）。权重/衰减/合并参数留 TR2（02 Q4；03 §10 #4）。</li>
+<li><strong>注入预算终值</strong>：本件冻<strong>基线默认
+4096</strong>、<strong>硬顶 8192</strong>、<strong>P95 落
+4096–8192</strong>（02 R-COG-07，TR1
+冻结）。区间内精确最优点由黄金集寻参产出，<strong>数值留
+TR2</strong>（接口同 §7#1 / 02 Q1）。</li>
+<li><strong>注入块字段级 schema</strong>：本件只冻四字段可溯源 +
+替换前裁剪次序（03 C4/C6；L154 R5）。字段表/位置/标记格式留 TR2（02
+Q3；03 §10 #3）。</li>
+<li><strong>C2/C3/C6 类型与索引结构</strong>：本件冻字段存在性与语义（含
+L191 <code>vector</code> 为存储元素；L193 C3
+使用方式）。类型、长度、布局、schema 版本化留 TR2（03 §10 #5）。</li>
+<li><strong>C1 批大小 / 超时毫秒 / 重试次数</strong>：机制冻 write
+可排队重试、query 不重试、失败 skip。数值留 TR2（03 §10 #7）。</li>
+<li><strong>日志留存与脱敏</strong>：append-only 逐事件落盘已冻（03
+C6）。保留天数/切分留 TR2（02 Q6）；脱敏留 TR3（Q7）。</li>
+<li><strong>D2 最终选型</strong>：本件只冻基线身份为 D2-a「候选实现、TR2
+验证」，不断言性能。D2-b/c 对照实测留 TR2。</li>
+</ol>
+<hr />
+<h2 id="修订表">§8 修订表</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>日期</th>
+<th>版本</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-09-16</td>
+<td>V1.0</td>
+<td>TR1 第 4 件首版。§0 定位（冻结/不冻结 + Q1/Q5 分工 + 01/02/03
+行号锚）；§1 定义表（A/B/C × 原则/挂点/≥4 支持+≥2 不满足/红线/结论；B
+显式沉淀 + R-COG-02 默认性）；§2 实现矩阵 D1–D3（均标候选实现、TR2
+验证）+ 基线 D1-a/D2-a/D3-a；§3.1 公式；§3.2 三货币各硬顶 + 钱恒 0；§3.3
+Q5 关闭为 64K+4K、上限 8K（主锚 K10 R4 L220）；§3.4 敏感性 6
+行（C4/C5）；§4 对账；§5 十六行交叉核对（<strong>A 16/16 · B 6/16 · C
+5/16</strong>）；§6 结论；§7 K15 八条（含 Q1 过程）；§8
+本表。规模自述：§0 L9–31；§1 L32–44；§2 L45–86；§3 L87–154；§4
+L155–170；§5 L171–198；§6 L199–212；§7 L213–229；§8+编制 L230–241。全文
+<strong>241 行</strong>（含末行 DONE），落 H3 的 150–400。</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>T-04 · 方案备选与成本表 · 认知层 COG · V1.0</em>
+输入锚：<code>docs/ipd/01-concept.md</code> v1.1 ·
+<code>docs/ipd/TR1/02-需求分析.md</code> canonical v1.1 ·
+<code>docs/ipd/TR1/03-领域架构.md</code> v1.1 编制：落盘岗 · 2026-09-16
+DONE</p>
+</body>
+</html>

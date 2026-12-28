@@ -28,8 +28,12 @@
 | 21 | chenzhengqiu | 陈正秋 | **仅 Shell** infra 探针（禁 Sonnet） | Shell |
 | 22 | chenzhengqiu-flash | 陈正秋-FLASH | 同上极速版 1 条命令结果 | Shell / Flash |
 | 23 | qwen | 陈正色 | 推广文案 1 句 | Dashscope |
+| 24 | chenxiaojiu | 陈小九 | 总裁个人助理（兼任 VP）· SmartAG 项目经理 | 按任务 tier 自动选（本地优先 / Cursor 订阅） |
+| 25 | chenxiaojiu-orch | 陈小九-编排器 | 编排器专用席：派单 / 复算 / 落格；不自签裁决、不自我质检、不自行建单（§15） | 本地零成本优先 |
 
-**合计**：23 个 agentId（`chenzhengqiu-flash` 在配置中重复条目，团建按 **1 个微任务** 计）。
+**合计**：25 个编制席位（原 23 + 陈小九 + 编排器专用席）。
+
+> **补录说明（2026-10-12 总裁裁定）**：陈小九 = 总裁个人助理，兼任 VP；编排器单独给编制。原表 23 席中无 chenxiaojiu，现补录。
 
 **编制外（人类/文档）**
 

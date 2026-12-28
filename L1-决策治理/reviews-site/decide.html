@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>决策台 · 决策治理</title>
+<script src="auth-fetch.js?v=20261204b"></script>
+<style>
+  :root{--bd:#e4e7ec;--ink:#101828;--sub:#667085;--dim:#98a2b3;--bg:#f7f8fa;--blue:#2c5f8a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:var(--ink);font-size:14px}
+  header{padding:14px 20px 0}
+  h1{margin:0;font-size:19px;font-weight:700}
+  .sub{color:var(--sub);font-size:12.5px;margin-top:3px}
+  .tabs{display:flex;gap:8px;padding:12px 20px 0}
+  .tab{font:inherit;font-size:13px;padding:5px 16px;border-radius:8px;cursor:pointer;
+       border:1px solid var(--bd);background:#fff;color:var(--sub)}
+  .tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .pane{padding:12px 20px 24px}
+  .card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+  .row{display:flex;gap:10px;align-items:baseline}
+  .muted{color:var(--dim);font-size:12px}
+  .pill{font-size:11.5px;padding:1px 8px;border-radius:20px;border:1px solid transparent;white-space:nowrap}
+  .ok{background:#e8f5e9;color:#25653a}.pend{background:#fff3e0;color:#8a5a1a}.off{background:#f2f4f7;color:#667085}
+  .rej{background:#fde3e3;color:#a33}.run{background:#e0f2fe;color:#075985}.done{background:#dcfce7;color:#166534}
+  .draft{background:#f2f4f7;color:#667085}.rev{background:#fde2e1;color:#b91c1c}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #eef1f5;font-size:12.5px;vertical-align:top}
+  th{background:#f4f8fc;color:var(--sub);font-weight:600;font-size:12px}
+  tr:last-child td{border-bottom:none}
+  code{background:#f2f4f7;padding:1px 5px;border-radius:4px;font-size:12px}
+  .sec{margin:14px 0 6px;font-weight:700;font-size:13.5px;display:flex;align-items:baseline;gap:8px}
+  .sec .n{color:var(--dim);font-weight:400;font-size:12px}
+  iframe{width:100%;border:1px solid var(--bd);border-radius:10px;background:#fff;min-height:calc(100vh - 190px)}
+  .empty{color:var(--dim);font-size:12.5px;padding:14px 4px}
+  a{color:var(--blue)}
+  .bar{display:flex;gap:8px;align-items:center;margin:6px 0 10px}
+  input[type=search]{font:inherit;font-size:12.5px;padding:5px 10px;border:1px solid var(--bd);border-radius:8px;width:260px}
+</style>
+</head>
+<body>
+<header>
+  <h1>决策台</h1>
+  <div class="sub">决策治理　裁什么 · 发了什么令 · 守什么规范</div>
+</header>
+
+<div class="tabs">
+  <button class="tab on" data-k="todo">总裁待办</button>
+  <button class="tab" data-k="decree">总裁令</button>
+  <button class="tab" data-k="spec">公司规范</button>
+</div>
+
+<div class="pane" id="pane-todo">
+  <iframe id="todoFrame" title="总裁待办"></iframe>
+</div>
+
+<div class="pane" id="pane-decree" style="display:none">
+  <div id="decreeBox" class="empty">加载 /api/decrees …</div>
+</div>
+
+<div class="pane" id="pane-spec" style="display:none">
+  <div class="bar">
+    <input type="search" id="q" placeholder="搜编号 / 关键词（例如 门禁、裁决、割接）">
+    <span class="muted" id="specMeta">加载中…</span>
+  </div>
+  <div id="specBox"></div>
+</div>
+
+<script>
+(function(){
+  var LAZY = {};
+  function show(k){
+    ["todo","decree","spec"].forEach(function(x){
+      document.getElementById("pane-"+x).style.display = (x===k ? "" : "none");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){
+      b.classList.toggle("on", b.dataset.k===k);
+    });
+    if (!LAZY[k]) { LAZY[k]=1; (k==="todo"?loadTodo:k==="decree"?loadDecree:loadSpec)(); }
+    if (history.replaceState) history.replaceState(null,"","#"+k);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){
+    b.addEventListener("click", function(){ show(b.dataset.k); });
+  });
+
+  function loadTodo(){
+    document.getElementById("todoFrame").src = "todo.html?embed=1";
+  }
+
+  function fmt(s){ return (s||"").replace(/[<>&]/g, function(c){return {"<":"&lt;",">":"&gt;","&":"&amp;"}[c];}); }
+
+  var DECREE_STATE = {draft:["草稿","draft"],issued:["已下发","run"],running:["执行中","run"],done:["已完成","done"],revoked:["已撤销","rev"]};
+  function loadDecree(){
+    var box = document.getElementById("decreeBox");
+    fetch("/api/decrees",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      var rows = d.decrees||[];
+      if (!rows.length){ box.innerHTML = "尚无总裁令。<span class='muted'>发布入口在下一步（令=task 的一种，执行结果自动取 run 台账）。</span>"; return; }
+      box.innerHTML = rows.map(function(r){
+        var st = DECREE_STATE[r.state]||["草稿","draft"];
+        var sample = (r.evidence||"").indexOf("样例")>=0 ? "<span class='pill off'>样例</span>" : "";
+        return "<div class='card'><div class='row'><code>"+fmt(r.id)+"</code>"
+          +"<b style='flex:1'>"+fmt(r.subject)+"</b>"+sample+"<span class='pill "+st[1]+"'>"+st[0]+"</span></div>"
+          +"<div class='muted' style='margin-top:4px'>对象 "+fmt(r.scope||"-")+" ｜ 发布 "+fmt(r.issued_at||"-")
+          +" ｜ by "+fmt(r.issued_by||"-")+(r.evidence?" ｜ 执行："+fmt(r.evidence):"")+"</div></div>";
+      }).join("");
+    }).catch(function(e){ box.innerHTML = "加载失败："+e.message; });
+  }
+
+  var KIND = {rule:["必须","ok"],must:["必须","ok"],ban:["禁止","rej"],forbid:["禁止","rej"],process:["参数","pend"],config:["参数","pend"],fact:["事实","off"]};
+  var RSTAT = {approved:["已生效","ok"],effective:["已生效","ok"],proposed:["待审","pend"],proposed_reject:["待审","pend"],rejected:["已驳回","rej"],draft:["草稿","off"],archived:["已停用","off"],deprecated:["已停用","off"]};
+  function loadSpec(){
+    var box = document.getElementById("specBox");
+    fetch("/api/specs",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      window.__SPEC = d;
+      document.getElementById("specMeta").textContent =
+        "规则 "+d.counts.rules+" 条（8768 实时）｜ 项目规范 "+d.counts.project_specs+" ｜ 流程规范 "+d.counts.process_specs
+        + (d.specs_updated?("　登记表更新 "+d.specs_updated):"");
+      renderSpec("");
+    }).catch(function(e){ box.innerHTML = "<div class='empty'>加载失败："+e.message+"</div>"; });
+  }
+
+  var NAMES = {"chenxiaojiu":"陈小九","总裁":"总裁","chenzhengqiu":"陈正秋","chenzhengqi":"陈正齐",
+               "chenfangse":"陈方瑟","chenfangyuan":"陈方源","chenklao":"陈克劳","chenxiaoqi":"陈小七"};
+  function WHO(v){ if(!v) return "未记录"; return NAMES[v] || v; }
+
+  function renderSpec(q){
+    var d = window.__SPEC || {rules:[],project_specs:[],process_specs:[]};
+    q = (q||"").toLowerCase();
+    function hit(s){ return !q || (s||"").toLowerCase().indexOf(q)>=0; }
+    var rules = (d.rules||[]).filter(function(r){ return hit(r.id+" "+r.text+" "+(r.scope||"")); });
+    var proj  = (d.project_specs||[]).filter(function(s){ return hit(s.title+" "+s.source); });
+    var proc  = (d.process_specs||[]).filter(function(s){ return hit(s.title+" "+s.source); });
+    var html = "";
+    html += "<div class='sec'>规则<span class='n'>真源 127.0.0.1:8768 /rules（此处只读渲染；审批在规则页）</span><span class='n'>"+rules.length+" 条</span></div>";
+    if (!rules.length) html += "<div class='empty'>没有匹配的规则</div>";
+    else html += "<table><thead><tr><th style='width:190px'>编号</th><th>一句话</th><th style='width:70px'>口径</th><th style='width:80px'>状态</th><th style='width:150px'>批准人</th><th style='width:90px'>生效</th></tr></thead><tbody>"
+      + rules.map(function(r){
+          var k = KIND[r.kind]||["未分类","off"], st = RSTAT[r.status]||[r.status||"-","off"];
+          var txt = r.text || "";
+          var long = txt.length > 120;
+          var shown = long ? txt.slice(0,120) + "…" : txt;
+          var cell = "<span class='clip' data-full='"+fmt(txt)+"'>"+fmt(shown)+"</span>"
+            + (long ? " <a href='#' class='more'>展开</a>" : "");
+          return "<tr><td><code>"+fmt(r.id)+"</code></td><td>"+cell+"</td>"
+            +"<td><span class='pill "+k[1]+"'>"+k[0]+"</span></td>"
+            +"<td><span class='pill "+st[1]+"'>"+st[0]+"</span></td>"
+            +"<td>"+fmt(WHO(r.approved_by))+"</td><td class='muted'>"+fmt(r.effective_from||r.approved_at||"—")+"</td></tr>";
+        }).join("") + "</tbody></table>";
+
+    function specTable(title, note, rows){
+      var h = "<div class='sec'>"+title+"<span class='n'>"+note+"</span><span class='n'>"+rows.length+" 份</span></div>";
+      if (!rows.length) return h + "<div class='empty'>没有匹配的登记</div>";
+      return h + "<table><thead><tr><th style='width:100px'>编号</th><th>标题</th><th style='width:56px'>版本</th><th style='width:74px'>状态</th><th style='width:112px'>生效等级</th><th style='width:96px'>签发</th><th style='width:92px'>怎么生效</th><th>来源</th></tr></thead><tbody>"
+        + rows.map(function(s){
+            var st = s.status==="生效" ? "ok" : (s.status==="废止" ? "off" : "pend");
+            var lv = s.level||"L1";
+            var lvc = lv==="L3" ? "ok" : (lv==="L2" ? "run" : "off");
+            var btn = s.status==="生效"
+              ? "<span class='muted'>已签发</span>"
+              : (s.can_sign
+                  ? "<button class='sign' data-id='"+fmt(s.id)+"'>签发</button>"
+                  : "<span class='muted' title='没有机判指针（gate/checklist/task）的规范签不了，否则只是盖章'>不可签</span>");
+            return "<tr><td><code>"+fmt(s.id)+"</code></td><td>"+fmt(s.title)+"</td><td>"+fmt(s.version||"")+"</td>"
+              +"<td><span class='pill "+st+"'>"+fmt(s.status||"未标注")+"</span></td>"
+              +"<td><span class='pill "+lvc+"' title='"+fmt(s.level_text||"")+"'>"+fmt(lv)+" · "+fmt(s.level_text||"")+"</span> "+(s.enforcement_n?("<span class='muted'>"+s.enforcement_n+" 指针</span>"):"")+(s.effect_badge?(" <span class='muted' title='落地点数：🟢机判 🔵注入 ⚠空头声明' onclick=\"\">"+fmt(s.effect_badge)+"</span>"):"")+"</td>"
+              +"<td>"+btn+"</td>"
+              +"<td><a href='#' class='eff' data-id='"+fmt(s.id)+"'>看细节</a></td>"
+              +"<td class='muted'><a href='/ro-doc?p="+encodeURIComponent(s.source)+"' target='_blank'>"+fmt(s.source)+"</a></td></tr>"
+              +"<tr class='effrow' data-for='"+fmt(s.id)+"' style='display:none'><td colspan='8' class='effbox'></td></tr>";
+          }).join("") + "</tbody></table>";
+    }
+    html += specTable("项目规范", "登记表 data/governance/specs.json（只登记指针，不搬正文）", proj);
+    html += specTable("流程规范", "同上；状态「未标注」= 还没人确认它是否仍然生效", proc);
+    var box = document.getElementById("specBox");
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll("button.sign"), function(b){
+      b.addEventListener("click", function(){
+        var sid = b.getAttribute("data-id");
+        b.disabled = true; b.textContent = "签发中…";
+        fetch("/api/specs/sign", {method:"POST", headers:{"Content-Type":"application/json"},
+                                  body: JSON.stringify({id:sid})})
+          .then(function(r){return r.json()}).then(function(d){
+            if (d.ok) { alert("已签发 "+sid+"（生效事务：登记+注入+机判+台账绑定）"); location.reload(); }
+            else { alert("签发失败 rc="+d.rc+"\n"+(d.stderr||d.error||"")); b.disabled=false; b.textContent="签发"; }
+          }).catch(function(e){ alert("请求失败："+e); b.disabled=false; b.textContent="签发"; });
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("a.eff"), function(a){
+      a.addEventListener("click", function(ev){
+        ev.preventDefault();
+        var id = a.getAttribute("data-id");
+        var tr = box.querySelector("tr.effrow[data-for='"+id+"']");
+        if (!tr) return;
+        var cell = tr.querySelector(".effbox");
+        if (tr.style.display !== "none") { tr.style.display = "none"; a.textContent = "看细节"; return; }
+        tr.style.display = ""; a.textContent = "收起";
+        if (cell.getAttribute("data-loaded") === "1") return;
+        cell.textContent = "加载中…";
+        fetch("/api/specs/effect?id="+encodeURIComponent(id),{cache:"no-store"})
+          .then(function(r){return r.json()}).then(function(d){
+            if (!d.ok) { cell.textContent = "取不到：" + (d.error||""); return; }
+            var e = d.effect;
+            var h = "<div class='effplain'><b>一句话：</b>"+fmt(e.plain)+"</div>";
+            (e.items||[]).forEach(function(i){
+              h += "<div class='effitem'>"
+                 + "<span class='pill'>"+fmt(i.status)+"</span> "
+                 + "<b>"+fmt(i.measure)+"</b>"
+                 + "<div>· 怎么生效："+fmt(i.how)+"</div>"
+                 + "<div>· 落到实体：<code>"+fmt(i.entity)+"</code></div>"
+                 + (i.why ? "<div class='warn'>· 问题："+fmt(i.why)+"</div>" : "")
+                 + (i.callers && i.callers.length ? "<div>· 谁在跑："+fmt(i.callers.join("、"))+"</div>"
+                                                  : "<div class='warn'>· 谁在跑：没有任何自动调用点（只能人手跑）</div>")
+                 + (i.declared_what ? "<div class='muted'>· 登记表原文："+fmt(i.declared_what)+"</div>" : "")
+                 + "</div>";
+            });
+            cell.innerHTML = h;
+            cell.setAttribute("data-loaded","1");
+          }).catch(function(err){ cell.textContent = "请求失败："+err; });
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("a.more"), function(a){
+      a.addEventListener("click", function(ev){
+        ev.preventDefault();
+        var sp = a.previousElementSibling;
+        var full = sp.getAttribute("data-full") || "";
+        var open = a.textContent === "展开";
+        sp.textContent = open ? full : full.slice(0,120) + "…";
+        a.textContent = open ? "收起" : "展开";
+      });
+    });
+  }
+
+  document.getElementById("q").addEventListener("input", function(e){ renderSpec(e.target.value); });
+
+  var h = (location.hash||"").replace("#","");
+  /* 2026-12-04：'#TSK-xxx' 这类逐条锚点 ⇒ 落在待办页签并把锚点透传给 iframe */
+  if (h && ["todo","decree","spec"].indexOf(h) < 0) {
+    show("todo");
+    document.getElementById("todoFrame").src = "todo.html?embed=1#" + encodeURIComponent(h);
+  } else {
+    show(["todo","decree","spec"].indexOf(h)>=0 ? h : "todo");
+  }
+})();
+</script>
+<script src="notify-bell.js" defer></script>
+<script src="/shared/live-reload.js?v=1" defer></script>
+</body>
+</html>

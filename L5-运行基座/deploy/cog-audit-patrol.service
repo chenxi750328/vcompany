@@ -1,0 +1,9 @@
+[Unit]
+Description=SmartAG-COG independent audit patrol (chenkelao; mechanical gates recompute, append-only ledger)
+Documentation=file:///home/cx/dptest/tools/cog-audit-patrol.sh
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /home/cx/dptest/tools/cog-audit-patrol.sh
+Nice=15
+# 只读账本 + 复跑脚本；不建会话、不改被测物。

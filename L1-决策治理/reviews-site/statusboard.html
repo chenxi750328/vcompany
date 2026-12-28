@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>状态看板 - vcompany</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0f1117;color:#e4e4e7;font-size:14px;line-height:1.6}
+.header{padding:24px 32px 12px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;font-weight:500}
+.count{color:#71717a;font-size:13px}
+.card{margin:0 32px 8px;border:1px solid #27272a;border-radius:12px;padding:12px 16px}
+.card:hover{background:#18181b}
+.card-title{font-weight:500;font-size:16px}
+.card-meta{color:#71717a;margin-top:4px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.badge{border-radius:4px;padding:1px 6px;font-size:11px}
+.badge-active{background:rgba(59,130,246,.12);color:#3b82f6}
+.badge-open{background:#27272a;color:#a1a1aa}
+.risk{color:#ef4444;font-size:12px;font-weight:500;margin-top:4px}
+.owner{color:#a1a1aa;font-size:12px}
+.empty{text-align:center;color:#71717a;padding:48px}
+.loading{text-align:center;color:#71717a;padding:48px}
+.error{background:rgba(239,68,68,.08);border-radius:10px;color:#e4e4e7;padding:12px 16px;margin:16px 32px;font-size:13px}
+.progress{height:4px;border-radius:2px;background:#27272a;margin-top:8px;overflow:hidden}
+.progress-bar{height:100%;border-radius:2px;background:#3b82f6;transition:width .3s}
+.goal{color:#a1a1aa;font-size:12px;margin-top:2px}
+.sec{font-size:12px;margin-top:4px;line-height:1.5}
+.sec b{color:#71717a;font-weight:500;margin-right:4px}
+</style>
+</head>
+<style>html.embed-hide body > h1, html.embed-hide body > header, html.embed-hide body > .hdr, html.embed-hide body > .topbar { display:none !important; }</style>
+<script>if (location.search.indexOf("embed=1") >= 0) document.documentElement.classList.add("embed-hide");</script>
+<body>
+<div class="header">
+  <h1>📊 状态看板</h1>
+  <span class="count" id="count"></span>
+</div>
+<div id="content"><div class="loading">加载中…</div></div>
+<script>
+async function load(){
+  try{
+    const r=await fetch("/api/statusboard");
+    if(!r.ok)throw new Error(r.status+" "+r.statusText);
+    const d=await r.json();
+    const projects=d.projects||[];
+    document.getElementById("count").textContent=projects.length+" 个项目";
+    const c=document.getElementById("content");
+    if(!projects.length){c.innerHTML='<div class="empty">暂无项目数据</div>';return;}
+    let html="";
+    // TSK-GRV-0383 F3（2026-12-03）：状态看板六段规范显示（目标/计划/状态/问题/风险/措施）。
+    // 值源 = projects.json（issue/measure 由 blockers/risks/progress 汇总而来，不虚构；serve.py 冻结，_statusboard() 已透传）。
+    function sec(label, val){ if(val==null||val===""||(Array.isArray(val)&&!val.length)) return ""; var t=Array.isArray(val)?val.join("；"):String(val); return '<div class="sec"><b>'+label+'</b>'+t+'</div>'; }
+    projects.forEach(p=>{
+      html+='<div class="card"><div class="card-title">'+(p.name||p.id)+'</div>'
+        +'<div class="card-meta">'
+        +(p.owner?'<span class="owner">负责人: '+p.owner+'</span>':"")
+        +'</div>'
+        +sec("目标", p.goal)
+        +sec("计划", p.plan)
+        +sec("状态", p.status)
+        +sec("问题", p.issue)
+        +sec("风险", p.risks)
+        +sec("措施", p.measure)
+        +(p.resources?'<div class="card-meta" style="margin-top:4px">资源: '+(Array.isArray(p.resources)?p.resources.join(", "):p.resources)+'</div>':"")
+        +(p.risks?'<div class="risk">⚠ 风险: '+p.risks+'</div>':"")
+        +(p.blockers?'<div class="risk">🚫 阻塞: '+p.blockers+'</div>':"")
+        +(p.progress_note?'<div class="card-meta">进度说明: '+p.progress_note+'</div>':"")
+        +(p.progress!=null?'<div class="progress"><div class="progress-bar" style="width:'+p.progress+'%"></div></div><div class="card-meta" style="margin-top:4px">进度: '+p.progress+'%</div>':"")
+        +(p.milestones&&p.milestones.length?'<div class="card-meta">里程碑: '+p.milestones.map(function(m){
+            // 2026-12-03 修：milestones 是对象数组（name/status/date），原来是 .join(' → ')
+            // ⇒ 页面上显示成 "[object Object] → [object Object]"（总裁看不到里程碑明细）
+            var st=(m&&m.status)||'pending';
+            var ic=st==='done'?'✅':(st==='in_progress'?'🔵':'⚪');
+            var name=(m&&m.name)||String(m);
+            var date=(m&&m.date)?' <span class="dim">'+(m.date)+'</span>':'';
+            return ic+name+date;
+          }).join(' → ')+'</div>':"")
+        +'</div>';
+    });
+    // Governance section
+    const g=d.governance;
+    if(g){
+      html+='<div class="card" style="border-color:#3b82f6"><div class="card-title">📋 流程规范</div>'
+        +'<div class="card-meta">规则: '+g.rules_active+'/'+g.rules_total+' 生效</div>'
+        +(g.last_enforce?'<div class="card-meta">最近执法: '+g.last_enforce+'</div>':"")
+        +'<div class="card-meta">24h违规: '+(g.violations_24h||0)+'</div>'
+        +(g.recent_violations&&g.recent_violations.length?'<div class="risk">⚠ 最近违规: '+g.recent_violations.join('; ')+'</div>':"")
+        +'</div>';
+    }
+    // IPD checks
+    const ipd=d.ipd_checks;
+    if(ipd&&ipd.length){
+      html+='<div class="card"><div class="card-title">📐 IPD 合规</div>';
+      ipd.forEach(c=>{
+        html+='<div class="card-meta">'+(c.pass?'✅':'❌')+' '+c.project+' ('+c.ts+')</div>';
+      });
+      html+='</div>';
+    }
+    // Task queue
+    const tq=d.task_queue;
+    if(tq){
+      html+='<div class="card"><div class="card-title">📝 任务队列</div>'
+        +'<div class="card-meta">总计: '+tq.total+' | 新增: '+tq.new+' | 高优先: '+tq.high_priority+'</div></div>';
+    }
+    c.innerHTML=html;
+  }catch(e){
+    document.getElementById("content").innerHTML='<div class="error">加载失败: '+e.message+'</div>';
+  }
+}
+load();
+setInterval(load,30000);
+</script>
+<script src="/shared/live-reload.js?v=1" defer></script>
+</body>
+</html>

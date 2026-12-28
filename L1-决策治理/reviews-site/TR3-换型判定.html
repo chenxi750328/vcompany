@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>TR3 · 嵌入引擎换型判定（nomic → bge-m3）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>TR3 · 嵌入引擎换型判定</h1>
+<p class="meta">真源：<code>tools/cog-tr3/VERDICT-TR3.md</code> · 定稿 2026-10-03 · 边界注落实 2026-10-06 · 复算 2026-10-09</p>
+
+<div class="notice">
+  <strong>读者动作</strong>：本页是 TR3 门径评审件。总裁在评审台逐条闭环 16 条 R-COG，并签 TR3 最终裁决。编排者不代签（§15）。
+</div>
+
+<h2>一、唯一变量与边界</h2>
+<ul>
+  <li>唯一变量 = 嵌入引擎：<code>nomic-embed-text → bge-m3</code>（本地 OLLAMA，总裁批）</li>
+  <li>黄金集 A/B（5+3）、Q1 网格 15 行（topK 3 档 × 阈值 5 档），harness 与 TR2 完全同一套</li>
+  <li><strong>有效轮</strong> = 三轮中「OLLAMA 空闲窗」一轮；run1/run2 混入 27B 并发流量，200ms 硬顶 timeout 伪影，仅作对照留档</li>
+  <li><strong>存量向量边界</strong>（批注 #11 落实）：config-only 换模型只适用于新写入；存量行由 store 的 <code>embedModel/embedDim</code> 标签检出并 <code>skip(model_mismatch)</code>。本判定表不含换型前存量行。</li>
+</ul>
+
+<h2>二、有效轮结果（全表零 timeout：A 0/75、B 0/45）</h2>
+<table>
+  <tr><th>topK</th><th>thr</th><th>A</th><th>B</th></tr>
+  <tr><td>4</td><td>0.55 / 0.65</td><td><strong>5/5</strong></td><td>0/3（全 no_hit 已评估）</td></tr>
+  <tr><td>4</td><td>0.7</td><td>4/5（A3 掉）</td><td>0/3</td></tr>
+  <tr><td>4</td><td>0.8</td><td>1/5（A4）</td><td>0/3</td></tr>
+  <tr><td>8/16</td><td>0.55–0.65</td><td>5/5（同 4 档）</td><td>0/3</td></tr>
+</table>
+<p><strong>最优</strong>：topK=4 / thr=0.65 → A=5/5、B=0。nomic 同期 0.65 档仅 A=2/5 ⇒ R-COG-02「嵌入模型天花板」根因消除。</p>
+
+<h2>三、B 硬门判据（可复算，不读旧账本）</h2>
+<p>有效轮全表 B：15 行 × 3 样本 = <strong>45/45 no_hit（已评估真阴性）</strong>。</p>
+<pre>
+cd /home/cx/dptest
+jq -e '.grid[] | select(.topK==4 and .thr==0.65) | .b | map(select(.injected==true)) | length == 0' tools/cog-tr3/RESULT-golden-tr3-final.json   # B-H1 误注入=0
+jq -e '.grid[] | select(.topK==4 and .thr==0.65) | .b | map(.skip) | index("timeout") == null' tools/cog-tr3/RESULT-golden-tr3-final.json      # B-H2 无 timeout
+jq -e '.grid[] | select(.topK==4 and .thr==0.65) | .b | map(.skip) == ["no_hit","no_hit","no_hit"]' tools/cog-tr3/RESULT-golden-tr3-final.json  # B-H3 全已评估
+</pre>
+<p class="warn"><strong>术语纪律（QA 席复算）</strong>：「0/3 误注入」≠「3/3 已评估」。写判词时必须同时审计 <code>skip</code>。争用窗 / 旧 <code>/tmp</code> 件不能写「3/3 已验证」—— <code>timeout</code> = 未评估，存在误注入<strong>低报</strong>方向。</p>
+
+<h2>四、如实约束（并发延迟，非质量）</h2>
+<p>本机 OLLAMA 单队列同时服务 27B 会话 + bge-m3 嵌入；争用窗口下 200ms 检索硬顶被击穿 → A/B 行 timeout（B timeout 记 no-inject，方向=低报）。空闲窗实测 A 全中/零 timeout ⇒ <strong>质量已证，延迟是运维约束</strong>。</p>
+<p>调度调优 / 硬顶复审 = 需总裁批的<strong>新 TD</strong>，不属本 TR 范围。</p>
+
+<h2>五、判定</h2>
+<ul>
+  <li>R-COG-02：⏳ → ✅（A=5/5 @0.65，B 硬门 45/45 已评估验证）</li>
+  <li>16 条 R-COG 恢复 16✅，<strong>待总裁逐条闭环 + 最终裁决</strong></li>
+</ul>
+
+<h2>六、证据指纹</h2>
+<pre>
+973be74c969ec25f94810095f9d9b33fefa3e6647860a84c8d4e9f65082e1424  RESULT-golden-tr3-final.json
+e4a7a312cc082654dfe34217b1f4f95f50bb838edf81c4dc99e11b04e91306d6  RESULT-golden-tr3-run1-contended.json
+ffc3dc7e6e5da72d1dc99992601ce7bc3ea8d7ad5ce819791067ca2673666179  RESULT-golden-tr3-run2-halfcontended.json
+</pre>
+<p>复算指纹：</p>
+<pre>
+sha256sum tools/cog-tr3/RESULT-golden-tr3-final.json
+</pre>
+
+<h2>七、待闭环缺口（本 TR 内）</h2>
+<table>
+  <tr><th>缺口</th><th>类型</th><th>WO</th><th>状态</th></tr>
+  <tr><td>旧 L12 散文「最优行 B 无 timeout」与争用 JSON 矛盾</td><td>判词–证据不一致</td><td>WO-REV-TR3发货档硬门</td><td>拟答复草稿已落格，待总裁确认</td></tr>
+  <tr><td>log 无逐行 skip 分布</td><td>材料缺口</td><td>同上 §4</td><td>草稿给出增强方案</td></tr>
+  <tr><td>争用窗 timeout 可复现</td><td>运维约束</td><td>新 TD（待批）</td><td>待总裁裁决</td></tr>
+</table>
+</body>
+</html>

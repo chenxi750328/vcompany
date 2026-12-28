@@ -1,0 +1,24 @@
+{
+  "schema": "delivery-scope/v1",
+  "projectId": "smartag",
+  "version": "V1R100C10",
+  "note": "凡标 delivered 的必须列 artifacts 且文件真实存在；未做标 undelivered 或 held 并填 plannedIn/heldUntil，不悄悄缺失（QA 基线 §0）。本文件由 SmartAG 本地门禁 scripts/qa-delivery-scope-check.py 校验；vcompany 门禁 ROOT 硬编码，不覆盖本仓。",
+  "items": [
+    {"id": "gateway-route", "kind": "code", "status": "delivered", "orId": "OR-SAG-003", "archRef": "L5 route-selector", "artifacts": ["src/gateway/gateway.py", "tests/test_classifier.py"], "evidence": "src/gateway/gateway.py; tests/test_classifier.py"},
+    {"id": "fail-closed-routing", "kind": "code", "status": "delivered", "orId": "OR-SAG-003", "archRef": "INV-5", "artifacts": ["src/gateway/gateway.py"], "evidence": "resolve_route() 返回 None → 400；实测 unknown route 拒绝"},
+    {"id": "deterministic-verifier", "kind": "code", "status": "delivered", "orId": "OR-SAG-001", "archRef": "L5 checker 纯函数", "artifacts": ["src/engine/verifier.py", "tests/test_engine.py"], "evidence": "src/engine/verifier.py; tests/test_engine.py"},
+    {"id": "artifact-registry-gate", "kind": "code", "status": "delivered", "orId": "OR-SAG-008", "archRef": "INV-4", "artifacts": ["src/engine/registry.py", "tests/test_registry.py", "data/artifact-registry.json"], "evidence": "shadow→apply→active；自审批拒绝"},
+    {"id": "calibration-dataset", "kind": "data", "status": "delivered", "orId": "OR-SAG-005", "archRef": "L4 数据真源", "artifacts": ["data/cheapest-sufficient.json", "data/calibration.jsonl"], "evidence": "data/cheapest-sufficient.json; data/calibration.jsonl"},
+    {"id": "judge-noise-baseline", "kind": "data", "status": "delivered", "orId": "OR-SAG-001", "archRef": "度量基线", "artifacts": ["data/pairwise.jsonl", "data/golden-full.jsonl"], "evidence": "data/pairwise.jsonl 102 次调用，一致率 7.7%"},
+    {"id": "subagent-visibility", "kind": "code", "status": "delivered", "orId": "OR-SAG-003", "archRef": "L5 health/observability", "artifacts": ["src/router/"], "evidence": "src/router/ 运行时间 + 主会话字段"},
+    {"id": "wo-acceptance-enforce", "kind": "code", "status": "delivered", "orId": "OR-SAG-004", "archRef": "建单强制验收标准", "artifacts": ["data/wo-registry.jsonl"], "evidence": "建单 AG 产出 36 条，1 条因验收标准缺失被 rejected"},
+    {"id": "usage-event-emit", "kind": "code", "status": "undelivered", "orId": "OR-SAG-007", "archRef": "DFX §3", "plannedIn": "TR2", "artifacts": ["src/metrics/usage_event.py"], "gap": "字段不符：缺 eventId/business/actor/channel/dfx/traceId/retry"},
+    {"id": "outbox", "kind": "code", "status": "undelivered", "orId": "OR-SAG-003", "archRef": "§5.3/§5.6", "plannedIn": "TR2", "artifacts": ["src/gateway/outbox.py"], "gap": "未实现 route/start/finish/content/receipt 与 taskId 幂等"},
+    {"id": "contract-yaml", "kind": "data", "status": "delivered", "orId": "OR-SAG-003", "archRef": "词典 §5", "artifacts": ["submission/TR1-BOM与契约.yaml"], "gap": "层/面归属声明仍待 CCB 批准，契约 status=draft", "note": "BOM+契约已落格，但批准状态未达 active"},
+    {"id": "bom", "kind": "data", "status": "delivered", "orId": "OR-SAG-003", "archRef": "§5.2/§13.2.4", "artifacts": ["submission/TR1-BOM与契约.yaml"], "evidence": "BOM 表 8 组件 + 3 缺口如实列"},
+    {"id": "escalation-trigger", "kind": "code", "status": "held", "orId": "OR-SAG-005", "archRef": "OR-SAG-005", "heldUntil": "派发层接口定义（INV-1）", "artifacts": ["src/router/escalation.py"], "gap": "须走 dispatch，依赖派发层接口"},
+    {"id": "memory-interface", "kind": "interface", "status": "held", "orId": "OR-SAG-002", "archRef": "未定义", "heldUntil": "CCB 定义记忆接口", "artifacts": ["data/contracts/active/memory-interface.yaml"], "evidence": "docs/09-shared-cognition-architecture.md（架构论证，非接口定义）", "gap": "vcompany 架构文档未定义记忆接口，需 CCB 定义"},
+    {"id": "neuro-trace-export", "kind": "code", "status": "undelivered", "orId": "OR-SAG-007", "archRef": "OR-SAG-007", "plannedIn": "TR2", "artifacts": ["src/metrics/trace_export.py"], "gap": "接口待定"},
+    {"id": "ipd-gates-local", "kind": "code", "status": "delivered", "orId": "OR-SAG-004", "archRef": "QA 门禁基线", "artifacts": ["scripts/qa-baseline-run.py", "scripts/qa-delivery-scope-check.py", "scripts/spec-verify-tr1-or.py", "scripts/verify-runtime-schema.py", "scripts/dual-ag-minutes-check.py", "scripts/closure-stats.py"], "evidence": "SmartAG 本地门禁，解决 vcompany 门禁 ROOT 硬编码不覆盖本仓"}
+  ]
+}

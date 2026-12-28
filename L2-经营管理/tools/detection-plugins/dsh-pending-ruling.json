@@ -1,0 +1,8 @@
+{
+  "id": "plugin-dsh-pending-ruling",
+  "description": "检测 AG 输出中的 [DSH_PENDING_RULING] 固定标记",
+  "pattern": "\\[DSH_PENDING_RULING\\](\\{.*?\\})\\[/DSH_PENDING_RULING\\]",
+  "flags": "DOTALL",
+  "extract": "json_group_1",
+  "enabled": true
+}

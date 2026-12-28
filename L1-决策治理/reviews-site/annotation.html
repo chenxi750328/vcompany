@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>批注闭环 · 评审闭环</title>
+<script src="auth-fetch.js"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;margin:0;padding:18px 22px;color:#1f2430;background:#f7f7f8}
+h1{font-size:18px;margin:0}
+.head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.count{color:#6b7280;font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}
+.bar button{font:13px system-ui;padding:4px 11px;border:1px solid #d0d5dd;background:#fff;border-radius:999px;cursor:pointer;color:#374151}
+.bar button.on{background:#1f2430;color:#fff;border-color:#1f2430}
+input[type=search]{font:13px system-ui;padding:5px 10px;border:1px solid #d0d5dd;border-radius:8px;min-width:200px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff;border-radius:8px;overflow:hidden}
+th,td{border-bottom:1px solid #ececf1;padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#f0f2f5;font-weight:600;position:sticky;top:0}
+tr:hover td{background:#fafbfc}
+.seq{color:#6b7280;font-variant-numeric:tabular-nums;white-space:nowrap}
+.txt{max-width:640px}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;white-space:nowrap}
+.b-open{background:#fde8e8;color:#b42318}
+.b-closed{background:#e7f6ec;color:#1a7f37}
+.b-high{background:#fff1e6;color:#b54708}
+.muted{color:#8a8f98}
+.empty{padding:26px;text-align:center;color:#8a8f98;background:#fff;border-radius:8px}
+</style></head>
+<body>
+<div class="head">
+  <h1>批注闭环</h1>
+  <span class="count" id="count">加载中…</span>
+  <span class="count" id="updated"></span>
+</div>
+<div class="bar">
+  <button data-f="open" class="on">未闭环</button>
+  <button data-f="closed">已闭环</button>
+  <button data-f="all">全部</button>
+  <button data-f="high">只看高等级</button>
+  <input type="search" id="q" placeholder="搜文档 / 提出人 / 正文…">
+  <span class="muted" id="hint"></span>
+</div>
+<div id="box"><div class="empty">加载 /api/annotation-loop …</div></div>
+<script>
+/* 2026-12-04 新建：批注闭环此前只有 DSH 插件里的一份 React 实现（/api/annotation-loop）。
+   总裁：「怎么又不一致呢，必须一致啊」⇒ 页面只在 8300 实现一份，插件改 iframe 壳。
+   数据形状见 /api/annotation-loop：{counts:{open,closed}, rows:[{seq,doc,anchor,severity,
+   proposer,text,reply_count,reviewed,review_verdict,state}]} */
+(function(){
+  var D=null, F="open", Q="";
+  var box=document.getElementById("box");
+
+  function esc(s){ return String(s==null?"":s).replace(/[<>&"]/g, function(c){return {"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c];}); }
+
+  function match(r){
+    if(F==="open" && r.state!=="open") return false;
+    if(F==="closed" && r.state!=="closed") return false;
+    if(F==="high" && r.severity!=="高") return false;
+    if(Q){
+      var hay=((r.doc||"")+" "+(r.proposer||"")+" "+(r.text||"")+" #"+r.seq).toLowerCase();
+      if(hay.indexOf(Q.toLowerCase())<0) return false;
+    }
+    return true;
+  }
+
+  function paint(){
+    if(!D) return;
+    var rows=(D.rows||[]).filter(match);
+    document.getElementById("count").textContent =
+      (D.counts&&D.counts.open||0)+" 未闭环 / "+(D.counts&&D.counts.closed||0)+" 已闭环（共 "+((D.rows||[]).length)+" 条）";
+    document.getElementById("updated").textContent = D.updated ? "数据时间 "+D.updated : "";
+    document.getElementById("hint").textContent = "当前显示 "+rows.length+" 条";
+    if(!rows.length){ box.innerHTML='<div class="empty">没有符合条件的批注</div>'; return; }
+    var h=['<table><thead><tr><th>seq</th><th>状态</th><th>等级</th><th>文档</th><th>提出人</th><th>正文</th><th>回复</th><th>复核</th></tr></thead><tbody>'];
+    rows.forEach(function(r){
+      var st = r.state==="closed" ? '<span class="badge b-closed">已闭环</span>' : '<span class="badge b-open">未闭环</span>';
+      var sev = r.severity==="高" ? '<span class="badge b-high">高</span>' : esc(r.severity||"—");
+      var rv = r.review_verdict ? esc(r.review_verdict) : (r.reviewed ? "已复核" : '<span class="muted">未复核</span>');
+      h.push("<tr><td class='seq'>#"+esc(r.seq)+"</td><td>"+st+"</td><td>"+sev+"</td><td>"+esc(r.doc||"—")+
+             (r.anchor?"<div class='muted'>@"+esc(r.anchor)+"</div>":"")+
+             "</td><td>"+esc(r.proposer||"—")+"</td><td class='txt'>"+esc(r.text||"")+"</td><td>"+
+             esc(r.reply_count||0)+" 条</td><td>"+rv+"</td></tr>");
+    });
+    h.push("</tbody></table>");
+    box.innerHTML=h.join("");
+  }
+
+  function load(){
+    return fetch("/api/annotation-loop",{cache:"no-store"})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ D=d; paint(); })
+      .catch(function(e){ box.innerHTML='<div class="empty">加载失败：'+esc((e&&e.message)||e)+'</div>'; });
+  }
+
+  document.querySelectorAll(".bar button[data-f]").forEach(function(b){
+    b.addEventListener("click", function(){
+      if(b.dataset.f==="high"){                 // 「只看高等级」是叠加开关，不重置主过滤
+        F = (F==="high") ? "open" : "high";
+        b.classList.toggle("on", F==="high");
+        if(F==="high"){ document.querySelectorAll(".bar button[data-f]").forEach(function(x){ if(x!==b) x.classList.remove("on"); }); }
+        else { document.querySelector('.bar button[data-f="open"]').classList.add("on"); }
+      } else {
+        F=b.dataset.f;
+        document.querySelectorAll(".bar button[data-f]").forEach(function(x){ x.classList.remove("on"); });
+        b.classList.add("on");
+      }
+      paint();
+    });
+  });
+  document.getElementById("q").addEventListener("input", function(e){ Q=e.target.value.trim(); paint(); });
+
+  load();
+  setInterval(function(){ if(!document.hidden) load(); }, 30000);   // 30s 轮询，隐藏页不拉
+})();
+</script>
+<script src="notify-bell.js"></script>
+</body></html>

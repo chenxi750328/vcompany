@@ -1,0 +1,12 @@
+[Unit]
+Description=dptest cost optimization every 3h: cost stats + exactly one mechanical optimization action
+
+[Service]
+# rc=2 = NO_ACTION（本轮无可机械执行的优化，属正常）⇒ 不算失败。
+# rc=4 = TARGET_DRIFT（目标与方案 V1 不同源，需人看）⇒ **保持算出失败**，故意让它显眼。
+SuccessExitStatus=2 0
+Type=oneshot
+WorkingDirectory=/home/cx/dptest
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/cost-opt-3h.py
+TimeoutStartSec=1800
+Nice=10

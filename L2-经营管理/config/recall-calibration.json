@@ -1,0 +1,233 @@
+{
+ "recall_min_score": 0.56,
+ "recall_top_k": 3,
+ "recall_min_query_chars": 10,
+ "calibrated_at": "2026-11-04T17:30:08+08:00",
+ "valid_days": 7,
+ "corpus_points": 1814,
+ "samples": {
+  "positives": 40,
+  "negatives": 20,
+  "self_recall": 40
+ },
+ "metrics": {
+  "thr": 0.56,
+  "tp": 40,
+  "fp": 1,
+  "precision": 0.976,
+  "recall": 1.0,
+  "fpr": 0.05
+ },
+ "curve": [
+  {
+   "thr": 0.4,
+   "tp": 40,
+   "fp": 15,
+   "precision": 0.727,
+   "recall": 1.0,
+   "fpr": 0.75
+  },
+  {
+   "thr": 0.42,
+   "tp": 40,
+   "fp": 12,
+   "precision": 0.769,
+   "recall": 1.0,
+   "fpr": 0.6
+  },
+  {
+   "thr": 0.44,
+   "tp": 40,
+   "fp": 7,
+   "precision": 0.851,
+   "recall": 1.0,
+   "fpr": 0.35
+  },
+  {
+   "thr": 0.46,
+   "tp": 40,
+   "fp": 5,
+   "precision": 0.889,
+   "recall": 1.0,
+   "fpr": 0.25
+  },
+  {
+   "thr": 0.48,
+   "tp": 40,
+   "fp": 4,
+   "precision": 0.909,
+   "recall": 1.0,
+   "fpr": 0.2
+  },
+  {
+   "thr": 0.5,
+   "tp": 40,
+   "fp": 3,
+   "precision": 0.93,
+   "recall": 1.0,
+   "fpr": 0.15
+  },
+  {
+   "thr": 0.52,
+   "tp": 40,
+   "fp": 2,
+   "precision": 0.952,
+   "recall": 1.0,
+   "fpr": 0.1
+  },
+  {
+   "thr": 0.54,
+   "tp": 40,
+   "fp": 2,
+   "precision": 0.952,
+   "recall": 1.0,
+   "fpr": 0.1
+  },
+  {
+   "thr": 0.56,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.58,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.6,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.62,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.64,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.66,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.68,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.7,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.72,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.74,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.76,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.78,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.8,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.82,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.84,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.86,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.88,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  },
+  {
+   "thr": 0.9,
+   "tp": 40,
+   "fp": 1,
+   "precision": 0.976,
+   "recall": 1.0,
+   "fpr": 0.05
+  }
+ ],
+ "embedder": "BAAI/bge-small-zh-v1.5",
+ "reranker": "BAAI/bge-reranker-base"
+}

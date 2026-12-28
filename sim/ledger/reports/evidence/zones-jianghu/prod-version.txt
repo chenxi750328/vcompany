@@ -1,0 +1,7 @@
+# 生产版本文件（方案 §5.4：版本文件在案）
+# 采样 2026-12-13T14:47:52+0800
+# 记录的是生产区 git HEAD。没有改 systemd 单元，没有重启服务。
+# dptest 的 ExecStart 仍是无版本号脚本路径；本文件不把它说成已版本化。
+project=jianghu
+path=/home/cx/agentfuture/.worktrees/prod
+sha=18b1a8d29cad6ff4481ac5e8fb03deebba5b52af

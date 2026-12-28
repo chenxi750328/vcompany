@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting 台 · 实时聊天 + 会议记录</title><script src="auth-fetch.js"></script>
+</head>
+<body><style>
+body{max-width:900px;margin:32px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-size:1.02em;line-height:1.7;color:#1a2733}
+h2{border-left:4px solid #2c5f8a;padding-left:10px;margin:.4em 0}
+h3{color:#2c5f8a;margin:18px 0 6px}
+.chip{display:inline-block;padding:3px 10px;border-radius:8px;font-size:.82em;margin-left:8px;vertical-align:middle}
+.c-sched{background:#eef3f8;color:#2c5f8a}.c-prog{background:#e8f5e9;color:#25653a}.c-closed{background:#f3e8ff;color:#6b21a8}.c-warn{background:#fde3e3;color:#a33}
+.meta{color:#667;font-size:.9em;margin-bottom:14px}
+a{color:#2c5f8a;text-decoration:none}
+#msgs{max-height:440px;overflow:auto;border:1px solid #d8e2ec;border-radius:8px;padding:10px;background:#f7fafc;margin:8px 0}
+.msg{margin:10px 0}
+.msg-head{font-size:.85em;color:#567}
+.msg-head b{color:#1a2733}
+.role{color:#8a5a1a;font-size:.9em}
+.msg-text{margin-top:3px;white-space:pre-wrap;word-break:break-word}
+.badge{display:inline-block;padding:1px 8px;border-radius:6px;font-size:.78em;margin-left:4px}
+.c-ut{background:#eef3f8;color:#2c5f8a}.c-dec{background:#e8f5e9;color:#25653a}.c-act{background:#fff3e0;color:#8a5a1a}
+input,select,textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #c9d6e4;border-radius:6px;font-family:inherit;font-size:.95em;margin:4px 0}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+button{padding:9px 18px;border:none;border-radius:6px;background:#2c5f8a;color:#fff;font-size:.95em;cursor:pointer;margin:6px 6px 0 0}
+button.warn{background:#8a5a1a}button.ghost{background:#eef3f8;color:#2c5f8a}
+.empty{color:#8a5a1a;background:#fff8ef;border:1px solid #f0dcc4;border-radius:6px;padding:8px 12px;margin:8px 0}
+.note{color:#667;font-size:.85em;margin:6px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #d8e2ec;padding:6px 9px;font-size:.92em;text-align:left}th{background:#eef3f8}
+.hidden{display:none}
+</style>
+<h2>Meeting 台 · 实时聊天 + 会议记录</h2>
+<small>TSK-GRV-20261106 · 实时交互会议（vp-meeting「实时交互会议」段落）· 发言带时间戳+署名，transcript append-only 存 meetings.jsonl，散会限总裁并自动生成纪要</small>
+<div id="body" style="margin-top:14px">加载中 …</div>
+<script>
+"use strict";
+var POLL=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function fmtTs(ts){if(!ts)return "";var d=new Date(ts);if(isNaN(d.getTime()))return ts;
+  var p=function(n){return (n<10?"0":"")+n;};
+  return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());}
+function typeBadge(t){var m={"utterance":["发言","c-ut"],"decision":["决议","c-dec"],"action":["行动项","c-act"]};
+  var e=m[t]||m.utterance;return '<span class="badge '+e[1]+'">'+e[0]+'</span>';}
+function statusChip(st){return {scheduled:"c-sched",created:"c-sched",in_progress:"c-prog",closed:"c-closed"}[st]||"c-warn";}
+function statusLabel(st){return {scheduled:"未开始",created:"已创建·未开始",in_progress:"进行中",closed:"已散会"}[st]||st;}
+function api(path, body){
+  var opt = body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {};
+  return fetch(path, opt).then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {status:r.status,data:d};});});
+}
+function renderMessages(tr, boxId){
+  var box=document.getElementById(boxId||"msgs");if(!box)return;
+  box.innerHTML=(tr&&tr.length)? tr.map(function(x){
+    return '<div class="msg"><div class="msg-head">'+fmtTs(x.ts)+' · <b>'+esc(x.speaker)+'</b> <span class="role">'+esc(x.role||"")+'</span> '+typeBadge(x.type)+'</div>'+
+           '<div class="msg-text">'+esc(x.text)+'</div></div>';}).join("")
+    : '<div class="empty">暂无发言</div>';
+  box.scrollTop=box.scrollHeight;
+}
+function minutesHtml(m){
+  var s=m.summary||{};
+  var dec=(s.decisions||[]).length? '<ol>'+s.decisions.map(function(d){return '<li><b>'+esc(d.speaker)+'</b>：'+esc(d.text)+'</li>';}).join("")+'</ol>' : '<p class="empty">无明确决议</p>';
+  var act=(s.actions||[]).length? '<ul>'+s.actions.map(function(a){return '<li><b>'+esc(a.speaker)+'</b>：'+esc(a.text)+'</li>';}).join("")+'</ul>' : '<p class="empty">无明确行动项</p>';
+  return '<h3>会议纪要（散会时自动生成）</h3>'+
+   '<p><b>与会人</b>：'+((s.attendees||[]).map(esc).join("、")||"（无发言记录）")+'</p>'+
+   '<h3>决议</h3>'+dec+
+   '<h3>后续行动</h3>'+act+
+   '<h3>完整记录（可追溯 · 逐条发言）</h3><div id="msgs"></div>'+
+   '<p class="note">纪要文件：reports/'+esc(m.id)+'-minutes.md · 发言真源：reviews-site/data/meetings.jsonl#id='+esc(m.id)+'</p>';
+}
+function chatPanel(m){
+  var names=["总裁","VP","陈正飞","陈方弦","陈方思","陈方瑟","陈克劳"];
+  (m.participants||[]).forEach(function(n){if(names.indexOf(n)<0)names.push(n);});
+  var opts=names.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join("");
+  var roleOf={"总裁":"主席","VP":"主持","陈正飞":"开发","陈方弦":"架构","陈方思":"系统工程","陈方瑟":"QA","陈克劳":"审计"};
+  return '<div class="row">'+
+   '<div><label>我是（署名）</label><select id="who">'+opts+'</select></div>'+
+   '<div><label>席位（角色）</label><input id="role" value="'+esc(roleOf[names[0]]||"")+'" placeholder="席位"></div></div>'+
+   '<div class="row">'+
+   '<div><label>类型</label><select id="mtype"><option value="utterance">发言</option><option value="decision">决议（总裁拍板）</option><option value="action">行动项</option></select></div>'+
+   '<div style="flex:3"><label>内容</label><textarea id="mtext" placeholder="输入发言…（带时间戳与署名自动记录）"></textarea></div></div>'+
+   '<div><button id="send">发送</button><button id="close" class="warn">宣布散会（总裁）</button></div>'+
+   '<h3>实时发言记录</h3><div id="msgs"></div>'+
+   '<p class="note">轮询刷新（约 2 秒）· transcript 只追加不删改 · 散会限总裁，散会即自动生成纪要</p>';
+}
+function bindChat(){
+  var who=document.getElementById("who"), role=document.getElementById("role");
+  var roleOf={"总裁":"主席","VP":"主持","陈正飞":"开发","陈方弦":"架构","陈方思":"系统工程","陈方瑟":"QA","陈克劳":"审计"};
+  if(who)who.addEventListener("change",function(){if(role)role.value=roleOf[who.value]||"";});
+  var send=document.getElementById("send");
+  if(send)send.addEventListener("click",doSend);
+  var text=document.getElementById("mtext");
+  if(text)text.addEventListener("keydown",function(e){if((e.metaKey||e.ctrlKey)&&e.key==="Enter")doSend();});
+  var close=document.getElementById("close");
+  if(close)close.addEventListener("click",doClose);
+}
+function doSend(){
+  var id=new URLSearchParams(location.search).get("id");
+  var speaker=(document.getElementById("who")||{}).value||"";
+  var role=(document.getElementById("role")||{}).value||"";
+  var mtype=(document.getElementById("mtype")||{}).value||"utterance";
+  var text=(document.getElementById("mtext")||{}).value||"";
+  text=text.trim();
+  if(!speaker||!text){alert("请选择署名并填写内容");return;}
+  api("api/meetings/message",{id:id,speaker:speaker,role:role,text:text,type:mtype}).then(function(r){
+    if(r.status!==200)alert("发送失败："+(r.data.error||r.status));
+    else{var t=document.getElementById("mtext");if(t)t.value="";refresh();}
+  });
+}
+function doClose(){
+  var id=new URLSearchParams(location.search).get("id");
+  if(!confirm("宣布散会并生成纪要？（限总裁操作）"))return;
+  api("api/meetings/close",{id:id,by:"总裁"}).then(function(r){
+    if(r.status!==200)alert("散会失败："+(r.data.error||r.status));
+    else refresh();
+  });
+}
+function refresh(){loadMeeting();}
+function loadMeeting(){
+  var id=new URLSearchParams(location.search).get("id");
+  if(!id){return listMeetings();}
+  api("api/meetings/messages?id="+encodeURIComponent(id)).then(function(r){
+    if(r.status!==200){document.getElementById("body").innerHTML='<div class="empty">未找到会议 '+esc(id)+'</div>';return;}
+    var d=r.data;
+    var head='<h2 style="font-size:1.2em">'+esc(d.title||id)+' <span class="chip '+statusChip(d.status)+'">'+statusLabel(d.status)+'</span></h2>'+
+     '<div class="meta">'+esc(id)+' · 主持 '+(d.chair?esc(d.chair):"—")+' · 类型 '+esc(d.kind||"—")+' · 时间 '+esc(d.start_at||"—")+'</div>';
+    var bodyEl=document.getElementById("body");
+    if(d.status==="closed"){
+      bodyEl.innerHTML=head+minutesHtml(d);
+      renderMessages(d.transcript||[],"msgs");
+      stopPoll();
+    }else if(d.status==="in_progress"){
+      bodyEl.innerHTML=head+chatPanel(d);
+      bindChat();
+      renderMessages(d.transcript||[],"msgs");
+      startPoll();
+    }else{
+      bodyEl.innerHTML=head+'<div class="empty">会议尚未开始（状态：'+esc(d.status)+'）。<br>总裁进入会议后，本面板将支持实时发言并逐条记录。</div>'+
+       '<p class="note">议程：'+((d.agenda||[]).map(esc).join("；")||"（无）")+'</p>';
+      stopPoll();
+    }
+  });
+}
+function listMeetings(){
+  api("api/meetings").then(function(r){
+    var ms=(r.data.meetings||[]).slice().sort(function(a,b){return String(b.ts).localeCompare(String(a.ts));});
+    document.getElementById("body").innerHTML='<h3>会议列表（点开会进入实时聊天 / 查看纪要）</h3><table>'+
+     '<thead><tr><th>会议</th><th>主持</th><th>时间</th><th>状态</th><th></th></tr></thead><tbody>'+
+     ms.map(function(m){return '<tr><td>'+esc(m.id)+' · '+esc(m.title)+'</td><td>'+esc(m.chair||"—")+'</td><td>'+esc(m.start_at||"—")+'</td>'+
+      '<td><span class="chip '+statusChip(m.status)+'">'+statusLabel(m.status)+'</span></td>'+
+      '<td><a class="ghost" style="color:#2c5f8a" href="meeting.html?id='+encodeURIComponent(m.id)+'">进入 →</a></td></tr>';}).join("")+
+     '</tbody></table>';
+  });
+}
+function startPoll(){stopPoll();POLL=setInterval(function(){
+  var id=new URLSearchParams(location.search).get("id");if(!id)return;
+  api("api/meetings/messages?id="+encodeURIComponent(id)).then(function(r){
+    if(r.status===200&&r.data.status==="in_progress"){renderMessages(r.data.transcript||[],"msgs");}
+    else if(r.data&&r.data.status==="closed"){loadMeeting();}
+  });
+},2000);}
+function stopPoll(){if(POLL){clearInterval(POLL);POLL=null;}}
+loadMeeting();
+</script>
+</body></html>

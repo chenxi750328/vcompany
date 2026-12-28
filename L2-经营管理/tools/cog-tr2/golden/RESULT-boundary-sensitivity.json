@@ -1,0 +1,45 @@
+{
+  "ts": "2026-10-05T23:43:48.107Z",
+  "query": "A2",
+  "fact": "F2",
+  "rawCos": 0.6481240330022646,
+  "roundedCos": 0.6481,
+  "rows": [
+    {
+      "threshold": 0.64,
+      "injected": true,
+      "skip": null,
+      "score": 0.6481,
+      "injectedTokens": 1
+    },
+    {
+      "threshold": 0.6481,
+      "injected": true,
+      "skip": null,
+      "score": 0.6481,
+      "injectedTokens": 1
+    },
+    {
+      "threshold": 0.649,
+      "injected": false,
+      "skip": "no_hit",
+      "score": null,
+      "injectedTokens": 0
+    },
+    {
+      "threshold": 0.65,
+      "injected": false,
+      "skip": "no_hit",
+      "score": null,
+      "injectedTokens": 0
+    },
+    {
+      "threshold": 0.652,
+      "injected": false,
+      "skip": "no_hit",
+      "score": null,
+      "injectedTokens": 0
+    }
+  ],
+  "note": "阈值扫描：插件 gate 为 raw cos >= scoreThreshold（未四舍五入），故 0.6481 档恰好注入、0.65 档不注入 → A2 no_hit 是阈值确定性结果，非随机抖动"
+}

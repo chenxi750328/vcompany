@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily digest to Feishu (yesterday summary)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/cx/dptest
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/notify-feishu.py --digest
+TimeoutStartSec=120

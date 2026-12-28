@@ -1,0 +1,16 @@
+{
+  "_comment": "C5 冻结键「取值锁」清单。被锁键的取值改动必须经总裁批，否则 tools/check-cognition-config.py 拒绝并留痕。依据：TSK-DEC-0327=A（总裁 2026-11-18T18:00:46+08:00「锁死」）；键定义真源 docs/cog/C5-键清单_V1.md §1 #14。",
+  "_how_to_change": "1) 总裁批（ruling-signs.jsonl / president-decisions.jsonl 有 by=总裁 的记录）；2) 在 reports/cognition-config-approvals.jsonl 追加一行 {key,from,to,approved_by:'总裁',ruling_id,ts}；3) 改 config/cognition.json；4) 校验器通过后把本文件 locked.<key>.value 更新为新值并记 rebalanced_at。缺 2) 或 2) 的 approved_by 非总裁 ⇒ 校验器 FAIL。",
+  "locked": {
+    "retrieveScope": {
+      "value": "agent",
+      "domain": ["agent", "session"],
+      "locked_at": "2026-11-18T19:55:55+08:00",
+      "locked_by": "chenzhengfei",
+      "locked_by_task": "TSK-DEL-0349",
+      "ruling": "TSK-DEC-0327=A",
+      "ruling_at": "2026-11-18T18:00:46+08:00",
+      "semantics": "agent = 同一 agent 身份内跨会话可检索（CCB-20261028「默认可跨会话」口径，默认档即达标）；session = 仅本会话可见；跨身份 global 不在取值域（03-领域架构.md:410 CON-5 检索硬隔离在同一身份内）。注意：与 mem0 请求参数 scope（本席/公司公开）是两回事。"
+    }
+  }
+}

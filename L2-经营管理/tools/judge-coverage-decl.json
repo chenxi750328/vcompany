@@ -1,0 +1,102 @@
+{
+  "_note": "判据→负控 配对声明（人工编写但可复核：每条的 negs 必须是该工具 --self-test 里真实存在的负例名）。审计数的是'有多少条判据至少有一条负控'，不是负控总数比大小。",
+  "tools/check-ac4-scope-output.py": {
+    "crit": [
+      "④行取值只能 0/1",
+      "排除咨询/说明语"
+    ],
+    "covers": {
+      "④行取值只能 0/1": [
+        "负例(没有④行)",
+        "负例(值=7 越界)"
+      ],
+      "排除咨询/说明语": [
+        "负例(说明行)"
+      ]
+    }
+  },
+  "tools/check-rescue-copy-drift.py": {
+    "crit": [
+      "rescue 分支与真身同构（AST 最小 if 节点）"
+    ],
+    "covers": {
+      "rescue 分支与真身同构（AST 最小 if 节点）": [
+        "system→sys",
+        "拼接符 \\n\\n→\\n"
+      ]
+    }
+  },
+  "tools/judge-red-cause-02.py": {
+    "crit": [
+      "红因分类 G/O/D/U"
+    ],
+    "covers": {
+      "红因分类 G/O/D/U": [
+        "应 D",
+        "应 U"
+      ]
+    }
+  },
+  "tools/judge-timer-liveness.py": {
+    "crit": [
+      "L1 timer enabled+active",
+      "L2 service 最近一次非 failed/timeout",
+      "L3 未收口存量收敛性"
+    ],
+    "covers": {
+      "L1 timer enabled+active": [
+        "负控 timer disabled"
+      ],
+      "L2 service 最近一次非 failed/timeout": [
+        "负控 service 连续失败",
+        "负控 超时被杀"
+      ],
+      "L3 未收口存量收敛性": [
+        "正例 全活"
+      ]
+    }
+  },
+  "tools/judge-stability.py": {
+    "crit": [
+      "连跑 N 次结论必须一致（抖动即红）"
+    ],
+    "covers": {
+      "连跑 N 次结论必须一致（抖动即红）": [
+        "负控 抖动命令"
+      ]
+    }
+  },
+  "tools/judge-selfcheck.py": {
+    "gap": "无 --self-test 入口（只能 --all-scripts 实跑）"
+  },
+  "tools/judge-selftest-all.py": {
+    "gap": "本身是总表，无自证样本；其覆盖由各成员判据承担"
+  },
+  "tools/judge-strength-census.py": {
+    "gap": "无 --self-test 入口"
+  },
+  "tools/judge-terminal-no-trace.py": {
+    "gap": "无 --self-test 入口"
+  },
+  "tools/judge-violation-log.py": {
+    "gap": "是台账命令（add/list/stats），不是判据"
+  },
+  "tools/judge-silent-noop.py": {
+    "crit": [
+      "N1 空转不得报成功",
+      "N2 note-append 必须真落台账",
+      "N3 flag 当取值必须非 0 退出"
+    ],
+    "covers": {
+      "N1 空转不得报成功": [
+        "负控 假成功样本"
+      ],
+      "N2 note-append 必须真落台账": [
+        "负控 假成功样本"
+      ],
+      "N3 flag 当取值必须非 0 退出": [
+        "负控 假成功样本"
+      ]
+    }
+  }
+}

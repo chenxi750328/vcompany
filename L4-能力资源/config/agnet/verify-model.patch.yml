@@ -1,0 +1,926 @@
+- id: llm-pi-ai
+  name: '@deepseek-ai/dsh-llm-pi-ai'
+  config:
+    providers:
+      cursor-sdk:
+        displayName: Cursor SDK（官方通道）
+        api: openai-completions
+        baseURL: http://127.0.0.1:45202/v1
+        streamIdleTimeoutMs: 1800000
+        retryPolicy:
+          mode: normal
+          maxRetries: 1
+          backoff:
+            initialDelayMs: 60000
+            maxDelayMs: 300000
+            jitterRatio: 0.2
+        headers:
+          Authorization: Bearer cursor-sdk-local
+        models:
+        - id: auto
+          name: Cursor Auto
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: grok-4.6
+          name: Cursor Grok 4.6
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: grok-4.6-xhigh
+          name: Grok 4.6 XHigh
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: composer-2.5
+          name: Composer 2.5
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: composer-latest
+          name: Composer Latest
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: claude-opus-5
+          name: Claude Opus 5
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+            max: max
+        - id: claude-sonnet-5
+          name: Claude Sonnet 5
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+            max: max
+        - id: claude-fable-5
+          name: Claude Fable 5
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+            max: max
+        - id: gpt-5.6
+          name: GPT-5.6
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+            max: max
+        - id: gpt-5.6-sol
+          name: GPT-5.6 Sol
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+            max: max
+        - id: gemini-3.7-flash
+          name: Gemini 3.7 Flash
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+            max: max
+        - id: grok-4.6-medium
+          name: Grok 4.6 Medium
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: grok-4.6-low
+          name: Grok 4.6 Low
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: grok-4.5
+          name: Grok 4.5
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: grok-4.5-medium
+          name: Grok 4.5 Medium
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: claude-opus-5-max
+          name: Claude Opus 5 Max
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+            max: max
+        - id: claude-sonnet-5-max
+          name: Claude Sonnet 5 Max
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+            max: max
+        - id: gpt-5.6-sol-max
+          name: GPT-5.6 Sol Max
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+            max: max
+        - id: gpt-5.6-luna
+          name: GPT-5.6 Luna
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+            max: max
+        - id: gemini-3.7-flash-medium
+          name: Gemini 3.7 Flash Medium
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+            max: max
+      ollama:
+        displayName: Local OLLAMA
+        api: openai-completions
+        baseURL: http://127.0.0.1:11434/v1
+        streamIdleTimeoutMs: 1800000
+        retryPolicy:
+          mode: normal
+          maxRetries: 1
+          backoff:
+            initialDelayMs: 60000
+            maxDelayMs: 300000
+            jitterRatio: 0.2
+        headers:
+          Authorization: Bearer ollama-local
+        defaultInput:
+        - text
+        - image
+        models:
+        - id: qwen3.8:27b-128k
+          name: Qwen3.8 27B (128K)
+          contextWindow: 131072
+          maxTokens: 16384
+          reasoningEfforts:
+            low: low
+            medium: medium
+            high: high
+        - id: qwen3:14b
+          name: Qwen3 14B (快)
+          contextWindow: 32768
+          maxTokens: 4096
+          reasoningEfforts:
+            low: low
+            medium: medium
+            high: high
+        - id: qwen3:8b
+          name: Qwen3 8B (最快)
+          contextWindow: 32768
+          maxTokens: 4096
+          reasoningEfforts:
+            low: low
+            medium: medium
+            high: high
+      flash-next:
+        displayName: Qwen3.8 Flash-Next（8092 · llama.cpp 旧档 · 未运行）
+        api: openai-completions
+        baseURL: http://127.0.0.1:8092/v1
+        streamIdleTimeoutMs: 1800000
+        retryPolicy:
+          mode: normal
+          maxRetries: 1
+          backoff:
+            initialDelayMs: 60000
+            maxDelayMs: 300000
+            jitterRatio: 0.2
+        headers:
+          Authorization: Bearer local
+        defaultInput:
+        - text
+        - image
+        models:
+        - id: qwen3.8-flash-next
+          name: Flash-Next 64K · llama.cpp 旧档（未运行）
+          contextWindow: 65536
+          maxTokens: 16384
+          reasoningEfforts:
+            low: low
+            medium: medium
+            high: high
+        - id: qwen3.8-flash-next-64k
+          name: Flash-Next 64K 双路 · llama.cpp 旧档（未运行）
+          contextWindow: 65536
+          maxTokens: 16384
+          reasoningEfforts:
+            low: low
+            medium: medium
+            high: high
+      strata:
+        displayName: Strata Flash-Next（本机 8080 · 256K · 视觉）
+        api: openai-completions
+        baseURL: http://127.0.0.1:8080/v1
+        streamIdleTimeoutMs: 1800000
+        retryPolicy:
+          mode: normal
+          maxRetries: 1
+          backoff:
+            initialDelayMs: 60000
+            maxDelayMs: 300000
+            jitterRatio: 0.2
+        headers:
+          Authorization: Bearer local
+        defaultInput:
+        - text
+        - image
+        models:
+        - id: qwen3.8-flash-next-q2_0
+          name: Strata Flash-Next 256K（Q2_0 · 视觉 · KV int8 流式）
+          contextWindow: 262144
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: qwen3.8-flash-next-q2_0-128k
+          name: Strata Flash-Next 128K（省内存档 · 视觉）
+          contextWindow: 131072
+          maxTokens: 16384
+          reasoningEfforts:
+            low: low
+            medium: medium
+            high: high
+      cursor-bridge:
+        displayName: Cursor 模型层桥
+        api: openai-completions
+        baseURL: http://127.0.0.1:45201/v1
+        streamIdleTimeoutMs: 1800000
+        retryPolicy:
+          mode: normal
+          maxRetries: 1
+          backoff:
+            initialDelayMs: 60000
+            maxDelayMs: 300000
+            jitterRatio: 0.2
+        headers:
+          Authorization: Bearer cursor-bridge-local
+        models:
+        - id: composer-2.5
+          name: Cursor Composer 2.5
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: composer-2.5-fast
+          name: Cursor Composer 2.5 Fast
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: cursor-grok-4.5-high
+          name: Cursor Grok 4.5 High
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: cursor-grok-4.5-medium
+          name: Cursor Grok 4.5 Medium
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: cursor-grok-4.6-high
+          name: Cursor Grok 4.6 High
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: cursor-grok-4.6-medium
+          name: Cursor Grok 4.6 Medium
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: cursor-grok-4.6-low
+          name: Cursor Grok 4.6 Low
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: cursor-grok-4.6-xhigh
+          name: Cursor Grok 4.6 XHigh
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: cursor-grok-4.6-xhigh-fast
+          name: Cursor Grok 4.6 XHigh Fast
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: glm-5.2-high
+          name: Cursor GLM 5.2 High
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: glm-5.2-max
+          name: Cursor GLM 5.2 Max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: kimi-k3-high
+          name: Cursor Kimi K3 High
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: kimi-k3-max
+          name: Cursor Kimi K3 Max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: kimi-k2.7-code
+          name: Cursor Kimi K2.7 Code
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            high: high
+        - id: claude-opus-5-thinking-high
+          name: Claude Opus 5 Thinking High
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+        - id: claude-opus-5-high
+          name: Claude Opus 5 High
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+        - id: claude-sonnet-5-thinking-high
+          name: Claude Sonnet 5 Thinking High
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+        - id: claude-fable-5-thinking-high
+          name: Claude Fable 5 Thinking High
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+        - id: gpt-5.6-sol-high
+          name: GPT-5.6 Sol High
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+        - id: gpt-5.6-luna-high
+          name: GPT-5.6 Luna High
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+        - id: gpt-5.3-codex-high
+          name: GPT-5.3 Codex High
+          contextWindow: 400000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+        - id: gemini-3.7-flash-high
+          name: Gemini 3.7 Flash High
+          contextWindow: 1000000
+          maxTokens: 32768
+          reasoningEfforts:
+            high: high
+      cursor:
+        displayName: Cursor CLI
+        api: openai-completions
+        baseURL: http://127.0.0.1:45200/v1
+        streamIdleTimeoutMs: 1800000
+        retryPolicy:
+          mode: normal
+          maxRetries: 1
+          backoff:
+            initialDelayMs: 60000
+            maxDelayMs: 300000
+            jitterRatio: 0.2
+        headers:
+          Authorization: Bearer cursor-local
+        models:
+        - id: cursor-auto
+          name: cursor-auto
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-4-sonnet
+          name: cursor-claude-4-sonnet
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-4.5-sonnet
+          name: cursor-claude-4.5-sonnet
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-4.6-opus-max
+          name: cursor-claude-4.6-opus-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-fable-5-1-max
+          name: cursor-claude-fable-5-1-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-fable-5-1-thinking-max
+          name: cursor-claude-fable-5-1-thinking-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-fable-5-max
+          name: cursor-claude-fable-5-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-fable-5-thinking-max
+          name: cursor-claude-fable-5-thinking-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-haiku-5-5-max
+          name: cursor-claude-haiku-5-5-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-haiku-5-5-thinking-max
+          name: cursor-claude-haiku-5-5-thinking-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-opus-4-7-max
+          name: cursor-claude-opus-4-7-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-opus-4-7-thinking-max
+          name: cursor-claude-opus-4-7-thinking-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-opus-4-8-max
+          name: cursor-claude-opus-4-8-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-opus-4-8-thinking-max
+          name: cursor-claude-opus-4-8-thinking-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-opus-5-5-max
+          name: cursor-claude-opus-5-5-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-opus-5-thinking-max
+          name: cursor-claude-opus-5-thinking-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-sonnet-5-5-max
+          name: cursor-claude-sonnet-5-5-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-sonnet-5-max
+          name: cursor-claude-sonnet-5-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-claude-sonnet-5-thinking-max
+          name: cursor-claude-sonnet-5-thinking-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-composer-2.5
+          name: cursor-composer-2.5
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gemini-3-flash
+          name: cursor-gemini-3-flash
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gemini-3.1-pro
+          name: cursor-gemini-3.1-pro
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gemini-3.5-flash
+          name: cursor-gemini-3.5-flash
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gemini-3.6-flash-minimal
+          name: cursor-gemini-3.6-flash-minimal
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-glm-5.2-max
+          name: cursor-glm-5.2-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5-mini
+          name: cursor-gpt-5-mini
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.1
+          name: cursor-gpt-5.1
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.2
+          name: cursor-gpt-5.2
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.3-codex
+          name: cursor-gpt-5.3-codex
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.4-mini-none
+          name: cursor-gpt-5.4-mini-none
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.4-nano-none
+          name: cursor-gpt-5.4-nano-none
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.5-none
+          name: cursor-gpt-5.5-none
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.6-luna-max
+          name: cursor-gpt-5.6-luna-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.6-luna-none
+          name: cursor-gpt-5.6-luna-none
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.6-sol-max
+          name: cursor-gpt-5.6-sol-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.6-sol-none
+          name: cursor-gpt-5.6-sol-none
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.6-terra-max
+          name: cursor-gpt-5.6-terra-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-gpt-5.6-terra-none
+          name: cursor-gpt-5.6-terra-none
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-kimi-k2.7-code
+          name: cursor-kimi-k2.7-code
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-kimi-k3-max
+          name: cursor-kimi-k3-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-muse-spark-1.3-max
+          name: cursor-muse-spark-1.3-max
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+        - id: cursor-muse-spark-1.3-minimal
+          name: cursor-muse-spark-1.3-minimal
+          contextWindow: 200000
+          maxTokens: 16384
+          reasoningEfforts:
+            'off': none
+            low: low
+            medium: medium
+            high: high
+          compat:
+            supportsReasoningEffort: true
+- id: agent-default-model
+  name: '@deepseek-ai/dsh-agent-default-model'
+  config:
+    provider: cursor-sdk
+    model: auto
+- insert:
+  - id: preset-vcompany-chenxiaojiu-dp
+    name: '@deepseek-ai/dsh-agent-preset'
+    config:
+      id: vcompany-chenxiaojiu-dp
+      name: vcompany·陈小九-DP (dp)
+      description: 'vcompany 分身「陈小九-DP」｜DSH 基础设施健康（分身）｜scope: infra,dsh,systemd,gpu,ports｜后端:
+        auto（任务 tier × 成本）'
+      plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: '身份（AGNET 渲染 · 复算 2026-10-10 17:00，真源 config/agnet/chenxiaojiu.agnet.yaml）：
+
+            - 席位：总裁个人助理（兼任公司 VP）｜编制对应：陈方笑（飞书组织对应席位；账号待绑，见 WO-REV-AG分工与身份 §4）
+
+            - 项目责任：SmartAG 项目经理（PM）
+
+            - 后端能力集（可扩展）：strata(local,0), ollama(local,0), deepseek(api,现金成本（总裁 2026-10-09：v4-pro
+            太贵，高级档走 Cursor 订阅）), cursor-cli(cli,0), cursor-sdk(sdk-gateway,0), cursor-brg(bridge,0)
+
+            - 后端选择：按任务 tier × 成本自动选后端：探针/复算→本地零成本；短文本→本地 flash；复杂推理→Cursor 订阅高级档；DeepSeek
+            仅当 Cursor 不可用；27B 仅在 Strata 空闲时
+
+            - 编排能力：其他 AG（session_send 到已注册会话）; 子 AG（subagent / subagent_model / workflow
+            fan-out）; AGNET 席位（cog-auditor 复算席）
+
+            - 当前分身：DP（DSH 基础设施健康（分身））｜台账 actor：chenxiaojiu/DP
+
+            - 红线：§15：不自签裁决、不代答、不自我质检、不自行建单; 不写 /home/cx/vcompany（只读分析）'
+      - id: agent-instructions
+        name: '@deepseek-ai/dsh-agent-instructions'
+        config:
+          maxBytes: 65536

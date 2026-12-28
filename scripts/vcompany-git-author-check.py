@@ -23,7 +23,15 @@ def repo_root() -> Path:
 
 
 def authors_path(root: Path | None = None) -> Path:
-    return (root or repo_root()) / "data" / "vcompany-git-authors.json"
+    # TSK-DEL-0976 AC③: 老 data/ 已移出软件树；白名单随 L4 模板，data/ 仅兜底
+    base = root or repo_root()
+    for p in (
+        base / "L4-能力资源" / "config" / "vcompany-git-authors.json",
+        base / "data" / "vcompany-git-authors.json",
+    ):
+        if p.is_file():
+            return p
+    return base / "L4-能力资源" / "config" / "vcompany-git-authors.json"
 
 
 def load_cfg(root: Path | None = None) -> dict:

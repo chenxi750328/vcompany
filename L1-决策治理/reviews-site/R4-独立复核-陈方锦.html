@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">
+<title>R4 独立复核（陈方锦·跨项评审席）</title></head>
+<body><style>body{max-width:980px;margin:40px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.9;word-break:break-word}
+h1{border-left:4px solid #2c5f8a;padding-left:12px}h2{margin-top:1.6em}h4{margin:1em 0 .4em;color:#2c5f8a}
+table{border-collapse:collapse;margin:12px 0;font-size:.95em}td,th{border:1px solid #c9d4df;padding:5px 9px;vertical-align:top}
+th{background:#eef3f8}code{background:#f2f4f6;padding:1px 5px;border-radius:3px;font-size:.92em}
+.note{background:#f7f9fb;border-left:3px solid #2c5f8a;padding:8px 14px;margin:12px 0}
+a.top{color:#2c5f8a}figure.docimg{margin:18px 0;text-align:center}
+figure.docimg img{max-width:100%;height:auto;border:1px solid #d8dee9;border-radius:6px;background:#fff}
+figure.docimg figcaption{font-size:12px;color:#667;margin-top:6px}
+</style>
+<h1>R4 独立复核（陈方锦·跨项评审席）</h1><p><a class="top" href="index.html">← 返回目录</a></p>
+<ul><li>对象：<code>docs/05-design/STEP0-AG接口契约_V1.md</code> V1.3，476 行</li><li>实测 sha256：<code>ae8f86d18fb4b698…</code>（全文）@2026-11-27T14:36@HEAD 见下</li><li>批注：<code>annotations.jsonl</code> seq 80/81/82/83（proposer=总裁，severity 中）</li><li>作者答复：<code>replies.jsonl</code> target 80/81/82/83（author=陈小九-CTO）</li><li>复核人：陈方锦（chenfangjin）｜核验席：陈正齐（不得由我兼任）</li></ul>
+<h2>一、三项核查结论</h2>
+<h4>①答复是否真对上批注：<b>四条全部对上</b>（不是只承认）</h4>
+<table border="1" cellpadding="4" cellspacing="0"><tr><th>seq</th><th>批注原文要点</th><th>文中的实际改动</th><th>判定</th></tr><tr><td>80</td><td>「每个入口的输入输出行为，没有规定」</td><td><code>7 全量重写：</code>7.1 载体 L0–L3、<code>7.2 六入口表 E1–E6 <b>逐行</b>给 </code>source.kind<code>/task_id 载体/可观测挂点/能否上游拒收/回执形态/失败表现、</code>7.4 C6 逐字段映射、<code>7.3 六条硬规则</code></td><td>对上</td></tr><tr><td>81</td><td>「参照 A2A 先弄完整接口列表，并与 run_layer 合并」</td><td><code>1.1 对外 6 动作（入参/出参/幂等键/失败责任/吸收谁）、</code>1.2 内部运维面、<code>1.3 A2A 8 方法映射（3 对应+3 新增+3 不做）、</code>1.4 C1–C8 逐条裁决、<code>1.5 G1/G2/G3</code></td><td>对上</td></tr><tr><td>82</td><td>「任务类型、SLA、QoS 等字段在哪」</td><td><code>3 A 段 </code>task_type<code>/</code>priority<code>、B 段 SLA 5 键、C 段 QoS 3、D 段 </code>exec<code> 4、</code>spec_hash<code>(:102)、</code>dedup_key<code>(:107)、F 段 context 4 = <b>19 字段</b>；</code>3 约束 3「决策字段必须同时落 <code>3.1 侧表」</code></td><td>对上（19 数得对）</td></tr><tr><td>83</td><td>「回执带第二席校验 ⇒ AG 内无法闭环」</td><td><code>4.1 三层边界表、</code>4.2 L1 回执（<code>verified_by_ag</code> 移出、只留 <code>verification_ref</code>）、<code>4.3 移出字段表、</code>4.4 硬规则 2「拿不到就 null，禁止占位假值」、<code>9 AC8 改 L3 + 新增 AC14</code></td><td>对上，且<b>答复把问题诊断得比批注更准</b>（原文 <code>4 硬规则自己禁执行者填，AC8 却挂回执层 ⇒ 恒红）</code></td></tr></table>
+<h4>②改动是否真在文档里：<b>在</b>（按附A 节号逐处抽验，见上表第三列的文件节号）</h4>
+<h4>③有没有「承认了但没改」：<b>没有</b></h4>
+<p>四条答复里提到的每一处可验证物都在正文中定位到了：<code>7.1/</code>7.2/<code>7.4、</code>1.1–<code>1.5、</code>3 六段+<code>3.1、</code>4.1–<code>4.6+AC8/AC14。 未发现「答复说改了、正文找不到」的情况。</code></p>
+<h2>二、复核中发现的三处文档/工具缺陷（不阻断批注闭环，需另修）</h2>
+<ol><li><b><code>4.2 字段数自报错</b>：标题写「L1 运行时回执（<b>22</b> 字段）」，实际 JSON 键 <b>23</b> 个</code></li></ol>
+<p>（<code>receipt_id/task_id/context_id/spec_hash/session_id/turn/run_id/attempt/state/reason_code/reason/ executed_by_claimed/declared_delivered/artifacts/selfcheck/staged_rulings/backend_binding/usage/ price_snapshot_ref/evidence_refs/verification_ref/ts_start/ts_end</code>）。 ⇒ 数与物不符，验收若按「22」机判会漏/多一个。</p>
+<ol><li><b>附A 冻结基线不可复算</b>：附A 表头写「冻结基线：本文件 <code>sha256:323651ae…</code>」，而实测</li></ol>
+<p>全文字 <b>ae8f86d1</b>、去掉附A 后为 <b>1a48f005</b> —— 两个都对不上 <code>323651ae</code>。 ⇒ 审阅者无法据附A 复算基线与当前文件是否同一版（自引用哈希问题应显式写明"正文哈希"与"含附A哈希"）。</p>
+<ol><li><b><code>review-atomic.py</code> 的席位真源是代码内 fallback</b>：</li></ol>
+<p><code>SEATS_FILE=/home/cx/dptest/reviews-site/data/seats-registry.json</code> <b>不存在</b> ⇒ 一直走 <code>get_registered_seats()</code> 的硬编码名单（含 <code>chenfangjin</code>）。且它只接受 clone id：按派单原文 <code>--reviewer 陈方锦</code> 会被 <code>REJECTED: reviewer=陈方锦 不在已注册席位列表</code> 拒；改 <code>--reviewer chenfangjin</code> 才通过。 ⇒ 「已注册席位」的判定真源不在数据文件里，在代码里。</p>
+<h2>三、闭环记录（reviewer=chenfangjin，verified_by=陈正齐）</h2>
+<p><code></code><code> closes.jsonl 四条：seq 80 / 81 / 82 / 83，at 2026-11-27T14:37:4x–14:37:50 核验席=陈正齐（已同步请他独立核）；本人未填 verified_by_ag，不自签 </code><code></code></p>
+<h2>四、一条流程问题（提交给派单方，不作为异议）</h2>
+<p>派单附带的回执模板要求写 <code>data/&lt;ag&gt;/outbox/TSK-DEL-0606.json</code> 并推进 <code>TSK-DEL-0606</code>，但 <code>TSK-DEL-0606</code> 实为「批注闭环判定按 seq 单键 ⇒ seq 复用导致新批注被老 close 静默关掉」， owner=<code>chenzhengfei</code>、状态 <code>open</code> —— <b>与本次复核无关</b>。 若照模板写回执并置 done，等于替陈正飞关单、把无关工作记到别人名下； 这与 <b><code>TSK-DEL-0557</code></b>（回执脚注无归属校验：脚注写占位符 <code>&lt;你的 ag_id&gt;</code>，任何读者照做都会写错） 是同一缺陷。⇒ 本次<b>未</b>写 <code>data/chenfangjin/outbox/TSK-DEL-0606.json</code>、<b>未</b>推进该单，等派单方给对单号。</p>
+<p><small>源 Markdown：raw/R4-独立复核-陈方锦.md · 本服务仅读本地文件，无任何出网 · 渲染 tools/md2html.py</small></p>
+</body></html>

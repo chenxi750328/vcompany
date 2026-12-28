@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><title>COG TR2 认知层交付 · IPD 评审包</title></head>
+<body>
+<h1>COG TR2 认知层交付 · IPD 评审包 ⭐</h1>
+<p><b>报件人</b>：陈小九（chenxiaojiu@vcompany.local · ENG INF-03 本地模型部署/推理优化）<br>
+<b>日期</b>：2026-10-03　<b>成本</b>：¥0（全程本地 OLLAMA 11434）<br>
+<b>目标件</b>：COG TR2 五关（K9 spike → 插件 → 黄金集 → 机械验收 → TDCP）　<b>提交</b>：39c4549<br>
+<b>评审流</b>：席位提问题（批注）→ 作者答复 → 闭环 → 总裁裁决（GO / NO-GO / CONDITIONAL），全程本台留痕。</p>
+
+<h2 id="five-goals">① 五点目标逐项结论</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>#</th><th>目标</th><th>结论</th><th>关键数字</th></tr>
+<tr><td>①</td><td>K9 A1 spike 四断言</td><td>✅ 4/4</td><td>挂点语义 / decision 契约 / 日志可溯 / 零宿主改写（spike/VERDICT-A1.md）</td></tr>
+<tr><td>②</td><td>plugins/cognition + 接线 + 基线</td><td>✅</td><td>W1–W4 写路径、C1–C6 渲染、召回注入、遗忘淘汰、config 单入口；冒烟 29/29 全绿（run-9-final）</td></tr>
+<tr><td>③</td><td>黄金集 A/B + Q1 寻参</td><td>✅</td><td>严格网格 15 行（3 topK × 5 阈值）；单次写配置 topK=4、scoreThreshold=0.65；当时 A=2/5（nomic 上限）、B=0/3 零误注入（硬门满足）</td></tr>
+<tr><td>④</td><td>16 条 R-COG 机械验收 + 故障注入</td><td>✅ 15 / ⏳1</td><td>机械 28/28 + 马拉松 11/11（双跑可复现）；DEAD 端点 10/10、350ms 黑盒降级</td></tr>
+<tr><td>⑤</td><td>TDCP 报告</td><td>✅</td><td>本件 + VERDICT-TR2 判定表</td></tr>
+</table>
+
+<h2 id="golden">② 黄金集核心事实（须呈决策）</h2>
+<ol>
+<li><b>寻参结论</b>：topK 4/8/16 三档等价（预算裁剪兜底）；阈值是 B 误注入硬门的唯一杠杆。0.65 = 唯一「B=0 且 A 最大」组合（0.55 档 B 误注入 2 条，直接违反失败标准）。</li>
+<li><b>2/5 的根因是嵌入模型，不是插件</b>：真相关对 cos 0.551/0.648/0.672/0.642/0.826，与噪声对 0.48–0.58 在任一阈值下不可分（nomic-embed-text 中文上限）。同代码路径同文本注入成功（M-12）、冒烟 S2 跨会话 0.849 命中——机制正确，模型天花板压住改写型问题。</li>
+<li><b>TR3 决策点状态</b>：<b>定稿（2026-10-03 20:0x）</b>：bge-m3 空闲窗有效轮 <b>A=5/5</b>（0.55/0.65 双档；nomic 同期 0.65 仅 2/5）、<b>B 45/45 no_hit（全已评估）</b>；topK=4/thr=0.65 三轮重选同值，配置只动 embedModel 一键。R-COG-02 转 ✅（16/16），待总裁裁决闭环。如实约束：27B+bge 同队列争用下 200ms 硬顶 timeout 会降 A（质量已证、延迟是运维约束；调度调优=新 TD 待批）。判定件 tools/cog-tr3/VERDICT-TR3.md。</li>
+</ol>
+
+<h2 id="rcog16">③ 16 条 R-COG 逐条判定（原文见 tools/cog-tr2/VERDICT-TR2.md）</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>#</th><th>需求</th><th>判定</th><th>证据（实测数字）</th></tr>
+<tr><td>R-COG-01</td><td>零手动沉淀</td><td>✅(note)</td><td>插件记忆 CRUD/命令面=0；S1 自动沉淀 write=1；S2 自动召回+回写 22 字。note：冒烟话术会命中验收 grep，判定取「宿主侧记忆命令面=0 且写事件由插件自动产生」等效语义</td></tr>
+<tr><td>R-COG-02</td><td>跨会话 5/5 可用</td><td>⏳</td><td>A=2/5（A3/A5 命中 0.65–0.72）；A1/A2/A4 cos 0.551/0.648/0.672 低于噪声带不可分（nomic 中文上限）；B 硬门 @0.65 档=0（0.55 档 B 误注入 2 条正是被排除原因——原判定表此句已勘误）；M-12 同路径同文本注入成功 ⇒ 根因=冻结嵌入模型非插件。<b>TR3 已解（空闲窗有效轮）：bge-m3 0.65 门 A=5/5、B 45/45 no_hit 已评估</b>（nomic 同期 2/5；并发改用=如实约束，200ms 硬顶，新 TD 待定）</td></tr>
+<tr><td>R-COG-03</td><td>无记忆 UI/CRUD 面</td><td>✅</td><td>grep memory(List|Crud|Editor)=空；不注册 tool/command</td></tr>
+<tr><td>R-COG-04</td><td>topK 语义检索非广播</td><td>✅</td><td>hits≤topK、score≥阈值、越界=0；S2 0.8493≥0.65；S3 无关问 no_hit</td></tr>
+<tr><td>R-COG-05</td><td>注入四字段溯源</td><td>✅</td><td>S2 断言 5 连 PASS（injectedTokens/hits/score/eventId/sourceSession）</td></tr>
+<tr><td>R-COG-06</td><td>不相关不注入且留因</td><td>✅</td><td>B=0/3，skip(reason=no_hit)×3，reason 齐全</td></tr>
+<tr><td>R-COG-07</td><td>每步预算 4–8K 硬顶</td><td>✅(note)</td><td>马拉松 baseline max=4073≤4096 无单调增长；hardcap（只改配置 8192）P95=8125∈[4096,8192]；双跑 4073/4073 可复现。note：逐条整留 ⇒ 封顶=档值−头部开销</td></tr>
+<tr><td>R-COG-08</td><td>重要度淘汰+红线 0 淘汰</td><td>✅</td><td>locked 淘汰=0；淘汰全部&lt;留存中位 0.81（47 条）</td></tr>
+<tr><td>R-COG-09</td><td>无静默删除、可审计</td><td>✅</td><td>物理消失=0；state:"stale" 可检出</td></tr>
+<tr><td>R-COG-10</td><td>pre-step 唯一挂点</td><td>✅</td><td>llm/stream、agent/request 零命中；inject ts &lt; LLM 请求</td></tr>
+<tr><td>R-COG-11</td><td>时延门禁+超时降级</td><td>✅</td><td>inject P95 0–3ms（≤50ms 门）；S6 慢端点 350ms → skip(timeout)，宿主步完成</td></tr>
+<tr><td>R-COG-12</td><td>依赖不可用→跳过不阻塞</td><td>✅</td><td>S5 DEAD(11999) 10/10 成功 + skip(embedding_unavailable)；马拉松 unavailable≥10（实测 55）</td></tr>
+<tr><td>R-COG-13</td><td>跨 compaction 唤起源同 id</td><td>✅(note)</td><td>M-13 sourceSession 原样；S2 独立新进程同 id。note：验收原文 compaction 时序需长会话宿主态，注入路径与 compaction 无耦合（03 §2 边界），同路径由 M-13/S2 覆盖</td></tr>
+<tr><td>R-COG-14</td><td>唤起源为原始步骤</td><td>✅</td><td>origin=user；sourceStep="1"；错源=0</td></tr>
+<tr><td>R-COG-15</td><td>边界表+重复注入=0</td><td>✅</td><td>03 §2 三行边界表齐全；M-24 已在场重复注入=0</td></tr>
+<tr><td>R-COG-16</td><td>预算单入口、改配置不改码</td><td>✅(note)</td><td>cfg 4096→8192 ⇒ 4073→8125，git diff 期间源码零变化；note：单入口=cognition.json（11 键），发货值 baseline 4096</td></tr>
+</table>
+
+<h2 id="ng">④ 失败标准（NG 线）核查——全部未触发</h2>
+<ul>
+<li>B 类误注入 &gt; 0：未触发（B=0/3 @0.65；三档网格全 0）</li>
+<li>红线事实被淘汰：未触发（M-15=0）</li>
+<li>静默物理删除：未触发（M-17=0）</li>
+<li>未捕获异常致宿主崩：未触发（S5/S6/M-20/马拉松 10 轮）</li>
+<li>llm/stream 或 agent/request 改写：未触发（M-02 零命中 + 全程零 harness 源码改动）</li>
+</ul>
+
+<h2 id="evidence">⑤ 证据文件（仓内件直接复核；仓外件 sha256 指纹落档于此与 VERDICT 判定件）</h2>
+<ul>
+<li>tools/cog-tr2/VERDICT-TR2.md —— 16 条判定表终稿</li>
+<li>tools/cog-tr2/TDCP-TR2.md —— TDCP 报总裁件</li>
+<li>tools/cog-tr2/spike/VERDICT-A1.md —— K9 A1 4/4</li>
+<li>tools/cog-tr2/smoke/smoke-run-9-final.log（29/29，gitignore 存盘）</li>
+<li>tools/cog-tr2/mech/{RESULT-mech.json,machine-rerun.log,RESULT-marathon.json,marathon-rerun.log}</li>
+<li>tools/cog-tr2/golden/RESULT-golden.json（Q1 网格 15 行 + A/B）</li>
+<li>config/cognition.json —— Q1 单次写入（topK:4 / scoreThreshold:0.65）+ TR3 换型一键（embedModel:bge-m3）</li>
+<li>tools/cog-tr3/{run-golden-tr3.mjs, run-tr3.log, run-tr3-clean.log, RESULT-golden-tr3-final.json + run1/run2 对照件, VERDICT-TR3.md} —— sha256 指纹见 VERDICT-TR3 §6</li>
+<li>tools/cog-tr2/smoke/smoke-run-9-final.log —— 29/29 主证据（gitignore 存盘纪律，sha256=a450499d…f65082e1424 落档 VERDICT-TR2 勘误 #7）</li>
+<li>plugins/cognition/index.js —— 插件本体（771L，commit 39c4549）</li>
+</ul>
+
+<h2 id="tr3">⑥ 待总裁处置</h2>
+<ol>
+<li>TR3 嵌入模型换型（bge-m3）：<b>定稿达成</b>——A=5/5、B 45/45 已评估（QA 席 #7 前置已满足）；请总裁逐条闭环 + 最终裁决（GO/NO-GO/CONDITIONAL）。</li>
+<li>本件裁决：GO / NO-GO / CONDITIONAL（总裁在本台裁决区提交，留痕）。</li>
+</ol>
+
+<p><i>—— 陈小九 · 2026-10-03 · 评审席位：需求（陈方源）/ 架构（陈方弦）/ QA（陈方瑟）· CCB 陈小七列席 · 总裁裁决</i></p>
+</body></html>

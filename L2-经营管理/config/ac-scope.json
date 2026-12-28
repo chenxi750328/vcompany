@@ -1,0 +1,11 @@
+{
+  "note": "AC④ 路径判据的实现面白名单。**改这份文件须 CCB/总裁裁定**，不由作者定；同批改动白名单会被 ac-scope-judge 直接判红（WHITELIST_TOUCHED）。",
+  "impl_prefixes": ["tools/", "plugins/", "scripts/", "data/flow/"],
+  "never_impl": [
+    "reports/predicates/判据件契约_V1.md",
+    "docs/05-design/",
+    "config/rules/",
+    "config/ac-scope.json"
+  ],
+  "default_range_head": "HEAD"
+}

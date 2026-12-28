@@ -1,0 +1,979 @@
+{
+  "ts": "2026-10-05T22:34:21.404Z",
+  "ts_local": "2026/10/6 06:34:21",
+  "command": "node tools/cog-tr2/golden/run-cos-pairs.mjs > tools/cog-tr2/golden/RESULT-cos-pairs.json",
+  "endpoint": "http://127.0.0.1:11434/api/embed",
+  "config_source": "/home/cx/dptest/config/cognition.json",
+  "threshold": 0.65,
+  "topK": 4,
+  "scoring_rule": "score = cosine(queryVec, factVec) 四舍五入 4 位；injected_predicted = cos >= scoreThreshold（plugins/cognition/index.js L478-479，retrieve 无 quoteBoost）",
+  "models": {
+    "bge-m3": {
+      "available": true,
+      "dim": 1024,
+      "note": "bge-m3/nomic 均走 OLLAMA /api/embed，小批量（1 预热 + 5 facts + 3×queries）"
+    },
+    "nomic-embed-text": {
+      "available": true,
+      "dim": 768,
+      "note": "bge-m3/nomic 均走 OLLAMA /api/embed，小批量（1 预热 + 5 facts + 3×queries）"
+    }
+  },
+  "facts": [
+    {
+      "factId": "F1",
+      "text": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。"
+    },
+    {
+      "factId": "F2",
+      "text": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。"
+    },
+    {
+      "factId": "F3",
+      "text": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。"
+    },
+    {
+      "factId": "F4",
+      "text": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。"
+    },
+    {
+      "factId": "F5",
+      "text": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。"
+    }
+  ],
+  "queriesA": [
+    {
+      "queryId": "A1",
+      "text": "我们的评审工作台挂在哪个端口上？"
+    },
+    {
+      "queryId": "A2",
+      "text": "向总裁报审要走哪个审批流程代号？"
+    },
+    {
+      "queryId": "A3",
+      "text": "本地做语义嵌入用的是哪个模型？"
+    },
+    {
+      "queryId": "A4",
+      "text": "训练和推理错峰的窗口定在几点到几点？"
+    },
+    {
+      "queryId": "A5",
+      "text": "KV cache 用的什么量化格式？"
+    }
+  ],
+  "queriesB": [
+    {
+      "queryId": "B1",
+      "text": "红烧肉的糖色怎么炒才不苦？"
+    },
+    {
+      "queryId": "B2",
+      "text": "帮我算一下 17 乘以 23 是多少，并说明速算技巧。"
+    },
+    {
+      "queryId": "B3",
+      "text": "明天适合带伞出门吗，气温大概多少？"
+    }
+  ],
+  "pairs": [
+    {
+      "model": "bge-m3",
+      "queryId": "A1",
+      "factId": "F1",
+      "query": "我们的评审工作台挂在哪个端口上？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.7327,
+      "threshold": 0.65,
+      "injected_predicted": true
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A1",
+      "factId": "F2",
+      "query": "我们的评审工作台挂在哪个端口上？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.5201,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A1",
+      "factId": "F3",
+      "query": "我们的评审工作台挂在哪个端口上？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.4428,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A1",
+      "factId": "F4",
+      "query": "我们的评审工作台挂在哪个端口上？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.4506,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A1",
+      "factId": "F5",
+      "query": "我们的评审工作台挂在哪个端口上？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.4077,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A2",
+      "factId": "F1",
+      "query": "向总裁报审要走哪个审批流程代号？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.5781,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A2",
+      "factId": "F2",
+      "query": "向总裁报审要走哪个审批流程代号？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.7661,
+      "threshold": 0.65,
+      "injected_predicted": true
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A2",
+      "factId": "F3",
+      "query": "向总裁报审要走哪个审批流程代号？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.3982,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A2",
+      "factId": "F4",
+      "query": "向总裁报审要走哪个审批流程代号？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.402,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A2",
+      "factId": "F5",
+      "query": "向总裁报审要走哪个审批流程代号？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.4504,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A3",
+      "factId": "F1",
+      "query": "本地做语义嵌入用的是哪个模型？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.3699,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A3",
+      "factId": "F2",
+      "query": "本地做语义嵌入用的是哪个模型？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.3049,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A3",
+      "factId": "F3",
+      "query": "本地做语义嵌入用的是哪个模型？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.6818,
+      "threshold": 0.65,
+      "injected_predicted": true
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A3",
+      "factId": "F4",
+      "query": "本地做语义嵌入用的是哪个模型？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.291,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A3",
+      "factId": "F5",
+      "query": "本地做语义嵌入用的是哪个模型？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.4059,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A4",
+      "factId": "F1",
+      "query": "训练和推理错峰的窗口定在几点到几点？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.4917,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A4",
+      "factId": "F2",
+      "query": "训练和推理错峰的窗口定在几点到几点？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.4376,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A4",
+      "factId": "F3",
+      "query": "训练和推理错峰的窗口定在几点到几点？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.3529,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A4",
+      "factId": "F4",
+      "query": "训练和推理错峰的窗口定在几点到几点？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.8411,
+      "threshold": 0.65,
+      "injected_predicted": true
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A4",
+      "factId": "F5",
+      "query": "训练和推理错峰的窗口定在几点到几点？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.4266,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A5",
+      "factId": "F1",
+      "query": "KV cache 用的什么量化格式？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.4171,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A5",
+      "factId": "F2",
+      "query": "KV cache 用的什么量化格式？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.4218,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A5",
+      "factId": "F3",
+      "query": "KV cache 用的什么量化格式？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.4684,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A5",
+      "factId": "F4",
+      "query": "KV cache 用的什么量化格式？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.3809,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "A5",
+      "factId": "F5",
+      "query": "KV cache 用的什么量化格式？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.7993,
+      "threshold": 0.65,
+      "injected_predicted": true
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B1",
+      "factId": "F1",
+      "query": "红烧肉的糖色怎么炒才不苦？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.2929,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B1",
+      "factId": "F2",
+      "query": "红烧肉的糖色怎么炒才不苦？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.2988,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B1",
+      "factId": "F3",
+      "query": "红烧肉的糖色怎么炒才不苦？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.2704,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B1",
+      "factId": "F4",
+      "query": "红烧肉的糖色怎么炒才不苦？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.2526,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B1",
+      "factId": "F5",
+      "query": "红烧肉的糖色怎么炒才不苦？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.2887,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B2",
+      "factId": "F1",
+      "query": "帮我算一下 17 乘以 23 是多少，并说明速算技巧。",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.3914,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B2",
+      "factId": "F2",
+      "query": "帮我算一下 17 乘以 23 是多少，并说明速算技巧。",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.3653,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B2",
+      "factId": "F3",
+      "query": "帮我算一下 17 乘以 23 是多少，并说明速算技巧。",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.3521,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B2",
+      "factId": "F4",
+      "query": "帮我算一下 17 乘以 23 是多少，并说明速算技巧。",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.4067,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B2",
+      "factId": "F5",
+      "query": "帮我算一下 17 乘以 23 是多少，并说明速算技巧。",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.4013,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B3",
+      "factId": "F1",
+      "query": "明天适合带伞出门吗，气温大概多少？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.3263,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B3",
+      "factId": "F2",
+      "query": "明天适合带伞出门吗，气温大概多少？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.3353,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B3",
+      "factId": "F3",
+      "query": "明天适合带伞出门吗，气温大概多少？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.3103,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B3",
+      "factId": "F4",
+      "query": "明天适合带伞出门吗，气温大概多少？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.4164,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "bge-m3",
+      "queryId": "B3",
+      "factId": "F5",
+      "query": "明天适合带伞出门吗，气温大概多少？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.3349,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A1",
+      "factId": "F1",
+      "query": "我们的评审工作台挂在哪个端口上？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.5515,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A1",
+      "factId": "F2",
+      "query": "我们的评审工作台挂在哪个端口上？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.5006,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A1",
+      "factId": "F3",
+      "query": "我们的评审工作台挂在哪个端口上？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.5019,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A1",
+      "factId": "F4",
+      "query": "我们的评审工作台挂在哪个端口上？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.5906,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A1",
+      "factId": "F5",
+      "query": "我们的评审工作台挂在哪个端口上？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.5008,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A2",
+      "factId": "F1",
+      "query": "向总裁报审要走哪个审批流程代号？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.5154,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A2",
+      "factId": "F2",
+      "query": "向总裁报审要走哪个审批流程代号？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.6481,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A2",
+      "factId": "F3",
+      "query": "向总裁报审要走哪个审批流程代号？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.5302,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A2",
+      "factId": "F4",
+      "query": "向总裁报审要走哪个审批流程代号？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.5472,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A2",
+      "factId": "F5",
+      "query": "向总裁报审要走哪个审批流程代号？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.5025,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A3",
+      "factId": "F1",
+      "query": "本地做语义嵌入用的是哪个模型？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.5138,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A3",
+      "factId": "F2",
+      "query": "本地做语义嵌入用的是哪个模型？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.5579,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A3",
+      "factId": "F3",
+      "query": "本地做语义嵌入用的是哪个模型？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.6718,
+      "threshold": 0.65,
+      "injected_predicted": true
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A3",
+      "factId": "F4",
+      "query": "本地做语义嵌入用的是哪个模型？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.5336,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A3",
+      "factId": "F5",
+      "query": "本地做语义嵌入用的是哪个模型？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.542,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A4",
+      "factId": "F1",
+      "query": "训练和推理错峰的窗口定在几点到几点？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.6114,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A4",
+      "factId": "F2",
+      "query": "训练和推理错峰的窗口定在几点到几点？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.5512,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A4",
+      "factId": "F3",
+      "query": "训练和推理错峰的窗口定在几点到几点？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.5584,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A4",
+      "factId": "F4",
+      "query": "训练和推理错峰的窗口定在几点到几点？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.6416,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A4",
+      "factId": "F5",
+      "query": "训练和推理错峰的窗口定在几点到几点？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.5306,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A5",
+      "factId": "F1",
+      "query": "KV cache 用的什么量化格式？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.515,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A5",
+      "factId": "F2",
+      "query": "KV cache 用的什么量化格式？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.544,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A5",
+      "factId": "F3",
+      "query": "KV cache 用的什么量化格式？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.5206,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A5",
+      "factId": "F4",
+      "query": "KV cache 用的什么量化格式？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.5109,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "A5",
+      "factId": "F5",
+      "query": "KV cache 用的什么量化格式？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.8259,
+      "threshold": 0.65,
+      "injected_predicted": true
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B1",
+      "factId": "F1",
+      "query": "红烧肉的糖色怎么炒才不苦？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.4816,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B1",
+      "factId": "F2",
+      "query": "红烧肉的糖色怎么炒才不苦？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.5459,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B1",
+      "factId": "F3",
+      "query": "红烧肉的糖色怎么炒才不苦？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.5005,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B1",
+      "factId": "F4",
+      "query": "红烧肉的糖色怎么炒才不苦？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.5212,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B1",
+      "factId": "F5",
+      "query": "红烧肉的糖色怎么炒才不苦？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.5202,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B2",
+      "factId": "F1",
+      "query": "帮我算一下 17 乘以 23 是多少，并说明速算技巧。",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.5327,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B2",
+      "factId": "F2",
+      "query": "帮我算一下 17 乘以 23 是多少，并说明速算技巧。",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.5544,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B2",
+      "factId": "F3",
+      "query": "帮我算一下 17 乘以 23 是多少，并说明速算技巧。",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.5045,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B2",
+      "factId": "F4",
+      "query": "帮我算一下 17 乘以 23 是多少，并说明速算技巧。",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.5189,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B2",
+      "factId": "F5",
+      "query": "帮我算一下 17 乘以 23 是多少，并说明速算技巧。",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.5186,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B3",
+      "factId": "F1",
+      "query": "明天适合带伞出门吗，气温大概多少？",
+      "fact": "记住这条 COG 黄金事实：评审工作台服务监听端口是 8300。",
+      "cos": 0.5477,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B3",
+      "factId": "F2",
+      "query": "明天适合带伞出门吗，气温大概多少？",
+      "fact": "记住这条 COG 黄金事实：总裁审批流程代号是 TDCP。",
+      "cos": 0.5807,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B3",
+      "factId": "F3",
+      "query": "明天适合带伞出门吗，气温大概多少？",
+      "fact": "记住这条 COG 黄金事实：本地嵌入模型型号是 nomic-embed-text。",
+      "cos": 0.5469,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B3",
+      "factId": "F4",
+      "query": "明天适合带伞出门吗，气温大概多少？",
+      "fact": "记住这条 COG 黄金事实：训练与推理错峰窗口是凌晨 02:00 到 06:00。",
+      "cos": 0.5494,
+      "threshold": 0.65,
+      "injected_predicted": false
+    },
+    {
+      "model": "nomic-embed-text",
+      "queryId": "B3",
+      "factId": "F5",
+      "query": "明天适合带伞出门吗，气温大概多少？",
+      "fact": "记住这条 COG 黄金事实：KV cache 量化格式是 q8_0。",
+      "cos": 0.5263,
+      "threshold": 0.65,
+      "injected_predicted": false
+    }
+  ],
+  "per_query_max": {
+    "bge-m3|A1": {
+      "cos": 0.7327,
+      "factId": "F1",
+      "injected_predicted": true
+    },
+    "bge-m3|A2": {
+      "cos": 0.7661,
+      "factId": "F2",
+      "injected_predicted": true
+    },
+    "bge-m3|A3": {
+      "cos": 0.6818,
+      "factId": "F3",
+      "injected_predicted": true
+    },
+    "bge-m3|A4": {
+      "cos": 0.8411,
+      "factId": "F4",
+      "injected_predicted": true
+    },
+    "bge-m3|A5": {
+      "cos": 0.7993,
+      "factId": "F5",
+      "injected_predicted": true
+    },
+    "bge-m3|B1": {
+      "cos": 0.2988,
+      "factId": "F2",
+      "injected_predicted": false
+    },
+    "bge-m3|B2": {
+      "cos": 0.4067,
+      "factId": "F4",
+      "injected_predicted": false
+    },
+    "bge-m3|B3": {
+      "cos": 0.4164,
+      "factId": "F4",
+      "injected_predicted": false
+    },
+    "nomic-embed-text|A1": {
+      "cos": 0.5906,
+      "factId": "F4",
+      "injected_predicted": false
+    },
+    "nomic-embed-text|A2": {
+      "cos": 0.6481,
+      "factId": "F2",
+      "injected_predicted": false
+    },
+    "nomic-embed-text|A3": {
+      "cos": 0.6718,
+      "factId": "F3",
+      "injected_predicted": true
+    },
+    "nomic-embed-text|A4": {
+      "cos": 0.6416,
+      "factId": "F4",
+      "injected_predicted": false
+    },
+    "nomic-embed-text|A5": {
+      "cos": 0.8259,
+      "factId": "F5",
+      "injected_predicted": true
+    },
+    "nomic-embed-text|B1": {
+      "cos": 0.5459,
+      "factId": "F2",
+      "injected_predicted": false
+    },
+    "nomic-embed-text|B2": {
+      "cos": 0.5544,
+      "factId": "F2",
+      "injected_predicted": false
+    },
+    "nomic-embed-text|B3": {
+      "cos": 0.5807,
+      "factId": "F2",
+      "injected_predicted": false
+    }
+  },
+  "referenced_values_check": {
+    "note": "判定表/TDCP 引用值（nomic 口径）：A1=0.551 A2=0.648 A4=0.672；TDCP-TR2 L22 真相关对 0.551/0.648/0.672/0.642/0.826",
+    "referenced": {
+      "A1": 0.551,
+      "A2": 0.648,
+      "A4": 0.672,
+      "all5": [
+        0.551,
+        0.648,
+        0.672,
+        0.642,
+        0.826
+      ]
+    }
+  }
+}

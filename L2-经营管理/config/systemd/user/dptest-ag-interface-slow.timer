@@ -1,0 +1,10 @@
+[Unit]
+Description=dptest AG interface slow metrics timer — every 6h
+
+[Timer]
+OnBootSec=900
+OnCalendar=*-*-* 00,06,12,18:20:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

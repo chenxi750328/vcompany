@@ -1,0 +1,32 @@
+{
+  "listen": "127.0.0.1:8310",
+  "upstreams": {
+    "27b": "http://127.0.0.1:8093",
+    "ollama": "http://127.0.0.1:11434",
+    "strata": "http://127.0.0.1:8080",
+    "qwen4": "http://127.0.0.1:8123"
+  },
+  "context_guard_limits": {
+    "qwen4": 110000
+  },
+  "failover": {
+    "27b": "qwen4"
+  },
+  "models": [
+    "qwen3.8:27b",
+    "qwen3.8:27b-16k",
+    "qwen3.8:27b-32k",
+    "qwen3.8:27b-64k",
+    "qwen3.8:27b-96k",
+    "qwen3.8:27b-128k",
+    "qwen3.8:27b-256k",
+    "qwen3:8b",
+    "qwen3:14b",
+    "llama3.1:8b",
+    "qwen3.8-flash-next",
+    "qwen3.8-flash-next-64k",
+    "qwen3.8-flash-next-q2_0",
+    "qwen3.8-flash-next-q2_0-128k",
+    "qwen4-35b-a3b-balanced"
+  ]
+}

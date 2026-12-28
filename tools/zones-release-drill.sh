@@ -1,0 +1,1 @@
+../L2-经营管理/tools/zones-release-drill.sh

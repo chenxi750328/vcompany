@@ -1,0 +1,58 @@
+/* reviews-site 评审工作台 · 文档内批注 + 裁决面板 */
+html.rv-open body{margin-right:400px !important;}
+.rv-fab{position:fixed;right:14px;top:14px;z-index:10001;background:#2c5f8a;color:#fff;
+  border:none;border-radius:8px;padding:10px 16px;font-size:15px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(0,0,0,.25);display:none;font-family:inherit}
+.rv-fab.show{display:block}
+.rv-panel{position:fixed;right:14px;top:14px;z-index:10000;width:370px;max-height:calc(100vh - 28px);
+  overflow:auto;background:#fff;border:1px solid #c9d6e2;border-radius:10px;padding:14px 16px;
+  box-shadow:0 4px 18px rgba(0,0,0,.18);font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.55;color:#1a1a1a}
+.rv-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.rv-head strong{font-size:15px}
+.rv-doc{color:#557;font-size:12px;margin-bottom:8px;word-break:break-all}
+.rv-x{border:none;background:none;font-size:16px;cursor:pointer;color:#88a}
+.rv-tabs{display:flex;gap:8px;margin-bottom:10px}
+.rv-tab{flex:1;padding:7px 0;border:1px solid #c9d6e2;background:#f2f6fa;border-radius:7px;
+  cursor:pointer;font-size:14px;font-family:inherit}
+.rv-tab.on{background:#2c5f8a;color:#fff;border-color:#2c5f8a}
+.rv-row{margin:6px 0}
+.rv-sel,.rv-ta{width:100%;box-sizing:border-box;border:1px solid #c9d6e2;border-radius:7px;
+  padding:7px 8px;font-size:13px;font-family:inherit}
+.rv-ta{min-height:64px;resize:vertical}
+.rv-btn{margin-top:6px;width:100%;padding:8px 0;background:#2c5f8a;color:#fff;border:none;
+  border-radius:7px;cursor:pointer;font-size:14px;font-family:inherit}
+.rv-btn:disabled{background:#9db4c8;cursor:default}
+.rv-verdicts .rv-btn{background:#c0392b}
+.rv-item{border:1px solid #e2e9f0;border-radius:8px;padding:8px 10px;margin:6px 0;background:#fafcfe}
+.rv-anchor{display:inline-block;background:#e8eef5;color:#2c5f8a;border-radius:6px;
+  padding:0 7px;font-size:12px;margin-right:6px}
+.rv-ts{color:#99a;font-size:11px;display:block;margin-top:3px}
+.rv-empty{color:#99a;font-size:13px;margin:8px 0;text-align:center}
+.rv-banner{border-radius:8px;padding:9px 12px;margin:8px 0;font-weight:bold;text-align:center}
+.rv-banner.GO{background:#e6f4e6;color:#1e7d1e;border:1px solid #b7dcB7}
+.rv-banner.NO-GO{background:#fdeaea;color:#c0392b;border:1px solid #eebcbc}
+.rv-banner.CONDITIONAL{background:#fdf3e0;color:#b07d1e;border:1px solid #f0d9a8}
+.rv-note{font-size:12px;color:#8899a8;margin-top:10px;text-align:center}
+.rv-radio{display:flex;gap:12px;margin:8px 0;font-size:13px}
+.rv-radio label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.rv-msg{font-size:12px;margin-top:4px;min-height:14px}
+.rv-msg.err{color:#c0392b}
+.rv-msg.ok{color:#1e7d1e}
+
+/* 问题闭环（2026-10-03 总裁裁定：六字段 + 作者答复 + 闭环状态） */
+.rv-lbl { white-space: nowrap; color: #778; font-size: 12px; }
+.rv-issue { border: 1px solid #cdd; border-radius: 6px; padding: 6px 8px; margin: 8px 0; background: #fbfcfe; }
+.rv-issue-head { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+.rv-badge { padding: 0 8px; border-radius: 10px; font-size: 11px; border: 1px solid #aab; background: #eef; }
+.rv-sev-high { background: #ffe3e3; border-color: #d88; color: #a22; }
+.rv-sev-med { background: #fff3d6; border-color: #d0a94a; color: #7a5b00; }
+.rv-sev-low { background: #e3f1ff; border-color: #8ab; color: #24a; }
+.rv-st-open { background: #fdeeee; color: #a22; }
+.rv-st-pending { background: #fff8e6; color: #962; }
+.rv-st-done { background: #e7f6ea; color: #173; }
+.rv-issue p { margin: 4px 0; }
+.rv-replies { margin: 6px 0; padding: 6px 8px; background: #f4f7f9; border-left: 3px solid #8ab; }
+.rv-reply { margin: 3px 0; font-size: 12px; }
+.rv-pending { color: #99a; font-size: 12px; }
+.rv-issue-actions { margin: 6px 0 2px; display: flex; gap: 8px; align-items: center; }

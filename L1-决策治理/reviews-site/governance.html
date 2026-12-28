@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>📋 流程规范</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#09090b;color:#e4e4e7;font:14px/1.6 system-ui,-apple-system,sans-serif;min-height:100vh}
+.header{padding:24px 32px 12px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;font-weight:500}
+.count{color:#71717a;font-size:13px}
+.stats{display:flex;gap:16px;padding:0 32px 16px;flex-wrap:wrap}
+.stat{background:#18181b;border:1px solid #27272a;border-radius:8px;padding:12px 20px;min-width:140px}
+.stat .num{font-size:24px;font-weight:600}
+.stat .label{color:#71717a;font-size:12px;margin-top:2px}
+.stat.ok .num{color:#22c55e}
+.stat.warn .num{color:#f59e0b}
+.stat.bad .num{color:#ef4444}
+.section{padding:8px 32px}
+.section h2{font-size:15px;font-weight:500;margin-bottom:8px;color:#a1a1aa}
+.card{margin-bottom:8px;border:1px solid #27272a;border-radius:12px;padding:12px 16px;background:#111113}
+.card:hover{background:#18181b}
+.card-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.rule-id{font-family:ui-monospace,monospace;font-size:13px;color:#3b82f6;font-weight:600}
+.rule-name{font-weight:500;font-size:15px}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.badge-active{background:#166534;color:#4ade80}
+.badge-partial{background:#78350f;color:#fbbf24}
+.badge-missing{background:#7f1d1d;color:#f87171}
+.meta{color:#71717a;font-size:12px;margin-top:4px}
+.layer{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;margin-right:6px}
+.layer-p{background:#1e3a5f;color:#93c5fd}
+.layer-d{background:#3b2f10;color:#fde047}
+.violation{border-left:3px solid #ef4444;padding-left:12px;margin-bottom:8px}
+.violation .time{color:#71717a;font-size:11px}
+.enforce-log{font-family:ui-monospace,monospace;font-size:12px;color:#71717a;padding:8px 12px;background:#111113;border-radius:6px;margin-top:8px;white-space:pre-wrap;max-height:200px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>📋 流程规范</h1>
+  <span class="count" id="ts"></span>
+</div>
+<div class="stats" id="stats"></div>
+<div class="section"><h2>规则清单（8 条）</h2><div id="rules"></div></div>
+<div class="section"><h2>最近违规</h2><div id="violations"></div></div>
+<div class="section"><h2>执法日志（最近）</h2><div class="enforce-log" id="enforce"></div></div>
+<script>
+async function load(){
+  try{
+    const r=await fetch("/api/statusboard");
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    const g=d.governance||{};
+    document.getElementById("ts").textContent=new Date(g.ts||Date.now()).toLocaleString("zh-CN");
+
+    // Stats
+    const s=document.getElementById("stats");
+    const v24=g.violations_24h||0;
+    const active=g.rules_active||0;
+    const total=g.rules_total||0;
+    s.innerHTML=
+      '<div class="stat ok"><div class="num">'+active+'/'+total+'</div><div class="label">规则生效</div></div>'+
+      '<div class="stat '+(v24>0?"bad":"ok")+'"><div class="num">'+v24+'</div><div class="label">24h 违规</div></div>'+
+      '<div class="stat ok"><div class="num">*/5</div><div class="label">执法频率</div></div>';
+
+    // Rules
+    const rc=document.getElementById("rules");
+    let rh="";
+    (g.rules||[]).forEach(r=>{
+      const prev=r.prevention||"";
+      const det=r.detection||"";
+      const pBadge=prev.includes("已实现")||prev.includes("已存在")?'<span class="badge badge-active">预防 ✓</span>':
+                    prev.includes("部分")?'<span class="badge badge-partial">预防 ◐</span>':
+                    '<span class="badge badge-missing">预防 ✗</span>';
+      const dBadge=det.includes("已存在")||det.includes("已实现")?'<span class="badge badge-active">检测 ✓</span>':
+                    '<span class="badge badge-missing">检测 ✗</span>';
+      rh+='<div class="card"><div class="card-row">'
+        +'<div><span class="rule-id">'+r.id+'</span> <span class="rule-name">'+r.name+'</span></div>'
+        +'<div>'+pBadge+dBadge+'<span class="badge badge-active">'+r.status+'</span></div>'
+        +'</div><div class="meta">预防: '+prev+' ｜ 检测: '+det+'</div></div>';
+    });
+    rc.innerHTML=rh;
+
+    // Violations
+    const vc=document.getElementById("violations");
+    const vs=g.recent_violations||[];
+    if(!vs.length){vc.innerHTML='<div class="card">✅ 无违规</div>';return;}
+    let vh="";
+    vs.forEach(v=>{
+      vh+='<div class="card violation"><strong>'+v.rule+'</strong>（'+v.severity+'）'+
+        '<div>'+v.detail+'</div>'
+        +'<div class="meta">'+v.ag+' ｜ '+v.action+' ｜ '+v.ts+'</div></div>';
+    });
+    vc.innerHTML=vh;
+
+    // Enforce log
+    document.getElementById("enforce").textContent=g.last_enforce||"(无)";
+  }catch(e){
+    document.getElementById("rules").innerHTML='<div class="card" style="border-color:#ef4444">加载失败: '+e.message+'</div>';
+  }
+}
+load();
+setInterval(load,30000);
+</script>
+</body>
+</html>

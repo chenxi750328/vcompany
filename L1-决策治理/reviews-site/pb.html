@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>问题提单看板 - vcompany</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0f1117;color:#e4e4e7;font-size:14px;line-height:1.6}
+.header{padding:24px 32px 12px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:20px;font-weight:500}
+.count{color:#71717a;font-size:13px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a{color:#a1a1aa;text-decoration:none;font-size:12px;border:1px solid #27272a;border-radius:8px;padding:3px 10px}
+.nav a:hover{background:#18181b;color:#e4e4e7}
+.section{margin:20px 32px 8px;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.section .hint{color:#71717a;font-size:12px;font-weight:400}
+.card{margin:0 32px 8px;border:1px solid #27272a;border-radius:12px;padding:12px 16px}
+.card:hover{background:#18181b}
+.card-title{font-weight:500;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card-meta{color:#71717a;margin-top:4px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.badge{border-radius:4px;padding:1px 6px;font-size:11px;white-space:nowrap}
+.badge-open{background:#27272a;color:#a1a1aa}
+.badge-review{background:rgba(59,130,246,.12);color:#3b82f6}
+.badge-test{background:rgba(245,158,11,.14);color:#f59e0b}
+.badge-done{background:rgba(34,197,94,.14);color:#22c55e}
+.badge-ccb{background:rgba(168,85,247,.16);color:#a855f7}
+.risk{color:#ef4444;font-size:12px;font-weight:500}
+.owner{color:#a1a1aa;font-size:12px}
+.empty{text-align:center;color:#71717a;padding:48px}
+.loading{text-align:center;color:#71717a;padding:48px}
+.error{background:rgba(239,68,68,.08);border-radius:10px;color:#e4e4e7;padding:12px 16px;margin:16px 32px;font-size:13px}
+/* 流程条 */
+.flow{margin:0 32px 8px;border:1px solid #27272a;border-radius:12px;padding:12px 16px}
+.flow-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.flow-step{border:1px solid #27272a;border-radius:8px;padding:4px 8px;min-width:104px}
+.flow-step .k{font-size:12px;font-weight:500}
+.flow-step .m{font-size:11px;color:#71717a;line-height:1.35}
+.flow-arrow{align-self:center;color:#3f3f46;font-size:12px}
+.flow-branch{margin-top:8px;font-size:12px;color:#71717a;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:#18181b;border-radius:4px;padding:0 4px;color:#a1a1aa}
+details{margin-top:8px}
+summary{cursor:pointer;color:#3b82f6;font-size:12px;outline:none}
+.kv{margin-top:6px;font-size:12px;display:grid;grid-template-columns:88px 1fr;gap:2px 8px}
+.kv .k{color:#71717a}
+.kv .v{color:#e4e4e7;word-break:break-word}
+.subhead{margin-top:10px;font-size:12px;color:#a1a1aa;font-weight:500}
+.timeline{margin:6px 0 0 8px;border-left:1px solid #27272a;padding-left:12px}
+.tl-item{position:relative;padding:3px 0;font-size:12px}
+.tl-item:before{content:"";position:absolute;left:-16px;top:10px;width:6px;height:6px;border-radius:50%;background:#3f3f46}
+.tl-item.now:before{background:#3b82f6}
+.tl-at{color:#71717a;font-variant-numeric:tabular-nums}
+.tl-by{color:#a1a1aa;margin-left:6px}
+.tl-note{color:#e4e4e7;margin-top:1px;word-break:break-word}
+ul.list{margin:6px 0 0 18px;font-size:12px}
+ul.list li{margin:2px 0;word-break:break-word}
+/* 操作层（WO-DEV-04 / R-20~R-24） */
+.ops{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid #27272a;border-radius:8px;background:transparent;color:#e4e4e7;cursor:pointer;font:inherit;font-size:12px;line-height:18px;padding:3px 12px}
+.btn:hover{background:#18181b}
+.btn-primary{border-color:#3b82f6;color:#3b82f6}
+.btn-danger{color:#ef4444;border-color:rgba(239,68,68,.4)}
+.form-box{margin-top:8px;border:1px dashed #3f3f46;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.form-row{display:flex;gap:8px;align-items:center}
+.form-row label{width:88px;flex:none;color:#71717a;font-size:12px}
+.input{flex:1;min-width:0;border:1px solid #27272a;border-radius:8px;background:#0f1117;color:#e4e4e7;font:inherit;font-size:12px;line-height:20px;padding:3px 8px}
+textarea.input{min-height:54px;resize:vertical}
+.msg{margin:0 32px 8px;font-size:12px;color:#f59e0b;word-break:break-word}
+.msg.err{color:#ef4444}
+.msg.ok{color:#22c55e}
+</style>
+<script src="auth-fetch.js"></script>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>📌 问题提单看板</h1>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="nav">
+    <a href="taskboard.html">← 事务看板</a>
+    <a href="reqboard.html">🧭 需求看板</a>
+    <a href="/api/problem-tickets" target="_blank">数据真源（API）</a>
+  </div>
+</div>
+<div id="msg" class="msg" style="display:none"></div>
+<div id="content"><div class="loading">加载中…</div></div>
+<script>
+// 问题提单看板（WO-DEV-02 只读 → WO-DEV-04 操作层 / PB-002）
+// 数据真源：/api/problem-tickets（serve.py 读写 reviews-site/data/problem-tickets.json）
+// 流程（R-20~R-24）：提交（五要素缺一即拒）→ 测试经理审核 → 分发责任人 → … → 问题提出人关闭；有异议走 CCB
+const DATA_URL = "/api/problem-tickets";
+const API = "/api/problem-tickets";
+const ME = "看板操作";
+
+const STATUS_CLS = {
+  new: "badge-open", under_review: "badge-review", dispatched: "badge-review",
+  locating: "badge-test", solution: "badge-test", reviewing: "badge-test",
+  testing: "badge-test", pending_close: "badge-done", closed: "badge-done", ccb: "badge-ccb"
+};
+const MAIN_CHAIN = ["new", "under_review", "dispatched", "locating", "solution", "reviewing", "testing", "pending_close", "closed"];
+let TICKETS = [];
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function badge(status){
+  const st = String(status || "");
+  return '<span class="badge ' + (STATUS_CLS[st] || "badge-open") + '">' + esc(st || "—") + "</span>";
+}
+function msg(text, kind){
+  const el = document.getElementById("msg");
+  el.className = "msg" + (kind ? " " + kind : "");
+  el.textContent = text || "";
+  el.style.display = text ? "" : "none";
+}
+
+function flowBar(flow){
+  const meaning = flow.status_meaning || {};
+  const chain = MAIN_CHAIN.filter(s => !flow.statuses || flow.statuses.indexOf(s) >= 0);
+  const steps = chain.map(s =>
+    '<div class="flow-step"><div class="k">' + esc(s) + '</div><div class="m">' + esc(meaning[s] || "") + "</div></div>"
+  ).join('<span class="flow-arrow">→</span>');
+  const branch = meaning.ccb
+    ? '<span class="badge badge-ccb">ccb</span><span>' + esc(meaning.ccb) + "</span>"
+    : "";
+  const roles = flow.roles || {};
+  const roleLine = Object.keys(roles).map(k =>
+    '<span><span class="code">' + esc(k) + '</span> ' + esc(roles[k]) + "</span>"
+  ).join("");
+  return '<div class="flow">'
+    + '<div class="flow-chain">' + steps + "</div>"
+    + '<div class="flow-branch">异议分支：' + branch + "</div>"
+    + '<div class="flow-branch">' + roleLine + "</div>"
+    + "</div>";
+}
+
+function kvRows(pairs){
+  return pairs.filter(p => p[1] !== undefined && p[1] !== null && String(p[1]).trim() !== "")
+    .map(p => '<div class="k">' + esc(p[0]) + '</div><div class="v">' + esc(p[1]) + "</div>").join("");
+}
+
+function historyBlock(history){
+  const hs = Array.isArray(history) ? history : [];
+  if (!hs.length) return '<div class="subhead">历史时间线</div><div style="color:#71717a;font-size:12px">（暂无）</div>';
+  const items = hs.map((h, i) =>
+    '<div class="tl-item' + (i === hs.length - 1 ? " now" : "") + '">'
+    + '<div><span class="tl-at">' + esc(h.ts || h.at) + '</span>' + badge(h.status)
+    + '<span class="tl-by">' + esc(h.by) + "</span></div>"
+    + '<div class="tl-note">' + esc(h.event || "") + (h.note ? "｜" + esc(h.note) : "") + "</div>"
+    + "</div>"
+  ).join("");
+  return '<div class="subhead">历史时间线（' + hs.length + " 条）</div>"
+    + '<div class="timeline" data-history-count="' + hs.length + '">' + items + "</div>";
+}
+
+// ─── 操作层（WO-DEV-04）────────────────────────────────────────
+function addForm(){
+  return '<div class="section">➕ 提交问题单<span class="hint">五要素缺一即拒（R-21）：版本号 / 问题描述 / 环境 / 触发条件 / 现场信息</span></div>'
+    + '<div class="card"><div class="form-box">'
+    + '<div class="form-row"><label>标题*</label><input class="input" id="f-title" placeholder="问题单标题"/></div>'
+    + '<div class="form-row"><label>提出人*</label><input class="input" id="f-submitter" placeholder="谁发现谁提（席位/姓名）"/></div>'
+    + '<div class="form-row"><label>版本号*</label><input class="input" id="f-version" placeholder="如 V100R002 / 4cb6405"/></div>'
+    + '<div class="form-row"><label>问题描述*</label><textarea class="input" id="f-description" placeholder="现象 + 影响"></textarea></div>'
+    + '<div class="form-row"><label>环境*</label><input class="input" id="f-environment" placeholder="机器/端口/版本/配置"/></div>'
+    + '<div class="form-row"><label>触发条件*</label><input class="input" id="f-trigger" placeholder="复现步骤/定时触发"/></div>'
+    + '<div class="form-row"><label>现场信息*</label><textarea class="input" id="f-scene" placeholder="日志/行号/截图/计数"></textarea></div>'
+    + '<div class="ops"><button class="btn btn-primary" id="btn-submit">提交（落 problem-tickets.json，status=new）</button></div>'
+    + '</div></div>';
+}
+
+function opsBar(t){
+  const st = t.status || "";
+  let b = '<div class="ops">';
+  if (st === "new" || st === "under_review") {
+    b += '<button class="btn" data-op="review" data-id="' + esc(t.id) + '">测试经理审核</button>';
+  }
+  if (st === "dispatched" || st === "under_review") {
+    b += '<button class="btn" data-op="dispatch" data-id="' + esc(t.id) + '">分发责任人</button>';
+  }
+  b += '<button class="btn" data-op="close" data-id="' + esc(t.id) + '">问题提出人关闭</button>';
+  b += '<button class="btn btn-danger" data-op="ccb" data-id="' + esc(t.id) + '">CCB 异议</button>';
+  b += '</div><div id="opform-' + esc(t.id) + '"></div>';
+  return b;
+}
+
+function opForm(t, op){
+  const id = esc(t.id);
+  let inner = "";
+  if (op === "review") {
+    inner = '<div class="form-row"><label>审核结论</label><select class="input" id="op-verdict">'
+      + '<option value="pass">pass（通过，进入分发）</option><option value="reject">reject（驳回）</option></select></div>'
+      + '<div class="form-row"><label>审核人*</label><input class="input" id="op-by" value="陈正齐（测试经理）"/></div>';
+  } else if (op === "dispatch") {
+    inner = '<div class="form-row"><label>责任人*</label><input class="input" id="op-owner" placeholder="文档→作者 / 产品→开发"/></div>'
+      + '<div class="form-row"><label>分发人*</label><input class="input" id="op-by" value="陈正齐（测试经理）"/></div>';
+  } else if (op === "close") {
+    inner = '<div class="form-row"><label>关闭人*</label><input class="input" id="op-by" value="' + esc(t.submitted_by || "") + '"/></div>'
+      + '<div class="form-row"><label>说明</label><input class="input" id="op-note" placeholder="关闭说明（落 history）"/></div>';
+  } else {
+    inner = '<div class="form-row"><label>提出异议人*</label><input class="input" id="op-by" value="' + esc(t.submitted_by || "") + '"/></div>'
+      + '<div class="form-row"><label>异议说明</label><input class="input" id="op-note" placeholder="为什么走 CCB"/></div>';
+  }
+  if (op === "review" || op === "dispatch") {
+    inner += '<div class="form-row"><label>备注</label><input class="input" id="op-note" placeholder="可选"/></div>';
+  }
+  inner += '<div class="ops"><button class="btn btn-primary" data-submit="' + op + '" data-id="' + id + '">提交</button>'
+    + '<button class="btn" data-cancel="' + id + '">取消</button></div>';
+  return '<div class="form-box">' + inner + '</div>';
+}
+
+async function apiCall(path, body){
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  return { ok: r.ok && j.ok !== false, status: r.status, json: j };
+}
+
+async function submitPB(){
+  const payload = {
+    title: document.getElementById("f-title").value.trim(),
+    submitted_by: document.getElementById("f-submitter").value.trim(),
+    version: document.getElementById("f-version").value.trim(),
+    description: document.getElementById("f-description").value.trim(),
+    environment: document.getElementById("f-environment").value.trim(),
+    trigger: document.getElementById("f-trigger").value.trim(),
+    scene: document.getElementById("f-scene").value.trim()
+  };
+  const out = await apiCall(API, payload);
+  if (!out.ok) { msg("提交被拒（HTTP " + out.status + "）：" + (out.json.error || ""), "err"); return; }
+  msg("已提交 " + out.json.id + "（status=" + out.json.status + "），已落 problem-tickets.json", "ok");
+  await load();
+}
+
+async function submitOp(t, op){
+  const by = ((document.getElementById("op-by") || {}).value || ME).trim();
+  const note = ((document.getElementById("op-note") || {}).value || "").trim();
+  let body = { by: by, note: note }, path = API + "/" + encodeURIComponent(t.id);
+  if (op === "review") { body.verdict = (document.getElementById("op-verdict") || {}).value || "pass"; path += "/review"; }
+  else if (op === "dispatch") { body.owner = ((document.getElementById("op-owner") || {}).value || "").trim(); path += "/dispatch"; }
+  else if (op === "close") { path += "/close"; }
+  else { path += "/ccb"; }
+  const out = await apiCall(path, body);
+  if (!out.ok) { msg("操作被拒（HTTP " + out.status + "）：" + (out.json.error || ""), "err"); return; }
+  msg("✔ " + out.json.event + "（" + out.json.id + " → " + out.json.status + "）", "ok");
+  await load();
+}
+
+function ticketCard(t){
+  const five = [
+    ["版本号", t.version], ["问题描述", t.description], ["环境", t.environment],
+    ["触发条件", t.trigger], ["现场信息", t.scene]
+  ];
+  const open = Array.isArray(t.open_issues) ? t.open_issues : [];
+  const rel = Array.isArray(t.related) ? t.related : [];
+  const review = t.test_manager_review || {};
+  return '<div class="card" data-ticket="' + esc(t.id) + '">'
+    + '<div class="card-title"><span>' + esc(t.id) + "</span>" + badge(t.status)
+    + "<span>" + esc(t.title) + "</span></div>"
+    + '<div class="card-meta">'
+    + '<span class="owner">提出人: ' + esc(t.submitted_by) + "</span>"
+    + '<span>提交时间: ' + esc(t.submitted_at) + "</span>"
+    + '<span>五要素: ' + five.filter(p => p[1]).length + "/5</span>"
+    + '<span>历史: ' + ((t.history || []).length) + " 条</span>"
+    + (t.assignee ? '<span>责任人: ' + esc(t.assignee) + "</span>" : "")
+    + (review.status ? '<span>测试经理审核: ' + esc(review.status) + "</span>" : "")
+    + "</div>"
+    + '<details open><summary>展开：五要素 / 历史时间线 / 定位 / 解决措施 / 遗留 / 关联</summary>'
+    + '<div class="subhead">五要素</div>'
+    + '<div class="kv">' + kvRows(five) + "</div>"
+    + historyBlock(t.history)
+    + (t.root_cause ? '<div class="subhead">根因（root_cause）</div><div class="kv"><div class="v">' + esc(t.root_cause) + "</div></div>" : "")
+    + (t.solution ? '<div class="subhead">解决措施（solution）</div><div class="kv"><div class="v">' + esc(t.solution) + "</div></div>" : "")
+    + (open.length ? '<div class="subhead">遗留问题（open_issues）</div><ul class="list">'
+        + open.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" : "")
+    + (rel.length ? '<div class="subhead">关联（related）</div><div class="card-meta">'
+        + rel.map(x => '<span class="code">' + esc(x) + "</span>").join("") + "</div>" : "")
+    + "</details>"
+    + opsBar(t)
+    + "</div>";
+}
+
+function render(d){
+  const flow = d.flow || {};
+  const tickets = Array.isArray(d.tickets) ? d.tickets : [];
+  TICKETS = tickets;
+  const byStatus = {};
+  tickets.forEach(t => { byStatus[t.status] = (byStatus[t.status] || 0) + 1; });
+  document.getElementById("count").textContent =
+    "共 " + tickets.length + " 张问题单 · 更新 " + (d.updated_at || d.updated || "—")
+    + (tickets.length ? " · " + tickets.map(t => t.id + " " + (t.status || "")).join(" / ") : "");
+
+  let html = flowBar(flow);
+  html += addForm();
+  html += '<div class="section">🎫 问题单 (' + tickets.length + ")"
+    + '<span class="hint">状态分布: ' + (Object.keys(byStatus).length
+        ? Object.keys(byStatus).map(k => k + "=" + byStatus[k]).join("、") : "—") + "</span></div>";
+  if (!tickets.length) {
+    html += '<div class="empty">暂无问题单（用上方「提交问题单」录入）</div>';
+  } else {
+    html += tickets.map(ticketCard).join("");
+  }
+  document.getElementById("content").innerHTML = html;
+  document.getElementById("btn-submit").onclick = submitPB;
+}
+
+async function load(){
+  const c = document.getElementById("content");
+  try{
+    const r = await fetch(DATA_URL, { cache: "no-store" });
+    if(!r.ok) throw new Error(r.status + " " + r.statusText + " (" + DATA_URL + ")");
+    render(await r.json());
+  }catch(e){
+    c.innerHTML = '<div class="error">加载失败: ' + esc(e.message) + "</div>";
+  }
+}
+
+// 事件委托：操作按钮 / 表单提交（render 重建 DOM 后仍有效）
+document.addEventListener("click", async (ev) => {
+  const el = ev.target.closest("[data-op],[data-submit],[data-cancel]");
+  if (!el) return;
+  const op = el.getAttribute("data-op"), submit = el.getAttribute("data-submit");
+  const id = el.getAttribute("data-id") || el.getAttribute("data-cancel");
+  const t = TICKETS.find(x => String(x.id) === String(id));
+  if (!t) return;
+  if (op) {
+    const box = document.getElementById("opform-" + t.id);
+    if (box) box.innerHTML = opForm(t, op);
+    return;
+  }
+  if (submit) { await submitOp(t, submit); return; }
+  if (el.hasAttribute("data-cancel")) {
+    const box = document.getElementById("opform-" + id);
+    if (box) box.innerHTML = "";
+  }
+});
+
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>

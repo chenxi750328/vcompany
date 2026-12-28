@@ -1,0 +1,11 @@
+[Unit]
+Description=SmartAG-COG audit patrol timer (boot + every hour)
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=1h
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

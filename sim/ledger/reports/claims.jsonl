@@ -1,0 +1,5 @@
+{"ts": "2026-12-19T15:10:00+08:00", "predicate": "rule", "subject": "sim-0976", "object": "clone smoke fixture", "note": "TSK-DEL-0976 sim smoke; not live ledger"}
+{"ts": "2026-12-19T15:10:00+08:00", "predicate": "requires", "subject": "sim-0976", "object": "clone smoke fixture", "note": "TSK-DEL-0976 sim smoke; not live ledger"}
+{"ts": "2026-12-19T15:10:00+08:00", "predicate": "port", "subject": "dsh-02", "object": "3081", "note": "TSK-DEL-0976 sim smoke; not live ledger"}
+{"ts": "2026-12-19T15:10:00+08:00", "predicate": "model", "subject": "flash", "object": "deepseek-flash", "note": "TSK-DEL-0976 sim smoke; not live ledger"}
+{"ts": "2026-12-19T15:10:00+08:00", "predicate": "version", "subject": "sim-0976", "object": "smoke", "note": "TSK-DEL-0976 sim smoke; not live ledger"}

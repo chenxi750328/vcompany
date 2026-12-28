@@ -1,0 +1,16 @@
+{
+  "id": "plugin-natural-language",
+  "description": "检测 AG 输出中的自然语言裁决请求（兜底）",
+  "keywords": [
+    "需要你裁决",
+    "需要你确认",
+    "需要你签字",
+    "请批准",
+    "是否核准",
+    "请你拍板",
+    "等你回复"
+  ],
+  "require_context": "未调用 stage-president-item.py 且未嵌入 DSH_PENDING_RULING 标记",
+  "action": "WARN_AND_STAGE",
+  "enabled": true
+}

@@ -1,0 +1,582 @@
+{
+ "meta": {
+  "source": "docs/04-ops/任务闭环确定性机制_V4.md",
+  "doc_blob": "8bb527bb",
+  "hash_algo": "sha256[:8]",
+  "doc_lines": 1475,
+  "doc_lines_unit": "iter(逐行迭代；末行缺换行也算 1 行)",
+  "doc_lines_check": {
+   "iter": 1475,
+   "wc_l": 1475,
+   "nonblank": 1136,
+   "tail_byte_hex": "0a",
+   "agree": true
+  },
+  "built_by": "tools/flow-templates-build.py",
+  "ts": "2026-12-05T12:54:56+08:00",
+  "sources": {
+   "docs/04-ops/任务闭环确定性机制_V4.md": "8bb527bb",
+   "docs/ipd/IPD全生命周期门径规范_V1.md": "01937ac7"
+  },
+  "owned_elsewhere": [
+   "IPD-FULL",
+   "IPD-LITE"
+  ]
+ },
+ "templates": {
+  "IPD-FULL": {
+   "stages": [
+    {
+     "id": "TR1",
+     "name": "TR1 概念",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L49",
+     "activities": [
+      "需求收集与澄清",
+      "竞品分析",
+      "OR→FT 追溯矩阵"
+     ]
+    },
+    {
+     "id": "CDCP",
+     "name": "CDCP 概念",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L39",
+     "activities": [
+      "立项决策会",
+      "承诺与资源确认"
+     ]
+    },
+    {
+     "id": "TR2",
+     "name": "TR2 计划",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L59",
+     "activities": [
+      "系统设计（控制面/接口清单）",
+      "SR 分解",
+      "REV 评审记录"
+     ]
+    },
+    {
+     "id": "TR3",
+     "name": "TR3 计划",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L69",
+     "activities": [
+      "概要设计评审",
+      "需求-设计基线钉住"
+     ]
+    },
+    {
+     "id": "PDCP",
+     "name": "PDCP 计划",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L79",
+     "activities": [
+      "计划承诺（范围/进度/资源）"
+     ]
+    },
+    {
+     "id": "TR4",
+     "name": "TR4 开发",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L89",
+     "activities": [
+      "开发实现",
+      "每项正负控判据",
+      "集成自测"
+     ]
+    },
+    {
+     "id": "TR4A",
+     "name": "TR4A 开发",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L98",
+     "activities": [
+      "试验准备（夹具/环境/数据）"
+     ]
+    },
+    {
+     "id": "TR5",
+     "name": "TR5 开发",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L107",
+     "activities": [
+      "发布准备评审",
+      "版本件与回滚方案"
+     ]
+    },
+    {
+     "id": "TR6",
+     "name": "TR6 验证",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L116",
+     "activities": [
+      "测试执行",
+      "用例逐条验收",
+      "第二席核验"
+     ]
+    },
+    {
+     "id": "ADCP",
+     "name": "ADCP 验证",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L125",
+     "activities": [
+      "可获得性决策（收/不收）"
+     ]
+    },
+    {
+     "id": "GA",
+     "name": "GA 发布",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L134",
+     "activities": [
+      "上市准备检查",
+      "发布记录"
+     ]
+    },
+    {
+     "id": "EOL",
+     "name": "EOL 生命周期管理",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L142",
+     "activities": [
+      "退市决策",
+      "历史归档"
+     ]
+    }
+   ],
+   "stage_ids": [
+    "TR1",
+    "CDCP",
+    "TR2",
+    "TR3",
+    "PDCP",
+    "TR4",
+    "TR4A",
+    "TR5",
+    "TR6",
+    "ADCP",
+    "GA",
+    "EOL"
+   ],
+   "status_map": {
+    "open": "TR1",
+    "in_progress": "TR2",
+    "done": "ADCP"
+   },
+   "status_map_inferred": false,
+   "gate": "每道门有可机判判据（见下行对照）；**每阶段必须有 REV 评审记录**；用例逐条 + 第二席核验 + 审计抽查",
+   "when": "新 OR / 跨模块 / 接口或基线变更",
+   "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L13",
+   "spec": "data/ipd-gate-spec.json",
+   "spec_version": "1.0"
+  },
+  "IPD-LITE": {
+   "stages": [
+    {
+     "id": "MERGED_TR1_TR2_TR3",
+     "name": "TR1+TR2+TR3 合并评审（交付件与出口判据一件不减）",
+     "kind": "gate",
+     "covers": [
+      "TR1",
+      "TR2",
+      "TR3"
+     ],
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L153",
+     "activities": [
+      "需求收集与澄清",
+      "竞品分析",
+      "OR→FT 追溯矩阵",
+      "系统设计（控制面/接口清单）",
+      "SR 分解",
+      "REV 评审记录",
+      "概要设计评审",
+      "需求-设计基线钉住"
+     ]
+    },
+    {
+     "id": "CDCP",
+     "name": "CDCP 概念",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L39",
+     "activities": [
+      "立项决策会",
+      "承诺与资源确认"
+     ]
+    },
+    {
+     "id": "PDCP",
+     "name": "PDCP 计划",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L79",
+     "activities": [
+      "计划承诺（范围/进度/资源）"
+     ]
+    },
+    {
+     "id": "TR4",
+     "name": "TR4 开发",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L89",
+     "activities": [
+      "开发实现",
+      "每项正负控判据",
+      "集成自测"
+     ]
+    },
+    {
+     "id": "TR4A",
+     "name": "TR4A 开发",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L98",
+     "activities": [
+      "试验准备（夹具/环境/数据）"
+     ]
+    },
+    {
+     "id": "TR5",
+     "name": "TR5 开发",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L107",
+     "activities": [
+      "发布准备评审",
+      "版本件与回滚方案"
+     ]
+    },
+    {
+     "id": "TR6",
+     "name": "TR6 验证",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L116",
+     "activities": [
+      "测试执行",
+      "用例逐条验收",
+      "第二席核验"
+     ]
+    },
+    {
+     "id": "ADCP",
+     "name": "ADCP 验证",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L125",
+     "activities": [
+      "可获得性决策（收/不收）"
+     ]
+    },
+    {
+     "id": "GA",
+     "name": "GA 发布",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L134",
+     "activities": [
+      "上市准备检查",
+      "发布记录"
+     ]
+    },
+    {
+     "id": "EOL",
+     "name": "EOL 生命周期管理",
+     "kind": "gate",
+     "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L142",
+     "activities": [
+      "退市决策",
+      "历史归档"
+     ]
+    }
+   ],
+   "stage_ids": [
+    "MERGED_TR1_TR2_TR3",
+    "CDCP",
+    "PDCP",
+    "TR4",
+    "TR4A",
+    "TR5",
+    "TR6",
+    "ADCP",
+    "GA",
+    "EOL"
+   ],
+   "status_map": {
+    "open": "MERGED_TR1_TR2_TR3",
+    "in_progress": "MERGED_TR1_TR2_TR3",
+    "done": "ADCP"
+   },
+   "status_map_inferred": false,
+   "gate": "**评审与质量活动不得删减**：REV 评审记录、追溯矩阵、用例逐条、`dev-v1`/`test-v1`、第二席核验、审计抽查——只省\"串行等待\"，不省\"质量活动\"",
+   "when": "小需求（单模块、≤3 SR、不动接口/基线）",
+   "doc": "docs/ipd/IPD全生命周期门径规范_V1.md#L153",
+   "spec": "data/ipd-gate-spec.json",
+   "spec_version": "1.0",
+   "merge_declaration": "TR1/TR2/TR3 合并评审（spec.merge_rules.allowed）；交付件/出口判据不减；其余 9 道门一个不少"
+  },
+  "WO-FIX": {
+   "stages": [
+    {
+     "id": "LOCATE",
+     "name": "定位"
+    },
+    {
+     "id": "FIX",
+     "name": "修复"
+    },
+    {
+     "id": "SELFTEST",
+     "name": "自测"
+    },
+    {
+     "id": "REVIEW",
+     "name": "复核"
+    },
+    {
+     "id": "CLOSE",
+     "name": "关单"
+    }
+   ],
+   "stage_ids": [
+    "LOCATE",
+    "FIX",
+    "SELFTEST",
+    "REVIEW",
+    "CLOSE"
+   ],
+   "status_map": {
+    "open": "LOCATE",
+    "in_progress": "FIX",
+    "done": "REVIEW",
+    "verified": "CLOSE"
+   },
+   "status_map_inferred": false,
+   "gate": "复现用例由故障转为通过 + 证据 + 复核人≠修复人",
+   "when": "一般缺陷修复（默认）",
+   "doc": "docs/04-ops/任务闭环确定性机制_V4.md#L281"
+  },
+  "PB-FLOW": {
+   "stages": [
+    {
+     "id": "NEW",
+     "name": "new"
+    },
+    {
+     "id": "UNDER_REVIEW",
+     "name": "under_review"
+    },
+    {
+     "id": "DISPATCHED",
+     "name": "dispatched"
+    },
+    {
+     "id": "LOCATING",
+     "name": "locating"
+    },
+    {
+     "id": "SOLUTION",
+     "name": "solution"
+    },
+    {
+     "id": "REVIEWING",
+     "name": "reviewing"
+    },
+    {
+     "id": "TESTING",
+     "name": "testing"
+    },
+    {
+     "id": "PENDING_CLOSE",
+     "name": "pending_close"
+    },
+    {
+     "id": "CLOSED",
+     "name": "closed；异议"
+    },
+    {
+     "id": "CCB",
+     "name": "ccb"
+    }
+   ],
+   "stage_ids": [
+    "NEW",
+    "UNDER_REVIEW",
+    "DISPATCHED",
+    "LOCATING",
+    "SOLUTION",
+    "REVIEWING",
+    "TESTING",
+    "PENDING_CLOSE",
+    "CLOSED",
+    "CCB"
+   ],
+   "status_map": {
+    "open": "NEW",
+    "in_progress": "LOCATING",
+    "done": "TESTING",
+    "verified": "PENDING_CLOSE"
+   },
+   "status_map_inferred": true,
+   "gate": "五要素齐；每态有责任人与结论；testing 用同一复现用例回归；提出人关单",
+   "when": "问题单（总裁 2026-10-28 定的 9 态）",
+   "doc": "docs/04-ops/任务闭环确定性机制_V4.md#L282"
+  },
+  "AUDIT-RECT": {
+   "stages": [
+    {
+     "id": "INITIATE",
+     "name": "立项"
+    },
+    {
+     "id": "RECTIFY",
+     "name": "整改"
+    },
+    {
+     "id": "VERIFY",
+     "name": "验证"
+    },
+    {
+     "id": "CLOSE",
+     "name": "关闭"
+    }
+   ],
+   "stage_ids": [
+    "INITIATE",
+    "RECTIFY",
+    "VERIFY",
+    "CLOSE"
+   ],
+   "status_map": {
+    "open": "INITIATE",
+    "in_progress": "RECTIFY",
+    "done": "VERIFY"
+   },
+   "status_map_inferred": true,
+   "gate": "整改后复跑审计命令通过；审计席确认（≠整改人）",
+   "when": "审计整改",
+   "doc": "docs/04-ops/任务闭环确定性机制_V4.md#L283"
+  },
+  "GOV-CHANGE": {
+   "stages": [
+    {
+     "id": "PROPOSE",
+     "name": "提案"
+    },
+    {
+     "id": "REVIEW",
+     "name": "评审"
+    },
+    {
+     "id": "APPROVE",
+     "name": "批准"
+    },
+    {
+     "id": "LAND",
+     "name": "落地"
+    },
+    {
+     "id": "VERIFY",
+     "name": "验证"
+    }
+   ],
+   "stage_ids": [
+    "PROPOSE",
+    "REVIEW",
+    "APPROVE",
+    "LAND",
+    "VERIFY"
+   ],
+   "status_map": {
+    "open": "PROPOSE",
+    "in_progress": "REVIEW",
+    "pending": "APPROVE",
+    "pending_president": "APPROVE",
+    "ruled": "LAND",
+    "verified": "VERIFY"
+   },
+   "status_map_inferred": true,
+   "gate": "评审记录 + 总裁批准 + 落地 diff + 生效验证",
+   "when": "机制/流程/规则变更",
+   "doc": "docs/04-ops/任务闭环确定性机制_V4.md#L284"
+  },
+  "BUDGET-REQ": {
+   "stages": [
+    {
+     "id": "APPLY",
+     "name": "申请"
+    },
+    {
+     "id": "ASSESS",
+     "name": "评估"
+    },
+    {
+     "id": "APPROVE",
+     "name": "批准"
+    },
+    {
+     "id": "EXECUTE",
+     "name": "执行"
+    },
+    {
+     "id": "RECHECK",
+     "name": "核对"
+    }
+   ],
+   "stage_ids": [
+    "APPLY",
+    "ASSESS",
+    "APPROVE",
+    "EXECUTE",
+    "RECHECK"
+   ],
+   "status_map": {
+    "open": "APPLY",
+    "in_progress": "ASSESS",
+    "pending": "APPROVE",
+    "done": "RECHECK"
+   },
+   "status_map_inferred": true,
+   "gate": "金额/周期明确 + 总裁批准 + 实际支出核对",
+   "when": "预算/成本变更",
+   "doc": "docs/04-ops/任务闭环确定性机制_V4.md#L285"
+  },
+  "EMERGENCY": {
+   "stages": [
+    {
+     "id": "STOP_BLEED",
+     "name": "止血"
+    },
+    {
+     "id": "BACKFILL_ORDER",
+     "name": "补单"
+    },
+    {
+     "id": "RCA",
+     "name": "复盘"
+    },
+    {
+     "id": "RECTIFY",
+     "name": "整改"
+    },
+    {
+     "id": "VERIFY",
+     "name": "验证"
+    }
+   ],
+   "stage_ids": [
+    "STOP_BLEED",
+    "BACKFILL_ORDER",
+    "RCA",
+    "RECTIFY",
+    "VERIFY"
+   ],
+   "status_map": {
+    "open": "STOP_BLEED",
+    "in_progress": "STOP_BLEED",
+    "done": "RCA"
+   },
+   "status_map_inferred": true,
+   "gate": "4h 内补单 + 复盘 RCA + 整改带用例；逾期自动升级",
+   "when": "线上救火（P0）",
+   "doc": "docs/04-ops/任务闭环确定性机制_V4.md#L286"
+  }
+ }
+}

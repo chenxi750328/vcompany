@@ -1,0 +1,7 @@
+# @vcompany/dsh-subagent-route — 子代理后端可见性（总裁 GO 2026-10-04）
+# host 半折叠会话事件 → 8300 账本；浏览器 ./client 侧栏面板渲染。
+# 回滚：dsh plugin --profile web remove @vcompany/dsh-subagent-route
+
+- insert:
+    - id: subagent-route
+      name: '@vcompany/dsh-subagent-route'

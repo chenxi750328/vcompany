@@ -1,0 +1,16 @@
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+const DSH = fs.readFileSync("/home/cx/.dsh-02/url.txt","utf8").trim();
+const b = await chromium.launch({ executablePath: "/home/cx/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome", headless: true, args:["--no-sandbox"] });
+const p = await (await b.newContext()).newPage();
+const reqs=[];
+p.on("request", r=>{ if(r.url().includes("8300")) reqs.push(r.url()); });
+await p.goto(DSH,{waitUntil:"domcontentloaded"}); await p.waitForTimeout(3000);
+await p.locator("text=总裁工作台").first().click(); await p.waitForTimeout(3000);
+console.log("FRAMES:", p.frames().map(f=>f.url()));
+console.log("REQS_8300:", JSON.stringify(reqs.slice(-10)));
+const perf = await p.evaluate(()=>performance.getEntriesByType("resource").filter(e=>e.name.includes("identity")).map(e=>e.name));
+console.log("PERF_IDENTITY:", JSON.stringify(perf));
+const html = await p.evaluate(()=>{ const el=document.querySelector("iframe"); return el? {src:el.src} : null; });
+console.log("IFRAME:", JSON.stringify(html));
+await b.close();

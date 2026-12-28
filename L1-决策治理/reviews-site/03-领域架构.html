@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>TR1 · 领域架构与运行时（机制级） – 03-领域架构</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1 id="tr1-领域架构与运行时机制级-认知层-cog-v1.0">TR1 ·
+领域架构与运行时（机制级）· 认知层 COG · V1.0</h1>
+<blockquote>
+<p><strong>项目</strong>：DeepSeek Harness 认知层（COG）· 方案 A「loop
+内自动认知网」 <strong>前置</strong>：CDCP Go + 方案
+A（2026-09-03，概念稿 <code>docs/ipd/01-concept.md</code> v1.1 K13）
+<strong>输入锚</strong>：<code>docs/ipd/TR1/02-需求分析.md</code>
+canonical v1.1（R-COG-01..16 + §4.1 失败判据 8 条 + §5 DFX）
+<strong>本件</strong>：TR1 第 3 件 · 只冻结<strong>机制 / 接口契约 /
+边界</strong> <strong>编制</strong>：主编 陈小九-ENG · 2026-09-15
+canonical · T-03 双跑裁决：Opus（claude-opus-5-thinking-high）主干 +
+QWEN(v1) 点吸收 1 处（C2 vector 行）· 对照见
+<code>comparisons/T-03-03arch/verdict.md</code></p>
+</blockquote>
+<hr />
+<h2 id="定位与输入">§0 定位与输入</h2>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>本件是什么</strong></td>
+<td><strong>机制级架构</strong>：分层、跳与跳之间的输入/输出契约、同步异步语义、降级语义、三域边界。回答「怎么连、谁负责哪一跳、失效怎么退」</td>
+</tr>
+<tr class="even">
+<td><strong>本件不是什么</strong></td>
+<td>不是实现设计、不是 schema
+定义书、不是调参报告。无伪代码级实现细节、无字段类型表</td>
+</tr>
+<tr class="odd">
+<td><strong>TR1 FROZEN 范围</strong></td>
+<td>①分层与挂点归属 ②§4 六组接口契约的<strong>机制与最小字段集</strong>
+③§2 三域边界 ④§5 同步/异步与降级契约 ⑤§7 spike 判据与 No-Go 路径</td>
+</tr>
+<tr class="even">
+<td><strong>冻结边界之外（K15）</strong></td>
+<td>相似度阈值 / topK 取值 / 淘汰公式系数 / 黄金集条数 / 注入块字段级
+schema / 日志轮转策略 —— 一律 <strong>TR2</strong>，见 §10</td>
+</tr>
+<tr class="odd">
+<td><strong>输入锚定</strong></td>
+<td>canonical v1.1 §4 的 16 条 R-COG（逐条映射见 §8，16/16）；§4.1 8
+条失败判据（本件逐条规避，见 §2/§5/§10）；§5 DFX 7
+行（性能/预算/可靠性/成本/可观测/安全/可维护，落 §5 与 §9）</td>
+</tr>
+<tr class="even">
+<td><strong>越界自检</strong></td>
+<td>若本件出现任一具体阈值数字、黄金集条数、注入 schema 字段表 → 按
+canonical §4.1 第 8 条判为<strong>越界</strong>，退回需求分析 §8
+开放问题 Q1–Q3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>契约路径声明</strong>：本件定义以下<strong>契约路径</strong>（TR1
+约定，非既有文件；实际创建在 TR2）：
+<code>config/cognition.json</code>（配置单入口，canonical R-COG-16
+已锚定）· <code>data/cognition/store/</code>（记忆正文 + 向量索引）·
+<code>logs/cognition/trace-&lt;YYYYMMDD&gt;.jsonl</code>（溯源日志）。</p>
+<hr />
+<h2 id="分层架构">§1 分层架构</h2>
+<pre class="text"><code>┌───────────────────────────────────────────────────────────────────────┐
+│  宿主：DeepSeek Harness（DSH）· agent loop · 单宿主 Windows+WSL2       │
+│                                                                       │
+│   ┌── DSH hook 点 A ───────────┐        ┌── DSH hook 点 B ──────────┐  │
+│   │  agent/pre-step            │        │  ctx.compaction           │  │
+│   │  （唯一注入挂点，T1）       │        │  （官方压史，认知层不接管） │  │
+│   └─────────┬──────────────────┘        └──────────┬────────────────┘  │
+└─────────────┼───────────────────────────────────────┼──────────────────┘
+              │ 同步 hook（读 query / 写 messages）    │ 只读观察（记 origin）
+              ▼                                       ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│  L0 事件源 —— 宿主会话事件                                              │
+│   step 开始事件（query/stepId/sessionId）· 步末/回合末沉淀事件           │
+└─────────────┬─────────────────────────────────────────────────────────┘
+              │ 步末/回合末（异步，非热路径）
+              ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│  L1 写入路径 —— 抽取式沉淀 + embed 预写                                 │
+│   extract（抽取式，不生成式摘要）→ enqueue → embed 预写 → put           │
+└─────────────┬─────────────────────────────────────────────────────────┘
+              │ C1 embed ──────────► ┌──────────────────────────────────┐
+              │                      │ 本地服务点：OLLAMA 11434          │
+              │ ◄─────────────────── │ 模型 nomic-embed-text（禁云端）   │
+              │                      └──────────────────────────────────┘
+              ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│  L2 存储 —— 向量 + 元数据（本地磁盘 data/cognition/store/）              │
+│   向量索引（查 top-K）｜ 元数据（importance / state / locked / origin）  │
+│   淘汰：重要度 + 时间衰减 + 合并；红线 locked 不淘汰；旧条标 stale 不删   │
+└─────────────┬─────────────────────────────────────────────────────────┘
+              │ C3 retrieve（同步，热路径）
+              ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│  L3 检索路径 —— query 驱动 top-K，非广播                                │
+│   query embed（短文本，一次）→ 向量召回 topK → 阈值过滤 → 预算裁剪       │
+└─────────────┬─────────────────────────────────────────────────────────┘
+              ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│  L4 注入 —— pre-step 消息替换（C4）                                     │
+│   构造注入块 → 替换 messages → next()；失败/超时**仅跳过**，不抛错       │
+└─────────────┬─────────────────────────────────────────────────────────┘
+              │                                     ▲
+              ▼                                     │ 预算裁剪回灌
+┌───────────────────────────────────────────────┐   │
+│  L5 预算治理 —— 每步注入 4–8K token 硬顶       │───┘
+│   档位由 config/cognition.json 单入口配置       │
+│   改配置不改码；超顶截断，不越顶注入            │
+└─────────────┬─────────────────────────────────┘
+              ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│  L6 溯源日志 —— append-only jsonl（logs/cognition/）                    │
+│   recall / inject / skip / evict / write（≥5 类，见 C6）                │
+└───────────────────────────────────────────────────────────────────────┘
+
+        ┌───────────────────────────────────────────────────┐
+        │  Adapter 层（DFX 可维护行）：L1/L3/L4 只经 adapter 访问 hook，隔离 DSH 内部 API │
+        └───────────────────────────────────────────────────┘</code></pre>
+<p><strong>图注</strong></p>
+<ol type="1">
+<li><strong>两个 DSH hook
+点，职责不同</strong>：<code>agent/pre-step</code>
+是认知层<strong>唯一</strong>写 messages 的挂点（概念稿附 B
+T1）；<code>ctx.compaction</code>
+认知层<strong>只观察不接管</strong>，用于给记忆条目标注
+<code>origin</code>，以保证
+R-COG-14「唤起源为原始步骤而非压缩摘要」。禁止在 <code>llm/stream</code>
+/ <code>agent/request</code> 内改写 messages（canonical §4.1 第 2
+条，违者交付作废）。</li>
+<li><strong>唯一本地服务点</strong>：OLLAMA <code>11434</code> 的
+<code>nomic-embed-text</code>，同时服务写入侧预嵌入与检索侧 query
+嵌入。无第二个远端/云端出口（canonical §2.2 第 3
+条、DFX「成本」「安全」两行）。</li>
+<li><strong>热路径只有 L3→L4→L5</strong>：L1 写入与 embed
+预写在步末异步完成，不占用当前步时延（概念稿 K6 缺点 #3
+的时延架构）。</li>
+<li><strong>L5 预算治理是裁剪器不是过滤器</strong>：它在 L3 出结果后、L4
+构造注入块前生效，超顶时<strong>丢弃低分条目</strong>而非拒绝整次注入。</li>
+<li><strong>L6 是旁路</strong>：日志写失败不得反向阻塞 L4；日志为
+append-only 逐事件落盘，不做聚合采样（DFX「可观测」行）。</li>
+</ol>
+<h3 id="逻辑视图-架构元素清单批注-37-三要素之架构元素">1.1 逻辑视图 ·
+架构元素清单（批注 #37 三要素之「架构元素」）</h3>
+<blockquote>
+<p>复算根因：总裁批注「你这画的像是流程图，不像架构图啊，架构图是架构元素，接口，层级关系」。
+原 §1
+只有层级框图（数据流形态），<strong>无元素清单、无接口表、无依赖方向</strong>
+⇒ 复算 <code>qa-arch-doc-cog.py</code> 指向本件 FAIL。本节补齐三要素，§3
+数据流保留（它是场景视图，不是替代）。</p>
+</blockquote>
+<p><strong>层级命名口径（与 vcompany L1–L4 体例对齐）</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>别名</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>L1 层</td>
+<td>L1 域</td>
+<td>认知域边界（三域：沉淀/检索/注入）</td>
+</tr>
+<tr class="even">
+<td>L2 层</td>
+<td>L2 编排</td>
+<td>沉淀→检索→注入的编排与预算治理</td>
+</tr>
+<tr class="odd">
+<td>L3 层</td>
+<td>L3 运行时 Adapter</td>
+<td>宿主接口隔离（<code>IRuntimeAdapter</code> /
+<code>invokeAsync</code>）</td>
+</tr>
+<tr class="even">
+<td>L4 层</td>
+<td>L4 开发视图</td>
+<td><code>runtime-invoke</code> 调用链与插件装配</td>
+</tr>
+</tbody>
+</table>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>元素名称</th>
+<th>id</th>
+<th>层</th>
+<th>职责</th>
+<th>关键接口</th>
+<th>选型/真源</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>宿主事件源</td>
+<td>E0</td>
+<td>L0</td>
+<td>产生 step/回合事件</td>
+<td><code>agent/pre-step</code> payload</td>
+<td>DSH hook（真源 <code>plugins/cognition/index.js:718</code>）</td>
+</tr>
+<tr class="even">
+<td>抽取沉淀器</td>
+<td>E1</td>
+<td>L1</td>
+<td>抽取式沉淀，不生成式摘要</td>
+<td><code>extractFacts()</code></td>
+<td><code>index.js:267</code>（CON-6）</td>
+</tr>
+<tr class="odd">
+<td>嵌入服务</td>
+<td>E2</td>
+<td>L1</td>
+<td>写入侧预嵌入 + query 嵌入</td>
+<td><code>POST /api/embed</code></td>
+<td>OLLAMA 11434 <code>bge-m3</code>（真源
+<code>config/cognition.json:8</code>）</td>
+</tr>
+<tr class="even">
+<td>向量存储</td>
+<td>E3</td>
+<td>L2</td>
+<td>单文件 JSONL + 进程内 Map</td>
+<td><code>makeStore()</code> / <code>put</code> /
+<code>stale</code></td>
+<td><code>index.js</code>（索引结构属 TR2，见 §10 K15）</td>
+</tr>
+<tr class="odd">
+<td>检索器</td>
+<td>E4</td>
+<td>L3</td>
+<td>cosine 召回 + 阈值 + topK</td>
+<td><code>retrieve()</code></td>
+<td><code>index.js:468-512</code></td>
+</tr>
+<tr class="even">
+<td>注入器</td>
+<td>E5</td>
+<td>L4</td>
+<td>pre-step 消息替换</td>
+<td><code>inject()</code></td>
+<td><code>index.js:739</code>（INV-5：不注入不阻塞）</td>
+</tr>
+<tr class="odd">
+<td>预算治理</td>
+<td>E6</td>
+<td>L5</td>
+<td>每步 4–8K token 硬顶</td>
+<td><code>budgetTrim()</code></td>
+<td><code>config/cognition.json</code></td>
+</tr>
+<tr class="even">
+<td>溯源日志</td>
+<td>E7</td>
+<td>L6</td>
+<td>append-only 事件落盘</td>
+<td><code>trace()</code></td>
+<td><code>logs/cognition/</code></td>
+</tr>
+<tr class="odd">
+<td>宿主适配器</td>
+<td>E8</td>
+<td>L3 运行时 Adapter</td>
+<td>隔离 DSH 内部 API</td>
+<td><code>IRuntimeAdapter</code> / <code>invokeAsync</code></td>
+<td><strong>声明有、实现 0</strong>（见 §1.3 缺口）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>层级依赖方向（单向，不可逆）</strong>：<code>E0 → E1 → E2 → E3 ← E4 → E5 → E6</code>，<code>E7</code>
+为旁路（只读观察，不反向阻塞）。 <strong>静态契约</strong>：E2/E3/E4/E6
+的键集与字段在 §4 C1–C6 冻结；<strong>动态执行</strong>：E1/E4/E5
+在运行时按 query 与预算动态决策，不改变契约。
+<strong>状态带</strong>：记忆条目状态
+<code>active | stale | locked</code>（<code>locked</code>
+不淘汰，<code>stale</code> 不删除），见 §2 三域边界表。</p>
+<h3 id="声明与实现的缺口如实标注不掩饰">1.3
+声明与实现的缺口（如实标注，不掩饰）</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>声明</th>
+<th>实现复算</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>§1 图注「Adapter 层…隔离 DSH 内部 API」</td>
+<td><code>grep -rniE adapter plugins/cognition/</code> = <strong>0
+命中</strong>；目录仅 <code>index.js</code> +
+<code>package.json</code></td>
+<td><strong>已承诺未实现</strong>；需抽象的是宿主接口层（6
+处耦合点集中在 <code>index.js:718-745</code>），不是算法层</td>
+</tr>
+<tr class="even">
+<td>§1 图注「模型 nomic-embed-text」</td>
+<td><code>config/cognition.json:8</code> = <code>bge-m3</code>；OLLAMA
+<code>/api/tags</code> 实测含 <code>bge-m3:latest</code></td>
+<td><strong>文档滞后真源</strong>，已在本节更正（§1 图注与 C1
+仍写旧值，待修订稿统一）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="三域边界表r-cog-15-硬性要求">§2 三域边界表（R-COG-15
+硬性要求）</h2>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 21%" />
+<col style="width: 47%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>域</th>
+<th>做什么</th>
+<th>不做什么（≥2 条）</th>
+<th>交接点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>认知层（COG）</strong></td>
+<td>①跨会话长期记忆的写入/存储/语义唤起 ②<code>agent/pre-step</code> 内
+top-K 注入与预算裁剪 ③重要度淘汰、红线锁定、stale 标记
+④唤起/注入/跳过/淘汰逐事件溯源</td>
+<td>①<strong>不压缩会话旧史</strong>，不生成会话摘要，不替代 compaction
+职责 ②<strong>不改写 <code>llm/stream</code> /
+<code>agent/request</code></strong>，不做 messages 以外的宿主状态修改
+③<strong>不管理会话短期上下文的存活与截断</strong>
+④<strong>不向模型暴露记忆读写工具</strong>，不做记忆 CRUD/UI</td>
+<td>向 compaction：认知层在 compaction
+发生时<strong>只读记事件</strong>，据此为条目标
+<code>origin</code>；向短期上下文：认知层只在 pre-step
+以<strong>注入块</strong>形式追加内容，交还 messages 后即退出</td>
+</tr>
+<tr class="even">
+<td><strong><code>ctx.compaction</code></strong></td>
+<td>①在接近窗口上限时按 DSH 官方策略压缩<strong>本会话旧史</strong>
+②用结构化摘要替换被压区段 ③维持单会话内的连续性</td>
+<td>①<strong>不做跨会话共享</strong>，压缩产物不进认知层 store
+②<strong>不做语义检索</strong>，不按 query 召回历史
+③<strong>不承担长期记忆的可审计留存</strong>（压缩是有损的，认知层的
+stale 才是可审计留存）</td>
+<td>向认知层：compaction
+事件对认知层可见，认知层据此保证注入源指向<strong>原始步骤</strong>而非摘要（R-COG-14）；被
+compaction 压掉的事实由认知层 store 独立保有，二者不互相回填</td>
+</tr>
+<tr class="odd">
+<td><strong>会话短期上下文（memory）</strong></td>
+<td>①承载当前会话的近期 messages 与工作状态 ②提供当前步 query
+作为检索触发输入 ③接收 pre-step 交还的替换后 messages</td>
+<td>①<strong>不持久化跨会话</strong>，会话结束即止，不对外共享
+②<strong>不做重要度评估与淘汰</strong>，不决定什么该长期留存
+③<strong>不直接读写认知层 store</strong></td>
+<td>向认知层：以 <code>query</code> + <code>sessionId</code> +
+<code>stepId</code> 触发 C3；接收 C4 替换后的 messages 并继续 LLM
+调用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>去重契约（R-COG-15 后半句「重复注入条数 =
+0」）</strong>：同一步内，若某事实已存在于 compaction
+保留区段或当前短期上下文中，认知层在 L5
+裁剪阶段将其判为<strong>已在场</strong>并剔除，只注入不在场的条目。判定依据是条目
+id 与来源标记，判定<strong>机制</strong>在本件冻结，判定的相似度门槛属
+K15，留 TR2。</p>
+<hr />
+<h2 id="端到端数据流">§3 端到端数据流</h2>
+<pre class="text"><code>【写入路径 · 异步】
+ step 结束
+   │ (W1) 抽取
+   ▼
+ candidate[] ──(W2) embed──► OLLAMA 11434 ──vector──► (W3) put ──► store
+                                                          │
+                                                          └──(W4) evict 周期──► stale 标记 + trace:evict
+
+【检索—注入路径 · 同步热路径】
+ agent/pre-step 触发
+   │ (R1) 取 query/sessionId/stepId
+   ▼
+ (R2) query embed ──► OLLAMA 11434 ──qvec──► (R3) 向量召回 topK + 阈值过滤
+                                                   │
+                                                   ▼
+                                          (R4) 预算裁剪 ≤ 注入硬顶
+                                                   │
+                                   ┌───────────────┴───────────────┐
+                                   │ 命中非空                       │ 命中空 / 失败 / 超时
+                                   ▼                               ▼
+                          (R5) 构造注入块                    (R6) 跳过注入
+                          替换 messages → next()             原样 next()
+                                   │                               │
+                                   ▼                               ▼
+                          trace: recall + inject            trace: skip(reason)
+                                   │                               │
+                                   └───────────► LLM 调用 ◄────────┘
+                                          （两条路都必须到达）</code></pre>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 35%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>输入</th>
+<th>输出</th>
+<th>验收标准</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>W1 extract</strong></td>
+<td>步末事件：<code>sessionId</code>、<code>stepId</code>、步内文本</td>
+<td><code>candidate[]</code>（抽取式片段 + 初始 importance + locked
+标记）</td>
+<td>无生成式摘要调用；同段日志 <code>event":"write"</code> ≥ 1（R-COG-01
+后半句）</td>
+</tr>
+<tr class="even">
+<td><strong>W2 embed（预写）</strong></td>
+<td><code>candidate[].text</code></td>
+<td>向量 + 维度标识</td>
+<td>调用目标为 <code>127.0.0.1:11434</code>；非本机目标请求数 = 0（DFX
+安全行）</td>
+</tr>
+<tr class="odd">
+<td><strong>W3 put</strong></td>
+<td>candidate + 向量</td>
+<td>store 条目（含
+<code>eventId</code>/<code>origin</code>/<code>createdAt</code>/<code>state</code>）</td>
+<td>条目 <code>origin</code> ≠ <code>compaction-summary</code>（R-COG-14
+的写入侧前提）</td>
+</tr>
+<tr class="even">
+<td><strong>W4 evict</strong></td>
+<td>store 全量 + 淘汰周期信号</td>
+<td>被淘汰条目置 <code>state":"stale"</code> +
+<code>trace:evict</code></td>
+<td><code>locked</code> 被淘汰数 = 0；淘汰前后条目 id
+集合<strong>物理消失</strong>数 = 0（R-COG-08/09）</td>
+</tr>
+<tr class="odd">
+<td><strong>R1 trigger</strong></td>
+<td><code>agent/pre-step</code> 回调上下文</td>
+<td><code>query</code>、<code>sessionId</code>、<code>stepId</code></td>
+<td>挂点唯一：<code>grep -rn "llm/stream\|agent/request" &lt;plugin-src&gt;</code>
+中无 messages 改写（R-COG-10②）</td>
+</tr>
+<tr class="even">
+<td><strong>R2 query embed</strong></td>
+<td><code>query</code> 短文本</td>
+<td><code>qvec</code></td>
+<td>单次调用；不可用时 200ms 内返回失败并转 R6（R-COG-12）</td>
+</tr>
+<tr class="odd">
+<td><strong>R3 retrieve</strong></td>
+<td><code>qvec</code> + topK + 阈值 + 过滤条件</td>
+<td><code>hit[]</code>（含
+<code>score</code>、<code>sourceSession</code>、<code>sourceStep</code>、<code>memoryId</code>）</td>
+<td>每条 <code>recall</code> 含 <code>topK</code>；命中数 ≤ topK；越界
+<code>score</code> 条数 = 0（R-COG-04）</td>
+</tr>
+<tr class="even">
+<td><strong>R4 budget</strong></td>
+<td><code>hit[]</code> + 注入硬顶</td>
+<td>裁剪后 <code>hit[]</code> + <code>injectedTokens</code> 预估</td>
+<td><code>injectedTokens</code> 最大值 ≤ 8192；P95 落
+4096–8192（R-COG-07）</td>
+</tr>
+<tr class="odd">
+<td><strong>R5 inject</strong></td>
+<td>裁剪后 <code>hit[]</code> + 原 messages</td>
+<td>替换后 messages（交还 <code>next()</code>）</td>
+<td><code>inject</code> 时间戳 &lt; 同步 LLM 请求时间戳，逆序条数 =
+0（R-COG-10①）</td>
+</tr>
+<tr class="even">
+<td><strong>R6 skip</strong></td>
+<td>失败原因（unavailable / timeout / no-hit）</td>
+<td>原样 messages + <code>trace:skip</code></td>
+<td>每条 <code>skip</code> 含 <code>reason</code>；该步仍完成 LLM
+调用（R-COG-06/11/12）</td>
+</tr>
+<tr class="odd">
+<td><strong>T trace</strong></td>
+<td>各阶段事件</td>
+<td>jsonl 追加行</td>
+<td>四类事件均 <code>grep</code> 到 ≥ 1 条；<code>inject</code>
+四字段缺失条数 = 0（R-COG-05、DFX 可观测行）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>禁控制流裸画</strong>：上表每一跳均有输入、输出与验收；任何无输入/输出契约的箭头在本件视为未完成设计。</p>
+<hr />
+<h2 id="接口契约机制级冻结6-组">§4 接口契约（机制级冻结，6 组）</h2>
+<h3 id="c1-embed-服务本地-ollama禁云端">C1 · embed 服务（本地
+OLLAMA，禁云端）</h3>
+<pre class="text"><code>embed(texts: string[], purpose: &quot;write&quot; | &quot;query&quot;) -&gt; { vectors, dim } | Err
+  endpoint : http://127.0.0.1:11434   model : nomic-embed-text
+  purpose=&quot;write&quot; : 批量、异步、步末调用，允许排队与重试
+  purpose=&quot;query&quot; : 单条、同步、热路径，不重试（失败即转 skip）
+  Err -&gt; 调用方必须走降级（§5），禁止抛到宿主 loop</code></pre>
+<p><strong>冻结点</strong>：端点与模型为本机唯一嵌入来源；<strong>无云端回退路径</strong>（canonical
+§2.2 第 3 条）。批大小、超时毫秒数、重试次数属 TR2。</p>
+<h3 id="c2-store-事件最小字段集">C2 · store 事件最小字段集</h3>
+<table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 27%" />
+<col style="width: 45%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>含义</th>
+<th>冻结理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>eventId</code></td>
+<td>条目唯一 id，跨会话稳定</td>
+<td>R-COG-09 需比对淘汰前后 id 集合；R-COG-13 需比对第 5 轮写入 id 与第
+40 轮注入 id</td>
+</tr>
+<tr class="even">
+<td><code>sessionId</code></td>
+<td>写入来源会话</td>
+<td>R-COG-02 需核验 <code>sourceSession</code> = 会话 1</td>
+</tr>
+<tr class="odd">
+<td><code>stepId</code></td>
+<td>写入来源步序号</td>
+<td>R-COG-14 需 <code>sourceStep</code> 指向原始步</td>
+</tr>
+<tr class="even">
+<td><code>text</code></td>
+<td>抽取式正文</td>
+<td>注入内容与可审计正文</td>
+</tr>
+<tr class="odd">
+<td><code>importance</code></td>
+<td>重要度标量</td>
+<td>R-COG-08 需比较被淘汰项与留存集中位数</td>
+</tr>
+<tr class="even">
+<td><code>createdAt</code></td>
+<td>写入时刻</td>
+<td>时间衰减与新者胜</td>
+</tr>
+<tr class="odd">
+<td><code>state</code></td>
+<td><code>active</code> / <code>stale</code></td>
+<td>R-COG-09 无静默删除</td>
+</tr>
+<tr class="even">
+<td><code>locked</code></td>
+<td>红线事实锁定</td>
+<td>R-COG-08 locked 淘汰数 = 0</td>
+</tr>
+<tr class="odd">
+<td><code>origin</code></td>
+<td>来源类型，须可区分 <code>compaction-summary</code></td>
+<td>R-COG-14 错源条数 = 0</td>
+</tr>
+<tr class="even">
+<td><code>vector</code></td>
+<td>预嵌入向量（存储元素，C1 输出物，非事件字段）</td>
+<td>R-COG-08 预嵌入 + R-COG-07 检索基础；维度属 TR2（K15）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>冻结点 = 上述 9
+个事件字段必须存在且语义如上；<code>vector</code>
+为绑定存储元素</strong>。字段类型、长度上限、向量存储布局、索引结构属
+TR2。</p>
+<h3 id="c3-retrieve-检索">C3 · retrieve 检索</h3>
+<pre class="text"><code>retrieve(qvec, opts) -&gt; hit[]
+  opts : { topK, scoreThreshold, filters, budgetTokens }
+  filters : { identityScope: 同一 Agent 身份（硬约束，不可跨身份）,
+              state: 仅 active, excludeInPlace: 已在场条目 id[] }
+  hit    : { memoryId, text, score, sourceSession, sourceStep, origin }
+  排序   : score 降序；截断由调用方（预算治理）执行，retrieve 不自行超发</code></pre>
+<p><strong>冻结点</strong>：query 驱动、topK
+上限、阈值过滤、身份范围硬隔离、已在场剔除（§2
+去重契约）。<code>topK</code> 与 <code>scoreThreshold</code>
+的<strong>取值</strong>属 TR2（canonical §8 Q1）。</p>
+<h3 id="c4-inject-注入pre-step-消息替换协议">C4 · inject 注入（pre-step
+消息替换协议）</h3>
+<pre class="text"><code>onPreStep(ctx, next):
+  1. hits = retrieve(...)            // 失败 -&gt; 3
+  2. trimmed = budget(hits)          // injectedTokens &lt;= 硬顶
+  3. if trimmed 非空:
+        messages&#39; = 替换(messages, 注入块)   // 注入块含来源标记
+        trace(recall); trace(inject)
+     else:
+        messages&#39; = messages
+        trace(skip, reason)
+  4. return next(messages&#39;)          // 无论 1–3 结果如何，必须执行</code></pre>
+<p><strong>冻结点</strong>：①注入发生在 <code>agent/pre-step</code>
+内、经 <code>next()</code> 交还替换后的
+messages；②预算硬顶在替换<strong>前</strong>生效；③<strong>失败仅跳过</strong>——任何异常都不得转为对话级故障（canonical
+§4.1 第 5 条）；④注入块必须携带来源标记以支撑 C6 的
+<code>sourceStep</code>。注入块的<strong>字段表、消息位置、来源标记格式</strong>属
+TR2（canonical §8 Q3）。</p>
+<h3 id="c5-config-单入口">C5 · config 单入口</h3>
+<p>路径：<code>config/cognition.json</code>（唯一配置入口，改配置不改码）。<strong>冻结键集</strong>（机械列举，取值全部留
+TR2）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>injectBudgetTokens</code></td>
+<td>每步注入 token 硬顶（4–8K 档位）</td>
+</tr>
+<tr class="even">
+<td><code>budgetProfile</code></td>
+<td>档位名（本机低预算 / 大窗高预算）</td>
+</tr>
+<tr class="odd">
+<td><code>topK</code></td>
+<td>检索返回上限</td>
+</tr>
+<tr class="even">
+<td><code>scoreThreshold</code></td>
+<td>相似度下限</td>
+</tr>
+<tr class="odd">
+<td><code>embedEndpoint</code></td>
+<td>本机嵌入端点（值域限 <code>127.0.0.1</code>）</td>
+</tr>
+<tr class="even">
+<td><code>embedModel</code></td>
+<td>嵌入模型名</td>
+</tr>
+<tr class="odd">
+<td><code>retrieveTimeoutMs</code></td>
+<td>检索超时门限</td>
+</tr>
+<tr class="even">
+<td><code>evictionPolicy</code></td>
+<td>淘汰策略参数容器（公式系数留 TR2）</td>
+</tr>
+<tr class="odd">
+<td><code>storePath</code></td>
+<td>store 根路径</td>
+</tr>
+<tr class="even">
+<td><code>tracePath</code></td>
+<td>溯源日志根路径</td>
+</tr>
+<tr class="odd">
+<td><code>enabled</code></td>
+<td>认知层总开关（支撑 K9 A3 开/关 A/B）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>冻结点</strong>：键<strong>存在性与语义</strong>冻结，键<strong>取值</strong>不冻结；改该文件后重启宿主即生效，期间
+<code>git diff --stat &lt;plugin-src&gt;</code> 为空（R-COG-16）。</p>
+<h3 id="c6-trace-溯源日志">C6 · trace 溯源日志</h3>
+<p>路径：<code>logs/cognition/trace-&lt;YYYYMMDD&gt;.jsonl</code>，append-only，逐事件一行。</p>
+<table>
+<colgroup>
+<col style="width: 52%" />
+<col style="width: 47%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>event</code> 值</th>
+<th>触发时机</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>recall</code></td>
+<td>R3 完成检索（含 <code>topK</code>、命中集）</td>
+</tr>
+<tr class="even">
+<td><code>inject</code></td>
+<td>R5 完成 messages 替换</td>
+</tr>
+<tr class="odd">
+<td><code>skip</code></td>
+<td>R6 跳过注入（必带 <code>reason</code>：<code>no_hit</code> /
+<code>timeout</code> / <code>embedding_unavailable</code> /
+<code>store_error</code>）</td>
+</tr>
+<tr class="even">
+<td><code>evict</code></td>
+<td>W4 条目置 stale</td>
+</tr>
+<tr class="odd">
+<td><code>write</code></td>
+<td>W3 新条目落库</td>
+</tr>
+</tbody>
+</table>
+<p><strong>每事件必含 4
+字段</strong>：<code>eventId</code>（关联的记忆条目
+id）、<code>sourceStep</code>（来源步序号）、<code>score</code>（相关性得分；无得分场景记
+<code>null</code>
+而非省略）、<code>injectedTokens</code>（本步注入量；未注入记
+<code>0</code>）。<code>inject</code> 事件在此之上额外必含
+<code>sourceSession</code>、<code>query</code>（R-COG-05
+四字段口径）。热路径耗时记 <code>costMs</code>（DFX 性能行）。</p>
+<p><strong>冻结点</strong>：事件类型集合（≥5）、四字段必填、jsonl
+append-only 逐事件落盘。<strong>留存天数与轮转切分属
+TR2</strong>（canonical §8 Q6）。</p>
+<hr />
+<h2 id="执行模型与降级语义">§5 执行模型与降级语义</h2>
+<h3 id="同步-异步判定逐路径">5.1 同步 / 异步判定（逐路径）</h3>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 30%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>路径</th>
+<th>语义</th>
+<th>判定理由</th>
+<th>失效影响面</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>写入路径（W1–W3）</strong></td>
+<td><strong>异步</strong>：步末/回合末入队，embed 预写在后台完成</td>
+<td>记忆正文的嵌入是批量的、可延迟的；放热路径会把每步时延与正文长度绑定（概念稿
+K6 #3）</td>
+<td>写入延迟或丢批 →
+后续唤起少一条，<strong>不影响当前对话</strong></td>
+</tr>
+<tr class="even">
+<td><strong>淘汰（W4）</strong></td>
+<td><strong>异步</strong>：周期触发，与对话步解耦</td>
+<td>全量扫描代价与步频无关</td>
+<td>淘汰滞后 → store 增长，预算侧仍由 L5 兜底</td>
+</tr>
+<tr class="odd">
+<td><strong>检索路径（R2–R4）</strong></td>
+<td><strong>同步</strong>：在 pre-step 内阻塞完成</td>
+<td>注入内容必须在本步 LLM 请求前就绪，异步无意义</td>
+<td>受 200ms 超时门禁约束，见 5.2</td>
+</tr>
+<tr class="even">
+<td><strong>注入（R5）</strong></td>
+<td><strong>同步 hook</strong>：在 <code>agent/pre-step</code> 内替换
+messages 后 <code>next()</code></td>
+<td>唯一合法挂点，且需保证 <code>inject</code> 时间戳早于 LLM
+请求（R-COG-10①）</td>
+<td>失败仅跳过</td>
+</tr>
+<tr class="odd">
+<td><strong>溯源日志（L6）</strong></td>
+<td><strong>异步旁路</strong>：写日志不阻塞 <code>next()</code></td>
+<td>可观测性不得反向成为可用性风险</td>
+<td>日志写失败 → 丢该行，对话不受影响</td>
+</tr>
+</tbody>
+</table>
+<p>热路径预算：认知层引入的每步增量耗时 <strong>P95 ≤ 50ms</strong>（DFX
+性能行）；该门禁的统计口径为 trace 的 <code>costMs</code> 字段。</p>
+<h3 id="降级契约与-canonical-dfx-第-1112-行逐字对齐">5.2 降级契约（与
+canonical DFX 第 11/12 行逐字对齐）</h3>
+<table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 23%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>触发条件</th>
+<th>降级动作</th>
+<th>trace 记录</th>
+<th>宿主可见性</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>embed 服务不可用</strong>（OLLAMA 11434 不可达 /
+模型未加载）</td>
+<td><strong>跳过注入</strong>，原样
+<code>next()</code>；<strong>无云端回退</strong></td>
+<td><code>event":"skip"</code> +
+<code>reason":"embedding_unavailable"</code></td>
+<td><strong>宿主无感</strong>：对话成功轮数
+10/10，进程无未捕获异常，退出码 0（R-COG-12）</td>
+</tr>
+<tr class="even">
+<td><strong>检索耗时 &gt; 200ms</strong></td>
+<td>单步超过 200ms 即中止本步检索，<strong>按未注入处理</strong></td>
+<td><code>event":"skip"</code> + <code>reason":"timeout"</code></td>
+<td>该步<strong>仍完成 LLM 调用</strong>（R-COG-11）</td>
+</tr>
+<tr class="odd">
+<td><strong>store 损坏 / 读失败</strong></td>
+<td>跳过注入，不尝试自动修复</td>
+<td><code>event":"skip"</code> + <code>reason":"store_error"</code></td>
+<td>对话不阻塞（DFX 可靠性行）</td>
+</tr>
+<tr class="even">
+<td><strong>检索无命中 / 全部低于阈值</strong></td>
+<td>不注入（非故障路径）</td>
+<td><code>event":"skip"</code> + <code>reason":"no_hit"</code></td>
+<td>不相关话题 <code>inject</code> 条数 = 0（R-COG-06）</td>
+</tr>
+<tr class="odd">
+<td><strong>预算超顶</strong></td>
+<td>按 score 降序截断至硬顶以内</td>
+<td><code>inject</code> 的 <code>injectedTokens</code> ≤ 硬顶</td>
+<td>不产生越顶注入（R-COG-07）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>降级不变式</strong>：认知层的<strong>任何</strong>失效模式都必须收敛为「跳过注入」，不得转化为对话级故障（canonical
+§4.1 第 5 条）。爆炸半径 = 本步少一次注入。</p>
+<hr />
+<h2 id="tr1-tr2-tr3-边界表">§6 TR1 / TR2 / TR3 边界表</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 44%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>内容</th>
+<th>本件（TR1）</th>
+<th>TR2</th>
+<th>TR3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>分层架构与挂点归属</td>
+<td>✅ 冻结（§1）</td>
+<td>细化模块拆分与部署</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>三域边界（COG / compaction / 短期上下文）</td>
+<td>✅ 冻结（§2）</td>
+<td>对照运行验证「重复注入 = 0」</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>端到端逐跳输入/输出契约</td>
+<td>✅ 冻结（§3）</td>
+<td>实现与逐跳埋点</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>C1–C6 接口的<strong>机制与最小字段集</strong></td>
+<td>✅ 冻结（§4）</td>
+<td>字段类型 / schema 文件 / 版本化</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>同步-异步语义与降级契约</td>
+<td>✅ 冻结（§5）</td>
+<td>故障注入实测</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>相似度阈值 / topK 取值</strong></td>
+<td>❌ 不定（机制已定）</td>
+<td>✅ 黄金集自动寻参产出</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><strong>淘汰公式系数（权重/衰减/合并）</strong></td>
+<td>❌ 不定（原则已定）</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>黄金集条数（A/B 各多少条）</strong></td>
+<td>❌ 不定（两类场景判定方式已定）</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><strong>注入块字段级
+schema（字段表/位置/来源标记格式）</strong></td>
+<td>❌ 不定（四字段可溯源机制已定）</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>日志留存天数与轮转切分</td>
+<td>❌ 不定（append-only 已定）</td>
+<td>✅</td>
+<td>脱敏口径</td>
+</tr>
+<tr class="odd">
+<td>K9 A1 spike</td>
+<td>✅ 设计 + 判据（§7）</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>插件实现 / 开关 A/B / 16 条 R 判据执行</td>
+<td>—</td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>预设启用 / 移交文档 / 日志入双跑语料</td>
+<td>—</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td><strong>审计与结案</strong></td>
+<td>—</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="k9-a1-spike-设计">§7 K9 A1 spike 设计</h2>
+<p><strong>假设 A1</strong>：<code>agent/pre-step</code> 替换 messages
+后，<strong>日志与模型所见一致</strong>。A1 被推翻 → 概念 No-Go
+或降级（概念稿 K9）。</p>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>验证点</strong></td>
+<td>在 <code>agent/pre-step</code> 内替换 messages 后：①宿主 session
+日志记录的 messages
+<strong>与替换后内容一致</strong>；<strong>且</strong>
+②模型<strong>确实可见</strong>替换内容（非仅日志层面记录）</td>
+</tr>
+<tr class="even">
+<td><strong>验证方法</strong></td>
+<td>最小
+harness：单会话、单步、注入一条<strong>唯一可识别标记文本</strong>（写入
+store 后经正常 C3/C4 路径注入），跑 1 步并采集 session 日志 +
+模型输出</td>
+</tr>
+<tr class="odd">
+<td><strong>裁量</strong></td>
+<td>spike 延迟与结论判读 = 主编（陈小九-ENG），canonical §6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>断言（≥3 条，逐条可执行）</strong></p>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 20%" />
+<col style="width: 34%" />
+<col style="width: 34%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>断言</th>
+<th>执行方式</th>
+<th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A1-1</strong></td>
+<td>日志一致性：session 日志中出现注入标记文本</td>
+<td><code>grep -c '&lt;MARK&gt;' &lt;session-log&gt;</code></td>
+<td>结果 ≥ 1</td>
+</tr>
+<tr class="even">
+<td><strong>A1-2</strong></td>
+<td>模型可见性：模型输出复述该标记</td>
+<td>本步 query 要求模型原样回读标记，比对模型输出</td>
+<td>模型输出含 <code>&lt;MARK&gt;</code>，1/1</td>
+</tr>
+<tr class="odd">
+<td><strong>A1-3</strong></td>
+<td>挂点唯一性：未经 <code>llm/stream</code> /
+<code>agent/request</code> 改写</td>
+<td><code>grep -rn "llm/stream\|agent/request" &lt;plugin-src&gt;</code></td>
+<td>无 messages 改写调用（R-COG-10②）</td>
+</tr>
+<tr class="even">
+<td><strong>A1-4</strong></td>
+<td>时序正确性：注入早于 LLM 请求</td>
+<td>比对 trace <code>inject</code> 时间戳与该步 LLM 请求时间戳</td>
+<td>逆序条数 = 0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>通过判据</strong>：A1-1 ∧ A1-2 ∧ A1-3 ∧ A1-4 全部成立 → A1
+成立，方案 A 注入机制可继续。任一条不成立 → A1
+部分或完全被推翻，进入下方 No-Go 路径。</p>
+<p><strong>No-Go 路径（A1 被推翻时）</strong></p>
+<ol type="1">
+<li><strong>注入降级为「只读参考上下文」</strong>：不再替换
+messages，改以 DSH
+允许的只读方式提供参考上下文；若连只读通道也不成立，则本步不提供任何注入。</li>
+<li><strong>写入路径完整保留</strong>：L1 抽取、W2 预嵌入、L2 存储、W4
+淘汰按原设计继续运行——记忆资产与模型无关、与注入通道无关（概念稿 K6 缺点
+#2 的资产论）。</li>
+<li><strong>溯源日志完整保留</strong>：<code>write</code> /
+<code>recall</code> / <code>evict</code> / <code>skip</code>
+继续落盘；<code>inject</code> 事件在降级态下不产生，由 <code>skip</code>
++ <code>reason</code> 说明降级原因。</li>
+<li><strong>上报</strong>：降级结论与证据提交主编判读，据 canonical §6
+决定「概念 No-Go」或「降级方案 C（compaction
+增强，收缩范围）」；<strong>不选方案
+B</strong>（与零显式沉淀红线冲突，概念稿 K7）。</li>
+</ol>
+<hr />
+<h2 id="r-映射表1616">§8 R 映射表（16/16）</h2>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 60%" />
+<col style="width: 17%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>R-ID</th>
+<th>验收标准（canonical §4 抄录，节略处以 … 标）</th>
+<th>本稿实现位置</th>
+<th>验收挂钩</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>R-COG-01</strong></td>
+<td>30 轮场景日志中
+<code>grep -cE '记住\|记一笔\|保存记忆\|/remember' &lt;session-log&gt;</code>
+结果 = 0，且同段日志中 <code>event":"write"</code> 事件数 ≥ 1</td>
+<td>§1 L1 · §3 W1 · §4 C6（<code>write</code> 事件）</td>
+<td><code>grep -cE</code> = 0 且 <code>write</code> ≥ 1</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-02</strong></td>
+<td>会话 1 植入 5 条事实 → 新开会话 2 逐条命中提问，注入日志中 5
+条均出现且 <code>sourceSession</code> = 会话 1 的 id；命中数 5/5</td>
+<td>§2 交接点 · §4 C2（<code>sessionId</code>）·
+C3（<code>sourceSession</code>）</td>
+<td>命中 5/5，<code>sourceSession</code> 匹配</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-03</strong></td>
+<td>交付物中不存在记忆增删改查的用户入口：<code>grep -rEl 'memory(List\|Crud\|Editor)\|/memories' &lt;plugin-src&gt;</code>
+结果为空</td>
+<td>§2 认知层「不做什么」④</td>
+<td><code>grep -rEl</code> 结果为空</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-04</strong></td>
+<td>每条 <code>event":"recall"</code> 记录含 <code>topK</code>
+且命中项数 ≤ 配置 topK；命中项 <code>score</code> 均 ≥
+配置阈值（阈值取值 TR1 后续件定…越界条数须 = 0）</td>
+<td>§3 R3 · §4 C3 ·
+C5（<code>topK</code>/<code>scoreThreshold</code>）</td>
+<td><code>recall</code> 含 <code>topK</code>；越界条数 = 0</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-05</strong></td>
+<td>每条 <code>event":"inject"</code> 记录同时含
+<code>sourceSession</code>、<code>query</code>、<code>score</code>、<code>injectedTokens</code>
+四字段；缺字段条数 =
+0（<code>jq 'select(has("sourceSession")==false)' \| wc -l</code> =
+0）</td>
+<td>§4 C6（inject 额外必含字段）</td>
+<td><code>jq … \| wc -l</code> = 0</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-06</strong></td>
+<td>黄金集 B（与 store
+内容无关话题）运行后，<code>event":"inject"</code> 条数 = 0，且存在对应
+<code>event":"skip"</code> 记录含 <code>reason</code> 字段</td>
+<td>§5.2「无命中」行 · §4
+C6（<code>skip</code>/<code>no_hit</code>）</td>
+<td><code>inject</code> 条数 = 0 且 <code>skip</code> 含
+<code>reason</code></td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-07</strong></td>
+<td>200 轮马拉松运行，日志中 <code>injectedTokens</code>
+的<strong>最大值</strong> ≤ 8192，P95 落在 4096–8192
+区间；两次独立运行结论一致（可复现）</td>
+<td>§1 L5 · §3 R4 · §4 C5（<code>injectBudgetTokens</code>）</td>
+<td>max ≤ 8192；P95 ∈ [4096, 8192]；两跑一致</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-08</strong></td>
+<td>植入 100 条事实（含 5 条标 <code>locked</code>
+的红线约束）跑满淘汰周期：<code>locked</code> 条目被淘汰数 =
+0；被淘汰条目的 <code>importance</code> 均低于留存集合的中位数</td>
+<td>§1 L2 · §3 W4 · §4
+C2（<code>locked</code>/<code>importance</code>）</td>
+<td>locked 淘汰数 = 0；importance &lt; 留存中位数</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-09</strong></td>
+<td>淘汰后 store 中该条目仍可检出且
+<code>state":"stale"</code>；对比淘汰前后条目 id
+集合，<strong>物理消失</strong>条数 = 0</td>
+<td>§3 W4 · §4 C2（<code>state</code>/<code>eventId</code>）</td>
+<td>物理消失条数 = 0</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-10</strong></td>
+<td>①同一步日志中 <code>inject</code> 事件时间戳 &lt; 该步 LLM
+请求时间戳（逐步比对，逆序条数 =
+0）②<code>grep -rn "llm/stream\|agent/request" &lt;plugin-src&gt;</code>
+中不存在 messages 改写调用</td>
+<td>§1 图注 1 · §3 R1/R5 · §4 C4 · §7 A1-3/A1-4</td>
+<td>逆序条数 = 0；<code>grep -rn</code> 无改写调用</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-11</strong></td>
+<td>认知层引入的每步增量耗时 P95 ≤ 50ms（日志 <code>costMs</code>
+统计）；单步超过 200ms 即产生 <code>event":"skip"</code> +
+<code>reason":"timeout"</code>，且该步仍完成 LLM 调用</td>
+<td>§5.1 热路径预算 · §5.2 timeout 行 · §4
+C6（<code>costMs</code>）</td>
+<td>P95 ≤ 50ms；超 200ms 出 <code>timeout</code> skip</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-12</strong></td>
+<td>主动停掉 11434 嵌入服务后跑 10 轮：对话成功轮数 10/10；日志中
+<code>reason":"embedding_unavailable"</code> ≥
+1；进程无未捕获异常（退出码 0）</td>
+<td>§4 C1（Err 必降级）· §5.2 第 1 行</td>
+<td>10/10；<code>embedding_unavailable</code> ≥ 1；退出码 0</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-13</strong></td>
+<td>第 5 轮注入约束 → 20–30 轮触发 <code>ctx.compaction</code> → 第 40
+轮相关任务中该约束被再次注入（<code>inject</code> 记录的记忆 id 与第 5
+轮写入 id 相同），命中 1/1</td>
+<td>§2 compaction 行交接点 · §4 C2（<code>eventId</code>
+跨会话稳定）</td>
+<td>记忆 id 相同，命中 1/1</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-14</strong></td>
+<td>第 40 轮命中记录的 <code>sourceStep</code> 指向第 5 轮步序号，且该条
+<code>origin</code> ≠ <code>compaction-summary</code>；错源条数 = 0</td>
+<td>§1 图注 1 · §3 W3 · §4 C2（<code>origin</code>）·
+C6（<code>sourceStep</code>）</td>
+<td>错源条数 = 0</td>
+</tr>
+<tr class="odd">
+<td><strong>R-COG-15</strong></td>
+<td>TR1 领域架构件内含「认知层 / compaction /
+会话短期上下文」三者边界表（3
+行齐全）；同一输入对照运行中，同一事实被两机制重复注入的条数 = 0</td>
+<td><strong>§2 三域边界表（3 行齐全）</strong> + §2 去重契约 · §4
+C3（<code>excludeInPlace</code>）</td>
+<td>边界表 3 行齐全；重复注入条数 = 0</td>
+</tr>
+<tr class="even">
+<td><strong>R-COG-16</strong></td>
+<td>单一配置文件（本件契约路径 <code>config/cognition.json</code>）中改
+<code>injectBudgetTokens</code> 后重启宿主，下一步
+<code>injectedTokens</code> 上限 = 新值；期间插件源码
+<code>git diff --stat &lt;plugin-src&gt;</code> 为空</td>
+<td>§4 C5 键集 · §1 L5</td>
+<td>上限 = 新值；<code>git diff --stat</code> 为空</td>
+</tr>
+</tbody>
+</table>
+<p><strong>覆盖核对</strong>：16/16，无孤条。OR 覆盖沿用 canonical §4
+核对行（OR-COG-001..006，6/6）。</p>
+<hr />
+<h2 id="约束与假设">§9 约束与假设</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 57%" />
+<col style="width: 28%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>约束 / 假设</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>CON-1</strong></td>
+<td><strong>本地-only、零云端</strong></td>
+<td>嵌入、存储、日志全部落本机；运行期无向非 <code>127.0.0.1</code>
+目标发送记忆正文的请求；嵌入不可用时<strong>无云端回退</strong>（canonical
+§2.2 第 3 条、DFX 成本/安全行）</td>
+</tr>
+<tr class="even">
+<td><strong>CON-2</strong></td>
+<td><strong>OLLAMA 11434 <code>nomic-embed-text</code></strong></td>
+<td>挂在既有 OLLAMA 服务内，无新增常驻依赖；是唯一嵌入来源</td>
+</tr>
+<tr class="odd">
+<td><strong>CON-3</strong></td>
+<td><strong>DSH 既有 hook</strong></td>
+<td>仅使用 <code>agent/pre-step</code>（注入）与
+<code>ctx.compaction</code>（观察）；不新增挂点，不改 DSH 内部 API；经
+adapter 层隔离（DFX 可维护行）</td>
+</tr>
+<tr class="even">
+<td><strong>CON-4</strong></td>
+<td><strong>单宿主 Windows + WSL2</strong></td>
+<td>host 单例，不做多机联邦与跨机同步（canonical §2.2 第 2 条）</td>
+</tr>
+<tr class="odd">
+<td><strong>CON-5</strong></td>
+<td><strong>同一 Agent 身份范围</strong></td>
+<td>检索硬隔离在同一身份内，不跨身份共享</td>
+</tr>
+<tr class="even">
+<td><strong>CON-6</strong></td>
+<td><strong>抽取式沉淀</strong></td>
+<td>不引入生成式摘要/精炼；不用认知层替代 compaction 的摘要职责</td>
+</tr>
+<tr class="odd">
+<td><strong>CON-7</strong></td>
+<td><strong>性能数字引用纪律</strong></td>
+<td>本件<strong>只引用既有实测</strong>：同等 42,010 token
+输入下，<code>qwen3.8:27b-64k</code> decode <strong>47–54
+tok/s</strong>，<code>qwen3.8:27b-128k</code> <strong>12–13
+tok/s</strong>（2026-09-03
+tokbench）。本件不产生新性能数字，不预测认知层实测值</td>
+</tr>
+<tr class="even">
+<td><strong>ASM-1</strong></td>
+<td>A1（pre-step 替换后日志与模型所见一致）</td>
+<td>本件 §7 spike 验证；推翻 → §7 No-Go 路径</td>
+</tr>
+<tr class="odd">
+<td><strong>ASM-2</strong></td>
+<td>A2 / A4 / A5（中文 recall
+达标、跨会话噪声可接受、自动遗忘不销毁关键事实）</td>
+<td>均为 <strong>TR2 验证项</strong>；推翻 →
+加会话级命名空间软隔离或降级方案 C</td>
+</tr>
+<tr class="even">
+<td><strong>ASM-3</strong></td>
+<td>A6（检索+嵌入耗时可接受）</td>
+<td>由 §5.1 异步预嵌入 + §5.2 超时降级两条机制覆盖；实测值留 TR2</td>
+</tr>
+<tr class="odd">
+<td><strong>ASM-4</strong></td>
+<td>工作档取 64K 还是 128K</td>
+<td>留 TR1 方案与成本件，结合注入预算一并定（canonical §8 Q5）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="k15-未冻结声明">§10 K15 未冻结声明</h2>
+<ol type="1">
+<li><strong>相似度阈值与 topK
+取值</strong>：本件只冻结「<code>score</code>/<code>topK</code>
+字段存在、命中数 ≤ topK、越界条数 = 0」的<strong>判定机制</strong>（§4
+C3、§8 R-COG-04）；具体数值由黄金集自动寻参在 TR2 产出（canonical §8
+Q1）。</li>
+<li><strong>黄金集条数（A/B 两组各多少条）</strong>：本件只冻结「A
+组命中 / B 组不相关」两类场景的<strong>判定方式</strong>（§5.2
+<code>no_hit</code> 行、§8 R-COG-06）；条数留 TR2（canonical §8
+Q2）。</li>
+<li><strong>注入块字段级 schema</strong>：本件只冻结「四字段可溯源 +
+注入块须携带来源标记」的机制（§4
+C4/C6）；注入块字段表、消息插入位置、来源标记格式留 TR2（canonical §8
+Q3）。</li>
+<li><strong>淘汰公式参数</strong>：本件只冻结「新者胜 + 红线 locked 锁定
++ stale 可审计」三条原则（§2、§3 W4、§4
+C2）；重要度权重、衰减系数、合并策略参数留 TR2（canonical §8 Q4）。</li>
+<li><strong>C2/C3/C6 的字段类型与机读 schema
+文件</strong>：本件冻结<strong>字段存在性与语义</strong>，不冻结类型、长度、索引结构、schema
+版本化方式。</li>
+<li><strong>日志留存与轮转策略</strong>：本件只冻结 append-only
+与逐事件落盘（§4 C6）；保留天数、切分大小留 TR2（canonical §8
+Q6）；脱敏口径留 TR3（Q7）。</li>
+<li><strong>C1 的批大小 / 超时毫秒 / 重试次数</strong>：机制为「write
+可重试、query 不重试」，具体数值留 TR2。</li>
+</ol>
+<hr />
+<h2 id="修订">§11 修订</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>日期</th>
+<th>版本</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-09-15</td>
+<td>V1.0</td>
+<td>TR1 第 3 件领域架构首版：§0–§11 齐；§1 七层分层图（含 DSH 双 hook
+点与 OLLAMA 11434 本地服务点）；§2 三域边界表 3 行齐全、每域 ≥2
+条「不做什么」（R-COG-15）；§3 端到端逐跳契约 12 跳；§4
+六组机制级接口契约 C1–C6；§5 五路径同步/异步判定 + 五条降级契约（对齐
+DFX 11/12 行）；§6 TR1/TR2/TR3 边界；§7 K9 A1 spike 四条断言 + No-Go
+路径；§8 R 映射 16/16；§10 K15 未冻结 7 条</td>
+</tr>
+<tr class="even">
+<td>2026-09-15</td>
+<td>V1.1</td>
+<td>canonical 定稿（T-03 双跑裁决 v1：主干 = Opus 401L；点吸收 = C2
+<code>vector</code> 存储元素行 ← qwen 296L；压缩 3 行回规模带内，本稿
+400L）</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

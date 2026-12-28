@@ -1,0 +1,396 @@
+<h1 id="ipd-角色与-ag-分工-v1评审项">IPD 角色与 AG 分工 ·
+V1（评审项）</h1>
+<blockquote>
+<p>真源依据（只读参考）： -
+<code>/home/cx/vcompany/docs/04-ops/IPD工作手册_V1.md</code> §3「OR
+收到之后 → 谁干 → 拆哪些 WO」 -
+<code>/home/cx/vcompany/docs/04-ops/roles/</code>（19 份岗位契约） -
+<code>/home/cx/vcompany/docs/02-org/OpenClaw_AG全编制表.md</code>、<code>组织架构_V0.md</code>
+-
+<code>/home/cx/vcompany/data/workflows/ipd-tr-workflow-v1.json</code>（TR1/TR2/TR3
+步骤 ↔︎ WO pattern ↔︎ gate）</p>
+<p>裁决留空，由总裁签（§15 编排者不自签）。</p>
+</blockquote>
+<hr />
+<h2 id="角色全集vcompany-编制不是我臆造">1. 角色全集（vcompany
+编制，不是我臆造）</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>角色</th>
+<th>岗位契约</th>
+<th>使命（原文要点）</th>
+<th>机判门禁</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>总裁</strong></td>
+<td>人类，非 AG</td>
+<td>唯一评审；裁决与签字</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>VP 副总裁</strong></td>
+<td><code>roles/副总裁.md</code></td>
+<td>总裁与 AG 之间的执行枢纽；关单验收问责</td>
+<td><code>vp-acceptance-gate-v1</code></td>
+</tr>
+<tr class="odd">
+<td><strong>PO / PM</strong></td>
+<td><code>roles/PO.md</code>、<code>roles/PL.md</code></td>
+<td>intake、门径提交、里程碑</td>
+<td>总裁+VP</td>
+</tr>
+<tr class="even">
+<td><strong>系统工程师 (syseng)</strong></td>
+<td><code>roles/系统工程师.md</code></td>
+<td>需求分析 + 系统设计；TR2 OR→FT→SR 分解</td>
+<td><code>syseng-delivery-gate-v1</code></td>
+</tr>
+<tr class="odd">
+<td><strong>架构师</strong></td>
+<td><code>roles/架构师.md</code>、<code>架构师-BON-1/2/3.md</code></td>
+<td>全局架构完整性；TR2 SR/接口；TR3 AR</td>
+<td><code>arch-delivery-gate-v1</code></td>
+</tr>
+<tr class="even">
+<td><strong>开发</strong></td>
+<td><code>roles/开发.md</code></td>
+<td>在 AR 契约内实现；TDD；结对代码评审</td>
+<td><code>dev-v1.json</code></td>
+</tr>
+<tr class="odd">
+<td><strong>测试</strong></td>
+<td><code>roles/测试.md</code></td>
+<td>研发侧用例与执行；四层覆盖；<strong>非</strong> QA</td>
+<td><code>test-v1.json</code></td>
+</tr>
+<tr class="even">
+<td><strong>QA</strong></td>
+<td><code>roles/QA.md</code></td>
+<td>质量门禁、发布/过程
+PASS/FAIL；陈方瑟做<strong>过程审计</strong></td>
+<td>qa baseline gates</td>
+</tr>
+<tr class="odd">
+<td><strong>CCB</strong></td>
+<td><code>roles/CCB.md</code></td>
+<td>与 PO 结对治理互审：变更范围+影响+PASS/FAIL+理由</td>
+<td><code>ccb-v1.json</code></td>
+</tr>
+<tr class="even">
+<td><strong>PL</strong></td>
+<td><code>roles/PL.md</code></td>
+<td>里程碑、风险、裁剪</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><strong>编排器</strong></td>
+<td><code>roles/编排器.md</code></td>
+<td>建单 → 建单质检 → 派发 → 生命周期驱动</td>
+<td><code>wo-verify-command-lint</code></td>
+</tr>
+<tr class="even">
+<td><strong>执行器</strong></td>
+<td><code>roles/执行器.md</code></td>
+<td>领取 WO DAG 节点，产出交付</td>
+<td>节点验收</td>
+</tr>
+<tr class="odd">
+<td><strong>市场</strong></td>
+<td><code>roles/市场.md</code></td>
+<td>市场洞察、v1 范围</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>代码评审</strong></td>
+<td><code>roles/代码评审.md</code></td>
+<td>CR</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><strong>运维探针 / 环境维护</strong></td>
+<td><code>roles/运维探针.md</code>、<code>环境维护.md</code></td>
+<td>runtime 档告警</td>
+<td>runtime</td>
+</tr>
+<tr class="even">
+<td><strong>文媒</strong></td>
+<td><code>roles/文媒.md</code></td>
+<td>文档与记录</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>IPD 阶段 → 主责 → 标准 WO → Gate</strong>（照抄手册
+§3）：</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>活动</th>
+<th>主责</th>
+<th>标准 WO</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>登记</td>
+<td>OR 入 tr1-or-list</td>
+<td>VP 驱动 intake · syseng 正文</td>
+<td>—</td>
+<td><code>spec-verify-tr1-or.py</code></td>
+</tr>
+<tr class="even">
+<td>TR1</td>
+<td>需求分析</td>
+<td>系统工程师</td>
+<td><code>WO-REQ-TR1-ANALYSIS</code></td>
+<td><code>syseng-delivery-gate-v1</code></td>
+</tr>
+<tr class="odd">
+<td>TR1</td>
+<td>架构设计</td>
+<td>架构师</td>
+<td><code>WO-DESIGN-TR1-ARCH</code></td>
+<td>arch gate</td>
+</tr>
+<tr class="even">
+<td>TR1</td>
+<td>门径</td>
+<td>PO/VP</td>
+<td><code>WO-MGMT-TR1-SUBMIT</code></td>
+<td>总裁+VP</td>
+</tr>
+<tr class="odd">
+<td>TR2</td>
+<td>OR→FT→SR</td>
+<td>系统工程师</td>
+<td><code>WO-REQ-TR2-DECOMPOSE</code></td>
+<td>追溯矩阵</td>
+</tr>
+<tr class="even">
+<td>TR2</td>
+<td>SR/接口</td>
+<td>架构师</td>
+<td><code>WO-DESIGN-TR2-SR-*</code></td>
+<td>REV</td>
+</tr>
+<tr class="odd">
+<td>TR3</td>
+<td>AR 分解</td>
+<td>syseng+arch</td>
+<td><code>WO-DESIGN-TR3-AR-*</code></td>
+<td>会签</td>
+</tr>
+<tr class="even">
+<td>TR3</td>
+<td>开发</td>
+<td>开发</td>
+<td><code>WO-DEV-*</code></td>
+<td><code>dev-v1.json</code></td>
+</tr>
+<tr class="odd">
+<td>TR3</td>
+<td>测试</td>
+<td>TE</td>
+<td><code>WO-TEST-*</code></td>
+<td><code>test-v1.json</code></td>
+</tr>
+<tr class="even">
+<td>全程</td>
+<td>建单/派发</td>
+<td>编排器</td>
+<td>—</td>
+<td><code>wo-verify-command-lint</code></td>
+</tr>
+<tr class="odd">
+<td>关单</td>
+<td>验收问责</td>
+<td>VP</td>
+<td>verify</td>
+<td><code>vp-acceptance-gate-v1</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="本项目dptest-smartag-cog的落位">2. 本项目（dptest / SmartAG +
+COG）的落位</h2>
+<p>可用 AG
+通道（复算：<code>grep -oE "@vcompany/dsh-preset-vcompany-[a-z-]+" ~/.dsh-02/profiles/web/package.json</code>
+→ 25 个 preset）：</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>角色</th>
+<th>落位 AG</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>总裁</td>
+<td>陈菩提（人类）</td>
+<td>✅ 唯一评审</td>
+</tr>
+<tr class="even">
+<td>VP</td>
+<td>陈小五 / <code>claude-agent</code>（陈正孤审批 PASS/FAIL）</td>
+<td>⏳ 未接入评审台</td>
+</tr>
+<tr class="odd">
+<td>PO/PM</td>
+<td>陈小二（<code>main</code>）</td>
+<td>⏳</td>
+</tr>
+<tr class="even">
+<td>系统工程师</td>
+<td>陈方思（系统约束）、陈方端（需求条目）</td>
+<td>⏳</td>
+</tr>
+<tr class="odd">
+<td>架构师</td>
+<td>陈方弦（架构草图）、陈方锦（跨项评审）</td>
+<td>⏳</td>
+</tr>
+<tr class="even">
+<td>开发</td>
+<td>陈正飞（<code>cursor-agent</code>）、陈方筑（CI）</td>
+<td>⏳</td>
+</tr>
+<tr class="odd">
+<td>测试</td>
+<td>陈正齐（<code>llama-agent</code> 测试用例）、陈方瑟</td>
+<td>⏳</td>
+</tr>
+<tr class="even">
+<td>QA</td>
+<td>陈正孤、陈正一、陈方瑟（过程审计）</td>
+<td>⏳</td>
+</tr>
+<tr class="odd">
+<td>CCB</td>
+<td>陈小七</td>
+<td>⏳ CCB-20261007-1/-4 待签</td>
+</tr>
+<tr class="even">
+<td>PL</td>
+<td>陈正落、陈正霞、陈正共</td>
+<td>⏳</td>
+</tr>
+<tr class="odd">
+<td>编排器</td>
+<td><strong>陈小九（我）</strong></td>
+<td>✅ 已运行</td>
+</tr>
+<tr class="even">
+<td>执行器</td>
+<td>各子 AG</td>
+<td>✅ 已运行</td>
+</tr>
+<tr class="odd">
+<td>市场</td>
+<td>陈方无（<code>gemini</code>）</td>
+<td>❌ 无市场件</td>
+</tr>
+<tr class="even">
+<td>运维探针</td>
+<td>陈正秋 / 陈正秋-FLASH（仅 Shell）</td>
+<td>✅ MCE/GPU 探针</td>
+</tr>
+<tr class="odd">
+<td>环境维护</td>
+<td>陈正天、陈正水</td>
+<td>⏳</td>
+</tr>
+<tr class="even">
+<td>文媒</td>
+<td>陈正长</td>
+<td>⏳</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="红线已落格不可违反">3. 红线（已落格，不可违反）</h2>
+<ol type="1">
+<li><strong>建单 / 质检 / 校验必须是独立
+AG</strong>，不能与编排同一。总裁原话：「那三个建单，质检，检查，必须要单独的AG，不能和编排一起。已经出现过编排器自己造假的情况了」</li>
+<li>编排器<strong>不自签</strong>、不写 verification、不手写 PASS（手册
+§190-195 halt list）。</li>
+<li><code>代码入库 PASS ≠ live E2E PASS</code>；门禁必须复跑，不能读旧账本。</li>
+<li>未知状态（rc=3）不得当成 OPEN 或 PASS。</li>
+</ol>
+<p>复算：</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> /home/cx/smartag/scripts/run-gate.py closure-stats   <span class="co"># 复跑</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-n</span> <span class="st">&quot;run_by_ag&quot;</span> /home/cx/smartag/data/gate-results.jsonl <span class="kw">|</span> <span class="fu">tail</span> <span class="at">-3</span></span></code></pre></div>
+<hr />
+<h2 id="缺口如实">4. 缺口（如实）</h2>
+<ul>
+<li>G1：评审台只有「主编 + 总裁」两个角色，没有
+VP/QA/CCB/架构席的独立入口。</li>
+<li>G2：无 <code>data/role-standards/</code> 等价物（checklist
+JSON），门禁判据散在脚本里。</li>
+<li>G3：市场席无交付件 → <code>docs/01-market/</code> 不存在。</li>
+<li>G4：TR3
+材料存在（<code>tools/cog-tr3/VERDICT-TR3.md</code>）但没有评审页，也没有
+TR3 门径 WO。</li>
+</ul>
+<hr />
+<h2 id="裁决留空待签">5. 裁决（留空待签）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>裁决</th>
+<th>签字</th>
+<th>日期</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>角色全集与落位</td>
+<td>⏳</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>建单/质检/校验独立 AG</td>
+<td>⏳</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>市场席交付</td>
+<td>⏳</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>TR3 门径</td>
+<td>⏳</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>

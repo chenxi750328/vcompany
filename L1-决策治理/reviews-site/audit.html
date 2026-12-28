@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>闭环审计 · 总裁审计视图</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:18px;color:#222;background:#f7f7f8}
+h1{font-size:18px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #d5d5d8;padding:6px 8px;text-align:left}
+th{background:#eef1f4}
+.ok{color:#1c7c4a}.bad{color:#b02020}.mid{color:#8a6d1b}
+.sum{margin:10px 0;font-size:14px}
+</style>
+<h1>闭环审计（总裁 2026-10-12 口径：提出人确认 + 独立席复核 + 总裁审计）</h1>
+<div class=sum id=sum></div>
+<table>
+<thead><tr><th>seq</th><th>文档</th><th>提出人</th><th>答复作者</th><th>确认人</th><th>复核席</th>
+<th>提出人确认</th><th>独立复核</th><th>总裁审计</th><th>独立复核结论</th></tr></thead>
+<tbody id=tb></tbody>
+</table>
+<script>
+(async function(){
+  const d=await fetch("/api/closure-audit",{cache:"no-store"}).then(r=>r.json());
+  const todo=await fetch("/api/president-todo",{cache:"no-store"}).then(r=>r.json()).catch(()=>({items:[]}));
+  const rev={};
+  for(const it of (todo.items||[])) if(it.seq) rev[it.seq]=it.independent_review||{};
+  document.getElementById("sum").textContent =
+    "批注 "+d.total+"｜三签齐备 "+d.three_sig_complete+"｜缺签 "+(d.total-d.three_sig_complete);
+  const tb=document.getElementById("tb");
+  const mark=v=>v?'<span class=ok>✓</span>':'<span class=bad>✗</span>';
+  for(const r of d.rows){
+    const ir=rev[r.seq]||{};
+    tb.innerHTML+="<tr><td>"+r.seq+"</td><td>"+(r.doc||"")+"</td><td>"+(r.proposer||"—")+
+      "</td><td>"+(r.reply_author||"—")+"</td><td>"+(r.confirmed_by||"—")+"</td><td>"+(r.reviewed_by||"—")+
+      "</td><td>"+mark(r.sig_proposer)+"</td><td>"+mark(r.sig_independent_review)+"</td><td>"+mark(r.sig_president_audit)+
+      "</td><td>"+(ir.verdict||"无复核证据")+"</td></tr>";
+  }
+})();
+</script>

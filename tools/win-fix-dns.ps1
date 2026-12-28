@@ -1,0 +1,1 @@
+../L2-经营管理/tools/win-fix-dns.ps1

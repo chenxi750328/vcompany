@@ -1,0 +1,877 @@
+#!/usr/bin/env python3
+"""
+stage-president-item.py — 层2·触发：任一 AG 判定某事件命中「总裁审批触发定义」时，
+调本命令把事项推上总裁待办台队列。
+
+这是『各 AG 自动触发上台机制』的统一入口。AG 不直接写 pending-rulings.json，
+只往队列 append 一行；层1·上台（auto-president-todo.py，定时/手动）排空队列并写卡。
+
+用法：
+  python3 tools/stage-president-item.py \
+    --category HIGH_SEV_ANNOTATION_OPEN \
+    --doc "TR2-IPD-review-package" --target 5 \
+    --title "验收「及格线」到底在数什么？" \
+    --note "【背景】…【要您裁】…【选项】…【VP 建议】…【签后效果】…" \
+    --by "chenxiaoliu (QA)"
+
+REQ-013（总裁 2026-10-29「还是那个垃圾样」）：上台前自动质量校验
+  1) 标题可读：无 seq 编号、无技术黑话（全大写机器 token / 文件路径 / 类别 id）、
+     无 [触发·XXX] 前缀、长度 ≥ 8
+  2) note 五要素：是什么(裁什么) / 背景 / 影响 / 选项 / 建议（缺要素自动补标准格式）
+  3) 去重：(category,doc,target,title) 归一化 hash 对照队列 + 待办台，重复直接跳过
+  4) 不合格 → 自动重写为标准格式（标题从 note 抽取 / 类别名兜底；note 补五段模板）
+  5) 重写后仍不合格 → 拦截，不上台（exit 2）
+  --dry-run：只打印将写入的行与校验结论，不写队列（测试 / 预演）
+
+纪律：
+  - 只 append 队列（幂等，id 去重由本脚本 + 上台脚本共同负责）
+  - 不写 pending-rulings.json、不闭环、不签 reviewed_by、不发 IM
+  - category 建议命中 president-approval-triggers.json 的 id；未命中给 WARNING 但仍推上
+"""
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+import pathlib
+import re
+import sys
+from datetime import datetime, timezone, timedelta
+
+# TSK-GRV-0345：六段判据唯一实现（禁止本文件另写一份，口径漂移=再次漏卡）
+_SPEC = importlib.util.spec_from_file_location(
+    "ruling_six", pathlib.Path(__file__).with_name("ruling-six-sections.py"))
+_ruling_six = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_ruling_six)
+SIX_ERR_CODE = _ruling_six.ERR_CODE
+
+TZ = timezone(timedelta(hours=8))
+ROOT = "/home/cx/dptest"
+# VP 2026-11-05 追加：测试沙箱化钩子（P0-c 依赖）。缺省回落生产路径，行为不变。
+QUEUE = os.environ.get("STAGE_QUEUE", os.path.join(ROOT, "reports", "president-pending-queue.jsonl"))
+TRIG = os.path.join(ROOT, "reports", "president-approval-triggers.json")
+PENDING = os.environ.get("STAGE_PENDING", os.path.join(ROOT, "reviews-site", "data", "pending-rulings.json"))
+# PB-20261104-VP-001 硬卡：不合格项进"待VP补全"队列（STAGE_FORMAT_FIX 可覆盖；测试沙箱化）
+FORMAT_FIX_QUEUE = os.environ.get("STAGE_FORMAT_FIX", os.path.join(ROOT, "reports", "pending-format-fix.jsonl"))
+# V5：提交日志（每次上台/去重命中都落一行，auto 统计 dup_count；STAGE_SUBMISSIONS 可覆盖）
+SUBMISSIONS = os.environ.get("STAGE_SUBMISSIONS", os.path.join(ROOT, "reports", "stage-submissions.jsonl"))
+
+
+def now_str():
+    return datetime.now(TZ).isoformat(timespec="seconds")
+
+
+def _log_submission(task_id, status, legacy_id=""):
+    """V5：提交日志（queued/duplicate 都落一行，auto 统计 dup_count）"""
+    try:
+        os.makedirs(os.path.dirname(SUBMISSIONS), exist_ok=True)
+        row = {"ts": now_str(), "task_id": task_id, "status": status, "legacy_id": legacy_id}
+        with open(SUBMISSIONS, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except Exception as e:
+        _log(f"[stage] WARNING: 提交日志写入失败: {e}")
+
+
+REGISTRY = os.environ.get("TASK_REGISTRY") or os.path.join(ROOT, "data", "task-registry.jsonl")
+
+
+def _latest_registry_row(tid):
+    """读台账最新一行（append-only：同 id 多行，最后一行生效）"""
+    if not tid or not os.path.exists(REGISTRY):
+        return None
+    cur = None
+    try:
+        with open(REGISTRY, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except Exception:
+                    continue
+                if str(r.get("id")) == str(tid):
+                    cur = r
+    except Exception:
+        return None
+    return cur
+
+
+def _verify_options_persisted(tid, opts):
+    """TSK-DEL-0393 C22：落盘读回断言（校验通过 ≠ 数据落地）。
+
+    入口 format_gate 认真校验了 --options，但 V5 组装 payload 时不带 options 键
+    （老队列 251 行有 13 行含 options，现役主路径 0 行）⇒ 下游只能从 note 文本反推，
+    反推失败就塞兜底「A：批准。/B：驳回。」。本函数在上台成功后读回台账最新行，
+    label 逐条比对；不一致即返回问题列表（调用方 rc=20 退出）。
+    """
+    probs = []
+    if not opts:
+        return True, probs          # 无 --options 不在此断言（--options 必填，走前面校验）
+    r = _latest_registry_row(tid)
+    if not r:
+        return False, ["C22: 落盘读回失败——台账里找不到 id=%s" % tid]
+    got = r.get("options")
+    if not got and isinstance(r.get("ruling"), dict):
+        got = r["ruling"].get("options")
+    if not got:
+        probs.append("C22: 台账行 options 为空（ruling.options 也为空）——--options 被丢弃")
+    else:
+        try:
+            want_labels = [str((o or {}).get("label", "")).strip() for o in opts]
+            got_labels = [str((o or {}).get("label", "")).strip() for o in got]
+            if want_labels != got_labels:
+                probs.append("C22: options label 集合不一致：入参 %s vs 落盘 %s" % (want_labels, got_labels))
+        except Exception as e:
+            probs.append("C22: options 结构不可比对: %s" % e)
+    return (not probs), probs
+
+
+def known_categories():
+    if not os.path.exists(TRIG):
+        return {}
+    try:
+        with open(TRIG) as f:
+            d = json.load(f)
+        return {c.get("id"): c for c in d.get("categories", []) if c.get("id")}
+    except (json.JSONDecodeError, OSError):
+        return {}
+
+
+def slug(s):
+    s = re.sub(r"[^A-Za-z0-9]+", "-", str(s)).strip("-").upper()
+    return s[:40] or "ITEM"
+
+
+def _norm(s):
+    return re.sub(r"\s+", " ", str(s or "")).strip().lower()
+
+
+# ---------------- REQ-013 质量校验 ----------------
+
+# 标题里的技术黑话特征：全大写多段机器 token（GATE_SIGNOFF_GAP / verified_by_ag 类）
+_JARGON_TOKEN = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+")
+# 裸文件路径（以扩展名结尾的斜杠路径）
+_FILEPATH = re.compile(r"[\w./-]+\.(?:json|jsonl|md|py|html)(?:\s|$)")
+# seq 编号
+_SEQ = re.compile(r"(?:^|[\s(（])seq\s*=|\bseq\d+\b", re.I)
+# [触发·XXX] 前缀
+_TRIGGER_PREFIX = re.compile(r"^\s*\[[^\]]{0,24}\]\s*[·.．]")
+# 截断 id（RUL-SEQ... / 以 / 结尾的 id）
+_TRUNC_ID = re.compile(r"\b[A-Z][A-Z0-9-]{6,}(?:-[\w/]{0,12})?/$")
+
+
+def title_problems(t):
+    """返回问题列表；空列表 = 可读。判据：REQ-013 总裁怒斥三项 + 最小可读性。"""
+    t = str(t or "").strip()
+    probs = []
+    if len(t) < 8:
+        probs.append("标题过短(<8字)")
+        return probs
+    if _SEQ.search(t):
+        probs.append("含 seq 编号")
+    if _TRIGGER_PREFIX.search(t):
+        probs.append("含 [触发·XXX] 前缀")
+    if _JARGON_TOKEN.search(t):
+        m = _JARGON_TOKEN.search(t)
+        probs.append(f"含技术黑话 token「{m.group(0)}」")
+    if _FILEPATH.search(t):
+        probs.append("含裸文件路径")
+    if _TRUNC_ID.search(t):
+        probs.append("含截断 id")
+    return probs
+
+
+def note_problems(n):
+    """五要素检查。裁=是什么/要您裁；其余按字面。返回缺失要素列表。"""
+    n = str(n or "")
+    missing = []
+    if "裁" not in n:
+        missing.append("是什么/要您裁")
+    if "背景" not in n:
+        missing.append("背景")
+    if "影响" not in n and "不裁会怎样" not in n:   # V2 同义词（裁决卡 V2 用【不裁会怎样】）
+        missing.append("影响")
+    if "选项" not in n:
+        missing.append("选项")
+    if "建议" not in n and "决策建议" not in n:      # V2 同义词（V2 用【决策建议】）
+        missing.append("建议")
+    return missing
+
+
+def classify_register_result(rc: int, stdout: str) -> dict:
+    """把 task-register 的返回码 + 输出，判成 {outcome, task_id, problems}。
+
+    2026-11-21（VP 复核③）：这段逻辑原先埋在 main() 里，**没有测试文件可跑**，
+    于是「rc=10/20 契约没引入新问题」只能靠读代码 → 记「未验」。
+    抽成纯函数后，tools/test-stage-rc-contract.py 可以逐分支断言。
+
+    关键区分：rc=1 历史上**既表示去重命中、也表示校验失败**。
+    混判会把校验失败打印成 `DUP（去重命中）id= `（空 id）⇒ 卡片看着"重复了"，其实没上台。
+    判据只认 message：「去重失败」/「已存在」→ duplicate；其余 → rejected（并带真实缺字段）。
+    """
+    out = {"outcome": "unknown", "task_id": "", "problems": [], "raw_message": ""}
+    try:
+        result = json.loads(stdout or "{}")
+    except Exception:
+        result = {}
+    out["raw_message"] = str(result.get("message") or "")
+    out["task_id"] = (result.get("result") or {}).get("id") or result.get("id", "") or ""
+    if rc == 0:
+        out["outcome"] = "registered"
+        return out
+    if rc == 1:
+        msg = out["raw_message"]
+        if "去重失败" in msg or msg.startswith("已存在"):
+            out["outcome"] = "duplicate"
+        else:
+            out["outcome"] = "rejected"
+            out["problems"] = [ln.strip(" ❌\n") for ln in msg.splitlines() if ln.strip().startswith("❌")] or [msg]
+        return out
+    out["outcome"] = "error"
+    out["problems"] = [out["raw_message"] or f"task-register rc={rc}"]
+    return out
+
+
+def dedup_key(category, doc, target, title):
+    h = hashlib.sha256()
+    for p in (category, doc, target, title):
+        h.update(_norm(p).encode("utf-8"))
+        h.update(b"\n")
+    return h.hexdigest()[:16]
+
+
+def existing_dedup_states():
+    """返回 (hashes, titles) 两集合：队列 + 总裁待办台现存事项。"""
+    hashes, titles = set(), set()
+    if os.path.exists(QUEUE):
+        for line in open(QUEUE, encoding="utf-8"):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if r.get("quality", {}).get("hash"):
+                hashes.add(r["quality"]["hash"])
+            hashes.add(dedup_key(r.get("category"), r.get("doc"), r.get("target"), r.get("title") or r.get("note")))
+            if str(r.get("title") or "").strip():
+                titles.add(_norm(r["title"]))
+    try:
+        pr = json.load(open(PENDING, encoding="utf-8"))
+        # 真源字段是 president_items（历史误读 items → 台面去重失效，G-001 刷屏）
+        board_items = []
+        if isinstance(pr.get("president_items"), list):
+            board_items.extend(pr["president_items"])
+        if isinstance(pr.get("incomplete_items"), list):
+            board_items.extend(pr["incomplete_items"])
+        if isinstance(pr.get("items"), list):
+            board_items.extend(pr["items"])
+        for it in board_items:
+            if not isinstance(it, dict):
+                continue
+            title = it.get("title") or it.get("note") or ""
+            if str(title).strip():
+                titles.add(_norm(title))
+            # 台面卡也进 hash，避免同 category+doc+target+title 反复上台
+            hashes.add(dedup_key(
+                it.get("category") or it.get("trigger_category"),
+                it.get("doc"),
+                it.get("target"),
+                title,
+            ))
+            # 稳定根因键：忽略 title 措辞差异，同 category+doc+target 视为已上台
+            hashes.add(dedup_key(
+                it.get("category") or it.get("trigger_category") or "GATE_SIGNOFF_GAP",
+                it.get("doc"),
+                it.get("target"),
+                "",
+            ))
+    except (OSError, json.JSONDecodeError):
+        pass
+    return hashes, titles
+
+
+def rewrite_title(title, note, cat_name, doc):
+    """标题不合格 → 从 note 抽可读问题；再不行用类别名兜底。返回 (新标题, 来源)。"""
+    note = str(note or "")
+    m = re.search(r"【要您裁】[:：]?\s*(.+?)(?:【|$)", note, re.S)
+    cands = []
+    if m:
+        cands.append(m.group(1).strip().split("。")[0].split("；")[0])
+    for sent in re.split(r"[。；！？!?\n]", note):
+        s = sent.strip()
+        if 8 <= len(s) <= 60:
+            cands.append(s)
+            break
+    for c in cands:
+        c = c[:60]
+        if not title_problems(c):
+            return c, "rewritten(note)"
+    if cat_name:
+        short_doc = doc.split("/")[-1][:20] if doc else ""
+        base = f"{cat_name}（{short_doc}）" if short_doc else cat_name
+        t = base + "：请裁"
+        if not title_problems(t):
+            return t, "rewritten(category)"
+    return (title or "").strip(), "as-is"
+
+
+def rewrite_note(note, title, cat_name, doc, target, by, options):
+    """note 缺五要素 → 补标准五段。返回 (新note, 补了哪些)。"""
+    note = str(note or "").strip()
+    missing = note_problems(note)
+    if not missing:
+        return note, []
+    if not note:
+        note = f"{cat_name or '总裁审批事项'}：{doc}（target={target}，触发方={by}）"
+        missing = note_problems(note)
+    # note 原文保留一次：含「背景」字样直接作首块，否则套【背景】
+    blocks = [note if "背景" in note else f"【背景】{note}"]
+    if "裁" not in "\n".join(blocks):
+        blocks.append(f"【要您裁】{title or '是否批准该事项'}")
+    opts = []
+    if options:
+        try:
+            oj = json.loads(options)
+            if isinstance(oj, list) and oj:
+                opts = [str(o.get("label") if isinstance(o, dict) else o) for o in oj]
+        except (json.JSONDecodeError, TypeError):
+            pass
+    if not opts:
+        opts = ["A：批准", "B：驳回", "C：缓议"]
+    if "选项" not in "\n".join(blocks):
+        blocks.append("【选项】" + " / ".join(opts))
+    if "建议" not in "\n".join(blocks):
+        blocks.append(f"【VP 建议】无默认建议，请总裁裁（触发方={by}）")
+    if "影响" not in "\n".join(blocks):
+        blocks.append("【影响】不裁则该门禁/流程保持现状（缺口持续）")
+    return ("\n".join(blocks)).strip(), missing
+
+
+def _strip_key(label):
+    import re as _re
+    return _re.sub(r'^\s*[A-Za-z0-9一二三四五六七八九十][:：.、)]\s*', '', str(label or '')).strip()
+
+
+def format_gate(title, note, options_json):
+    """入口硬卡（RUL-ITEM/v1，2026-11-04 总裁三硬伤）→ (pass, issues, None)
+
+    拦「填了但没填对」：问题描述/选项/影响/建议/一致性 六类。
+    """
+    import re as _re
+    issues = []
+    t = str(title or "").strip()
+    n = str(note or "")
+
+    # G1 问题描述：长度 + 不是选项串 + 无人话黑话
+    if len(t) < 10:
+        issues.append("G1 问题描述过短（<10 字）")
+    if len(t) > 120:
+        issues.append("G1 问题描述过长（>120 字，应拆或多写背景）")
+    if _re.match(r"^\s*[ABC][:：]", t):
+        issues.append("G1 问题描述是选项串（A:/B: 开头），不是问题")
+    jargon = _re.compile(r'(RUL-[A-Z-]+|TSK-[A-Z-]+|/home/|\.py\b|\.jsonl|seq\s*\d+|HLD|SR-\d+|AR-\d+)')
+    m = jargon.search(t)
+    if m:
+        issues.append(f"G1 问题描述含机器字段：{m.group()}")
+
+    # G2 选项：1..8；label 唯一且 4-60 字；detail ≥10 字
+    opts = []
+    if options_json:
+        try:
+            opts = json.loads(options_json)
+        except json.JSONDecodeError:
+            issues.append("G2 --options 不是合法 JSON")
+            opts = []
+    if not isinstance(opts, list):
+        issues.append("G2 --options 必须是数组")
+        opts = []
+    if len(opts) < 1:
+        issues.append("G2 没有选项（至少 1 个，批示/驳回另计）")
+    if len(opts) > 8:
+        issues.append(f"G2 选项过多（{len(opts)}>8，应合并或拆分事项）")
+    labels = []
+    for i, o in enumerate(opts):
+        if not isinstance(o, dict):
+            issues.append(f"G2 选项{i+1} 不是对象（需 label+detail）")
+            continue
+        lab, det = str(o.get("label") or "").strip(), str(o.get("detail") or "").strip()
+        if not lab:
+            issues.append(f"G2 选项{i+1} 缺 label")
+        elif not (4 <= len(lab) <= 60):
+            issues.append(f"G2 选项{i+1} label 长度 {len(lab)} 不在 4-60")
+        if len(det) < 10:
+            issues.append(f"G2 选项{i+1} detail 过短（{len(det)}<10 字）")
+        labels.append(_strip_key(lab))
+    if labels and len(labels) != len(set(labels)):
+        issues.append("RULING_OPTIONS_INVALID: 选项语义重复（去掉 A/B 前缀后相同）")
+
+    # G3 选项与 note【选项】段一致
+    if "【选项】" in n and labels:
+        blk = n.split("【选项】", 1)[1].split("【", 1)[0]
+        missing = [x for x in labels if x and x not in blk]
+        if missing:
+            issues.append(f"G3 note【选项】与 --options 不一致，缺：{'、'.join(missing[:3])}")
+
+    # G4 推荐：选项标记 recommended 或 note 有【建议】/【VP 建议】
+    has_rec = any(isinstance(o, dict) and o.get("recommended") for o in opts)
+    if not has_rec and "【建议】" not in n and "【VP 建议】" not in n and "【决策建议】" not in n:
+        issues.append("G4 既没标推荐项（recommended），note 也没【建议】/【VP 建议】")
+
+    # G5 影响：必须写，且 ≥8 字；拒自动套话（V2 同义词：【不裁会怎样】）
+    _imp_key = "【影响】" if "【影响】" in n else ("【不裁会怎样】" if "【不裁会怎样】" in n else "")
+    if not _imp_key:
+        issues.append("G5 缺【影响】/【不裁会怎样】（不裁会怎样）")
+    else:
+        imp = n.split(_imp_key, 1)[1].split("【", 1)[0].strip()
+        if len(imp) < 8:
+            issues.append(f"G5 【影响】过短（{len(imp)}<8 字）")
+        elif imp in ("不裁则该门禁/流程保持现状（缺口持续）", "不裁则该门禁/流程保持现状"):
+            issues.append("G5 【影响】是自动套话，须写本事项具体不裁后果")
+
+    # G6 背景：写清事实，≥20 字
+    if len(n) < 20:
+        issues.append("G6 note/背景过短（<20 字）")
+
+    # G7 决策：必须写清「总裁要做什么决策」（AP 2026-11-15 待裁机制修复）
+    # 不接受自动补的空壳；缺【要您裁】或正文过短 → 拒绝上台
+    decision = ""
+    if "【要您裁】" in n:
+        decision = n.split("【要您裁】", 1)[1].split("【", 1)[0].strip()
+    elif "要您裁" in n:
+        decision = n.split("要您裁", 1)[1].split("【", 1)[0].strip(" :：\n")[:120]
+    if not decision:
+        issues.append("G7 缺「总裁要做什么决策」（需【要您裁】+可裁决正文）")
+    elif len(decision) < 8:
+        issues.append(f"G7 【要您裁】过短（{len(decision)}<8 字，说不清裁什么）")
+    elif decision in ("是否批准该事项", "请裁", "请总裁裁"):
+        issues.append("G7 【要您裁】是空壳套话，须写具体决策问题")
+
+    # G8 每个选项的后果：detail 必须能回答「选了会怎样」（AP 2026-11-15）
+    _conseq = _re.compile(r"后果|影响|则|会|后|否则|导致|可|不能|阻塞|放行|关闭|继续|生效|退回|搁置|停滞|推进")
+    _generic_det = {
+        "采纳触发方建议，确认裁决生效。",
+        "退回触发方，写明要改什么。",
+        "同意触发方 note 里的建议方向，按此执行。",
+        "不同意，退回触发方，请其写明要改什么。",
+        "等更多信息（独立复核/复算）后再定。",
+        "一句话解释",
+    }
+    for i, o in enumerate(opts):
+        if not isinstance(o, dict):
+            continue
+        det = str(o.get("detail") or "").strip()
+        if not det:
+            issues.append(f"G8 选项{i+1} 缺后果说明（detail）")
+            continue
+        if det in _generic_det:
+            issues.append(f"G8 选项{i+1} detail 是通用套话，须写选该项的具体后果")
+            continue
+        if len(det) < 12:
+            issues.append(f"G8 选项{i+1} 后果过短（{len(det)}<12 字）")
+            continue
+        if not _conseq.search(det):
+            issues.append(f"G8 选项{i+1} detail 未写清选后会怎样（缺后果/影响语义）")
+
+    # G8b 每选项内容完整性（VP 2026-11-19，硬卡；正则与 serve.py _rul_quality L3326-3329 完全一致）
+    # 总裁令：不合规卡不能上台。detail 必须写明「选完会发生什么」+ 执行人。
+    for i, o in enumerate(opts):
+        if not isinstance(o, dict):
+            continue
+        lab = str(o.get("label") or "").strip()
+        det = str(o.get("detail") or "").strip()
+        if not _re.search(r"选完会发生什么|会发生什么|后果", det):
+            issues.append(f"G8b 选项{i+1} detail 缺「选完会发生什么/后果」")
+        if not _re.search(r"执行人|由[^，。]{0,12}席|我|陈[\u4e00-\u9fa5]{1,3}|VP|QA|测试席|开发席", det + lab):
+            issues.append(f"G8b 选项{i+1} 缺执行人")
+
+    return (len(issues) == 0, issues, None)
+
+def main():
+    ap = argparse.ArgumentParser(description="把『必须总裁批』事项推上待办台队列（层2·触发，含 REQ-013 质量校验）")
+    ap.add_argument("--category", required=True, help="触发类别 id（见 president-approval-triggers.json）")
+    ap.add_argument("--doc", required=True, help="关联文档 / 卡片 doc")
+    ap.add_argument("--target", default=None, help="关联 seq / target 编号（可选）")
+    ap.add_argument("--title", default="",
+                    help="【建议必填·人话】一句话问题：请总裁裁什么（例：『functional_metrics 按哪个口径裁？』）。"
+                         "禁止传机器字段（类别 id / 文件路径 / 截断句）。不合格会被自动重写，重写不了则拦截。")
+    ap.add_argument("--options", required=True,
+                    help="【必填】JSON 数组：真实可选项，≥2个，每个含 label+detail。"
+                         "形如 [{\"label\":\"A：...（推荐）\",\"detail\":\"一句话解释\"},{\"label\":\"B：...\",\"detail\":\"一句话解释\"}]。"
+                         "不填=拒绝提交。总裁看不懂=VP失职（PB-20261104-VP-001）。")
+    ap.add_argument("--note", default="", help="背景 + 建议方向（结构化：【背景】【要您裁】【选项】【VP 建议】【签后效果】；缺要素自动补标准格式）")
+    ap.add_argument("--by", required=True, help="触发方 AG 席位（如 chenxiaoliu (QA)）")
+    ap.add_argument("--owner", default="",
+                    help="真实执行席（clone_id）。不传则落 chenxiaojiu 并标 owner_is_default=true —— "
+                         "「默认写 VP」是历史缺陷：不管谁的事都挂 VP 名下，责任字段从出生就是假的（2026-11-21 实测 178/341 挂他名下）")
+    ap.add_argument("--backfilled-from", default=None,
+                    choices=["card_only", "drafted_only"],
+                    help="回填来源标记（VP 2026-11-21 批）：card_only=台面有卡台账无行；"
+                         "drafted_only=只有建单草稿无交付。必须与 --evidence 成对出现，缺一拒写")
+    ap.add_argument("--evidence", default=None,
+                    help="回填凭证路径（必须真实存在）。写个不存在的路径比没写更坏 —— 它看起来有凭证")
+    ap.add_argument("--sandbox-applied", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--sandbox", default=None, metavar="DIR",
+                    help="测试隔离：把**所有写路径**（队列/台面/格式修复队列/提交日志/台账）"
+                         "一次性指到 DIR 并重启自身。"
+                         "存在理由（2026-11-21 实证）：这些路径各自有 env 覆盖，但测试时只设了其中一个，"
+                         "其余仍写生产 —— **半隔离比不隔离更危险，因为它让人以为已经隔离了**")
+    ap.add_argument("--dry-run", action="store_true", help="只打印校验结论与将写入的行，不写队列（测试/预演用）")
+    ap.add_argument("--json", action="store_true",
+                    help="机读契约：stdout 仅输出单行 JSON {status,code,stage_id,task_id,problems,next_action,ts}，人读信息改走 stderr。"
+                         "退出码 4 态：0=queued / 10=duplicate / 20=rejected / 2=invalid（调用方必须判 returncode，禁止裸 except:pass）。")
+    a = ap.parse_args()
+
+    if a.sandbox and not a.sandbox_applied:
+        _sd = os.path.abspath(a.sandbox)
+        os.makedirs(_sd, exist_ok=True)
+        _env = dict(os.environ)
+        _env.update({
+            "STAGE_QUEUE": os.path.join(_sd, "president-pending-queue.jsonl"),
+            "STAGE_PENDING": os.path.join(_sd, "pending-rulings.json"),
+            "STAGE_FORMAT_FIX": os.path.join(_sd, "pending-format-fix.jsonl"),
+            "STAGE_SUBMISSIONS": os.path.join(_sd, "stage-submissions.jsonl"),
+            "TASK_REGISTRY": os.path.join(_sd, "task-registry.jsonl"),
+        })
+        _argv = [sys.executable, os.path.abspath(__file__)] + \
+                [x for x in sys.argv[1:] if x != "--sandbox"] + ["--sandbox-applied"]
+        # 去掉 --sandbox 后面的那个 DIR
+        _argv = [x for x in _argv if x != a.sandbox]
+        os.execve(sys.executable, _argv, _env)
+
+    def _log(msg=""):
+        """--json 时人读信息走 stderr（保证 stdout 仅单行 JSON）；否则 stdout。"""
+        print(msg, file=(sys.stderr if a.json else sys.stdout))
+
+    # 退出码 4 态契约（§6.1，调用方必须判 returncode）：
+    #   exit(0)=queued ✅上台 / exit(10)=duplicate 同键已存在(幂等成功,不新增) /
+    #   exit(20)=rejected 格式不合规(退回,写 pending-format-fix) / exit(2)=invalid 参数错
+    def _emit(status, code, stage_id="", task_id="", problems=None, next_action=""):
+        """--json 时输出单行机读 JSON；返回退出码（调用方 sys.exit 之）。"""
+        if a.json:
+            print(json.dumps({
+                "status": status, "code": code,
+                "stage_id": stage_id or "", "task_id": task_id or "",
+                "problems": problems or [], "next_action": next_action or "",
+                "ts": now_str(),
+            }, ensure_ascii=False))
+        return code
+    # 回填凭证硬校验（VP 2026-11-21 批）：
+    #   · 两个值必须落 **registry 行本身**（台账是唯一不会被重写的源），不落队列/派生件
+    #   · 成对出现：只给一个 ⇒ 拒写（半个凭证等于没有凭证）
+    #   · 路径必须真实存在 ⇒「写了个不存在的路径」比「没写」更坏，它看起来有凭证
+    if a.backfilled_from or a.evidence:
+        if not (a.backfilled_from and a.evidence):
+            sys.exit(_emit("rejected", 20, problems=["回填凭证不完整：--backfilled-from 与 --evidence 必须同时给"],
+                           next_action="两项一起给，否则拒写（半个凭证等于没有凭证）"))
+        if not os.path.exists(a.evidence):
+            sys.exit(_emit("rejected", 20, problems=[f"evidence 路径不存在: {a.evidence}"],
+                           next_action="凭证路径必须真实存在；写一个不存在的路径比不写更坏"))
+
+
+    def _find_existing(h, h_orig):
+        """队列里找与给定 hash 匹配的行，返回其 id（duplicate 时指向已有卡；找不到空串）。"""
+        if os.path.exists(QUEUE):
+            for line in open(QUEUE, encoding="utf-8"):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                rh = (r.get("quality") or {}).get("hash")
+                if rh and (rh == h or rh == h_orig):
+                    return r.get("id", "")
+        return ""
+
+    def _increment_dup_count(h, h_orig):
+        """duplicate 时增量已有行的 dup_count（幂等成功计数，V5 依赖）。"""
+        if not os.path.exists(QUEUE):
+            return
+        rows = []
+        with open(QUEUE, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rows.append(json.loads(line))
+                except json.JSONDecodeError:
+                    rows.append({"_raw": line})
+        changed = False
+        for r in rows:
+            if not isinstance(r, dict) or "_raw" in r:
+                continue
+            rh = (r.get("quality") or {}).get("hash")
+            if rh and (rh == h or rh == h_orig):
+                r["dup_count"] = int(r.get("dup_count") or 0) + 1
+                changed = True
+        if changed:
+            tmp = QUEUE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                for r in rows:
+                    f.write(json.dumps(r, ensure_ascii=False) + "\n")
+            os.replace(tmp, QUEUE)
+
+    cats = known_categories()
+    cat_name = (cats.get(a.category) or {}).get("name") or (cats.get(a.category) or {}).get("label") or ""
+    if cats and a.category not in cats:
+        _log(f"WARNING: category={a.category} 不在触发定义里，仍按原流程走（请核对定义）")
+
+    # ---- options JSON 合法性（用法错误直接退出）----
+    if a.options:
+        try:
+            oj = json.loads(a.options)
+            if not isinstance(oj, list):
+                raise ValueError("not a list")
+        except (json.JSONDecodeError, ValueError) as e:
+            _log(f"[stage] BLOCKED: --options 不是 JSON 数组（{e}）。请改后重发。")
+            sys.exit(_emit("invalid", 2,
+                           problems=[f"--options 不是 JSON 数组（{e}）"],
+                           next_action="参数错误（--options 须为 JSON 数组 [{label,detail}]），修正后重发"))
+
+    # ---- 质量校验 1：标题 ----
+    t0 = str(a.title or "").strip()
+    probs = title_problems(t0)
+    title, title_src = t0, "given"
+    if probs:
+        title, title_src = rewrite_title(t0, a.note, cat_name, a.doc)
+        if title_problems(title):
+            _log(f"[stage] BLOCKED（REQ-013 质量校验）：标题不合格且无法自动重写。")
+            _log(f"  原标题：{t0!r}")
+            _log(f"  问题：{'; '.join(probs) + ' → 重写后仍不合格'}")
+            _log(f"  请补 --title（人话问题句，无 seq 编号 / 无技术黑话 / 无 [触发·] 前缀）后重发。")
+            sys.exit(_emit("invalid", 2,
+                           problems=probs + ["标题重写后仍不合格"],
+                           next_action="请补 --title（人话问题句，无 seq/黑话/[触发·] 前缀）后重发"))
+        _log(f"[stage] REWRITE title: {t0!r} → {title!r}（{title_src}）")
+
+    # ---- 质量校验 2.6：六段硬卡（TSK-GRV-0345，QWFN2 2026-11-18）----
+    # 事实：TSK-DEC-0337（416 字，仅【背景】1 段）、TSK-DEC-0338（493 字，仅问题/背景/措施 3 段）
+    # 曾上了总裁台面——六段是裁定卡的可裁决前提，入口必须硬拦。
+    # 判据用**调用方原始 note**（a.note），不用 rewrite_note 之后的文本，
+    # 以免自动补要素把「没写」掩盖成「写了」。
+    six = _ruling_six.check(a.note)
+    if not six["ok"]:
+        six_issues = _ruling_six.problems(a.note, id_hint=a.doc or "")
+        fix_row = {
+            "ts": now_str(), "category": a.category, "doc": a.doc,
+            "target": a.target, "title": title, "note": a.note,
+            "by": a.by, "options": a.options,
+            "issues": six_issues,
+            "code": SIX_ERR_CODE,
+            "missing_sections": six["missing"],
+            "empty_sections": six["empty"],
+            "status": "needs_vp_fix",
+        }
+        if not a.dry_run:  # --dry-run 预演不污染生产待补全队列
+            os.makedirs(os.path.dirname(FORMAT_FIX_QUEUE), exist_ok=True)
+            with open(FORMAT_FIX_QUEUE, "a", encoding="utf-8") as f:
+                f.write(json.dumps(fix_row, ensure_ascii=False) + "\n")
+        _log(f"[stage] ⛔ {SIX_ERR_CODE}：裁决卡六段不全 → 不上总裁台，已退回提交人")
+        _log(f"   已有段（{len(six['found'])}/6）：{'、'.join(six['found']) or '（无）'}")
+        if six["missing"]:
+            _log(f"   缺段：{'、'.join(six['missing'])}")
+        if six["empty"]:
+            _log(f"   有段但正文为空：{'、'.join(six['empty'])}")
+        _log(f"   六段定义：【问题】【背景】【描述】【根因】【措施】【决策建议】")
+        _log(f"   提交人 {a.by}：请补齐上述段落后重新 --note 提交（已入 {FORMAT_FIX_QUEUE}）")
+        sys.exit(_emit("rejected", 20, problems=six_issues,
+                       next_action=(
+                           f"{SIX_ERR_CODE}：补齐 {'、'.join(six['missing'] + six['empty'])} 后重提；"
+                           f"六段=【问题】【背景】【描述】【根因】【措施】【决策建议】")))
+
+    # ---- 质量校验 2：note 五要素 ----
+    # AP 2026-11-15：决策+影响+选项必须调用方自带，禁止靠自动补丁蒙混上台
+    orig_missing = note_problems(a.note)
+    hard_missing = [x for x in orig_missing if x in ("是什么/要您裁", "影响", "选项")]
+    if hard_missing:
+        _log(f"[stage] BLOCKED：note 缺硬要素 {hard_missing}（须自写「要您裁/决策」+「影响」+「选项」，禁止空壳上台）")
+        sys.exit(_emit("rejected", 20, problems=[f"缺硬要素：{x}" for x in hard_missing],
+                       next_action="补全 note：【要您裁】具体决策 + 【影响】不裁会怎样 + 【选项】及每选项后果，再上台"))
+
+    note, filled = rewrite_note(a.note, title, cat_name, a.doc, a.target, a.by, a.options)
+    if filled:
+        _log(f"[stage] REWRITE note: 补要素 {filled}（标准五段格式；硬要素已由调用方提供）")
+
+    # ---- 质量校验 2.5：PB-20261104-VP-001 硬卡（总裁 2026-11-04 09:53）----
+    # 不合格项不丢、不上总裁台 → 进"待VP补全"队列
+    fmt_ok, fmt_issues, _ = format_gate(title, note, a.options)
+    if not fmt_ok:
+        fix_row = {
+            "ts": now_str(), "category": a.category, "doc": a.doc,
+            "target": a.target, "title": title, "note": note,
+            "by": a.by, "options": a.options,
+            "issues": fmt_issues,
+            "status": "needs_vp_fix",
+        }
+        os.makedirs(os.path.dirname(FORMAT_FIX_QUEUE), exist_ok=True)
+        with open(FORMAT_FIX_QUEUE, "a", encoding="utf-8") as f:
+            f.write(json.dumps(fix_row, ensure_ascii=False) + "\n")
+        _log(f"[stage] ⚠️ 格式不合格 → 已入「待VP补全」队列（不上总裁台）")
+        for iss in fmt_issues:
+            _log(f"   - {iss}")
+        _log(f"   文件: {FORMAT_FIX_QUEUE}")
+        _log(f"   VP 补全后重新上台。总裁不会看到这条。")
+        sys.exit(_emit("rejected", 20, problems=fmt_issues,
+                       next_action="格式/字段不合规，已入待VP补全队列 pending-format-fix.jsonl，补全后重新上台"))
+
+    # ---- 质量校验 3：去重（双 hash：原始入参 + 重写后标题；空标题行以 note 为标识）----
+    h = dedup_key(a.category, a.doc, a.target, title or t0)
+    h_orig = dedup_key(a.category, a.doc, a.target, t0 or a.note)
+    # 稳定根因键：同 category+doc+target 已上台则跳过（挡住 G-001「已 Xh」措辞漂移）
+    h_root = dedup_key(a.category, a.doc, a.target, "")
+    hashes, titles = existing_dedup_states()
+    dup = (h in hashes or h_orig in hashes or h_root in hashes
+           or (title and _norm(title) in titles)
+           or (t0 and _norm(t0) in titles))
+    if dup and not a.dry_run:
+        existing_id = _find_existing(h, h_orig)
+        _increment_dup_count(h, h_orig)  # V5：幂等成功计数（台面 dup_count 依赖）
+        _log(f"[stage] DUP skipped（REQ-013 去重）：hash={h} 已存在于队列/待办台，不重复上台。"
+             + (f"（已有卡 {existing_id}）" if existing_id else ""))
+        sys.exit(_emit("duplicate", 10, stage_id=existing_id,
+                       next_action="同键已存在（幂等成功），无需重复上台；如需处理请引用已有卡"))
+
+    now = now_str()
+    if a.target is not None:
+        rid = f"RUL-SEQ{a.target}-{a.doc.split('-')[0][:8]}"
+    else:
+        rid = f"RUL-{slug(a.category)}-{now[:19].replace('-', '').replace(':', '').replace('T', '-')}"
+
+    row = {
+        "ts": now,
+        "id": rid,
+        "category": a.category,
+        "doc": a.doc,
+        "target": a.target,
+        "title": title,
+        "options": a.options,
+        "note": note,
+        "by": a.by,
+        "status": "queued",
+        "quality": {
+            "req": "REQ-013",
+            "hash": h,
+            "hash_orig": h_orig,
+            "title_source": title_src,
+            "note_filled": filled,
+            "title_problems_before": title_problems(t0),
+            "checked_at": now,
+        },
+    }
+
+    if a.dry_run:
+        _log("[stage] DRY-RUN（未写队列）")
+        if dup:
+            _log(f"[stage] DUP 命中（hash={h}）：真跑将跳过。")
+        _log(json.dumps(row, ensure_ascii=False, indent=2))
+        sys.exit(_emit("queued", 0, stage_id=rid,
+                       next_action="DRY-RUN 预演（未写队列）；去掉 --dry-run 即真上台"))
+
+    if not t0:
+        _log(f"NOTE: 未填 --title，已用 note/类别名重写为：{row['title']}")
+    
+    # === 新流程：调 task-register.py 写入 task-registry.jsonl ===
+    import subprocess
+    # TSK-DEL-0393 C22（VP 2026-11-20 19:0x 实测）：校验过的 --options 必须在装配时带上。
+    # 原 task_json 无 options 键 ⇒ 下游只能从 note 文本反推 ⇒ 反推失败塞兜底 A/B。
+    _opts = []
+    try:
+        if a.options:
+            _opts = json.loads(a.options) or []
+        if not isinstance(_opts, list):
+            _opts = []
+    except Exception:
+        _opts = []
+    task_json = {
+        "category": "DEC",
+        "sub_type": "DEC-RULING",
+        "origin": "president",
+        "channel": "audit" if a.category in ("GATE_SIGNOFF_GAP", "AUDIT_REJECTED_NEEDS_RERULE", "CCB_UNRULED") else "conversation",
+        "title": title,
+        "status": "pending",
+        "owner_seat": (a.owner or "chenxiaojiu"),
+        "owner_is_default": (not a.owner),
+        "severity": "P1" if a.category in ("HIGH_SEV_ANNOTATION_OPEN", "GATE_SIGNOFF_GAP") else "P2",
+        "dedup_key": h,
+        "ref": f"stage:{a.category}:{a.doc}:{a.target or ''}",
+        "acceptance_criteria": f"总裁已在待办台完成裁决（approved/rejected），裁决记录落库且台面状态更新为 ruled",
+        # GRV-0339⑤（总裁 11-17）：六要素 note 常 800-1300 字，原 [:500] 会截断在【选项】/【影响】句中
+        # （0326/0322 被截到恰好 500 字实证）。上台入口放开到 4000，渲染端由 serve.py 分支1c 负责不截断。
+        "note": note[:4000],
+        "action": row.get("action", "sign_verdict"),
+        "trigger_category": a.category,
+        "doc": a.doc,
+        "target": a.target,
+        "by": a.by,
+        # TSK-DEC-0402 裁 A 的入口强制字段（2026-11-21）：上台路径原本没带 dispatcher/stage，
+        # 0402-A 门落地后每一次上台都被 register 拒绝 ⇒ stage 又把 rc=1 当成「去重命中」，
+        # 输出 `DUP（去重命中）id= `（空 id）而卡片根本没上台。责任人：陈小九（实现 0402-A 时漏改本路径）。
+        "dispatcher": a.by,
+        "stage": "登记",
+        # C22：顶层 options + ruling.options 双写（渲染侧读 registry.options；旧行为读 ruling.options）
+        "options": _opts,
+        # 回填标记与凭证落 **registry 行**（不被重写），不落派生件
+        **({"backfilled_from": a.backfilled_from, "backfill_evidence": a.evidence}
+           if a.backfilled_from else {}),
+        "ruling": {"status": "pending", "options": _opts},
+    }
+    
+    r = subprocess.run(
+        ["python3", os.path.join(ROOT, "tools", "task-register.py"), "--json", json.dumps(task_json, ensure_ascii=False)],
+        capture_output=True, text=True, timeout=10
+    )
+    
+    tsk_id = ""
+    _cls = classify_register_result(r.returncode, r.stdout)
+    tsk_id = _cls["task_id"]
+    if r.returncode in (0, 1):  # 0=新注册, 1=去重命中或校验失败（靠 message 区分，见 classify_register_result）
+        try:
+            if r.returncode == 1:
+                if _cls["outcome"] == "rejected":
+                    for _p in _cls["problems"]:
+                        _log(f"[stage] ❌ {_p}")
+                    _log(f"[stage] REJECTED（register 校验失败，不是去重）id= category={a.category} doc={a.doc} by={a.by}")
+                    sys.exit(_emit("rejected", 20, stage_id="", task_id="", problems=_cls["problems"],
+                                   next_action="register 校验失败：按 problems 补字段后重新上台（不是重复，卡片没上台）"))
+                _log(f"[stage] DUP（去重命中）id={tsk_id} (legacy={rid}) category={a.category} doc={a.doc} by={a.by} hash={h}")
+                _log_submission(tsk_id, "duplicate", rid)  # V5：提交日志
+                sys.exit(_emit("duplicate", 10, stage_id=tsk_id, task_id=tsk_id,
+                               next_action="同键已存在（幂等成功），无需重复上台；如需处理请引用已有卡"))
+            _log(f"[stage] registered id={tsk_id} (legacy={rid}) category={a.category} doc={a.doc} by={a.by} hash={h}")
+            # C22 落盘读回断言：落盘后 options 必须非空且 label 与入参逐条一致，否则报错退出
+            _ok, _probs = _verify_options_persisted(tsk_id, _opts)
+            if not _ok:
+                for _p in _probs:
+                    _log(f"[stage] ❌ {_p}")
+                sys.exit(_emit("rejected", 20, stage_id=tsk_id, task_id=tsk_id, problems=_probs,
+                               next_action="C22 落盘断言失败：--options 未真正落进台账，请检查 task-register 装配（禁止以 note 文本反推替代）"))
+            else:
+                _log(f"[stage] ✅ C22 落盘断言通过：options({len(_opts)}) 已落库，label 与入参一致")
+        except Exception:
+            _log(f"[stage] queued id={rid} category={a.category} doc={a.doc} target={a.target} by={a.by} hash={h}")
+    else:
+        # fallback: 写旧队列（向后兼容）
+        os.makedirs(os.path.dirname(QUEUE), exist_ok=True)
+        with open(QUEUE, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        _log(f"[stage] queued (legacy) id={rid} category={a.category} doc={a.doc} target={a.target} by={a.by} hash={h}")
+        if r.stderr:
+            _log(f"[stage] WARNING: {r.stderr.strip()[:200]}")
+
+    # V5：提交日志（queued）
+    _log_submission(tsk_id or rid, "queued", rid)
+    sys.exit(_emit("queued", 0, stage_id=rid, task_id=tsk_id,
+                   next_action="已上台（队列已写），等待总裁/VP 裁决"))
+
+
+
+if __name__ == "__main__":
+    main()
+
+
+

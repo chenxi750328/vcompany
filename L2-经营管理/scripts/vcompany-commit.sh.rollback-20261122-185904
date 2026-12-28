@@ -1,0 +1,129 @@
+#!/bin/bash
+# vcompany-commit.sh — 带公司 Author 的 commit 包装
+# TSK-GRV-20261168: 席位映射改读仓内白名单 JSON 全量 26 席，去硬编码
+# 白名单真源: /home/cx/vcompany/data/vcompany-git-authors.json（只读，零副本）
+#
+# 用法:
+#   scripts/vcompany-commit.sh --as <seat> -m '[TSK-xxx] type: 摘要'
+#   scripts/vcompany-commit.sh --as <seat> --task TSK-xxx -m 'type: 摘要'
+#
+# <seat> 可以是:
+#   - 白名单 JSON 的 key（如 陈正飞-DEV）
+#   - 角色名（如 dev、qa、vp）→ 取该角色第一个匹配席
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$0")/../" && pwd)"
+WHITELIST="${GIT_AUTHORS_SRC:-/home/cx/vcompany/data/vcompany-git-authors.json}"
+
+AS=""
+MSG=""
+TASK=""
+REPO="$REPO_ROOT"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --as) AS="$2"; shift 2 ;;
+    --task) TASK="$2"; shift 2 ;;
+    --repo) REPO="$2"; shift 2 ;;
+    -m) MSG="$2"; shift 2 ;;
+    *) echo "未知参数: $1" >&2; exit 2 ;;
+  esac
+done
+
+if [[ -z "$AS" || -z "$MSG" ]]; then
+  echo "用法: $0 --as <seat> -m '[TASK-001] type: 摘要'" >&2
+  echo "  <seat>: 白名单 key（如 陈正飞-DEV）或角色名（如 dev、qa、vp）" >&2
+  echo "  白名单: $WHITELIST" >&2
+  exit 2
+fi
+
+# 从白名单 JSON 解析 seat → name/email
+# 优先精确匹配 key，其次匹配 roles 数组
+RESOLVED="$(
+  AS="$AS" WL="$WHITELIST" python3 -c '
+import json, os, sys
+as_val = os.environ["AS"]
+wl     = os.environ["WL"]
+try:
+    with open(wl, encoding="utf-8") as f:
+        data = json.load(f)
+except Exception as e:
+    print("READ_ERROR:" + str(e)); sys.exit(0)
+authors = data.get("authors", {})
+
+# 1) 精确匹配 key
+if as_val in authors:
+    a = authors[as_val]
+    print("OK\t%s\t%s" % (as_val, a.get("email", "")))
+    sys.exit(0)
+
+# 2) 匹配 roles 数组
+matches = []
+for name, info in authors.items():
+    roles = info.get("roles", [])
+    if as_val in roles:
+        matches.append((name, info.get("email", "")))
+if len(matches) == 1:
+    print("OK\t%s\t%s" % matches[0])
+    sys.exit(0)
+elif len(matches) > 1:
+    print("AMBIGUOUS\t" + " | ".join("%s <%s>" % m for m in matches))
+    sys.exit(0)
+else:
+    names = list(authors.keys())
+    print("NOT_FOUND\t(%d seats: %s …)" % (len(names), ", ".join(names[:10])))
+    sys.exit(0)
+' 2>&1
+)"
+
+TAB="$(printf '\t')"
+FIELD1="${RESOLVED%%$TAB*}"
+REST="${RESOLVED#*$TAB}"
+FIELD2="${REST%%$TAB*}"
+FIELD3="${REST#*$TAB}"
+
+case "$FIELD1" in
+  OK)
+    AUTHOR_NAME="$FIELD2"
+    AUTHOR_EMAIL="$FIELD3"
+    ;;
+  AMBIGUOUS)
+    echo "FAIL: --as '$AS' 匹配多个席位，请用完整 key:" >&2
+    echo "   ${FIELD2}" >&2
+    exit 2
+    ;;
+  NOT_FOUND)
+    echo "FAIL: --as '$AS' 不在白名单" >&2
+    echo "   ${FIELD2}" >&2
+    exit 2
+    ;;
+  READ_ERROR)
+    echo "FAIL: 白名单读取失败: $FIELD2" >&2
+    exit 2
+    ;;
+  *)
+    echo "FAIL: 解析异常: $RESOLVED" >&2
+    exit 2
+    ;;
+esac
+
+# task-id 检查
+if [[ "$MSG" != \[*\]* ]]; then
+  if [[ -n "$TASK" ]]; then
+    MSG="[$TASK] $MSG"
+  else
+    echo "FAIL: -m 首行须以 [任务号] 开头，或加 --task" >&2
+    exit 2
+  fi
+fi
+
+# 2026-11-18 修：worktree 里 .git 是文件（gitdir: ...）不是目录，原判断 -d 会误拒。
+# 用 git rev-parse 判真仓库根，兼容普通仓库 / worktree / submodule。
+if [[ ! -e "$REPO/.git" ]]; then
+  echo "FAIL: --repo 不是 git 仓库根: $REPO" >&2
+  exit 2
+fi
+
+cd "$REPO"
+git commit --author="${AUTHOR_NAME} <${AUTHOR_EMAIL}>" -m "$MSG"
+echo "✅ committed as ${AUTHOR_NAME} <${AUTHOR_EMAIL}>"

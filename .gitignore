@@ -84,3 +84,9 @@ data/reports/meeting-arch-test/coverage-html/
 
 # TSK-DEL-1106 AC⑧：OpenClaw 记忆事件写到 memory/，不进 git（已判非真源）
 memory/
+# TSK-DEL-0976 AC③: old ledger data lives in vcompany-ledger, not this software tree
+# Leading slash: only ignore repo-root data/, not sim/ledger/data/
+/data/
+
+# 私有路径门禁（private-path-scan · TSK-DEL-1106 AC⑨）：凭据文件不入库
+.credentials.yaml

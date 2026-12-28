@@ -1,0 +1,9 @@
+# 告警事件登记（探活每轮重读）。登记=加条目；撤销=删条目或 suppress: false。
+# 例：strata 故意 hold 给 27B → 抑制「不存活/反复停摆」类告警；去掉本条后恢复。
+events:
+  - id: strata-hold
+    match:
+      service: strata
+    suppress: true
+    reason: hold
+    note: "故意暂停给 27B；drop-in 99-hold-for-27b.conf"

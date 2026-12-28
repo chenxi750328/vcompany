@@ -1,0 +1,5 @@
+# @deepseek-ai/vcompany-dashboards — vcompany 看板面板（事务/状态/资源）
+# 总裁 GO 2026-10-26
+- insert:
+    - id: vcompany-dashboards
+      name: '@deepseek-ai/vcompany-dashboards'

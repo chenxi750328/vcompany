@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>T-03 双跑裁决书（Opus 胜 · 领域架构机制级）</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  body{max-width:920px;margin:40px auto;padding:0 24px;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;line-height:1.75;color:#1a1a1a}
+  h1{font-size:1.7em;border-bottom:3px solid #2c5f8a;padding-bottom:8px}
+  h2{font-size:1.3em;border-left:4px solid #2c5f8a;padding-left:10px;margin-top:1.8em}
+  table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.95em}
+  th,td{border:1px solid #c9d4de;padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:#eef3f8}
+  tr:nth-child(even) td{background:#f7fafc}
+  code{background:#f0f3f6;padding:1px 5px;border-radius:3px;font-size:.9em}
+  blockquote{border-left:4px solid #d4a017;background:#fdf9ef;margin:1em 0;padding:8px 16px}
+  hr{border:none;border-top:1px solid #dde;padding:0;margin:2em 0}
+  a{color:#2c5f8a}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">T-03 双跑裁决书（Opus 胜 · 领域架构机制级）</h1>
+</header>
+<h3
+id="t-03领域架构机制级双跑裁决">T-03「领域架构（机制级）」双跑裁决</h3>
+<ul>
+<li><strong>日期</strong>：2026-09-15 ·
+<strong>主编</strong>：陈小九-ENG（独立裁决）</li>
+<li><strong>配对（D2
+总裁批）</strong>：Opus（<code>claude-opus-5-thinking-high</code>，fresh
+新窗）× QWEN（<code>qwen3.8:27b-64k</code> OLLAMA 11434 think-on）；kimi
+不参与 T-03</li>
+<li><strong>任务书</strong>：<code>00-spec-body.md</code> +
+<code>task-spec-opus.md</code> /
+<code>task-spec-qwen2.md</code>（纯输出岗修正版）</li>
+<li><strong>留痕</strong>：
+<ul>
+<li>Opus：attempt 1 EXIT=0 一次成（retry-runner，7890 OK），<strong>401
+行</strong>（超规模上限 1 行）</li>
+<li>QWEN：246s，<strong>296 行</strong>；首跑因 H6 写死「仅回 DONE
+行」只输出 1 行 →
+任务书修正为「纯输出岗=稿件全文」后重跑成功（教训已回写任务书模板）</li>
+<li>禁虚构核验：hook 名仅 <code>agent/pre-step</code> /
+<code>ctx.compaction</code>（<code>grep -E "llm/stream.*注入|agent/request.*注入"</code>
+两侧均仅出现于禁止语境 ✓）；无团建/他项目/编外 AG ✓；引用锚（Q1–Q7 /
+§2.2 / §4.1 第 8 条 / §6 spike 裁决 / R-COG-05 四字段 / DFX 7 行）逐条对
+canonical 02 实文核验 ✓</li>
+</ul></li>
+</ul>
+<h4 id="机械判据h2-十项">机械判据（H2 十项）</h4>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>判据</th>
+<th>Opus 401L</th>
+<th>QWEN 296L</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>§0–§11 十节齐</td>
+<td>✅（§0 含契约路径声明）</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>端到端逐跳契约表</td>
+<td>✅ <strong>12 跳</strong>逐行输入/输出/验收</td>
+<td>✅ 4 hop（粒度偏粗）</td>
+</tr>
+<tr class="odd">
+<td>三域边界表 + 每域≥2「不做什么」</td>
+<td>✅ 每域 3–4 条 + 去重契约</td>
+<td>✅ 每域 3 条</td>
+</tr>
+<tr class="even">
+<td>≥6 组接口契约 C1–C6</td>
+<td>✅ + C2 冻结理由专栏（每字段回挂 R）</td>
+<td>✅</td>
+</tr>
+<tr class="odd">
+<td>执行模型五路径 + ≥5 降级</td>
+<td>✅ 5 路径 × 失败范围列 + 5 降级行 + 降级不变式</td>
+<td>✅ 4 路径 + 4 降级行</td>
+</tr>
+<tr class="even">
+<td>TR1/TR2/TR3 边界表</td>
+<td>✅ 14 行（含实施/预设/审计关闭行）</td>
+<td>✅ 10 行</td>
+</tr>
+<tr class="odd">
+<td>K9 spike 可执行 + No-Go</td>
+<td>✅ <strong>4 断言（含时序/R-COG-10①）+ 裁决人 + No-Go 四步（方案 C /
+不选 B K7）</strong></td>
+<td>✅ 3 断言（缺时序断言）+ No-Go 三步</td>
+</tr>
+<tr class="even">
+<td>R 映射 16/16</td>
+<td>✅ + 判据全文转录（含 jq 命令）</td>
+<td>✅（判据简写）</td>
+</tr>
+<tr class="odd">
+<td>K15 引用 ≥3 处</td>
+<td>✅ §10 7 条 + §0 越界自检</td>
+<td>✅ 5 条</td>
+</tr>
+<tr class="even">
+<td>规模 150–400</td>
+<td>401（+1）</td>
+<td>296 ✅</td>
+</tr>
+</tbody>
+</table>
+<h4 id="全文通读对比主编定稿依据">全文通读对比（主编定稿依据）</h4>
+<ul>
+<li><strong>C6 skip/score 语义</strong>：Opus「记 <code>null</code>
+而非省略」 vs QWEN「记 0」——0 是真实可信 score，语义误导；取 Opus。</li>
+<li><strong>R-COG-05 四字段</strong>：Opus C6/§8 明确 inject 事件必含
+<code>sourceSession</code>/<code>query</code>/<code>score</code>/<code>injectedTokens</code>；QWEN
+C6 必备集缺 <code>query</code>，<code>sourceSession</code> 只在 §8
+验收句出现 → Opus 更贴 canonical R-COG-05 原文（已核 canonical 第 72
+行）。</li>
+<li><strong>C2 schema 纪律</strong>：QWEN 列出轻量类型（uuid/enum）→ 触
+K15 线；Opus 显式「类型/长度/布局/索引属 TR2」更稳。</li>
+<li><strong>spike 可执行性</strong>：Opus 多 A1-4
+时序断言（注入时间戳早于该步 LLM 请求，直接服务 R-COG-10①）+
+明确裁决人（canonical §6：spike 结论判读 = 主编）；取 Opus。</li>
+<li><strong>QWEN 唯一可吸收增量</strong>：C2 显式 <code>vector</code>
+存储元素行（Opus 只在「冻结点」一句带过「向量存储布局属 TR2」，未声明
+vector 是 C1 输出物）→ <strong>吸收 1 处</strong>。</li>
+<li><strong>不吸收</strong>：QWEN §9「本地 GB 级」属新增数字（违
+canonical CON「不生成新性能数字」纪律）。</li>
+</ul>
+<h4 id="裁决">裁决</h4>
+<p><strong>胜出 = Opus（401L）主干</strong>；点吸收 <strong>1
+处</strong>（C2 <code>vector</code> 存储元素行 ← QWEN）。 canonical =
+<code>docs/ipd/TR1/03-领域架构.md</code> <strong>V1.1（400
+行，回规模带内）</strong>： 1. C2 增 <code>vector</code> 行 +
+冻结点句改「9 事件字段 + vector 存储元素」（←QWEN） 2. 编制行改主编
+canonical 定稿行（去单岗署名） 3. 压缩 3 行（adapter 框合并 / §10
+导语删除）→ 399+1 修订行 = 400 4. §11 修订表增 V1.1 定稿留痕行</p>
+<h4 id="总裁门留痕">总裁门留痕</h4>
+<p>T-01 ✅ <code>4b14d7e</code> → T-02 ✅ <code>e74f0c0</code>（总裁
+09-15 批 canonical v1.1）→ <strong>T-03 ✅ 本裁决</strong> → T-04
+开工（模板：<code>vcompany-ref/03-ipd/TR1-方案备选与成本估算_V1.md</code>；输入
+= 三份 canonical）。</p>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[Unit]
+Description=每日记忆健康巡检（四字段）
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/cx/dptest
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/memory-health.py
+TimeoutStartSec=180

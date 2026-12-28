@@ -1,0 +1,13 @@
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+const DSH = fs.readFileSync("/home/cx/.dsh-02/url.txt","utf8").trim();
+const b = await chromium.launch({ executablePath: "/home/cx/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome", headless: true, args:["--no-sandbox"] });
+const p = await (await b.newContext({viewport:{width:1700,height:1200}})).newPage();
+const reqs=[]; p.on("requestfailed", r=>{ if(r.url().includes("8300")) reqs.push("FAIL "+r.url()+" "+(r.failure()||{}).errorText); });
+p.on("response", r=>{ if(r.url().includes("infra-health")) reqs.push("RES "+r.status()+" "+r.url()); });
+await p.goto(DSH,{waitUntil:"domcontentloaded"}); await p.waitForTimeout(2500);
+await p.locator("text=资源看板").first().click(); await p.waitForTimeout(3000);
+console.log(JSON.stringify(reqs,null,1));
+const out = await p.evaluate(async()=>{ try { const x=await fetch("http://127.0.0.1:8300/api/infra-health"); const s=await x.text(); return "OK "+x.status+" "+s.slice(0,60); } catch(e) { return "ERR "+String(e); } });
+console.log("DIRECT:", out);
+await b.close();

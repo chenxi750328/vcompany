@@ -1,0 +1,9 @@
+[Unit]
+Description=VP 总裁待办台上台（层1：扫高severity未闭环+未裁CCB+排空层2触发队列 → pending-rulings.json）
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/cx/dptest/tools/auto-president-todo.py --write-prod
+WorkingDirectory=/home/cx/dptest
+# 只写 pending-rulings.json，不闭环、不签 reviewed_by、不发 IM

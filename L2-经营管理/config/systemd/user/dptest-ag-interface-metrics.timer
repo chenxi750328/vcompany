@@ -1,0 +1,10 @@
+[Unit]
+Description=dptest AG interface metrics timer — every 30min
+
+[Timer]
+OnBootSec=120
+OnUnitActiveSec=1800
+Persistent=true
+
+[Install]
+WantedBy=timers.target
