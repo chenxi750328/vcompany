@@ -27,6 +27,19 @@ LOAD_ONLY=(
   /home/cx/dptest/dsh-mobile-bundle/lib/index.mjs
 )
 
+# plugin_config()：按插件路径/文件名给最小合法 config（插件配置项必填时用，2026-12-28 deepseek-account-tiers 事故）。
+# 选「路径 · 文件名」双条件，避免撞名；未知插件仍按原样 {} 跑 apply（不放松原有判据）。
+plugin_config() {
+  local name
+  name=$(basename "$1")
+  case "$1" in
+    /home/cx/.dsh-02/profiles/web/plugins/deepseek-account-tiers.js)
+      echo '{"tier":"t1"}' ;;
+    *)
+      echo '{}' ;;
+  esac
+}
+
 # 第 0 关：语法（node --check）——加载冒烟前的静态层
 syn_bad=0
 for p in "${PLUGINS[@]}"; do
@@ -41,6 +54,7 @@ pass=0; fail=0
 for p in "${PLUGINS[@]}"; do
   [ -f "$p" ] || { echo "  ⏭  不存在，跳过: $p"; continue; }
   LOAD=0; is_load_only "$p" && LOAD=1
+  CFG=$(plugin_config "$p")
   # 解析对齐宿主：@deepseek-ai/* 裸说明符走宿主 node_modules（0.2.0-rc.2），
   # 而非 profiles/node_modules symlink 森林（全局 0.1.0-rc.6）。
   # 插件在生产环境无恙（web.log 实证），冒烟裸 node 走 symlink 则 SyntaxError。
@@ -53,6 +67,7 @@ function makeProxy(name) {
       if (k === 'then') return undefined;            // 不当 thenable，避免 await 挂住
       if (k === Symbol.toPrimitive || k === 'toString') return () => name;
       if (k === 'length') return 0;
+      if (k === 'get') return () => undefined;      // ctx.get(name) 返 undefined（不返回 Proxy，否则 ?. 不截断）
       return makeProxy(name + '.' + String(k));
     },
     apply: () => makeProxy(name + '()'),
@@ -65,7 +80,7 @@ try {
   const apply = m.apply ?? m.default?.apply ?? m.default;
   if (typeof apply !== 'function') { console.log('SKIP: 无 apply 导出'); process.exit(0); }
   if (process.env.LOAD_ONLY_MODE === '1') { console.log('OK-LOAD'); process.exit(0); }
-  await apply(ctx, {});
+  await apply(ctx, ${CFG});
   console.log('OK');
 } catch (e) { console.log('FAIL: ' + String(e).split('\n')[0].slice(0,140)); process.exit(1); }
 " 2>&1 | tail -2)
