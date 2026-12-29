@@ -1,0 +1,7 @@
+{
+  "_comment": "范例数据（公开仓占位用，非真实公司数据）。真实数据见私有仓 /home/cx/vcompany-ledger",
+  "task_id": "EXAMPLE-0000",
+  "status": "example",
+  "owner_seat": "example",
+  "note": "This is a placeholder example file for the public vcompany repo. No real company data is stored here."
+}
