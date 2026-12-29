@@ -1,3 +1,5 @@
+> ⚠️ **历史文档（2026 H1 · OpenClaw 期）**：本文所述运行环境（OpenClaw 期网关与旧端口等）已由 DSH 0.2（Web 3081 / reviews-site 8300）取代。本文件仅作历史记录保留，不得作为现行运行依据。现行口径见根目录 `README.md` 与 `docs/00-charter/vcompany与DSH关系_V2.md`。
+
 # TR1 · 需求分析（虚拟公司 v1）· V1
 
 > **配套**：[TR1-OR列表_V1.md](TR1-OR列表_V1.md) · [IPD门曲线与DCP-TR顺序_V1](IPD门曲线与DCP-TR顺序_V1.md)  

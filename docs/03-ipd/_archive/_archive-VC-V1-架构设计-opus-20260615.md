@@ -1,3 +1,5 @@
+> ⚠️ **历史文档（2026 H1 · OpenClaw 期）**：本文所述运行环境（OpenClaw 期网关与旧端口等）已由 DSH 0.2（Web 3081 / reviews-site 8300）取代。本文件仅作历史记录保留，不得作为现行运行依据。现行口径见根目录 `README.md` 与 `docs/00-charter/vcompany与DSH关系_V2.md`。
+
 # 架构设计说明书 · 虚拟公司 v1 · V1
 
 > **本版 2026-06-15 全量重写**（应 VP 重发工单 WO-DESIGN-TR1-ARCH；旧 6-12 单薄稿与 6-10「L1=触发层」稿均废止归档）
