@@ -1,33 +1,31 @@
 # vcompany · Agent 约定
 
-## 建仓期（当前）
-
-- **允许改本仓**：总裁、陈小五（Cursor）、陈小二（仅 `data/` 导入与核对，不经 OpenClaw spawn）。  
-- **禁止**：为建仓派 `cursor-agent` / `claude-agent` / 流水线自动 spawn；他们是 **v1 候选编制**，不是劳动力。  
-- **团建 TB-001**：**OpenClaw 全员 AG** 参演（陈小二 PM+PO 编排）；建仓阶段仍不 spawn。
+现行运行基座为 **DSH 0.2**（Web 3081 / 评审工作台 8300）。入口与文档地图见根目录 [`README.md`](README.md)。
 
 ## 提交作者
 
-Git `Author` 必须使用 **公司身份**（**机械校验**：`bash scripts/install-vcompany-git-hooks.sh`）：
-
-| 身份 | Author 示例 |
-|------|-------------|
-| 总裁（人类，非 AG） | `陈菩提 <chenxi750328@users.noreply.github.com>` |
-| 副总裁 | `陈小五-VP <vp@vcompany.local>` |
-| PM+PO（main） | `陈小二-PM-PO <pm@vcompany.local>` · 模型 **DeepSeek V4 Pro** |
-| 系统工程师（IDE 桥） | `陈方思-SYSENG <syseng@vcompany.local>` |
-| 研发（将来） | `陈正飞-DEV <dev@vcompany.local>` |
+Git `Author` 必须使用 **公司身份**（**机械校验**：`bash scripts/install-vcompany-git-hooks.sh`）。
+白名单真源：[`L4-能力资源/config/vcompany-git-authors.json`](L4-能力资源/config/vcompany-git-authors.json)（扩编只改此文件，随总裁裁定）。
 
 **提交命令**（勿裸 `git commit`）：
 
 ```bash
-scripts/vcompany-commit.sh --as syseng -m '[WO-REQ-001] docs: 摘要'
-scripts/vcompany-commit.sh --as vp -m '[ORG-001] fix: 摘要'
-bash scripts/push-github.sh
+scripts/vcompany-commit.sh --as <seat> -m '[TSK-XXX-000] type: 摘要'
+# seat ∈ president|vp|pm|syseng|dev|qa|ops|chenxiaojiu
+bash scripts/push-github.sh   # 推送
 ```
 
-Token 分层与 VP 委托见 **`docs/04-ops/GitHub权限与Token分工_V1.md`**。
+- 提交信息必须带任务号前缀 `[任务号]`（hook 强制，pattern `^\[[A-Z0-9][A-Z0-9._-]*\]`）。
+- 功能分支开发；**禁止直推 `main`**（见下）。
 
-## 重要改动
+## 分支与合并
 
-合并进 `main` / 发布里程碑：**总裁人工 commit 或 approve merge**（见 `CONTRIBUTING.md`）。
+- 日常在 `feature/*`、`docs/*`、`fix/*` 分支工作，经 PR 合并。
+- **合并进 `main` / 发布里程碑：总裁 approve 后合并**（见 [`CONTRIBUTING.md`](CONTRIBUTING.md)）。
+
+## 工作纪律（摘）
+
+- 台账 append-only，历史行只追加不改。
+- 需要总裁裁决的事项走上台机制（待办台），不口头请示。
+- 编制/注册信息只随总裁裁定变更。
+- 完整约定见 [`docs/04-ops/`](docs/04-ops/) 各手册；席位级约定在各席位会话内注入（身份真源不在本仓）。

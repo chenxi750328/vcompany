@@ -1,32 +1,29 @@
 # 贡献与版本管理
 
+现行运行基座为 **DSH 0.2**；入口与文档地图见根目录 [`README.md`](README.md)。
+
 ## 分支
 
-- `main`：仅通过 PR 或总裁指定合并更新  
-- 日常：`feature/*`、`docs/*`、`fix/*`  
+- `main`：仅通过 PR 或总裁指定合并更新；**禁止直推**
+- 日常：`feature/*`、`docs/*`、`fix/*`
 
-## 流程（敏捷 + IPD 轻量）
+## 流程
 
-1. **设计**：`docs/` 或 `docs/03-ipd/` 下任务单 / 设计摘要  
-2. **开发**：代码在 `feature/*`  
-3. **测试**：CI 必绿；团建类任务附验收清单  
-4. **QA**：副总裁只读验收（PASS/FAIL）  
-5. **合并**：非 trivial 改动 → **总裁确认后** merge / commit  
+1. **建单**：任务先入任务台账（含目标/验收标准），带任务号
+2. **设计/开发**：在功能分支上改；文档进 `docs/` 对应目录
+3. **自测**：涉及脚本的跑 `tests/`；文档改动跑 README 验收判据
+4. **评审/复核**：独立第二席复核（执行者不得自验）
+5. **合并**：非 trivial 改动 → **总裁 approve 后** merge
 
 ## Commit 规范
 
 ```
 [<任务号>] <type>: <摘要>
-
-作者: 陈小五-VP
 ```
 
-- `type`: `docs` | `feat` | `fix` | `chore` | `test`  
-- 禁止匿名机器提交进 `main`  
-
-## CI
-
-PR 触发 `.github/workflows/ci.yml`（Markdown / 脚本 shellcheck，后续扩展）。
+- `type`: `docs` | `feat` | `fix` | `chore` | `test`
+- 作者必须是公司身份（hook 机械校验）：`scripts/vcompany-commit.sh --as <seat> -m '[TASK] type: 摘要'`
+- 禁止匿名机器提交进 `main`
 
 ## Git 机械门禁（必装）
 
@@ -34,5 +31,9 @@ PR 触发 `.github/workflows/ci.yml`（Markdown / 脚本 shellcheck，后续扩�
 bash scripts/install-vcompany-git-hooks.sh
 ```
 
-- Commit：`scripts/vcompany-commit.sh --as vp|pm|president -m '[TASK] type: 摘要'`  
-- Push：`bash scripts/push-github.sh`（分层 Token 见 `docs/04-ops/GitHub权限与Token分工_V1.md`）
+- 提交：`scripts/vcompany-commit.sh`（勿裸 `git commit`）
+- 推送：`bash scripts/push-github.sh`
+
+## 历史材料
+
+`docs/03-ipd/` 与 `docs/_archive/openclaw-2026H1/` 为 OpenClaw 期历史材料，只作查阅，不作现行流程依据。
