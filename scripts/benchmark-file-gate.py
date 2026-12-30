@@ -5,10 +5,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
-VC = Path("/home/cx/vcompany")
+# 相对仓根解析；可用环境变量 VC_COMPANY_ROOT 覆盖（TSK-DEL-1165 场景3）
+VC = Path(os.environ.get("VC_COMPANY_ROOT") or Path(__file__).resolve().parents[1])
 BENCH = VC / "data" / "tb-001-benchmark.json"
 ROSTER = VC / "dashboard" / "tb-001-roster.json"
 
