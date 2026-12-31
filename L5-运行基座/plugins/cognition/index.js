@@ -60,7 +60,7 @@ import os from 'node:os';
 
 // ---------------------------------------------------------------------------
 // 配置（C5：单一入口 config/cognition.json，14 冻结键，改值 → 重启宿主）
-// 解析链：$COG_CONFIG → $DSH_HOME/config/cognition.json → dptest 仓 config/
+// 解析链：$COG_CONFIG → $DSH_HOME/config/cognition.json → 仓内 L2-经营管理/config/（TSK-DEL-1165 场景3：去写死路径）
 // 缺失/损坏 → 内置基线（不阻断宿主；降级契约「不丢宿主」）
 // 键全集真源：docs/cog/C5-键清单_V1.md §1（11 TR1 冻结 + 2 降级契约 + retrieveScope）
 // ---------------------------------------------------------------------------
@@ -93,6 +93,7 @@ const RETRIEVE_SCOPE_DOMAIN = ['agent', 'session'];
 const FROZEN_KEYS = Object.keys(BUILTIN);
 
 const HOME = process.env.DSH_HOME || join(os.homedir(), '.dsh');
+const __dirname = dirname(fileURLToPath(import.meta.url));
 function resolveTok(v) {
   return typeof v === 'string' ? v.split('$DSH_HOME').join(HOME) : v;
 }
@@ -101,7 +102,7 @@ function loadConfig(log) {
   const cands = [
     process.env.COG_CONFIG,
     join(HOME, 'config', 'cognition.json'),
-    '/home/cx/dptest/config/cognition.json',
+    join(__dirname, '..', '..', '..', 'L2-经营管理', 'config', 'cognition.json'),
   ].filter(Boolean);
   for (const p of cands) {
     try {

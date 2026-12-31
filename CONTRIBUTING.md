@@ -26,7 +26,21 @@
 
 ## CI
 
-PR 触发 `.github/workflows/ci.yml`（Markdown / 脚本 shellcheck，后续扩展）。
+PR 触发两个工作流：
+
+- `.github/workflows/ci.yml` —— 自托管 runner `[self-hosted, Linux, vcompany]`（Markdown / 脚本 shellcheck，后续扩展）
+- `.github/workflows/ci-gha.yml` —— GitHub-hosted ubuntu-latest，只跑不依赖私有资源的最小检查
+
+自托管 runner 不可用时，本地跑等价检查：
+
+```bash
+python3 -m pip install pytest        # tests/unit 收集仅需 pytest
+test -f docs/01-market/市场分析_V1.md
+python3 -m pytest tests/unit --collect-only
+shellcheck scripts/*.sh
+```
+
+依赖安装见 `README.md`「依赖与安装」；私有资源边界与最小检查清单见 `README.md`「私有资源边界」。
 
 ## Git 机械门禁（必装）
 

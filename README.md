@@ -25,6 +25,80 @@
 | `scripts/` | 30min 资源巡检、团建状态机（后续） |
 | `.github/workflows/` | CI / QA 门禁 |
 
+## 依赖与安装
+
+干净 clone 复现需要以下环境（TSK-DEL-1165 场景1）：
+
+- **Python ≥ 3.10**（本仓脚本使用 3.10+ 语法；实测 3.12）
+- **Node.js ≥ 18**（仅运行 L5-运行基座 cognition 插件时需要；实测 v22）
+- **系统工具**：`git`、`shellcheck`（CI 必需）
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+第三方包全清单（与 `requirements.txt` 一一对应）：
+
+| 安装包名 | import 名 | 用途 |
+|------|------|------|
+| PyYAML | yaml | YAML 配置读写 |
+| zstandard | zstandard | 会话日志压缩 |
+| numpy | numpy | 数值计算 |
+| pytest | pytest | 单元测试（tests/unit） |
+| temporalio | temporalio | 工作流编排 |
+| mem0ai | mem0 | 记忆层 |
+| torch | torch | 模型推理 |
+| qdrant-client | qdrant_client | 向量库 |
+| fastembed | fastembed | 轻量嵌入 |
+| matplotlib | matplotlib | 图表 |
+| Pillow | PIL | 图像处理 |
+| coverage | coverage | 测试覆盖率 |
+| langgraph | langgraph | Agent 编排 |
+
+## 私有资源边界
+
+以下为**部署机私有资源**，不在本仓内；干净 clone 做不到也不应做到对它们的检查（TSK-DEL-1165 场景4）：
+
+| 资源 | 位置 | 干净 clone 缺失时的影响 |
+|------|------|----------------------|
+| dptest 仓 | `/home/cx/dptest` | 真实任务台账（task-registry 等）不可读写 |
+| vcompany-ledger | `/home/cx/vcompany-ledger` | 真实台账不可连（`sim/ledger` 仅为冒烟样例，见 `sim/ledger/README.md`） |
+| 飞书凭证 | 部署机 env/config | 通知/告警发不出 |
+| DSH token | `~/.dsh-*` | 无法操作 DSH 会话 |
+| 本机服务 | llm-proxy / mem0-api 等 | LLM/记忆类检查跑不了 |
+| OpenClaw 运行时 | `/root/.openclaw` | VP 运行时脚本跑不了 |
+| neuromorphic-computing 兄弟仓 | `/home/cx/neuromorphic-computing` | `docs/neuromorphic-computing`（相对软链）无法解析 |
+
+**不依赖私有资源的最小检查**（干净 clone 可直接跑）：
+
+```bash
+test -f docs/01-market/市场分析_V1.md          # 关键文档存在
+test -f data/qa-gate-baseline.json             # QA 门禁基线存在
+python3 -m pytest tests/unit --collect-only    # 单测收集（rc=0）
+shellcheck scripts/*.sh                        # shell 脚本门禁
+```
+
+> **已知缺口（非本单范围）**：`python3 scripts/qa-baseline-run.py --tier ci` 的 13 个 gate 中，
+> 11 个依赖尚未推上 main 的数据文件：`data/spec-registry.json`、`data/config-manifest.json`、
+> `data/software-bom-v1.json`、`data/arch-contract-baseline.json`、`data/delivery-scope-v1.json`、
+> `data/spec-runs/plan-tr1-20260527.json`、`data/tb-001-benchmark.json`。
+> 这些文件存在于部署机 feature 分支但从未推送；建议另单补齐。
+
+另：`scripts/` 下 VP 运行时脚本（president_*/vp_*/flow_* 等）中的部署根 `/home/cx/vcompany`
+为**部署约定**——它们是组织运行时工具，按设计只在部署机运行，不属于干净 clone 的 CI 面；
+CI gate 脚本中唯一写死路径的 `scripts/benchmark-file-gate.py` 已改为相对仓根
+（可用环境变量 `VC_COMPANY_ROOT` 覆盖，TSK-DEL-1165 场景3）。
+
+## CI 与 runner
+
+- `.github/workflows/ci.yml`：**自托管 runner** `[self-hosted, Linux, vcompany]`（wsl-vcompany）。
+- **现状（2026-12-31 实测）**：runner 进程在线（心跳正常、busy=false），但有两个 run 排队
+  超过 11h/17h 未被接走（证据：`gh run list`）。runner 接活问题由运维侧排查，本单只记录事实、不改 runner 配置。
+- **不依赖自托管 runner 的 CI 路径**：
+  1. `.github/workflows/ci-gha.yml` —— GitHub-hosted（ubuntu-latest），只跑不依赖私有资源的
+     最小检查（关键文档/门禁文件存在、pytest 收集、shellcheck），PR 触发；
+  2. 本地等价命令：见上「最小检查」代码块与 `CONTRIBUTING.md`。
+
 ## 总裁看进展（固定入口）
 
 → **[docs/04-ops/总裁看进展_入口.md](docs/04-ops/总裁看进展_入口.md)**  

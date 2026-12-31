@@ -1,0 +1,32 @@
+name: ci-github-hosted
+
+# 不依赖自托管 runner 的 CI 路径（TSK-DEL-1165 场景6）：
+# 只跑不依赖私有资源的最小检查；完整 qa-baseline-run 见 ci.yml（自托管）。
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  minimal-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pytest
+        run: python3 -m pip install --upgrade pip pytest
+      - name: Key files exist
+        # 场景2 的 data/qa-gate-baseline.json 被 .gitignore data/* 治理卡住（待 VP 裁 A/B/C），不在树内；
+        # 其校验归自托管完整路径 ci.yml「QA baseline gates」。本托管最小检查只验非阻塞文件。
+        run: |
+          test -f "docs/01-market/市场分析_V1.md"
+          test -f scripts/vcompany_paths.py
+      - name: Unit test collection
+        run: python3 -m pytest tests/unit --collect-only -q
+      - name: Shellcheck
+        run: |
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y shellcheck
+          fi
+          shellcheck scripts/*.sh
