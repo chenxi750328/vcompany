@@ -17,9 +17,10 @@ jobs:
       - name: Install pytest
         run: python3 -m pip install --upgrade pip pytest
       - name: Key files exist
+        # 场景2 的 data/qa-gate-baseline.json 被 .gitignore data/* 治理卡住（待 VP 裁 A/B/C），不在树内；
+        # 其校验归自托管完整路径 ci.yml「QA baseline gates」。本托管最小检查只验非阻塞文件。
         run: |
           test -f "docs/01-market/市场分析_V1.md"
-          test -f data/qa-gate-baseline.json
           test -f scripts/vcompany_paths.py
       - name: Unit test collection
         run: python3 -m pytest tests/unit --collect-only -q
