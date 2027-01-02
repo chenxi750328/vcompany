@@ -1,3 +1,5 @@
+> ⚠️ **历史文档（2026 H1 · OpenClaw 期）**：本文所述运行环境（OpenClaw 期网关与旧端口等）已由 DSH 0.2（Web 3081 / reviews-site 8300）取代。本文件仅作历史记录保留，不得作为现行运行依据。现行口径见根目录 `README.md` 与 `docs/00-charter/vcompany与DSH关系_V2.md`。
+
 # TR1 · 方案备选与成本估算（支撑 PDCP）· V1
 
 > **用途**：CDCP 只保证 **概念一致** 的 A/B/C；**本文件**供 TR1 签字与 **PDCP 锁 cap** — 含编排形态、spawn 模型、Adapter、TOKEN 公式。  
